@@ -2,7 +2,7 @@
 import { CLASSES, PLAYABLE, findRoute, CLASS_PASSIVE } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
 import type { ClassId } from '../core/state';
-import { POTION_HEAL, POTION_PRICE, eventDef, heroMaxHp, type HeroSave, type RunState } from '../game/run';
+import { eventDef, heroMaxHp, type HeroSave, type RunState } from '../game/run';
 import { canRooms, canTest, creatorOn, isCreatorAccount, maxAscOf, HALL_SIZE, achievementCount, listedAchievements, MASTERY_XP, ecosFor, masteryOf, masteryProgress, masteryText, meta, saveMeta, routeNeeds, settle } from '../game/meta';
 import { currentAccount } from '../net/account';
 import { friendsStatus } from '../net/social';
@@ -11,15 +11,14 @@ import { ASCENSION, DAILY_MODS, MAX_MODS, OMENS, modConflict, modDef, modEcos } 
 import { ALLIES } from '../content/enemies';
 import { readSnapshot } from '../game/snapshot';
 import { RELICS } from '../content/relics';
-import { FAMILY_COLOR, RUNES } from '../core/runes';
-import { runeArchivePanel, runeSheet } from './runes';
+import { runeArchivePanel } from './runes';
 import { championOf, dailyOf, dailyScore, lastZone } from '../game/run';
 import { CLASS_STORY, ENDING_LOST, ENDING_WON, TUTORIAL, ZONE_STORY } from '../content/story';
 import { esc, mine, store, tip, today, ui } from './ctx';
 import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
-import { advanceBar, blessingBar, blessingOptions, boonRow, diffHtml, itemHtml, lootRow, mapSvg, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
+import { advanceBar, blessingBar, blessingOptions, boonRow, itemHtml, lootRow, mapSvg, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
+import { shopWindow } from './shopview';
 import { runeOfferRow } from './runes';
-import { CONSUMABLES, MAX_CONSUMABLE } from '../content/boons';
 import { CHEST_CURSE_CHANCE, HEAT, HEAT_HOT, HEAT_MAX, HEAT_OVERLOAD, HONE_COST, SCRAP_YIELD, curseOf, heatTier, pactOf, recalibratePrice } from '../content/pacts';
 import { REST_OPTIONS, itemByRef, recalStats, restHeal, restText } from '../game/rooms';
 import { altarScene, chestScene, forgeScene, restScene, shrineScene } from './scenes';
@@ -630,17 +629,8 @@ function voteRow(run: RunState): string {
 
 export function shopScreen(): void {
   const s = ui.session!, run = s.run!;
-  const h = mine(run);
-  frame(run, `<div class="row"><h2>💰 Mercader</h2></div>${advanceBar(run, 'Salir de la tienda →')}
-  <div class="dim sm">Cada objeto solo puede comprarlo un jugador. Para vender, selecciona un objeto de tu mochila (un tercio de su precio).</div>
-  <div class="cards c3">${(run.shop ?? []).map((sl, i) => { const it = sl.item; const rl = sl.relic ? RELICS[sl.relic] : undefined;
-    const cs = sl.consumable ? CONSUMABLES[sl.consumable] : undefined;
-    if (cs) { const have = h?.bag2[sl.consumable!] ?? 0; const d = SPELLS[sl.consumable!]!; return `<div class="lootcard r1"><div class="row">${spellIcon(d)}<div><b>${esc(cs.name)}</b><div class="dim sm">Consumible de combate · llevas ${have}/${MAX_CONSUMABLE}</div><div class="sm">${esc(d.text)}</div></div></div><button class="pri" data-act="buy" data-id="${i}" ${!h || h.gold < sl.price || have >= MAX_CONSUMABLE ? 'disabled' : ''}>Comprar · ${sl.price} 💰</button></div>`; }
-    if (sl.rune && RUNES[sl.rune]) { const r = RUNES[sl.rune]!; return `<div class="lootcard runecard rr${r.rarity} ${sl.sold ? 'off' : ''}" style="--fam:${FAMILY_COLOR[r.family]}">${runeSheet(r, h ?? undefined)}<button class="pri" data-act="buy" data-id="${i}" ${sl.sold || !h || h.gold < sl.price ? 'disabled' : ''}>${sl.sold ? 'Vendida' : `Comprar runa · ${sl.price} 💰`}</button></div>`; }
-    if (rl) return `<div class="lootcard ${rl.rare ? 'r3' : 'r2'} ${sl.sold ? 'off' : ''}"><div class="row"><div class="cell big ${rl.rare ? 'r3' : 'r2'}"><span class="emo">${rl.icon}</span></div><div><b>${esc(rl.name)}</b><div class="dim sm">Reliquia ${rl.rare ? 'rara' : 'común'} · para toda la partida</div><div class="sm">${esc(rl.text)}</div></div></div><button class="pri" data-act="buy" data-id="${i}" ${sl.sold || !h || h.gold < sl.price || h.relics.includes(rl.id) ? 'disabled' : ''}>${sl.sold ? 'Vendido' : h?.relics.includes(rl.id) ? 'Ya la tienes' : `Comprar · ${sl.price} 💰`}</button></div>`;
-    return `<div class="lootcard ${RAR[it?.rarity ?? 0]} ${sl.sold ? 'off' : ''}">${it ? `<div class="row"><div class="cell big ${RAR[it.rarity]}">${itemIcon(it)}</div><div>${itemHtml(it)}</div></div>${h ? diffHtml(it, h) : ''}` : ''}
-      <button class="pri" data-act="buy" data-id="${i}" ${sl.sold || !h || h.gold < sl.price ? 'disabled' : ''}>${sl.sold ? 'Vendido' : `Comprar · ${sl.price} 💰`}</button></div>`; }).join('')}
-    ${''}<div class="lootcard"><div class="row"><div class="cell big"><span class="emo">🧪</span></div><div><b>Poción de vida</b><div class="sm">Recupera el ${POTION_HEAL * 100}% de tu vida máxima.</div></div></div><button class="pri" data-act="potion" ${!h || h.gold < POTION_PRICE || h.hp >= heroMaxHp(h) ? 'disabled' : ''}>Beber · ${POTION_PRICE} 💰</button></div></div>${pendingRows(run)}`, true);
+  // La ventana vive en ui/shopview.ts: cabecera del mercader, expositor de cartas y pie de acciones.
+  frame(run, `${shopWindow(run)}${pendingRows(run)}`, true);
 }
 
 /** Ilustración del evento: icono y color de luz según de qué trate. */

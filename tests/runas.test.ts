@@ -74,25 +74,35 @@ describe('runas · recompensas garantizadas', () => {
     finishFight(run);
     return run;
   };
-  it('los élites (también las emboscadas) dan una recompensa rúnica a menudo pero no siempre, y de calidad de élite', () => {
-    let got = 0, total = 0;
+  it('los élites (también las emboscadas) dan SIEMPRE una recompensa rúnica de calidad de élite', () => {
+    let total = 0;
     for (let z = 0; z < 3; z++) for (let seed = 0; seed < 40; seed++) {
       const run = newRun(`E${seed}`, seed, P); run.zone = z; run.kind = 'elite';
       const h = run.heroes[0]!; h.runeOffers = [];
       run.combat = createCombat({ seed, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state; run.combat.over = 'win'; run.phase = 'combat';
       finishFight(run);
       total++;
+      // garantizada: desde el rework de la tienda las runas son el premio de los enemigos con nombre
       const o = h.runeOffers!.find((x) => x.src === 'elite');
-      if (!o) continue;
-      got++;
-      expect(o.runes).toHaveLength(3);
-      expect(o.runes.every((id) => RUNES[id]!.rarity >= 2 && RUNES[id]!.rarity <= 4)).toBe(true);
+      expect(o, `z${z} semilla ${seed}: el élite no dejó runa`).toBeDefined();
+      expect(o!.runes).toHaveLength(3);
+      // de calidad de élite: nunca común y nunca la legendaria exclusiva del jefe de la zona
+      expect(o!.runes.every((id) => RUNES[id]!.rarity >= 2 && RUNES[id]!.rarity <= 4), `z${z} semilla ${seed}: ${o!.runes.join(',')}`).toBe(true);
+      expect(o!.runes.some((id) => !!RUNES[id]!.boss || !!RUNES[id]!.final)).toBe(false);
     }
-    // ELITE_RUNE_CHANCE = 60%: ni todas ni casi ninguna
-    expect(got / total).toBeGreaterThan(0.4);
-    expect(got / total).toBeLessThan(0.8);
+    expect(total).toBe(120);
     const amb = newRun('AMB', 9, P); amb.kind = 'combat'; amb.ambush = true;
     expect(runeKindOf(amb)).toBe('elite');
+  });
+
+  it('un combate normal ya no deja runas: dejaron de ser un goteo aleatorio', () => {
+    for (let z = 0; z < 3; z++) for (let seed = 0; seed < 25; seed++) {
+      const run = newRun(`C${seed}`, seed, P); run.zone = z; run.kind = 'combat'; run.ambush = false;
+      const h = run.heroes[0]!; h.runeOffers = [];
+      run.combat = createCombat({ seed, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state; run.combat.over = 'win'; run.phase = 'combat';
+      finishFight(run);
+      expect(h.runeOffers, `z${z} semilla ${seed}`).toHaveLength(0);
+    }
   });
   it('todos los jefes dan una runa rara o mejor, con su runa exclusiva entre las opciones si la tiene', () => {
     for (let z = 0; z < 2; z++) {
