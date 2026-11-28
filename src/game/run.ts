@@ -30,7 +30,7 @@ import { validEmblem, validFrame, validTitle } from './cosmetics';
 import { catalogSpells, kitProblem } from '../content/spellCatalog';
 import { BRANCH_EVENTS, branchStarters, followUps, keyFlag, optionOpen, secretOpen, weakBossFlag } from '../content/branching';
 import { RUNES, RUNE_LIST, RUNE_SLOTS, runeUnitBonus, type RuneRarity } from '../core/runes';
-import { COMBAT_RUNE_CHANCE, ELITE_RUNE_CHANCE, SHRINE_RUNE_CHANCE, RUNE_PRICE, SOURCE_NAME, guaranteedOffer, makeOffer, migrateRunes, queueOffer, runeAction, type RuneOffer, type RuneOp, type RuneSource } from './runeLoot';
+import { SOURCE_NAME, guaranteedOffer, makeOffer, migrateRunes, queueOffer, runeAction, type RuneOffer, type RuneOp, type RuneSource } from './runeLoot';
 export type { RuneOffer, RuneSource } from './runeLoot';
 
 /** Una opción de la recompensa del jefe. */
@@ -258,6 +258,8 @@ export interface RunState extends RngBox {
 export const DIFF = { base: -0.4, perZone: 0.45 };
 export const POTION_PRICE = 25;
 export const POTION_HEAL = 0.3;
+/** Objetos de equipo que el mercader pone a la venta en cada visita (las runas ya no se venden). */
+export const SHOP_ITEMS = 6;
 
 function makeMap(box: RngBox, mods: string[] = []): ActMap {
   const m = makeActMap(box);
@@ -1134,13 +1136,11 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     run.event = { id: e.id, votes: {} };
     run.phase = 'event';
   } else if (node === 'shop') {
-    run.shop = Array.from({ length: 6 }, (): ShopSlot => {
+    run.shop = Array.from({ length: SHOP_ITEMS }, (): ShopSlot => {
       const item = genLoot(run, 'shop', 0, pick(run, run.heroes));
       return { item, price: priceOf(run, PRICE[item.rarity]), sold: false };
     });
-    // runas: una selección pequeña que cambia en cada visita y sube de calidad con la zona
-    const forSale = makeOffer(runeBox(run), { runes: [], runeBag: [] }, 'shop', { zone: run.zone, size: 2 });
-    for (const id of forSale.runes) run.shop.push({ rune: id, price: priceOf(run, RUNE_PRICE[RUNES[id]!.rarity]), sold: false });
+    // El mercader NO vende runas: son el premio de vencer a un élite o a un jefe de zona (y la runa inicial).
     // consumibles: no se agotan (cada uno compra los suyos)
     if (run.pact !== 'ayuno') for (const id of ['c_vida', 'c_fuego', 'c_humo', 'c_resu']) run.shop.push({ consumable: id, price: priceOf(run, CONSUMABLES[id]!.price), sold: false });
     run.phase = 'shop';
@@ -1155,8 +1155,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   } else if (node === 'shrine') {
     // H4: el Santuario mejora uno de tus hechizos (las bendiciones de clase pasan a ser la recompensa de los jefes)
     for (const h of run.heroes) h.bossOffer ??= buildBossOffer(run, h, { size: shrineSize(run, h) });
-    // algunos santuarios también ofrecen runas (de calidad alta)
-    if (rand(runeBox(run)) < SHRINE_RUNE_CHANCE) for (const h of run.heroes) giveRuneOffer(run, h, 'shrine');
+    // El santuario ya no reparte runas: solo templa hechizos. Las runas vienen de élites, jefes y la runa inicial.
     enterRoom(run, 'shrine');
   }
   return [];
@@ -1303,10 +1302,12 @@ export function finishFight(run: RunState): void {
     h.hp = left <= 0 ? Math.max(Math.ceil(max * 0.3), Math.ceil(max * healPct)) : Math.min(max, left + Math.ceil(max * healPct));
     h.gold += gold;
     h.stats.maxGold = Math.max(h.stats.maxGold, h.gold);
-    // runas: GARANTIZADAS tras cada élite (y emboscada) y cada jefe; el jefe final, excepcional; a veces tras un combate normal
+    // Runas: solo las sueltan los enemigos con nombre, y entonces SIEMPRE. Un élite (o una emboscada), un jefe de zona
+    // y el jefe final garantizan su oferta; un combate normal ya no deja ninguna (la tienda tampoco las vende).
+    // Ojo: la runa exclusiva del jefe solo se pasa en jefe y jefe final; un élite nunca debe ofrecerla.
     const rk = runeKindOf(run);
-    const ro = rk === 'combat' ? (rand(runeBox(run)) < COMBAT_RUNE_CHANCE(run.zone) ? queueOffer(h, makeOffer(runeBox(run), h, 'combat', { zone: run.zone })) : null)
-      : rk === 'elite' ? (rand(runeBox(run)) < ELITE_RUNE_CHANCE ? guaranteedOffer(runeBox(run), h, 'elite', run.zone) : null)
+    const ro = rk === 'combat' ? null
+      : rk === 'elite' ? guaranteedOffer(runeBox(run), h, 'elite', run.zone)
       : guaranteedOffer(runeBox(run), h, rk, run.zone, bossOf(run).id);
     const rl = runeLoot(h, ro);
     if (rl) { extra.push(`${h.name}: ${rl.name}`); loot.push(rl); }

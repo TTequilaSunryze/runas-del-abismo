@@ -1702,3 +1702,214 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   .stage.blesswin > .evhint { margin-top: auto; }
   .stage.blesswin > .evhint + .evopts { margin-top: 4px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LA TIENDA DEL MERCADER
+   Ventana modular flotante sobre la escena: cabecera (mercader + bolsa),
+   expositor de cartas y pie de acciones. Cada carta es una pieza física con
+   marco de hierro y filigrana del color de su rareza.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.shopwin {
+  --wgold: #e3b04b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 3px solid var(--iron);
+  border-radius: 6px;
+  /* el local del mercader al fondo, muy apagado, para que las cartas manden.
+     --wbg lo inyecta shopview.ts con import.meta.env.BASE_URL: la base de Vite es relativa. */
+  background:
+    linear-gradient(180deg, rgba(14, 11, 9, .93), rgba(10, 8, 7, .97)),
+    var(--noise),
+    var(--wbg, none) center 28% / cover no-repeat,
+    var(--bg);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, .7),
+    inset 0 1px 0 rgba(255, 230, 180, .07),
+    inset 0 0 120px rgba(0, 0, 0, .75),
+    0 14px 40px rgba(0, 0, 0, .6);
+}
+/* remaches de hierro en las cuatro esquinas de la ventana */
+.shopwin::before {
+  content: ''; position: absolute; inset: 5px; pointer-events: none; border-radius: 3px;
+  border: 1px solid rgba(227, 176, 75, .14);
+  background:
+    radial-gradient(circle at 5px 5px, var(--iron-hi) 2px, #2a241f 3px, transparent 3.5px) top left / 14px 14px no-repeat,
+    radial-gradient(circle at 9px 5px, var(--iron-hi) 2px, #2a241f 3px, transparent 3.5px) top right / 14px 14px no-repeat,
+    radial-gradient(circle at 5px 9px, var(--iron-hi) 2px, #2a241f 3px, transparent 3.5px) bottom left / 14px 14px no-repeat,
+    radial-gradient(circle at 9px 9px, var(--iron-hi) 2px, #2a241f 3px, transparent 3.5px) bottom right / 14px 14px no-repeat;
+}
+
+/* ── cabecera: el mercader habla, y a la derecha la bolsa del grupo ────────── */
+.shophead {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 10px 12px; border: 2px solid var(--edge); border-radius: 4px;
+  background: var(--noise), linear-gradient(180deg, rgba(58, 44, 30, .85), rgba(26, 20, 15, .92));
+}
+.wkeeper {
+  width: 72px; height: 72px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 22%;
+  image-rendering: pixelated;
+  border: 2px solid rgba(255, 150, 70, .65);
+  box-shadow: 0 0 0 2px #0b0806, 0 0 22px rgba(255, 120, 40, .3);
+}
+.wkeeper-say { flex: 1; min-width: 200px; }
+.wkeeper-name { font-family: var(--head); font-size: 18px; color: #ffb36a; letter-spacing: 1px; text-shadow: 0 2px 0 #000; }
+.wkeeper-say p { margin: 3px 0 0; font-size: 14px; font-style: italic; color: #e4d2ae; text-shadow: 0 1px 3px #000; }
+
+.wpurse { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: help; }
+.wpurse-lbl { font-family: var(--head); font-size: 12px; letter-spacing: 2px; color: #c9a86a; text-transform: uppercase; }
+.wpurse-h {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 13px;
+  padding: 4px 9px; border: 1px solid var(--edge); border-radius: 3px;
+  background: rgba(0, 0, 0, .45); color: var(--dim);
+}
+.wpurse-h b { color: var(--txt); font-weight: 600; }
+.wpurse-h.is-me { border-color: var(--wgold); color: var(--wgold); background: rgba(227, 176, 75, .1); }
+.wpurse-h.is-me b { color: var(--wgold); }
+
+/* ── expositor ────────────────────────────────────────────────────────────── */
+.shopbody { display: flex; flex-direction: column; gap: 6px; }
+.wshelf-lbl {
+  font-family: var(--head); font-size: 13px; letter-spacing: 2px; color: #c9a86a; text-transform: uppercase;
+  border-bottom: 1px solid rgba(227, 176, 75, .18); padding-bottom: 3px; margin-top: 6px;
+}
+/* 3 columnas: el expositor trae 6 piezas, así caen en dos filas llenas (3+3) sin cartas huérfanas */
+.wshelf { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-items: stretch; }
+@media (min-width: 900px) { .wshelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .wshelf { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ── la carta ─────────────────────────────────────────────────────────────── */
+.wcard {
+  --rc: #6a6485;                       /* color de la rareza: marco, filigrana y nombre */
+  position: relative; display: flex; flex-direction: column; gap: 7px;
+  padding: 10px 10px 9px; border: 2px solid var(--rc); border-radius: 5px;
+  background: var(--noise), linear-gradient(170deg, rgba(48, 38, 28, .96), rgba(22, 17, 13, .98));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 230, 180, .06), 0 5px 14px rgba(0, 0, 0, .5);
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+}
+/* filigrana interior en el color de la rareza */
+.wcard::before {
+  content: ''; position: absolute; inset: 4px; pointer-events: none; border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--rc) 28%, transparent);
+}
+/* hover: la carta se eleva y se le enciende el perímetro */
+.wcard:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--rc) 75%, #fff);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 230, 180, .1),
+    0 10px 24px rgba(0, 0, 0, .6),
+    0 0 0 1px color-mix(in srgb, var(--rc) 55%, transparent),
+    0 0 20px color-mix(in srgb, var(--rc) 35%, transparent);
+}
+.wcard.is-sold { opacity: .42; filter: grayscale(.65); }
+.wcard.is-sold:hover { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .7), 0 5px 14px rgba(0, 0, 0, .5); }
+
+/* rarezas: 0 común · 1 poco común · 2 raro · 3 legendario */
+.wcard.wr0 { --rc: #8c8372; }
+.wcard.wr1 { --rc: #5a97e8; }
+.wcard.wr2 { --rc: #c77dff; }
+.wcard.wr3 { --rc: #e3b04b; }
+/* la legendaria además respira */
+.wcard.wr3 { animation: wlegend 3.4s ease-in-out infinite; }
+@keyframes wlegend {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .7), 0 5px 14px rgba(0, 0, 0, .5), 0 0 12px rgba(227, 176, 75, .18); }
+  50%      { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .7), 0 5px 14px rgba(0, 0, 0, .5), 0 0 22px rgba(227, 176, 75, .4); }
+}
+
+/* cabecera de la carta: icono de categoría + nombre */
+.wcard-head { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.wcat {
+  flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 17px; cursor: help;
+  border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent); border-radius: 3px;
+  background: rgba(0, 0, 0, .45);
+}
+.wname {
+  margin: 0; font-family: var(--head); font-size: 15px; line-height: 1.2; letter-spacing: .5px;
+  color: var(--rc); text-shadow: 0 2px 0 #000; word-break: break-word;
+}
+
+/* cuerpo: la ilustración, destacada sobre un hueco oscuro.
+   overflow:hidden es necesario: los iconos se amplían y sin recorte se salen del marco. */
+.wcard-art {
+  display: grid; place-items: center; height: 84px; border-radius: 4px; overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, .6);
+  background:
+    radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--rc) 16%, transparent), transparent 62%),
+    linear-gradient(180deg, rgba(8, 6, 5, .9), rgba(16, 12, 9, .95));
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, .85);
+}
+.wcard-art .wart-in { display: grid; place-items: center; transform: scale(1.25); image-rendering: pixelated; }
+.wcard-art .wart-emo { font-size: 34px; transform: none; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--rc) 60%, transparent)); }
+/* el icono del objeto manda sobre su tamaño por defecto para que llene el hueco sin desbordarlo */
+.wcard-art .ico.art { width: 56px; height: 56px; }
+
+.wrar { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--rc); opacity: .85; }
+
+/* viñetas de estadística: etiqueta a la izquierda, número a la derecha */
+.wcard-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.wstat {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px;
+  padding: 2px 5px; border-radius: 3px; background: rgba(0, 0, 0, .3);
+}
+.wstat-n { color: var(--dim); }
+.wstat[data-tip] { cursor: help; border-left: 2px solid color-mix(in srgb, var(--rc) 55%, transparent); }
+.wstat[data-tip]:hover { background: rgba(227, 176, 75, .1); }
+.wstat-wide { display: block; color: var(--txt); line-height: 1.4; }
+
+.wpassive { font-size: 12.5px; color: var(--gold); cursor: help; padding: 3px 5px; border-radius: 3px; background: rgba(227, 176, 75, .09); }
+
+/* comparación con lo equipado */
+.wcompare { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11.5px; padding-top: 2px; border-top: 1px dashed rgba(255, 255, 255, .1); }
+.wcompare .up { color: var(--grn); }
+.wcompare .down { color: var(--red); }
+.wcompare.free { color: var(--grn); }
+.wcompare.same { color: var(--dim); }
+
+/* pie: precio a la izquierda, botón a la derecha */
+.wcard-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.wprice { display: inline-flex; align-items: center; gap: 4px; font-family: var(--head); font-size: 16px; letter-spacing: 1px; }
+.wprice .wcoin { font-style: normal; font-size: 13px; }
+.wprice.is-ok { color: var(--wgold); text-shadow: 0 0 10px rgba(227, 176, 75, .5), 0 2px 0 #000; }
+.wprice.is-poor { color: var(--red); cursor: help; }
+.wprice.is-sold { color: var(--dim); text-decoration: line-through; }
+.wshort { font-style: normal; font-size: 11px; opacity: .85; }
+.wbuy { padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+
+/* sello de AGOTADO, estampado en diagonal */
+.wseal {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-14deg); pointer-events: none;
+  font-family: var(--head); font-size: 24px; letter-spacing: 5px; text-transform: uppercase;
+  color: rgba(232, 88, 79, .92); padding: 5px 16px;
+  border: 3px solid rgba(232, 88, 79, .75); border-radius: 4px;
+  background: rgba(10, 6, 6, .5);
+  text-shadow: 0 2px 0 #000; box-shadow: 0 0 20px rgba(0, 0, 0, .7);
+}
+
+/* ── pie de la ventana ────────────────────────────────────────────────────── */
+.shopfoot {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px; border: 2px solid var(--edge); border-radius: 4px;
+  background: var(--noise), linear-gradient(180deg, rgba(34, 27, 20, .85), rgba(20, 16, 12, .92));
+}
+.shopfoot .advance { margin: 0; }
+
+/* ── pantallas estrechas ──────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .shopwin { padding: 10px; gap: 8px; }
+  .shophead { gap: 10px; padding: 8px; }
+  .wkeeper { width: 54px; height: 54px; }
+  .wkeeper-name { font-size: 15px; }
+  .wshelf { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+  .wcard-art { height: 66px; }
+  .wseal { font-size: 18px; letter-spacing: 3px; }
+}
+
+/* respeta a quien pide menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .wcard, .wcard.wr3 { transition: none; animation: none; }
+  .wcard:hover { transform: none; }
+}

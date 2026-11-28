@@ -4,8 +4,21 @@ import { pick, rand, shuffle, type RngBox } from '../core/rng';
 import { RUNES, RUNE_LIST, RUNE_RESERVE, RUNE_SLOTS, cleanRunes, equipProblem, type RuneDef, type RuneRarity } from '../core/runes';
 import { RELIC_REFUND, RELIC_TO_RUNE } from '../core/runeCatalog';
 
-/** De dónde sale una oferta de runas. */
+/**
+ * De dónde sale una oferta de runas.
+ *
+ * Fuentes vivas (las únicas que se generan desde el rework de la tienda):
+ * - `start`: la runa inicial de la expedición.
+ * - `elite` / `boss` / `final`: recompensa **garantizada** al eliminar al enemigo.
+ * - `event`: decisiones narrativas que prometen una runa en su propio texto.
+ *
+ * Fuentes heredadas (`combat`, `chest`, `shrine`, `shop`): ya no se generan, pero el tipo y
+ * `SOURCE_NAME` las conservan para que las partidas guardadas con ofertas pendientes de esas
+ * fuentes sigan abriéndose y resolviéndose con su etiqueta correcta (retrocompatibilidad).
+ */
 export type RuneSource = 'start' | 'combat' | 'elite' | 'boss' | 'final' | 'chest' | 'shrine' | 'event' | 'shop';
+/** Fuentes que el juego genera hoy. Las demás solo llegan desde partidas antiguas. */
+export type LiveRuneSource = 'start' | 'elite' | 'boss' | 'final' | 'event';
 export const SOURCE_NAME: Record<RuneSource, string> = {
   start: 'Runa inicial', combat: 'Runa del combate', elite: 'Runa del élite', boss: 'Runa del jefe', final: 'Runa del jefe final',
   chest: 'Runa del cofre', shrine: 'Runa del santuario', event: 'Runa del evento', shop: 'Runa comprada',
@@ -38,21 +51,13 @@ export const RARITY_WEIGHTS: Record<RuneSource, [number, number, number, number,
   final: [0, 0, 0, 0, 1],
 };
 /**
- * Frecuencia de las runas (ajuste «menos runas»: salían en casi todos los combates). Los jefes siguen siendo una recompensa
- * garantizada; élites, cofres y santuarios las dan a menudo pero no siempre, y un combate normal muy de vez en cuando.
+ * Frecuencia de las runas tras el rework de la tienda: las runas dejan de ser un goteo aleatorio y pasan a ser
+ * el premio de vencer a un enemigo con nombre. Élites, jefes y el jefe final las dan **siempre**; el resto de
+ * nodos (combates normales, cofres y santuarios) ya no las sueltan. Los eventos narrativos que las prometen en
+ * su texto las siguen dando, porque ahí es el jugador quien las elige a cambio de algo.
  */
-/** Probabilidad de que un combate normal suelte una runa menor (no deben ser la fuente principal). */
-export const COMBAT_RUNE_CHANCE = (zone: number): number => Math.min(0.12, 0.05 + 0.02 * zone);
-/** Probabilidad de que un élite (o una emboscada) dé una oferta rúnica. */
-export const ELITE_RUNE_CHANCE = 0.6;
-/** Probabilidad de que un cofre guarde una runa para cada uno (sube con la zona). */
-export const CHEST_RUNE_CHANCE = (zone: number): number => Math.min(0.55, 0.25 + 0.1 * zone);
-/** Probabilidad de que un santuario ofrezca además una runa. */
-export const SHRINE_RUNE_CHANCE = 0.35;
 /** Opciones por oferta. */
 export const OFFER_SIZE: Record<RuneSource, number> = { start: 3, combat: 2, chest: 2, event: 3, shop: 1, shrine: 3, elite: 3, boss: 3, final: 3 };
-/** Precio en oro de una runa en la tienda, por rareza. */
-export const RUNE_PRICE: Record<RuneRarity, number> = { 1: 60, 2: 95, 3: 150, 4: 230, 5: 400 };
 
 /** Tira una rareza con los pesos de la fuente (la zona sube un poco las altas, nunca la legendaria fuera de jefes). */
 export function rollRarity(box: RngBox, src: RuneSource, zone = 0): RuneRarity {
