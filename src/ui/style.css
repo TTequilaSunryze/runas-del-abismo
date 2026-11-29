@@ -102,7 +102,8 @@ input { font: inherit; background: #000; color: var(--txt); border: 2px solid va
 .ini i { position: absolute; left: 0; bottom: 0; height: 3px; background: currentColor; }
 .ini.on { border-color: var(--gold); background: #3a2c1a; transform: translateY(1px); }
 .stage { display: flex; justify-content: center; }
-canvas { --ar: 1.7; width: min(100%, calc((100vh - 268px) * var(--ar))); display: block; border: 2px solid var(--edge); border-radius: 8px; image-rendering: pixelated; background: #000; cursor: pointer; }
+/* pixel art nítido al escalar el lienzo: las dos primeras para Firefox y Safari antiguos, que no conocen `pixelated` */
+canvas { --ar: 1.7; width: min(100%, calc((100vh - 268px) * var(--ar))); display: block; border: 2px solid var(--edge); border-radius: 8px; image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; image-rendering: pixelated; background: #000; cursor: pointer; }
 .turn { font-weight: bold; }
 .turn.mine { color: var(--gold); }
 .hud { display: flex; gap: 8px; align-items: stretch; }

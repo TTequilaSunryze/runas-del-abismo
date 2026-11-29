@@ -8,7 +8,7 @@ import { CRIT_FLAT, castProblem, current, essenceNeed, furyCrit, furyPower, impl
 import { coneCells } from '../core/combat/marks';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
 import { alive, dist, hasLineOfSight, reachable } from '../core/combat/grid';
-import type { CombatState, GameEvent, Pos, Unit } from '../core/state';
+import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../core/state';
 import type { Session } from '../game/session';
 import { PLAYER_COLORS, drawUnit, isModel, lookKind } from './sprites';
 import { lookOf } from './looks';
@@ -26,6 +26,7 @@ function statusIcon(k: string): HTMLImageElement | null {
 }
 import { ANIM_FRAMES, animFor, type Anim } from './models';
 import { FxLayer, fxCells, recipeFor } from './fx';
+import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, type GridRig } from './gridrig';
 
 const TILE = 56;
 /** margen superior: los muros y los personajes sobresalen por arriba de su casilla */
@@ -112,12 +113,6 @@ type SheetAnim = 'idle' | 'walk' | 'attack' | 'hurt' | 'death' | 'cast' | 'trans
  */
 interface Sheet {
   img: Partial<Record<SheetAnim, HTMLImageElement | null>>; frames: Partial<Record<SheetAnim, number>>; size: number; foot: [number, number]; scale: number; dirs: 8 | 1;
-  /**
-   * Hoja en cuadrícula (las láminas 4×4 de los héroes): UNA sola imagen en la que la fila es el
-   * estado y la columna el fotograma, en vez de una imagen por animación con las filas por dirección.
-   * Este mapa dice en qué fila vive cada estado; `sheetFrame` lo usa en lugar de la dirección.
-   */
-  grid?: Partial<Record<SheetAnim, number>>;
   /** duración de ataque/lanzamiento (ms) y en qué fracción sale el proyectil */
   actMs?: number; release?: number;
   /** alto real del dibujo sobre los pies (píxeles de la hoja), para poner la barra de vida encima */
@@ -134,27 +129,6 @@ const sheet = (name: string, frames: Sheet['frames'], size = 96, foot: [number, 
   frames, size, foot, scale, dirs,
 });
 
-/**
- * Hoja en cuadrícula de 4×4 (`public/iso/units/<name>_grid.png`), el formato de las láminas nuevas
- * de los héroes: fila = estado, columna = fotograma, celdas de `GRID_CELL` con los pies en la base.
- *
- * `rows` dice qué estado hay en cada fila, porque no todas las láminas traen el mismo orden: por
- * defecto 0 reposo, 1 habilidad, 2 ataque y 3 reacción, pero alguna invierte ataque y habilidad.
- * Los estados que la lámina no trae (andar, muerte) se quedan sin fila: `sheetFrame` recae en el
- * reposo, así el personaje nunca desaparece.
- */
-const GRID_CELL = 112;
-const GRID_FRAMES = 4;
-function gridSheet(name: string, rows: Partial<Record<SheetAnim, number>>, scale = 1, foot: [number, number] = [GRID_CELL / 2, GRID_CELL - 4]): Sheet {
-  const img = art(`iso/units/${name}_grid.png`);
-  const anims = Object.keys(rows) as SheetAnim[];
-  return {
-    img: Object.fromEntries(anims.map((a) => [a, img])) as Sheet['img'],
-    frames: Object.fromEntries(anims.map((a) => [a, GRID_FRAMES])) as Sheet['frames'],
-    grid: rows,
-    size: GRID_CELL, foot, scale, dirs: 1,
-  };
-}
 const withHead = (s: Sheet, head: number): Sheet => ({ ...s, head });
 /** qué enemigos usan una hoja (por su clase) */
 const SHEETS: Record<string, Sheet> = {
@@ -214,24 +188,65 @@ const HERO_SHEETS: Record<string, Sheet> = {
   },
   // a 3×: unos 96 px de alto; tensa el arco y suelta la flecha en el 7.º fotograma (de 7)
   arquero: { ...sheet('archer', { idle: 4, walk: 8, attack: 7, cast: 4, hurt: 2, death: 8 }, 64, [32, 48], 3, 1), actMs: 800, release: 6 / 7, arrow: art('iso/units/archer_arrow.png'), arrowY: 23, head: 32 },
-  // Láminas 4×4: fila 0 reposo, 1 habilidad, 2 ataque, 3 reacción. El Pistolero las trae al revés
-  // (dispara en la fila 1 y apunta en la 2), así que su mapa invierte ataque y habilidad.
-  // `head` = alto real del dibujo sobre los pies, medido en la lámina (tools/measure_grid.py)
-  barbaro: { ...gridSheet('barbaro', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 73, actMs: 800, release: 2 / 4 },
-  carcelero: { ...gridSheet('carcelero', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 76, actMs: 850, release: 2 / 4 },
-  arquitecto: { ...gridSheet('arquitecto', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 104, actMs: 900, release: 2 / 4 },
-  acechador: { ...gridSheet('acechador', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 104, actMs: 700, release: 2 / 4 },
-  esferas: { ...gridSheet('esferas', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 104, actMs: 900, release: 2 / 4 },
-  pistolero: { ...gridSheet('pistolero', { idle: 0, attack: 1, cast: 2, hurt: 3 }), head: 103, actMs: 700, release: 1 / 4 },
 };
-/** Esferas Oscuras de la Tejedora: bucle de 4 fotogramas en una sola fila. */
-const ORB_SHEET = art('iso/units/orbe_grid.png');
-const ORB_CELL = 112;
 const sheetOf = (u: { kind: string; team: string; summoner?: number; phase?: number }): Sheet | undefined =>
   u.team === 'enemy' ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`]) || SHEETS[u.kind] : u.summoner === undefined ? HERO_SHEETS[u.kind] : undefined;
 /** Para la vista previa del creador: hoja de un enemigo o héroe (imágenes, nº de fotogramas y tamaño de celda). */
 export const sheetPreview = (kind: string, hero = false): { img: Sheet['img']; frames: Sheet['frames']; size: number } | undefined => { const s = hero ? HERO_SHEETS[kind] : SHEETS[kind]; return s && { img: s.img, frames: s.frames, size: s.size }; };
 const sheetReady = (s: Sheet): boolean => Object.values(s.img).every((i) => ready(i ?? null));
+
+// ---------------------------------------------------------------- láminas en rejilla (src/render/gridrig.ts)
+/** Imágenes de las láminas en rejilla, pedidas una sola vez (null mientras cargan). */
+const RIG_IMG = new Map<string, HTMLImageElement | null>();
+function rigImage(file: string): HTMLImageElement | null {
+  if (!RIG_IMG.has(file)) RIG_IMG.set(file, art(file));
+  const i = RIG_IMG.get(file) ?? null;
+  return ready(i) ? i : null;
+}
+// se piden al cargar el módulo, para que estén listas cuando empiece el combate
+for (const r of [...Object.values(GRID_RIGS), ORB_RIG, SEED_RIG]) rigImage(r.file);
+/** Lámina en rejilla de una unidad: los héroes con lámina nueva, en cualquier bando (némesis y duelos también). */
+const gridOf = (u: { kind: string; summoner?: number }): GridRig | undefined => (u.summoner === undefined ? GRID_RIGS[u.kind] : undefined);
+/** Contorno de luz: separa a los héroes oscuros del suelo de la cripta (desplazamientos en píxeles de pantalla). */
+const RIM: ReadonlyArray<readonly [number, number]> = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+/** Sin fila de herido: cuánto dura el retroceso al recibir un golpe. */
+const RECOIL_MS = 260;
+/** Furia a partir de la cual el bárbaro arde con su aura (la misma que ya lo tiñe de rojo). */
+const FURY_AURA = 60;
+
+/** Silueta de una lámina en un color (contorno de los héroes, la Sombra del acechador replicando), con caché. */
+const silhouettes = new Map<string, HTMLCanvasElement>();
+function silhouette(img: HTMLImageElement, color: string): HTMLCanvasElement {
+  const key = `${img.src}|${color}`;
+  const hit = silhouettes.get(key);
+  if (hit) return hit;
+  const cv = document.createElement('canvas');
+  cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+  const g = cv.getContext('2d')!;
+  g.drawImage(img, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color; g.fillRect(0, 0, cv.width, cv.height);
+  silhouettes.set(key, cv);
+  return cv;
+}
+
+/** Alto del personaje sobre sus pies (px de la lámina), medido en su primer dibujo de reposo: pone la barra de vida. */
+const rigHeads = new Map<string, number>();
+function rigHead(rig: GridRig, img: HTMLImageElement): number {
+  const hit = rigHeads.get(rig.file);
+  if (hit !== undefined) return hit;
+  const { w, h } = frameSize(img, rig.cols, rig.rows);
+  const a = rig.anims[rig.idle]!, W = Math.round(w), H = Math.round(h);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(img, (a.frames?.[0] ?? 0) * w, a.row * h, w, h, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data;
+  let top = H;
+  for (let y = 0; y < H && top === H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]! > 128) { top = y; break; }
+  const head = Math.max(0, rig.foot[1] * h - top);
+  rigHeads.set(rig.file, head);
+  return head;
+}
 
 /** Clases con retrato ilustrado propio (public/heroes/<clase>_retrato.jpg): la apariencia actual de los héroes. */
 const HERO_PORTRAITS: ReadonlySet<string> = new Set(['zorro', 'esferas', 'acechador', 'carcelero', 'barbaro', 'arquitecto', 'pistolero', 'arquero']);
@@ -435,6 +450,15 @@ export class Board {
   private rings: Ring[] = [];
   private spins = new Map<number, number>();
   private ghosts: Ghost[] = [];
+  /** Semillas oscuras vivas en el último dibujo (para ver cuáles desaparecen y hacerlas estallar). */
+  private seedSeen = new Map<number, Pos>();
+  /** Explosiones de Semillas: antes de `t0` la semilla sigue en su sitio; después, su detonación. */
+  private blasts: Array<{ x: number; y: number; t0: number }> = [];
+  /** Momento del golpe de la última Implosión, para que la semilla estalle a la vez que la Tejedora detona. */
+  private blastAt = 0;
+  /** Rayos entre Semillas del último dibujo, y los que siguen encendidos hasta que estallen sus semillas. */
+  private beamSeen = new Map<string, { a: Pos; b: Pos }>();
+  private beamGhosts: Array<{ a: Pos; b: Pos; until: number }> = [];
   private lunge = new Map<number, { t0: number; dx: number; dy: number }>();
   /** animación de hechizo en curso (modelos animados) */
   private acts = new Map<number, { t0: number; anim: Anim; ms?: number; spell?: string }>();
@@ -454,6 +478,143 @@ export class Board {
   private arrows: Array<{ img: HTMLImageElement; from: Pos; at: Pos; t0: number; dur: number; lift: number }> = [];
   private faceLeft = new Map<number, boolean>();
   /** Semilla oscura: un orbe que late; pasa de violeta a rojo encendido según lo que ha crecido (0 a +10). */
+  /** Pies de la casilla (x, y) en pantalla y ancho de casilla en pantalla, en las dos vistas. */
+  private rigAnchor(c: CombatState, x: number, y: number): { px: number; py: number; tile: number } {
+    if (this.iso) { const p = this.top(c, x + 0.5, y + 0.5); return { px: p.x, py: p.y + ISO_FOOT, tile: ISO_W }; }
+    return { px: (x + 0.5) * TILE + this.shake[0], py: (y + 1) * TILE - 6 + PAD + this.shake[1], tile: TILE };
+  }
+
+  /**
+   * Un fotograma de una lámina en rejilla con los pies (o el centro, si es un efecto) en la casilla (x, y).
+   * El fotograma se mide en la imagen (ancho / columnas, alto / filas) y se escala a la casilla en pantalla
+   * (ancho de casilla / tilePx), con el suavizado apagado para que el pixel art no se emborrone.
+   * Conserva la transformación de quien llama.
+   */
+  private gridFrame(c: CombatState, img: HTMLImageElement, cols: number, rows: number, row: number, col: number, x: number, y: number,
+    o: { tilePx: number; foot: readonly [number, number]; flip?: boolean; alpha?: number; dx?: number; lift?: number; rim?: string; tint?: string; flash?: boolean; gray?: boolean; scale?: number; glow?: number; shade?: { color: string; k: number } }): void {
+    const { w, h } = frameSize(img, cols, rows);
+    const a = this.rigAnchor(c, x, y), k = (a.tile / o.tilePx) * (o.scale ?? 1), g = this.g;
+    const sx = col * w, sy = row * h, dx = -o.foot[0] * w * k, dy = -o.foot[1] * h * k, dw = w * k, dh = h * k, alpha = o.alpha ?? 1;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = false;
+    g.translate(Math.round(a.px + (o.dx ?? 0)), Math.round(a.py - (o.lift ?? 0)));
+    if (o.flip) g.scale(-1, 1);
+    if (o.gray) g.filter = 'grayscale(1) brightness(0.7)';
+    if (o.rim) { const sil = silhouette(img, o.rim); g.globalAlpha = alpha * 0.6; for (const [ox, oy] of RIM) g.drawImage(sil, sx, sy, w, h, dx + ox, dy + oy, dw, dh); }
+    g.globalAlpha = alpha;
+    g.drawImage(o.tint ? silhouette(img, o.tint) : img, sx, sy, w, h, dx, dy, dw, dh);
+    // oscurecido conservando el detalle: la silueta de color encima, a medias (sin ctx.filter, que Safari no tiene)
+    if (o.shade) { g.globalAlpha = alpha * o.shade.k; g.drawImage(silhouette(img, o.shade.color), sx, sy, w, h, dx, dy, dw, dh); g.globalAlpha = alpha; }
+    if (o.flash || o.glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = alpha * (o.flash ? 0.55 : o.glow!); g.drawImage(img, sx, sy, w, h, dx, dy, dw, dh); }
+    g.restore();
+  }
+
+  /** Hacia dónde mira un héroe con lámina en rejilla: al objetivo mientras actúa, hacia donde va, o al rival más cercano. */
+  private gridFacesLeft(c: CombatState, u: Unit, s: Pos, moving: boolean, acting: boolean): boolean {
+    if (!this.iso) return this.faceLeft.get(u.id) ?? u.team !== 'hero';
+    const lg = this.lunge.get(u.id);
+    let dir = this.facing.get(u.id);
+    if (acting && lg) dir = sheetDir(lg.dx, lg.dy);
+    else if (moving) { const sg = this.walkSeg.get(u.id); dir = sg ? sheetDir(sg.dx, sg.dy) : sheetDir(u.pos.x - s.x, u.pos.y - s.y); }
+    else if (!acting) {
+      let best: Unit | undefined, bd = 1e9;
+      for (const o of c.units) if (o.hp > 0 && o.team !== u.team) { const d = Math.abs(o.pos.x - u.pos.x) + Math.abs(o.pos.y - u.pos.y); if (d < bd) { bd = d; best = o; } }
+      if (best) dir = sheetDir(best.pos.x - u.pos.x, best.pos.y - u.pos.y);
+    }
+    dir ??= 0;
+    this.facing.set(u.id, dir);
+    return [4, 5, 6, 7].includes(dir);
+  }
+
+  /**
+   * Héroe con lámina en rejilla (src/render/gridrig.ts): la secuencia del hechizo en curso (p. ej. canalizar y
+   * detonar), la reacción al golpe, la voltereta al desplazarse o el reposo (con aura si arde de Furia).
+   * Devuelve su alto en pantalla, para poner encima la barra de vida.
+   */
+  private drawGridUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, img: HTMLImageElement, now: number, moving: boolean, heroIdx: number | undefined): number {
+    const ac = this.acts.get(u.id);
+    let f: { row: number; col: number; anim?: string } | null = ac && now >= ac.t0 ? rigFrame(rig, rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)), now - ac.t0) : null;
+    const acting = !!f;
+    const since = now - (this.hurtAt.get(u.id) ?? -1e9);
+    let recoil = 0;
+    // el golpe puede estar programado para el impacto (hurtAt en el futuro): hasta entonces, nada de reacción
+    if (!f && since >= 0 && since < Math.max(hurtMs(rig), RECOIL_MS)) {
+      if (rig.hurt) f = rigFrame(rig, [rig.hurt], since);
+      // sin fila de herido (carcelero, acechador, pistolero): retrocede un instante; el destello lo pone `flashing`
+      else recoil = Math.sin(Math.min(1, since / RECOIL_MS) * Math.PI) * 6;
+    }
+    if (!f && moving) {
+      const wk = this.walks.get(u.id);
+      f = rig.move && wk && now < wk.end ? rigSpan(rig, rig.move, (now - wk.t0) / Math.max(1, wk.end - wk.t0)) : rigLoop(rig, rig.idle, now * 1.8, u.id * 397);
+    }
+    if (!f) { const loop = rig.furious && (u.fury ?? 0) >= FURY_AURA ? rig.furious : rig.idle; f = { ...rigLoop(rig, loop, now, u.id * 397), anim: loop }; }
+    const flip = this.gridFacesLeft(c, u, s, moving, acting);
+    const rim = u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
+    this.gridFrame(c, img, rig.cols, rig.rows, f.row, f.col, s.x, s.y,
+      { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, rim, alpha: u.statuses.invis ? 0.4 : 1, flash: this.flashing(u.id, now),
+        glow: f.anim ? rig.glow?.[f.anim] : undefined });
+    return rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
+  }
+
+  /**
+   * La Sombra del acechador con su lámina: la silueta de humo con los ojos encendidos que dibujó el artista.
+   * Cuando su dueño golpea, la Sombra replica el mismo ataque, en negro. Devuelve false si no hay lámina
+   * (entonces la dibuja la capa de marcas con el modelo de siempre).
+   */
+  private drawShadowSprite(c: CombatState, m: BoardMark, now: number): boolean {
+    const o = c.units.find((x) => x.id === m.owner);
+    const so = o ? gridOf(o) : undefined, img = so ? rigImage(so.file) : null;
+    if (!o || !so?.shadow || !img) return false;
+    const ac = this.acts.get(o.id), spell = ac?.spell, dmg = !!(spell && SPELLS[spell]?.dmg);
+    const f = ac && dmg && now >= ac.t0 ? rigFrame(so, rigSequence(so, spell, true), now - ac.t0) : null;
+    this.gridFrame(c, img, so.cols, so.rows, f ? f.row : so.shadow.row, f ? f.col : so.shadow.col, m.pos.x, m.pos.y,
+      { tilePx: so.tilePx, foot: so.foot, flip: this.iso && [4, 5, 6, 7].includes(this.facing.get(o.id) ?? 0), alpha: f ? 0.9 : 0.86 + 0.08 * Math.sin(now / 240 + m.id), shade: f ? { color: '#160a26', k: 0.66 } : undefined, rim: '#a46bff' });
+    return true;
+  }
+
+  /** Semilla oscura con su lámina: late en bucle y se enciende de violeta a rojo según lo que ha crecido (0 a +10). */
+  private drawSeedSprite(c: CombatState, u: Unit, s: Pos, now: number): boolean {
+    const img = rigImage(SEED_RIG.file);
+    if (!img) return false;
+    const a = this.rigAnchor(c, s.x, s.y), lift = a.tile * 0.34, k = Math.min(1, (u.seed ?? 0) / 10), g = this.g;
+    const cy = a.py - lift, r = a.tile * 0.42;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const gl = g.createRadialGradient(a.px, cy, 2, a.px, cy, r);
+    gl.addColorStop(0, `rgba(${Math.round(170 + 85 * k)},${Math.round(110 - 40 * k)},${Math.round(255 - 205 * k)},${(0.22 + 0.3 * k).toFixed(2)})`);
+    gl.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(a.px, cy, r, 0, 6.3); g.fill();
+    g.restore();
+    this.gridFrame(c, img, SEED_RIG.cols, SEED_RIG.rows, SEED_RIG.idleRow, Math.floor((now + u.id * 211) / FRAME_MS) % SEED_RIG.cols, s.x, s.y,
+      { tilePx: ART_TILE, foot: [0.5, 0.5], lift, flash: this.flashing(u.id, now) });
+    if (u.seed) {
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      g.font = 'bold 12px ui-monospace, monospace'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000';
+      g.strokeText(`+${u.seed}`, a.px, cy + r * 0.9); g.fillStyle = '#fff'; g.fillText(`+${u.seed}`, a.px, cy + r * 0.9);
+      g.restore();
+    }
+    return true;
+  }
+
+  /** Rayo entre dos Semillas oscuras: la tira de la lámina, estirada entre sus núcleos y parpadeando entre sus 4 tramos. */
+  private seedBeam(c: CombatState, a: Pos, b: Pos, now: number): boolean {
+    const img = rigImage(SEED_RIG.file);
+    if (!img) return false;
+    const pa = this.rigAnchor(c, a.x, a.y), pb = this.rigAnchor(c, b.x, b.y), lift = pa.tile * 0.34;
+    const { w, h } = frameSize(img, SEED_RIG.cols, SEED_RIG.rows);
+    const x0 = pa.px, y0 = pa.py - lift, dx = pb.px - x0, dy = pb.py - lift - y0, len = Math.hypot(dx, dy);
+    const band = h * 0.7, bh = band * (pa.tile / ART_TILE) * 0.45, col = Math.floor(now / SEED_BLAST_MS) % SEED_RIG.cols, g = this.g;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = false;
+    g.translate(x0, y0); g.rotate(Math.atan2(dy, dx));
+    g.globalCompositeOperation = 'lighter';
+    g.drawImage(img, col * w, SEED_RIG.beamRow * h + (h - band) / 2, w, band, 0, -bh / 2, len, bh);
+    g.restore();
+    return true;
+  }
+
   private drawSeed(u: Unit, cx: number, by: number, now: number): void {
     const g = this.g, k = Math.min(1, (u.seed ?? 0) / 10), pulse = 1 + 0.08 * Math.sin(now / (260 - k * 140) + u.id);
     const mix = (a: number[], b: number[]): string => `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * k)).join(',')})`;
@@ -600,12 +761,18 @@ export class Board {
       const u = 'unit' in e ? c.units.find((x) => x.id === e.unit) : undefined;
       const from = u ? this.shown.get(u.id) ?? u.pos : undefined;
       const shc = this.iso && u ? sheetOf(u) : undefined;
-      if (e.t === 'cast' && u) this.setAct(u.id, { t0: now, anim: animFor(e.spell, !!SPELLS[e.spell]?.dmg), ms: shc?.actMs ? shc.actMs * animMul(u.kind, 'attack', u.team === 'enemy') : undefined, spell: e.spell });
+      // héroes con lámina en rejilla: la secuencia del hechizo (p. ej. canalizar y detonar) dice cuánto dura y cuándo golpea
+      const gru = u ? gridOf(u) : undefined;
+      const grc = e.t === 'cast' && gru && rigImage(gru.file) ? rigTiming(gru, rigSequence(gru, e.spell, !!SPELLS[e.spell]?.dmg)) : undefined;
+      if (e.t === 'cast' && grc && SPELLS[e.spell]?.special === 'implode') this.blastAt = now + grc.hit;
+      if (e.t === 'cast' && u) this.setAct(u.id, { t0: now, anim: animFor(e.spell, !!SPELLS[e.spell]?.dmg), ms: grc ? grc.ms : shc?.actMs ? shc.actMs * animMul(u.kind, 'attack', u.team === 'enemy') : undefined, spell: e.spell });
+      // el daño, los números y la reacción del objetivo esperan al fotograma de impacto (también en los giros)
+      if (grc) late = Math.max(late, now - now0 + grc.hit);
       if (e.t === 'cast' && u && from && SPIN_SPELLS.includes(e.spell)) {
         // giro: el personaje da una vuelta y un tajo circular le rodea (también a su Sombra)
         this.spins.set(u.id, now);
         const sh = c.marks?.find((m) => m.kind === 'shadow' && m.owner === u.id);
-        for (const p of [from, ...(sh ? [sh.pos] : [])]) this.rings.push({ x: (p.x + 0.5) * TILE, y: (p.y + 0.55) * TILE, color: e.element ? ELEMENT_COLOR[e.element] ?? '#e8e0ff' : '#e8e0ff', t0: now, dur: SPIN_MS, r: TILE * 0.85, spin: true });
+        for (const p of [from, ...(sh ? [sh.pos] : [])]) this.rings.push({ x: (p.x + 0.5) * TILE, y: (p.y + 0.55) * TILE, color: e.element ? ELEMENT_COLOR[e.element] ?? '#e8e0ff' : '#e8e0ff', t0: now + (grc?.hit ?? 0), dur: SPIN_MS, r: TILE * 0.85, spin: true });
       }
       if (e.t === 'markAdd' && e.kind === 'pulse') this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.45) * TILE, color: '#c9a0ff', t0: now, dur: 420, r: TILE * 1.2 });
       if (e.t === 'flame') {
@@ -643,7 +810,7 @@ export class Board {
         const def = SPELLS[e.spell];
         if (def && !def.bounce && !SPIN_SPELLS.includes(e.spell)) {
           // con hoja propia: el efecto espera a que suelte (p. ej. el arquero tensa el arco) y usa su flecha
-          const r = recipeFor(def, u.kind), rel = shc?.release && shc.actMs ? shc.release * shc.actMs * animMul(u.kind, 'attack', u.team === 'enemy') : 0;
+          const r = recipeFor(def, u.kind), rel = grc ? grc.hit : shc?.release && shc.actMs ? shc.release * shc.actMs * animMul(u.kind, 'attack', u.team === 'enemy') : 0;
           if (shc?.arrow && ready(shc.arrow) && (r.travel === 'line' || r.travel === 'arc')) {
             const len = Math.hypot(e.at.x - from.x, e.at.y - from.y), dur = Math.min(420, 110 + len * 45);
             this.arrows.push({ img: shc.arrow, from: { ...from }, at: { ...e.at }, t0: now + rel, dur, lift: (shc.arrowY ?? 20) * shc.scale });
@@ -913,7 +1080,12 @@ export class Board {
     const cx = (u.pos.x + 0.5) * TILE, by = (u.pos.y + 1) * TILE - 6;
     // charco bajo el cuerpo (los no muertos y espectros también dejan su mancha oscura)
     g.fillStyle = 'rgba(90,8,14,.5)'; g.beginPath(); g.ellipse(cx + 2, by - 3, TILE * 0.34, 8, 0.15, 0, 6.3); g.fill();
-    if (sh && sh.frames.death && sheetReady(sh)) this.sheetFrame(c, sh, 'death', sh.frames.death - 1, this.facing.get(u.id) ?? 0, u.pos.x, u.pos.y, 0.9);
+    const gc = gridOf(u), gcImg = gc ? rigImage(gc.file) : null;
+    if (gc && gcImg) {
+      // héroe caído con lámina en rejilla: su último dibujo de reacción, apagado y en gris (puede levantarse)
+      const a = gc.anims[gc.hurt ?? gc.idle]!;
+      this.gridFrame(c, gcImg, gc.cols, gc.rows, a.row, (a.frames ?? [0, 1, 2, 3]).at(-1)!, u.pos.x, u.pos.y, { tilePx: gc.tilePx, foot: gc.foot, alpha: 0.6, gray: true });
+    } else if (sh && sh.frames.death && sheetReady(sh)) this.sheetFrame(c, sh, 'death', sh.frames.death - 1, this.facing.get(u.id) ?? 0, u.pos.x, u.pos.y, 0.9);
     else if (isModel(lookKind(u))) drawUnit(g, lookKind(u), u.team, heroIdx ?? 0, cx, by, Math.round(TILE * 1.18), { anim: 'death', frame: ANIM_FRAMES.death - 1, alpha: 0.88 });
     else { g.fillStyle = 'rgba(210,200,180,.55)'; for (const [ox, oy] of [[-8, -4], [6, -2], [0, -7]] as const) { g.fillRect(cx + ox - 4, by + oy - 1, 8, 2); } }
     if (u.team === 'hero' && u.summoner === undefined) {
@@ -926,16 +1098,16 @@ export class Board {
   /** Un fotograma de una hoja de 8 direcciones, con los pies en el centro de la casilla (x, y) (con decimales). */
   private sheetFrame(c: CombatState, s: Sheet, anim: SheetAnim, frame: number, dir: number, x: number, y: number, alpha = 1, flash = false): void {
     // si la animación pedida aún no ha cargado, se dibuja el reposo (antes no se dibujaba nada y el personaje desaparecía)
-    // en cuadrícula, un estado sin fila propia (andar, muerte) se dibuja con el reposo
-    const has = (a: SheetAnim): boolean => (s.grid ? s.grid[a] !== undefined : ready(s.img[a] ?? null));
     const want = s.img[anim];
-    const fallback = !has(anim) || !ready(want ?? null);
+    const fallback = !ready(want ?? null);
     const img = fallback ? s.img.idle! : want!;
     if (!ready(img)) return;
-    if (fallback) { anim = 'idle'; frame = frame % Math.max(1, s.frames.idle ?? 1); }
+    if (fallback) frame = frame % Math.max(1, s.frames.idle ?? 1);
+    // un fotograma negativo o NaN no dibujaba nada y el personaje desaparecía: siempre uno válido
+    frame = Number.isFinite(frame) ? Math.max(0, Math.floor(frame)) : 0;
     const g = this.g, p = this.top(c, x + 0.5, y + 0.5), k = s.scale, sz = s.size;
-    // cuadrícula: la fila es el estado. De perfil: una sola fila; mira a la izquierda volteando la imagen
-    const row = s.grid ? s.grid[anim] ?? 0 : s.dirs === 1 ? 0 : dir, flip = s.dirs === 1 && [4, 5, 6, 7].includes(dir);
+    // de perfil: una sola fila; mira a la izquierda (W, SW, NW, N) volteando la imagen
+    const row = s.dirs === 1 ? 0 : dir, flip = s.dirs === 1 && [4, 5, 6, 7].includes(dir);
     const px = Math.round(p.x), py = Math.round(p.y + ISO_FOOT);
     this.screen(); g.save(); g.globalAlpha = alpha;
     g.translate(px, py); if (flip) g.scale(-1, 1);
@@ -971,7 +1143,8 @@ export class Board {
     if (sh.hpFrames) fr = Math.min(ni - 1, Math.floor((1 - Math.max(0, u.hp) / Math.max(1, u.maxHp)) * ni));
     const own = ac?.spell ? sh.spellAnim?.[ac.spell] : undefined;
     if (ac && ak < 1) { anim = (ac.anim as string) === 'phase' && sh.frames.transform ? 'transform' : own && sh.frames[own] ? own : ac.anim !== 'attack' && sh.frames.cast ? 'cast' : 'attack'; fr = Math.min(n(anim) - 1, Math.floor(ak * n(anim))); }
-    else if (hurt < 500 * animMul(u.kind, 'hurt', en)) { anim = 'hurt'; fr = Math.min(n('hurt') - 1, Math.floor(hurt / (120 * animMul(u.kind, 'hurt', en)))); }
+    // el golpe puede estar programado para el fotograma de impacto (hurtAt en el futuro): hasta entonces, nada
+    else if (hurt >= 0 && hurt < 500 * animMul(u.kind, 'hurt', en)) { anim = 'hurt'; fr = Math.min(n('hurt') - 1, Math.floor(hurt / (120 * animMul(u.kind, 'hurt', en)))); }
     else if (moving) {
       // los pasos van con la distancia: un ciclo de andar cada 2 casillas (así los pies no patinan)
       anim = 'walk';
@@ -1275,17 +1448,13 @@ export class Board {
     for (const m of c.marks ?? []) {
       if (['sphere', 'shadow', 'flame', 'soul', 'lantern'].includes(m.kind)) this.upright(m.pos.x, m.pos.y); else this.ground();
       const cx = (m.pos.x + 0.5) * TILE, cy = (m.pos.y + 0.45) * TILE, pulse = 1 + Math.sin(performance.now() / 260 + m.id) * 0.06;
-      if (m.kind === 'sphere' && ready(ORB_SHEET)) {
-        // Esfera Oscura con su lámina de 4 fotogramas en bucle, flotando sobre la casilla.
-        // Va aquí, entre el suelo y los personajes: las marcas tácticas quedan debajo y los héroes encima.
-        const fy = cy + Math.sin(now / 300 + m.id) * 3;
-        const fr = Math.floor((now + m.id * 131) / 120) % 4;
-        const d = TILE * 0.78;
-        g.save();
-        g.imageSmoothingEnabled = false;
-        g.globalAlpha = 0.95;
-        g.drawImage(ORB_SHEET!, fr * ORB_CELL, 0, ORB_CELL, ORB_CELL, Math.round(cx - d / 2), Math.round(fy - d / 2), Math.round(d), Math.round(d));
-        g.restore();
+      const orbImg = m.kind === 'sphere' ? rigImage(ORB_RIG.file) : null;
+      if (orbImg) {
+        // Esfera oscura: su lámina de 4 fotogramas en bucle, flotando sobre la casilla. Va en esta capa:
+        // encima del suelo y de las marcas tácticas, debajo de los personajes.
+        const tile = this.iso ? ISO_W : TILE;
+        this.gridFrame(c, orbImg, ORB_RIG.cols, ORB_RIG.rows, 0, Math.floor((now + m.id * 131) / FRAME_MS) % ORB_RIG.cols, m.pos.x, m.pos.y,
+          { tilePx: ART_TILE, foot: [0.5, 0.5], lift: tile * (0.36 + 0.03 * Math.sin(now / 300 + m.id)), alpha: 0.95 });
       } else if (m.kind === 'sphere') {
         // sin la lámina cargada: la esfera dibujada por código de siempre
         const fy = cy + Math.sin(now / 300 + m.id) * 3;
@@ -1299,8 +1468,11 @@ export class Board {
       } else if (m.kind === 'shadow') {
         // la Sombra: un clon oscuro del Acechador, quieto en su casilla
         const o = c.units.find((x) => x.id === m.owner);
+        const so = o ? gridOf(o) : undefined, soImg = so ? rigImage(so.file) : null;
         const sk = o && this.spins.has(o.id) ? (now - this.spins.get(o.id)!) / SPIN_MS : 1;
-        if (o) drawUnit(g, o.kind, o.team, 0, cx, (m.pos.y + 1) * TILE - 6, TILE, { anim: sk < 1 ? 'attack' : 'idle', frame: sk < 1 ? Math.floor(sk * ANIM_FRAMES.attack) : Math.floor(now / 260) % ANIM_FRAMES.idle, tint: 'shadow', alpha: 0.85, flip: sk < 1 ? Math.floor(sk * 6) % 2 === 0 : this.faceLeft.get(o.id) ?? false });
+        // con lámina, la Sombra es una figura de pie: se dibuja en la pasada de unidades, ordenada por profundidad
+        // (drawShadowSprite); aquí, en la capa del suelo, quedaba tapada por su propio dueño
+        if (o && so?.shadow && soImg) { /* ver drawShadowSprite */ } else if (o) drawUnit(g, o.kind, o.team, 0, cx, (m.pos.y + 1) * TILE - 6, TILE, { anim: sk < 1 ? 'attack' : 'idle', frame: sk < 1 ? Math.floor(sk * ANIM_FRAMES.attack) : Math.floor(now / 260) % ANIM_FRAMES.idle, tint: 'shadow', alpha: 0.85, flip: sk < 1 ? Math.floor(sk * 6) % 2 === 0 : this.faceLeft.get(o.id) ?? false });
       } else if (m.kind === 'flame') {
         // llama azul del Fuego zorruno
         const fy = cy + Math.sin(now / 160 + m.id) * 3, fl = 1 + Math.sin(now / 90 + m.id) * 0.12;
@@ -1440,12 +1612,26 @@ export class Board {
     }
     // Red de implosión: casillas interiores de cada conexión entre Semillas oscuras (violeta, solo filas y columnas)
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 380);
+    // la Implosión consume las semillas al instante en el motor, pero en pantalla siguen ahí hasta el impacto:
+    // sus rayos se quedan encendidos hasta entonces (beamGhosts)
+    const liveBeams = new Map<string, { a: Pos; b: Pos }>();
+    for (const owner of c.units.filter((x) => x.hp > 0 && x.spells.some((sp) => sp.id === 't_implosion'))) {
+      for (const l of seedLinks(c, owner)) {
+        const a = c.units.find((x) => x.id === l.a), b = c.units.find((x) => x.id === l.b);
+        if (a && b) liveBeams.set(`${l.a}-${l.b}`, { a: { ...a.pos }, b: { ...b.pos } });
+      }
+    }
+    for (const [k, v] of this.beamSeen) if (!liveBeams.has(k) && this.blastAt > now) this.beamGhosts.push({ ...v, until: this.blastAt });
+    this.beamSeen = liveBeams;
+    this.beamGhosts = this.beamGhosts.filter((bg) => now < bg.until);
+    for (const bg of this.beamGhosts) this.seedBeam(c, bg.a, bg.b, now);
     for (const owner of c.units.filter((x) => x.hp > 0 && x.spells.some((sp) => sp.id === 't_implosion'))) {
       for (const l of seedLinks(c, owner)) {
         const a = c.units.find((x) => x.id === l.a), b = c.units.find((x) => x.id === l.b);
         if (!a || !b) continue;
         for (const p of l.cells) { fill(p, `rgba(170,80,255,${(0.16 + 0.12 * pulse).toFixed(3)})`); g.strokeStyle = 'rgba(200,140,255,.55)'; g.lineWidth = 2; g.strokeRect(p.x * TILE + 6, p.y * TILE + 6, TILE - 12, TILE - 12); }
-        // rayo de semilla a semilla por el centro de las casillas
+        // rayo de semilla a semilla: la lámina del rayo, estirada entre sus núcleos (sin ella, una línea)
+        if (this.seedBeam(c, a.pos, b.pos, now)) continue;
         g.save(); g.strokeStyle = `rgba(225,180,255,${(0.55 + 0.35 * pulse).toFixed(3)})`; g.lineWidth = 5; g.shadowColor = '#b060ff'; g.shadowBlur = 12;
         g.beginPath(); g.moveTo((a.pos.x + 0.5) * TILE, (a.pos.y + 0.5) * TILE); g.lineTo((b.pos.x + 0.5) * TILE, (b.pos.y + 0.5) * TILE); g.stroke(); g.restore();
       }
@@ -1565,8 +1751,17 @@ export class Board {
     // cadáveres: se quedan en el suelo con el último fotograma de su animación de muerte hasta que se consumen
     // (devorados, alzados, revividos o usados por una runa); se dibujan antes que los vivos de su misma diagonal
     const isCorpse = (u: Unit): boolean => !alive(u) && !u.used && u.seed === undefined && u.ai !== 'decoy' && !this.ghosts.some((d) => d.id === u.id);
+    // figuras de pie que no son unidades (la Sombra del acechador con su lámina): van por profundidad con ellas,
+    // así la Sombra que está delante de su dueño le tapa, y la de detrás queda tapada
+    const standing = (c.marks ?? []).filter((m) => m.kind === 'shadow').sort((a, b) => depth(a.pos) - depth(b.pos));
+    let si = 0;
+    const flushStanding = (row: number): void => {
+      while (si < standing.length && depth(standing[si]!.pos) <= row) { const m = standing[si++]!; this.upright(m.pos.x, m.pos.y); this.drawShadowSprite(c, m, now); }
+    };
     for (const u of c.units.filter((x) => alive(x) || isCorpse(x)).sort((a, b) => depth(a.pos) - depth(b.pos) || Number(alive(a)) - Number(alive(b)))) {
       flushProps(depth(u.pos));
+      // a igual profundidad, la Sombra antes que la unidad (queda detrás)
+      flushStanding(depth(u.pos));
       if (!alive(u)) { this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
       // posición mostrada: se acerca suavemente a la real
       const s = this.shown.get(u.id) ?? { ...u.pos };
@@ -1635,7 +1830,11 @@ export class Board {
       const aura = auraDef(look?.aura);
       if (aura && !u.statuses.invis) drawAura(g, aura, cx, by - 2, TILE * 0.36, 8, now);
       const sh8 = this.iso ? sheetOf(u) : undefined;
-      if (u.seed !== undefined) this.drawSeed(u, cx, by, now);
+      const gr = gridOf(u), grImg = gr ? rigImage(gr.file) : null;
+      /** alto en pantalla del héroe con lámina en rejilla (0 si no tiene) */
+      let gridH = 0;
+      if (u.seed !== undefined) { if (!this.drawSeedSprite(c, u, s, now)) this.drawSeed(u, cx, by, now); }
+      else if (gr && grImg) gridH = this.drawGridUnit(c, u, s, gr, grImg, now, moving, heroIdx.get(u.id));
       else if (sh8 && sheetReady(sh8)) this.drawSheetUnit(c, u, s, sh8, now, moving);
       else drawUnit(g, lookKind(u), u.team, heroIdx.get(u.id) ?? 0, cx + (lg ? lg.dx * swing * TILE * 0.3 : 0), by + bob + (lg ? lg.dy * swing * TILE * 0.3 : 0), Math.round(TILE * 1.18),
         { flash: this.flashing(u.id, now), swing, flip: def0 ? left : !left, alpha: u.statuses.invis ? 0.4 : u.ai === 'decoy' ? 0.55 : 1, anim, frame, skin: look?.cls === u.kind ? look.skin : undefined });
@@ -1655,9 +1854,23 @@ export class Board {
         g.fillStyle = doom.turns <= 1 ? '#ff7ad8' : '#c08aff'; g.fillText(txt, mx, my + 3);
       }
       // barra encima de la cabeza: alto del personaje en pantalla pasado a la escala de lo que está de pie
-      this.bars(u, cx, s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) + 8) / ISO_UP - TILE) : 8), heroIdx.get(u.id));
+      const barY = gridH ? (this.iso ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE) : (s.y + 1) * TILE - 6 - gridH - 12)
+        : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) + 8) / ISO_UP - TILE) : 8);
+      this.bars(u, cx, barY, heroIdx.get(u.id));
     }
     flushProps(this.iso ? c.w + c.h : c.h);
+    flushStanding(Infinity);
+    // Semillas oscuras que desaparecen (detonadas o destruidas): estallan con su lámina, a la vez que el golpe
+    const seedsNow = new Map(c.units.filter((x) => x.seed !== undefined && alive(x)).map((x) => [x.id, { ...x.pos }]));
+    for (const [id, p] of this.seedSeen) if (!seedsNow.has(id)) this.blasts.push({ x: p.x, y: p.y, t0: Math.max(now, this.blastAt) });
+    this.seedSeen = seedsNow;
+    this.blasts = this.blasts.filter((b) => now < b.t0 + SEED_RIG.cols * SEED_BLAST_MS);
+    const seedImg = rigImage(SEED_RIG.file);
+    if (seedImg) for (const b of this.blasts) {
+      const tile = this.iso ? ISO_W : TILE, before = now < b.t0;
+      const col = before ? Math.floor(now / FRAME_MS) % SEED_RIG.cols : Math.floor((now - b.t0) / SEED_BLAST_MS);
+      this.gridFrame(c, seedImg, SEED_RIG.cols, SEED_RIG.rows, before ? SEED_RIG.idleRow : SEED_RIG.blastRow, col, b.x, b.y, { tilePx: ART_TILE, foot: [0.5, 0.5], lift: tile * 0.34, scale: before ? 1 : 1.35 });
+    }
     // caídos: se desvanecen hacia arriba
     this.ghosts = this.ghosts.filter((d) => now - d.t0 < (d.sheet ? 1600 * animMul(d.kind, 'death', d.team === 'enemy') : isModel(d.kind) ? DEATH_MS : 600));
     for (const d of this.ghosts) {
@@ -1668,6 +1881,15 @@ export class Board {
         // si queda cadáver, no se desvanece: el cadáver toma el relevo con el mismo fotograma
         const stays = c.units.some((x) => x.id === d.id && !alive(x) && !x.used);
         this.sheetFrame(c, gs, 'death', fr, d.dir ?? 0, d.x, d.y, stays ? (t0 < 1100 ? 1 : Math.max(0.9, 1 - (t0 - 1100) / 5000)) : t0 < 1100 ? 1 : Math.max(0, 1 - (t0 - 1100) / 500));
+        continue;
+      }
+      const gd = d.team === 'hero' || d.team === 'enemy' ? GRID_RIGS[d.kind] : undefined, gdImg = gd ? rigImage(gd.file) : null;
+      if (gd && gdImg) {
+        // lámina en rejilla (no tiene fila de muerte): el último dibujo de su reacción, con destello; se apaga y se desvanece
+        const k = (now - d.t0) / DEATH_MS, a = gd.anims[gd.hurt ?? gd.idle]!;
+        const stays = c.units.some((x) => x.id === d.id && !alive(x) && !x.used);
+        this.gridFrame(c, gdImg, gd.cols, gd.rows, a.row, (a.frames ?? [0, 1, 2, 3]).at(-1)!, d.x, d.y,
+          { tilePx: gd.tilePx, foot: gd.foot, flip: this.iso && [4, 5, 6, 7].includes(d.dir ?? 0), alpha: stays ? 1 : Math.max(0, 1 - k), flash: k < 0.25, gray: k > 0.45 });
         continue;
       }
       if (isModel(d.kind)) {

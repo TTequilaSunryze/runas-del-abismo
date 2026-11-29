@@ -1,0 +1,225 @@
+// Láminas en rejilla de los héroes (4×4) y de los efectos de la Tejedora: qué hay en cada fila, qué
+// animación toca con cada hechizo y cuánto dura. Sin DOM: el tablero (board.ts) solo dibuja lo que esto decide.
+//
+// Cada lámina sale de tools/arte/laminas_rejilla.py. El fotograma se mide SIEMPRE desde la imagen
+// (ancho / columnas, alto / filas), nunca con medidas fijas, y la escala sale de la casilla del tablero:
+// la lámina se dibujó para casillas de `tilePx` de ancho, así que se dibuja a (casilla en pantalla / tilePx).
+//
+// Las láminas no ordenan sus filas igual: el carcelero tiene guadaña, cadena y almas, y no tiene fila de
+// «herido»; el bárbaro tiene furia, ataque y herido. Por eso cada clase dice qué es cada fila y qué
+// secuencia de filas toca cada hechizo, igual que `spellAnim` hace con la Hechicera Zorro.
+
+/** Una animación: fila de la lámina, qué columnas recorre y cuándo golpea. */
+export interface GridAnim {
+  row: number;
+  /** columnas en orden (por defecto 0, 1, 2, 3) */
+  frames?: number[];
+  /** ms por fotograma (por defecto FRAME_MS) */
+  ms?: number;
+  /** fotograma (índice dentro de `frames`) en el que el golpe llega o el proyectil sale (por defecto 2) */
+  hit?: number;
+}
+
+export interface GridRig {
+  /** archivo en public/ (sin la base) */
+  file: string;
+  cols: number;
+  rows: number;
+  /** ancho de casilla isométrica, en píxeles de la lámina, para el que se dibujó */
+  tilePx: number;
+  /** pies dentro del fotograma, en fracción de su ancho y su alto */
+  foot: [number, number];
+  anims: Record<string, GridAnim>;
+  idle: string;
+  /** reacción al recibir daño; sin ella, destello y retroceso */
+  hurt?: string;
+  /** se reproduce una vez a lo largo de cada desplazamiento (la voltereta del acechador) */
+  move?: string;
+  /** reposo con la Furia alta (el bárbaro arde con su aura) */
+  furious?: string;
+  /** animaciones que brillan (el fuego del aura): se les suma una pasada en modo «lighter» con esta fuerza */
+  glow?: Record<string, number>;
+  /** fotograma con el que se dibuja la Sombra del acechador */
+  shadow?: { row: number; col: number };
+  /** hechizo → secuencia de animaciones (p. ej. canalizar y detonar) */
+  spells: Record<string, string[]>;
+  /** secuencias por defecto para hechizos sin entrada propia */
+  dmg: string[];
+  util: string[];
+}
+
+/** Ritmo de las láminas: 170 ms por fotograma (una fila de 4 dura 0,68 s). */
+export const FRAME_MS = 170;
+/** La reacción al golpe va más rápida: se ve sin retrasar el turno. */
+export const HURT_FRAME_MS = 110;
+/** Ancho de casilla isométrica para el que se exportan las láminas (el de public/iso). */
+export const ART_TILE = 128;
+
+const ALL = [0, 1, 2, 3];
+const framesOf = (a: GridAnim): number[] => a.frames ?? ALL;
+const msOf = (a: GridAnim): number => a.ms ?? FRAME_MS;
+
+/** Atajo: la misma secuencia para varios hechizos. */
+function each(ids: string[], seq: string[]): Record<string, string[]> {
+  return Object.fromEntries(ids.map((id) => [id, seq]));
+}
+
+const hero = (file: string, r: Omit<GridRig, 'file' | 'cols' | 'rows' | 'tilePx' | 'foot'>): GridRig => ({
+  file: `iso/units/${file}_grid.png`, cols: 4, rows: 4, tilePx: ART_TILE, foot: [0.5, 0.95], ...r,
+});
+
+export const GRID_RIGS: Record<string, GridRig> = {
+  // fila 0 reposo · 1 furia (el aura de fuego en el 3.er dibujo) · 2 tajo, barrido y golpe de hielo · 3 herido
+  barbaro: hero('barbaro', {
+    anims: {
+      idle: { row: 0 }, rage: { row: 1 }, aura: { row: 1, frames: [1, 2, 3, 2] },
+      attack: { row: 2, hit: 2 }, hurt: { row: 3, frames: [0, 1, 2], ms: HURT_FRAME_MS },
+    },
+    idle: 'idle', hurt: 'hurt', furious: 'aura',
+    // el fuego se recortó de un fondo negro y quedó apagado: una pasada aditiva le devuelve el resplandor
+    glow: { rage: 0.38, aura: 0.45 },
+    spells: {
+      ...each(['b_sed', 'b_grito', 'b_pacto', 'b_frenesi', 'b_piel', 'b_arenga', 'b_mirada'], ['rage']),
+      ...each(['b_tajo', 'b_colosal', 'b_decapitar', 'b_salto', 'b_agarre', 'b_embiste', 'b_cuchillada'], ['attack']),
+    },
+    dmg: ['attack'], util: ['rage'],
+  }),
+  // fila 0 reposo · 1 guadaña (amago, barrido espectral) · 2 lanza la cadena y tira · 3 magia de almas. Sin herido.
+  carcelero: hero('carcelero', {
+    anims: { idle: { row: 0 }, scythe: { row: 1, hit: 2 }, chain: { row: 2, hit: 1 }, souls: { row: 3, hit: 2 } },
+    idle: 'idle',
+    spells: {
+      ...each(['k_guadana', 'k_despellejar'], ['scythe']),
+      // el tormento espectral es el barrido de guadaña del 3.er dibujo, no un hechizo de almas
+      k_tormento: ['scythe'],
+      // recorrer la cadena: la lanza y tira de ella
+      ...each(['k_sentencia', 'k_grilletes', 'k_vinculo', 'k_azote', 'k_siega', 'k_viaje'], ['chain']),
+      ...each(['k_linterna', 'k_atraccion', 'k_caja', 'k_explosion', 'k_sacrificio', 'k_condena', 'k_alma', 'k_farol', 'k_cosecha', 'k_huesos'], ['souls']),
+    },
+    dmg: ['scythe'], util: ['souls'],
+  }),
+  // fila 0 reposo · 1 se deshace en humo y queda su Sombra · 2 dagas · 3 voltereta (al moverse)
+  acechador: hero('acechador', {
+    // al recibir un golpe se agacha (el aterrizaje del 4.º dibujo de la voltereta)
+    anims: { idle: { row: 0 }, shadow: { row: 1, hit: 2 }, attack: { row: 2, hit: 1 }, leap: { row: 3, hit: 2 }, hurt: { row: 3, frames: [3, 3, 0], ms: HURT_FRAME_MS } },
+    idle: 'idle', hurt: 'hurt', move: 'leap', shadow: { row: 1, col: 2 },
+    spells: {
+      ...each(['s_sombra', 's_velo', 's_paso', 's_marca', 's_cosecha', 's_bruma', 's_cambio', 's_ocaso'], ['shadow']),
+      ...each(['s_shuriken', 's_tajo', 's_danza', 's_hoja', 's_ejecucion', 's_kunai', 's_convergencia'], ['attack']),
+      s_garrote: ['leap', 'attack'],
+    },
+    dmg: ['attack'], util: ['shadow'],
+  }),
+  // fila 0 reposo · 1 invoca la esfera · 2 la detona · 3 reacción (el escudo de arcos en el 2.º dibujo)
+  esferas: hero('esferas', {
+    anims: {
+      idle: { row: 0 }, conjure: { row: 1, hit: 3 }, detonate: { row: 2, hit: 2 },
+      hurt: { row: 3, frames: [0, 2, 3], ms: HURT_FRAME_MS }, ward: { row: 3, frames: [1, 1, 2, 3], hit: 1 },
+    },
+    idle: 'idle', hurt: 'hurt',
+    spells: {
+      // invocar: solo canaliza (la esfera sale al final)
+      ...each(['t_pulso', 't_semilla', 't_transfusion'], ['conjure']),
+      // canaliza y detona en el impacto
+      ...each(['t_descarga', 't_voluntad', 't_singularidad', 't_implosion', 't_resonancia', 't_gravedad', 't_pozo', 't_vacio', 't_eclipse', 't_dispersion'], ['conjure', 'detonate']),
+      t_orbita: ['ward'],
+    },
+    dmg: ['conjure', 'detonate'], util: ['conjure'],
+  }),
+  // fila 0 reposo · 1 dispara (fogonazo en el 2.º dibujo) · 2 apunta y carga runas · 3 rueda y se rehace
+  pistolero: hero('pistolero', {
+    // al recibir un golpe hinca la rodilla (3.er dibujo de la fila de rodar)
+    anims: { idle: { row: 0 }, shoot: { row: 1, hit: 1 }, arcane: { row: 2, hit: 1 }, roll: { row: 3, hit: 2 }, hurt: { row: 3, frames: [2, 2, 3], ms: HURT_FRAME_MS } },
+    idle: 'idle', hurt: 'hurt',
+    spells: {
+      ...each(['g_disparo', 'g_rebote', 'g_rodilla', 'g_abanico', 'g_bengala', 'g_gancho', 'g_danza'], ['shoot']),
+      // apuntar antes de disparar
+      ...each(['g_certero', 'g_tambor', 'g_trazadora'], ['arcane', 'shoot']),
+      ...each(['g_plata', 'g_mina', 'g_humo', 'g_muralla', 'g_estandarte'], ['arcane']),
+      // cuerpo a cuerpo de las mejoras: rueda hasta el objetivo y dispara a quemarropa
+      ...each(['g_recarga', 'g_remolino'], ['roll']),
+      g_carniceria: ['shoot'],
+      g_carga: ['roll', 'shoot'],
+    },
+    dmg: ['shoot'], util: ['arcane'],
+  }),
+  // fila 0 reposo · 1 se arrodilla, graba el glifo y alza el muro · 2 clava el bastón y estalla · 3 gestos (y retroceso)
+  arquitecto: hero('arquitecto', {
+    anims: {
+      idle: { row: 0 }, glyph: { row: 1, hit: 2 }, slam: { row: 2, hit: 2 },
+      gesture: { row: 3, frames: [0, 0, 2, 3], hit: 1 }, hurt: { row: 3, frames: [1, 1, 2], ms: HURT_FRAME_MS },
+    },
+    idle: 'idle', hurt: 'hurt',
+    spells: {
+      ...each(['r_glifo', 'r_gravedad', 'r_cercado', 'r_matriz', 'r_ciudadela', 'r_inercia', 'r_sello'], ['glyph']),
+      ...each(['r_pulsar', 'r_sobrecarga', 'r_arquitectonico'], ['slam']),
+      ...each(['r_barrera', 'r_baluarte', 'r_runa', 'r_lanza'], ['gesture']),
+    },
+    dmg: ['slam'], util: ['gesture'],
+  }),
+};
+
+/** Esfera oscura: una fila de 4 en bucle. Semilla oscura: reposo, detonación y el rayo que las une. */
+export const ORB_RIG = { file: 'iso/units/orbe_grid.png', cols: 4, rows: 1 } as const;
+export const SEED_RIG = { file: 'iso/units/semilla_grid.png', cols: 4, rows: 3, idleRow: 0, blastRow: 1, beamRow: 2 } as const;
+/** ms por fotograma de la detonación de la Semilla y del parpadeo del rayo */
+export const SEED_BLAST_MS = 110;
+
+/** Secuencia que toca un hechizo (sin entrada propia: la de daño o la de apoyo). */
+export function rigSequence(rig: GridRig, spell: string | undefined, dmg: boolean): string[] {
+  const seq = (spell && rig.spells[spell]) || (dmg ? rig.dmg : rig.util);
+  return seq.filter((a) => rig.anims[a]);
+}
+
+/** Duración total de una secuencia y momento del golpe (en la última animación de la secuencia). */
+export function rigTiming(rig: GridRig, seq: string[]): { ms: number; hit: number } {
+  let ms = 0, hit = 0;
+  seq.forEach((name, i) => {
+    const a = rig.anims[name]!;
+    if (i === seq.length - 1) hit = ms + Math.min(a.hit ?? 2, framesOf(a).length - 1) * msOf(a);
+    ms += framesOf(a).length * msOf(a);
+  });
+  return { ms, hit };
+}
+
+/** Fotograma de una secuencia a los `elapsed` ms de empezar; null si ya ha terminado. */
+export function rigFrame(rig: GridRig, seq: string[], elapsed: number): { anim: string; row: number; col: number } | null {
+  // antes de empezar no hay fotograma: sin esto, un tiempo negativo daba una columna inexistente y el
+  // personaje desaparecía (pasaba con los golpes programados para el momento del impacto)
+  if (!(elapsed >= 0)) return null;
+  let t = elapsed;
+  for (const name of seq) {
+    const a = rig.anims[name]!, fr = framesOf(a), dur = fr.length * msOf(a);
+    if (t < dur) return { anim: name, row: a.row, col: fr[Math.floor(t / msOf(a))]! };
+    t -= dur;
+  }
+  return null;
+}
+
+/** Fotograma de una animación en bucle (reposo, aura): avanza con el reloj, desfasado por unidad. */
+export function rigLoop(rig: GridRig, name: string, now: number, phase = 0): { row: number; col: number } {
+  const a = rig.anims[name] ?? rig.anims[rig.idle]!, fr = framesOf(a);
+  // módulo siempre positivo: con un reloj o un desfase negativos no puede salir una columna inexistente
+  const i = ((Math.floor((now + phase) / msOf(a)) % fr.length) + fr.length) % fr.length;
+  return { row: a.row, col: fr[i]! };
+}
+
+/** Fotograma de una animación repartida a lo largo de un progreso 0..1 (la voltereta mientras se desplaza). */
+export function rigSpan(rig: GridRig, name: string, k: number): { row: number; col: number } {
+  const a = rig.anims[name]!, fr = framesOf(a);
+  return { row: a.row, col: fr[Math.min(fr.length - 1, Math.max(0, Math.floor(k * fr.length)))]! };
+}
+
+/** Duración de la reacción al golpe (0 si la lámina no tiene). */
+export function hurtMs(rig: GridRig): number {
+  const a = rig.hurt ? rig.anims[rig.hurt] : undefined;
+  return a ? framesOf(a).length * msOf(a) : 0;
+}
+
+/** Tamaño de fotograma medido en la imagen (nunca fijo en el código). */
+export function frameSize(img: { naturalWidth: number; naturalHeight: number }, cols: number, rows: number): { w: number; h: number } {
+  return { w: img.naturalWidth / cols, h: img.naturalHeight / rows };
+}
+
+/** Escala de dibujo: la casilla en pantalla frente a la casilla para la que se dibujó la lámina. */
+export const rigScale = (rig: Pick<GridRig, 'tilePx'>, tileOnScreen: number): number => tileOnScreen / rig.tilePx;
