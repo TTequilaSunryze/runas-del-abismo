@@ -10,7 +10,7 @@ import { CELL_KINDS, ENEMY_ZONE, templateRoom, KIND_NAME, ROOM_MAX, ROOM_MIN, ST
 import type { Session } from '../game/session';
 import { Board } from '../render/board';
 import { esc, ui } from './ctx';
-import { globalRooms, globalStamp, publishRooms } from '../net/salas';
+import { globalRooms, globalStamp, publishRooms, unpublishRoom } from '../net/salas';
 
 const CELL_INFO: Record<CellKind | 'floor', { icon: string; name: string; text: string }> = {
   floor: { icon: '⬜', name: 'Suelo', text: 'Borra el terreno de la casilla.' },
@@ -180,6 +180,7 @@ function globalPanel(list: RoomDef[]): string {
   return `<div class="cbox"><div class="cboxh">🌍 Para todos los jugadores</div>
     <div class="sm">En el juego: <b>${live.length}</b> sala${live.length === 1 ? '' : 's'}${when ? ` <span class="dim">(subidas el ${new Date(when).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})</span>` : ''}</div>
     <div class="sm">Tus publicadas: <b>${pub.length}</b>${pending ? ` · <span class="bad">${pending} cambio${pending === 1 ? '' : 's'} sin subir</span>` : ' · todo al día'}</div>
+    ${live.length ? `<div class="edlist">${live.map((g) => `<div class="row sm" style="gap:6px;align-items:center"><span style="flex:1">${esc(g.name)} <span class="dim">· Zona ${g.zone + 1}</span></span><button class="mini danger" data-ed="unlive" data-id="${esc(g.id)}" title="La quita del juego para todos los jugadores (tu sala local no se borra)">🗑 Quitar del juego</button></div>`).join('')}</div>` : ''}
     <button class="pri mini" data-ed="publish" ${pending ? '' : 'disabled'}>🌍 Subir las publicadas a todos</button>
     <p class="dim sm">Las salas publicadas ya salen en las partidas que alojas tú. Al subirlas, salen en las de todos los jugadores; las que despublicas dejan de salir en la próxima subida.</p></div>`;
 }
@@ -342,6 +343,13 @@ function act(el: HTMLElement): void {
       ed.room = templateRoom(Number(z), k === 'boss' ? 'boss' : 'elite', id, boss?.guard ?? [], zd.pools[1]);
       ed.sel = -1; putRoom(ed.room); ed.msg = 'Plantilla creada: retócala y publícala';
       return refresh();
+    }
+    case 'unlive': {
+      if (!el.classList.contains('armed')) { el.classList.add('armed'); el.textContent = '¿Seguro? Pulsa otra vez'; return; }
+      el.setAttribute('disabled', '');
+      el.textContent = 'Quitando…';
+      void unpublishRoom(id).then((err) => { ed.msg = err ?? 'Sala quitada del juego para todos'; refresh(); });
+      return;
     }
     case 'publish': {
       flush();

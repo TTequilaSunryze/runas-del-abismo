@@ -43,3 +43,9 @@ export async function publishRooms(rooms: RoomDef[]): Promise<string | null> {
   try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch { /* sin almacenamiento */ }
   return null;
 }
+
+/** Las salas para todos sin la de ese id (función pura: no toca nada). */
+export const withoutRoom = (rooms: readonly RoomDef[], id: string): RoomDef[] => rooms.filter((r) => r.id !== id);
+
+/** El creador quita una sala del juego para todos, aunque ya no esté en su guardado local. No toca las salas locales. */
+export const unpublishRoom = (id: string): Promise<string | null> => publishRooms(withoutRoom(globalRooms(), id));

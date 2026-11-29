@@ -3,6 +3,7 @@ import { createCombat, endTurn, current } from '../src/core/combat/engine';
 import { cleanRoom, mergeRooms, newRoom, roomSetup, roomWarnings, templateRoom, type RoomDef } from '../src/game/salas';
 import { chooseNode, finishFight, labAction, labOn, labSceneOf, newTraining, buildFight, newRun, setRoomSource } from '../src/game/run';
 import { heroSpec } from '../src/game/run';
+import { withoutRoom } from '../src/net/salas';
 
 const hero = (): ReturnType<typeof heroSpec> => heroSpec(newRun('H', 1, [{ owner: 'me', name: 'Yo', cls: 'carcelero', routes: ['base'] }]).heroes[0]!);
 
@@ -149,5 +150,13 @@ describe('salas con historia, recompensa y evento', () => {
     expect(roomWarnings(b).filter((w) => !w.includes('casillas de inicio'))).toEqual([]);
     const e = templateRoom(0, 'elite', 'caballero', [], ['esqueleto']);
     expect(e.enemies[0]!.elite).toBe(true);
+  });
+
+  it('quitar una sala del juego deja las demás y no muta la lista', () => {
+    const a = { ...room(), id: 'a', published: true }, b = { ...room(), id: 'b', published: true };
+    const live = [a, b];
+    expect(withoutRoom(live, 'a').map((r) => r.id)).toEqual(['b']);
+    expect(withoutRoom(live, 'zzz')).toHaveLength(2);
+    expect(live).toHaveLength(2);
   });
 });
