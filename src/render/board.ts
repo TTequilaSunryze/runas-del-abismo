@@ -112,6 +112,12 @@ type SheetAnim = 'idle' | 'walk' | 'attack' | 'hurt' | 'death' | 'cast' | 'trans
  */
 interface Sheet {
   img: Partial<Record<SheetAnim, HTMLImageElement | null>>; frames: Partial<Record<SheetAnim, number>>; size: number; foot: [number, number]; scale: number; dirs: 8 | 1;
+  /**
+   * Hoja en cuadrícula (las láminas 4×4 de los héroes): UNA sola imagen en la que la fila es el
+   * estado y la columna el fotograma, en vez de una imagen por animación con las filas por dirección.
+   * Este mapa dice en qué fila vive cada estado; `sheetFrame` lo usa en lugar de la dirección.
+   */
+  grid?: Partial<Record<SheetAnim, number>>;
   /** duración de ataque/lanzamiento (ms) y en qué fracción sale el proyectil */
   actMs?: number; release?: number;
   /** alto real del dibujo sobre los pies (píxeles de la hoja), para poner la barra de vida encima */
@@ -127,6 +133,28 @@ const sheet = (name: string, frames: Sheet['frames'], size = 96, foot: [number, 
   img: Object.fromEntries(Object.keys(frames).map((a) => [a, art(`iso/units/${name}_${a}.png`)])) as Sheet['img'],
   frames, size, foot, scale, dirs,
 });
+
+/**
+ * Hoja en cuadrícula de 4×4 (`public/iso/units/<name>_grid.png`), el formato de las láminas nuevas
+ * de los héroes: fila = estado, columna = fotograma, celdas de `GRID_CELL` con los pies en la base.
+ *
+ * `rows` dice qué estado hay en cada fila, porque no todas las láminas traen el mismo orden: por
+ * defecto 0 reposo, 1 habilidad, 2 ataque y 3 reacción, pero alguna invierte ataque y habilidad.
+ * Los estados que la lámina no trae (andar, muerte) se quedan sin fila: `sheetFrame` recae en el
+ * reposo, así el personaje nunca desaparece.
+ */
+const GRID_CELL = 112;
+const GRID_FRAMES = 4;
+function gridSheet(name: string, rows: Partial<Record<SheetAnim, number>>, scale = 1, foot: [number, number] = [GRID_CELL / 2, GRID_CELL - 4]): Sheet {
+  const img = art(`iso/units/${name}_grid.png`);
+  const anims = Object.keys(rows) as SheetAnim[];
+  return {
+    img: Object.fromEntries(anims.map((a) => [a, img])) as Sheet['img'],
+    frames: Object.fromEntries(anims.map((a) => [a, GRID_FRAMES])) as Sheet['frames'],
+    grid: rows,
+    size: GRID_CELL, foot, scale, dirs: 1,
+  };
+}
 const withHead = (s: Sheet, head: number): Sheet => ({ ...s, head });
 /** qué enemigos usan una hoja (por su clase) */
 const SHEETS: Record<string, Sheet> = {
@@ -186,7 +214,19 @@ const HERO_SHEETS: Record<string, Sheet> = {
   },
   // a 3×: unos 96 px de alto; tensa el arco y suelta la flecha en el 7.º fotograma (de 7)
   arquero: { ...sheet('archer', { idle: 4, walk: 8, attack: 7, cast: 4, hurt: 2, death: 8 }, 64, [32, 48], 3, 1), actMs: 800, release: 6 / 7, arrow: art('iso/units/archer_arrow.png'), arrowY: 23, head: 32 },
+  // Láminas 4×4: fila 0 reposo, 1 habilidad, 2 ataque, 3 reacción. El Pistolero las trae al revés
+  // (dispara en la fila 1 y apunta en la 2), así que su mapa invierte ataque y habilidad.
+  // `head` = alto real del dibujo sobre los pies, medido en la lámina (tools/measure_grid.py)
+  barbaro: { ...gridSheet('barbaro', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 73, actMs: 800, release: 2 / 4 },
+  carcelero: { ...gridSheet('carcelero', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 76, actMs: 850, release: 2 / 4 },
+  arquitecto: { ...gridSheet('arquitecto', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 104, actMs: 900, release: 2 / 4 },
+  acechador: { ...gridSheet('acechador', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 104, actMs: 700, release: 2 / 4 },
+  esferas: { ...gridSheet('esferas', { idle: 0, cast: 1, attack: 2, hurt: 3 }), head: 104, actMs: 900, release: 2 / 4 },
+  pistolero: { ...gridSheet('pistolero', { idle: 0, attack: 1, cast: 2, hurt: 3 }), head: 103, actMs: 700, release: 1 / 4 },
 };
+/** Esferas Oscuras de la Tejedora: bucle de 4 fotogramas en una sola fila. */
+const ORB_SHEET = art('iso/units/orbe_grid.png');
+const ORB_CELL = 112;
 const sheetOf = (u: { kind: string; team: string; summoner?: number; phase?: number }): Sheet | undefined =>
   u.team === 'enemy' ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`]) || SHEETS[u.kind] : u.summoner === undefined ? HERO_SHEETS[u.kind] : undefined;
 /** Para la vista previa del creador: hoja de un enemigo o héroe (imágenes, nº de fotogramas y tamaño de celda). */
@@ -378,6 +418,11 @@ export class Board {
   overlay: Array<{ x: number; y: number; fill: string; stroke?: string; text?: string }> = [];
   /** señales tácticas (tecla G) */
   pings: Array<{ x: number; y: number; at: number; col: string; name: string }> = [];
+  /**
+   * Unidad señalada desde fuera del tablero (al pasar el ratón por su tarjeta en la barra de turnos):
+   * se le dibuja un anillo luminoso en su casilla para encontrarla de un vistazo.
+   */
+  spotId: number | null = null;
   /** Casilla bajo el ratón (para la tecla G). */
   hoverCell(): Pos | null { return this.hover; }
   private shown = new Map<number, Pos>();
@@ -881,14 +926,16 @@ export class Board {
   /** Un fotograma de una hoja de 8 direcciones, con los pies en el centro de la casilla (x, y) (con decimales). */
   private sheetFrame(c: CombatState, s: Sheet, anim: SheetAnim, frame: number, dir: number, x: number, y: number, alpha = 1, flash = false): void {
     // si la animación pedida aún no ha cargado, se dibuja el reposo (antes no se dibujaba nada y el personaje desaparecía)
+    // en cuadrícula, un estado sin fila propia (andar, muerte) se dibuja con el reposo
+    const has = (a: SheetAnim): boolean => (s.grid ? s.grid[a] !== undefined : ready(s.img[a] ?? null));
     const want = s.img[anim];
-    const fallback = !ready(want ?? null);
+    const fallback = !has(anim) || !ready(want ?? null);
     const img = fallback ? s.img.idle! : want!;
     if (!ready(img)) return;
-    if (fallback) frame = frame % Math.max(1, s.frames.idle ?? 1);
+    if (fallback) { anim = 'idle'; frame = frame % Math.max(1, s.frames.idle ?? 1); }
     const g = this.g, p = this.top(c, x + 0.5, y + 0.5), k = s.scale, sz = s.size;
-    // de perfil: una sola fila; mira a la izquierda (W, SW, NW, N) volteando la imagen
-    const row = s.dirs === 1 ? 0 : dir, flip = s.dirs === 1 && [4, 5, 6, 7].includes(dir);
+    // cuadrícula: la fila es el estado. De perfil: una sola fila; mira a la izquierda volteando la imagen
+    const row = s.grid ? s.grid[anim] ?? 0 : s.dirs === 1 ? 0 : dir, flip = s.dirs === 1 && [4, 5, 6, 7].includes(dir);
     const px = Math.round(p.x), py = Math.round(p.y + ISO_FOOT);
     this.screen(); g.save(); g.globalAlpha = alpha;
     g.translate(px, py); if (flip) g.scale(-1, 1);
@@ -1228,8 +1275,19 @@ export class Board {
     for (const m of c.marks ?? []) {
       if (['sphere', 'shadow', 'flame', 'soul', 'lantern'].includes(m.kind)) this.upright(m.pos.x, m.pos.y); else this.ground();
       const cx = (m.pos.x + 0.5) * TILE, cy = (m.pos.y + 0.45) * TILE, pulse = 1 + Math.sin(performance.now() / 260 + m.id) * 0.06;
-      if (m.kind === 'sphere') {
-        // esfera oscura como en la ficha: halo violeta, anillo claro y núcleo brillante que flota
+      if (m.kind === 'sphere' && ready(ORB_SHEET)) {
+        // Esfera Oscura con su lámina de 4 fotogramas en bucle, flotando sobre la casilla.
+        // Va aquí, entre el suelo y los personajes: las marcas tácticas quedan debajo y los héroes encima.
+        const fy = cy + Math.sin(now / 300 + m.id) * 3;
+        const fr = Math.floor((now + m.id * 131) / 120) % 4;
+        const d = TILE * 0.78;
+        g.save();
+        g.imageSmoothingEnabled = false;
+        g.globalAlpha = 0.95;
+        g.drawImage(ORB_SHEET!, fr * ORB_CELL, 0, ORB_CELL, ORB_CELL, Math.round(cx - d / 2), Math.round(fy - d / 2), Math.round(d), Math.round(d));
+        g.restore();
+      } else if (m.kind === 'sphere') {
+        // sin la lámina cargada: la esfera dibujada por código de siempre
         const fy = cy + Math.sin(now / 300 + m.id) * 3;
         const gl = g.createRadialGradient(cx, fy, 2, cx, fy, TILE * 0.42 * pulse);
         gl.addColorStop(0, 'rgba(200,150,255,.55)'); gl.addColorStop(1, 'rgba(122,63,192,0)');
@@ -1529,6 +1587,16 @@ export class Board {
       this.upright(s.x, s.y);
       const cx = (s.x + 0.5) * TILE, by = (s.y + 1) * TILE - 6;
       if (cur?.id === u.id) { g.strokeStyle = u.team === 'hero' ? '#f2c14e' : '#e0475b'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.36, 8, 0, 0, 6.3); g.stroke(); }
+      // señalada desde la barra de turnos: anillo luminoso que late, en el color de su bando
+      if (this.spotId === u.id) {
+        const k = 0.55 + 0.45 * Math.sin(now / 170);
+        const col = u.team === 'hero' ? '110,190,255' : '255,110,110';
+        const gr = g.createRadialGradient(cx, by - 2, 2, cx, by - 2, TILE * 0.62);
+        gr.addColorStop(0, `rgba(${col},${(0.3 * k).toFixed(2)})`); gr.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.62, TILE * 0.3, 0, 0, 6.3); g.fill();
+        g.strokeStyle = `rgba(${col},${(0.5 + 0.5 * k).toFixed(2)})`; g.lineWidth = 3;
+        g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.44, 11, 0, 0, 6.3); g.stroke();
+      }
       // sombra bajo los pies (más oscura en el centro)
       const sh = g.createRadialGradient(cx, by - 1, 1, cx, by - 1, TILE * 0.36);
       sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');

@@ -1913,3 +1913,24 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   .wcard, .wcard.wr3 { transition: none; animation: none; }
   .wcard:hover { transform: none; }
 }
+
+/* ── barra de turnos: iniciativa a la vista y sincronía con el tablero ─────── */
+/* El valor de iniciativa explica por qué la cola va en ese orden (alterna aliado ↔ enemigo
+   empezando por la iniciativa más alta, ver interleave() en core/combat/engine.ts). */
+.tlini {
+  position: absolute; top: 1px; left: 2px; z-index: 2; cursor: help;
+  font-family: var(--head); font-size: 10px; line-height: 1; padding: 2px 4px;
+  border: 1px solid rgba(0, 0, 0, .8); border-radius: 3px;
+  background: rgba(8, 6, 5, .85); color: #c9a86a; text-shadow: 0 1px 0 #000;
+}
+.tl.ally .tlini { color: #8fc4ff; }
+.tl.foe .tlini { color: #ff9a9a; }
+/* la unidad activa manda: más grande, con brillo del color de su bando */
+.tl.on { transform: translateY(-3px) scale(1.06); z-index: 3; }
+.tl.ally.on { box-shadow: 0 0 0 2px rgba(110, 190, 255, .5), 0 0 16px rgba(110, 190, 255, .45); }
+.tl.foe.on { box-shadow: 0 0 0 2px rgba(255, 110, 110, .5), 0 0 16px rgba(255, 110, 110, .45); }
+.tl.ally.on::before { color: #8fc4ff; }
+.tl.foe.on::before { color: #ff9a9a; }
+/* señalar una tarjeta enciende también su casilla en el tablero (board.spotId) */
+.tl:hover { border-color: var(--gold); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .tl.on { transform: none; } }
