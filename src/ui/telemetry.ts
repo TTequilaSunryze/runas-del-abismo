@@ -4,7 +4,8 @@
 import { canTest, isCreatorAccount } from '../game/meta';
 import { isTraining } from '../game/run';
 import { EXPERIMENTS, experimentOf, summarize, type ExperimentId } from '../game/telemetry';
-import { combatRecords, exportText, flushTelemetry, perspectiveRecords, selectExperiment, selectedExperiment, setLabExperiment } from '../game/telemetryStore';
+import { combatRecords, exportText, flushTelemetry, perspectiveRecords, selectExperiment, selectPace, selectedExperiment, selectedPace, setLabExperiment } from '../game/telemetryStore';
+import { paceOf, type Pace } from '../game/pace';
 import { esc, ui } from './ctx';
 
 const ID = 'telemodal';
@@ -30,14 +31,20 @@ function paint(): string {
   const persp = perspectiveRecords();
   const expRow = (act: string, on: ExperimentId): string => (Object.keys(EXPERIMENTS) as ExperimentId[])
     .map((id) => `<button class="mini ${id === on ? 'on' : ''}" data-tel="${act}" data-id="${id}">${esc(EXPERIMENTS[id].label)}</button>`).join('');
+  const next = selectedPace();
+  const paceBtn = (k: keyof Pace, label: string, p: Pace): string => `<button class="mini ${p[k] ? 'on' : ''}" data-tel="pace" data-id="${k}">${p[k] ? '✔ ' : ''}${esc(label)}</button>`;
+  const curPace = paceOf(run);
   const creator = boss ? (() => {
     const combats = combatRecords(), sum = summarize(combats);
     const rows = sum.map((x) => `<tr><td>${x.exp}</td><td>${x.combats}</td><td>${x.wins}/${x.losses}/${x.abandons}</td><td>${x.roundsAvg ?? '—'}</td><td>${x.apLeftAvg ?? '—'}</td><td>${x.usableAvg ?? '—'}</td><td>${x.noImpactPct ?? '—'}%</td></tr>`).join('');
     return `<div class="lbl">🧪 Experimento de vida enemiga (flatHp)</div>
       <p class="dim sm">Para la próxima expedición que crees como anfitrión o en solitario. Queda fijo toda la expedición (también al reanudarla). No se publica ni cambia el equilibrio de nadie. Al recargar el juego vuelve a A.</p>
       <div class="labrow">${expRow('next', selectedExperiment())}</div>
+      <div class="lbl">⏩ Ritmo (Fase 1.2, independiente de la vida enemiga)</div>
+      <p class="dim sm">También para la próxima expedición como anfitrión o en solitario; nunca en el reto diario ni en duelos. Al recargar el juego se apagan.</p>
+      <div class="labrow">${paceBtn('map', '🗺️ Mapa compacto (9 salas)', next)}${paceBtn('tempo', '⏱️ Tiempos ágiles', next)}</div>
       ${lab ? `<div class="lbl">Laboratorio (cambia los combates que cargues desde ahora)</div><div class="labrow">${expRow('lab', cur?.id ?? 'A')}</div>` : ''}
-      ${run && !lab ? `<p class="sm">Expedición actual: <b>${cur ? esc(EXPERIMENTS[cur.id].label) : 'oficial (A)'}</b></p>` : ''}
+      ${run && !lab ? `<p class="sm">Expedición actual: <b>${cur ? esc(EXPERIMENTS[cur.id].label) : 'vida oficial (A)'}</b>${curPace.map ? ' · <b>mapa compacto</b>' : ''}${curPace.tempo ? ' · <b>tiempos ágiles</b>' : ''}</p>` : ''}
       <div class="lbl">📊 Combates registrados (${combats.length}) · perspectivas (${persp.length})</div>
       ${rows ? `<table class="sm" style="width:100%;text-align:center"><tr><th>Exp.</th><th>Combates</th><th>V/D/Abandono</th><th>Rondas</th><th>PA sobrantes</th><th>Habilidades utilizables</th><th>Turnos sin efecto</th></tr>${rows}</table>` : '<p class="dim sm">Aún no hay combates terminados.</p>'}
       <div class="labrow"><button class="pri" data-tel="export" data-id="json:all">⬇ JSON (todo)</button><button data-tel="export" data-id="csv:all">⬇ CSV (todo)</button></div>`;
@@ -65,6 +72,7 @@ function onClick(ev: MouseEvent): void {
   const act = el.dataset.tel, id = el.dataset.id ?? '';
   if (act === 'close') return closeTelemetry();
   if (act === 'next' && isCreatorAccount()) msg = `Próxima expedición: ${EXPERIMENTS[selectExperiment(id)].label}`;
+  if (act === 'pace' && isCreatorAccount() && (id === 'map' || id === 'tempo')) { const p = selectPace(id, !selectedPace()[id]); msg = `Próxima expedición: ${p.map ? 'mapa compacto' : 'mapa oficial'} · ${p.tempo ? 'tiempos ágiles' : 'tiempos oficiales'}`; }
   if (act === 'lab' && setLabExperiment(ui.session?.run ?? null, id, { creator: isCreatorAccount() })) msg = `Laboratorio: ${EXPERIMENTS[id as ExperimentId].label}. Pulsa «Repetir» o carga un combate para aplicarlo.`;
   if (act === 'export') {
     const [fmt, scope] = id.split(':') as ['json' | 'csv', 'all' | 'own'];

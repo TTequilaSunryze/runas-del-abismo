@@ -25,6 +25,7 @@ import { esc, mine, params, randomText, store, today, ui } from './ctx';
 import { BAG_SIZE, PRICE } from '../core/items/items';
 import { archive, drainArchiveNotices, recordArchive, type ArchiveNotice } from '../game/archive';
 import { openTelemetry } from './telemetry';
+import { AUTO_END_KEY, TEMPO } from '../game/pace';
 import { grantUnlocks, kitFor, resetKit, setKitSlot } from '../game/shop';
 import { claimContractReward } from '../game/contracts';
 import { applyLoadout, buyItem, currentLook, emblemOf, deleteLoadout, equipItem, resetLook, saveLoadout, unequip } from '../game/shop';
@@ -106,6 +107,8 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
   let session: Session;
   try {
     session = new Session(await joinRoom(code, ui.myId, local || params.has('local')), ui.myId, code, isHost, secret);
+    // Fase 1.2: fin de turno automático (preferencia de este jugador, apagada por defecto)
+    session.autoEnd = store.get(AUTO_END_KEY) === '1';
   } catch (e) {
     home(`${(e as Error).message}. Revisa tu conexión e inténtalo de nuevo.`);
     return;
@@ -530,6 +533,7 @@ document.addEventListener('click', (e) => {
     case 'deployready': s?.act({ a: 'deployready' }); break;
     case 'readyall': s?.act({ a: 'deployready', force: true }); break;
     case 'isoview': if (ui.board) { ui.board.setIso(!ui.board.iso); } lastKey = ''; render([]); break;
+    case 'autoend': { const on = store.get(AUTO_END_KEY) !== '1'; store.set(AUTO_END_KEY, on ? '1' : '0'); if (ui.session) ui.session.autoEnd = on; lastKey = ''; render([]); break; }
     case 'bars': ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); break;
     case 'side': ui.sideOpen = !ui.sideOpen; lastKey = ''; render([]); break;
     case 'sidetab': if (ui.sideOpen && ui.tab === id) ui.sideOpen = false; else { ui.tab = id as typeof ui.tab; ui.sideOpen = true; } lastKey = ''; render([]); break;
@@ -683,7 +687,10 @@ setInterval(() => {
   const el = document.getElementById('clock'), s = ui.session;
   if (!el || !s) return;
   const left = s.turnEndsAt ? Math.max(0, Math.ceil((s.turnEndsAt - Date.now()) / 1000)) : 0;
-  el.textContent = left && !s.run?.combat?.over ? `${left}s` : '';
+  // Fase 1.2: cuenta atrás del despliegue cooperativo, en rojo los últimos 10 s
+  const deploy = s.deployCountdown();
+  el.textContent = left && !s.run?.combat?.over ? `${deploy ? '⏳ ' : ''}${left}s` : '';
+  el.classList.toggle('bad', deploy && left > 0 && left <= TEMPO.deployWarnSeconds);
 }, 500);
 
 // Acceso para pruebas automáticas (no lo usa el juego).

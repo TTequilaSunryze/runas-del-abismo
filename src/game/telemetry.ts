@@ -14,6 +14,7 @@ import { apCost, castProblem, spellOf } from '../core/combat/engine';
 import type { CombatState, GameEvent, Unit } from '../core/state';
 import { ENEMY_SCALING } from '../core/tuning';
 import type { RunState } from './run';
+import { paceLabel, paceOf } from './pace';
 
 export const TELEMETRY_VERSION = 1;
 /** Reloj monotónico en milisegundos (null = sin tiempos: simulación). */
@@ -168,6 +169,8 @@ export interface CombatRecord {
   seed: number | null;
   runSeed: number | null;
   exp: ExperimentId;
+  /** Fase 1.2: perfil de ritmo ('' oficial, 'map', 'tempo' o 'map+tempo') */
+  pace?: string;
   flatHp: number;
   balance: { src: string; t: number; size: number; hash: string } | null;
   rounds: number;
@@ -208,6 +211,7 @@ export interface PerspectiveRecord {
   zone: number;
   kind: string;
   exp: ExperimentId;
+  pace?: string;
   myTurns: number;
   myTurnMs: number[];
   firstActionMs: number[];
@@ -361,7 +365,7 @@ export class CombatTelemetry {
       run: run ? `r_${hash32(`${run.code}|${run.seed0 ?? ''}`)}` : 'sim', day: ctx.day ?? today(), status: 'open',
       players: heroes.length, zone: run?.zone ?? 0, step: run?.step ?? 0, fight: run?.fight ?? 0, kind: run?.kind ?? 'combat', asc: run?.asc ?? 0,
       mods: [...(run?.mods ?? [])], abyss: !!run?.abyss, seed: c.seed0 ?? null, runSeed: run?.seed0 ?? null,
-      exp: exp?.id ?? 'A', flatHp: ENEMY_SCALING.flatHp, balance: ctx.balance ?? null,
+      exp: exp?.id ?? 'A', pace: paceLabel(paceOf(run)), flatHp: ENEMY_SCALING.flatHp, balance: ctx.balance ?? null,
       rounds: c.round, deployMs: null, activeMs: clock ? 0 : null, roundMs: clock ? [] : null, resumed: 0, gaps: 0,
       enemies: c.units.filter((u) => u.team === 'enemy' && u.ai !== 'pillar').length, enemiesKilled: 0, objectivesBroken: 0,
       heroes: heroes.map((u, i) => newHero(`P${i + 1}`, u.kind, !!clock)),
@@ -642,7 +646,7 @@ export class PerspectiveTelemetry {
     if (idx < 0) return null;
     const rec: PerspectiveRecord = {
       v: TELEMETRY_VERSION, id: `${combatId(run, c)}:p:${role === 'host' ? 'h' : 'c'}`, combat: combatId(run, c), role, day, status: 'open', seat: `P${idx + 1}`, cls: heroes[idx]!.kind,
-      players: heroes.length, zone: run?.zone ?? 0, kind: run?.kind ?? 'combat', exp: experimentOf(run)?.id ?? 'A',
+      players: heroes.length, zone: run?.zone ?? 0, kind: run?.kind ?? 'combat', exp: experimentOf(run)?.id ?? 'A', pace: paceLabel(paceOf(run)),
       myTurns: 0, myTurnMs: [], firstActionMs: [], waitMs: [], anim: { batches: 0, estMs: 0, maxMs: 0, overlaps: 0, overlapMs: 0 }, resumed: 0, gaps: 0,
     };
     return new PerspectiveTelemetry(rec, clock);
@@ -727,7 +731,7 @@ export const EXPORT_NOTES = [
 ];
 
 /** Copia limpia y sin campos ajenos (los registros ya son anónimos; esto evita filtrar algo añadido por error). */
-const ALLOWED_PERSP = new Set(['v', 'id', 'combat', 'role', 'day', 'status', 'seat', 'cls', 'players', 'zone', 'kind', 'exp', 'myTurns', 'myTurnMs', 'firstActionMs', 'waitMs', 'anim', 'resumed', 'gaps']);
+const ALLOWED_PERSP = new Set(['v', 'id', 'combat', 'role', 'day', 'status', 'seat', 'cls', 'players', 'zone', 'kind', 'exp', 'pace', 'myTurns', 'myTurnMs', 'firstActionMs', 'waitMs', 'anim', 'resumed', 'gaps']);
 export function exportJson(combats: readonly CombatRecord[], perspectives: readonly PerspectiveRecord[]): TelemetryExport {
   const clean = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
   return {
@@ -747,7 +751,7 @@ function csvCell(v: unknown): string {
 }
 const csv = (rows: unknown[][]): string => rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
 
-export const COMBAT_CSV_HEAD = ['combat', 'run', 'source', 'mode', 'day', 'status', 'exp', 'flat_hp', 'balance_hash', 'players', 'zone', 'step', 'kind', 'asc', 'seed', 'rounds',
+export const COMBAT_CSV_HEAD = ['combat', 'run', 'source', 'mode', 'day', 'status', 'exp', 'pace', 'flat_hp', 'balance_hash', 'players', 'zone', 'step', 'kind', 'asc', 'seed', 'rounds',
   'active_ms', 'deploy_ms', 'round_ms_avg', 'enemy_turn_ms_med', 'resumed', 'gaps', 'enemies', 'enemies_killed', 'objectives_broken',
   'seat', 'cls', 'turns', 'turn_ms_med', 'first_action_ms_med', 'wait_ms_med', 'no_action', 'no_impact', 'move_only', 'auto_ended', 'skipped',
   'ap_left_avg', 'mp_left_avg', 'affordable_avg', 'usable_avg', 'turns_with_usable', 'dmg_direct', 'dmg_summon', 'dmg_echo', 'overkill', 'dmg_into_shield',
@@ -757,7 +761,7 @@ export const COMBAT_CSV_HEAD = ['combat', 'run', 'source', 'mode', 'day', 'statu
 export function combatsCsv(combats: readonly CombatRecord[]): string {
   const rows: unknown[][] = [COMBAT_CSV_HEAD];
   for (const c of combats) for (const h of c.heroes) rows.push([
-    c.id, c.run, c.source, c.mode, c.day, c.status, c.exp, c.flatHp, c.balance?.hash ?? null, c.players, c.zone, c.step, c.kind, c.asc, c.seed, c.rounds,
+    c.id, c.run, c.source, c.mode, c.day, c.status, c.exp, c.pace ?? '', c.flatHp, c.balance?.hash ?? null, c.players, c.zone, c.step, c.kind, c.asc, c.seed, c.rounds,
     c.activeMs === null ? null : Math.round(c.activeMs), c.deployMs, avg(c.roundMs), med(c.enemyTurnMs), c.resumed, c.gaps, c.enemies, c.enemiesKilled, c.objectivesBroken,
     h.seat, h.cls, h.turns, med(h.turnMs), med(h.firstActionMs), med(h.waitMs), h.noAction, h.noImpact, h.moveOnly, h.autoEnded, h.skipped,
     ratio(h.apLeft, h.endSamples), ratio(h.mpLeft, h.endSamples), ratio(h.affordableAtEnd, h.endSamples), ratio(h.usableAtEnd, h.endSamples), h.turnsWithUsable,
@@ -767,12 +771,12 @@ export function combatsCsv(combats: readonly CombatRecord[]): string {
   return csv(rows);
 }
 
-export const PERSP_CSV_HEAD = ['perspective', 'combat', 'role', 'day', 'status', 'seat', 'cls', 'players', 'zone', 'kind', 'exp', 'my_turns', 'my_turn_ms_med', 'first_action_ms_med',
+export const PERSP_CSV_HEAD = ['perspective', 'combat', 'role', 'day', 'status', 'seat', 'cls', 'players', 'zone', 'kind', 'exp', 'pace', 'my_turns', 'my_turn_ms_med', 'first_action_ms_med',
   'wait_ms_med', 'wait_ms_max', 'anim_batches', 'anim_est_ms', 'anim_max_ms', 'anim_overlaps', 'anim_overlap_ms', 'resumed', 'gaps'];
 /** CSV de perspectivas: una fila por jugador y combate (solo lo de este dispositivo). */
 export function perspectivesCsv(list: readonly PerspectiveRecord[]): string {
   const rows: unknown[][] = [PERSP_CSV_HEAD];
-  for (const p of list) rows.push([p.id, p.combat, p.role, p.day, p.status, p.seat, p.cls, p.players, p.zone, p.kind, p.exp, p.myTurns, med(p.myTurnMs), med(p.firstActionMs),
+  for (const p of list) rows.push([p.id, p.combat, p.role, p.day, p.status, p.seat, p.cls, p.players, p.zone, p.kind, p.exp, p.pace ?? '', p.myTurns, med(p.myTurnMs), med(p.firstActionMs),
     med(p.waitMs), p.waitMs.length ? Math.max(...p.waitMs) : null, p.anim.batches, p.anim.estMs, p.anim.maxMs, p.anim.overlaps, p.anim.overlapMs, p.resumed, p.gaps]);
   return csv(rows);
 }
@@ -781,7 +785,7 @@ export function perspectivesCsv(list: readonly PerspectiveRecord[]): string {
 export interface ExpSummary { exp: string; combats: number; wins: number; losses: number; abandons: number; roundsAvg: number | null; heroTurns: number; apLeftAvg: number | null; usableAvg: number | null; noImpactPct: number | null }
 export function summarize(combats: readonly CombatRecord[]): ExpSummary[] {
   const by = new Map<string, CombatRecord[]>();
-  for (const c of combats) { if (c.status === 'open') continue; (by.get(c.exp) ?? by.set(c.exp, []).get(c.exp)!).push(c); }
+  for (const c of combats) { if (c.status === 'open') continue; const k = c.pace ? `${c.exp} · ${c.pace}` : c.exp; (by.get(k) ?? by.set(k, []).get(k)!).push(c); }
   return [...by.entries()].sort().map(([exp, list]) => {
     const hs = list.flatMap((c) => c.heroes), turns = hs.reduce((a, h) => a + h.turns, 0), ends = hs.reduce((a, h) => a + h.endSamples, 0);
     return {

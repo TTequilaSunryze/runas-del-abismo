@@ -8,6 +8,7 @@
 
 import type { CombatState, GameEvent } from '../core/state';
 import type { RunState } from './run';
+import type { Pace } from './pace';
 import {
   CombatTelemetry, PerspectiveTelemetry, applyRunExperiment, combatId, isExperimentId, combatsCsv, exportJson, perspectivesCsv,
   type Clock, type CombatRecord, type EndTag, type ExperimentId, type PerspectiveRecord, type TelemetryContext, EXPERIMENTS,
@@ -127,19 +128,22 @@ export function exportText(format: 'json' | 'csv', scope: 'all' | 'own'): string
 // ---------------------------------------------------------------------------------------------------------
 
 let nextExp: ExperimentId = 'A';
+/** Fase 1.2: perfiles de ritmo para la próxima expedición (independientes del multiplicador; en memoria: al recargar, apagados). */
+const nextPace: Pace = { map: false, tempo: false };
 export const selectedExperiment = (): ExperimentId => nextExp;
 export function selectExperiment(id: string): ExperimentId { nextExp = isExperimentId(id) ? id : 'A'; return nextExp; }
+export const selectedPace = (): Pace => ({ ...nextPace });
+export function selectPace(key: keyof Pace, on: boolean): Pace { nextPace[key] = on; return selectedPace(); }
 
 /**
- * Fija el experimento en una expedición nueva. Solo el creador y solo como anfitrión (o en solitario); nunca en
- * el reto diario ni en duelos. Devuelve el experimento puesto (o null si se queda la configuración oficial).
+ * Experimento para una expedición nueva (se pasa a newRun, que lo fija antes de generar el mapa). Solo el creador y
+ * solo como anfitrión (o en solitario); nunca en el reto diario ni en duelos. Sin nada elegido, undefined = oficial.
  */
-export function stampExperiment(run: RunState, who: { creator: boolean; host: boolean }): ExperimentId | null {
-  const id = nextExp;
-  if (id === 'A' || !who.creator || !who.host || run.daily || run.arena || run.flags.includes('training')) { delete run.exp; applyRunExperiment(run); return null; }
-  run.exp = { id, flatHp: EXPERIMENTS[id].flatHp };
-  applyRunExperiment(run);
-  return id;
+export function newRunExperiment(who: { creator: boolean; host: boolean }, ctx: { daily?: string | null } = {}): RunState['exp'] {
+  if (!who.creator || !who.host || ctx.daily) return undefined;
+  const id = nextExp, { map, tempo } = nextPace;
+  if (id === 'A' && !map && !tempo) return undefined;
+  return { id, flatHp: EXPERIMENTS[id].flatHp, ...(map ? { map: true } : {}), ...(tempo ? { tempo: true } : {}) };
 }
 
 /** Laboratorio (entorno experimental identificado): se puede cambiar en cualquier momento; afecta a los combates que se creen después. */

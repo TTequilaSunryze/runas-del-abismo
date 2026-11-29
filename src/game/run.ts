@@ -19,6 +19,7 @@ import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits
 import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
 import { makeActMap, type ActMap } from './map';
+import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, zoneDepth } from './pace';
 import { CORRIDOR_CHANCE, genTerrain } from './terrain';
 import { cleanRoom, roomSetup, type RoomDef } from './salas';
 import BUILTIN_ROOMS from '../content/salas.json';
@@ -180,7 +181,11 @@ export interface RunState extends RngBox {
    * Fase 1.1: experimento de equilibrio fijado para toda la expedición (solo lo crea el creador como anfitrión).
    * Sin él, la partida usa el equilibrio oficial. Ver game/telemetry.ts (applyRunExperiment).
    */
-  exp?: { id: 'A' | 'B' | 'C'; flatHp: number; lab?: boolean };
+  exp?: {
+    id: 'A' | 'B' | 'C'; flatHp: number; lab?: boolean;
+    /** Fase 1.2: mapa compacto (9 salas por zona con el jefe) y tiempos ágiles; independientes del multiplicador. Ver game/pace.ts */
+    map?: boolean; tempo?: boolean;
+  };
   /** nivel de ascensión (0 = normal) */
   asc: number;
   /** fecha del reto diario (AAAA-MM-DD) o null */
@@ -271,8 +276,9 @@ export const POTION_HEAL = 0.3;
 /** Objetos de equipo que el mercader pone a la venta en cada visita (las runas ya no se venden). */
 export const SHOP_ITEMS = 6;
 
-function makeMap(box: RngBox, mods: string[] = []): ActMap {
-  const m = makeActMap(box);
+function makeMap(run: RunState, mods: string[] = []): ActMap {
+  // Fase 1.2: el perfil (oficial o compacto) lo marca la partida
+  const m = makeActMap(run, mapProfileOf(run));
   if (mods.includes('sin_descanso')) m.layers = m.layers.map((n) => n.map((k) => (k === 'rest' ? 'combat' : k)));
   return m;
 }
@@ -306,6 +312,8 @@ export interface RunOpts {
   abyss?: boolean;
   /** primera partida del anfitrión: el altar está apagado */
   firstRun?: boolean;
+  /** Fase 1.2: experimento fijado para toda la expedición (se ignora en el reto diario) */
+  exp?: RunState['exp'];
 }
 
 export type NewHero = Pick<HeroSave, 'owner' | 'name' | 'cls' | 'routes'> & { mastery?: number; kit?: unknown };
@@ -337,6 +345,8 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
       relics: [], runes: [], runeBag: [], runeOffers: [], boons: [], boonOffer: null, bag2: { c_vida: 1 }, ups: {}, bossOffer: null, mastery: Math.max(0, Math.min(5, Math.floor(Number(p.mastery) || 0))),
     })),
   };
+  // Fase 1.2: el experimento se fija antes de generar el primer mapa (nunca en el reto diario)
+  if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run, !run.arena);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
   for (const h of run.heroes) {
@@ -687,7 +697,7 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
   // aliados (jaulas, eventos y el espíritu del ciervo en el jefe): no cuentan para ganar ni perder
   const allyIds = [...run.allies, ...(run.kind === 'boss' && run.flags.includes(`espiritu_${run.zone}`) ? ['ciervo'] : [])];
   const allies = allyIds.map((id, i) => {
-    const a = makeEnemy(id, { x: 0, y: Math.min(h - 1, i * 2 + 1) }, run.zone * 3 + Math.min(run.zoneFight, 4), 1);
+    const a = makeEnemy(id, { x: 0, y: Math.min(h - 1, i * 2 + 1) }, run.zone * 3 + zoneDepth(run, 4), 1);
     a.team = 'hero';
     a.summoner = -1;
     // los aliados no llevan la vida ×2,75 de los enemigos
@@ -726,8 +736,8 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
       if (id.startsWith('nemesis:')) return nemesisUnit(run, id.slice(8), free(w - 4, w - 1));
       const o = enemyOpts(run, id, i === 0);
       // Q1: la primera oleada del desgaste son comunes de la zona a su profundidad, con el ajuste de oleada
-      if (attrition) return makeEnemy(id, free(w - 4, w - 1), Math.min(5, run.zoneFight), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: o.power * ATTRITION_UNIT.power });
-      return makeEnemy(id, free(w - 4, w - 1), Math.min(run.kind === 'boss' || (run.kind === 'elite' && i === 0) ? 2 : 5, run.zoneFight), n, o);
+      if (attrition) return makeEnemy(id, free(w - 4, w - 1), zoneDepth(run), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: o.power * ATTRITION_UNIT.power });
+      return makeEnemy(id, free(w - 4, w - 1), zoneDepth(run, run.kind === 'boss' || (run.kind === 'elite' && i === 0) ? 2 : 5), n, o);
     });
     if (run.kind === 'elite' && enemies[0]) { enemies[0].rank = 'elite'; enemies[0].tackle = (enemies[0].tackle ?? 0) + 3; }
     // los enemigos salen repartidos a 5 casillas como mucho de alguna casilla de inicio; los que placan o se mueven poco, más cerca
@@ -785,7 +795,7 @@ function pickCustomRoom(run: RunState, kind: string = run.kind, cap = 100): Room
 function customFight(run: RunState, r: RoomDef, heroes: UnitSpec[], allies: UnitSpec[]): CombatSetup | null {
   const n = run.heroes.length;
   const flames = run.mods.includes('llamas') || run.pact === 'ceniza';
-  const setup = roomSetup(r, heroes, { players: n, depth: Math.min(5, run.zoneFight), opts: (id, first) => { const o = enemyOpts(run, id, first); return { hpMul: o.hpMul, power: o.power, laterList: o.laterList, affixes: flames ? ['ardiente'] : [] }; } }, randInt(run, 1, 2 ** 31 - 1), true);
+  const setup = roomSetup(r, heroes, { players: n, depth: zoneDepth(run), opts: (id, first) => { const o = enemyOpts(run, id, first); return { hpMul: o.hpMul, power: o.power, laterList: o.laterList, affixes: flames ? ['ardiente'] : [] }; } }, randInt(run, 1, 2 ** 31 - 1), true);
   const taken = new Set(setup.units.map((u) => `${u.pos.x},${u.pos.y}`));
   const blocked = new Set([...setup.obstacles, ...(setup.voids ?? []), ...(setup.abyss ?? []), ...(setup.braziers ?? [])].map((p) => `${p.x},${p.y}`));
   for (const a of allies) {
@@ -808,7 +818,7 @@ function customFight(run: RunState, r: RoomDef, heroes: UnitSpec[], allies: Unit
       }
       if (!at) break;
       blockedAll.add(`${at.x},${at.y}`);
-      setup.units.push(makeEnemy(id, at, Math.min(5, run.zoneFight), n, enemyOpts(run, id, false)));
+      setup.units.push(makeEnemy(id, at, zoneDepth(run), n, enemyOpts(run, id, false)));
     }
     setup.encounter = { boss: bossOf(run).id, format: 'classic', players: n, bossIn: !!bossU, pressure: 0, broken: 0 };
   }
@@ -897,11 +907,11 @@ function bossEncounterSetup(run: RunState): Pick<CombatSetup, 'waves' | 'encount
   if (enc.format !== 'attrition' || !enc.waves) return { encounter, intro: `👑 ${enc.intro}` };
   const w = enc.waves, at = { x: 0, y: 0 };
   // las oleadas son presión, no un muro: sus comunes llevan algo menos de vida y daño que en un combate normal
-  const common = (id: string): UnitSpec => { const o = enemyOpts(run, id, false); return makeEnemy(id, at, Math.min(5, run.zoneFight), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: o.power * ATTRITION_UNIT.power }); };
-  const lt = makeEnemy(w.lieutenant, at, Math.min(5, run.zoneFight), n, enemyOpts(run, w.lieutenant, false));
+  const common = (id: string): UnitSpec => { const o = enemyOpts(run, id, false); return makeEnemy(id, at, zoneDepth(run), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: o.power * ATTRITION_UNIT.power }); };
+  const lt = makeEnemy(w.lieutenant, at, zoneDepth(run), n, enemyOpts(run, w.lieutenant, false));
   lt.rank = 'elite'; lt.tackle = (lt.tackle ?? 0) + 3; lt.name = w.lieutenantName;
   lt.hp = lt.maxHp = Math.round(lt.maxHp * 0.85);
-  const boss = makeEnemy(b.id, at, Math.min(2, run.zoneFight), n, enemyOpts(run, b.id, true));
+  const boss = makeEnemy(b.id, at, zoneDepth(run, 2), n, enemyOpts(run, b.id, true));
   const souls = (enc.objectives ?? []).filter((o) => o.with === 'boss').flatMap((o) => Array.from({ length: o.count[n - 1]! }, () => {
     const u = objectiveUnit(run, o.kind, at);
     u.objective = { mech: o.mech, role: o.role, ...(o.ward ? { ward: o.ward } : {}) };
@@ -1035,8 +1045,12 @@ export function genLoot(run: RunState, kind: DropKind = dropKindOf(run), min: Ra
  * Botín de objetos: 1 objeto por héroe en combate normal y élite, 2 en jefe (más 1 con la lupa en élites
  * y jefes), con el tipo de daño de ese héroe. Es individual: va directo a cada héroe (si no cabe, a su parte del alijo).
  */
+/** Probabilidad de objeto en esta partida (Fase 1.2: el mapa compacto suma la de los combates que se quitan). */
+export const dropChanceOf = (run: RunState, kind: DropKind): number =>
+  (paceOf(run).map && kind === 'combat' ? Math.min(COMPACT.dropCap, dropChance(run.zone, kind) + COMPACT.dropBonus) : dropChance(run.zone, kind));
+
 function dropLoot(run: RunState, h: HeroSave, kind: DropKind, report: Item[]): void {
-  if (!(rand(run) < dropChance(run.zone, kind)) && !(kind === 'elite' && run.pact === 'tirano')) return;
+  if (!(rand(run) < dropChanceOf(run, kind)) && !(kind === 'elite' && run.pact === 'tirano')) return;
   const extra = 0;
   const n = { combat: 1, elite: 1, boss: 2, shop: 1 }[kind] + extra;
   for (let i = 0; i < n; i++) {
@@ -1262,7 +1276,7 @@ export function finishFight(run: RunState): void {
   if (c.over === 'lose') { run.phase = 'lost'; return; }
   if (c.units.some((u) => u.name.startsWith('Némesis: '))) run.flags.push('nemesis');
   // ×1.2 en combates normales y de élite: con zonas más cortas hay menos combates (y menos oro) hasta el jefe
-  const gold = Math.round((25 + run.fight * 8 + (run.kind === 'elite' ? 20 : run.kind === 'boss' ? 40 : 0)) * (run.kind === 'boss' ? 1 : 1.2) * (run.mods.includes('codicia') ? 2 : 1) * (run.omen === 'oro' ? 2 : 1) * (run.mods.includes('pobreza') ? 0.5 : 1) * (run.pact === 'avaricia' ? 2 : 1) * (run.mods.includes('ecos_inestables') ? (run.kind === 'combat' ? 0.7 : 1.5) : 1) * (run.flags.includes('g4_sangre') ? 1.5 : 1));
+  const gold = Math.round((25 + run.fight * 8 + (run.kind === 'elite' ? 20 : run.kind === 'boss' ? 40 : 0)) * (run.kind === 'boss' ? 1 : 1.2) * (run.mods.includes('codicia') ? 2 : 1) * (run.omen === 'oro' ? 2 : 1) * (run.mods.includes('pobreza') ? 0.5 : 1) * (run.pact === 'avaricia' ? 2 : 1) * (run.mods.includes('ecos_inestables') ? (run.kind === 'combat' ? 0.7 : 1.5) : 1) * (run.flags.includes('g4_sangre') ? 1.5 : 1) * (paceOf(run).map ? COMPACT.goldMul : 1));
   // las maldiciones de cofre y el calor de la forja se gastan con el combate
   run.hexes = (run.hexes ?? []).map((x) => ({ ...x, fights: x.fights - 1 })).filter((x) => x.fights > 0);
   run.overload = null;
@@ -1282,6 +1296,10 @@ export function finishFight(run: RunState): void {
     run.note = (run.note ? `${run.note} ` : '') + 'La Senda de sangre paga su precio: una runa para cada uno.';
   }
   const found: Record<string, Item[]> = {};
+  // Fase 1.2 (mapa compacto): tras el 1.er combate ganado de la zona, una runa; tras el 2.º, una mejora de habilidad
+  const early: 'rune' | 'up' | null = !paceOf(run).map || run.kind === 'boss' ? null
+    : run.zoneFight === 0 && !run.flags.includes(earlyRuneFlag(run.zone)) ? 'rune'
+      : run.zoneFight === 1 && !run.flags.includes(earlyUpFlag(run.zone)) ? 'up' : null;
   if (run.kind === 'boss' && flawless) run.flags.push(`flawless_${run.zone}`);
   if (run.kind === 'boss') run.flags.push(`boss_${run.zone}`);
   for (const h of run.heroes) {
@@ -1322,7 +1340,15 @@ export function finishFight(run: RunState): void {
     const rl = runeLoot(h, ro);
     if (rl) { extra.push(`${h.name}: ${rl.name}`); loot.push(rl); }
     if (run.kind === 'boss' && flawless && run.flags.includes(`promesa_${run.zone}`)) { const l = runeLoot(h, giveRuneOffer(run, h, 'event', true)); if (l) { extra.push(`${h.name} (promesa): ${l.name}`); loot.push(l); } }
+    // Fase 1.2 (mapa compacto): progresión temprana con las recompensas que ya existen. Una vez por zona (banderas).
+    if (early === 'rune' && rk === 'combat') { const el = runeLoot(h, guaranteedOffer(runeBox(run), h, 'elite', run.zone)); if (el) { extra.push(`${h.name}: ${el.name}`); loot.push(el); } }
+    if (early === 'up' && !h.bossOffer) {
+      const all = buildBossOffer(run, h, { size: COMPACT.upgradeChoices }), ups = all.filter((o) => o.kind === 'up');
+      h.bossOffer = ups.length >= COMPACT.upgradeChoices ? ups.slice(0, COMPACT.upgradeChoices) : all;
+      extra.push(`${h.name}: elige una mejora de habilidad`);
+    }
   }
+  if (early) run.flags.push(early === 'rune' ? earlyRuneFlag(run.zone) : earlyUpFlag(run.zone));
   // recompensa de las salas creadas
   const rw = c.reward;
   if (rw) for (const h of run.heroes) {

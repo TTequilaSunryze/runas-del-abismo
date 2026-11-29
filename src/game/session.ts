@@ -9,7 +9,8 @@ import { clearSnapshot, saveSnapshot } from './snapshot';
 import { canTest, isCreatorAccount, meta } from './meta';
 import { appliedBalanceInfo } from '../net/balance';
 import { applyRunExperiment, restoreOfficialScaling } from './telemetry';
-import { TelemetryHub, stampExperiment } from './telemetryStore';
+import { TelemetryHub, newRunExperiment } from './telemetryStore';
+import { TEMPO, aiDelayFor, deployLimited, hasValidAction, paceOf, rewardDelayFor } from './pace';
 import { cancel, every, later, type Timer } from '../net/clock';
 import { pendingOf, waitingFor, type HeroSave } from './run';
 import { mapChoice } from './run';
@@ -85,6 +86,13 @@ export class Session {
   teamProvider: () => unknown[] = () => [];
   /** Fase 1.1: telemetría de combate (solo registra en cuentas de creador y testers; nunca corta la partida) */
   readonly telemetry: TelemetryHub;
+  /** Fase 1.2: fin de turno automático (preferencia de este jugador; solo en expediciones con tiempos ágiles) */
+  autoEnd = false;
+  private autoTimer: Timer | null = null;
+  /** Fase 1.2: despliegue cooperativo con límite: combate al que corresponde, fin local y temporizador del anfitrión */
+  private deployKey = '';
+  private deployEndsAt = 0;
+  private deployTimer: Timer | null = null;
   private duelWith = '';
 
   constructor(
@@ -107,6 +115,7 @@ export class Session {
       const ev = Array.isArray(m.ev) ? m.ev : [];
       this.telemetry.onState(this.run, ev);
       this.onChange(ev);
+      this.checkAutoEnd();
     });
     t.on('act', (p, from) => {
       if (this.isHost) this.apply(from, p as Action);
@@ -226,9 +235,10 @@ export class Session {
     const host = all.find((p) => p.id === this.myId);
     this.run = newRun(this.code, (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0,
       players.map((p) => ({ owner: p.id, name: p.name, cls: p.cls, routes: p.routes, kit: p.kit, mastery: p.mastery })),
-      { firstRun: meta().stats.runs === 0, asc: host?.asc ?? 0, daily: host?.daily ?? null, unlocked: players.flatMap((p) => p.unlocked), nemesis: all.map((p) => p.nem).filter(Boolean), mods: host?.mods ?? [], abyss: host?.abyss ?? false });
-    // Fase 1.1: experimento de equilibrio (solo el creador como anfitrión; queda fijo para toda la expedición)
-    stampExperiment(this.run, { creator: isCreatorAccount(), host: this.isHost });
+      { firstRun: meta().stats.runs === 0, asc: host?.asc ?? 0, daily: host?.daily ?? null, unlocked: players.flatMap((p) => p.unlocked), nemesis: all.map((p) => p.nem).filter(Boolean), mods: host?.mods ?? [], abyss: host?.abyss ?? false,
+        // Fases 1.1 y 1.2: experimentos (vida A/B/C, mapa compacto, tiempos ágiles). Solo el creador como anfitrión;
+        // quedan fijos para toda la expedición. Sin elegir nada (o fuera de esos casos), la expedición es la oficial.
+        exp: newRunExperiment({ creator: isCreatorAccount(), host: this.isHost }, { daily: host?.daily ?? null }) });
     this.afterChange([]);
   }
 
@@ -412,6 +422,7 @@ export class Session {
     this.broadcast(events);
     this.noteTurn();
     this.onChange(events);
+    this.checkAutoEnd();
     // guardado ante desconexiones: copia local en cada cambio y copia en la nube en cada sala, ronda o cada 5 s
     const key = `${run.zone}:${run.step}:${run.phase}:${run.combat?.round ?? 0}`;
     const ended = run.phase === 'won' || run.phase === 'lost';
@@ -437,9 +448,11 @@ export class Session {
       this.aiTimer = later(() => {
         finishFight(run);
         this.afterChange([]);
-      }, 1600);
+      }, rewardDelayFor(run));
     } else if (current(c)?.ai && !(isTraining(run) && (labOn(run, 'puppet') || labOn(run, 'still')))) {
-      this.aiTimer = later(() => { if (this.run?.combat === c && !c.over && current(c)?.ai) this.afterChange(runAiTurn(c, bossInfo(run))); }, AI_DELAY);
+      // Fase 1.2: con tiempos ágiles, pausa más corta (y casi nula para los pilares que no hacen nada visible)
+      const delay = paceOf(run).tempo ? aiDelayFor(run, current(c)) : AI_DELAY;
+      this.aiTimer = later(() => { if (this.run?.combat === c && !c.over && current(c)?.ai) this.afterChange(runAiTurn(c, bossInfo(run))); }, delay);
     }
   }
 
@@ -447,8 +460,57 @@ export class Session {
     if (this.run) this.t.send('sync', { run: this.run, ev });
   }
 
+  /**
+   * Fase 1.2: despliegue cooperativo con límite (solo con tiempos ágiles y 2+ jugadores). Cada equipo cuenta su
+   * propio reloj desde que ve el despliegue; el del anfitrión es el que manda: al acabar empieza el combate con los
+   * héroes donde estén (siempre en casillas válidas: empiezan colocados y solo se mueven a casillas de inicio).
+   * Siguen igual: «Listo» de cada jugador, inicio inmediato cuando todos lo están y «Empezar ya» del anfitrión.
+   */
+  private noteDeploy(): void {
+    const run = this.run, c = run?.combat;
+    if (!run || !c || !deployLimited(run, c)) {
+      if (this.deployKey) { cancel(this.deployTimer); this.deployTimer = null; this.deployKey = ''; this.deployEndsAt = 0; }
+      return;
+    }
+    const k = `${run.zone}:${run.step}:${c.seed0 ?? ''}`;
+    if (k === this.deployKey) return;
+    this.deployKey = k;
+    this.deployEndsAt = Date.now() + TEMPO.deploySeconds * 1000;
+    // el reloj de la barra muestra la cuenta atrás (el del turno no cambia: durante el despliegue no hay turno)
+    this.turnEndsAt = this.deployEndsAt;
+    cancel(this.deployTimer);
+    if (this.isHost) this.deployTimer = later(() => {
+      this.deployTimer = null;
+      if (this.run?.combat === c && c.deploy) this.afterChange(startCombat(c));
+    }, TEMPO.deploySeconds * 1000);
+  }
+  /** ¿Está en marcha el límite del despliegue? (para el aviso de los últimos segundos) */
+  deployCountdown(): boolean { return !!this.run?.combat?.deploy && this.deployEndsAt > 0; }
+
+  /**
+   * Fase 1.2: fin de turno automático. Solo si este jugador lo activó, la expedición tiene tiempos ágiles, es su turno
+   * y su héroe no tiene ninguna acción válida (ni habilidades —también gratis o consumibles— ni movimiento).
+   * Espera 1,2 s y lo vuelve a comprobar antes de terminar.
+   */
+  private checkAutoEnd(): void {
+    cancel(this.autoTimer);
+    this.autoTimer = null;
+    const run = this.run, c = run?.combat;
+    if (!this.autoEnd || !run || !c || c.over || c.deploy || !paceOf(run).tempo || isTraining(run) || !this.isMyTurn()) return;
+    const u = current(c);
+    if (!u || u.owner !== this.myId || hasValidAction(c, u)) return;
+    const key = `${c.round}:${c.turn}:${u.id}`;
+    this.autoTimer = later(() => {
+      this.autoTimer = null;
+      const c2 = this.run?.combat, u2 = c2 && current(c2);
+      if (!c2 || !u2 || c2 !== c || `${c2.round}:${c2.turn}:${u2.id}` !== key || u2.owner !== this.myId || hasValidAction(c2, u2)) return;
+      this.act({ a: 'end' });
+    }, TEMPO.autoEndMs);
+  }
+
   /** Reinicia el reloj cuando cambia de quién es el turno. */
   private noteTurn(): void {
+    this.noteDeploy();
     const c = this.run?.combat;
     const u = c && !c.over ? current(c) : undefined;
     const k = c && u ? `${this.run!.step}:${c.round}:${c.turn}:${u.id}` : '';
@@ -456,7 +518,7 @@ export class Session {
     this.lastTurnKey = k;
     cancel(this.turnTimer);
     const lab = isTraining(this.run);
-    this.turnEndsAt = u && !u.ai && !lab ? Date.now() + TURN_SECONDS * 1000 : 0;
+    this.turnEndsAt = u && !u.ai && !lab ? Date.now() + TURN_SECONDS * 1000 : c?.deploy && this.deployEndsAt ? this.deployEndsAt : 0;
     if (this.isHost && c && u && !u.ai && !lab) {
       this.turnTimer = later(() => {
         if (this.run?.combat !== c || current(c)?.id !== u.id) return;
@@ -476,6 +538,8 @@ export class Session {
   leave(): void {
     this.telemetry.close();
     restoreOfficialScaling();
+    cancel(this.deployTimer);
+    cancel(this.autoTimer);
     cancel(this.aiTimer);
     cancel(this.turnTimer);
     cancel(this.beat);

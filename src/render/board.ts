@@ -290,7 +290,10 @@ export function sheetDir(dx: number, dy: number): number {
 const STEP_MS = 380;
 /** los enemigos andan más deprisa que los héroes: su turno no se hace eterno */
 const ENEMY_STEP_MS = 240;
-const stepMs = (u: { team: string } | undefined): number => (u?.team === 'enemy' ? ENEMY_STEP_MS : STEP_MS);
+/** Fase 1.2 (tiempos ágiles): aliados e invocaciones andan al paso de los enemigos. Lo pone la pantalla de combate según la partida. */
+let auxFast = false;
+export function setAuxFast(on: boolean): void { auxFast = on; }
+const stepMs = (u: { team: string; summoner?: number } | undefined): number => (u?.team === 'enemy' || (auxFast && u?.summoner !== undefined) ? ENEMY_STEP_MS : STEP_MS);
 /** duración de la transformación de fase de los jefes */
 const PHASE_MS = 1600;
 

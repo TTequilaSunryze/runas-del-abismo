@@ -11,7 +11,7 @@ import {
   restoreOfficialScaling, spellAvailability, COMBAT_CSV_HEAD,
 } from '../src/game/telemetry';
 import {
-  TelemetryHub, combatRecords, exportText, flushTelemetry, perspectiveRecords, putCombat, selectExperiment, setLabExperiment, setTelemetryStorage, stampExperiment,
+  TelemetryHub, combatRecords, exportText, flushTelemetry, newRunExperiment, perspectiveRecords, putCombat, selectExperiment, selectPace, setLabExperiment, setTelemetryStorage,
   TELEMETRY_KEY, type StorageLike,
 } from '../src/game/telemetryStore';
 import { autoplay } from './helpers';
@@ -55,8 +55,8 @@ function handmade(): { c: CombatState; h1: Unit; h2: Unit; e1: Unit; e2: Unit; s
   return { c, h1, h2, e1, e2, sum };
 }
 
-beforeEach(() => { setTelemetryStorage(memStorage()); restoreOfficialScaling(); selectExperiment('A'); });
-afterEach(() => { restoreOfficialScaling(); selectExperiment('A'); });
+beforeEach(() => { setTelemetryStorage(memStorage()); restoreOfficialScaling(); selectExperiment('A'); selectPace('map', false); selectPace('tempo', false); });
+afterEach(() => { restoreOfficialScaling(); selectExperiment('A'); selectPace('map', false); selectPace('tempo', false); });
 
 describe('atribución', () => {
   it('daño directo, exceso, escudo, curación, estados, invocaciones, réplicas y bajas', () => {
@@ -302,18 +302,18 @@ describe('integridad: duplicados, reconexión y reanudación', () => {
 
 describe('experimentos de equilibrio', () => {
   it('A es la predeterminada y solo el creador como anfitrión fija otra, para toda la expedición', () => {
-    const run = (daily: string | null = null) => newRun('X', 5, players(2), { daily });
-    expect(stampExperiment(run(), { creator: true, host: true })).toBeNull();
+    const creatorHost = { creator: true, host: true };
+    expect(newRunExperiment(creatorHost)).toBeUndefined();
     selectExperiment('B');
-    const nope = run();
-    expect(stampExperiment(nope, { creator: false, host: true })).toBeNull();
-    expect(nope.exp).toBeUndefined();
+    expect(newRunExperiment({ creator: false, host: true })).toBeUndefined();
+    expect(newRunExperiment({ creator: true, host: false })).toBeUndefined();
+    expect(newRunExperiment(creatorHost, { daily: '2026-11-29' })).toBeUndefined();
+    // aunque llegue un experimento, el reto diario no lo guarda
+    expect(newRun('X', 5, players(2), { daily: '2026-11-29', exp: newRunExperiment(creatorHost) }).exp).toBeUndefined();
     expect(ENEMY_SCALING.flatHp).toBe(OFFICIAL_FLAT_HP);
-    expect(stampExperiment(run(), { creator: true, host: false })).toBeNull();
-    expect(stampExperiment(run('2026-11-29'), { creator: true, host: true })).toBeNull();
-    const yes = run();
-    expect(stampExperiment(yes, { creator: true, host: true })).toBe('B');
+    const yes = newRun('X', 5, players(2), { exp: newRunExperiment(creatorHost) });
     expect(yes.exp).toEqual({ id: 'B', flatHp: 2.2 });
+    expect(applyRunExperiment(yes)).toBe(2.2);
     expect(ENEMY_SCALING.flatHp).toBe(2.2);
     // cambiar la selección no cambia una expedición ya creada
     selectExperiment('C');
@@ -325,8 +325,7 @@ describe('experimentos de equilibrio', () => {
 
   it('reanudar conserva el experimento y lo valida contra el catálogo', () => {
     selectExperiment('C');
-    const r = newRun('X', 6, players(1));
-    stampExperiment(r, { creator: true, host: true });
+    const r = newRun('X', 6, players(1), { exp: newRunExperiment({ creator: true, host: true }) });
     restoreOfficialScaling();
     const saved = JSON.parse(JSON.stringify(r)) as RunState;
     expect(loadable(saved)).toBe(true);

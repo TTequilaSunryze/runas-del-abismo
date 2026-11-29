@@ -17,9 +17,11 @@ const ENV: Env = (globalThis as unknown as { process?: { env: Env } }).process?.
  * con `flatHp`, se fuerza ese multiplicador (variable FLATHP). Devuelve también la telemetría de cada combate
  * (sin tiempos: el tiempo de una simulación no es el de una partida humana).
  */
-function play(classes: ClassId[], seed: number, o: { exp?: ExperimentId; flatHp?: number } = {}): { run: RunState; stalls: number; fights: CombatRecord[] } {
-  const run = newRun('SIM', seed, classes.map((cls, i) => ({ owner: `p${i}`, name: `H${i}`, cls, routes: ['base'] })));
-  if (o.exp && o.exp !== 'A') run.exp = { id: o.exp, flatHp: EXPERIMENTS[o.exp].flatHp };
+function play(classes: ClassId[], seed: number, o: { exp?: ExperimentId; flatHp?: number; map?: boolean } = {}): { run: RunState; stalls: number; fights: CombatRecord[] } {
+  // Fase 1.2: el experimento (vida y mapa compacto) se fija al crear la expedición, como en el juego
+  const id = o.exp ?? 'A';
+  const exp = id !== 'A' || o.map ? { id, flatHp: EXPERIMENTS[id].flatHp, ...(o.map ? { map: true } : {}) } : undefined;
+  const run = newRun('SIM', seed, classes.map((cls, i) => ({ owner: `p${i}`, name: `H${i}`, cls, routes: ['base'] })), { exp });
   const fights: CombatRecord[] = [];
   const scale = (): void => { applyRunExperiment(run); if (o.flatHp) ENEMY_SCALING.flatHp = o.flatHp; };
   scale();
@@ -106,6 +108,7 @@ it.skipIf(!(globalThis as unknown as { process?: { env: Record<string, string | 
  *   SIMSIZE=1,2   tamaños de grupo (por defecto 1,2,3,4)
  *   SIMONLY=txt   solo las composiciones que contienen ese texto
  *   TELEM_OUT=ruta.json|ruta.csv   vuelca la telemetría de todos los combates (y un resumen .summary.json)
+ *   SIMPACE=map   Fase 1.2: expediciones con el mapa compacto (9 salas por zona)
  */
 export const SIM_COMPS: Record<number, ClassId[][]> = {
   1: PLAYABLE.map((c) => [c]),
@@ -151,10 +154,10 @@ it.skipIf(!ENV.SIMEXP && !ENV.FLATHP)('simulación comparativa de vida enemiga (
       for (const cfg of configs) {
         const results = [];
         // mismas semillas para todas las configuraciones
-        for (let i = 1; i <= N; i++) results.push(play(comp, i * 7919, { exp: cfg.exp, flatHp: cfg.flatHp }));
+        for (let i = 1; i <= N; i++) results.push(play(comp, i * 7919, { exp: cfg.exp, flatHp: cfg.flatHp, map: ENV.SIMPACE === 'map' }));
         restoreOfficialScaling();
         const flat = cfg.flatHp ?? (cfg.exp ? EXPERIMENTS[cfg.exp].flatHp : OFFICIAL_FLAT_HP);
-        const row = summarizeSim(cfg.name, flat, size, name, results);
+        const row = summarizeSim(ENV.SIMPACE === 'map' ? `${cfg.name}·map` : cfg.name, flat, size, name, results);
         rows.push(row);
         all.push(...results.flatMap((r) => r.fights));
         console.log(`SIMEXP ${cfg.name} · ${size}J ${name}: victorias ${row.wins}/${row.runs} · derrotas por zona ${row.lossesByZone.join('/')} · atascos ${row.stalls} · rondas ${row.roundsAvg} · PA sobrantes ${row.apLeftAvg} · utilizables ${row.usableAvg} · sin efecto ${row.noImpactPct + row.noActionPct}%`);
