@@ -1,6 +1,6 @@
 // Equilibrio para todos: como las salas, se guarda con save_run bajo un código reservado y la clave privada del
 // creador, y todos lo leen con load_run. El ajuste en curso del creador (sin subir) vive en su navegador.
-import { applyBalance, cleanBalance, emptyBalance, type Balance } from '../game/balance';
+import { applyBalance, balanceSize, cleanBalance, emptyBalance, type Balance } from '../game/balance';
 import { meta, saveMeta } from '../game/meta';
 import { loadRun, saveRun } from './transport';
 
@@ -19,6 +19,17 @@ export const liveBalance = (): Balance => live;
 /** El borrador del creador (si no hay, una copia del que tienen todos). */
 export const draftBalance = (): Balance => read(DRAFT) ?? cleanBalance(live);
 export const draftPending = (): boolean => JSON.stringify({ ...draftBalance(), t: 0 }) !== JSON.stringify({ ...live, t: 0 });
+
+/**
+ * Fase 1.1 (telemetría): huella del equilibrio que se está aplicando ahora (solo lectura).
+ * Permite saber con qué ajustes se jugó cada combate sin guardar el ajuste entero.
+ */
+export function appliedBalanceInfo(): { src: 'live' | 'draft'; t: number; size: number; hash: string } {
+  const b = testing ? draftBalance() : live, text = JSON.stringify({ ...b, t: 0 });
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return { src: testing ? 'draft' : 'live', t: b.t, size: balanceSize(b), hash: h.toString(16).padStart(8, '0') };
+}
 
 /** Aplica el que toca: el borrador mientras el creador lo prueba; si no, el de todos. */
 function reapply(): void { applyBalance(testing ? draftBalance() : live); }

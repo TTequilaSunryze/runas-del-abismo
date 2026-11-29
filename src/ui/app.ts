@@ -24,6 +24,7 @@ import { setRoomSource, type LabScene, type LabSetup } from '../game/run';
 import { esc, mine, params, randomText, store, today, ui } from './ctx';
 import { BAG_SIZE, PRICE } from '../core/items/items';
 import { archive, drainArchiveNotices, recordArchive, type ArchiveNotice } from '../game/archive';
+import { openTelemetry } from './telemetry';
 import { grantUnlocks, kitFor, resetKit, setKitSlot } from '../game/shop';
 import { claimContractReward } from '../game/contracts';
 import { applyLoadout, buyItem, currentLook, emblemOf, deleteLoadout, equipItem, resetLook, saveLoadout, unequip } from '../game/shop';
@@ -384,6 +385,7 @@ document.addEventListener('click', (e) => {
     case 'creator': { if (!canTest()) break; const m = meta(); m.creator = !m.creator; saveMeta(); homeScreen(''); break; }
     case 'trainstart': void training(id as ClassId); break;
     case 'editor': openEditor(id || undefined); break;
+    case 'telemetry': openTelemetry(); break;
     case 'balance': openBalance((ui.session?.run?.heroes[0]?.cls ?? undefined) as ClassId | undefined); break;
     case 'introok': closeIntro(id); break;
     case 'labsetup': case 'labscene': case 'labboss': case 'labroom': case 'labtool': labClick(el.dataset.act, id); break;

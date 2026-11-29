@@ -6,7 +6,7 @@ import { ENEMIES } from '../content/enemies';
 import { ZONES } from '../content/zones';
 import { ZONE_SHORT } from '../game/salas';
 import { enemyOptions } from './editor';
-import { canRooms, isCreatorAccount } from '../game/meta';
+import { canRooms, canTest, isCreatorAccount } from '../game/meta';
 import type { ClassId } from '../core/state';
 import { SPELLS } from '../core/classes/spells';
 import { MAG_MAX, SOULS_PER_ARMOR, SOUL_ARMOR, apCost, current, essenceNeed, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
@@ -138,6 +138,7 @@ function trainingTools(c: CombatState): string {
       <div class="labrow"><button class="mini ${ai === 'normal' ? 'on' : ''}" data-act="train" data-id="aimode:normal">Normal</button><button class="mini ${ai === 'still' ? 'on' : ''}" data-act="train" data-id="aimode:still">Quieta</button><button class="mini ${ai === 'puppet' ? 'on' : ''}" data-act="train" data-id="aimode:puppet">🎮 La llevas tú</button></div>
       ${ai !== 'normal' ? '<div class="labrow"><button class="mini" data-act="train" data-id="ai">▶ Que juegue la IA este turno</button><button class="mini" data-act="train" data-id="skip">⏭ Pasar turno</button></div>' : ''}
       <div class="dim sm">${ai === 'puppet' ? 'En el turno de cada enemigo mueves y lanzas sus ataques tú, con su barra de hechizos.' : ai === 'still' ? 'Los enemigos esperan: pasa su turno o deja que juegue la IA.' : 'Los enemigos juegan solos.'}</div></div>
+    ${canTest() ? '<div class="labsec"><div class="lbl">📊 Telemetría</div><div class="labrow"><button class="mini" data-act="telemetry">📊 Abrir telemetría</button></div></div>' : ''}
     ${isCreatorAccount() ? '<div class="labsec"><div class="lbl">⚖️ Equilibrio</div><div class="labrow"><button class="mini" data-act="balance">⚖️ Ajustar héroes, habilidades y enemigos</button></div></div>' : ''}
     <div class="labsec"><div class="lbl">🧪 Trucos</div>
       <div class="labrow"><button class="mini ${on('god')}" data-act="train" data-id="flag:god">❤️ Vida infinita</button><button class="mini ${on('ap')}" data-act="train" data-id="flag:ap">⚡ PA y PM infinitos</button><button class="mini ${on('cd')}" data-act="train" data-id="flag:cd">⏱️ Sin esperas</button></div>
@@ -314,14 +315,18 @@ export function combatScreen(events: GameEvent[]): void {
   document.getElementById('logbtn')?.classList.toggle('on', ui.logOpen);
   const board = ui.board!;
   board.showBars = ui.hpBars;
-  board.applyEvents(events);
+  // Fase 1.1: la duración estimada de las animaciones de la tanda va a la perspectiva local (no cambia nada visible)
+  const animMs = board.applyEvents(events);
+  if (events.length) s.telemetry.noteAnimation(animMs);
   (document.getElementById('cv') as HTMLCanvasElement).style.setProperty('--ar', String(board.aspect(c)));
   document.getElementById('cstage')?.classList.toggle('pinging', board.pingMode);
   const cur = current(c), me = s.myUnit(), myTurn = s.isMyTurn();
   const omenDef = run.omen ? OMENS.find((o) => o.id === run.omen) : undefined;
   if (!myTurn && board.sel) board.sel = null;
   const left = s.turnEndsAt ? Math.max(0, Math.ceil((s.turnEndsAt - Date.now()) / 1000)) : 0;
-  const kind = isTraining(run) ? '🧪 Laboratorio' : run.arena ? `🏟️ Duelo: ${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}` : run.kind === 'boss' ? '👑 JEFE' : run.kind === 'elite' ? '☠️ Élite' : '⚔️ Combate';
+  const kind = (isTraining(run) ? '🧪 Laboratorio' : run.arena ? `🏟️ Duelo: ${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}` : run.kind === 'boss' ? '👑 JEFE' : run.kind === 'elite' ? '☠️ Élite' : '⚔️ Combate')
+    // Fase 1.1: aviso visible mientras se juega con un experimento de equilibrio
+    + (run.exp && run.exp.id !== 'A' ? ` · 🧪 Exp. ${run.exp.id}` : '');
   const owners = new Set(c.units.filter((u) => u.team === 'hero' && u.owner && u.hp > 0).map((u) => u.owner));
   document.getElementById('info')!.innerHTML = `${run.arena ? '' : blessingBar(run)}<b>${kind}</b><span class="dim sm">${run.arena ? '' : `Zona ${run.zone + 1} · sala ${run.step + 1}/${run.map.length} · `}ronda ${c.round}${c.biome ? ` · ${esc(c.biome)}` : ''}</span>${goalHtml(c)}${c.round >= 30 ? `<span class="bad sm" ${tip('Muerte súbita: el Abismo consume a todos al empezar su turno (5% de la vida máxima por cada ronda desde la 30).')}>☠ El Abismo consume</span>` : c.round >= 26 ? `<span class="bad sm">☠ ronda 30: muerte súbita</span>` : ''}${c.round >= 20 ? `<span class="bad sm" ${tip('Desde la ronda 20 nadie se regenera ni recibe escudos automáticos, y los pilares dejan de curar.')}>⌛ Sin regeneración</span>` : c.round >= 16 ? `<span class="dim sm">⌛ ronda 20: fin de regeneración</span>` : ''}${(c.marks ?? []).some((m) => m.kind === 'omen') ? `<span class="bad sm" ${tip('El jefe ha marcado casillas en rojo: estallan al empezar su próximo turno. Salid de ellas (o cubríos tras un obstáculo si es una línea).')}>⚠ Ataque anunciado</span>` : ''}${omenDef ? `<span class="pill sm omen" ${tip(`<b>${omenDef.icon} ${esc(omenDef.name)}</b><div class="sm">${esc(omenDef.text)}</div>`)}>${omenDef.icon} ${esc(omenDef.name)}</span>` : ''}
     <span class="turn ${myTurn || c.deploy ? 'mine' : ''}">${c.deploy ? 'COLOCACIÓN' : c.over ? (c.over === 'win' ? '¡Victoria!' : 'Derrota') : myTurn ? 'TU TURNO' : cur ? `Turno de ${esc(cur.name)}` : ''}</span><span id="clock" class="dim">${left && !c.over ? `${left}s` : ''}</span>

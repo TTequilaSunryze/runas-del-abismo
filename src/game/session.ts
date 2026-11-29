@@ -6,7 +6,10 @@ import { cast, current, deployMove, endTurn, move, startCombat, type ActionResul
 import type { ClassId, GameEvent, Pos } from '../core/state';
 import { saveRun, type Peer, type Transport } from '../net/transport';
 import { clearSnapshot, saveSnapshot } from './snapshot';
-import { meta } from './meta';
+import { canTest, isCreatorAccount, meta } from './meta';
+import { appliedBalanceInfo } from '../net/balance';
+import { applyRunExperiment, restoreOfficialScaling } from './telemetry';
+import { TelemetryHub, stampExperiment } from './telemetryStore';
 import { cancel, every, later, type Timer } from '../net/clock';
 import { pendingOf, waitingFor, type HeroSave } from './run';
 import { mapChoice } from './run';
@@ -80,6 +83,8 @@ export class Session {
   private track = { caster: null as number | null };
   /** mi equipo de duelo, cuando el anfitrión lo pide */
   teamProvider: () => unknown[] = () => [];
+  /** Fase 1.1: telemetría de combate (solo registra en cuentas de creador y testers; nunca corta la partida) */
+  readonly telemetry: TelemetryHub;
   private duelWith = '';
 
   constructor(
@@ -89,14 +94,19 @@ export class Session {
     readonly isHost: boolean,
     private secret: string,
   ) {
+    this.telemetry = new TelemetryHub(myId, isHost, { enabled: canTest, balance: appliedBalanceInfo });
     t.on('sync', (p) => {
       if (this.isHost) return;
       const m = p as { run: RunState; ev: GameEvent[] };
       if (!m?.run || m.run.version !== 9) return;
       this.run = m.run;
       this.lastSync = Date.now();
+      // el experimento lo fija la partida (lo decide el anfitrión); aquí solo afecta a las descripciones
+      applyRunExperiment(this.run);
       this.noteTurn();
-      this.onChange(Array.isArray(m.ev) ? m.ev : []);
+      const ev = Array.isArray(m.ev) ? m.ev : [];
+      this.telemetry.onState(this.run, ev);
+      this.onChange(ev);
     });
     t.on('act', (p, from) => {
       if (this.isHost) this.apply(from, p as Action);
@@ -114,6 +124,8 @@ export class Session {
     });
     t.on('reset', () => {
       if (this.isHost) return;
+      this.telemetry.close();
+      restoreOfficialScaling();
       this.run = null;
       this.onChange([]);
     });
@@ -215,6 +227,8 @@ export class Session {
     this.run = newRun(this.code, (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0,
       players.map((p) => ({ owner: p.id, name: p.name, cls: p.cls, routes: p.routes, kit: p.kit, mastery: p.mastery })),
       { firstRun: meta().stats.runs === 0, asc: host?.asc ?? 0, daily: host?.daily ?? null, unlocked: players.flatMap((p) => p.unlocked), nemesis: all.map((p) => p.nem).filter(Boolean), mods: host?.mods ?? [], abyss: host?.abyss ?? false });
+    // Fase 1.1: experimento de equilibrio (solo el creador como anfitrión; queda fijo para toda la expedición)
+    stampExperiment(this.run, { creator: isCreatorAccount(), host: this.isHost });
     this.afterChange([]);
   }
 
@@ -251,6 +265,8 @@ export class Session {
   /** Al terminar: todos vuelven a la sala para jugar otra partida. */
   backToLobby(): void {
     if (!this.isHost) return;
+    this.telemetry.close();
+    restoreOfficialScaling();
     this.run = null;
     clearSnapshot();
     cancel(this.aiTimer);
@@ -327,6 +343,7 @@ export class Session {
     const c = this.run?.combat;
     const u = c && current(c);
     if (this.isHost && c && u && !u.ai) {
+      this.telemetry.beforeEnd(c, u.id, 'skip');
       const r = endTurn(c, u.id);
       if (r.ok) this.afterChange(r.events);
     }
@@ -379,7 +396,7 @@ export class Session {
     let r: ActionResult;
     if (a.a === 'move' && a.to) r = move(c, u.id, { x: a.to.x | 0, y: a.to.y | 0 });
     else if (a.a === 'cast' && a.at) r = cast(c, u.id, String(a.spell), { x: a.at.x | 0, y: a.at.y | 0 });
-    else if (a.a === 'end') r = endTurn(c, u.id);
+    else if (a.a === 'end') { this.telemetry.beforeEnd(c, u.id); r = endTurn(c, u.id); }
     else return;
     if (!r.ok) return this.reject(from, r.reason);
     this.afterChange(r.events);
@@ -387,7 +404,10 @@ export class Session {
 
   private afterChange(events: GameEvent[]): void {
     const run = this.run!;
+    // Fase 1.1: el multiplicador de vida de los enemigos lo marca la partida (oficial si no tiene experimento)
+    applyRunExperiment(run);
     if (this.isHost) recordEvents(run, events, this.track);
+    this.telemetry.onState(run, events);
     if (this.isHost && isTraining(run)) labTick(run);
     this.broadcast(events);
     this.noteTurn();
@@ -440,6 +460,7 @@ export class Session {
     if (this.isHost && c && u && !u.ai && !lab) {
       this.turnTimer = later(() => {
         if (this.run?.combat !== c || current(c)?.id !== u.id) return;
+        this.telemetry.beforeEnd(c, u.id, 'timeout');
         const r = endTurn(c, u.id);
         if (r.ok) this.afterChange(r.events);
       }, TURN_SECONDS * 1000);
@@ -453,6 +474,8 @@ export class Session {
   }
 
   leave(): void {
+    this.telemetry.close();
+    restoreOfficialScaling();
     cancel(this.aiTimer);
     cancel(this.turnTimer);
     cancel(this.beat);

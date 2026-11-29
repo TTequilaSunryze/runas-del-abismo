@@ -232,6 +232,11 @@ export interface BoardMark {
 
 export interface CombatState extends RngBox {
   version: 1;
+  /**
+   * Semilla con la que se creó el combate (telemetría: identifica el combate y permite reproducirlo).
+   * Opcional: los combates guardados antes de existir no la tienen y no se inventa.
+   */
+  seed0?: number;
   /** fase de colocación inicial: casillas de despliegue ("x,y") y jugadores listos; mientras exista, no hay turno */
   deploy?: { cells: string[]; ready: string[] } | null;
   w: number;

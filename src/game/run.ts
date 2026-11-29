@@ -171,6 +171,16 @@ export interface ShopSlot {
 export interface RunState extends RngBox {
   version: 9;
   code: string;
+  /**
+   * Semilla con la que empezó la expedición (el campo rng cambia con cada tirada). Opcional: las partidas
+   * guardadas antes de existir no la tienen y no se inventa.
+   */
+  seed0?: number;
+  /**
+   * Fase 1.1: experimento de equilibrio fijado para toda la expedición (solo lo crea el creador como anfitrión).
+   * Sin él, la partida usa el equilibrio oficial. Ver game/telemetry.ts (applyRunExperiment).
+   */
+  exp?: { id: 'A' | 'B' | 'C'; flatHp: number; lab?: boolean };
   /** nivel de ascensión (0 = normal) */
   asc: number;
   /** fecha del reto diario (AAAA-MM-DD) o null */
@@ -318,7 +328,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
     version: 9, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
     bossPick: [], abyss: !daily && !!opts.abyss, allies: [], omen: null, nextOmen: null, cage: null, ready: {}, stamp: 0,
     unlocked: [...new Set(opts.unlocked ?? [])], flags: [],
-    zone: 0, zoneFight: 0, rng: (daily?.seed ?? seed) >>> 0, fight: 0, step: 0, map: [], links: [], at: -1, trail: [], phase: 'map', kind: 'combat', combat: null,
+    zone: 0, zoneFight: 0, rng: (daily?.seed ?? seed) >>> 0, seed0: (daily?.seed ?? seed) >>> 0, fight: 0, step: 0, map: [], links: [], at: -1, trail: [], phase: 'map', kind: 'combat', combat: null,
     offers: {}, event: null, eventsSeen: [], shop: null, ambush: false, note: ZONES[0]!.intro,
     nemesis: (opts.nemesis ?? []).map(cleanChampion).filter((c): c is Champion => !!c).slice(0, 8), nemesisUsed: [],
     heroes: players.map((p) => ({

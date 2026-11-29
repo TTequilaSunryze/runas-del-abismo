@@ -564,6 +564,8 @@ function creatorBox(m: ReturnType<typeof meta>): string {
     <p class="dim sm">${on ? 'Activo: tienda, habilidades, ascensiones, El Abismo y maestría 5. Tu progreso real no cambia.' : 'Desactivado: ves tu progreso real.'}</p>
     <div class="lbl">🧪 Laboratorio</div><p class="dim sm">Todas las habilidades de la clase. Invoca enemigos y jefes, carga tus salas, controla a la IA y usa trucos.</p>
     <div class="row center" style="flex-wrap:wrap;gap:4px">${PLAYABLE.map((c) => `<button class="mini" data-act="trainstart" data-id="${c}">${esc(CLASSES[c].name)}</button>`).join('')}</div>
+    <div class="lbl">📊 Telemetría</div><p class="dim sm">${boss ? 'Ritmo y equilibrio de los combates; experimentos de vida enemiga (A/B/C) y exportación.' : 'Exporta tu perspectiva de los combates para enviársela al creador.'}</p>
+    <div class="row center"><button class="mini" data-act="telemetry">📊 Telemetría</button></div>
     ${canRooms() ? `<div class="lbl">🛠️ Salas</div><p class="dim sm">${boss ? 'Crea salas: forma, calderos y terreno, enemigos con sus ajustes, oleadas, casillas de inicio y objetivo.' : 'Crea y prueba salas. No puedes publicarlas: expórtalas y pásaselas al creador.'}</p>
     <div class="row center"><button class="pri" data-act="editor">🛠️ Editor de salas</button></div>` : ''}
     ${boss ? `<div class="lbl">⚖️ Equilibrio</div><p class="dim sm">Sube o baja cualquier estadística de las clases, cada número de cada habilidad y de cada enemigo, para todos.</p>

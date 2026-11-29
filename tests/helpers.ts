@@ -1,29 +1,38 @@
 import { SPELLS } from '../src/core/classes/spells';
 import { runAiTurn } from '../src/core/combat/ai';
-import { cast, castProblem, current, endTurn, move, startCombat } from '../src/core/combat/engine';
+import { cast, castProblem, current, endTurn, move, startCombat, type ActionResult } from '../src/core/combat/engine';
 import { alive, dist, reachable } from '../src/core/combat/grid';
-import type { CombatState } from '../src/core/state';
+import type { CombatState, GameEvent } from '../src/core/state';
+
+/** Fase 1.1: ganchos opcionales para observar el combate (telemetría) sin cambiar cómo se juega. */
+export interface AutoplayHooks {
+  /** cada tanda de eventos, en el orden en que ocurre */
+  onEvents?: (events: GameEvent[]) => void;
+  /** justo antes de que un héroe sin IA termine su turno */
+  beforeEnd?: (unitId: number) => void;
+}
 
 /**
  * Juega un combate entero: IA para enemigos y un jugador sencillo para los héroes
  * (cura a quien lo necesita, rompe pilares, usa primero los hechizos más fuertes y remata).
  */
-export function autoplay(s: CombatState, maxTurns = 600, info?: Parameters<typeof runAiTurn>[1]): void {
-  if (s.deploy) startCombat(s);
+export function autoplay(s: CombatState, maxTurns = 600, info?: Parameters<typeof runAiTurn>[1], hooks: AutoplayHooks = {}): void {
+  const emit = (r: ActionResult | GameEvent[]): void => { const ev = Array.isArray(r) ? r : r.ok ? r.events : null; if (ev) hooks.onEvents?.(ev); };
+  if (s.deploy) emit(startCombat(s));
   for (let i = 0; i < maxTurns && !s.over; i++) {
     const u = current(s)!;
-    if (u.ai) { runAiTurn(s, info); continue; }
+    if (u.ai) { emit(runAiTurn(s, info)); continue; }
     for (let n = 0; n < 10 && !s.over && current(s)?.id === u.id; n++) {
       const spells = u.spells.map((sp) => SPELLS[sp.id]!).sort((a, b) => b.ap - a.ap);
       const hurt = s.units.filter((h) => h.team === 'hero' && alive(h) && h.hp < h.maxHp * 0.55).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
       const help = spells.filter((d) => d.heal || (d.shield && !d.dmg)).flatMap((d) => [...hurt, u].map((h) => ({ d, at: d.range[1] === 0 ? u.pos : h.pos })))
         .find(({ d, at }) => hurt.length && !castProblem(s, u, d, at));
-      if (help) { cast(s, u.id, help.d.id, help.at); continue; }
+      if (help) { emit(cast(s, u.id, help.d.id, help.at)); continue; }
       const foes = s.units.filter((e) => e.team === 'enemy' && alive(e))
         .sort((a, b) => Number(b.ai === 'pillar') - Number(a.ai === 'pillar') || a.hp - b.hp);
       const opt = spells.filter((d) => d.target === 'enemy' && d.dmg)
         .flatMap((d) => (d.range[1] === 0 ? [{ d, at: u.pos }] : foes.map((f) => ({ d, at: f.pos })))).find(({ d, at }) => !castProblem(s, u, d, at));
-      if (opt) { cast(s, u.id, opt.d.id, opt.at); continue; }
+      if (opt) { emit(cast(s, u.id, opt.d.id, opt.at)); continue; }
       const goal = foes.sort((a, b) => Number(b.ai === 'pillar') - Number(a.ai === 'pillar') || dist(a.pos, u.pos) - dist(b.pos, u.pos))[0];
       if (u.mp > 0 && goal) {
         const reach = reachable(s, u.pos, u.mp);
@@ -38,11 +47,11 @@ export function autoplay(s: CombatState, maxTurns = 600, info?: Parameters<typeo
         };
         const best = [...reach.cost.keys()].filter((k) => !s.obstacles.includes(k)).map((k) => k.split(',').map(Number) as [number, number])
           .sort((a, b) => score(a[0], a[1]) - score(b[0], b[1]))[0]!;
-        if (best[0] !== u.pos.x || best[1] !== u.pos.y) { move(s, u.id, { x: best[0], y: best[1] }); continue; }
+        if (best[0] !== u.pos.x || best[1] !== u.pos.y) { emit(move(s, u.id, { x: best[0], y: best[1] })); continue; }
       }
       break;
     }
-    if (!s.over && current(s)?.id === u.id) endTurn(s, u.id);
+    if (!s.over && current(s)?.id === u.id) { hooks.beforeEnd?.(u.id); emit(endTurn(s, u.id)); }
   }
 }
 

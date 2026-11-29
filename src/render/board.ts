@@ -740,11 +740,15 @@ export class Board {
     }
   }
 
-  /** Efectos visuales de lo que acaba de pasar. */
-  applyEvents(events: GameEvent[]): void {
+  /**
+   * Efectos visuales de lo que acaba de pasar. Devuelve la duración ESTIMADA (ms) de lo que se ha programado
+   * con esta tanda (Fase 1.1, telemetría): solo se lee lo ya programado, no cambia ninguna animación.
+   */
+  applyEvents(events: GameEvent[]): number {
     const c = this.c;
-    if (!c) return;
+    if (!c) return 0;
     const now0 = performance.now();
+    const mark = { floats: this.floats.length, shots: this.shots.length, rings: this.rings.length, arrows: this.arrows.length, ghosts: this.ghosts.length };
     /** retraso de lo que viene detrás de un disparo con flecha propia: el golpe se ve cuando llega */
     let late = 0;
     /** retraso por andar: también lo esperan los lanzamientos (atacar al llegar) */
@@ -876,6 +880,20 @@ export class Board {
       else if (e.t === 'caged') float(e.unit, '¡La caja!', '#7fe0b0');
       else if (e.t === 'reset') float(e.unit, `¡Remate! ${SPELLS[e.spell]?.name ?? ''} gratis`, '#4ad0ff');
     }
+    return this.scheduledSpan(now0, mark, Math.max(late, walkLate));
+  }
+
+  /** Fase 1.1: hasta cuándo dura lo programado desde `now0` (números flotantes, disparos, ondas, flechas, acciones, pasos y caídas). */
+  private scheduledSpan(now0: number, mark: { floats: number; shots: number; rings: number; arrows: number; ghosts: number }, delay: number): number {
+    let end = now0 + delay;
+    for (const f of this.floats.slice(mark.floats)) end = Math.max(end, f.t0 + 1100);
+    for (const p of this.shots.slice(mark.shots)) end = Math.max(end, p.t0 + p.dur);
+    for (const r of this.rings.slice(mark.rings)) end = Math.max(end, r.t0 + r.dur);
+    for (const a of this.arrows.slice(mark.arrows)) end = Math.max(end, a.t0 + a.dur);
+    for (const g of this.ghosts.slice(mark.ghosts)) end = Math.max(end, g.t0 + DEATH_MS);
+    for (const a of [...this.acts.values(), ...this.pendingAct.values()]) if (a.t0 >= now0) end = Math.max(end, a.t0 + (a.ms ?? ACT_MS));
+    for (const w of this.walks.values()) if (w.t0 >= now0) end = Math.max(end, w.end);
+    return Math.max(0, Math.round(end - now0));
   }
 
   /** Suelo en damero con ruido pixel-art, abismos, raíces, fuego y la sombra que proyectan los muros. */
