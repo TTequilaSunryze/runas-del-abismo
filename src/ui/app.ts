@@ -442,17 +442,16 @@ document.addEventListener('click', (e) => {
     case 'tab': ui.tab = id as typeof ui.tab; if (id === 'runas') ui.sideOpen = true; lastKey = ''; render([]); break;
     case 'selrune': ui.selRune = ui.selRune === id ? '' : id; lastKey = ''; render([]); break;
     case 'runef': { const [k, v] = id.split(':') as ['fam' | 'rar' | 'kind', string]; ui.runeF = { ...ui.runeF, [k]: ui.runeF[k] === v ? '' : v }; homeScreen(''); break; }
-    // Sistema Rúnico 2.0: elegir runa, elegir habilidad (aplica si la ranura está libre; si no, compara), confirmar, cancelar o rechazar
-    case 'r2pick': ui.r2pick = ui.r2pick === Number(id) ? -1 : Number(id); ui.r2target = ''; lastKey = ''; render([]); break;
+    // Elegir una carta o una habilidad actualiza la vista. Solo Engarzar consume la oferta.
+    case 'r2pick': ui.r2pick = Number(id); ui.r2target = ''; lastKey = ''; render([]); break;
     case 'r2target': {
-      const run = s?.run, t = run ? rune2Target(run, id) : null;
-      if (t?.act === 'apply') { s?.act({ a: 'rune', op: 'apply', idx: ui.r2pick, spell: id }); ui.r2pick = -1; ui.r2target = ''; }
-      else if (t) ui.r2target = id;
+      if (s?.run && rune2Target(s.run, id)) ui.r2target = id;
       lastKey = ''; render([]); break;
     }
-    case 'r2confirm': if (ui.r2pick >= 0 && ui.r2target) s?.act({ a: 'rune', op: 'apply', idx: ui.r2pick, spell: ui.r2target, replace: true }); ui.r2pick = -1; ui.r2target = ''; lastKey = ''; render([]); break;
-    case 'r2cancel': ui.r2target = ''; lastKey = ''; render([]); break;
-    case 'r2skip': s?.act({ a: 'rune', op: 'skip' }); ui.r2pick = -1; ui.r2target = ''; break;
+    case 'r2confirm':
+      if (ui.r2pick >= 0 && ui.r2target && id === ui.r2key) s?.act({ a: 'rune', op: 'apply', idx: ui.r2pick, spell: ui.r2target, replace: true, offer: id });
+      break;
+    case 'r2skip': if (id === ui.r2key) s?.act({ a: 'rune', op: 'skip', offer: id }); break;
     case 'rune': {
       // gestión de runas: elegir de una oferta, equipar, sustituir, quitar, intercambiar o soltar
       const op = el.dataset.op ?? '', n = Number(id), slot = el.dataset.slot !== undefined ? Number(el.dataset.slot) : undefined;

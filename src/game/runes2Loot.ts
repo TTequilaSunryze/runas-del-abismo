@@ -14,7 +14,7 @@ export interface SkillView { id: string; def: SpellDef }
 const RARITIES: Rarity2[] = ['common', 'rare', 'legendary'];
 /** Pesos de rareza (común, rara, legendaria) por fuente. */
 export const RARITY2_WEIGHTS: Record<RuneSource, [number, number, number]> = {
-  start: [1, 0, 0], combat: [70, 27, 3], chest: [55, 38, 7], event: [55, 38, 7], shop: [55, 40, 5], shrine: [30, 55, 15],
+  start: [1, 0, 0], combat: [50, 30, 20], chest: [55, 38, 7], event: [55, 38, 7], shop: [55, 40, 5], shrine: [30, 55, 15],
   elite: [15, 65, 20], boss: [0, 55, 45], final: [0, 20, 80],
 };
 /** Reparto objetivo por categoría; si una no tiene candidatas, su peso se reparte entre las demás. */
@@ -49,6 +49,10 @@ function weighted<T extends string>(box: RngBox, entries: Array<[T, number]>): T
 export function makeOffer2(box: RngBox, h: Pick<Rune2Holder, 'cls' | 'skillRunes'>, skills: readonly SkillView[], src: RuneSource, opts: { zone?: number; min?: Rarity2; size?: number; exclude?: string[] } = {}): RuneOffer {
   const size = opts.size ?? (src === 'shop' ? 1 : OFFER2_SIZE);
   let pool = RUNE2_LIST.filter((r) => !r.hidden && !(opts.exclude ?? []).includes(r.id) && fitsSkills(h, skills, r));
+  if (src === 'start') pool = pool.filter((r) => r.rarity === 'common');
+  else if (pool.some((r) => RARITY2_WEIGHTS[src][RARITIES.indexOf(r.rarity)]! > 0)) {
+    pool = pool.filter((r) => RARITY2_WEIGHTS[src][RARITIES.indexOf(r.rarity)]! > 0);
+  }
   const minIdx = opts.min ? RARITIES.indexOf(opts.min) : 0;
   if (pool.some((r) => RARITIES.indexOf(r.rarity) >= minIdx)) pool = pool.filter((r) => RARITIES.indexOf(r.rarity) >= minIdx);
   const out: string[] = [];
@@ -70,13 +74,17 @@ export function makeOffer2(box: RngBox, h: Pick<Rune2Holder, 'cls' | 'skillRunes
     out.push(r.id);
     pool = pool.filter((x) => x.id !== r.id);
   }
-  return { src, runes: out, sys: 2 };
+  return { src, runes: out, sys: 2, nonce: box.rng };
 }
 
 /** Acciones de runas del 2.0. */
 export type Rune2Action =
-  | { op: 'apply'; idx: number; spell: string; replace?: boolean }
-  | { op: 'skip' };
+  | { op: 'apply'; idx: number; spell: string; replace?: boolean; offer?: string }
+  | { op: 'skip'; offer?: string };
+
+/** Identifica la recompensa visible incluso si hay varias en cola. */
+export const offerKey2 = (offer: RuneOffer, queued: number): string =>
+  [offer.nonce ?? '', offer.src, offer.runes.join(','), queued].join(':');
 
 /**
  * Aplica la primera oferta pendiente: la runa elegida va a la ranura que declara de la habilidad elegida. Con la ranura
@@ -86,12 +94,12 @@ export type Rune2Action =
 export function runeAction2(h: Rune2Holder, a: Rune2Action, skills: readonly SkillView[], zone: number): string | null {
   const offer = h.runeOffers?.[0];
   if (!offer) return 'No tienes runas que elegir';
+  if (offer.sys !== 2 || (a.offer !== undefined && a.offer !== offerKey2(offer, h.runeOffers!.length))) return 'La recompensa ha cambiado';
   if (a.op === 'skip') {
     h.runeOffers!.shift();
     h.gold += rejectGold(zone);
     return null;
   }
-  if (offer.sys !== 2) return 'Esa oferta es del sistema rúnico anterior';
   const id = offer.runes[a.idx], r = id ? RUNES2[id] : undefined;
   if (!r) return 'Opción no válida';
   const sk = skills.find((x) => x.id === a.spell);
