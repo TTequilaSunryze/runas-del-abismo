@@ -517,7 +517,7 @@ export type GameEvent =
   | { t: 'stuck'; unit: number }
   | { t: 'snare'; unit: number }
   | { t: 'drain'; unit: number; ap: number; mp: number }
-  | { t: 'resist'; unit: number; what: string }
+  | { t: 'resist'; unit: number; what: string; shieldLost?: number }
   | { t: 'revive'; unit: number }
   | { t: 'explode'; unit: number }
   | { t: 'split'; unit: number }

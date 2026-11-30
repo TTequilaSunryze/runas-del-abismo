@@ -253,7 +253,7 @@ export function castDrum(s: CombatState, u: Unit, def: SpellDef, at: Pos, opts: 
   if (sp === 'p2shot') { res.handled = false; return res; }
   if (sp === 'p2break') {
     // Ruptura: rompe el escudo del objetivo antes del impacto
-    if (t && t.shield > 0) { ev.push({ t: 'resist', unit: t.id, what: `Escudo roto (${t.shield})` }); t.shield = 0; }
+    if (t && t.shield > 0) { ev.push({ t: 'resist', unit: t.id, what: `Escudo roto (${t.shield})`, shieldLost: t.shield }); t.shield = 0; }
     res.handled = false;
     return res;
   }

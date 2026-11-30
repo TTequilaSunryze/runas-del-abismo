@@ -1039,6 +1039,7 @@ export class Board {
       if (result.t === 'damage') this.runeBars.push({ id: result.unit, cue, damage: result.amount, shield: result.absorbed });
       else if (result.t === 'heal') this.runeBars.push({ id: result.unit, cue, damage: -result.amount, shield: 0 });
       else if (result.t === 'shield') this.runeBars.push({ id: result.unit, cue, damage: 0, shield: -result.amount });
+      else if (result.t === 'resist' && result.shieldLost) this.runeBars.push({ id: result.unit, cue, damage: 0, shield: result.shieldLost });
       runeSpan = Math.max(runeSpan, cue.time - now0);
     };
     const crossingTime = (unit: number, at: Pos, index?: number): number => {
