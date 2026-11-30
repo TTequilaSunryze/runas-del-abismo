@@ -25,7 +25,7 @@ import { REST_OPTIONS, itemByRef, recalStats, restHeal, restText } from '../game
 import { altarScene, chestScene, forgeScene, restScene, shrineScene } from './scenes';
 import { refugeScene } from './refuge';
 import { settlementScreen } from './settlement';
-import { STAT_NAME, type Item } from '../core/items/items';
+import { STAT_NAME, retiredItemStat, type Item } from '../core/items/items';
 import { MAX_SPELL_UPS, UPGRADES } from '../core/upgrades';
 import { archiveTotal, BESTIARY, CATEGORIES, CAT_NAME, DOCUMENTED_KILLS, GRIMOIRE, LEVEL_NAME, beastDef, completion, entriesOf } from '../game/archive';
 import { activeContracts, refreshContracts, type Contract } from '../game/contracts';
@@ -810,7 +810,7 @@ export function roomScreen(): void {
     const price = recalibratePrice(h.forgeUses ?? 0);
     const recal = `<div class="forgecol"><h3>⚒️ Recalibrar</h3><div class="dim sm">Cambia un prefijo o sufijo por una estadística de tu clase. ${price} 💰 (sube con cada uso).</div>
       <div class="forgeitems">${refs.map(([ref, it]) => `<button class="cell ${RAR[it.rarity]} ${ui.forgeRef === ref ? 'on' : ''}" data-act="fsel" data-id="${ref}" ${tip(itemHtml(it, true))}>${itemIcon(it)}</button>`).join('') || '<span class="dim sm">No llevas objetos.</span>'}</div>
-      ${sel ? `<div class="sm"><b class="${RAR[sel.rarity]}">${esc(sel.name)}</b></div><div class="affrow">${(sel.affixes ?? []).map((a, i) => `<button class="mini ${ui.forgeAffix === i ? 'on' : ''}" data-act="faff" data-id="${i}">${a.kind === 'prefix' ? 'Prefijo' : 'Sufijo'}: +${a.value} ${esc(STAT_NAME[a.stat])}</button>`).join('')}</div>
+      ${sel ? `<div class="sm"><b class="${RAR[sel.rarity]}">${esc(sel.name)}</b></div><div class="affrow">${(sel.affixes ?? []).map((a, i) => `<button class="mini ${ui.forgeAffix === i ? 'on' : ''}" data-act="faff" data-id="${i}">${a.kind === 'prefix' ? 'Prefijo' : 'Sufijo'}: ${retiredItemStat(a.stat) ? 'Afijo retirado' : '+' + a.value + ' ' + esc(STAT_NAME[a.stat])}</button>`).join('')}</div>
         ${ui.forgeAffix >= 0 && sel.affixes?.[ui.forgeAffix] ? `<div class="sm dim">Cambiar a:</div><div class="affrow">${recalStats(h, sel).filter((k) => k !== sel.affixes![ui.forgeAffix]!.stat).map((k) => `<button class="mini pri" data-act="frecal" data-id="${k}" ${h.gold < price ? 'disabled' : ''}>${esc(STAT_NAME[k])}</button>`).join('')}</div>` : ''}` : '<div class="dim sm">Elige un objeto.</div>'}</div>`;
     const scrap = `<div class="forgecol"><h3>🔨 Desguace de Ecos</h3><div class="dim sm">Rompe un objeto de la mochila y extrae Escofinas de Eco: Common 1, Uncommon 2, Rare 3, Legendary 5.</div>
       <div class="forgeitems">${h.bag.map((it, i) => `<button class="cell ${RAR[it.rarity]}" data-act="fscrap" data-id="${i}" ${tip(`${itemHtml(it, true)}<div class="sm good">Desguazar: +${SCRAP_YIELD[it.rarity]} Escofina(s)</div>`)}>${itemIcon(it)}<span class="qty">+${SCRAP_YIELD[it.rarity]}</span></button>`).join('') || '<span class="dim sm">Tu mochila está vacía (lo equipado no se puede desguazar).</span>'}</div></div>`;

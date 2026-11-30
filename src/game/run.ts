@@ -20,7 +20,7 @@ import { makeHero } from '../core/classes/factory';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, createCombat, current, endTurn, summon as engineSummon, type CombatSetup, type UnitSpec } from '../core/combat/engine';
 import { reachable } from '../core/combat/grid';
 import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits';
-import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, rollRarity, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
+import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, itemPassive, rollRarity, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
 import { makeActMap, type ActMap } from './map';
 import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, zoneDepth } from './pace';
@@ -660,7 +660,7 @@ export function statBreakdown(h: HeroSave): Array<{ key: string; name: string; b
   const rows: Array<[string, string, number, number]> = [
     ['hp', 'Vida', base.maxHp, spec.maxHp], ['ap', 'PA', base.maxAp, spec.maxAp], ['mp', 'PM', base.maxMp, spec.maxMp],
     ['power', 'Daño (físico y mágico)', base.power, spec.power], [schoolOf(h.cls) === 'magic' ? 'powerMagic' : 'powerPhys', schoolOf(h.cls) === 'magic' ? 'Daño mágico' : 'Daño físico', 0, (schoolOf(h.cls) === 'magic' ? spec.powerMagic : spec.powerPhys) ?? 0], ['crit', '% Crítico', base.crit, spec.crit], ['armor', 'Armadura', base.armor, spec.armor],
-    ['initiative', 'Iniciativa', base.initiative, spec.initiative], ['tackle', 'Placaje', base.tackle ?? 0, spec.tackle ?? 0], ['dodge', 'Huida', base.dodge ?? 0, spec.dodge ?? 0],
+    ['initiative', 'Iniciativa', base.initiative, spec.initiative],
     ...(FEATURES.resistances ? [['resFire', '% Res. fuego', 0, spec.resist.fire ?? 0], ['resIce', '% Res. hielo', 0, spec.resist.ice ?? 0], ['resPoison', '% Res. veneno', 0, spec.resist.poison ?? 0], ['resShadow', '% Res. sombra', 0, spec.resist.shadow ?? 0]] as Array<[string, string, number, number]> : []),
   ];
   return rows.map(([key, name, b, total]) => {
@@ -717,7 +717,10 @@ export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
   }
   for (const [id, n] of Object.entries(h.bag2 ?? {})) if (n > 0 && SPELLS[id]) u.spells.push({ id, cd: 0, charges: n });
   // pasivas de los legendarios equipados
-  for (const it of Object.values(h.equip)) if (it.passive && !traits.includes(it.passive.trait)) traits.push(it.passive.trait);
+  for (const it of Object.values(h.equip)) {
+    const passive = itemPassive(it);
+    if (passive && !traits.includes(passive.trait)) traits.push(passive.trait);
+  }
   for (const sp of u.spells) {
     if (h.ups?.[sp.id]?.length) sp.ups = [...(sp.ups ?? []), ...h.ups[sp.id]!];
   }
@@ -929,7 +932,7 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
       if (attrition) return makeEnemy(id, free(w - 4, w - 1), zoneDepth(run), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: o.power * ATTRITION_UNIT.power });
       return makeEnemy(id, free(w - 4, w - 1), zoneDepth(run, run.kind === 'boss' || (run.kind === 'elite' && i === 0) ? 2 : 5), n, o);
     });
-    if (run.kind === 'elite' && enemies[0]) { enemies[0].rank = 'elite'; enemies[0].tackle = (enemies[0].tackle ?? 0) + 3; }
+    if (run.kind === 'elite' && enemies[0]) enemies[0].rank = 'elite';
     // los enemigos salen repartidos a 5 casillas como mucho de alguna casilla de inicio; los que placan o se mueven poco, más cerca
     for (const e of enemies) taken.delete(`${e.pos.x},${e.pos.y}`);
     for (const e of enemies) { const p = enemyCell(run, e, starts, taken, w, h); if (p) { e.pos = p; taken.add(`${p.x},${p.y}`); } else taken.add(`${e.pos.x},${e.pos.y}`); }
@@ -1042,7 +1045,7 @@ export function startCells(box: RngBox, w: number, h: number, blocked: Set<strin
 
 /** Casilla de aparición de un enemigo: entre 2 y 5 casillas de alguna casilla de inicio (más cerca si placa o se mueve poco). */
 function enemyCell(box: RngBox, e: UnitSpec, starts: Pos[], taken: Set<string>, w: number, h: number): Pos | null {
-  const close = e.ai === 'melee' && ((e.tackle ?? 0) >= 3 || e.maxMp <= 3);
+  const close = e.ai === 'melee';
   const far = e.ai === 'ranged' || e.ai === 'pillar';
   const [lo, hi] = e.ai === 'boss' ? [4, 6] : close ? [2, 3] : far ? [4, 5] : [3, 5];
   const cells: Pos[] = [];
@@ -1099,7 +1102,7 @@ function bossEncounterSetup(run: RunState): Pick<CombatSetup, 'waves' | 'encount
   // las oleadas son presión, no un muro: sus comunes llevan algo menos de vida y daño que en un combate normal
   const common = (id: string): UnitSpec => { const o = enemyOpts(run, id, false); return makeEnemy(id, at, zoneDepth(run), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: o.power * ATTRITION_UNIT.power }); };
   const lt = makeEnemy(w.lieutenant, at, zoneDepth(run), n, enemyOpts(run, w.lieutenant, false));
-  lt.rank = 'elite'; lt.tackle = (lt.tackle ?? 0) + 3; lt.name = w.lieutenantName;
+  lt.rank = 'elite'; lt.name = w.lieutenantName;
   lt.hp = lt.maxHp = Math.round(lt.maxHp * 0.85);
   const boss = makeEnemy(b.id, at, zoneDepth(run, 2), n, enemyOpts(run, b.id, true));
   const souls = (enc.objectives ?? []).filter((o) => o.with === 'boss').flatMap((o) => Array.from({ length: o.count[n - 1]! }, () => {
@@ -1466,6 +1469,20 @@ export function migrateRun(run: RunState): boolean {
   for (const h of run.heroes) {
     if (h.classV !== undefined && (h.classV !== 2 || !REDESIGNS[h.cls] || !h.skillRunes)) { delete h.classV; changed = true; }
     if (h.evoOffer) { const ok = h.evoOffer.filter((id) => EVOLUTIONS[id]?.cls === h.cls && !(h.evolutions ?? []).includes(id)); if (ok.length !== h.evoOffer.length) { h.evoOffer = ok.length ? ok : null; changed = true; } }
+  }
+  // Las ofertas antiguas conservan opciones válidas sin consumir el azar de la partida.
+  for (const h of run.heroes) if (h.boonOffer) {
+    const offer = h.boonOffer;
+    const valid = offer.spells.filter((id) => BLESSINGS[id] || BOON_MODS[id] || SPELLS[id]);
+    if (valid.length === offer.spells.length) continue;
+    const spells = [...new Set([...valid, ...blessingPool(h)])].slice(0, offer.spells.length);
+    h.boonOffer = spells.length ? { ...offer, spells } : null;
+    if (!spells.length) h.bossOffer ??= buildBossOffer({ ...run }, h);
+    changed = true;
+  }
+  for (const u of run.combat?.units ?? []) if (u.statuses.hobble) {
+    delete u.statuses.hobble;
+    changed = true;
   }
   // tiendas guardadas con una reliquia a la venta: se retira la oferta
   if (run.shop?.some((sl) => sl.relic)) { run.shop = run.shop.filter((sl) => !sl.relic); changed = true; }
@@ -1904,7 +1921,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     case 'boon': {
       const o = h.boonOffer;
       if (!o) return 'No tienes ninguna bendición pendiente';
-      if (a.idx >= 0) { const sp = o.spells[a.idx]; if (!sp) return 'Opción no válida'; if (!h.boons.includes(sp)) h.boons.push(sp); }
+      if (a.idx >= 0) { const sp = o.spells[a.idx]; if (!sp || !(BLESSINGS[sp] || BOON_MODS[sp] || SPELLS[sp])) return 'Opción no válida'; if (!h.boons.includes(sp)) h.boons.push(sp); }
       h.boonOffer = null;
       break;
     }

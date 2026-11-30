@@ -36,7 +36,7 @@ describe('Metamorfosis abisal', () => {
   it('versiona el kit y conserva la Furia en las expediciones antiguas', () => {
     const { h, u } = arena();
     expect(u.fury).toBeUndefined();
-    expect([u.maxHp, u.armor, u.power, u.maxAp, u.maxMp, u.initiative, u.tackle, u.dodge]).toEqual([60,1,0,6,3,11,8,3]);
+    expect([u.maxHp, u.armor, u.power, u.maxAp, u.maxMp, u.initiative]).toEqual([60,1,0,6,3,11]);
     expect(u.spells.filter((sp) => sp.charges === undefined).map((sp) => sp.id)).toEqual(['b2_desgarrar','b2_embestida','b2_sacrificio']);
     delete h.classV;
     expect(heroSpec(h).fury).toBe(0);

@@ -43,7 +43,7 @@ function arena(tweak?: (h: HeroSave) => void) {
 describe('Acechador de Sombras 2.0', () => {
   it('conserva las estadísticas, las partidas clásicas y el límite de habilidades', () => {
     const { h, u } = arena();
-    expect([u.hp, u.armor, u.power, u.crit, u.maxAp, u.maxMp, u.initiative, u.tackle, u.dodge]).toEqual([60, 0, 0, 0, 6, 3, 16, 3, 6]);
+    expect([u.hp, u.armor, u.power, u.crit, u.maxAp, u.maxMp, u.initiative]).toEqual([60, 0, 0, 0, 6, 3, 16]);
     expect(heroSpec(h).crit).toBe(8);
     expect(u.spells.filter((s) => s.charges === undefined).map((s) => s.id)).toEqual(REDESIGNS.acechador!.start);
     expect(REDESIGNS.acechador!.maxSkills).toBe(6);

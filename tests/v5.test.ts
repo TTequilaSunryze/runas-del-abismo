@@ -3,8 +3,8 @@ import { makeEnemy } from '../src/content/enemies';
 import { CLASSES } from '../src/core/classes/classes';
 import { makeHero } from '../src/core/classes/factory';
 import { SPELLS } from '../src/core/classes/spells';
-import { cast, castProblem, createCombat, current, endTurn, move, tackleKeep, usableMp, type UnitSpec } from '../src/core/combat/engine';
-import { finishFight, heroMaxHp, heroSpec, metaAction, newRun, waitingFor } from '../src/game/run';
+import { cast, castProblem, createCombat, current, endTurn, move, movePreview, type UnitSpec } from '../src/core/combat/engine';
+import { finishFight, heroMaxHp, heroSpec, metaAction, migrateRun, newRun, waitingFor } from '../src/game/run';
 import { spellKind } from '../src/ui/spellicons';
 
 const hero = (cls: 'guerrero' | 'mago' | 'picaro' | 'arquero' | 'clerigo' = 'guerrero', pos = { x: 1, y: 3 }, routes: string[] = []): UnitSpec => makeHero({ cls, name: 'H', owner: 'p0', routes, pos, level: 3 });
@@ -89,20 +89,36 @@ describe('élites y jefes', () => {
   });
 });
 
-describe('placaje', () => {
-  it('alejarse de enemigos pegados cuesta PM', () => {
-    expect(tackleKeep(2, 0)).toBe(1);
-    expect(tackleKeep(2, 10)).toBeLessThan(0.5);
+describe('movimiento junto a enemigos', () => {
+  it('recupera ofertas y estados antiguos sin gastar azar ni borrar recompensas adquiridas', () => {
+    const run = newRun('V', 9, [{ owner: 'p0', name: 'H', cls: 'zorro', routes: ['base'] }]);
+    const h = run.heroes[0]!;
+    h.boons = ['zb_niebla'];
+    h.boonOffer = { patron: 'z_kitsune', spells: ['zb_niebla', 'z_espejismo'] };
+    run.combat = board([hero(), makeEnemy('gargola', { x: 2, y: 3 })]);
+    run.combat.units[0]!.statuses.hobble = { turns: 2, stacks: 1 };
+    const rng = run.rng;
+    expect(migrateRun(run)).toBe(true);
+    expect(h.boons).toContain('zb_niebla');
+    expect(h.boonOffer?.spells).toContain('z_espejismo');
+    expect(h.boonOffer?.spells).not.toContain('zb_niebla');
+    expect(run.combat.units[0]!.statuses.hobble).toBeUndefined();
+    expect(run.rng).toBe(rng);
+    expect(migrateRun(run)).toBe(false);
+  });
+  it('solo cobra los pasos aunque el guardado conserve estadísticas y estados antiguos', () => {
     const s = board([hero('mago', { x: 1, y: 3 }), makeEnemy('gargola', { x: 2, y: 3 }), makeEnemy('esqueleto', { x: 1, y: 2 })]);
     const h = s.units[0]!;
     turnOf(s, h.id);
-    expect(usableMp(s, h)).toBeLessThan(h.mp);
-    const r = move(s, h.id, { x: 0, y: 4 });
-    expect(r.ok && r.events.some((e) => e.t === 'tackle')).toBe(true);
-  });
-  it('el pícaro escapa mejor que el mago', () => {
-    const at = (cls: 'mago' | 'picaro') => { const s = board([hero(cls, { x: 1, y: 3 }), makeEnemy('gargola', { x: 2, y: 3 })]); const h = s.units[0]!; h.mp = 4; return usableMp(s, h); };
-    expect(at('picaro')).toBeGreaterThan(at('mago'));
+    h.mp = 3;
+    h.dodge = 0;
+    h.statuses.hobble = { turns: 2, stacks: 1 };
+    s.units[1]!.tackle = 100;
+    const to = { x: 0, y: 4 };
+    expect(movePreview(s, h, to)?.stop).toBe(2);
+    expect(move(s, h.id, to).ok).toBe(true);
+    expect(h.pos).toEqual(to);
+    expect(h.mp).toBe(1);
   });
 });
 

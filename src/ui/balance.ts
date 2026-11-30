@@ -96,13 +96,13 @@ function heroMain(b: Balance): string {
 
 function enemyMain(b: Balance): string {
   const id = ENEMIES[st.enemy] ? st.enemy : 'esqueleto', o = originals().enemies[id] as Record<string, unknown>, e = ENEMIES[id]!;
-  const ov = (path: string): number => { const v = getPath(o, path); if (typeof v === 'number') return v; return path === 'power' || path === 'crit' || path.startsWith('resist.') ? 0 : path === 'tackle' ? (o.ai === 'boss' ? 10 : o.ai === 'melee' ? 5 : o.ai === 'pillar' ? 0 : 2) : path === 'dodge' ? (o.ai === 'boss' ? 6 : o.ai === 'ranged' ? 5 : 3) : 0; };
+  const ov = (path: string): number => { const v = getPath(o, path); return typeof v === 'number' ? v : 0; };
   const spells = [String(o.spell), ...((o.more as string[] | undefined) ?? [])];
   if (!spells.includes(st.spell)) st.spell = spells[0]!;
   const g = groupOf(id), gv = b.groups[g] ?? {};
   return `<div class="bacols"><div><div class="cbox"><div class="cboxh">${esc(e.name)} · estadísticas <button class="mini" data-ba="resetall" data-id="enemy|${id}">↺ Todo</button></div>
       <table class="edstats batable"><tr class="dim sm"><td></td><td>Original</td><td>Valor</td><td></td></tr>${ENEMY_STATS.map(([k, name]) => row('enemy', id, k, name, ov(k), b.enemies[id]?.[k] ?? ov(k))).join('')}</table>
-      <div class="dim sm">Valores base: en la partida la vida se multiplica (×2,75 y según zona, sala, jugadores y ascensión) y el daño crece con la profundidad. El placaje de los cuerpo a cuerpo sube 1 cada 3 salas si no lo fijas.</div></div>
+      <div class="dim sm">Valores base: en la partida la vida se multiplica (×2,75 y según zona, sala, jugadores y ascensión) y el daño crece con la profundidad.</div></div>
     <div class="cbox"><div class="cboxh">Todos los ${GROUP_NAME[g].toLowerCase()} a la vez</div>
       <table class="edstats batable">${row('group', g, 'hp', 'Vida extra %', 0, gv.hp ?? 0, 5)}${row('group', g, 'power', 'Daño extra', 0, gv.power ?? 0)}</table>
       <div class="dim sm">Se suma a lo de cada enemigo. Grupos: ${(['common', 'elite', 'boss'] as Group[]).map((x) => `${GROUP_NAME[x]}${b.groups[x] ? ` (${b.groups[x]!.hp ? `${b.groups[x]!.hp! > 0 ? '+' : ''}${b.groups[x]!.hp}% vida` : ''}${b.groups[x]!.power ? ` ${b.groups[x]!.power! > 0 ? '+' : ''}${b.groups[x]!.power} daño` : ''})` : ''}`).join(' · ')}</div></div></div>
@@ -206,7 +206,6 @@ function origNum(scope: string, id: string, path: string): number {
   if (scope === 'group') return 0;
   const o = originals(), ov = getPath(scope === 'class' ? o.classes[id] : scope === 'enemy' ? o.enemies[id] : o.spells[id], path);
   if (typeof ov === 'number') return ov;
-  if (scope === 'enemy' && (path === 'tackle' || path === 'dodge')) { const e = o.enemies[id] as { ai?: string }; return path === 'tackle' ? (e.ai === 'boss' ? 10 : e.ai === 'melee' ? 5 : e.ai === 'pillar' ? 0 : 2) : (e.ai === 'boss' ? 6 : e.ai === 'ranged' ? 5 : 3); }
   return 0;
 }
 

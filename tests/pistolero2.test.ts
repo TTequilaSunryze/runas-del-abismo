@@ -50,7 +50,7 @@ describe('versionado y kit', () => {
     expect(h.classV).toBe(2);
     const u = heroSpec(h);
     expect(u.spells.filter((s) => s.charges === undefined).map((s) => s.id)).toEqual(['p2_disparo', 'p2_recarga', 'p2_fusion', 'p2_inicial']);
-    expect([u.maxHp, u.armor, u.crit, u.ap, u.mp, u.initiative, u.tackle, u.dodge]).toEqual([60, 0, 12, 6, 4, 17, 2, 7]);
+    expect([u.maxHp, u.armor, u.crit, u.ap, u.mp, u.initiative]).toEqual([60, 0, 12, 6, 4, 17]);
     expect(u.magazine).toBeUndefined();
     expect(runeSkills(h).map((s) => s.id)).toEqual(['p2_disparo', 'p2_recarga', 'p2_fusion']);
     const old = newRunClassic('V', 1, [P()]).heroes[0]!;

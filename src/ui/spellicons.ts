@@ -228,7 +228,7 @@ export function spellKind(d: SpellDef): SpellKind {
   return 'dmg';
 }
 
-const ST: Record<string, string> = { burn: 'quema', poison: 'envenena', slow: 'ralentiza', stun: 'aturde', mark: 'marca', charm: 'encanta', vuln: 'vulnerable', bleed: 'sangra', hobble: 'frena', chained: 'encadena' };
+const ST: Record<string, string> = { burn: 'quema', poison: 'envenena', slow: 'ralentiza', stun: 'aturde', mark: 'marca', charm: 'encanta', vuln: 'vulnerable', bleed: 'sangra', chained: 'encadena' };
 const EL: Record<string, string> = { fire: 'de fuego', ice: 'de hielo', poison: 'de veneno', holy: 'sagrado', shadow: 'de sombra' };
 
 /** Forma: dónde actúa. */
@@ -281,7 +281,7 @@ export function spellSummary(d: SpellDef): string {
 export function spellEffects(d: SpellDef): string[] {
   const out: string[] = [];
   if (d.dash) out.push('Saltas junto al objetivo antes de golpear');
-  if (d.teleport) out.push('Te desplazas a la casilla, ignorando el placaje');
+  if (d.teleport) out.push('Te desplazas a la casilla');
   if (d.followUp) out.push(`Al llegar, un proyectil daña ${dmgText(d.followUp.dmg)}${d.followUp.element ? ` ${EL[d.followUp.element]}` : ''} al enemigo más cercano (a ${d.followUp.radius} casillas)`);
   if (d.resetOnKill) out.push('Si remata, puedes volver a usarlo gratis (0 PA)');
   for (const st of [d.status, d.extraStatus]) if (st) out.push(st.kind === 'exposed' ? `Expuesto: −${st.stacks ?? 1} de armadura ${st.turns} t.` : st.kind === 'slow' ? `Quita ${st.stacks ?? 1} PM (${st.turns} t.)` : st.kind === 'mark' ? `Marca: +2 de daño recibido ${st.turns} t.` : `${ST[st.kind] ?? st.kind}${st.stacks && st.stacks > 1 ? ` x${st.stacks}` : ''} ${st.turns} t.`.replace(/^./, (c) => c.toUpperCase()));

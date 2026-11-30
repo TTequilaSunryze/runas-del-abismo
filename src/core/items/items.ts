@@ -39,6 +39,10 @@ export interface Item {
 }
 
 /** Temática de una zona: nombres por ranura y legendarios con nombre propio. */
+/** Las pasivas retiradas se leen en objetos antiguos sin volver a aplicarlas. */
+export const itemPassive = (it: Item): Item['passive'] =>
+  it.passive?.trait === 'entremundos' ? undefined : it.passive;
+
 export interface ItemTheme {
   names: Record<Slot, string[]>;
   suffixes: string[];
@@ -52,13 +56,13 @@ export interface ItemTheme {
  */
 const POOL: Record<Slot, Array<StatKey | 'dmg'>> = {
   arma: ['dmg', 'crit', 'ap'],
-  casco: ['hp', 'armor', 'tackle'],
-  capa: ['hp', 'dodge', 'crit', 'mp'],
-  peto: ['hp', 'armor', 'tackle', 'dodge'],
+  casco: ['hp', 'armor'],
+  capa: ['hp', 'crit', 'mp'],
+  peto: ['hp', 'armor'],
   anillo: ['dmg', 'crit', 'ap', 'hp'],
   amuleto: ['dmg', 'ap', 'hp'],
-  botas: ['mp', 'dodge', 'hp', 'tackle'],
-  guantes: ['crit', 'dmg', 'tackle', 'ap'],
+  botas: ['mp', 'hp'],
+  guantes: ['crit', 'dmg', 'ap'],
 };
 export const SLOT_POOL = POOL;
 
@@ -189,13 +193,14 @@ export function statDiff(next: Stats, old: Stats | undefined): Stats {
 
 export function sumStats(list: Array<Stats | undefined>): Record<StatKey, number> {
   const total: Record<StatKey, number> = { hp: 0, armor: 0, power: 0, powerPhys: 0, powerMagic: 0, crit: 0, ap: 0, mp: 0, initiative: 0, resFire: 0, resIce: 0, resPoison: 0, resShadow: 0, status: 0, tackle: 0, dodge: 0 };
-  for (const s of list) if (s) for (const k of Object.keys(s) as StatKey[]) total[k] += s[k] ?? 0;
+  for (const s of list) if (s) for (const k of Object.keys(s) as StatKey[]) if (!retiredItemStat(k)) total[k] += s[k] ?? 0;
   return total;
 }
 
 /** Estadísticas de resistencia: no hacen nada mientras FEATURES.resistances esté apagado, así que no se muestran (los datos se conservan). */
 export const RES_STATS: readonly StatKey[] = ['resFire', 'resIce', 'resPoison', 'resShadow'];
-export const statShown = (k: StatKey): boolean => FEATURES.resistances || !RES_STATS.includes(k);
+export const retiredItemStat = (k: StatKey): boolean => k === 'tackle' || k === 'dodge';
+export const statShown = (k: StatKey): boolean => !retiredItemStat(k) && (FEATURES.resistances || !RES_STATS.includes(k));
 
 export function statsText(s: Stats): string {
   return (Object.keys(s) as StatKey[]).filter(statShown).map((k) => `${(s[k] ?? 0) > 0 ? '+' : ''}${s[k]} ${STAT_NAME[k]}`).join(' · ');

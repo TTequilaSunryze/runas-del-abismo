@@ -222,7 +222,7 @@ function enemyPanel(e: RoomEnemy): string {
   const val = (k: keyof StatMod, u: UnitSpec): string => {
     switch (k) {
       case 'hp': return String(u.maxHp); case 'power': return `${u.power >= 0 ? '+' : ''}${Math.round(u.power)}`; case 'ap': return String(u.maxAp); case 'mp': return String(u.maxMp); case 'armor': return String(u.armor);
-      case 'initiative': return String(u.initiative); case 'tackle': return String(u.tackle ?? 0); case 'dodge': return String(u.dodge ?? 0); case 'crit': return `${u.crit}%`; case 'shield': return String(u.shield); case 'range': return `+${u.statuses.reach?.stacks ?? 0}`;
+      case 'initiative': return String(u.initiative); case 'crit': return `${u.crit}%`; case 'shield': return String(u.shield); case 'range': return `+${u.statuses.reach?.stacks ?? 0}`;
     }
   };
   const m = e.mod ?? {};

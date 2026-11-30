@@ -69,7 +69,7 @@ export const STATUSES: Record<StatusKind, StatusInfo> = {
   chill: S('chill', 'Escarcha', '❄️', '#a8e4ff', 'control', true, 'add', FREEZE_AT, `Se acumula; con ${FREEZE_AT} cargas, el objetivo queda Congelado.`),
   frozen: S('frozen', 'Congelado', '🧊', '#7fd8ff', 'control', true, 'max', 1, 'Pierde su turno. El fuego lo descongela con Choque térmico.', 'partial', 'Élites y jefes no pierden el turno: pierden 1 PA y 2 PM.'),
   charm: S('charm', 'Encantado', '💗', '#ff8fd0', 'control', true, 'max', 1, 'Recibe más daño de quien lo encantó.'),
-  hobble: S('hobble', 'Atrapado', '⛓️', '#b7a37a', 'control', true, 'max', 1, 'Huye peor del placaje.'),
+  hobble: S('hobble', 'Atrapado', '⛓️', '#b7a37a', 'control', false, 'max', 1, ''),
   chained: S('chained', 'Encadenado', '🔗', '#c9b37a', 'manip', true, 'max', 1, 'Vínculo: comparte la mitad del daño con el otro encadenado.'),
   anchor: S('anchor', 'Sello de anclaje', '⚓', '#8fb0d0', 'control', true, 'max', 1, 'Sellado por un glifo: no puede huir del sello.'),
   // ---------- debilitamientos ----------
