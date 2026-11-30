@@ -2317,6 +2317,23 @@ export class Board {
     const flushStanding = (row: number): void => {
       while (si < standing.length && depth(standing[si]!.pos) <= row) { const m = standing[si++]!; this.upright(m.pos.x, m.pos.y); this.drawShadowSprite(c, m, now); }
     };
+    const projectRune = (p: Pos, lift: number, offset = 0): Pos => {
+      const [sx, sy] = this.shake;
+      if (!this.iso) return { x: (p.x + 0.5) * TILE + sx + offset, y: (p.y + 1) * TILE + PAD + sy - lift };
+      const base = isoPoint(p.x + 0.5, p.y + 0.5, c.h);
+      return { x: base.x + sx + offset, y: base.y + ISO_FOOT + sy - lift * ISO_UP };
+    };
+    const contacts = this.runeTimeline.busy ? this.runeTimeline.standingContacts(depth) : [];
+    let contactIndex = 0;
+    const flushContacts = (row: number): void => {
+      while (contactIndex < contacts.length && depth(contacts[contactIndex]!.at) < row) {
+        const contact = contacts[contactIndex++]!;
+        flushProps(depth(contact.at));
+        flushStanding(depth(contact.at));
+        this.screen();
+        this.runeTimeline.drawContact(g, contact, now, reduced, projectRune, this.iso ? 1 : 0.72);
+      }
+    };
     const visiblyAlive = (u: Unit): boolean => alive(u) || this.runeBars.some((p) => p.id === u.id && p.damage > 0);
     const figures = c.units.filter((u) => visiblyAlive(u) || isCorpse(u)).map((u) => {
       if (!visiblyAlive(u)) return { u, s: u.pos };
@@ -2340,6 +2357,7 @@ export class Board {
     });
     figures.sort((a, b) => depth(a.s) - depth(b.s) || Number(visiblyAlive(a.u)) - Number(visiblyAlive(b.u)));
     for (const { u, s } of figures) {
+      flushContacts(depth(s));
       flushProps(depth(s));
       flushStanding(depth(s));
       if (!visiblyAlive(u)) { this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
@@ -2431,6 +2449,7 @@ export class Board {
         : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) + 8) / ISO_UP - TILE) : 8);
       this.bars(u, cx, barY, heroIdx.get(u.id));
     }
+    flushContacts(Infinity);
     flushProps(this.iso ? c.w + c.h : c.h);
     flushStanding(Infinity);
     const hoveredEcho = Number(document.querySelector<HTMLElement>('[data-act="echopick"]:hover')?.dataset.id);
@@ -2537,12 +2556,7 @@ export class Board {
     let pathsLeft = 8 - runicPaths;
     if (this.runeTimeline.busy) {
       this.screen();
-      pathsLeft -= this.runeTimeline.draw(g, TILE, now, reduced, 'upright', (p, lift, offset = 0) => {
-        const [sx, sy] = this.shake;
-        if (!this.iso) return { x: (p.x + 0.5) * TILE + sx + offset, y: (p.y + 1) * TILE + PAD + sy - lift };
-        const base = isoPoint(p.x + 0.5, p.y + 0.5, c.h);
-        return { x: base.x + sx + offset, y: base.y + ISO_FOOT + sy - lift * ISO_UP };
-      }, pathsLeft);
+      pathsLeft -= this.runeTimeline.draw(g, TILE, now, reduced, 'upright', projectRune, pathsLeft);
       this.ground();
     }
     const arrowsVisible = Math.min(pathsLeft, liveArrows, spritesLeft);
