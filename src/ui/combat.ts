@@ -247,7 +247,7 @@ function placeLogWin(): void {
   const w = document.getElementById('clogwin');
   if (!w) return;
   const top = parseFloat(getComputedStyle(ui.root).getPropertyValue('--ctop')) || 48, hud = parseFloat(getComputedStyle(ui.root).getPropertyValue('--chud')) || 120;
-  const rail = Math.max(224, Math.min(400, Math.round(innerWidth * .21)));
+  const rail = Math.max(215, Math.min(375, Math.round(innerWidth * .195)));
   const W = Math.min(logWin.w > 0 ? logWin.w : rail - 16, innerWidth - 24);
   const H = Math.min(logWin.h > 0 ? logWin.h : Math.round(innerHeight * .29), Math.max(120, innerHeight - top - hud - 32));
   logSize = { w: W, h: H };
@@ -395,16 +395,17 @@ export function combatScreen(events: GameEvent[]): void {
     ? `<button class="pri endturn ${ready ? 'done' : 'glow'}" data-act="deployready" ${ready || !me ? 'disabled' : ''}><span class="combat-action-glyph" aria-hidden="true">${combatIcon('espada_runica')}</span>${ready ? '✔ Listo' : '¡Listo!'}<small>(E)</small></button>`
     : `<button class="pri endturn ${myTurn ? 'glow' : ''}" data-act="end" ${myTurn ? '' : 'disabled'}><span class="combat-action-glyph" aria-hidden="true">⚔</span>${myTurn ? 'Pasar turno' : 'Esperando…'}<small>(E)</small></button>`;
   const aimed = me && board.sel ? spellOf(me, board.sel) : undefined;
-  const itemButtons = me?.spells.filter((sp) => sp.charges !== undefined).map((sp) => {
+  const itemButtons = me?.spells.filter((sp) => (sp.charges ?? 0) > 0).map((sp) => {
     const d = spellOf(me, sp.id)!;
     const off = !myTurn || (sp.charges ?? 0) <= 0 || me.hp <= 0;
-    return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}>${spellIcon(d, false)}<span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`;
-  }).join('') ?? '';
+    return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}><span class="sicon">${combatIcon(d.id)}</span><span class="cost free">${apCost(me, d.id, c)}</span><span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`;
+  }) ?? [];
   const hud = document.getElementById('hud')!;
   hud.classList.toggle('pixel-combat-hud', !!me);
   hud.classList.toggle('metamorph-hud', !!me && isMetamorph(me));
   hud.dataset.class = me?.kind ?? '';
-  const scrollable = ['.spellbar', '.combat-resource', '.hud-items'];
+  const itemsOpen = hud.querySelector<HTMLDetailsElement>('.combat-items-more')?.open;
+  const scrollable = ['.spellbar', '.combat-resource', '.combat-item-list'];
   const scrollPositions = scrollable.map((selector) => {
     const element = hud.querySelector(selector);
     return [element?.scrollLeft ?? 0, element?.scrollTop ?? 0] as const;
@@ -425,7 +426,7 @@ export function combatScreen(events: GameEvent[]): void {
       </div>
       <div class="combat-resource">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : specialtyPanel(c, me, board, myTurn)}
       ${resourceModule(c, me)}</div>
-      <div class="dend">${itemButtons ? `<div class="hud-items" aria-label="Consumibles">${itemButtons}</div>` : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="combat-action-glyph" aria-hidden="true">⚑</span><small>Señalar (G)</small></button>${endBtn}</div>`
+      <div class="combat-aux"><div class="combat-items" data-count="${Math.min(itemButtons.length, 4)}">${itemButtons.slice(0, 3).join('')}${itemButtons.length > 1 ? `<details class="combat-items-more" ${itemsOpen ? 'open' : ''}><summary aria-label="Todos los consumibles">${combatIcon('hud_bolsa')}<span>${itemButtons.length}</span></summary><div class="combat-item-list hud-frame" aria-label="Todos los consumibles">${itemButtons.join('')}</div></details>` : ''}</div>${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="combat-action-glyph" aria-hidden="true">${combatIcon('hud_senal')}</span><small>Señalar (G)</small></button></div><div class="dend">${endBtn}</div>`
     : '<span class="dim">Estás como espectador en este combate.</span>';
   scrollable.forEach((selector, i) => hud.querySelector(selector)?.scrollTo(...scrollPositions[i]!));
   // salas creadas: texto al entrar (cada jugador lo cierra por su cuenta)
