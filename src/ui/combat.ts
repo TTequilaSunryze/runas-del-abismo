@@ -294,15 +294,15 @@ export function combatScreen(events: GameEvent[]): void {
   const s = ui.session!, run = s.run!, c = run.combat!;
   if (ui.screen !== 'combat') {
     view.z = 1; view.x = 0; view.y = 0;
-    ui.root.innerHTML = `<div id="info" class="bar cinfo"></div>
+    ui.root.innerHTML = `<div id="info" class="bar cinfo hud-frame"></div>
       <div class="cgrid"><div class="stage" id="cstage"><canvas id="cv"></canvas><div id="toast" class="casttoast"></div>
         <div class="czoom"><button class="sq" data-act="zoom" data-id="-1" ${tip('Alejar (rueda del ratón)')}>−</button><button class="sq zl" data-act="zoom" data-id="0" ${tip('Encuadre normal')}><span id="zoomlbl">100%</span></button><button class="sq" data-act="zoom" data-id="1" ${tip('Acercar (rueda del ratón). Con zoom, arrastra con el botón central o con Alt + clic para mover la vista.')}>+</button></div></div>
-      <aside class="cside"><div class="cbox cturns"><div class="cboxh">⏳ <span id="rnd" class="dim sm"></span></div><div id="init" class="timeline"></div></div>
+      <aside class="cside"><div class="cbox cturns hud-frame"><div class="cboxh">⏳ <span id="rnd" class="dim sm"></span></div><div id="init" class="timeline"></div></div>
       ${isTraining(run) ? '<div class="cbox trainbox"><div class="cboxh">🧪 Laboratorio</div><div id="train"></div></div>' : ''}</aside>
       <nav class="crail"><button class="sq" id="logbtn" data-act="togglelog" ${tip('<b>Registro</b><div class="sm">Combate y novedades del grupo. Arrastra la ventana por su cabecera, cambia su tamaño desde la esquina y su opacidad con la barra.</div>')} aria-label="Registro">📜</button></nav></div>
-      <div id="clogwin" class="cwin clogbox"><div class="cwinh"><span class="cwint">📜 Registro</span><span class="ltabs" id="ltabs"></span><span class="grow"></span><label class="lop" ${tip('Opacidad de la ventana')}>◐<input id="logop" type="range" min="25" max="100" value="${Math.round(logWin.op * 100)}"></label><button class="sq" data-act="togglelog" ${tip('Cerrar (el botón 📜 la vuelve a abrir)')}>✕</button></div><div id="log" class="clog"></div></div>
-      <div id="uinspect" class="cwin uinspect"></div>
-      <div id="hud" class="dhud"></div>`;
+      <div id="clogwin" class="cwin clogbox hud-frame"><div class="cwinh"><span class="cwint">📜 Registro</span><span class="ltabs" id="ltabs"></span><span class="grow"></span><label class="lop" ${tip('Opacidad de la ventana')}>◐<input id="logop" type="range" min="25" max="100" value="${Math.round(logWin.op * 100)}"></label><button class="sq" data-act="togglelog" ${tip('Cerrar (el botón 📜 la vuelve a abrir)')}>✕</button></div><div id="log" class="clog"></div></div>
+      <div id="uinspect" class="cwin uinspect hud-frame"></div>
+      <div id="hud" class="dhud hud-frame"></div>`;
     ui.board?.destroy();
     ui.board = new Board(document.getElementById('cv') as HTMLCanvasElement, s);
     ui.board.onSelect = () => ui.rerender();
@@ -387,11 +387,11 @@ export function combatScreen(events: GameEvent[]): void {
   hud.classList.toggle('metamorph-hud', !!me && isMetamorph(me));
   hud.dataset.class = me?.kind ?? '';
   hud.innerHTML = me
-    ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}${healthPreview(c, me, board, myTurn)}<span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
+    ? `<div class="dme pixelhero hud-inset"><span class="hud-portrait"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}></span><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}${healthPreview(c, me, board, myTurn)}<span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
       <div class="dvital" hidden>${heartSvg(me.hp, me.maxHp, me.shield)}<div class="apmp"><span class="star" ${tip('Puntos de acción: se gastan al lanzar hechizos.')}>${starSvg(me.ap)}</span><span class="dia" ${tip('Puntos de movimiento: cada casilla cuesta 1.')}>${diaSvg(me.mp)}</span></div></div>
       <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : specialtyPanel(c, me, board, myTurn)}
       ${aimed && me && myTurn && !deploying ? `<div class="row sm"><span>${esc(aimed.name)}${aimed.special === 'a2move' ? (board.tactical.anchor ? ' · Elige destino' : ' · Elige un nodo propio') : ''} · ${apCost(me, aimed.id, c)} PA · ${aimed.special === 'implode' ? 'Semillas propias' : aimed.range[1] ? 'Alcance ' + aimed.range[0] + '–' + aimRange(me, mutationSpell(me, aimed)) : 'Sobre ti'}</span><button class="mini" data-act="tacticalcancel">Cancelar (Esc)</button></div>` : ''}
-      <div class="spellbar">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = mutationSpell(me, spellOf(me, sp.id)!); const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const blocked = d.special === 'a2move' && !nodesOf(c, me.id).some((n) => !aimProblem(c, me, d, n.pos, {}));
+      <div class="spellbar hud-inset">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = mutationSpell(me, spellOf(me, sp.id)!); const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const blocked = d.special === 'a2move' && !nodesOf(c, me.id).some((n) => !aimProblem(c, me, d, n.pos, {}));
         const stepUnready = d.id === 'z2_nueve_caminos' && me.alchemy2?.kitsuneReady !== c.round + ':' + c.turn;
         const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0 || blocked || stepUnready;
         // Corte de Guadaña: el icono cambia de color con la carga (gris → violeta → magenta con almas)
@@ -401,7 +401,7 @@ export function combatScreen(events: GameEvent[]): void {
           <kbd>${i + 1}</kbd>${spellIcon(d, false)}<span class="cost ${sp.free ? 'free' : ''}">${cost}</span>${d.perTurn ? `<span class="uses">${(d.perTurn - (sp.uses ?? 0))}/${d.perTurn}</span>` : ''}${sp.cd > 0 ? `<span class="cdn">${sp.cd}</span>` : ''}<small>${esc(d.name)}</small></button>`; }).join('')}
       ${'<span class="sbtn hud-empty-slot" aria-hidden="true"></span>'.repeat(Math.max(0, 6 - me.spells.filter((sp) => sp.charges === undefined).length))}</div>
       </div>
-      <div class="dend">${itemButtons ? `<div class="hud-items" aria-label="Consumibles">${itemButtons}</div>` : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="hud-ping-glyph" aria-hidden="true">📍</span><small>Señalar (G)</small></button>${endBtn}</div>`
+      <div class="dend hud-inset">${itemButtons ? `<div class="hud-items" aria-label="Consumibles">${itemButtons}</div>` : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="hud-ping-glyph" aria-hidden="true">📍</span><small>Señalar (G)</small></button>${endBtn}</div>`
     : '<span class="dim">Estás como espectador en este combate.</span>';
   // salas creadas: texto al entrar (cada jugador lo cierra por su cuenta)
   const introKey = c.story?.intro ? `${run.code}:${run.step}:${run.zone}:${c.story.title}` : '';
@@ -490,7 +490,7 @@ function echoPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
       data-id="${echo.id}" aria-pressed="${echo.id === selected?.id}" ${tip(`${esc(name ?? '')}${detail} · ${echo.turns} t.`)}>
       <span>${i + 1}</span>${spellIcon(SPELLS[echo.attack?.spell ?? 's2_presencia']!, false)}<small>${echo.turns} t.</small></button>`;
   }).join('');
-  return `<section class="class-mechanic echo-panel"><strong>Ecos de oscuridad <span>${echoes.length}/${cap}</span></strong>
+  return `<section class="class-mechanic hud-frame echo-panel"><strong>Ecos de oscuridad <span>${echoes.length}/${cap}</span></strong>
     <div class="echo-slots">${slots}</div>
     <small class="echo-summary"><span>${echoes.filter((echo) => echo.attack).length} ataques preparados</span><span>Hora del ocaso · <b>${apCost(me, 's2_ocaso', c)} PA</b></span></small>
     ${mode && myTurn ? `<small class="echo-mode">${mode}</small>` : ''}</section>`;
@@ -532,7 +532,7 @@ function metamorphPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean)
   });
   const selected = board.mutationPicked;
   const canConfirm = !!selected && !castProblem(c, me, def, me.pos, { region: selected });
-  return `<section class="class-mechanic mutation-panel ${avatar ? 'is-avatar' : ''}" aria-label="Metamorfosis abisal">
+  return `<section class="class-mechanic hud-frame mutation-panel ${avatar ? 'is-avatar' : ''}" aria-label="Metamorfosis abisal">
     ${selecting ? `<div class="mutation-picker"><div class="mutation-picker-head"><strong>Sacrificio</strong><span>${apCost(me, def.id, c)} PA</span></div>
       <div class="mutation-options">${options.map((x) => x.card).join('')}</div>
       <div class="mutation-actions"><button type="button" data-act="mutationcancel">Cancelar</button><button type="button" data-act="mutationconfirm" ${canConfirm ? '' : 'disabled'}>Confirmar mutación</button></div>
@@ -577,7 +577,7 @@ function drumPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
   }).join('');
   const picks = BULLETS.map((b) => `<button class="drum-ammo" type="button" data-act="ammo" data-id="${b}"
     data-limit="${limit || 3}" ${myTurn ? '' : 'disabled'}>${mark(b)}${BULLET_INFO[b].name}</button>`).join('');
-  return `<section class="class-mechanic drum-panel" aria-label="Tambor alquímico">
+  return `<section class="class-mechanic hud-frame drum-panel" aria-label="Tambor alquímico">
     <div class="drum-wheel" style="--drum-art:url(\'${import.meta.env.BASE_URL}icons/pistolero2/tambor.png\')" role="group" aria-label="Cámaras en orden de disparo">${slots}</div>
     <div class="drum-console">
       <header><strong>Tambor alquímico</strong><span>${d.length}/${cap}</span></header>

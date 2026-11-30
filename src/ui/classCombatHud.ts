@@ -15,7 +15,7 @@ import { spellIcon } from './icons';
 
 const icon = (id: string): string => spellIcon(SPELLS[id]!, false);
 function panel(title: string, counter: string, content: string): string {
-  return `<section class="class-mechanic specialty-panel" aria-label="${title}"><header><strong>${title}</strong><span>${counter}</span></header>${content}</section>`;
+  return `<section class="class-mechanic specialty-panel hud-frame" aria-label="${title}"><header><strong>${title}</strong><span>${counter}</span></header>${content}</section>`;
 }
 
 function soulPanel(c: CombatState, me: Unit): string {
@@ -108,7 +108,7 @@ function alchemyHud(c: CombatState, me: Unit, board: Board, myTurn: boolean): st
   const canConfirm = myTurn && def && focus && !castProblem(c, me, def, focus, board.tactical);
   return panel('Alquimia espiritual',me.alchemy2?.bonus?'Resonancia lista':(me.alchemy2?.count??0)+'/3',`<div class="tactical-alchemy">
     ${def?.id==='z2_maldicion' ? (board.tactical.anchor?'Elige quién recibe el estado':'Elige el enemigo que perderá el estado') : 'Transmuta Quemadura, Ralentización, Veneno o Vulnerabilidad'}
-    ${selector ? `<div class="tactical-choices">${dual ? "<span>Estados elegidos " + selected.length + "/2</span>" : ""}${selector}${summary}</div><div class="tactical-buttons"><button data-act="tacticalconfirm" ${!canConfirm?'disabled':''}>Confirmar</button><button data-act="tacticalcancel">Cancelar</button></div>` : ''}
+    ${selector ? `<div class="tactical-choices">${dual ? "<span>Estados elegidos " + selected.length + "/2</span>" : ""}${selector}${summary}</div><div class="tactical-buttons"><button class="pri" data-act="tacticalconfirm" ${!canConfirm?'disabled':''}>Confirmar</button><button data-act="tacticalcancel">Cancelar</button></div>` : ''}
     </div>`);
 }
 

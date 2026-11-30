@@ -2274,3 +2274,74 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .rewardstage .r2compare {padding:0;}
 .rewardstage .rewardart .sicon {width:96px;height:96px;}
 @media(max-width:760px){.rewardstage .cards,.runemodal .r2choices{grid-template-columns:1fr;}.combatmode .dhud{grid-template-columns:1fr;grid-template-areas:'me' 'spells' 'end';}.rewardstage .lootcard,.runemodal .lootcard{padding:12px;}}
+
+/* VS.02.2 · Cortes a escala nativa para los marcos del HUD. */
+.combatmode {
+  --hud-panel-art: url('./assets/hud/panel.png');
+  --hud-inset-art: url('./assets/hud/inset.png');
+  --hud-button-art: url('./assets/hud/button.png');
+  --hud-hover-art: url('./assets/hud/button-hover.png');
+  --hud-selected-art: url('./assets/hud/button-selected.png');
+  --hud-disabled-art: url('./assets/hud/button-disabled.png');
+  --hud-primary-art: url('./assets/hud/button-primary.png');
+  --hud-skill-art: url('./assets/hud/skill.png');
+}
+.combatmode :is(#info, #hud, #clogwin, .cturns, .uinspect).hud-frame,
+.combatmode #hud :is(.hud-frame, .hud-inset) {
+  background: none;
+  box-shadow: none;
+  border-image: var(--hud-frame-art, var(--hud-panel-art)) 11 fill / 11px stretch;
+  border-radius: 0;
+  color: #f0dfc0;
+  image-rendering: pixelated;
+}
+.combatmode .hud-inset { --hud-frame-art: var(--hud-inset-art); }
+.combatmode .cinfo.hud-frame { backdrop-filter: none; }
+.combatmode .hud-portrait { position: relative; display: flex; flex: none; }
+.combatmode .pixel-combat-hud .hud-portrait .dport { border-color: transparent; }
+.combatmode .hud-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-image: url('./assets/hud/portrait.png') 11 / 11px stretch;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.combatmode :is(#info, #hud, .czoom, .crail, .cwin, .cturns) button,
+.combatmode #hud .hud-empty-slot {
+  background: none;
+  border-image: var(--hud-control-art, var(--hud-button-art)) var(--hud-control-slice, 7) fill / var(--hud-control-width, 7px) stretch;
+  box-shadow: none;
+  color: #f0dfc0;
+  image-rendering: pixelated;
+}
+.combatmode .dhud :is(button.sbtn, .hud-empty-slot) {
+  --hud-control-art: var(--hud-skill-art);
+  --hud-control-slice: 11;
+  --hud-control-width: 11px;
+}
+.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button.pri {
+  --hud-control-art: var(--hud-primary-art);
+}
+.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button:hover:not(:disabled) {
+  --hud-control-art: var(--hud-hover-art);
+  --hud-control-slice: 7;
+  --hud-control-width: 7px;
+  background: none;
+}
+.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button:is(.on, [aria-pressed=true]):not(:disabled) {
+  --hud-control-art: var(--hud-selected-art);
+  --hud-control-slice: 7;
+  --hud-control-width: 7px;
+}
+.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button:disabled {
+  --hud-control-art: var(--hud-disabled-art);
+  --hud-control-slice: 7;
+  --hud-control-width: 7px;
+  background: none;
+}
+.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button:focus-visible {
+  outline: 2px solid #f0cb86;
+  outline-offset: 2px;
+}
+.combatmode .endturn.glow:not(:disabled) { animation: none; }
