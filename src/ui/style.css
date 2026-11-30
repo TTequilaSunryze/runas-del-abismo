@@ -2026,10 +2026,40 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 @media(max-width:760px){.playportals .portalart{height:130px;}.pixelhero .dport{width:48px;height:60px;}.dhud .pixelhero{padding:4px;}}
 @media(prefers-reduced-motion:reduce){.playportals .fcard:hover{transform:none;}}
 
-/* Pistolero 2.0: tambor (indicador funcional; el estilo global es del rediseño visual) */
-.drumrow { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
-.drumb { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bc, #666); background: rgba(0, 0, 0, .45); font-size: 12px; line-height: 1; padding: 0; cursor: pointer; }
-.drumb.empty { border-style: dashed; border-color: #555; color: #666; cursor: default; }
-.drumb.spent { box-shadow: 0 0 0 2px #ff6a4a; }
-.drumb.on { outline: 2px solid #f2c14e; outline-offset: 1px; }
-.drumb.pick { width: 24px; height: 24px; }
+/* Scoped pixel frames: no changes to world art, map or settlement. */
+:where(.playportals,.hsel,.combatmode,.rewardstage,.runemodal,.victory,.stage.altarwin,.stage.evwin,.stage.restwin,.stage.forgewin,.stage.shrinewin) {
+ --pixel-cut:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+}
+.playportals .fcard,.playportals .portalcta,.rewardstage .lootcard,.runemodal .lootcard,.stage .evcard,.hsel-back,.hsel-ok {clip-path:var(--pixel-cut,none);border-radius:0;}
+.stage .evcard {background:#25212b;border:2px solid #65513d;padding:14px 20px;}
+.stage .evcard::before,.stage .evcard::after {display:none;}
+.stage .evcard.on {border-color:#e3be50;background:#393127;}
+.stage .evcard ul {font-size:15px;}
+.hsel-stats .hp {height:auto;min-height:24px;line-height:24px;width:auto;overflow:visible;background:none;border:0;box-shadow:none;}
+.hsel .mbar {border-radius:0;height:18px;}
+.hsel .mbar i {background:#a18bd5;}
+.hsel .mbar b {line-height:18px;}
+.hsel button:not(.hsel-tile),.combatmode button,.rewardstage button,.runemodal button,.victory button {border-radius:0;}
+.combatmode .dhud {grid-template-columns:auto minmax(0,1fr) auto;background:#25212b;border-color:#65513d;}
+.combatmode .dvital[hidden] {display:none;}
+.combatmode .dhud .spellbar {background:#141018;border:2px solid #65513d;border-radius:0;justify-content:center;}
+.combatmode .dhud .sbtn {background:#25212b;border:2px solid #65513d;box-shadow:inset 0 -3px #141018;}
+.combatmode .dhud .sbtn.on {border-color:#78d9c5;}
+.combatmode #clogwin,.combatmode .tl,.combatmode .cinfo {border-radius:0;background:#25212bf2;border-color:#65513d;}
+.combatmode .pixelhero {max-width:320px;}
+.rewardstage,.runemodal {padding:16px;align-items:center;justify-content:center;overflow:auto;}
+.rewardstage-inner {width:min(1120px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;}
+.rewardstage .panel,.rewardstage .panel.wide,.runemodal .panel.r2offer,.victory .panel.wide {box-sizing:border-box;width:100%;max-width:none;max-height:none;overflow:visible;border-radius:0;}
+.victory .panel.wide {width:min(680px,100%);max-height:90vh;overflow:auto;}
+.rewardstage .panel.loot,.runemodal .r2offer {background:#141018;border:3px solid #65513d;padding:clamp(12px,2vw,24px);}
+.rewardstage .cards,.runemodal .r2choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.rewardstage .lootcard,.runemodal .lootcard {min-width:0;background:#25212b;border:2px solid #65513d;padding:18px;box-shadow:inset 0 0 0 3px #141018;display:flex;flex-direction:column;gap:12px;}
+.rewardstage .lootcard button,.runemodal .lootcard button {margin-top:auto;}
+.rewardstage .lootcard h3,.rewardstage .lootcard b,.runemodal .lootcard h3 {font-family:var(--head);font-size:clamp(17px,2vw,24px);overflow-wrap:anywhere;}
+.rewardstage .r2art,.runemodal .r2art {min-height:160px;background:#141018;border:0;}
+.rewardstage .r2art .runestone.big,.runemodal .r2art .runestone.big {width:120px;height:144px;border:0;clip-path:polygon(25% 0,75% 0,75% 8%,90% 8%,90% 20%,100% 20%,100% 80%,90% 80%,90% 92%,75% 92%,75% 100%,25% 100%,25% 92%,10% 92%,10% 80%,0 80%,0 20%,10% 20%,10% 8%,25% 8%);background:linear-gradient(135deg,#82766c 0 12%,#514954 12% 25%,#34303d 25% 78%,#24212a 78%);box-shadow:none;opacity:1;}
+.rewardstage .r2art .runestone i,.runemodal .r2art .runestone i {font-size:64px;color:var(--fam);}
+.rewardstage button.pri,.runemodal button.pri,.victory button.pri,.combatmode .endturn {background:#65513d;color:#f0dfc0;border:2px solid #c6a46b;box-shadow:inset 0 -4px #3d3024;text-shadow:none;font-family:var(--head);}
+.rewardstage .r2compare {padding:0;}
+.rewardstage .rewardart .sicon {width:96px;height:96px;}
+@media(max-width:760px){.rewardstage .cards,.runemodal .r2choices{grid-template-columns:1fr;}.combatmode .dhud{grid-template-columns:1fr;grid-template-areas:'me' 'spells' 'end';}.rewardstage .lootcard,.runemodal .lootcard{padding:12px;}}

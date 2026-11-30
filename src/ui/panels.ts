@@ -235,14 +235,10 @@ export function victoryModal(run: RunState): string {
   ${r.outro ? `<div class="panel note storybox">${r.title ? `<b>${esc(r.title)}</b>` : ''}<p>${esc(r.outro).replace(/\n/g, '<br>')}</p></div>` : ''}
   <div class="lbl">Has encontrado…</div>
   <div class="cells loot-icons">${chip('💰', `<b>Oro</b><div class="sm">+${r.gold} de oro para cada uno.</div>`)}${items}${mineLoot.map((l) => chip(l.icon, `<b>${esc(l.name)}</b><div class="sm">${esc(l.text)}</div>`, l.rare ? 'ir3' : 'ir1')).join('')}</div>
-  ${stashRow(run)}
-  ${boonRow(run)}
-  ${bossRow(run)}
-  ${runeOfferRow(run)}
   <div class="lbl">Resumen</div>
   <div class="vsum sm"><span>⏱️ ${r.turns} ronda${r.turns === 1 ? '' : 's'}</span><span>⚔️ ${r.damage.reduce((a, x) => a + x.dmg, 0)} de daño</span></div>
   ${r.damage.map((x) => `<div class="vbar sm"><span>${esc(x.name)}</span><i style="width:${Math.round((x.dmg / total) * 100)}%"></i><b>${x.dmg}</b></div>`).join('')}
-  <div class="row"><span class="grow"></span><button class="pri" data-act="report">Continuar</button></div></div></div>`;
+  <div class="row"><span class="grow"></span><button class="pri" data-act="report">Continuar a recompensas</button></div></div></div>`;
 }
 
 /**
@@ -282,7 +278,14 @@ export function boonRow(run: RunState): string {
 }
 
 /** Todo lo que el jugador tiene pendiente de elegir. */
-export const pendingRows = (run: RunState): string => `${run.phase === 'map' && run.report && !run.arena && ui.reportClosed !== run.report.stamp ? '' : runeOfferRow(run, true)}${boonRow(run)}${evolutionRow(run)}${bossRow(run)}${stashRow(run)}${lootRow(run)}`;
+export const pendingRows = (run: RunState): string => {
+  const postCombat = run.phase === 'map' && !!run.report && !run.arena;
+  if (postCombat && ui.reportClosed !== run.report!.stamp) return '';
+  const rune = runeOfferRow(run, !postCombat);
+  if (!postCombat) return `${rune}${boonRow(run)}${evolutionRow(run)}${bossRow(run)}${stashRow(run)}${lootRow(run)}`;
+  const next = rune || boonRow(run) || evolutionRow(run) || bossRow(run) || stashRow(run) || lootRow(run);
+  return next ? `<div class="modal rewardstage"><div class="rewardstage-inner">${next}</div></div>` : '';
+};
 
 /** Control para cambiar de sala: el anfitrión espera a que todos estén listos; los demás pulsan «Listo». */
 export function advanceBar(run: RunState, label: string, act = 'leavenode'): string {
