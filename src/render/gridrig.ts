@@ -54,6 +54,17 @@ export const FRAME_MS = 170;
 export const HURT_FRAME_MS = 110;
 /** Ancho de casilla isométrica para el que se exportan las láminas (el de public/iso). */
 export const ART_TILE = 128;
+/**
+ * Tamaño de los héroes con lámina en rejilla frente a la casilla. Dibujados a 1:1 medían casi dos casillas de alto
+ * (170-190 px sobre casillas de 128) y doblaban a los enemigos; a 0,72 quedan a la altura de los demás personajes.
+ */
+export const HERO_SCALE = 0.72;
+/**
+ * Reposo: los dibujos de cada fila no siempre mantienen la postura (el arma sube y baja de un dibujo a otro) y, en
+ * bucle rápido, el personaje daba saltos. Cada clase recorre solo sus dibujos de reposo más parecidos (medidos por
+ * diferencia de píxeles) y a un ritmo más pausado; la respiración suave la pone el tablero por encima.
+ */
+export const IDLE_FRAME_MS = 300;
 
 const ALL = [0, 1, 2, 3];
 const framesOf = (a: GridAnim): number[] => a.frames ?? ALL;
@@ -64,15 +75,19 @@ function each(ids: string[], seq: string[]): Record<string, string[]> {
   return Object.fromEntries(ids.map((id) => [id, seq]));
 }
 
+// la escala del héroe va en `tilePx`: dibujado para casillas mayores, sale más pequeño en todas partes
+// (tablero, Sombra, cadáver y altura de la barra de vida) sin tocar cada llamada
 const hero = (file: string, r: Omit<GridRig, 'file' | 'cols' | 'rows' | 'tilePx' | 'foot'>): GridRig => ({
-  file: `iso/units/${file}_grid.png`, cols: 4, rows: 4, tilePx: ART_TILE, foot: [0.5, 0.95], ...r,
+  file: `iso/units/${file}_grid.png`, cols: 4, rows: 4, tilePx: ART_TILE / HERO_SCALE, foot: [0.5, 0.95], ...r,
 });
+/** Reposo con los dibujos indicados (en ese orden, en bucle). */
+const idle = (frames: number[], ms = IDLE_FRAME_MS): GridAnim => ({ row: 0, frames, ms });
 
 export const GRID_RIGS: Record<string, GridRig> = {
   // fila 0 reposo · 1 furia (el aura de fuego en el 3.er dibujo) · 2 tajo, barrido y golpe de hielo · 3 herido
   barbaro: hero('barbaro', {
     anims: {
-      idle: { row: 0 }, rage: { row: 1 }, aura: { row: 1, frames: [1, 2, 3, 2] },
+      idle: idle([0, 3, 2, 3]), rage: { row: 1 }, aura: { row: 1, frames: [1, 2, 3, 2] },
       attack: { row: 2, hit: 2 }, hurt: { row: 3, frames: [0, 1, 2], ms: HURT_FRAME_MS },
     },
     idle: 'idle', hurt: 'hurt', furious: 'aura',
@@ -88,7 +103,7 @@ export const GRID_RIGS: Record<string, GridRig> = {
   }),
   // fila 0 reposo · 1 guadaña (amago, barrido espectral) · 2 lanza la cadena y tira · 3 magia de almas. Sin herido.
   carcelero: hero('carcelero', {
-    anims: { idle: { row: 0 }, scythe: { row: 1, hit: 2 }, chain: { row: 2, hit: 1 }, souls: { row: 3, hit: 2 } },
+    anims: { idle: idle([0, 3], 420), scythe: { row: 1, hit: 2 }, chain: { row: 2, hit: 1 }, souls: { row: 3, hit: 2 } },
     idle: 'idle',
     spells: {
       ...each(['k_guadana', 'k_despellejar'], ['scythe']),
@@ -105,7 +120,7 @@ export const GRID_RIGS: Record<string, GridRig> = {
   // fila 0 reposo · 1 se deshace en humo y queda su Sombra · 2 dagas · 3 voltereta (al moverse)
   acechador: hero('acechador', {
     // al recibir un golpe se agacha (el aterrizaje del 4.º dibujo de la voltereta)
-    anims: { idle: { row: 0 }, shadow: { row: 1, hit: 2 }, attack: { row: 2, hit: 1 }, leap: { row: 3, hit: 2 }, hurt: { row: 3, frames: [3, 3, 0], ms: HURT_FRAME_MS } },
+    anims: { idle: idle([0, 2, 1, 3]), shadow: { row: 1, hit: 2 }, attack: { row: 2, hit: 1 }, leap: { row: 3, hit: 2 }, hurt: { row: 3, frames: [3, 3, 0], ms: HURT_FRAME_MS } },
     idle: 'idle', hurt: 'hurt', move: 'leap', shadow: { row: 1, col: 2 },
     spells: {
       ...each(['s_sombra', 's_velo', 's_paso', 's_marca', 's_cosecha', 's_bruma', 's_cambio', 's_ocaso'], ['shadow']),
@@ -120,7 +135,7 @@ export const GRID_RIGS: Record<string, GridRig> = {
   // fila 0 reposo · 1 invoca la esfera · 2 la detona · 3 reacción (el escudo de arcos en el 2.º dibujo)
   esferas: hero('esferas', {
     anims: {
-      idle: { row: 0 }, conjure: { row: 1, hit: 3 }, detonate: { row: 2, hit: 2 },
+      idle: idle([0, 3, 1, 3]), conjure: { row: 1, hit: 3 }, detonate: { row: 2, hit: 2 },
       hurt: { row: 3, frames: [0, 2, 3], ms: HURT_FRAME_MS }, ward: { row: 3, frames: [1, 1, 2, 3], hit: 1 },
     },
     idle: 'idle', hurt: 'hurt',
@@ -139,7 +154,7 @@ export const GRID_RIGS: Record<string, GridRig> = {
   // fila 0 reposo · 1 dispara (fogonazo en el 2.º dibujo) · 2 apunta y carga runas · 3 rueda y se rehace
   pistolero: hero('pistolero', {
     // al recibir un golpe hinca la rodilla (3.er dibujo de la fila de rodar)
-    anims: { idle: { row: 0 }, shoot: { row: 1, hit: 1 }, arcane: { row: 2, hit: 1 }, roll: { row: 3, hit: 2 }, hurt: { row: 3, frames: [2, 2, 3], ms: HURT_FRAME_MS } },
+    anims: { idle: idle([0, 3], 420), shoot: { row: 1, hit: 1 }, arcane: { row: 2, hit: 1 }, roll: { row: 3, hit: 2 }, hurt: { row: 3, frames: [2, 2, 3], ms: HURT_FRAME_MS } },
     idle: 'idle', hurt: 'hurt',
     spells: {
       ...each(['g_disparo', 'g_rebote', 'g_rodilla', 'g_abanico', 'g_bengala', 'g_gancho', 'g_danza'], ['shoot']),
@@ -161,7 +176,7 @@ export const GRID_RIGS: Record<string, GridRig> = {
   // fila 0 reposo · 1 se arrodilla, graba el glifo y alza el muro · 2 clava el bastón y estalla · 3 gestos (y retroceso)
   arquitecto: hero('arquitecto', {
     anims: {
-      idle: { row: 0 }, glyph: { row: 1, hit: 2 }, slam: { row: 2, hit: 2 },
+      idle: idle([0, 2, 1, 3]), glyph: { row: 1, hit: 2 }, slam: { row: 2, hit: 2 },
       gesture: { row: 3, frames: [0, 0, 2, 3], hit: 1 }, hurt: { row: 3, frames: [1, 1, 2], ms: HURT_FRAME_MS },
     },
     idle: 'idle', hurt: 'hurt',
