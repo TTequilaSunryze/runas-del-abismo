@@ -1,3 +1,4 @@
+import { runeEventIndices } from '../render/runeTimeline';
 // Arranque de la interfaz: conexión a la sala, redibujado y entrada del usuario.
 import { isMuted, playEvents, sfx, toggleMute } from '../audio/sfx';
 import { PLAYABLE, canPickRoute } from '../core/classes/classes';
@@ -133,17 +134,20 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
     else ui.notice = 'No se encontró una partida guardada que se pueda continuar.';
   }
   let wasMyTurn = false;
-  session.onChange = (ev) => {
+  session.onChange = (ev, animate = true) => {
     recordArchive(session.run, ui.myId, ev);
     const found = drainArchiveNotices();
     if (found.length && session.run) { if (ui.runFinds.code !== session.run.code) ui.runFinds = { code: session.run.code, list: [] }; ui.runFinds.list.push(...found.filter((n) => n.kind !== 'contract')); showArchiveNotices(found); }
     addLog(ev);
     trackGroup(session.run);
-    playEvents(ev);
+    if (animate) {
+      const deferredAudio = runeEventIndices(ev);
+      playEvents(ev.filter((_, i) => !deferredAudio.has(i)));
+    }
     const now = session.isMyTurn();
     if (now && !wasMyTurn) sfx.myTurn();
     wasMyTurn = now;
-    render(ev);
+    render(animate ? ev : []);
   };
   session.onError = (text) => { ui.notice = text; render([]); setTimeout(() => { ui.notice = ''; render([]); }, 2500); };
   session.onLobby = () => render([]);

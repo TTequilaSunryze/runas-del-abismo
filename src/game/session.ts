@@ -61,7 +61,7 @@ const BEACON_TTL = 8000;
 export class Session {
   run: RunState | null = null;
   /** se llama cuando cambia el estado; `events` trae lo ocurrido para animarlo */
-  onChange: (events: GameEvent[]) => void = () => {};
+  onChange: (events: GameEvent[], animate?: boolean) => void = () => {};
   onError: (text: string) => void = () => {};
   /** señal táctica (tecla G): casilla marcada por un jugador */
   onPing: (p: { x: number; y: number; from: string }) => void = () => {};
@@ -83,6 +83,11 @@ export class Session {
   /** última vez que llegó el estado del anfitrión (para pedirlo si deja de llegar) */
   private lastSync = Date.now();
   private beat: Timer | null = null;
+  /** Revisión efímera de la presentación. Los snapshots conservan el esquema guardado. */
+  visualEpoch = 0;
+  private syncRevision = 0;
+  private eventRevision = 0;
+  private visualRecovery = true;
   private lastTurnKey = '';
   private savedAt = 0;
   private savedKey = '';
@@ -107,19 +112,32 @@ export class Session {
     readonly isHost: boolean,
     private secret: string,
   ) {
+    if (isHost) this.syncRevision = Date.now();
     this.telemetry = new TelemetryHub(myId, isHost, { enabled: canTest, balance: appliedBalanceInfo });
     t.on('sync', (p) => {
       if (this.isHost) return;
-      const m = p as { run: RunState; ev: GameEvent[] };
+      const m = p as { run: RunState; ev: GameEvent[]; revision?: number };
       if (!m?.run || m.run.version !== 9) return;
+      const revision = m.revision, previous = this.syncRevision;
+      const recovery = this.visualRecovery || (revision !== undefined && revision > previous + 1);
+      const freshEvents = Array.isArray(m.ev) && m.ev.length > 0 &&
+        (revision === undefined || revision >= previous && revision > this.eventRevision);
+      const ev = freshEvents ? m.ev : [];
+      if (revision !== undefined) {
+        if (revision < previous) return;
+        if (revision === previous && !recovery && !freshEvents) { this.lastSync = Date.now(); return; }
+        this.syncRevision = revision;
+        if (freshEvents) this.eventRevision = revision;
+      }
+      this.visualRecovery = false;
+      if (recovery) this.visualEpoch++;
       this.run = m.run;
       this.lastSync = Date.now();
-      // el experimento lo fija la partida (lo decide el anfitrión); aquí solo afecta a las descripciones
+      // La recuperación aplica el snapshot y conserva los eventos para el registro y el progreso.
       applyRunExperiment(this.run);
       this.noteTurn();
-      const ev = Array.isArray(m.ev) ? m.ev : [];
       this.telemetry.onState(this.run, ev);
-      this.onChange(ev);
+      this.onChange(ev, !recovery && (revision === undefined || revision > previous));
       this.checkAutoEnd();
     });
     t.on('act', (p, from) => {
@@ -141,6 +159,8 @@ export class Session {
       this.telemetry.close();
       restoreOfficialScaling();
       this.run = null;
+      this.visualRecovery = true;
+      this.visualEpoch++;
       this.onChange([]);
     });
     t.on('err', (p) => {
@@ -149,7 +169,7 @@ export class Session {
     });
     if (isHost) this.beat = every(() => this.run && this.broadcast([]), HEARTBEAT);
     // al recuperar la conexión: el anfitrión reenvía el estado y los demás lo piden
-    t.onReconnect?.(() => { if (this.isHost) { if (this.run) this.broadcast([]); } else this.t.send('syncreq', null); this.t.send('here', this.mine); });
+    t.onReconnect?.(() => { if (this.isHost) { if (this.run) this.broadcast([]); } else { this.visualRecovery = true; this.visualEpoch++; this.t.send('syncreq', null); } this.t.send('here', this.mine); });
     t.on('syncreq', () => { if (this.isHost && this.run) this.broadcast([]); });
     // Cada jugador se anuncia también por mensaje: la lista no depende solo de la presencia del servidor.
     t.on('ping', (p, from) => { const q = p as { x: number; y: number }; if (typeof q?.x === 'number' && typeof q?.y === 'number') this.onPing({ x: q.x, y: q.y, from }); });
@@ -434,6 +454,7 @@ export class Session {
     if (this.isHost) recordEvents(run, events, this.track);
     this.telemetry.onState(run, events);
     if (this.isHost && isTraining(run)) labTick(run);
+    this.syncRevision++;
     this.broadcast(events);
     this.noteTurn();
     this.onChange(events);
@@ -472,7 +493,7 @@ export class Session {
   }
 
   private broadcast(ev: GameEvent[]): void {
-    if (this.run) this.t.send('sync', { run: this.run, ev });
+    if (this.run) this.t.send('sync', { run: this.run, ev, revision: this.syncRevision });
   }
 
   /**

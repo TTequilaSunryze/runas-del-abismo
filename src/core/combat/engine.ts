@@ -14,7 +14,7 @@ import { castMutation, isMetamorph, mutationKill, mutationProblem, mutationRetal
 import { castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, type CastOpts, type DrumCtx } from './drum';
 import { astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
-import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, moveNodeTo, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, relocationStamp, type CircuitCtx } from './circuits';
+import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, moveNodeTo, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, relocationStamp, captureRuneResults, type CircuitCtx } from './circuits';
 import { resolveSkill } from '../runes2';
 import { CORRUPT_HEAL, DOOM_PCT, DOT, FREEZE_AT, NEGATIVE_STATUSES, REGEN_PER, STATUSES, THERMAL_DMG, WEAK_PCT } from '../statuses';
 import { afterRuneCast, onRuneCare, onRuneHit, runEchoes, type FxCtx } from './runefx';
@@ -467,7 +467,9 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   // laboratorio del creador: vida infinita
   if (hasTrait(u, 'labgod')) dmg = Math.min(dmg, Math.max(0, u.hp - 1));
   u.hp = Math.max(0, u.hp - dmg);
-  ev.push({ t: 'damage', unit: u.id, amount: dmg, absorbed, crit: !!opts.crit, source });
+  const launch = ev[0];
+  const at = launch?.t === 'cast' && launch.runeVisual ? { ...u.pos } : undefined;
+  ev.push({ t: 'damage', unit: u.id, amount: dmg, absorbed, crit: !!opts.crit, source, ...(at && { at }) });
   recordHit(s, attacker, u, dmg + absorbed, source);
   const bond = u.soulBond;
   if (dmg > 0 && attacker && !opts.secondary && bond && s.round <= bond.until) {
@@ -899,6 +901,7 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
   if (!cost || !isFree(s, to)) return fail('Casilla fuera de alcance');
   const path = pathTo(reach, u.pos, to);
   const ev: GameEvent[] = [];
+  const from = { ...u.pos };
   const walked: Pos[] = [];
   if (u.soulSnare && s.round <= u.soulSnare.until) {
     const lost = Math.min(2,u.mp);
@@ -931,7 +934,7 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
     u.pos = { ...p };
     stepBlessings(s, u, ev);
     // Arquitecto 2.0: Sello de inercia y Protectora
-    if (s.marks?.some((m) => m.kind === 'node')) { circuitStep(s, u, p, CCTX, ev); if (!alive(u)) break; }
+    if (s.marks?.some((m) => m.kind === 'node')) { circuitStep(s, u, p, CCTX, ev, walked.length - 1); if (!alive(u)) break; }
     // Tejedora 2.0: la esfera en órbita la acompaña
     if (s.marks?.some((m) => m.kind === 'orb')) astralStep(s, u, p);
     if (s.traps.includes(key(p))) {
@@ -951,7 +954,7 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
     }
   }
   if (phasing && !ev.some((e) => e.t === 'move' && e.unit === u.id)) while (walked.length && !same(walked.at(-1)!, u.pos)) walked.pop();
-  ev.unshift({ t: 'move', unit: u.id, path: walked, walk: true });
+  ev.unshift({ t: 'move', unit: u.id, path: walked, walk: true, from });
   if (!alive(u) && !s.over) beginNext(s, ev);
   return { ok: true, events: ev };
 }
@@ -1367,7 +1370,11 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   // Pistolero 2.0: con el tambor vacío, Disparo arcano es un disparo básico
   const def = mutationSpell(u, drumDef(u, spellOf(u, spellId)!));
 
-  const ev: GameEvent[] = [{ t: 'cast', unit: u.id, spell: def.id, at: { ...at }, element: def.element }];
+  const launch: Extract<GameEvent, { t: 'cast' }> = { t: 'cast', unit: u.id, spell: def.id, at: { ...at }, from: { ...u.pos }, element: def.element };
+  if (def.id === 'a2_inscripcion' || def.id === 'a2_lanza' || def.id === 'a2_bastion') {
+    launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [] };
+  }
+  const ev: GameEvent[] = [launch];
   // runas: quién estaba vivo antes del lanzamiento (para los efectos de remate)
   const foesBefore = def.runeFx?.length ? s.units.filter((x) => alive(x) && x.team !== u.team) : [];
   const slotUsed = u.spells.find((x) => x.id === def.id)!;
@@ -1485,9 +1492,15 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     if (r.handled) {
       // las runas de la habilidad también actúan en las activaciones (sin volver a activar la red)
       const foes = r.targets.filter((t) => t.team !== u.team);
-      for (const t of foes) onRuneHit(s, u, t, def, r.got.get(t.id) ?? 0, FX, ev, r.shieldBefore.get(t.id) ?? 0);
+      for (const t of foes) {
+        const index = ev.length;
+        onRuneHit(s, u, t, def, r.got.get(t.id) ?? 0, FX, ev, r.shieldBefore.get(t.id) ?? 0);
+        if (launch.runeVisual && ev.length > index) captureRuneResults(launch.runeVisual, ev, index, { ...t.pos }, s, def.netEcho ? true : undefined);
+      }
       if (def.runeFx?.length && !s.over) {
+        const index = ev.length;
         const { reset } = afterRuneCast(s, u, def, at, undefined, foes, 0, r.killed, FX, ev);
+        if (launch.runeVisual && ev.length > index) captureRuneResults(launch.runeVisual, ev, index, { ...(foes[0]?.pos ?? at) }, s);
         if (reset && !slotUsed.free && alive(u)) { slotUsed.uses = 0; slotUsed.free = true; slotUsed.cd = 0; ev.push({ t: 'reset', unit: u.id, spell: def.id }); }
       }
       return { ok: true, events: ev };
@@ -1705,6 +1718,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const prey = hasTrait(u, 'presa') && slowed(t) ? PREY_BONUS : 0;
       const pool = def.id === 'e_b_colmillos' && u.forest && u.summoner === undefined && !!t.statuses.poison;
       const shieldBefore = t.shield;
+      const impactIndex = ev.length, impactAt = launch.runeVisual && { ...t.pos };
       const got = hurt(s, t, raw + lres + vs + prey + archerBonus(u, t), ev, def.id, { crit, element: fullMag ? 'fire' : def.element, pierce: def.pierce || (crit && opposite) || (!!def.gun && !!u.statuses.silver), armorPen: pen, armorFlat: def.armorIgnore });
       if (pool && !pass && (got > 0 || t.shield < shieldBefore)) {
         const existing = marksOf(s, 'forest-pool').find((m) => same(m.pos, t.pos));
@@ -1716,6 +1730,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       if (!pass && def.id === 'e_a_mordisco' && (got > 0 || t.shield < shieldBefore)) abyssInfect(s, t, ev);
       // Runas: efectos sobre cada objetivo del golpe principal (una vez por objetivo)
       if (!pass) onRuneHit(s, u, t, def, got, FX, ev, shieldBefore);
+      if (impactAt) captureRuneResults(launch.runeVisual!, ev, impactIndex, impactAt, s);
       // Munición incendiaria: el disparo con el cargador lleno quema
       if (fullMag && hasTrait(u, 'incendiaria') && alive(t) && !pass) addStatus(t, 'burn', 2, 1, ev);
       if (!pass) {
@@ -1758,7 +1773,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     if (def.shield && alive(t)) {
       const sh = Math.round(def.shield * mend);
       t.shield += sh;
+      const index = ev.length;
       ev.push({ t: 'shield', unit: t.id, amount: sh });
+      if (launch.runeVisual) captureRuneResults(launch.runeVisual, ev, index, { ...t.pos }, s);
     }
     if ((def.heal || def.healPct || def.shield) && t.team === u.team && !cared.has(t.id)) { cared.add(t.id); onRuneCare(s, u, t, def, healed, over, FX, ev); }
     applyStatuses(s, u, t, def, ev);
@@ -1849,7 +1866,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   // Runas: golpes secundarios, ecos y remates (después de todos los golpes; no vuelven a disparar runas)
   if (def.runeFx?.length && !s.over) {
     const killed = foesBefore.filter((x) => !alive(x));
+    const index = ev.length;
     const { reset } = afterRuneCast(s, u, def, at, main, targets, mainRaw, killed, FX, ev);
+    if (launch.runeVisual && ev.length > index) captureRuneResults(launch.runeVisual, ev, index, { ...at }, s);
     if (reset && !slotUsed.free && alive(u)) { slotUsed.uses = 0; slotUsed.free = true; slotUsed.cd = 0; ev.push({ t: 'reset', unit: u.id, spell: def.id }); }
   }
   if (def.retreat && main && alive(u)) {
