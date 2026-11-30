@@ -308,7 +308,7 @@ export function combatScreen(events: GameEvent[]): void {
     ui.board.onHover = (at) => {
       const caster = s.myUnit(), combat = s.run?.combat;
       const panel = document.getElementById('archer-shot-info');
-      if (caster && combat && panel && ui.board) panel.innerHTML = archerShotInfo(combat, caster, ui.board.sel, at);
+      if (caster && combat && panel && ui.board) panel.innerHTML = archerShotInfo(combat, caster, ui.board.sel, at, ui.board.tactical);
     };
     ui.ammo = []; ui.ammoSlot = -1;
     ui.board.castPreview = () => {
@@ -387,7 +387,7 @@ export function combatScreen(events: GameEvent[]): void {
   hud.innerHTML = me
     ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}${healthPreview(c, me, board, myTurn)}<span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
       <div class="dvital" hidden>${heartSvg(me.hp, me.maxHp, me.shield)}<div class="apmp"><span class="star" ${tip('Puntos de acción: se gastan al lanzar hechizos.')}>${starSvg(me.ap)}</span><span class="dia" ${tip('Puntos de movimiento: cada casilla cuesta 1.')}>${diaSvg(me.mp)}</span></div></div>
-      <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : specialtyPanel(c, me, board.sel, board.hoverCell())}
+      <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : specialtyPanel(c, me, board, myTurn)}
       <div class="spellbar">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = mutationSpell(me, spellOf(me, sp.id)!); const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0;
         // Corte de Guadaña: el icono cambia de color con la carga (gris → violeta → magenta con almas)
         const chg = d.special === 'scythe' ? Math.min(3, me.scytheCharge ?? 0) : -1;

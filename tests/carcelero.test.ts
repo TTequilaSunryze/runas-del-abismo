@@ -116,6 +116,7 @@ describe('Carcelero de Almas', () => {
   it('las almas cuentan en toda la partida y dan armadura permanente', () => {
     const run = newRun('T', 1, [{ owner: 'p0', name: 'K', cls: 'carcelero', routes: ['base'] }]);
     const h = run.heroes[0]!;
+    delete h.classV;
     const base = heroSpec(h).armor;
     h.souls = 11;
     expect(heroSpec(h).armor).toBe(base + 1);

@@ -5,6 +5,11 @@ import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
+import { castTactical, tacticalProblem } from './tactical';
+import { alchemyDeath } from './alchemy';
+import { ballisticsTurn, intercept, isBallistic } from './ballistics';
+import { prisonDeath, soulMercy, soulShieldBreak } from './prison';
+import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 import { castMutation, isMetamorph, mutationKill, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
 import { castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, type CastOpts, type DrumCtx } from './drum';
@@ -136,7 +141,7 @@ let casting: number | null = null;
 /** escuela del hechizo en curso: lo mágico usa el % de daño mágico del equipo y lo demás el físico */
 let castingSchool: 'phys' | 'magic' | null = null;
 /** Pistolero 2.0: elección de munición que acompaña al lanzamiento en curso (core/combat/drum.ts). */
-let castOpts: CastOpts & ShadowOpts & MutationOpts = {};
+let castOpts: CastOpts & ShadowOpts & MutationOpts & TacticalOpts = {};
 
 
 /**
@@ -360,7 +365,7 @@ function spawnWave(s: CombatState, ev: GameEvent[], early = false): void {
 }
 
 /** Aplica daño ya calculado (antes de armadura). Devuelve la vida perdida. */
-function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; crit?: boolean; element?: Element; armorPen?: number; armorFlat?: number; origin?: Pos } = {}): number {
+function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; crit?: boolean; element?: Element; armorPen?: number; armorFlat?: number; origin?: Pos; secondary?: boolean } = {}): number {
   if (!alive(u)) return 0;
   const attacker = casting !== null && SPELLS[source] ? getUnit(s, casting) : undefined;
   // Cortina de humo: dentro de la nube se esquivan los ataques a distancia
@@ -370,6 +375,14 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     return 0;
   }
   // Sacrificio del guardián: parte del daño lo recibe el Carcelero (con su armadura)
+  const spiritual = u.soulGuard;
+  if (attacker && !opts.secondary && spiritual && s.round <= spiritual.until) {
+    const guardian = getUnit(s,spiritual.owner);
+    if (guardian && guardian !== u && alive(guardian)) {
+      hurt(s,guardian,raw*.4,ev,'pacto espiritual',{...opts,crit:false,secondary:true});
+      raw *= .6;
+    }
+  }
   const gd = u.statuses.guarded;
   if (gd && source !== 'guardian') {
     const g = gd.from === undefined ? undefined : s.units.find((x) => x.id === gd.from);
@@ -402,6 +415,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   if (brace && dmg > 0) { dmg = Math.max(0, dmg - brace.stacks); delete u.statuses.brace; ev.push({ t: 'resist', unit: u.id, what: 'Ciudadela' }); }
   const absorbed = Math.min(u.shield, dmg);
   u.shield -= absorbed;
+  if (absorbed > 0 && u.shield === 0 && u.soulShield !== undefined) soulShieldBreak(s,u,ev);
   // Fortaleza: lo que absorbe un escudo de Bastión potencia la siguiente Lanza de quien lo dio
   if (absorbed > 0 && u.bastionLeft) onShieldAbsorb(s, u, absorbed);
   dmg -= absorbed;
@@ -427,11 +441,19 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     ev.push({ t: 'resist', unit: u.id, what: '¡Se niega a morir!' });
   }
   if (attacker && attacker.team !== u.team && isMetamorph(u)) dmg = mutationSurvive(s, u, dmg, ev);
+  if (attacker && !opts.secondary) dmg = soulMercy(s,u,dmg,TCTX,ev);
   // laboratorio del creador: vida infinita
   if (hasTrait(u, 'labgod')) dmg = Math.min(dmg, Math.max(0, u.hp - 1));
   u.hp = Math.max(0, u.hp - dmg);
   ev.push({ t: 'damage', unit: u.id, amount: dmg, absorbed, crit: !!opts.crit, source });
   recordHit(s, attacker, u, dmg + absorbed, source);
+  const bond = u.soulBond;
+  if (dmg > 0 && attacker && !opts.secondary && bond && s.round <= bond.until) {
+    const other = getUnit(s,bond.other);
+    if (other && alive(other) && other.soulBond?.other === u.id && other.soulBond.owner === bond.owner) {
+      hurt(s,other,dmg*.3,ev,'cadenas del destino',{pierce:true,secondary:true});
+    }
+  }
   // Cadenas vinculantes: el otro encadenado recibe la mitad del daño
   const chn = u.statuses.chained;
   if (chn && source !== 'cadenas' && dmg + absorbed > 0) {
@@ -462,6 +484,8 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   if (doom && dmg > 0 && source !== 'condena') doom.stacks += Math.round(dmg * DOOM_PCT);
   if (!alive(u)) {
     ev.push({ t: 'death', unit: u.id });
+    if (source !== 'onda del purgatorio') prisonDeath(s,u,ev,casting ?? undefined,castOpts.soul);
+    alchemyDeath(s,u,TCTX,ev);
     clearMarksOf(s, u.id, ev);
     // Hechicera: si un enemigo muere por cualquier daño suyo, su próximo Impulso espiritual cuesta 0 PA
     const zKiller = casting !== null ? getUnit(s, casting) : undefined;
@@ -643,6 +667,14 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     if (u.fury !== undefined) { if (!u.furyHot) addFury(u, -20, ev); u.furyHot = false; }
     if (u.spells.some((sp) => sp.temp)) u.spells = u.spells.filter((sp) => !sp.temp || (sp.id === 'k_farol' && marksOf(s, 'lantern').some((m) => m.team === u.team)) || (sp.id === 's_cambio' && marksOf(s, 'shadow', u.id).length > 0));
     u.shield = 0;
+    delete u.soulShield;
+    for (const t of s.units) {
+      if (t.soulGuard?.owner===u.id) delete t.soulGuard;
+      if (t.soulBond?.owner===u.id) delete t.soulBond;
+    }
+    if (u.soulGuard && s.round > u.soulGuard.until) delete u.soulGuard;
+    if (u.soulBond && s.round > u.soulBond.until) delete u.soulBond;
+    if (u.soulSnare && s.round > u.soulSnare.until) delete u.soulSnare;
     u.bastionLeft = 0;
     // Arquitecto 2.0: caducan sus nodos y sellos, Geometría Bélica y Fortaleza viviente (orden en circuits.ts)
     if (isCircuitUnit(u) || nodesOf(s, u.id).length || s.circuitSeals?.some((x) => x.owner === u.id)) circuitTurnStart(s, u, CCTX, ev);
@@ -664,6 +696,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     if (alive(u) && u.statuses.bleed) hurt(s, u, BLEED_DMG * u.statuses.bleed.stacks, ev, 'bleed', { pierce: true });
     if (alive(u) && u.statuses.regen && !late) heal(u, REGEN_PER * u.statuses.regen.stacks, ev);
     tick(u, 'burn');
+    if (!u.statuses.burn) delete u.foxBurn;
     tick(u, 'poison');
     tick(u, 'bleed');
     tick(u, 'regen');
@@ -695,6 +728,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     u.apMod = 0;
     u.mpMod = 0;
     u.gunKill = false;
+    if (isBallistic(u)) ballisticsTurn(u,ev);
     if (isMetamorph(u)) mutationTurnStart(u, MCTX, ev);
     if (isEchoUnit(u)) {
       const previous = casting, school = castingSchool;
@@ -751,7 +785,14 @@ export function move(s: CombatState, unitId: number, to: Pos): ActionResult {
   const path = pathTo(reach, u.pos, to);
   const ev: GameEvent[] = [];
   const walked: Pos[] = [];
+  if (u.soulSnare && s.round <= u.soulSnare.until) {
+    const lost = Math.min(2,u.mp);
+    delete u.soulSnare;
+    u.mp -= lost;
+    ev.push({t:'drain',unit:u.id,ap:0,mp:-lost});
+  }
   for (const p of path) {
+    if (u.mp <= 0) break;
     // placaje: al salir de una casilla pegada a enemigos se pierden PM
     const keep = Math.floor(u.mp * tackleKeep(dodgeOf(s, u), tacklersOf(s, u)));
     if (keep < u.mp) {
@@ -838,6 +879,8 @@ const dodgeOf = (s: CombatState, u: Unit): number => {
  * Devuelve true si debe detenerse.
  */
 function stepOn(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
+  intercept(s,u,TCTX,ev);
+  if (!alive(u) || s.over) return true;
   let stop = false;
   // terreno: raíces venenosas y casillas en llamas
   const here = key(u.pos);
@@ -914,7 +957,7 @@ function circuitProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos): string
 }
 
 /** Motivo por el que `u` no puede lanzar el hechizo sobre `at`, o null si puede. */
-export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, opts: ShadowOpts & MutationOpts = {}): string | null {
+export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, opts: ShadowOpts & MutationOpts & TacticalOpts = {}): string | null {
   const slot = u.spells.find((x) => x.id === base.id);
   if (!slot) return 'No conoces ese hechizo';
   const def = spellOf(u, base.id) ?? tuned(SPELLS[base.id] ?? base, slot);
@@ -948,6 +991,7 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, op
     const provoker = getUnit(s, u.provokedBy);
     if (provoker && alive(provoker) && provoker.team !== u.team && !same(provoker.pos, at)) return 'Provocado: solo puedes atacar a quien te provocó';
   }
+  if (/^[krz]2_/.test(def.id)) return tacticalProblem(s,u,def,at,opts);
   if (def.special?.startsWith('b2')) {
     return mutationProblem(s, u, mutationSpell(u, def), at, opts,
       def.special !== 'b2charge' || !tacklersOf(s, u) || usableMp(s, u) > 0) ?? null;
@@ -1085,7 +1129,7 @@ function pushDir(s: CombatState, u: Unit, dx: number, dy: number, cells: number,
   return false;
 }
 
-export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, opts: CastOpts & ShadowOpts & MutationOpts = {}): ActionResult {
+export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, opts: CastOpts & ShadowOpts & MutationOpts & TacticalOpts = {}): ActionResult {
   casting = unitId;
   castOpts = opts;
   // el tipo de daño lo marca la clase: las mágicas escalan con daño mágico y las físicas con daño físico
@@ -1134,6 +1178,12 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       ev.push({ t: 'note', text: 'El señuelo intercepta el ataque.' });
       return { ok: true, events: ev };
     }
+  }
+  if (/^[krz]2_/.test(def.id)) {
+    if (def.dmg) delete u.statuses.invis;
+    castTactical(s,u,def,at,castOpts,TCTX,ev);
+    if (!alive(u) && !s.over) beginNext(s,ev);
+    return {ok:true,events:ev};
   }
   if (def.special?.startsWith('b2')) {
     if (def.dmg || def.special === 'b2leap') delete u.statuses.invis;
@@ -1262,7 +1312,11 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   }
 
   if (def.target === 'cell') {
-    if (def.teleport) { u.pos = { ...at }; ev.push({ t: 'blink', unit: u.id, to: { ...at } }); }
+    if (def.teleport) {
+      u.pos = { ...at }; ev.push({ t: 'blink', unit: u.id, to: { ...at } });
+      intercept(s,u,TCTX,ev);
+      if (!alive(u) || s.over) { if (!s.over) beginNext(s,ev); return {ok:true,events:ev}; }
+    }
     if (def.followUp) {
       // tras aterrizar, el proyectil busca al enemigo visible más cercano
       const fu = def.followUp;
@@ -2400,6 +2454,35 @@ const FX: FxCtx = {
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
   heal: (u, amount, ev) => heal(u, amount, ev),
 };
+const TCTX: TacticalContext = {
+  hit: (s,u,t,raw,source,ev,opts={}) => {
+    const previous=casting, school=castingSchool;
+    casting=u.id; castingSchool=u.team==='hero' ? schoolOf(u.kind) : null;
+    try {
+      const start=ev.length;
+      const crit=!!opts.direct && u.crit>0 && rand(s)*100<u.crit;
+      hurt(s,t,raw+(opts.direct ? dmgFlat(u,t) : 0)+(crit ? critFlat(u) : 0),ev,source,
+        {crit,pierce:opts.pierce,secondary:!opts.direct});
+      return ev.slice(start).reduce((sum,e)=>e.t==='damage' && e.unit===t.id && e.source===source ? sum+e.amount+e.absorbed : sum,0);
+    } finally { casting=previous; castingSchool=school; }
+  },
+  status: (u,kind,turns,stacks,ev) => {
+    const before=u.statuses[kind];
+    addStatus(u,kind,turns,stacks,ev);
+    return u.statuses[kind]!==before;
+  },
+  heal,
+  walk: (s,u,to,ev) => { MCTX.walk(s,u,to,ev); },
+  shift: (s,u,dx,dy,cells,ev) => {
+    for (let i=0;i<cells && alive(u) && !s.over;i++) {
+      const to={x:u.pos.x+dx,y:u.pos.y+dy};
+      if (!isFree(s,to)) break;
+      u.pos=to; ev.push({t:'push',unit:u.id,to});
+      if (springSnare(s,u,ev) || stepOn(s,u,ev)) break;
+    }
+  },
+};
+
 const MCTX: MutationContext = {
   hit: (s, u, t, source, raw, ev, armor, direct) => {
     const previous = casting, school = castingSchool;

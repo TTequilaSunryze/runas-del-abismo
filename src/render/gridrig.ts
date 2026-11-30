@@ -95,6 +95,8 @@ export const GRID_RIGS: Record<string, GridRig> = {
       // el tormento espectral es el barrido de guadaña del 3.er dibujo, no un hechizo de almas
       k_tormento: ['scythe'],
       // recorrer la cadena: la lanza y tira de ella
+      ...each(['k2_cadena','k2_destino','k2_prision'], ['chain']),
+      ...each(['k2_siega','k2_guadana'], ['scythe']),
       ...each(['k_sentencia', 'k_grilletes', 'k_vinculo', 'k_azote', 'k_siega', 'k_viaje'], ['chain']),
       ...each(['k_linterna', 'k_atraccion', 'k_caja', 'k_explosion', 'k_sacrificio', 'k_condena', 'k_alma', 'k_farol', 'k_cosecha', 'k_huesos'], ['souls']),
     },

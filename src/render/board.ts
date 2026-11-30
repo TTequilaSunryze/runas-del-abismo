@@ -4,6 +4,10 @@ import { SPELLS, type SpellDef } from '../core/classes/spells';
 // Tablero de combate: dibuja el estado y convierte clics en acciones.
 import { ZONES } from '../content/zones';
 import { animMul } from '../content/animSpeed';
+import { compatible } from '../core/combat/alchemy';
+import { shotPlan, shotRange } from '../core/combat/ballistics';
+import { prisonCells, prisonMarked } from '../core/combat/prison';
+import type { TacticalOpts } from '../core/combat/tacticalTypes';
 import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } from '../core/combat/metamorphosis';
 import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
 import { CRIT_FLAT, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
@@ -13,7 +17,7 @@ import { astralPlan } from '../core/combat/astral';
 import { drumPlan, type Bullet } from '../core/combat/drum';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
 import { alive, dist, hasLineOfSight, lineCells, reachable, unitAt } from '../core/combat/grid';
-import type { BoardMark, CombatState, GameEvent, MutationRegion, Pos, Unit } from '../core/state';
+import { key, type BoardMark, type CombatState, type GameEvent, type MutationRegion, type Pos, type Unit } from '../core/state';
 import type { Session } from '../game/session';
 import { PLAYER_COLORS, drawUnit, isModel, lookKind } from './sprites';
 import { lookOf } from './looks';
@@ -198,7 +202,7 @@ const HERO_SHEETS: Record<string, Sheet> = {
   // Hechicera Zorro: una animación por familia de hechizos (orbe, encanto, salto, fuego, ilusión, vórtice, colas, esencia)
   zorro: {
     ...sheet('zorro', { idle: 4, walk: 4, attack: 3, charm: 2, dash: 2, foxfire: 3, illusion: 3, vortex: 2, tail: 3, essence: 3, hurt: 3, death: 3 }, 128, [64, 124], 2, 1), head: 54, actMs: 750, release: 2 / 3,
-    spellAnim: { z_orbe: 'attack', z_encanto: 'charm', z_seduccion: 'charm', z_maldicion: 'charm', z_impulso: 'dash', z_fuego: 'foxfire', z_vinculo: 'foxfire', z_espejismo: 'illusion', z_velo: 'illusion', z_vortice: 'vortex', z_estallido: 'tail', z_colas: 'tail', z_drenaje: 'essence', z_resguardo: 'essence' },
+    spellAnim: { z2_llama: 'foxfire', z2_transmutacion: 'charm', z2_paso: 'dash', z2_danza: 'dash', z2_espejo: 'illusion', z2_maldicion: 'charm', z2_fuego: 'foxfire', z2_fractura: 'attack', z2_eclipse: 'vortex', z_orbe: 'attack', z_encanto: 'charm', z_seduccion: 'charm', z_maldicion: 'charm', z_impulso: 'dash', z_fuego: 'foxfire', z_vinculo: 'foxfire', z_espejismo: 'illusion', z_velo: 'illusion', z_vortice: 'vortex', z_estallido: 'tail', z_colas: 'tail', z_drenaje: 'essence', z_resguardo: 'essence' },
   },
   // a 3×: unos 96 px de alto; tensa el arco y suelta la flecha en el 7.º fotograma (de 7)
   arquero: { ...sheet('archer', { idle: 4, walk: 8, attack: 7, cast: 4, hurt: 2, death: 8 }, 64, [32, 48], 3, 1), actMs: 800, release: 6 / 7, arrow: art('iso/units/archer_arrow.png'), arrowY: 23, head: 32 },
@@ -451,6 +455,8 @@ export class Board {
   }
   shadowPicked?: number;
   mutationPicked?: MutationRegion;
+  tactical: TacticalOpts = {};
+  tacticalFocus: Pos | null = null;
   private echoDissolves: Array<{ pos: Pos; start: number }> = [];
   /** editor de salas / laboratorio: si está puesto, los clics van aquí en vez de al combate (drag = arrastrando) */
   pick: ((p: Pos, drag: boolean) => void) | null = null;
@@ -799,7 +805,10 @@ export class Board {
   }
 
   select(id: string | null): void {
-    if (id !== this.sel) this.mutationPicked = undefined;
+    if (id !== this.sel) {
+      this.mutationPicked = undefined;
+      this.tactical = {}; this.tacticalFocus = null;
+    }
     this.sel = id;
     this.onSelect();
   }
@@ -835,6 +844,31 @@ export class Board {
       if (this.sel === 'b2_sacrificio') return;
       const spell = SPELLS[this.sel];
       const me = this.session.myUnit();
+      if (me && spell && /^[krz]2_/.test(spell.id)) {
+        const def = spellOf(me,spell.id)!;
+        const target = unitAt(c,p);
+        if (['r2_rebote','r2_bifurcada','k2_destino','z2_maldicion'].includes(def.id) && !this.tactical.anchor) {
+          const enemy = def.id==='k2_destino' || def.id==='z2_maldicion';
+          const pivot = def.id==='r2_rebote';
+          if (dist(me.pos,p)>shotRange(me,def) || (enemy && (!target || target.team===me.team))
+            || (def.id==='z2_maldicion' && (!target || !compatible(target).length))
+            || (pivot && !c.obstacles.includes(key(p)) && !(c.braziers ?? []).includes(key(p))
+                && (!me.evolutions?.includes('r2_geometria') || me.ballistics2?.magic))) return;
+          this.tactical.anchor = p; this.onSelect(); return;
+        }
+        if ((def.id==='z2_transmutacion' || def.id==='z2_espejo' || def.id==='z2_maldicion') && !this.tactical.condition) {
+          const source = def.id==='z2_maldicion' ? unitAt(c,this.tactical.anchor!) : target;
+          if (source && compatible(source).length>1 && !castProblem(c,me,def,p,{...this.tactical,condition:compatible(source)[0]})) {
+            this.tacticalFocus=p; this.onSelect(); return;
+          }
+        }
+        if (def.id==='z2_eclipse' && !castProblem(c,me,def,p,this.tactical)) {
+          this.tacticalFocus=p; this.onSelect(); return;
+        }
+        if (castProblem(c,me,def,p,this.tactical)) return;
+        this.session.act({a:'cast',spell:def.id,at:p,...this.tactical});
+        this.select(null); return;
+      }
       const opts = { shadowId: this.shadowPicked };
       if (me && spell && /^(s2|p2|b2)/.test(spell.special ?? '') && castProblem(c, me, spell, p, opts)) return;
       if (spell?.special?.startsWith('s2')) this.shadowPicked = undefined;
@@ -1788,6 +1822,17 @@ export class Board {
       for (const l of circuitLinks(c, owner)) { const a = at.get(l.a)!, b = at.get(l.b)!; g.beginPath(); g.moveTo((a.x + 0.5) * TILE, (a.y + 0.5) * TILE); g.lineTo((b.x + 0.5) * TILE, (b.y + 0.5) * TILE); g.stroke(); }
       g.restore();
     }
+    for (const owner of c.units.filter(alive)) {
+      for (const line of owner.ballistics2?.lines ?? []) for (const p of line.cells) fill(p,'rgba(181,188,133,.23)');
+      if (owner.id===me?.id) for (const t of c.units.filter((v)=>alive(v) && prisonMarked(owner,v))) fill(t.pos,'rgba(131,189,161,.27)');
+      if (owner.soulBond && c.round<=owner.soulBond.until && owner.id<owner.soulBond.other) {
+        const other=c.units.find((u)=>u.id===owner.soulBond!.other && alive(u) && u.soulBond?.other===owner.id);
+        if (other) {
+          g.save(); g.strokeStyle='#bda1d4'; g.lineWidth=2; g.setLineDash([5,4]); g.beginPath();
+          g.moveTo((owner.pos.x+.5)*TILE,(owner.pos.y+.5)*TILE); g.lineTo((other.pos.x+.5)*TILE,(other.pos.y+.5)*TILE); g.stroke(); g.restore();
+        }
+      }
+    }
     if (me && cur?.id === me.id && !c.over) {
       const rawDef = this.sel ? spellOf(me, this.sel) : undefined;
       const def = rawDef ? mutationSpell(me, rawDef) : undefined;
@@ -1800,6 +1845,29 @@ export class Board {
           for (const p of pv.blast) fill(p, 'rgba(255,60,60,.24)');
           for (const p of pv.lines) fill(p, 'rgba(255,90,200,.32)');
           for (const p of pv.seeds) { g.strokeStyle = '#ff5a5a'; g.lineWidth = 4; g.strokeRect(p.x * TILE + 3, p.y * TILE + 3, TILE - 6, TILE - 6); }
+        }
+      } else if (def && /^[krz]2_/.test(def.id)) {
+        const at=this.tacticalFocus ?? (def.range[1]===0 ? me.pos : this.hover);
+        if (this.tactical.anchor) fill(this.tactical.anchor,'rgba(224,192,111,.55)');
+        if (at && def.id.startsWith('r2_')) {
+          const plan=shotPlan(c,me,def,at,this.tactical);
+          if (plan) {
+            for (const p of plan.cells) fill(p,'rgba(181,188,133,.38)');
+            for (const p of [...plan.bounces,...(plan.stop ? [plan.stop] : [])]) fill(p,'rgba(241,213,161,.56)');
+            for (const [i,hit] of plan.hits.entries()) {
+              fill(hit.unit.pos,'rgba(241,213,161,.64)');
+              this.netLabels.push({x:hit.unit.pos.x,y:hit.unit.pos.y,text:(i+1)+' · ≈'+hit.damage});
+            }
+          }
+        } else if (at) {
+          const t=unitAt(c,at);
+          const opts={...this.tactical,condition:this.tactical.condition ?? (t ? compatible(t)[0] : undefined)};
+          if (!castProblem(c,me,def,at,opts)) {
+            const area=def.id.startsWith('k2_') ? prisonCells(c,me,def,at)
+              : c.units.filter((u)=>alive(u) && u.team!==me.team && dist(u.pos,at)<=
+                (def.id==='z2_eclipse' ? 2 : ['z2_fuego','z2_paso','z2_danza'].includes(def.id) ? 1 : 0)).map((u)=>u.pos);
+            for (const p of [...area,at]) fill(p,def.id.startsWith('k2_') ? 'rgba(131,189,161,.46)' : 'rgba(210,135,189,.45)');
+          }
         }
       } else if (def?.special?.startsWith('b2')) {
         if (def.id !== 'b2_sacrificio') {

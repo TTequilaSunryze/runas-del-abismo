@@ -109,6 +109,7 @@ describe('H5 · bendiciones del Arquero', () => {
     const own = Object.values(BLESSINGS).filter((b) => b.cls === 'arquero');
     expect(own).toHaveLength(10);
     const run = newRun('H5', 2, [{ owner: 'a', name: 'A', cls: 'arquero', routes: ['base'], kit: ['flecha', 'tiro_rasante', 'a_letal', 'a_ignea'] }]);
+    delete run.heroes[0]!.classV;
     const pool = blessingPool(run.heroes[0]!);
     expect(pool).toContain('ab_viento');
     expect(pool).not.toContain('ab_cepos'); // sin Campo de cepos

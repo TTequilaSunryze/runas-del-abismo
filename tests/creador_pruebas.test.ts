@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DUMMY_HP, MAX_DUMMIES, isTraining, metaAction, newTraining, pendingOf } from '../src/game/run';
-import { catalogSpells } from '../src/content/spellCatalog';
+import { REDESIGNS } from '../src/core/classes/redesign';
 import { creatorOn, setCreatorAccount, isCreatorAccount } from '../src/game/meta';
 
 describe('sala de pruebas', () => {
@@ -9,7 +9,8 @@ describe('sala de pruebas', () => {
     expect(isTraining(run)).toBe(true);
     expect(run.arena).toBeTruthy();
     const me = run.combat!.units.find((u) => u.owner === 'me')!;
-    expect(me.spells.map((s) => s.id)).toEqual(catalogSpells('carcelero'));
+    const kit=REDESIGNS.carcelero!;
+    expect(me.spells.map((s) => s.id)).toEqual([...kit.start,...kit.learnable,...(kit.aux ?? [])]);
     const d = run.combat!.units.find((u) => u.traits?.includes('dummy'))!;
     expect(d.hp).toBe(DUMMY_HP);
   });

@@ -1,6 +1,7 @@
 // Archivo del Abismo · catálogos (derivados del contenido real, sin duplicarlo), consultas y registro automático.
 import { BLESSINGS } from '../core/boonmods';
 import { CLASSES, PLAYABLE } from '../core/classes/classes';
+import { REDESIGNS } from '../core/classes/redesign';
 import { SPELLS } from '../core/classes/spells';
 import type { ClassId, GameEvent } from '../core/state';
 import { ZONA1_ENEMIES } from '../content/zona1/enemies';
@@ -50,7 +51,8 @@ export const GRIMOIRE: GrimoireRef[] = (() => {
   const out = new Map<string, GrimoireRef>();
   for (const c of PLAYABLE) {
     const def = CLASSES[c];
-    const ids = [...def.base, ...def.routes.flatMap((r) => r.spells)];
+    const redesign=REDESIGNS[c];
+    const ids = [...def.base, ...def.routes.flatMap((r) => r.spells), ...(redesign?.start ?? []), ...(redesign?.learnable ?? [])];
     for (const id of ids) if (SPELLS[id] && !out.has(id)) out.set(id, { id, kind: 'spell', cls: c });
   }
   for (const [id, sp] of Object.entries(SPELLS)) if (sp.route === 'boon' && !out.has(id) && PLAYABLE.some((c) => patronSpells(c).has(id))) out.set(id, { id, kind: 'spell', cls: PLAYABLE.find((c) => patronSpells(c).has(id))! });
