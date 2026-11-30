@@ -651,8 +651,9 @@ export class Board {
   private drawGridUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, img: HTMLImageElement, now: number, moving: boolean, heroIdx: number | undefined): number {
     const ac = this.acts.get(u.id);
     let f: { row: number; col: number; anim?: string } | null = ac && now >= ac.t0 && now - ac.t0 < (ac.ms ?? Infinity) ? rigFrame(rig, rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)), now - ac.t0) : null;
-    const acting = !!f;
     const since = now - (this.hurtAt.get(u.id) ?? -1e9);
+    if (f?.anim === 'recoverShot' && since >= 0 && since < hurtMs(rig)) f = null;
+    const acting = !!f;
     let recoil = 0;
     // el golpe puede estar programado para el impacto (hurtAt en el futuro): hasta entonces, nada de reacción
     if (!f && since >= 0 && since < Math.max(hurtMs(rig), RECOIL_MS)) {
@@ -683,7 +684,7 @@ export class Board {
     // embestida: se adelanta hacia el objetivo hasta el fotograma del golpe y vuelve a su casilla
     let px = s.x, py = s.y;
     const lg = this.lunge.get(u.id);
-    if (acting && ac && lg && ac.spell && SPELLS[ac.spell]?.dmg) {
+    if (acting && ac && lg && ac.spell && !ac.spell.startsWith('p2_') && SPELLS[ac.spell]?.dmg) {
       const t = rigTiming(rig, rigSequence(rig, ac.spell, true)), e = now - ac.t0;
       const k = e < t.hit ? easeOut(e / Math.max(1, t.hit)) : 1 - easeOut((e - t.hit) / Math.max(1, t.ms - t.hit));
       px += lg.dx * k * LUNGE_TILES; py += lg.dy * k * LUNGE_TILES;
@@ -1032,6 +1033,7 @@ export class Board {
     const reduced = this.reducedMotion.matches;
     let burstOrder = 0;
     const scheduled = new Set<number>();
+    let movingCast: { unit: number; ready: number } | undefined;
     const track = (cue: ReturnType<RuneTimeline['step']>): void => {
       const result = cue.event;
       if (result.t === 'damage') this.runeBars.push({ id: result.unit, cue, damage: result.amount, shield: result.absorbed });
@@ -1072,6 +1074,7 @@ export class Board {
           }
         }
         if (e.t === 'cast' && e.runeVisual && e.from) {
+          if (e.spell === 'p2_paso' || e.spell === 'p2_fantasma') movingCast = { unit: e.unit, ready: this.runeTimeline.cursor(e.unit) };
           const ready = Math.max(now0 + walkLate, this.walks.get(e.unit)?.end ?? now0);
           const cues = this.runeTimeline.enqueue(e, events, index, now0, ready, reduced);
           for (const result of e.runeVisual.results) scheduled.add(index + result.index);
@@ -1160,7 +1163,7 @@ export class Board {
         if (from && last.x !== Math.round(from.x)) this.faceLeft.set(u.id, last.x < from.x);
         // andar: recorre el camino casilla a casilla; lo que pase después en el turno espera a que llegue
         if (e.walk && from) {
-          const start = Math.max(now, this.walks.get(u.id)?.end ?? 0, Math.min(now + 900, this.runeTimeline.cursor(u.id)));
+          const start = Math.max(now, this.walks.get(u.id)?.end ?? 0, Math.min(now + 900, movingCast?.unit === u.id ? movingCast.ready : this.runeTimeline.cursor(u.id)));
           this.walks.set(u.id, { from: { x: Math.round(from.x), y: Math.round(from.y) }, path: e.path.map((p) => ({ ...p })), t0: start, end: start + e.path.length * stepMs(u), ms: stepMs(u) });
           walkLate = Math.max(walkLate, start + e.path.length * stepMs(u) - now0);
           late = Math.max(late, walkLate);
@@ -1773,7 +1776,7 @@ export class Board {
       const dx = launch.at.x - launch.from!.x, dy = launch.at.y - launch.from!.y;
       const len = Math.hypot(dx, dy);
       if (len && launch.spell !== 'a2_transposicion') this.lunge.set(launch.unit, { t0: start, dx: dx / len, dy: dy / len });
-      if (dx) this.faceLeft.set(launch.unit, dx < 0);
+      if (dx || launch.runeVisual?.drum) this.faceLeft.set(launch.unit, dx < 0);
       this.setAct(launch.unit, { t0: start, anim: animFor(launch.spell, !!SPELLS[launch.spell]?.dmg), ms: duration, spell: launch.spell });
     }, (launch) => playEvents([launch]), (cue, time) => {
       this.applyEvents([cue.event], { at: cue.at, time });
@@ -2662,7 +2665,14 @@ export class Board {
     let pathsLeft = 8 - runicPaths;
     if (this.runeTimeline.busy) {
       this.screen();
-      pathsLeft -= this.runeTimeline.draw(g, TILE, now, reduced, 'upright', projectRune, pathsLeft);
+      pathsLeft -= this.runeTimeline.draw(g, TILE, now, reduced, 'upright', projectRune, pathsLeft, (from, to) => {
+        const anchor = this.rigAnchor(c, from.x, from.y);
+        const scale = anchor.tile / GRID_RIGS.pistolero!.tilePx;
+        const dx = to.x - from.x, dy = to.y - from.y;
+        const left = this.iso ? sheetDir(dx, dy) >= 4 : dx < 0;
+        // Boca del arma en la pose aimShot, respecto a los pies de la celda.
+        return { x: anchor.px + (left ? -1 : 1) * 84 * scale, y: anchor.py - 145 * scale };
+      }, this.iso ? 1 : 0.72);
       this.ground();
     }
     const arrowsVisible = Math.min(pathsLeft, liveArrows, spritesLeft);

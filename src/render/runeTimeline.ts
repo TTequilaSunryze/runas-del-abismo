@@ -1,11 +1,13 @@
 import { key, type GameEvent, type Pos, type RuneCastVisual } from '../core/state';
-import { drawRuneAtlas, preloadRuneAtlas, readyRuneAtlas, runeAtlasDuration, type RuneAtlas } from './runeAtlas';
+import { drawFxAtlas, preloadFxAtlas, readyFxAtlas, fxAtlasDuration, type FxAtlas } from './fxAtlas';
+import { DRUM_RECIPES, drawDrumShot, drumGesture, drumImpact, drumShots, drumTravel, preloadDrum, type Shot } from './drumFx';
 
 type Launch = Extract<GameEvent, { t: 'cast' }>;
 type Link = RuneCastVisual['links'][number];
 interface Stroke { from: Pos; to: Pos; start: number; duration: number; lifted?: boolean; static?: boolean }
-interface Cue { event: GameEvent; at: Pos; time: number; from?: Pos; compact?: boolean; atlas?: RuneAtlas; brace?: boolean }
-interface Contact { at: Pos; time: number; kind: 'shield' | 'hit' | 'node' | 'burst' | 'seal' | 'fade' | 'cleanse'; atlas?: RuneAtlas; brace?: boolean }
+interface Cue { event: GameEvent; at: Pos; time: number; from?: Pos; compact?: boolean; atlas?: FxAtlas; brace?: boolean; color?: string }
+interface Contact { at: Pos; time: number; kind: 'shield' | 'hit' | 'node' | 'burst' | 'seal' | 'fade' | 'cleanse' | 'alchemy'; atlas?: FxAtlas; brace?: boolean; color?: string }
+type Muzzle = (from: Pos, to: Pos) => Pos;
 type Project = (p: Pos, lift: number, offset?: number) => Pos;
 interface Action {
   launch: Launch;
@@ -16,10 +18,14 @@ interface Action {
   started: boolean;
   released: boolean;
   strokes: Stroke[];
+  shots: Shot[];
+  nextShot: number;
+  reduced: boolean;
   cues: Cue[];
 }
 
 const RECIPES: Record<string, { signal: number; tail: number }> = {
+  ...DRUM_RECIPES,
   a2_inscripcion: { signal: 340, tail: 400 },
   a2_lanza: { signal: 170, tail: 120 },
   a2_bastion: { signal: 170, tail: 240 },
@@ -161,23 +167,32 @@ export class RuneTimeline {
         start: release + 180, duration: 220,
       });
     }
+    const shots = visual.drum ? drumShots(launch, visual.drum) : [];
+    if (visual.drum && !reduced) preloadDrum(launch, shots);
     const cues: Cue[] = [];
+    const unitImpact = new Map<number, number>();
     for (const result of visual.results) {
       const event = events[index + result.index];
       if (!event) continue;
       const arrival = traversal?.arrivals.get(key(result.from ?? result.at));
       const directTravel = launch.spell === 'a2_lanza' && visual.mode === 'direct' ? 120 : 0;
-      const time = reduced ? release : (result.delay === undefined ? arrival ?? release + directTravel : release + result.delay) + (result.echo ? 100 : 0);
+      const alchemy = drumImpact(launch, event, result.at, shots, result.index);
+      const previousHit = 'unit' in event && event.t !== 'damage' && event.t !== 'push' ? unitImpact.get(event.unit) : undefined;
+      const time = reduced ? release : alchemy ? previousHit ?? release + alchemy.delay : (result.delay === undefined ? arrival ?? release + directTravel : release + result.delay) + (result.echo ? 100 : 0);
       if (launch.spell === 'a2_lanza' && visual.mode === 'network' && event.t === 'damage' && result.from && key(result.from) !== key(result.at)) {
         strokes.push({ from: result.from, to: result.at, start: time, duration: 100, static: true });
       }
-      const atlas = launch.spell === 'a2_lanza' && event.t === 'damage' ? 'impact'
+      if (alchemy && event.t === 'damage') unitImpact.set(event.unit, time);
+      if (alchemy && event.t === 'damage' && (event.source === 'voltaica' || (visual.drum?.reaction === 'tormenta' && key(result.at) !== key(launch.at)))) {
+        strokes.push({ from: launch.at, to: result.at, start: time, duration: 85, lifted: true, static: true });
+      }
+      const atlas = alchemy?.atlas ?? (launch.spell === 'a2_lanza' && event.t === 'damage' ? 'impact'
         : (launch.spell === 'a2_bastion' || launch.spell === 'a2_ciudadela') && event.t === 'shield' ? 'shield'
-        : event.t === 'runeContact' && event.kind === 'burst' ? 'burst' : undefined;
-      if (atlas && !reduced) preloadRuneAtlas(atlas);
+        : event.t === 'runeContact' && event.kind === 'burst' ? 'burst' : undefined);
+      if (atlas && !reduced) preloadFxAtlas(atlas);
       if (event.t === 'markAdd' && event.kind === 'pulse' && !['a2_lanza', 'a2_bastion'].includes(launch.spell)) continue;
       const cue: Cue = { event, at: result.at, time, from: event.t === 'blink' ? from : result.from, atlas: reduced ? undefined : atlas,
-        brace: launch.spell === 'a2_ciudadela' };
+        brace: launch.spell === 'a2_ciudadela', color: alchemy?.color };
       cues.push(cue);
       if (!reduced && (event.t === 'push' || event.t === 'blink')) this.motions.push(cue);
     }
@@ -185,9 +200,10 @@ export class RuneTimeline {
     // El siguiente gesto puede empezar al terminar el trazo o al confirmar el último receptor.
     const lastStroke = strokes.reduce((last, s) => Math.max(last, s.start + s.duration), release);
     if (reduced) for (const s of strokes) { s.start = release; s.duration = 150; }
-    const end = reduced ? release : Math.max(release + (visual.mode === 'place' ? 180 : launch.spell === 'a2_pulso' ? 340 : launch.spell === 'a2_transposicion' ? 200 : 120),
+    const shotPose = shots.length ? release + 460 : release;
+    const end = reduced ? release : Math.max(shotPose, release + (visual.mode === 'place' ? 180 : launch.spell === 'a2_pulso' ? 340 : launch.spell === 'a2_transposicion' ? 200 : 120),
       cues[cues.length - 1]?.time ?? release, visual.mode === 'network' ? lastStroke : release);
-    queue.push({ launch, start, ready, release, end, started: false, released: false, strokes, cues: cues.slice() });
+    queue.push({ launch, start, ready, release, end, started: false, released: false, strokes, shots, nextShot: 0, reduced, cues: cues.slice() });
     this.actors.set(launch.unit, queue);
     return cues;
   }
@@ -196,7 +212,7 @@ export class RuneTimeline {
     const atlas = reduced ? undefined : event.t === 'shield' ? 'shield'
       : event.t === 'runeContact' && event.kind === 'burst' ? 'burst'
       : event.t === 'runeContact' && event.kind === 'seal' ? 'impact' : undefined;
-    if (atlas) preloadRuneAtlas(atlas);
+    if (atlas) preloadFxAtlas(atlas);
     const cue: Cue = { event, at, time, atlas };
     this.steps.push(cue);
     return cue;
@@ -218,7 +234,11 @@ export class RuneTimeline {
         }
         if (!action.released && now >= action.release) {
           action.released = true;
-          if (now - action.release < 180) sound(action.launch);
+          if (!action.shots.length && now - action.release < 180) sound(action.launch);
+        }
+        while (action.shots[action.nextShot] && action.release + action.shots[action.nextShot]!.delay <= now) {
+          const shot = action.shots[action.nextShot++]!;
+          if (now - action.release - shot.delay < 180 && (!action.reduced || shot.delay === 0)) sound(action.launch);
         }
         while (action.cues[0] && action.cues[0].time <= now) due.push(action.cues.shift()!);
       }
@@ -234,21 +254,22 @@ export class RuneTimeline {
       const kind = cue.event.t === 'damage' && (cue.event.amount > 0 || cue.event.absorbed > 0) ? 'hit'
         : cue.event.t === 'shield' && cue.event.amount > 0 ? 'shield'
         : cue.event.t === 'runeContact' && (cue.event.kind === 'burst' || cue.event.kind === 'seal' || cue.event.kind === 'fade') ? cue.event.kind
-        : cue.event.t === 'resist' && cue.event.what === 'Refugio' ? 'cleanse' : undefined;
+        : cue.event.t === 'resist' && cue.event.what === 'Refugio' ? 'cleanse'
+        : cue.color && (cue.event.t === 'status' || cue.event.t === 'heal') && cue.atlas ? 'alchemy' : undefined;
       if (kind) {
         // Se elige el recurso al confirmar. Una carga tardía no cambia un contacto ya visible.
-        const atlas = !cue.compact && cue.atlas && readyRuneAtlas(cue.atlas) ? cue.atlas : undefined;
+        const atlas = !cue.compact && cue.atlas && readyFxAtlas(cue.atlas) ? cue.atlas : undefined;
         this.contacts = this.contacts.filter((c) => c.kind !== kind || c.at.x !== cue.at.x || c.at.y !== cue.at.y);
-        this.contacts.push({ at: cue.at, time: now, kind, atlas, brace: cue.brace });
+        this.contacts.push({ at: cue.at, time: now, kind, atlas, brace: cue.brace, color: cue.color });
       }
       if (cue.compact && cue.event.t === 'markAdd' && cue.event.kind === 'node') this.contacts.push({ at: cue.at, time: now, kind: 'node' });
     }
-    this.contacts = this.contacts.filter((c) => now - c.time < (c.atlas ? runeAtlasDuration(c.atlas) : c.kind === 'shield' || c.kind === 'burst' ? 240 : 150));
+    this.contacts = this.contacts.filter((c) => now - c.time < (c.atlas ? fxAtlasDuration(c.atlas) : c.kind === 'shield' || c.kind === 'burst' ? 240 : 150));
     if (this.contacts.length > 12) this.contacts.splice(0, this.contacts.length - 12);
   }
 
   draw(g: CanvasRenderingContext2D, tile: number, now: number, reduced: boolean, layer: 'ground' | 'upright',
-    project: Project, limit = 8): number {
+    project: Project, limit = 8, muzzle?: Muzzle, scale = 1): number {
     g.save();
     let visible = 0;
     for (const queue of this.actors.values()) for (const a of queue) {
@@ -284,6 +305,43 @@ export class RuneTimeline {
           drawRuneDiamond(g, at, tile, tile * 0.48, '#e7ffff', reduced ? 0.7 : 1 - trace / 200);
         }
       }
+      if (layer === 'upright' && a.launch.runeVisual?.drum) {
+        const { from, at } = a.launch;
+        const returning = a.launch.runeVisual.drum.returned;
+        const gesture = returning ? { atlas: 'reload' as const, color: '#f5cb6b' } : drumGesture(a.launch);
+        const gestureTime = returning && !reduced ? trace - drumTravel(from!, at) - 65 : trace;
+        if (gesture && gestureTime >= 0 && gestureTime < fxAtlasDuration(gesture.atlas) && visible < limit) {
+          visible++;
+          const p = project(from!, gesture.atlas === 'reload' ? 45 : 8);
+          if (reduced || !drawFxAtlas(g, gesture.atlas, gestureTime, p.x, p.y, scale * 0.72)) {
+            g.strokeStyle = gesture.color; g.lineWidth = 2;
+            g.beginPath(); g.arc(p.x, p.y, 13, 0, Math.PI * 2); g.stroke();
+          }
+        }
+        if (!reduced && a.shots.length && visible < limit) {
+          const flight = drumTravel(from!, at);
+          const origin = muzzle ? muzzle(from!, at) : project(from!, 45), target = project(at, 43);
+          for (const shot of a.shots) {
+            const elapsed = trace - shot.delay;
+            if (elapsed < 0 || elapsed >= Math.max(150, flight) || visible >= limit) continue;
+            visible++;
+            drawDrumShot(g, shot, elapsed, flight, origin, target, scale, !!a.launch.runeVisual.penetration);
+          }
+        }
+        const powder = a.launch.runeVisual.drum.powder;
+        if (powder && !reduced && trace >= 0 && visible < limit) {
+          const elapsed = trace - drumTravel(from!, at) - 90;
+          if (elapsed >= 0 && elapsed < 240) for (const position of powder) {
+            if (visible >= limit) break;
+            visible++;
+            const p = project(position, 4);
+            if (!drawFxAtlas(g, 'heavy', elapsed, p.x, p.y, scale * 0.8)) {
+              g.strokeStyle = '#f4be86'; g.lineWidth = 2;
+              g.beginPath(); g.arc(p.x, p.y, 6 + elapsed * 0.08, 0, Math.PI * 2); g.stroke();
+            }
+          }
+        }
+      }
       for (const s of a.strokes) {
         if ((layer === 'upright') !== !!s.lifted) continue;
         const elapsed = now - s.start;
@@ -293,7 +351,7 @@ export class RuneTimeline {
         const ground = (p: Pos): Pos => ({ x: (p.x + 0.5) * tile, y: (p.y + 0.5) * tile });
         const from = s.lifted ? project(s.from, 29, Math.sign(s.to.x - s.from.x - s.to.y + s.from.y) * 9) : ground(s.from);
         const to = s.lifted ? project(s.to, 26) : ground(s.to);
-        g.strokeStyle = a.launch.spell === 'a2_bastion' || a.launch.spell === 'a2_ciudadela' ? '#a0e9ef' : '#ffe2a0';
+        g.strokeStyle = a.launch.runeVisual?.drum ? '#fff1a8' : a.launch.spell === 'a2_bastion' || a.launch.spell === 'a2_ciudadela' ? '#a0e9ef' : '#ffe2a0';
         g.lineWidth = (s.lifted ? 3 : 2) + Number(!!a.launch.runeVisual?.penetration);
         if (a.launch.runeVisual?.penetration) g.setLineDash([7, 2]);
         g.beginPath(); g.moveTo(from.x, from.y); g.lineTo(from.x + (to.x - from.x) * progress, from.y + (to.y - from.y) * progress); g.stroke();
@@ -318,13 +376,13 @@ export class RuneTimeline {
 
   drawContact(g: CanvasRenderingContext2D, c: Contact, now: number, reduced: boolean, project: Project, scale: number): void {
     g.save();
-    const { x, y } = project(c.at, c.kind === 'burst' || (c.atlas === 'shield' && !reduced) ? 4 : 26);
+    const { x, y } = project(c.at, c.kind === 'burst' || (c.atlas === 'shield' && !reduced) ? 4 : c.color && c.atlas ? 20 : 26);
     if (c.atlas && !reduced) {
-      drawRuneAtlas(g, c.atlas, now - c.time, x, y, scale);
+      drawFxAtlas(g, c.atlas, now - c.time, x, y, scale);
     }
     if (!c.atlas || reduced || c.brace) {
       const k = reduced ? 0 : (now - c.time) / (c.kind === 'shield' ? 240 : 150);
-      g.strokeStyle = c.kind === 'shield' ? '#a0e9ef' : '#fff0bb'; g.globalAlpha = 1 - k * 0.65; g.lineWidth = 2.5;
+      g.strokeStyle = c.color ?? (c.kind === 'shield' ? '#a0e9ef' : '#fff0bb'); g.globalAlpha = 1 - k * 0.65; g.lineWidth = 2.5;
       g.beginPath();
       if (c.kind === 'shield') {
         const top = c.brace && c.atlas ? y - 35 : y - 12;

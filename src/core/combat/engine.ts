@@ -1310,7 +1310,18 @@ export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, o
   // el tipo de daño lo marca la clase: las mágicas escalan con daño mágico y las físicas con daño físico
   const caster = getUnit(s, unitId);
   castingSchool = caster && caster.team === 'hero' ? schoolOf(caster.kind) : null;
-  try { return castInner(s, unitId, spellId, at); } finally { casting = null; castingSchool = null; castOpts = {}; }
+  try {
+    const result = castInner(s, unitId, spellId, at);
+    const launch = result.ok ? result.events[0] : undefined;
+    if (result.ok && launch?.t === 'cast' && launch.runeVisual?.drum
+      && launch.spell !== 'p2_paso' && launch.spell !== 'p2_fantasma') {
+      captureRuneResults(launch.runeVisual, result.events, 1, launch.at, s);
+      for (const [index, event] of result.events.entries()) if (event.t === 'push' && event.unit === launch.unit && launch.from) {
+        launch.runeVisual.results.push({ index, at: event.to, from: launch.from });
+      }
+    }
+    return result;
+  } finally { casting = null; castingSchool = null; castOpts = {}; }
 }
 
 function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): ActionResult {
@@ -1327,6 +1338,10 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (def.special?.startsWith('a2')) {
     launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [],
       penetration: def.id === 'a2_lanza' && !!def.armorIgnore };
+  }
+  if (def.special?.startsWith('p2')) {
+    launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [], drum: {},
+      penetration: !!def.armorIgnore || !!def.catalyst };
   }
   const ev: GameEvent[] = [launch];
   // runas: quién estaba vivo antes del lanzamiento (para los efectos de remate)
@@ -1672,7 +1687,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const prey = hasTrait(u, 'presa') && slowed(t) ? PREY_BONUS : 0;
       const pool = def.id === 'e_b_colmillos' && u.forest && u.summoner === undefined && !!t.statuses.poison;
       const shieldBefore = t.shield;
-      const impactIndex = ev.length, impactAt = launch.runeVisual && { ...t.pos };
+      const impactIndex = ev.length, impactAt = launch.runeVisual && !launch.runeVisual.drum && { ...t.pos };
       const got = hurt(s, t, raw + lres + vs + prey + archerBonus(u, t), ev, def.id, { crit, element: fullMag ? 'fire' : def.element, pierce: def.pierce || (crit && opposite) || (!!def.gun && !!u.statuses.silver), armorPen: pen, armorFlat: def.armorIgnore });
       if (pool && !pass && (got > 0 || t.shield < shieldBefore)) {
         const existing = marksOf(s, 'forest-pool').find((m) => same(m.pos, t.pos));
@@ -1729,7 +1744,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       t.shield += sh;
       const index = ev.length;
       ev.push({ t: 'shield', unit: t.id, amount: sh });
-      if (launch.runeVisual) captureRuneResults(launch.runeVisual, ev, index, { ...t.pos }, s);
+      if (launch.runeVisual && !launch.runeVisual.drum) captureRuneResults(launch.runeVisual, ev, index, { ...t.pos }, s);
     }
     if ((def.heal || def.healPct || def.shield) && t.team === u.team && !cared.has(t.id)) { cared.add(t.id); onRuneCare(s, u, t, def, healed, over, FX, ev); }
     applyStatuses(s, u, t, def, ev);
@@ -1820,7 +1835,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     const killed = foesBefore.filter((x) => !alive(x));
     const index = ev.length;
     const { reset } = afterRuneCast(s, u, def, at, main, targets, mainRaw, killed, FX, ev);
-    if (launch.runeVisual && ev.length > index) captureRuneResults(launch.runeVisual, ev, index, { ...at }, s);
+    if (launch.runeVisual && !launch.runeVisual.drum && ev.length > index) captureRuneResults(launch.runeVisual, ev, index, { ...at }, s);
     if (reset && !slotUsed.free && alive(u)) { slotUsed.uses = 0; slotUsed.free = true; slotUsed.cd = 0; ev.push({ t: 'reset', unit: u.id, spell: def.id }); }
   }
   if (def.retreat && main && alive(u)) {
