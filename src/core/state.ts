@@ -482,12 +482,15 @@ export type CombatGoal = { kind: 'survive'; rounds: number } | { kind: 'targets'
 export interface RuneCastVisual {
   mode: 'place' | 'direct' | 'network';
   node?: number;
+  penetration?: boolean;
+  empowered?: boolean;
   cells: Pos[];
   links: { a: number; b: number; from: Pos; to: Pos; cells: Pos[] }[];
-  results: { index: number; at: Pos; from?: Pos; node?: number; echo?: boolean }[];
+  results: { index: number; at: Pos; from?: Pos; node?: number; echo?: boolean; delay?: number }[];
 }
 
 export type GameEvent =
+  | { t: 'runeContact'; kind: 'burst' | 'seal' | 'fade' | 'geometry' | 'living'; at: Pos; results: RuneCastVisual['results']; node?: number; step?: { unit: number; index?: number } }
   | { t: 'turn'; unit: number; round: number }
   | { t: 'move'; unit: number; path: Pos[]; walk?: boolean; from?: Pos }
   /** echo: réplica rúnica (eco) de un lanzamiento anterior: se anima como un lanzamiento pero no cuenta como uno */

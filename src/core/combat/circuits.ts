@@ -182,6 +182,21 @@ export function onShieldAbsorb(s: CombatState, t: Unit, absorbed: number): void 
   if (owner && alive(owner)) owner.fortBank = Math.min(CIRCUIT.fortressCap, (owner.fortBank ?? 0) + a * CIRCUIT.fortressRate);
 }
 
+/** Los contactos autónomos viajan con los eventos, sin formar parte del guardado. */
+function runeContact(ev: GameEvent[], kind: Extract<GameEvent, { t: 'runeContact' }>['kind'], at: Pos, node?: number) {
+  const start = ev.length;
+  const event: Extract<GameEvent, { t: 'runeContact' }> = { t: 'runeContact', kind, at: { ...at }, node, results: [] };
+  ev.push(event);
+  return { start, event };
+}
+
+function finishContact(contact: ReturnType<typeof runeContact>, ev: GameEvent[], s: CombatState): void {
+  const { start, event } = contact;
+  const visual: RuneCastVisual = { mode: 'direct', cells: [event.at], links: [], results: event.results };
+  captureRuneResults(visual, ev, start + 1, event.at, s);
+  for (const result of event.results) result.index -= start;
+}
+
 function giveShield(t: Unit, n: number, ev: GameEvent[]): void {
   if (n <= 0 || !alive(t)) return;
   t.shield += n;
@@ -215,7 +230,7 @@ const inscription = (ctx: CircuitCtx, owner: Unit): SpellDef | undefined => ctx.
  * Quita un nodo y resuelve lo que provoca. Núcleo inestable (al caducar o ser sustituido): los nodos conectados también
  * estallan y desaparecen en cadena; `done` garantiza que cada nodo se procesa una sola vez por reacción.
  */
-export function removeNode(s: CombatState, owner: Unit, m: BoardMark, why: NodeEnd, ctx: CircuitCtx, ev: GameEvent[], done: Set<number> = new Set()): void {
+export function removeNode(s: CombatState, owner: Unit, m: BoardMark, why: NodeEnd, ctx: CircuitCtx, ev: GameEvent[], done: Set<number> = new Set(), alreadyBurst = false): void {
   if (done.has(m.id) || !(s.marks ?? []).includes(m)) return;
   done.add(m.id);
   // la reacción en cadena se decide con la red de antes de quitar el nodo
@@ -224,12 +239,18 @@ export function removeNode(s: CombatState, owner: Unit, m: BoardMark, why: NodeE
   const gone = ev[ev.length - 1];
   if (gone?.t === 'markGone') Object.assign(gone, { node: m.id, reason: why });
   const vol = inscription(ctx, owner)?.nodeVolatile ?? 0;
-  if (vol > 0 && !s.over) for (const t of unitsOn(s, [m.pos], foesOf(owner), 1)) ctx.hurt(s, t, heroDmg(vol), ev, 'volatil', { pierce: true });
+  if (vol > 0 && !s.over) {
+    const contact = alreadyBurst ? undefined : runeContact(ev, 'burst', m.pos, m.id);
+    for (const t of unitsOn(s, [m.pos], foesOf(owner), 1)) ctx.hurt(s, t, heroDmg(vol), ev, 'volatil', { pierce: true });
+    if (contact) finishContact(contact, ev, s);
+  }
   for (const n of chain) {
     if (done.has(n.id) || s.over) continue;
     ev.push({ t: 'note', text: 'Núcleo inestable: el circuito estalla en cadena.' });
+    const contact = runeContact(ev, 'burst', n.pos, n.id);
     for (const t of unitsOn(s, [n.pos], foesOf(owner), 1)) ctx.hurt(s, t, heroDmg(CIRCUIT.chainDmg), ev, 'nucleo', { pierce: true });
-    removeNode(s, owner, n, 'destroy', ctx, ev, done);
+    removeNode(s, owner, n, 'destroy', ctx, ev, done, true);
+    finishContact(contact, ev, s);
   }
 }
 
@@ -364,13 +385,18 @@ function copyLinks(nodes: BoardMark[], links: CircuitLink[]): RuneCastVisual['li
 export function captureRuneResults(visual: RuneCastVisual, ev: GameEvent[], index: number, at: Pos, s: CombatState, echo?: boolean): void {
   const from = visual.cells.reduce((best, p) => cheb(p, at) < cheb(best, at) ? p : best, visual.cells[0] ?? at);
   const contacts = new Map<number, Pos>();
+  const owned = new Set<number>();
+  for (let i = index; i < ev.length; i++) {
+    const event = ev[i]!;
+    if (event.t === 'runeContact') for (const result of event.results) owned.add(i + result.index);
+  }
   for (let i = index; i < ev.length; i++) {
     const e = ev[i]!;
     if (e.t === 'damage' && e.at) contacts.set(e.unit, e.at);
   }
   for (let i = index; i < ev.length; i++) {
     const e = ev[i]!;
-    if (!('unit' in e) || (e.t !== 'damage' && e.t !== 'death' && e.t !== 'shield' && e.t !== 'phase' && e.t !== 'heal' && e.t !== 'resist' && e.t !== 'status')) continue;
+    if (owned.has(i) || !('unit' in e) || (e.t !== 'damage' && e.t !== 'death' && e.t !== 'shield' && e.t !== 'phase' && e.t !== 'heal' && e.t !== 'resist' && e.t !== 'status' && e.t !== 'drain')) continue;
     const pos = e.t === 'damage' ? e.at : contacts.get(e.unit) ?? s.units.find((u) => u.id === e.unit)?.pos;
     visual.results.push({ index: i, at: pos ? { ...pos } : at, from, echo });
   }
@@ -385,12 +411,12 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
   const sp = def.special;
   const launch = ev[0];
   const visual = launch?.t === 'cast' ? launch.runeVisual : undefined;
-  const hit = (t: Unit, raw: number, opts: { armorFlat?: number } = {}, echo?: boolean): void => {
+  const hit = (t: Unit, raw: number, opts: { armorFlat?: number } = {}, echo?: boolean, capture = true): void => {
     if (!alive(t) || s.over) return;
     res.shieldBefore.set(t.id, res.shieldBefore.get(t.id) ?? t.shield);
     const index = ev.length, at = visual && { ...t.pos };
     const got = ctx.hurt(s, t, raw, ev, def.id, opts);
-    if (visual && at) captureRuneResults(visual, ev, index, at, s, echo);
+    if (visual && at && capture) captureRuneResults(visual, ev, index, at, s, echo);
     res.got.set(t.id, (res.got.get(t.id) ?? 0) + got);
     if (!alive(t) && !res.killed.includes(t)) res.killed.push(t);
   };
@@ -405,6 +431,7 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
       let node = m.id, origin = m.pos;
       for (let i = index; i < ev.length; i++) {
         const e = ev[i]!;
+        if (e.t !== 'markGone' && e.t !== 'markAdd') continue;
         if ((e.t === 'markGone' || e.t === 'markAdd') && e.node !== undefined) { node = e.node; origin = e.at; }
         const p = 'unit' in e ? s.units.find((x) => x.id === e.unit)?.pos : undefined;
         visual.results.push({ index: i, node, at: { ...(p ?? origin) }, from: { ...origin } });
@@ -416,7 +443,7 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
   if (!node) {
     // modalidad directa: la sigue el motor (daño o escudo normal)
     res.handled = false;
-    if (sp === 'a2lance') { const f = takeFortress(u); if (f) u.glyphBonus = (u.glyphBonus ?? 0) + f; }
+    if (sp === 'a2lance') { const f = takeFortress(u); if (visual) visual.empowered = f > 0; if (f) u.glyphBonus = (u.glyphBonus ?? 0) + f; }
     if (sp === 'a2bastion') {
       const t = s.units.find((x) => alive(x) && same(x.pos, at) && x.team === u.team);
       if (t) {
@@ -429,7 +456,7 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
     return res;
   }
   const comp = componentOf(s, u, node)!;
-  if (visual) {
+  if (visual && sp && netSpecials.has(sp)) {
     visual.mode = 'network';
     visual.node = node.id;
     visual.cells = comp.cells;
@@ -439,12 +466,14 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
   ev.push({ t: 'markAdd', kind: 'pulse', at: { ...node.pos }, node: node.id });
   if (sp === 'a2lance') {
     const bonus = takeGeoBonus(s, u), fort = takeFortress(u);
+    if (visual) visual.empowered = bonus > 0 || fort > 0;
     res.targets = unitsOn(s, comp.cells, foesOf(u), def.netReach ?? 0);
     for (const t of res.targets) hit(t, heroDmg(CIRCUIT.lanceNet + bonus) + fort, { armorFlat: def.armorIgnore });
     // Doble pulso: repite el efecto ofensivo al 50% sobre los mismos objetivos (no es otra activación)
     if (def.netEcho) for (const t of res.targets) hit(t, heroDmg(CIRCUIT.lanceNet + bonus) * def.netEcho, { armorFlat: def.armorIgnore }, true);
   } else if (sp === 'a2bastion' || sp === 'a2citadel') {
     const bonus = takeGeoBonus(s, u);
+    if (visual) visual.empowered = bonus > 0;
     res.targets = unitsOn(s, comp.cells, alliesOf(u));
     for (const t of res.targets) {
       if (sp === 'a2bastion') {
@@ -454,39 +483,76 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
         markBastionShield(def, u, t, CIRCUIT.bastionNet + bonus);
         if (visual) captureRuneResults(visual, ev, index, { ...t.pos }, s);
       }
-      else { giveShield(t, CIRCUIT.citadelShield + bonus, ev); ctx.addStatus(t, 'brace', 2, CIRCUIT.citadelBrace, ev); }
+      else {
+        const index = ev.length;
+        giveShield(t, CIRCUIT.citadelShield + bonus, ev);
+        ctx.addStatus(t, 'brace', 2, CIRCUIT.citadelBrace, ev);
+        if (visual) captureRuneResults(visual, ev, index, { ...t.pos }, s);
+      }
     }
   } else if (sp === 'a2overload') {
     const bonus = takeGeoBonus(s, u), hits = new Map<number, number>();
     const done = new Set<number>();
-    for (const n of comp.nodes) {
+    if (visual) visual.empowered = bonus > 0;
+    for (const [order, n] of comp.nodes.entries()) {
       if (s.over) break;
-      ev.push({ t: 'explode', unit: u.id });
+      const index = ev.length;
+      const contact = runeContact(ev, 'burst', n.pos, n.id);
+      const first = visual?.results.length ?? 0;
       for (const t of unitsOn(s, [n.pos], foesOf(u), CIRCUIT.overloadRadius)) {
         const k = hits.get(t.id) ?? 0;
         if (k >= CIRCUIT.overloadMaxHits) continue;
         hits.set(t.id, k + 1);
         if (!res.targets.includes(t)) res.targets.push(t);
-        hit(t, heroDmg(CIRCUIT.overloadDmg + (k === 0 ? bonus : 0)));
+        hit(t, heroDmg(CIRCUIT.overloadDmg + (k === 0 ? bonus : 0)), {}, undefined, false);
       }
-      removeNode(s, u, n, 'destroy', ctx, ev, done);
+      removeNode(s, u, n, 'destroy', ctx, ev, done, true);
+      if (visual) {
+        visual.results.push({ index, at: contact.event.at, node: n.id, delay: Math.min(140, order * 35) });
+        captureRuneResults(visual, ev, index + 1, contact.event.at, s);
+        for (const result of visual.results.slice(first)) result.delay = Math.min(140, order * 35);
+      } else finishContact(contact, ev, s);
     }
   } else if (sp === 'a2seal') {
     const bonus = takeGeoBonus(s, u);
+    if (visual) visual.empowered = bonus > 0;
     (s.circuitSeals ??= []).push({ owner: u.id, team: u.team, cells: comp.cells.map(key), dmg: heroDmg(CIRCUIT.sealDmg + bonus), mp: CIRCUIT.sealMp, used: false });
     ev.push({ t: 'note', text: 'Sello de inercia sobre el circuito.' });
   } else if (sp === 'a2pulse') {
     for (const t of pulseTargets(s, u, node)) {
       // élites y jefes resisten los desplazamientos
-      if (t.rank) { ev.push({ t: 'resist', unit: t.id, what: 'Resiste la atracción' }); continue; }
+      const index = ev.length, from = { ...t.pos };
+      if (t.rank) {
+        ev.push({ t: 'resist', unit: t.id, what: 'Resiste la atracción' });
+        if (visual) visual.results.push({ index, at: from, delay: 200 });
+        continue;
+      }
       ctx.stepToward(s, t, node.pos, ev);
+      if (visual) {
+        const push = ev.findIndex((event, i) => i >= index && event.t === 'push' && event.unit === t.id);
+        const displacement = ev[push];
+        if (displacement?.t === 'push') {
+          visual.results.push({ index: push, at: displacement.to, from, delay: 200 });
+          const first = visual.results.length;
+          captureRuneResults(visual, ev, push + 1, t.pos, s);
+          for (const result of visual.results.slice(first)) result.delay = 340;
+        }
+      }
       res.targets.push(t);
     }
   } else if (sp === 'a2swap') {
     u.pos = { ...node.pos };
+    if (visual) visual.results.push({ index: ev.length, at: { ...node.pos }, delay: 80 });
     ev.push({ t: 'blink', unit: u.id, to: { ...node.pos } });
   } else if (sp === 'a2prism') {
+    const before = visual && circuitLinks(s, u);
     node.sub = 'prism';
+    if (visual && before) {
+      const added = circuitLinks(s, u).filter((l) => !before.some((old) => old.a === l.a && old.b === l.b));
+      visual.links = copyLinks(nodesOf(s, u.id), added);
+      visual.node = node.id;
+      visual.results.push({ index: ev.length, at: { ...node.pos }, node: node.id });
+    }
     ev.push({ t: 'markAdd', kind: NODE, at: { ...node.pos } });
   }
   return res;
@@ -500,11 +566,26 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
 export function circuitTurnStart(s: CombatState, u: Unit, ctx: CircuitCtx, ev: GameEvent[]): void {
   const done = new Set<number>();
   for (const m of nodesOf(s, u.id)) { if (!(s.marks ?? []).includes(m)) continue; if (--m.turns <= 0) removeNode(s, u, m, 'expire', ctx, ev, done); }
-  if (s.circuitSeals?.length) s.circuitSeals = s.circuitSeals.filter((x) => x.owner !== u.id);
+  if (s.circuitSeals?.length) {
+    for (const seal of s.circuitSeals) if (seal.owner === u.id && !seal.used) for (const cell of seal.cells) {
+      const [x, y] = cell.split(',').map(Number);
+      runeContact(ev, 'fade', { x: x!, y: y! });
+    }
+    s.circuitSeals = s.circuitSeals.filter((x) => x.owner !== u.id);
+  }
   if (!isCircuitUnit(u) || !alive(u)) return;
   const net = networkCells(s, u);
-  if (net.some((c) => same(c, u.pos)) || nodesOf(s, u.id).some((n) => cheb(n.pos, u.pos) <= 1)) { giveShield(u, CIRCUIT.geoShield, ev); ev.push({ t: 'resist', unit: u.id, what: 'Geometría Bélica' }); }
-  if (hasEvo(u, EVO_VIVIENTE)) for (const a of unitsOn(s, networkCells(s, u), (x) => alliesOf(u)(x) && x.id !== u.id)) giveShield(a, CIRCUIT.livingShield, ev);
+  if (net.some((c) => same(c, u.pos)) || nodesOf(s, u.id).some((n) => cheb(n.pos, u.pos) <= 1)) {
+    const contact = runeContact(ev, 'geometry', u.pos);
+    giveShield(u, CIRCUIT.geoShield, ev);
+    ev.push({ t: 'resist', unit: u.id, what: 'Geometría Bélica' });
+    finishContact(contact, ev, s);
+  }
+  if (hasEvo(u, EVO_VIVIENTE)) for (const a of unitsOn(s, net, (x) => alliesOf(u)(x) && x.id !== u.id)) {
+    const contact = runeContact(ev, 'living', a.pos);
+    giveShield(a, CIRCUIT.livingShield, ev);
+    finishContact(contact, ev, s);
+  }
 }
 
 /**
@@ -516,9 +597,12 @@ export function circuitStep(s: CombatState, mover: Unit, p: Pos, ctx: CircuitCtx
   for (const seal of s.circuitSeals ?? []) {
     if (seal.used || seal.team === mover.team || !seal.cells.includes(k)) continue;
     seal.used = true;
+    const contact = runeContact(ev, 'seal', p);
+    contact.event.step = { unit: mover.id, index };
     ev.push({ t: 'resist', unit: mover.id, what: 'Sello de inercia' });
     ctx.hurt(s, mover, seal.dmg, ev, 'sello_inercia', { pierce: true });
     if (alive(mover) && mover.mp > 0) { mover.mp = Math.max(0, mover.mp - seal.mp); ev.push({ t: 'drain', unit: mover.id, ap: 0, mp: -seal.mp }); }
+    finishContact(contact, ev, s);
   }
   for (const a of s.units) {
     if (!alive(a) || a.team !== mover.team || a.id === mover.id || !isCircuitUnit(a)) continue;

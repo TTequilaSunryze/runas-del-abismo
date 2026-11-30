@@ -1,5 +1,5 @@
 import { playEvents } from '../audio/sfx';
-import { RuneTimeline, runeEventIndices } from './runeTimeline';
+import { RuneTimeline, runeEventIndices, drawSealCell } from './runeTimeline';
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
 import { ABYSS_FRACTURE, ABYSS_INTENT, ABYSS_PORTAL, ABYSS_SINGULARITY, ABYSS_WATCH, abyssIntentCells, abyssUnitNotes } from '../core/combat/abyss';
@@ -18,7 +18,7 @@ import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } fro
 import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, canProgram, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
 import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, upcomingAp, usableMp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
-import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf, relocationPlan, relocationStamp } from '../core/combat/circuits';
+import { fortressBank, circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf, relocationPlan, relocationStamp } from '../core/combat/circuits';
 import { astralPlan } from '../core/combat/astral';
 import { drumPlan, type Bullet } from '../core/combat/drum';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
@@ -1019,37 +1019,53 @@ export class Board {
     };
     const heroIdx = teamIdx(c);
     let runeSpan = 0;
+    const reduced = this.reducedMotion.matches;
+    let burstOrder = 0;
+    const scheduled = new Set<number>();
+    const track = (cue: ReturnType<RuneTimeline['step']>): void => {
+      const result = cue.event;
+      if (result.t === 'damage') this.runeBars.push({ id: result.unit, cue, damage: result.amount, shield: result.absorbed });
+      else if (result.t === 'heal') this.runeBars.push({ id: result.unit, cue, damage: -result.amount, shield: 0 });
+      else if (result.t === 'shield') this.runeBars.push({ id: result.unit, cue, damage: 0, shield: -result.amount });
+      runeSpan = Math.max(runeSpan, cue.time - now0);
+    };
+    const crossingTime = (unit: number, at: Pos, index?: number): number => {
+      const walk = this.walks.get(unit);
+      const i = index ?? walk?.path.findIndex((p) => key(p) === key(at)) ?? -1;
+      if (!walk || i < 0 || i >= walk.path.length || reduced) return now0;
+      // Mismo avance suavizado que usa la interpolación de los pies.
+      const target = (i + 1) / walk.path.length;
+      let lo = 0, hi = 1;
+      for (let j = 0; j < 10; j++) {
+        const mid = (lo + hi) / 2;
+        if (walkEase(mid) < target) lo = mid;
+        else hi = mid;
+      }
+      return walk.t0 + hi * (walk.end - walk.t0);
+    };
     for (const [index, e] of events.entries()) {
       if (runeIndices.has(index)) {
+        if (scheduled.has(index)) continue;
         if (e.t === 'shield' && e.step) {
-          const walk = this.walks.get(e.unit);
-          const i = e.step.index ?? walk?.path.findIndex((p) => key(p) === key(e.step!.at)) ?? -1;
-          let time = now0;
-          if (walk && i >= 0 && !this.reducedMotion.matches) {
-            // Mismo avance suavizado que usa la interpolación de los pies.
-            const target = (i + 1) / walk.path.length;
-            let lo = 0, hi = 1;
-            for (let j = 0; j < 10; j++) {
-              const mid = (lo + hi) / 2;
-              if (walkEase(mid) < target) lo = mid;
-              else hi = mid;
-            }
-            time = walk.t0 + hi * (walk.end - walk.t0);
+          track(this.runeTimeline.step(e, e.step.at, crossingTime(e.unit, e.step.at, e.step.index), reduced));
+        }
+        if (e.t === 'runeContact') {
+          const time = e.step ? crossingTime(e.step.unit, e.at, e.step.index)
+            : now0 + (e.kind === 'burst' && !reduced ? Math.min(140, burstOrder++ * 35) : 0);
+          track(this.runeTimeline.step(e, e.at, time, reduced));
+          for (const result of e.results) {
+            const target = index + result.index;
+            const event = events[target];
+            if (!event || scheduled.has(target)) continue;
+            scheduled.add(target);
+            track(this.runeTimeline.step(event, result.at, time, reduced));
           }
-          const cue = this.runeTimeline.step(e, e.step.at, time);
-          this.runeBars.push({ id: e.unit, cue, damage: 0, shield: -e.amount });
-          runeSpan = Math.max(runeSpan, time - now0);
         }
         if (e.t === 'cast' && e.runeVisual && e.from) {
           const ready = Math.max(now0 + walkLate, this.walks.get(e.unit)?.end ?? now0);
-          const cues = this.runeTimeline.enqueue(e, events, index, now0, ready, this.reducedMotion.matches);
-          for (const cue of cues) {
-            const result = cue.event;
-            if (result.t === 'damage') this.runeBars.push({ id: result.unit, cue, damage: result.amount, shield: result.absorbed });
-            else if (result.t === 'heal') this.runeBars.push({ id: result.unit, cue, damage: -result.amount, shield: 0 });
-            else if (result.t === 'shield') this.runeBars.push({ id: result.unit, cue, damage: 0, shield: -result.amount });
-            runeSpan = Math.max(runeSpan, cue.time - now0);
-          }
+          const cues = this.runeTimeline.enqueue(e, events, index, now0, ready, reduced);
+          for (const result of e.runeVisual.results) scheduled.add(index + result.index);
+          for (const cue of cues) track(cue);
         }
         continue;
       }
@@ -1163,7 +1179,14 @@ export class Board {
       else if (e.t === 'revive') float(e.unit, '¡Resucita!', '#7fe05a');
       else if (e.t === 'explode') { float(e.unit, '¡BUM!', '#ff8a30'); if (from) for (let i = 0; i < 6; i++) this.shots.push({ x0: (from.x + 0.5) * TILE, y0: (from.y + 0.5) * TILE, x1: (from.x + 0.5 + Math.cos(i * 1.05) * 1.3) * TILE, y1: (from.y + 0.5 + Math.sin(i * 1.05) * 1.3) * TILE, color: '#ff8a30', t0: now, dur: 260 }); }
       else if (e.t === 'split') float(e.unit, 'Se divide', '#c9a0ff');
-      else if (e.t === 'blink') { this.shown.set(e.unit, { ...e.to }); float(e.unit, 'Salto sombrío', '#c77dff'); }
+      else if (e.t === 'blink') {
+        this.shown.set(e.unit, { ...e.to });
+        if (contact && (this.walks.get(e.unit)?.t0 ?? -Infinity) <= now) { this.walks.delete(e.unit); this.walkSeg.delete(e.unit); }
+        if (!contact) float(e.unit, 'Salto sombrío', '#c77dff');
+      } else if (e.t === 'push' && contact) {
+        this.shown.set(e.unit, { ...e.to });
+        if ((this.walks.get(e.unit)?.t0 ?? -Infinity) <= now) { this.walks.delete(e.unit); this.walkSeg.delete(e.unit); }
+      }
       else if (e.t === 'devour') float(e.unit, 'Devora', '#c9a0ff');
       else if (e.t === 'raise') float(e.unit, 'Alza muertos', '#c9a0ff');
       else if (e.t === 'summon') float(e.unit, 'Invocado', '#c77dff');
@@ -1730,7 +1753,7 @@ export class Board {
       if (reduced) return;
       const dx = launch.at.x - launch.from!.x, dy = launch.at.y - launch.from!.y;
       const len = Math.hypot(dx, dy);
-      if (len) this.lunge.set(launch.unit, { t0: start, dx: dx / len, dy: dy / len });
+      if (len && launch.spell !== 'a2_transposicion') this.lunge.set(launch.unit, { t0: start, dx: dx / len, dy: dy / len });
       if (dx) this.faceLeft.set(launch.unit, dx < 0);
       this.setAct(launch.unit, { t0: start, anim: animFor(launch.spell, !!SPELLS[launch.spell]?.dmg), ms: duration, spell: launch.spell });
     }, (launch) => playEvents([launch]), (cue, time) => {
@@ -1796,7 +1819,9 @@ export class Board {
       g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(`✝ ${d.name}`, cx, cy + 24); g.fillStyle = '#ff9a9a'; g.fillText(`✝ ${d.name}`, cx, cy + 24);
     }
     // marcadores en el suelo (esferas oscuras…); los que flotan o están de pie no se deforman
-    for (const m of c.marks ?? []) {
+    for (const mark of c.marks ?? []) {
+      const origin = mark.kind === 'node' && !reduced && this.runeTimeline.busy ? this.runeTimeline.relocationOrigin(mark.id, now) : undefined;
+      const m = origin ? { ...mark, pos: origin } : mark;
       if (['sphere', 'orb', 'shadow', 'flame', 'soul', 'lantern'].includes(m.kind)) this.upright(m.pos.x, m.pos.y); else this.ground();
       const cx = (m.pos.x + 0.5) * TILE, cy = (m.pos.y + 0.45) * TILE, pulse = 1 + Math.sin(performance.now() / 260 + m.id) * 0.06;
       // las esferas astrales de la Tejedora 2.0 usan la misma lámina (la de órbita, más alta: va sobre ella)
@@ -1859,11 +1884,20 @@ export class Board {
         const col = m.sub === 'prism' ? '160,240,255' : '242,193,78', gy = (m.pos.y + 0.55) * TILE, r = TILE * 0.3;
         const gl = g.createRadialGradient(cx, gy, 2, cx, gy, r * 1.4); gl.addColorStop(0, `rgba(${col},.4)`); gl.addColorStop(1, `rgba(${col},0)`);
         g.fillStyle = gl; g.beginPath(); g.arc(cx, gy, r * 1.4, 0, 6.3); g.fill();
-        g.save(); g.translate(cx, gy); g.scale(1, 0.62); g.rotate(Math.PI / 4 + Math.sin(now / 900 + m.id) * 0.08);
-        g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 2.5; g.strokeRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
-        g.lineWidth = 1.5; g.strokeRect(-r * 0.35, -r * 0.35, r * 0.7, r * 0.7);
-        if (m.sub === 'prism') { g.beginPath(); g.moveTo(-r * 0.7, -r * 0.7); g.lineTo(r * 0.7, r * 0.7); g.moveTo(r * 0.7, -r * 0.7); g.lineTo(-r * 0.7, r * 0.7); g.stroke(); }
+        g.save(); g.translate(cx, gy); g.scale(1, 0.62); g.rotate(Math.PI / 4 + (reduced ? 0 : Math.sin(now / 900 + m.id) * 0.08));
+        g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 2.5;
+        if (m.sub === 'prism') {
+          g.rotate(-Math.PI / 4);
+          g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.94, r * 0.66); g.lineTo(-r * 0.94, r * 0.66); g.closePath();
+          g.moveTo(0, -r); g.lineTo(0, r * 0.66); g.stroke();
+        } else {
+          g.strokeRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+          g.lineWidth = 1.5; g.strokeRect(-r * 0.35, -r * 0.35, r * 0.7, r * 0.7);
+        }
         g.restore();
+        // La duración confirmada distingue Persistencia y sobrevive a una recuperación por snapshot.
+        g.fillStyle = `rgba(${col},.95)`;
+        for (let i = 0; i < m.turns; i++) g.fillRect(cx + (i - (m.turns - 1) / 2) * 5 - 1, gy + 11, 3, 3);
       } else if (m.kind === 'glyph' || m.kind === 'gravglyph') {
         // glifos del Arquitecto: círculo rúnico que gira (fulminante cian, matriz magenta, gravedad violeta)
         const col = m.sub === 'matriz' ? '255,90,220' : m.kind === 'gravglyph' ? '170,110,255' : '90,210,255';
@@ -2057,6 +2091,14 @@ export class Board {
         if (this.seedBeam(c, a.pos, b.pos, now)) continue;
         g.save(); g.strokeStyle = `rgba(225,180,255,${(0.55 + 0.35 * pulse).toFixed(3)})`; g.lineWidth = 5; g.shadowColor = '#b060ff'; g.shadowBlur = 12;
         g.beginPath(); g.moveTo((a.pos.x + 0.5) * TILE, (a.pos.y + 0.5) * TILE); g.lineTo((b.pos.x + 0.5) * TILE, (b.pos.y + 0.5) * TILE); g.stroke(); g.restore();
+      }
+    }
+    if (c.circuitSeals?.length) {
+      const sealedCells = new Set<string>();
+      for (const seal of c.circuitSeals) if (!seal.used) for (const cell of seal.cells) sealedCells.add(cell);
+      for (const cell of sealedCells) {
+        const [x, y] = cell.split(',').map(Number);
+        drawSealCell(g, { x: x!, y: y! }, TILE);
       }
     }
     const runicPaths = this.runeTimeline.busy ? this.runeTimeline.draw(g, TILE, now, reduced, 'ground', (p) => p) : 0;
@@ -2338,6 +2380,11 @@ export class Board {
     const figures = c.units.filter((u) => visiblyAlive(u) || isCorpse(u)).map((u) => {
       if (!visiblyAlive(u)) return { u, s: u.pos };
       // posición mostrada: se acerca suavemente a la real
+      const motion = reduced ? undefined : this.runeTimeline.motion(u.id, now);
+      if (motion) {
+        this.shown.set(u.id, { ...motion.at });
+        return { u, s: motion.at, alpha: motion.alpha };
+      }
       const s = this.shown.get(u.id) ?? { ...u.pos };
       const wk = this.walks.get(u.id);
       if (wk && now < wk.end && !reduced) {
@@ -2356,13 +2403,24 @@ export class Board {
       return { u, s };
     });
     figures.sort((a, b) => depth(a.s) - depth(b.s) || Number(visiblyAlive(a.u)) - Number(visiblyAlive(b.u)));
-    for (const { u, s } of figures) {
+    for (const { u, s, alpha } of figures) {
       flushContacts(depth(s));
       flushProps(depth(s));
       flushStanding(depth(s));
       if (!visiblyAlive(u)) { this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
       this.upright(s.x, s.y);
+      if (alpha !== undefined) g.globalAlpha = alpha;
       const cx = (s.x + 0.5) * TILE, by = (s.y + 1) * TILE - 6;
+      if (u.statuses.brace) {
+        g.strokeStyle = '#a0e9ef'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(cx - 14, by - 3); g.lineTo(cx - 14, by + 4);
+        g.lineTo(cx, by + 9); g.lineTo(cx + 14, by + 4); g.lineTo(cx + 14, by - 3); g.stroke();
+      }
+      const charge = isCircuitUnit(u) ? fortressBank(u) : 0;
+      if (charge > 0) {
+        g.fillStyle = '#ffe2a0';
+        for (let i = 0; i < charge; i++) g.fillRect(cx + (i - (charge - 1) / 2) * 4 - 1, by + 9, 2, 3);
+      }
       if (cur?.id === u.id) { g.strokeStyle = u.team === 'hero' ? '#f2c14e' : '#e0475b'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.36, 8, 0, 0, 6.3); g.stroke(); }
       // señalada desde la barra de turnos: anillo luminoso que late, en el color de su bando
       if (this.spotId === u.id) {
@@ -2448,6 +2506,7 @@ export class Board {
       const barY = gridH ? (this.iso ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE) : (s.y + 1) * TILE - 6 - gridH - 12)
         : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) + 8) / ISO_UP - TILE) : 8);
       this.bars(u, cx, barY, heroIdx.get(u.id));
+      if (alpha !== undefined) g.globalAlpha = 1;
     }
     flushContacts(Infinity);
     flushProps(this.iso ? c.w + c.h : c.h);

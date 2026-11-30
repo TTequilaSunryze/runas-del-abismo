@@ -1371,8 +1371,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   const def = mutationSpell(u, drumDef(u, spellOf(u, spellId)!));
 
   const launch: Extract<GameEvent, { t: 'cast' }> = { t: 'cast', unit: u.id, spell: def.id, at: { ...at }, from: { ...u.pos }, element: def.element };
-  if (def.id === 'a2_inscripcion' || def.id === 'a2_lanza' || def.id === 'a2_bastion') {
-    launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [] };
+  if (def.special?.startsWith('a2')) {
+    launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [],
+      penetration: def.id === 'a2_lanza' && !!def.armorIgnore };
   }
   const ev: GameEvent[] = [launch];
   // runas: quién estaba vivo antes del lanzamiento (para los efectos de remate)
@@ -1382,6 +1383,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     if (castOpts.relocation !== relocationStamp(s, u)) return fail('La carga de reposicionamiento ya no está disponible');
     slotUsed.uses = (slotUsed.uses ?? 0) + 1;
     moveNodeTo(ownNodeAt(s, u, castOpts.anchor!)!, at, ev);
+    const moved = ev.at(-1);
+    if (moved?.t === 'markMove') launch.runeVisual!.results.push({ index: ev.length - 1, at: moved.to, from: moved.from, node: moved.node });
     return { ok: true, events: ev };
   }
   if (def.id === 'z2_nueve_caminos') {
