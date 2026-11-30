@@ -12,7 +12,10 @@ import { MAX_SPELL_UPS, UPGRADES, tuned } from '../core/upgrades';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, spellOf } from '../core/combat/engine';
 import { runeOfferRow, runeStone, runesTab } from './runes';
 import { consequences, secretOpen } from '../content/branching';
-import { NODE_HINT, NODE_NAME, availableNodes, gearless, heroMaxHp, heroSpec, pendingOf, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { NODE_HINT, NODE_NAME, availableNodes, gearless, heroMaxHp, heroSpec, pendingOf, replaceRunes, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { EVOLUTIONS } from '../core/evolutions';
+import { RUNES2 } from '../core/runes2';
+import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { esc, mine, tip, ui } from './ctx';
 import { paceOf } from '../game/pace';
 import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
@@ -159,6 +162,7 @@ function bossCard(h: HeroSave, o: BossOption, i: number): string {
  * icono del hechizo, nombre de la mejora y lo que cambia (verde) frente a lo que tienes ahora.
  */
 export function shrineOptions(h: HeroSave): string {
+  if (ui.swapPick >= 0 && swapPanel(h)) return swapPanel(h);
   const opt = (i: number, icon: string, title: string, lines: string, foot: string, tipHtml = ''): string =>
     `<button class="raw evcard" data-act="bossreward" data-id="${i}" ${tipHtml ? tip(tipHtml) : ''}><b><span class="evico">${icon}</span>${title}</b><ul>${lines}</ul>${foot ? `<span class="votes">${foot}</span>` : ''}</button>`;
   return `<div class="evopts">${(h.bossOffer ?? []).map((o, i) => {
@@ -178,10 +182,38 @@ export function shrineOptions(h: HeroSave): string {
   }).join('')}</div>`;
 }
 
+/**
+ * Fase 4.0: con el máximo de habilidades, aprender una nueva obliga a sustituir una aprendida. Se elige cuál (con aviso de
+ * qué runas se trasladan y cuáles se pierden, calculado por replaceRunes) o se cancela: nada cambia hasta confirmar.
+ */
+export function swapPanel(h: HeroSave): string {
+  const o = h.bossOffer?.[ui.swapPick];
+  if (!o || o.kind !== 'spell' || !skillsFull(h)) return '';
+  const nu = SPELLS[o.id]!, max = redesignOf(h)!.maxSkills;
+  const rows = learnedOf(h).map((id) => {
+    const d = SPELLS[id]!, r = replaceRunes(h, id, o.id);
+    const runes = [...r.kept.map((x) => `<li class="up">Se traslada: ${esc(RUNES2[x]?.name ?? x)}</li>`), ...r.lost.map((x) => `<li class="down">Se pierde: ${esc(RUNES2[x]?.name ?? x)} (no encaja en ${esc(nu.name)})</li>`)].join('');
+    const ups = h.ups[id]?.length ? `<li class="down">Se pierden sus ${h.ups[id]!.length} mejoras</li>` : '';
+    return `<button class="raw evcard" data-act="swapgo" data-id="${esc(id)}"><b><span class="evico">${spellIcon(d, false)}</span>Sustituir ${esc(d.name)}</b><ul>${runes || '<li class="dim">No lleva runas</li>'}${ups}</ul></button>`;
+  }).join('');
+  return `<div class="panel loot boon"><div class="row"><h3>Tienes ${max} habilidades: ¿cuál sustituye ${esc(nu.name)}?</h3><span class="grow"></span><button data-act="swapcancel">Cancelar</button></div>
+  <div class="dim sm">Las habilidades básicas no se sustituyen. Las runas compatibles pasan a la habilidad nueva; las demás se pierden.</div><div class="evopts">${rows}</div></div>`;
+}
+
+/** Fase 4.0: evolución pendiente (tras los jefes de zona). */
+export function evolutionRow(run: RunState): string {
+  const h = mine(run);
+  if (!h?.evoOffer?.length) return '';
+  return `<div class="panel loot boon"><div class="row"><h3>🜂 Evolución de ${esc(CLASSES[h.cls].name)}: elige una</h3><span class="grow"></span><span class="dim sm">${(h.evolutions ?? []).length}/2 en la expedición</span></div>
+  <div class="dim sm">Cambia las reglas de tu clase hasta el final de la expedición. No ocupa ranuras de runa.</div>
+  <div class="evopts">${h.evoOffer.map((id, i) => { const e = EVOLUTIONS[id]!; return `<button class="raw evcard" data-act="evolve" data-id="${i}"><b><span class="evico">🜂</span>${esc(e.name)}</b><ul><li class="up">${esc(e.text)}</li></ul></button>`; }).join('')}</div></div>`;
+}
+
 /** Recompensa del jefe pendiente: mejora, mejora y hechizo nuevo. */
 export function bossRow(run: RunState): string {
   const h = mine(run);
   if (!h?.bossOffer) return '';
+  if (ui.swapPick >= 0 && swapPanel(h)) return swapPanel(h);
   // H4: el Santuario y la recompensa de jefe sin bendiciones disponibles ofrecen mejoras de hechizo
   const shrine = run.room?.kind === 'shrine', spells = h.bossOffer.some((o) => o.kind === 'spell');
   return `<div class="panel loot boon"><div class="row"><h3>${shrine ? '✨ Santuario: mejora un hechizo' : spells ? '👑 Recompensa: elige una' : '🔧 Mejora de hechizo: elige una'}</h3><span class="grow"></span></div>
@@ -250,7 +282,7 @@ export function boonRow(run: RunState): string {
 }
 
 /** Todo lo que el jugador tiene pendiente de elegir. */
-export const pendingRows = (run: RunState): string => `${run.phase === 'map' && run.report && !run.arena && ui.reportClosed !== run.report.stamp ? '' : runeOfferRow(run, true)}${boonRow(run)}${bossRow(run)}${stashRow(run)}${lootRow(run)}`;
+export const pendingRows = (run: RunState): string => `${run.phase === 'map' && run.report && !run.arena && ui.reportClosed !== run.report.stamp ? '' : runeOfferRow(run, true)}${boonRow(run)}${evolutionRow(run)}${bossRow(run)}${stashRow(run)}${lootRow(run)}`;
 
 /** Control para cambiar de sala: el anfitrión espera a que todos estén listos; los demás pulsan «Listo». */
 export function advanceBar(run: RunState, label: string, act = 'leavenode'): string {
@@ -297,7 +329,7 @@ export function statsModal(run: RunState): string {
   const h = run.heroes.find((x) => x.owner === ui.statsOf) ?? me ?? run.heroes[0];
   if (!h) return '';
   const tabs = `<div class="tabs stabs">${run.heroes.map((x, i) => `<button class="${ui.statsOf !== '*' && x === h ? 'on' : ''}" data-act="statsof" data-id="${esc(x.owner)}"><span class="p${i % 4}">${esc(x.name)}</span>${x === me ? ' (tú)' : ''}</button>`).join('')}${run.heroes.length > 1 ? `<button class="${ui.statsOf === '*' ? 'on' : ''}" data-act="statsof" data-id="*">👥 Comparar grupo</button>` : ''}</div>`;
-  const passive = (x: HeroSave): string => { const p = CLASS_PASSIVE[x.cls]; return p ? `<div class="passive"><b>${p.icon} Pasiva: ${esc(p.name)}</b><div class="sm">${esc(p.text)}</div></div>` : ''; };
+  const passive = (x: HeroSave): string => { const p = redesignOf(x)?.passive ?? CLASS_PASSIVE[x.cls]; return p ? `<div class="passive"><b>${p.icon} Pasiva: ${esc(p.name)}</b><div class="sm">${esc(p.text)}</div></div>` : ''; };
   if (ui.statsOf === '*') {
     const all = run.heroes.map((x) => ({ x, rows: statBreakdown(x) }));
     const keys = all[0]!.rows.map((r) => r.key);

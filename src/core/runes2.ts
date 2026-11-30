@@ -47,7 +47,19 @@ export type SpellTag =
 export interface RuneLimit { per: 'turn' | 'round' | 'combat'; n: number }
 
 /** Operaciones propias del 2.0 (además de las del sistema anterior). */
-export type Rune2Op = RuneOp | { op: 'selfHp'; v: number };
+export type Rune2Op = RuneOp | { op: 'selfHp'; v: number } | CircuitOp;
+
+/**
+ * Arquitecto 2.0: operaciones de las runas exclusivas sobre los campos de circuito de la habilidad (ver
+ * core/combat/circuits.ts). `add` suma al valor actual; si no, lo fija. `grant` da una acción auxiliar.
+ */
+export type CircuitField = 'nodeTurns' | 'nodeVolatile' | 'netReach' | 'netEcho' | 'cleanseOne' | 'protector' | 'fortress';
+export type CircuitOp = { op: 'circuit'; field: CircuitField; v: number; add?: boolean } | { op: 'grant'; spell: string };
+const CIRCUIT_TEXT: Record<CircuitField, (v: number) => string> = {
+  nodeTurns: (v) => `los nodos duran ${v} turnos`, nodeVolatile: (v) => `el nodo que desaparece hace ${v} de daño alrededor`,
+  netReach: (v) => `alcanza a ${v} casilla de la red`, netEcho: (v) => `repite la activación al ${Math.round(v * 100)}%`,
+  cleanseOne: () => 'quita un estado negativo', protector: (v) => `${v} de escudo al cruzar cada conductor`, fortress: (v) => `${Math.round(v * 100)}% de lo absorbido potencia la Lanza`,
+};
 
 export interface Rune2Def {
   /** id estable (con prefijo r2_: no se confunde con las runas del sistema anterior) */
@@ -79,8 +91,9 @@ export interface Rune2Def {
 const D = (d: Rune2Def): Rune2Def => d;
 
 /**
- * Catálogo inicial (18): 4 universales, 14 especializadas; 9 comunes, 6 raras, 3 legendarias; 10 de modificación y
- * 8 de transformación. Las exclusivas llegarán con cada rediseño de personaje (la infraestructura ya las admite).
+ * Catálogo (27): 4 universales, 14 especializadas y 9 exclusivas del Arquitecto Rúnico 2.0 (3 por habilidad básica:
+ * una común de modificación, una rara y una rara o legendaria de transformación). Las exclusivas de otras clases
+ * llegarán con su rediseño.
  */
 export const RUNE2_LIST: Rune2Def[] = [
   // ---------- universales ----------
@@ -120,6 +133,25 @@ export const RUNE2_LIST: Rune2Def[] = [
     text: 'El golpe rebota a 2 enemigos más (a 3 casillas) al 60%.', ops: [{ op: 'trigger', t: 'chain', v: 0.6, n: 2 }] }),
   D({ id: 'r2_supernova', name: 'Supernova', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['singleTarget'],
     text: 'El golpe a un objetivo estalla en un área cuadrada (radio 1) a daño completo. +1 PA.', ops: [{ op: 'mutate', m: 'nova', v: 1 }] }),
+  // ---------- exclusivas del Arquitecto Rúnico 2.0 (parámetros en core/combat/circuits.ts) ----------
+  D({ id: 'r2_a_persistencia', name: 'Persistencia', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_inscripcion'],
+    text: 'Tus nodos duran 1 turno propio más.', ops: [{ op: 'circuit', field: 'nodeTurns', v: 1, add: true }] }),
+  D({ id: 'r2_a_volatil', name: 'Volátil', family: 'materia', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_inscripcion'],
+    text: 'Cuando uno de tus nodos desaparece, hace 6 de daño a los enemigos pegados a él.', ops: [{ op: 'circuit', field: 'nodeVolatile', v: 6 }] }),
+  D({ id: 'r2_a_espacial', name: 'Espacial', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_inscripcion'],
+    text: 'Acción auxiliar (1 PA, una vez por turno): recoloca tu nodo más cercano.', ops: [{ op: 'grant', spell: 'a2_recolocar' }] }),
+  D({ id: 'r2_a_penetracion', name: 'Penetración', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_lanza'],
+    text: 'Lanza conductora ignora 2 de armadura (también en la red).', ops: [{ op: 'armorIgnore', v: 2 }] }),
+  D({ id: 'r2_a_resonancia', name: 'Resonancia', family: 'materia', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_lanza'],
+    text: 'La activación de red alcanza también a los enemigos pegados a los conductores y nodos.', ops: [{ op: 'circuit', field: 'netReach', v: 1 }] }),
+  D({ id: 'r2_a_doblepulso', name: 'Doble pulso', family: 'tiempo', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_lanza'],
+    text: 'La activación de red se repite al 50% sobre los mismos enemigos.', ops: [{ op: 'circuit', field: 'netEcho', v: 0.5 }] }),
+  D({ id: 'r2_a_refugio', name: 'Refugio', family: 'vida', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_bastion'],
+    text: 'Bastión también quita un estado negativo a cada protegido.', ops: [{ op: 'circuit', field: 'cleanseOne', v: 1 }] }),
+  D({ id: 'r2_a_protectora', name: 'Protectora', family: 'vida', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_bastion'],
+    text: 'El primer aliado que cruza cada uno de tus conductores en la ronda recibe 4 de escudo.', ops: [{ op: 'circuit', field: 'protector', v: 4 }] }),
+  D({ id: 'r2_a_fortaleza', name: 'Fortaleza', family: 'vida', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_bastion'],
+    text: 'El 25% del daño que absorben tus escudos de Bastión potencia tu siguiente Lanza conductora (máx. +6).', ops: [{ op: 'circuit', field: 'fortress', v: 0.25 }] }),
   D({ id: 'r2_eco', name: 'Eco', family: 'tiempo', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['damage'], excludes: ['summon'],
     text: 'Al empezar tu siguiente turno, la habilidad vuelve a golpear la misma casilla y su área al 50%.', ops: [{ op: 'trigger', t: 'echo', v: 0.5 }] }),
 ];
@@ -160,7 +192,7 @@ export function spellTags(s: SpellDef): Set<SpellTag> {
 
 /** ¿Admite runas esta habilidad? Solo las permanentes: no los consumibles, las acciones temporales ni las de objetos o enemigos. */
 export function runeEligible(s: SpellDef | undefined, slot?: { charges?: number; temp?: boolean }): boolean {
-  if (!s || s.route === 'item' || s.route === 'enemy') return false;
+  if (!s || s.route === 'item' || s.route === 'enemy' || s.route === 'aux') return false;
   if (slot?.charges !== undefined || slot?.temp) return false;
   return true;
 }
@@ -228,6 +260,8 @@ export interface Resolve2Trace { rune: string; name: string; slot: RuneSlotKind;
 
 function applyOp2(s: SpellDef, op: Rune2Op): string | null {
   if (op.op === 'selfHp') { s.selfDmg = (s.selfDmg ?? 0) + op.v; return `cuesta ${s.selfDmg} de vida`; }
+  if (op.op === 'circuit') { const v = op.add ? (s[op.field] ?? 0) + op.v : op.v; s[op.field] = v; return CIRCUIT_TEXT[op.field](v); }
+  if (op.op === 'grant') { s.grantAux = op.spell; return 'da una acción auxiliar'; }
   return applyRuneOp(s, op);
 }
 

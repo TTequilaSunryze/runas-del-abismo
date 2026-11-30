@@ -12,8 +12,9 @@ import { BLESSINGS, BOON_MODS } from '../core/boonmods';
 import { CLASSES, MAX_LEVEL, PLAYABLE, canPickRoute } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
 import { MAX_SPELL_UPS, UPGRADES, canUpgrade, tuned } from '../core/upgrades';
-import { RARITY2_CSS, RUNES2, cleanSkillRunes, runeEligible, type SkillRunes } from '../core/runes2';
-import { EVOLUTIONS, cleanEvolutions } from '../core/evolutions';
+import { RARITY2_CSS, RUNES2, cleanSkillRunes, placeProblem, resolveSkill, runeEligible, type SkillRunes } from '../core/runes2';
+import { EVOLUTIONS, EVOLUTIONS_PER_RUN, cleanEvolutions, evolutionsOf } from '../core/evolutions';
+import { REDESIGNS, learnablePool, learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { fitsSkills, makeOffer2, rejectGold, runeAction2, type Rune2Action, type SkillView } from './runes2Loot';
 import { makeHero } from '../core/classes/factory';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, createCombat, current, endTurn, summon as engineSummon, type CombatSetup, type UnitSpec } from '../core/combat/engine';
@@ -95,8 +96,15 @@ export interface HeroSave {
    * al héroe como del 2.0 (en ese caso `runes` y `runeBag` quedan vacíos).
    */
   skillRunes?: Record<string, SkillRunes>;
-  /** Evoluciones mayores obtenidas (ids de core/evolutions.ts; sin evoluciones todavía) */
+  /** Evoluciones mayores obtenidas (ids de core/evolutions.ts) */
   evolutions?: string[];
+  /** Evoluciones que puede elegir ahora (tras los jefes de zona 1 y 2) */
+  evoOffer?: string[] | null;
+  /**
+   * Versión de la clase: 2 = rediseño (core/classes/redesign.ts; Arquitecto Rúnico 2.0). Sin ella, el kit de siempre:
+   * así las expediciones antiguas conservan su personaje.
+   */
+  classV?: 2;
   /** reliquias personales: sistema retirado. Las partidas antiguas las migran a runas al cargar (queda vacía). */
   relics: string[];
   /** habilidades extra de bendición (ids de SPELLS) y la oferta pendiente */
@@ -392,7 +400,12 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
     const noKit = Array.from({ length: Math.min(4, h.mastery) }, (_, i) => i + 1).filter((i) => !CLASSES[h.cls].routes[i]).length;
     h.gold = noKit * 25;
     // runa inicial: tres comunes a elegir (2.0: compatibles con las habilidades del héroe; si no, universales)
-    if (run.runeSys === 2) { h.skillRunes = {}; h.evolutions = []; queueOffer(h, makeOffer2(runeBox(run), h, runeSkills(h), 'start')); }
+    if (run.runeSys === 2) {
+      h.skillRunes = {}; h.evolutions = [];
+      // Fase 4.0: las clases rediseñadas usan su versión nueva en las expediciones del Sistema Rúnico 2.0
+      if (REDESIGNS[h.cls]) h.classV = 2;
+      queueOffer(h, makeOffer2(runeBox(run), h, runeSkills(h), 'start'));
+    }
     else queueOffer(h, makeOffer(runeBox(run), h, 'start'));
     // Maldición persistente: a cambio de la vida, una runa más para empezar
     if (run.mods.includes('maldicion')) giveRuneOffer(run, h, 'event');
@@ -493,7 +506,8 @@ const modsOn = (h: Pick<HeroSave, 'boons'>, spell: string): string[] => h.boons.
 /** Veces que ya se ha mejorado un hechizo en esta partida (bendiciones y mejoras). */
 export const upCount = (h: Pick<HeroSave, 'boons' | 'ups'>, spell: string): number => modsOn(h, spell).length + (h.ups[spell]?.length ?? 0);
 /** Hechizos únicos de la clase del héroe (el pool del que aprende) que aún no tiene. */
-export function newSpellPool(h: Pick<HeroSave, 'cls' | 'boons' | 'routes' | 'level'>): string[] {
+export function newSpellPool(h: Pick<HeroSave, 'cls' | 'boons' | 'routes' | 'level' | 'classV'>): string[] {
+  if (redesignOf(h)) return learnablePool(h);
   const owned = new Set(heroSpec({ ...h, owner: '', name: '', equip: {} } as Build).spells.map((sp) => sp.id));
   return [...new Set(patronsOf(h.cls).flatMap((p) => p.spells))].filter((id) => !!SPELLS[id] && SPELLS[id]!.route === 'boon' && !BOON_MODS[id] && !BLESSINGS[id] && !h.boons.includes(id) && !owned.has(id));
 }
@@ -507,6 +521,9 @@ export function upgradeChoices(h: HeroSave, id: string): string[] {
   const generic = Object.keys(UPGRADES).filter((up) => canUpgrade(def, have, up));
   return generic;
 }
+
+/** Fase 4.0: probabilidad de que un tesoro ofrezca una habilidad a una clase rediseñada (provisional). */
+export const TREASURE_SKILL_CHANCE = 0.35;
 
 /** Opciones que ve cada jugador en las ofertas de hechizos y bendiciones: siempre 3 como máximo, en todas las salas. */
 export const OFFER_BASE = 3;
@@ -530,6 +547,8 @@ export function offerBoon(run: RunState, h: HeroSave, size = offerSize(h)): bool
  * (`am_*`). Solo las que encajan con lo que lleva: las que modifican una habilidad concreta exigen tenerla.
  */
 export function blessingPool(h: HeroSave): string[] {
+  // las clases rediseñadas no usan las bendiciones de su versión anterior (sus jefes dan evoluciones)
+  if (redesignOf(h)) return [];
   const have = new Set(heroSpec(h).spells.map((sp) => sp.id));
   const ok = (id: string): boolean => {
     if (h.boons.includes(id)) return false;
@@ -546,7 +565,45 @@ export const shrineSize = (run: RunState, h: HeroSave): number => Math.max(2, of
 
 /** H4: recompensa de jefe (y de los eventos que la imitan): una bendición de clase; si no queda ninguna, una mejora de hechizo. */
 export function offerBossReward(run: RunState, h: HeroSave): void {
+  if (redesignOf(h)) { if (!offerEvolution(h)) h.bossOffer = skillOffer(run, h); return; }
   if (!offerBoon(run, h)) h.bossOffer = buildBossOffer(run, h);
+}
+
+/** Fase 4.0: elección de evolución (tras los jefes de zona; como mucho EVOLUTIONS_PER_RUN por expedición). */
+export function offerEvolution(h: HeroSave): boolean {
+  if (h.evoOffer?.length) return true;
+  const have = h.evolutions ?? [];
+  if (!redesignOf(h) || have.length >= EVOLUTIONS_PER_RUN) return false;
+  const left = evolutionsOf(h.cls).map((e) => e.id).filter((id) => !have.includes(id));
+  if (!left.length) return false;
+  h.evoOffer = left;
+  return true;
+}
+
+/**
+ * Fase 4.0: oferta de «habilidad nueva o mejora» de las clases rediseñadas (segundo combate, tienda, tesoros y jefes sin
+ * evolución): hasta 2 habilidades avanzadas por aprender y el resto, mejoras de las que tiene.
+ */
+export function skillOffer(run: RunState, h: HeroSave, size = OFFER_BASE): BossOption[] {
+  const spells: BossOption[] = shuffle(run, learnablePool(h)).slice(0, Math.min(2, size - 1)).map((id) => ({ kind: 'spell', id }));
+  const ups = buildBossOffer(run, h, { size }).filter((o) => o.kind === 'up');
+  const out = [...spells, ...ups.slice(0, size - spells.length)];
+  return out.length ? out : buildBossOffer(run, h, { size });
+}
+
+/**
+ * Fase 4.0: qué pasa con las runas al sustituir `from` por `to` (sin cambiar nada): las compatibles se trasladan a la
+ * habilidad nueva y las demás se pierden. La usan la interfaz (aviso) y la acción (traslado), con el mismo cálculo.
+ */
+export function replaceRunes(h: HeroSave, from: string, to: string): { kept: string[]; lost: string[]; runes: SkillRunes } {
+  const sr = h.skillRunes?.[from] ?? {}, out: SkillRunes = {}, kept: string[] = [], lost: string[] = [];
+  const def = SPELLS[to];
+  for (const k of ['mod', 'tf'] as const) {
+    const id = sr[k];
+    if (!id) continue;
+    if (def && !placeProblem(RUNES2[id], def, h.cls, out)) { out[k] = id; kept.push(id); } else lost.push(id);
+  }
+  return { kept, lost, runes: out };
 }
 
 /**
@@ -575,6 +632,7 @@ export function pendingOf(run: RunState, h: HeroSave): string[] {
   if (run.offers[h.owner]) out.push('botín');
   if (h.bossOffer) out.push(run.room?.kind === 'shrine' ? 'mejora del santuario' : 'recompensa');
   if (h.boonOffer) out.push('bendición');
+  if (h.evoOffer?.length) out.push('evolución');
   if (h.runeOffers?.length) out.push(h.runeOffers[0]!.src === 'start' ? 'runa inicial' : 'runa');
   out.push(...roomPending(run, h));
   return out;
@@ -613,7 +671,7 @@ export const healOf = (run: RunState, _h: HeroSave, base: number): number => bas
 
 export const priceOf = (run: RunState, base: number): number => Math.round(base * (run.asc >= 4 ? 1.25 : 1) * (run.mods.includes('codicia') ? 2 : 1));
 
-type Build = Pick<HeroSave, 'cls' | 'name' | 'owner' | 'routes' | 'level' | 'equip'> & { kit?: string[]; boon?: Stats; ups?: Record<string, string[]>; runes?: string[]; relics?: string[]; boons?: string[]; bag2?: Record<string, number>; souls?: number; soulBank?: number; skillRunes?: Record<string, SkillRunes>; evolutions?: string[] };
+type Build = Pick<HeroSave, 'cls' | 'name' | 'owner' | 'routes' | 'level' | 'equip'> & { classV?: 2; kit?: string[]; boon?: Stats; ups?: Record<string, string[]>; runes?: string[]; relics?: string[]; boons?: string[]; bag2?: Record<string, number>; souls?: number; soulBank?: number; skillRunes?: Record<string, SkillRunes>; evolutions?: string[] };
 
 /** El héroe listo para combatir: clase, nivel, equipo y mejoras. */
 export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
@@ -624,6 +682,9 @@ export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
   const pat = patronBonus(h.boons ?? []);
   const u = makeHero({ cls: h.cls, name: h.name, owner: h.owner, routes: h.routes, kit: h.kit, pos, level: h.level, bonus: [...Object.values(h.equip).map((i) => i.stats), h.boon, ...rb.stats, ...pat.stats] });
   u.runes = runes;
+  // Fase 4.0: clase rediseñada: sus 3 habilidades básicas (las aprendidas llegan con `boons`) y el rasgo de su mecánica
+  const rd = redesignOf(h);
+  if (rd) { u.spells = rd.start.map((id) => ({ id, cd: 0 })); traits.push(rd.trait); }
   for (const t of rb.traits) if (!traits.includes(t)) traits.push(t);
   for (const t of pat.traits) if (!traits.includes(t)) traits.push(t);
   // Carcelero: las almas de toda la partida dan armadura (+1 cada 5)
@@ -659,6 +720,12 @@ export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
     }
     const evo = cleanEvolutions(h.evolutions, h.cls);
     if (evo.length) { u.evolutions = evo; for (const id of evo) EVOLUTIONS[id]?.unit?.(u); }
+    // runas que dan una acción auxiliar (Espacial): se añade una vez, sin ranuras propias
+    for (const sp of [...u.spells]) {
+      const c: SkillRunes | undefined = u.runeSlots[sp.id];
+      const aux = c ? resolveSkill(tuned(SPELLS[sp.id]!, sp), c, h.cls, evo).grantAux : undefined;
+      if (aux && SPELLS[aux] && !u.spells.some((x) => x.id === aux)) u.spells.push({ id: aux, cd: 0 });
+    }
   }
   return u;
 }
@@ -1257,6 +1324,8 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     enterRoom(run, 'rest');
   } else if (node === 'treasure') {
     enterRoom(run, 'chest');
+    // Fase 4.0: en los tesoros, las clases rediseñadas pueden encontrar una habilidad (azar de las runas: no altera el mapa)
+    for (const h of run.heroes) if (redesignOf(h) && !h.bossOffer && learnablePool(h).length && rand(runeBox(run)) < TREASURE_SKILL_CHANCE) h.bossOffer = skillOffer(run, h);
   } else if (node === 'forge') {
     enterRoom(run, 'forge');
   } else if (node === 'altar') {
@@ -1349,6 +1418,11 @@ export function loadable(run: RunState | null): run is RunState {
 export function migrateRun(run: RunState): boolean {
   let changed = false;
   for (const h of run.heroes) { const hp = heroMaxHp(h); if (migrateRunes(h)) { changed = true; h.hp = Math.max(1, Math.min(heroMaxHp(h), h.hp + Math.max(0, heroMaxHp(h) - hp))); } }
+  // Fase 4.0: versión de clase y evoluciones pendientes (sin borrar progreso: solo se descarta lo que no existe)
+  for (const h of run.heroes) {
+    if (h.classV !== undefined && (h.classV !== 2 || !REDESIGNS[h.cls] || !h.skillRunes)) { delete h.classV; changed = true; }
+    if (h.evoOffer) { const ok = h.evoOffer.filter((id) => EVOLUTIONS[id]?.cls === h.cls && !(h.evolutions ?? []).includes(id)); if (ok.length !== h.evoOffer.length) { h.evoOffer = ok.length ? ok : null; changed = true; } }
+  }
   // tiendas guardadas con una reliquia a la venta: se retira la oferta
   if (run.shop?.some((sl) => sl.relic)) { run.shop = run.shop.filter((sl) => !sl.relic); changed = true; }
   return changed;
@@ -1427,7 +1501,8 @@ export function finishFight(run: RunState): void {
     if (run.kind === 'boss' && flawless && run.flags.includes(`promesa_${run.zone}`)) { const l = runeLoot(h, giveRuneOffer(run, h, 'event', true)); if (l) { extra.push(`${h.name} (promesa): ${l.name}`); loot.push(l); } }
     // Fase 1.2 (mapa compacto): progresión temprana con las recompensas que ya existen. Una vez por zona (banderas).
     if (early === 'rune' && rk === 'combat') { const el = runeLoot(h, runeReward(run, h, 'combat')); if (el) { extra.push(`${h.name}: ${el.name}`); loot.push(el); } }
-    if (early === 'up' && !h.bossOffer) {
+    if (early === 'up' && !h.bossOffer && redesignOf(h)) { h.bossOffer = skillOffer(run, h, COMPACT.upgradeChoices + 1); extra.push(`${h.name}: elige una habilidad nueva o una mejora`); }
+    else if (early === 'up' && !h.bossOffer) {
       const all = buildBossOffer(run, h, { size: COMPACT.upgradeChoices }), ups = all.filter((o) => o.kind === 'up');
       h.bossOffer = ups.length >= COMPACT.upgradeChoices ? ups.slice(0, COMPACT.upgradeChoices) : all;
       extra.push(`${h.name}: elige una mejora de habilidad`);
@@ -1490,8 +1565,8 @@ export function advanceZone(run: RunState): void {
     // la recompensa del jefe vencido: cada uno elige su bendición de clase en la Sala de los Pactos, al empezar la zona
     // (si ya no le queda ninguna, una mejora de hechizo). La reliquia de grupo se vota al salir de la sala.
     const relic = RELIC_EVENTS[run.zone - 1];
-    for (const h of run.heroes) if (!h.boonOffer && !h.bossOffer) offerBossReward(run, h);
-    if (run.heroes.some((h) => h.boonOffer || h.bossOffer)) {
+    for (const h of run.heroes) if (!h.boonOffer && !h.bossOffer && !h.evoOffer?.length) offerBossReward(run, h);
+    if (run.heroes.some((h) => h.boonOffer || h.bossOffer || h.evoOffer?.length)) {
       run.room = { kind: 'blessing', zone: run.zone, ...(relic ? { relic: relic.id } : {}) };
       run.phase = 'room';
       run.stamp++;
@@ -1618,7 +1693,8 @@ export type MetaAction =
   | { a: 'drop'; idx: number }
   | { a: 'buy'; idx: number }
   | { a: 'potion' }
-  | { a: 'bossreward'; idx: number }
+  | { a: 'bossreward'; idx: number; replace?: string }
+  | { a: 'evolve'; idx: number }
   | { a: 'boon'; idx: number }
   | ({ a: 'rune' } & RuneOp)
   | { a: 'ready' }
@@ -1732,9 +1808,10 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
       if (slot.upgrade) {
         if (slot.boughtBy?.includes(owner)) return 'Ya compraste tu mejora en esta visita';
         if (h.bossOffer) return 'Elige antes la recompensa que tienes pendiente';
-        const ups = buildBossOffer(run, h, { size: 2 }).filter((o) => o.kind === 'up');
+        // Fase 4.0: las clases rediseñadas también encuentran aquí habilidades nuevas
+        const ups = redesignOf(h) ? skillOffer(run, h, 3).filter((o) => o.kind === 'up' || o.kind === 'spell') : buildBossOffer(run, h, { size: 2 }).filter((o) => o.kind === 'up');
         if (!ups.length) return 'No te quedan mejoras para tus habilidades';
-        h.bossOffer = ups.slice(0, 2);
+        h.bossOffer = ups.slice(0, redesignOf(h) ? 3 : 2);
         h.gold -= slot.price;
         (slot.boughtBy ??= []).push(owner);
         break;
@@ -1751,10 +1828,33 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
       if (!o) return 'No tienes recompensa del jefe pendiente';
       if (o.kind === 'up') {
         if (BOON_MODS[o.up]) h.boons.push(o.up); else (h.ups[o.spell] ??= []).push(o.up);
+      } else if (o.kind === 'spell' && redesignOf(h)) {
+        // Fase 4.0: aprender una habilidad avanzada; con el máximo, sustituyendo una aprendida (todo o nada)
+        if (!learnablePool(h).includes(o.id)) return 'Ya conoces esa habilidad';
+        if (skillsFull(h)) {
+          if (!a.replace) return 'Tienes el máximo de habilidades: elige cuál sustituir';
+          if (!learnedOf(h).includes(a.replace)) return 'Solo se pueden sustituir las habilidades aprendidas';
+          const moved = replaceRunes(h, a.replace, o.id);
+          h.boons = h.boons.map((b) => (b === a.replace ? o.id : b));
+          if (h.skillRunes) { delete h.skillRunes[a.replace]; if (moved.runes.mod || moved.runes.tf) h.skillRunes[o.id] = moved.runes; }
+          delete h.ups[a.replace];
+        } else h.boons.push(o.id);
       } else if (o.kind === 'spell') { if (!h.boons.includes(o.id)) h.boons.push(o.id); }
       else if (o.kind === 'gold') h.gold += o.amount;
       else h.hp = Math.min(heroMaxHp(h), h.hp + Math.ceil(heroMaxHp(h) * 0.5));
       h.bossOffer = null;
+      break;
+    }
+    case 'evolve': {
+      const o = h.evoOffer;
+      if (!o?.length) return 'No tienes ninguna evolución pendiente';
+      const id = o[a.idx];
+      if (!id || !EVOLUTIONS[id] || EVOLUTIONS[id]!.cls !== h.cls) return 'Opción no válida';
+      const have = (h.evolutions ??= []);
+      if (have.includes(id)) return 'Ya tienes esa evolución';
+      if (have.length >= EVOLUTIONS_PER_RUN) return 'Ya tienes todas las evoluciones de la expedición';
+      have.push(id);
+      h.evoOffer = null;
       break;
     }
     case 'boon': {
@@ -1868,7 +1968,8 @@ function labHeroes(run: RunState): UnitSpec[] {
   return run.heroes.map((h) => {
     const u = heroSpec(h, { x: 2, y: 4 });
     u.hp = u.maxHp;
-    u.spells = catalogSpells(h.cls).map((id) => ({ id, cd: 0 }));
+    const rd = redesignOf(h);
+    u.spells = (rd ? [...rd.start, ...rd.learnable] : catalogSpells(h.cls)).map((id) => ({ id, cd: 0 }));
     if (labOn(run, 'god')) u.traits = [...(u.traits ?? []), 'labgod'];
     return u;
   });

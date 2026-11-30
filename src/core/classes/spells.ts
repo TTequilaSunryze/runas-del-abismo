@@ -151,6 +151,27 @@ export interface SpellDef {
   summon?: { kind: string; name: string; hpPct: number; armor: number; ap: number; mp: number; initiative: number; spell: string };
   /** Runas: estados extra que aplica cada golpe (los añade core/runes.ts, nunca las definiciones base) */
   runeStatus?: Array<{ kind: StatusKind; turns: number; stacks: number }>;
+  // ---------- Arquitecto 2.0 (core/combat/circuits.ts) ----------
+  /** también se puede lanzar sobre un nodo propio para activar su red */
+  netMode?: boolean;
+  /** solo sobre un nodo propio */
+  needNode?: boolean;
+  /** turnos propios que dura el nodo que coloca */
+  nodeTurns?: number;
+  /** Volátil: daño a los enemigos pegados cuando un nodo desaparece */
+  nodeVolatile?: number;
+  /** Resonancia: la activación alcanza también a los enemigos a esta distancia de la red */
+  netReach?: number;
+  /** Doble pulso: repite el efecto ofensivo de la activación a esta fracción */
+  netEcho?: number;
+  /** Refugio: quita un estado negativo al protegido */
+  cleanseOne?: number;
+  /** Protectora: escudo al primer aliado que cruza cada conductor en la ronda */
+  protector?: number;
+  /** Fortaleza: fracción del daño absorbido por sus escudos que potencia la siguiente Lanza */
+  fortress?: number;
+  /** Espacial: la habilidad da esta acción auxiliar (id de SPELLS) */
+  grantAux?: string;
   /** Runas: daño extra contra objetivos con estos estados */
   runeBonusVs?: Array<{ kind: StatusKind; dmg: number }>;
   /** Runas: efectos de combate que ejecuta core/combat/runefx.ts (uno por tipo) */
@@ -332,6 +353,17 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 'desvanecer', name: 'Desvanecerse', route: 'base', ap: 3, cd: 4, range: [0, 0], los: false, target: 'self', buff: { kind: 'invis', turns: 2 }, text: 'Invisible este turno y el siguiente: no te pueden apuntar ni placar. Atacar te hace visible.' }),
     // ---------- Consumibles ----------
     // --- v15: Arquitecto Rúnico (glifos y escudos, daño mágico) ---
+    // ---------- Arquitecto Rúnico 2.0: circuitos (ver core/combat/circuits.ts; parámetros en CIRCUIT) ----------
+    S({ id: 'a2_inscripcion', name: 'Inscripción rúnica', route: 'base', ap: 2, cd: 0, range: [1, 4], los: true, target: 'ground', special: 'a2node', nodeTurns: 3, text: 'Coloca un nodo durante 3 turnos propios (máximo 4: el quinto sustituye al más antiguo). Los nodos alineados a 4 casillas o menos, sin obstáculos entre ellos, se conectan.' }),
+    S({ id: 'a2_lanza', name: 'Lanza conductora', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'enemy', dmg: [8, 10], special: 'a2lance', netMode: true, text: 'Sobre un enemigo: 8-10 de daño. Sobre un nodo propio: 6 de daño a cada enemigo sobre su red conectada.' }),
+    S({ id: 'a2_bastion', name: 'Bastión rúnico', route: 'base', ap: 2, cd: 0, perTurn: 1, range: [0, 4], los: true, target: 'ally', shield: 8, special: 'a2bastion', netMode: true, text: 'Sobre ti o un aliado: 8 de escudo. Sobre un nodo propio: 6 de escudo a cada aliado sobre su red conectada. Una vez por turno.' }),
+    S({ id: 'a2_pulso', name: 'Pulso gravitatorio', route: 'boon', ap: 2, cd: 1, range: [0, 6], los: false, target: 'ground', special: 'a2pulse', needNode: true, text: 'Elige un nodo propio: los enemigos a 2 casillas o menos se acercan una casilla hacia él (élites y jefes resisten).' }),
+    S({ id: 'a2_sobrecarga', name: 'Sobrecarga', route: 'boon', ap: 3, cd: 2, range: [0, 6], los: false, target: 'ground', special: 'a2overload', needNode: true, text: 'Destruye los nodos de la red elegida: cada uno estalla (12 de daño a 1 casilla). Un enemigo recibe como mucho dos explosiones.' }),
+    S({ id: 'a2_transposicion', name: 'Transposición rúnica', route: 'boon', ap: 2, cd: 1, range: [1, 12], los: false, target: 'ground', special: 'a2swap', needNode: true, text: 'Te teletransportas a un nodo propio que no tenga a nadie encima.' }),
+    S({ id: 'a2_ciudadela', name: 'Ciudadela', route: 'boon', ap: 3, cd: 2, range: [0, 6], los: false, target: 'ground', special: 'a2citadel', needNode: true, text: 'Los aliados sobre la red elegida reciben 10 de escudo y el siguiente impacto que reciban se reduce en 2.' }),
+    S({ id: 'a2_sello', name: 'Sello de inercia', route: 'boon', ap: 2, cd: 1, range: [0, 6], los: false, target: 'ground', special: 'a2seal', needNode: true, text: 'Durante una ronda, el primer enemigo que cruce la red elegida recibe 5 de daño y pierde 1 PM.' }),
+    S({ id: 'a2_prisma', name: 'Prisma rúnico', route: 'boon', ap: 2, cd: 0, perTurn: 1, range: [0, 6], los: false, target: 'ground', special: 'a2prism', needNode: true, text: 'Convierte un nodo propio en prisma: puede conectarse también en diagonal (mismo límite de distancia, respetando obstáculos).' }),
+    S({ id: 'a2_recolocar', name: 'Recolocar nodo', route: 'aux', ap: 1, cd: 0, perTurn: 1, range: [1, 4], los: true, target: 'ground', special: 'a2move', text: 'Acción auxiliar (runa Espacial): mueve tu nodo más cercano a la casilla elegida, conservando su duración. Una vez por turno.' }),
     S({ id: 'r_glifo', name: 'Glifo fulminante', route: 'base', ap: 2, cd: 0, range: [1, 4], los: true, target: 'ground', dmg: [6, 8], special: 'glyph', text: 'Dibuja un glifo en la casilla durante 2 turnos. Si un enemigo lo pisa (o ya está encima), explota: daña y le quita 1 PM (Ralentizado 1 turno). Máximo 6 glifos.' }),
     S({ id: 'r_barrera', name: 'Barrera cinética', route: 'base', ap: 2, cd: 1, range: [0, 3], los: true, target: 'ally', shield: 12, status: { kind: 'kinetic', turns: 1 }, special: 'barrier', text: 'Da 12 de escudo a ti o a un aliado. Mientras le dure el escudo, quien le golpee cuerpo a cuerpo retrocede 1 casilla.' }),
     S({ id: 'r_lanza', name: 'Lanza de energía', route: 'base', ap: 2, cd: 0, perTurn: 2, range: [2, 5], los: true, target: 'enemy', dmg: [7, 9], armorIgnore: 2, text: 'Haz de luz enfocado: perfora la armadura del objetivo (ignora 2 puntos). Hasta 2 veces por turno.' }),

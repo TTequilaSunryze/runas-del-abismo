@@ -1,0 +1,57 @@
+/**
+ * Rediseños de clase (versión 2 de cada personaje).
+ *
+ * Un héroe con `classV: 2` (HeroSave) usa el kit rediseñado de su clase: 3 habilidades básicas fijas, un repertorio de
+ * habilidades avanzadas que se aprenden durante la expedición (se guardan en `boons`, como las habilidades de bendición) y
+ * un máximo de habilidades. Los héroes sin `classV` (partidas antiguas o expediciones clásicas) conservan su kit de
+ * siempre: aquí no se toca nada de la versión anterior.
+ */
+import type { ClassId } from '../state';
+
+export interface ClassRedesign {
+  cls: ClassId;
+  /** habilidades básicas (siempre las tiene; no se pueden sustituir) */
+  start: string[];
+  /** habilidades avanzadas que puede aprender */
+  learnable: string[];
+  /** máximo de habilidades (básicas + aprendidas) */
+  maxSkills: number;
+  /** rasgo de su mecánica de clase */
+  trait: string;
+  /** pasiva de la versión 2 (sustituye a la de CLASS_PASSIVE en la interfaz) */
+  passive: { name: string; icon: string; text: string };
+}
+
+export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
+  arquitecto: {
+    cls: 'arquitecto',
+    start: ['a2_inscripcion', 'a2_lanza', 'a2_bastion'],
+    learnable: ['a2_pulso', 'a2_sobrecarga', 'a2_transposicion', 'a2_ciudadela', 'a2_sello', 'a2_prisma'],
+    maxSkills: 6,
+    trait: 'circuitos',
+    passive: { name: 'Geometría Bélica', icon: '🔶', text: 'Al empezar tu turno sobre tu red o junto a uno de tus nodos: +4 de escudo. La primera activación de tu red en cada turno tiene +2 a su efecto principal.' },
+  },
+};
+
+/** Rediseño que usa el héroe, si lo tiene. */
+export const redesignOf = (h: { cls: string; classV?: number }): ClassRedesign | undefined => (h.classV === 2 ? REDESIGNS[h.cls as ClassId] : undefined);
+/** Habilidades aprendidas del rediseño (en el orden en que se aprendieron). */
+export const learnedOf = (h: { cls: string; classV?: number; boons: readonly string[] }): string[] => {
+  const r = redesignOf(h);
+  return r ? h.boons.filter((b) => r.learnable.includes(b)) : [];
+};
+/** Habilidades del rediseño que el héroe tiene (básicas + aprendidas). */
+export const skillsOf = (h: { cls: string; classV?: number; boons: readonly string[] }): string[] => {
+  const r = redesignOf(h);
+  return r ? [...r.start, ...learnedOf(h)] : [];
+};
+/** Habilidades avanzadas que aún puede aprender. */
+export const learnablePool = (h: { cls: string; classV?: number; boons: readonly string[] }): string[] => {
+  const r = redesignOf(h);
+  return r ? r.learnable.filter((id) => !h.boons.includes(id)) : [];
+};
+/** ¿Necesita sustituir una habilidad para aprender otra? */
+export const skillsFull = (h: { cls: string; classV?: number; boons: readonly string[] }): boolean => {
+  const r = redesignOf(h);
+  return !!r && skillsOf(h).length >= r.maxSkills;
+};

@@ -2,6 +2,7 @@
 // El jefe tiene dos fases, invoca refuerzos y pilares que lo curan.
 import { SPELLS, type SpellDef } from '../classes/spells';
 import type { CombatState, GameEvent, Pos, Unit } from '../state';
+import { circuitLinks, circuitPlan, maxNodes, nodeAt, nodesOf } from './circuits';
 import { LATE_ROUND, apCost, applyStatus, cast, castProblem, current, endTurn, hasTrait, heal, move, spellOf, strike, summon, type UnitSpec } from './engine';
 import { alive, dist, hasLineOfSight, isFree, reachable, same } from './grid';
 import { addMark, coneCells, dirOf, marksOf, removeMark } from './marks';
@@ -368,6 +369,42 @@ function pillarTurn(s: CombatState, u: Unit, ev: GameEvent[]): void {
   if (boss && s.round < LATE_ROUND) heal(boss, boss.maxHp * PILLAR_HEAL, ev);
 }
 
+/**
+ * Arquitecto 2.0 (adaptación mínima para que los agentes jueguen con sentido): nodos cerca de los enemigos y conectados,
+ * activaciones de red cuando alcanzan a varios y modalidad directa si no. Las puntuaciones son orientativas.
+ */
+function champCircuit(s: CombatState, u: Unit, d: SpellDef, foes: Unit[], allies: Unit[], consider: (d: SpellDef, at: Pos, score: number) => void): void {
+  const sp = d.special!, nodes = nodesOf(s, u.id), sum = (at: Pos, kind: 'dmg' | 'shield'): number => (circuitPlan(s, u, d, at)?.targets ?? []).filter((t) => t.kind === kind).reduce((a, t) => a + t.amount, 0);
+  const near = (p: Pos): number => Math.min(99, ...foes.map((f) => dist(f.pos, p)));
+  if (sp === 'a2node') {
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+      const at = { x, y }, dd = dist(u.pos, at);
+      if (dd < d.range[0] || dd > d.range[1] || nodeAt(s, at)) continue;
+      const plan = circuitPlan(s, u, d, at)!;
+      const onNet = foes.filter((f) => plan.cells.some((c) => same(c, f.pos))).length;
+      consider(d, at, (nodes.length < maxNodes(u) ? 4 : 1) + plan.links.length * 2 + onNet * 3 - Math.min(4, near(at)) * 0.5);
+    }
+  } else if (sp === 'a2lance') {
+    for (const f of foes) consider(d, f.pos, (d.dmg![0] + d.dmg![1]) / 2);
+    for (const m of nodes) consider(d, m.pos, sum(m.pos, 'dmg') * 1.1);
+  } else if (sp === 'a2bastion' || sp === 'a2citadel') {
+    const need = (a: Unit): boolean => a.shield === 0 && (a.hp < a.maxHp || near(a.pos) <= 2);
+    if (sp === 'a2bastion') for (const a of allies.filter(need)) consider(d, a.pos, (d.shield ?? 0) * 0.7);
+    for (const m of nodes) { const t = (circuitPlan(s, u, d, m.pos)?.targets ?? []).filter((x) => { const a = s.units.find((y) => y.id === x.unit); return !!a && need(a); }); consider(d, m.pos, t.reduce((acc, x) => acc + x.amount, 0) * 0.7); }
+  } else if (sp === 'a2overload') {
+    for (const m of nodes) consider(d, m.pos, sum(m.pos, 'dmg') * 0.9 - 4);
+  } else if (sp === 'a2seal') {
+    for (const m of nodes) { const plan = circuitPlan(s, u, d, m.pos)!; consider(d, m.pos, foes.filter((f) => plan.cells.some((c) => dist(c, f.pos) <= 2)).length * 3); }
+  } else if (sp === 'a2pulse') {
+    for (const m of nodes) consider(d, m.pos, (circuitPlan(s, u, d, m.pos)?.targets.length ?? 0) * 3);
+  } else if (sp === 'a2swap') {
+    if (u.hp < u.maxHp * 0.45) for (const m of nodes) if (near(m.pos) > near(u.pos) + 1) consider(d, m.pos, 16);
+  } else if (sp === 'a2prism') {
+    const now = circuitLinks(s, u).length;
+    for (const m of nodes) if (m.sub !== 'prism') consider(d, m.pos, ((circuitPlan(s, u, d, m.pos)?.links.length ?? 0) - now) * 3);
+  }
+}
+
 /** Lanza lo mejor que tenga a mano: primero ayuda a un aliado malherido, luego el hechizo que más daño haga. */
 function champCast(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
   const defs = u.spells.filter((sp) => sp.cd === 0).map((sp) => spellOf(u, sp.id)!).filter((d) => d && apCost(u, d.id, s) <= u.ap);
@@ -384,6 +421,8 @@ function champCast(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
     const avgD = d.dmg ? (d.dmg[0] + d.dmg[1]) / 2 : 0;
     const adj = (p: Pos, r = 1): Unit[] => foes.filter((f) => Math.max(Math.abs(f.pos.x - p.x), Math.abs(f.pos.y - p.y)) <= r);
     const sp = d.special;
+    // Arquitecto 2.0: valora con circuitPlan (el mismo cálculo que el motor y la previsualización)
+    if (sp?.startsWith('a2')) { champCircuit(s, u, d, foes, allies, consider); continue; }
     if (sp === 'fatuo') { if (foes.some((f) => dist(f.pos, u.pos) <= 3)) consider(d, u.pos, 3 * avgD); continue; }
     if (sp === 'decoy') { if (u.hp < u.maxHp * 0.5 && adj(u.pos).length) consider(d, u.pos, 16); continue; }
     if (sp === 'orbit') { if (u.hp < u.maxHp * 0.7 && u.shield === 0) consider(d, u.pos, 8); continue; }

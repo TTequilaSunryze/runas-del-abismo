@@ -11,6 +11,7 @@ import type { ClassId } from '../core/state';
 import { SPELLS } from '../core/classes/spells';
 import { MAG_MAX, SOULS_PER_ARMOR, SOUL_ARMOR, apCost, current, essenceNeed, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
 import { marksOf } from '../core/combat/marks';
+import { CIRCUIT, fortressBank, geoBonusReady, isCircuitUnit, maxNodes, nodesOf } from '../core/combat/circuits';
 import type { CombatState, Unit } from '../core/state';
 import { OMENS } from '../content/modes';
 import type { GameEvent } from '../core/state';
@@ -421,6 +422,11 @@ function resourceHtml(c: CombatState, me: Unit): string {
   if (marked.length) out.push(`<div class="sm res bad">☠ Marca de la muerte: ${marked.map((u) => `${esc(u.name.split(' ')[0]!)} guarda ${u.statuses.deathmark!.stacks} (${u.statuses.deathmark!.turns} t.)`).join(' · ')}</div>`);
   if (me.kind === 'acechador') { const n = marksOf(c, 'shadow', me.id).length; if (n) out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
   if (me.magazine !== undefined) { const full = me.magazine >= MAG_MAX; out.push(`<div class="sm res mag ${full ? 'good' : ''}" ${tip(`Cargador arcano: cada disparo suma 1 carga. Con ${MAG_MAX}, el siguiente disparo es un crítico seguro con daño elemental extra y vacía el tambor.`)}>🔫 Cargador ${'●'.repeat(me.magazine)}${'○'.repeat(Math.max(0, MAG_MAX - me.magazine))}${full ? ' · ¡próximo disparo crítico!' : ''}</div>`); }
-  if (me.kind === 'arquitecto') { const n = marksOf(c, 'glyph', me.id).length; out.push(`<div class="sm res ${me.glyphBonus ? 'good' : ''}" ${tip('Geometría Bélica: al empezar tu turno sobre o junto a un glifo tuyo, ganas 4 de escudo y tu siguiente hechizo de daño hace +2.')}>🔷 Glifos ${n}/6${me.glyphBonus ? ` · +${me.glyphBonus} al próximo daño` : ''}</div>`); }
+  // Arquitecto 2.0: nodos, duración del que caduca antes, Geometría Bélica y Fortaleza (todo leído del motor)
+  if (isCircuitUnit(me)) {
+    const ns = nodesOf(c, me.id), geo = geoBonusReady(c, me), fort = fortressBank(me);
+    const next = ns.length ? Math.min(...ns.map((m) => m.turns)) : 0;
+    out.push(`<div class="sm res ${geo ? 'good' : ''}" ${tip(`Circuito: tus nodos alineados (a ${CIRCUIT.linkMax} casillas o menos, sin obstáculos entre ellos) se conectan. Lanza conductora y Bastión sobre un nodo propio activan toda su red. Geometría Bélica: al empezar tu turno sobre tu red o junto a un nodo, +${CIRCUIT.geoShield} de escudo; la primera activación de red de cada turno, +${CIRCUIT.geoBonus}.`)}>🔶 Nodos ${ns.length}/${maxNodes(me)}${ns.length ? ` · el próximo caduca en ${next} t.` : ''} · Geometría ${geo ? 'lista' : 'usada'}${fort ? ` · Fortaleza +${fort}` : ''}</div>`);
+  } else if (me.kind === 'arquitecto') { const n = marksOf(c, 'glyph', me.id).length; out.push(`<div class="sm res ${me.glyphBonus ? 'good' : ''}" ${tip('Geometría Bélica: al empezar tu turno sobre o junto a un glifo tuyo, ganas 4 de escudo y tu siguiente hechizo de daño hace +2.')}>🔷 Glifos ${n}/6${me.glyphBonus ? ` · +${me.glyphBonus} al próximo daño` : ''}</div>`); }
   return out.join('');
 }

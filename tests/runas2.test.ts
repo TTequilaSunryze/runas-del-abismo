@@ -70,8 +70,8 @@ describe('arquitectura: dos ranuras independientes y compatibilidad', () => {
     expect(runeProblem(excl, arrow, 'barbaro')).toMatch(/exclusiva/);
     expect(runeProblem({ ...excl, classes: undefined }, arrow, 'arquero')).toMatch(/sin clase/);
     expect(runeProblem({ ...excl, spells: ['otra'] }, arrow, 'arquero')).toMatch(/esta habilidad/);
-    // ninguna exclusiva en el catálogo público todavía; las tres rarezas y las dos ranuras sí
-    expect(RUNE2_LIST.filter((r) => r.category === 'exclusive' && !r.hidden)).toEqual([]);
+    // las exclusivas públicas son las del Arquitecto 2.0 (Fase 4.0); las tres rarezas y las dos ranuras
+    expect(RUNE2_LIST.filter((r) => r.category === 'exclusive' && !r.hidden).every((r) => r.classes?.join() === 'arquitecto' && r.spells?.length === 1)).toBe(true);
     expect(new Set(RUNE2_LIST.map((r) => r.rarity))).toEqual(new Set(['common', 'rare', 'legendary']));
     expect(new Set(RUNE2_LIST.map((r) => r.slot))).toEqual(new Set(['mod', 'tf']));
     expect(RUNE2_LIST.length).toBeGreaterThanOrEqual(12);
