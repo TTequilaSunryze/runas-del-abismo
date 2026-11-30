@@ -134,7 +134,7 @@ const LOOK: Record<string, [string, string]> = {
   // Arquitecto Rúnico 2.0 (mismos dibujos que sus equivalentes del kit anterior)
   a2_inscripcion: ['rune', 'arcane'], a2_lanza: ['pierce', 'arcane'], a2_bastion: ['hexshield', 'storm'], a2_pulso: ['vortex', 'arcane'],
   a2_sobrecarga: ['bash', 'arcane'], a2_transposicion: ['leap', 'arcane'], a2_ciudadela: ['dome', 'arcane'], a2_sello: ['link', 'arcane'],
-  a2_prisma: ['rune', 'gold'], a2_recolocar: ['circle', 'storm'],
+  a2_prisma: ['rune', 'gold'], a2_recolocar: ['circle', 'storm'], z2_nueve_caminos: ['circle', 'storm'],
   // Tejedora de Esferas 2.0
   o2_pulso: ['orbs', 'arcane'], o2_impulso: ['dash', 'shadow'], o2_colapso: ['vortex', 'shadow'], o2_rebote: ['multi', 'arcane'],
   o2_singularidad: ['vortex', 'blood'], o2_intercambio: ['twin', 'arcane'], o2_fragmentacion: ['rain', 'shadow'], o2_orbita: ['circle', 'shadow'],

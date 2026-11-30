@@ -728,7 +728,7 @@ export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
     }
     const evo = cleanEvolutions(h.evolutions, h.cls);
     if (evo.length) { u.evolutions = evo; for (const id of evo) EVOLUTIONS[id]?.unit?.(u); }
-    // runas que dan una acción auxiliar (Espacial): se añade una vez, sin ranuras propias
+    // runas que dan una acción auxiliar: se añade una vez, sin ranuras propias
     for (const sp of [...u.spells]) {
       const c: SkillRunes | undefined = u.runeSlots[sp.id];
       const aux = c ? resolveSkill(tuned(SPELLS[sp.id]!, sp), c, h.cls, evo).grantAux : undefined;

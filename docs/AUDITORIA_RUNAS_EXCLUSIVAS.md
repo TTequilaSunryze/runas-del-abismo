@@ -1,5 +1,7 @@
 # Auditoría de runas exclusivas
 
+Este informe conserva la fotografía de la versión auditada. La [fase 11.1](FASE_11_1_RUNAS_ZORRO_ARQUITECTO.md) documenta los cambios posteriores en Hechicera y Arquitecto.
+
 Base auditada: `c9a3525`, revisión con los ocho kits 2.0. El catálogo contiene 72 IDs exclusivos, nueve por clase y tres por cada una de sus 24 habilidades iniciales.
 
 La conversación [Auditoría del juego](chatgpt-conversation://6b0c2e00-a198-83ed-8409-344daf450ade) conserva el diseño de las nueve runas de la Hechicera y la identidad de las ocho clases. La lectura completa devuelve cinco turnos y carece de páginas anteriores. Para las otras 63 runas, las tablas registran la implementación y los límites observados. Su conformidad con el diseño aprobado queda pendiente de los siete documentos originales. Las notas de las fases [7](FASE_7_ACECHADOR.md) y [8](FASE_8_BARBARO.md) respaldan detalles puntuales.

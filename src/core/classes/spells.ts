@@ -170,7 +170,7 @@ export interface SpellDef {
   protector?: number;
   /** Fortaleza: fracción del daño absorbido por sus escudos que potencia la siguiente Lanza */
   fortress?: number;
-  /** Espacial: la habilidad da esta acción auxiliar (id de SPELLS) */
+  /** La runa concede esta acción auxiliar (id de SPELLS) */
   grantAux?: string;
   // ---------- Tejedora de Esferas 2.0 (core/combat/astral.ts) ----------
   /** turnos propios que duran las esferas que genera */
@@ -438,6 +438,7 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 'z2_llama', name: 'Llama espiritual', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'enemy', dmg: [7,9], special: 'z2_llama', text: 'Aplica Quemadura durante dos turnos.' }),
     S({ id: 'z2_transmutacion', name: 'Transmutación espiritual', route: 'base', ap: 2, cd: 0, range: [1, 5], los: false, target: 'enemy', perTurn: 1, special: 'z2_transmutacion', text: 'Consume un estado negativo y lo transforma.' }),
     S({ id: 'z2_paso', name: 'Paso kitsune', route: 'base', ap: 2, cd: 0, range: [1, 3], los: false, target: 'cell', perTurn: 1, special: 'z2_paso', text: 'Salta a una casilla libre y ralentiza a los enemigos adyacentes.' }),
+    S({ id: 'z2_nueve_caminos', name: 'Nueve caminos', route: 'aux', ap: 0, cd: 0, range: [1, 1], los: false, target: 'cell', perTurn: 1, special: 'z2_nueve_caminos', text: 'Da un paso gratuito tras transmutar después de Paso kitsune.' }),
     S({ id: 'z2_espejo', name: 'Espejo espiritual', route: 'boon', ap: 2, cd: 0, range: [0, 5], los: false, target: 'ally', special: 'z2_espejo', text: 'Purifica un estado compatible y otorga 6 de escudo.' }),
     S({ id: 'z2_maldicion', name: 'Maldición errante', route: 'boon', ap: 2, cd: 0, range: [1, 5], los: false, target: 'enemy', special: 'z2_maldicion', text: 'Traslada un estado negativo a otro enemigo conservando su duración.' }),
     S({ id: 'z2_fuego', name: 'Fuego ilusorio', route: 'boon', ap: 3, cd: 0, range: [1, 5], los: true, target: 'ground', dmg: [8,8], special: 'z2_fuego', text: 'Inflige daño y quema en radio uno.' }),
@@ -486,7 +487,7 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 'a2_ciudadela', name: 'Ciudadela', route: 'boon', ap: 3, cd: 2, range: [0, 6], los: false, target: 'ground', special: 'a2citadel', needNode: true, text: 'Los aliados sobre la red elegida reciben 10 de escudo y el siguiente impacto que reciban se reduce en 2.' }),
     S({ id: 'a2_sello', name: 'Sello de inercia', route: 'boon', ap: 2, cd: 1, range: [0, 6], los: false, target: 'ground', special: 'a2seal', needNode: true, text: 'Durante una ronda, el primer enemigo que cruce la red elegida recibe {5} de daño y pierde 1 PM.' }),
     S({ id: 'a2_prisma', name: 'Prisma rúnico', route: 'boon', ap: 2, cd: 0, perTurn: 1, range: [0, 6], los: false, target: 'ground', special: 'a2prism', needNode: true, text: 'Convierte un nodo propio en prisma: puede conectarse también en diagonal (mismo límite de distancia, respetando obstáculos).' }),
-    S({ id: 'a2_recolocar', name: 'Recolocar nodo', route: 'aux', ap: 1, cd: 0, perTurn: 1, range: [1, 4], los: true, target: 'ground', special: 'a2move', text: 'Acción auxiliar (runa Espacial): mueve tu nodo más cercano a la casilla elegida, conservando su duración. Una vez por turno.' }),
+    S({ id: 'a2_recolocar', name: 'Reposicionar nodo', route: 'aux', ap: 0, cd: 0, perTurn: 2, range: [1, 4], los: true, target: 'ground', special: 'a2move', text: 'Elige un nodo propio y muévelo dentro del alcance de Inscripción rúnica. Conserva sus propiedades.' }),
     S({ id: 'r_glifo', name: 'Glifo fulminante', route: 'base', ap: 2, cd: 0, range: [1, 4], los: true, target: 'ground', dmg: [6, 8], special: 'glyph', text: 'Dibuja un glifo en la casilla durante 2 turnos. Si un enemigo lo pisa (o ya está encima), explota: daña y le quita 1 PM (Ralentizado 1 turno). Máximo 6 glifos.' }),
     S({ id: 'r_barrera', name: 'Barrera cinética', route: 'base', ap: 2, cd: 1, range: [0, 3], los: true, target: 'ally', shield: 12, status: { kind: 'kinetic', turns: 1 }, special: 'barrier', text: 'Da 12 de escudo a ti o a un aliado. Mientras le dure el escudo, quien le golpee cuerpo a cuerpo retrocede 1 casilla.' }),
     S({ id: 'r_lanza', name: 'Lanza de energía', route: 'base', ap: 2, cd: 0, perTurn: 2, range: [2, 5], los: true, target: 'enemy', dmg: [7, 9], armorIgnore: 2, text: 'Haz de luz enfocado: perfora la armadura del objetivo (ignora 2 puntos). Hasta 2 veces por turno.' }),

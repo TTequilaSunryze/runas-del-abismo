@@ -14,7 +14,7 @@ import { castMutation, isMetamorph, mutationKill, mutationProblem, mutationRetal
 import { castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, type CastOpts, type DrumCtx } from './drum';
 import { astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
-import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, type CircuitCtx } from './circuits';
+import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, moveNodeTo, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, relocationStamp, type CircuitCtx } from './circuits';
 import { resolveSkill } from '../runes2';
 import { CORRUPT_HEAL, DOOM_PCT, DOT, FREEZE_AT, NEGATIVE_STATUSES, REGEN_PER, STATUSES, THERMAL_DMG, WEAK_PCT } from '../statuses';
 import { afterRuneCast, onRuneCare, onRuneHit, runEchoes, type FxCtx } from './runefx';
@@ -611,7 +611,8 @@ function addStatus(u: Unit, kind: StatusKind, turns: number, stacks: number, ev:
     return;
   }
   if (u.ai === 'boss' && kind === 'rooted') { u.mpMod -= 2; ev.push({ t: 'resist', unit: u.id, what: 'Raíces: −2 PM' }); return; }
-  const cur = u.statuses[kind];
+  const previous = u.statuses[kind];
+  const cur = previous?.alchemyResidual ? undefined : previous;
   const add = info?.stack === 'add';
   const cap = info?.max ?? 99;
   const next = add ? (cur?.stacks ?? 0) + stacks : Math.max(stacks, cur?.stacks ?? 0);
@@ -944,7 +945,6 @@ function circuitProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos): string
   const sp = def.special;
   if (!sp?.startsWith('a2')) return undefined;
   if (sp === 'a2node') return nodeAt(s, at) ? 'Ya hay un nodo en esa casilla' : undefined;
-  if (sp === 'a2move') return !nodesOf(s, u.id).length ? 'No tienes nodos' : nodeAt(s, at) ? 'Ya hay un nodo en esa casilla' : undefined;
   const own = ownNodeAt(s, u, at);
   if (def.netMode) return own ? null : undefined;
   if (def.needNode) {
@@ -962,6 +962,18 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, op
   if (!slot) return 'No conoces ese hechizo';
   const def = spellOf(u, base.id) ?? tuned(SPELLS[base.id] ?? base, slot);
   if (slot.cd > 0) return 'Hechizo en enfriamiento';
+  if (def.special === 'a2move') {
+    const inscription = spellOf(u, 'a2_inscripcion');
+    if (inscription?.grantAux !== def.id) return 'Necesitas Arquitectura viviente';
+    if ((slot.uses ?? 0) >= (def.perTurn ?? 0)) return 'No te quedan reposicionamientos';
+    if (!opts.anchor || !ownNodeAt(s, u, opts.anchor)) return 'Elige uno de tus nodos';
+    const distance = dist(u.pos, at);
+    const reach = inscription.range[1] + (inscription.range[1] > 1 ? u.statuses.reach?.stacks ?? 0 : 0);
+    if (distance < inscription.range[0] || distance > reach) return 'Fuera de alcance';
+    if (inscription.straight && u.pos.x !== at.x && u.pos.y !== at.y) return 'Solo en línea recta';
+    if (inscription.los && distance > 1 && !hasLineOfSight(s, u.pos, at)) return 'Sin línea de visión';
+    return isFree(s, at) && !nodeAt(s, at) ? null : 'Necesitas una casilla libre de unidades y nodos';
+  }
   if (slot.charges !== undefined && slot.charges <= 0) return 'No te quedan';
   if (def.perTurn && (slot.uses ?? 0) >= def.perTurn) return def.perTurn === 1 ? 'Ya lo usaste este turno' : `Máximo ${def.perTurn} veces por turno`;
   if (u.ap < apCost(u, base.id, s)) return 'No tienes PA suficientes';
@@ -1152,6 +1164,18 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   // runas: quién estaba vivo antes del lanzamiento (para los efectos de remate)
   const foesBefore = def.runeFx?.length ? s.units.filter((x) => alive(x) && x.team !== u.team) : [];
   const slotUsed = u.spells.find((x) => x.id === def.id)!;
+  if (def.special === 'a2move') {
+    if (castOpts.relocation !== relocationStamp(s, u)) return fail('La carga de reposicionamiento ya no está disponible');
+    slotUsed.uses = (slotUsed.uses ?? 0) + 1;
+    moveNodeTo(ownNodeAt(s, u, castOpts.anchor!)!, at, ev);
+    return { ok: true, events: ev };
+  }
+  if (def.id === 'z2_nueve_caminos') {
+    slotUsed.uses = (slotUsed.uses ?? 0) + 1;
+    castTactical(s, u, def, at, castOpts, TCTX, ev);
+    if (!alive(u) && !s.over) beginNext(s, ev);
+    return { ok: true, events: ev };
+  }
   const cost = apCost(u, def.id, s);
   if (!slotUsed.free && (u.discount ?? 0) > 0) u.discount = 0;
   if (slotUsed.charges === undefined) u.firstCast = true;
@@ -2472,7 +2496,11 @@ const TCTX: TacticalContext = {
     return u.statuses[kind]!==before;
   },
   heal,
-  walk: (s,u,to,ev) => { MCTX.walk(s,u,to,ev); },
+  walk: (s, u, to, ev, onFoot) => {
+    const index = ev.length;
+    MCTX.walk(s, u, to, ev);
+    if (onFoot) ev[index] = { t: 'move', unit: u.id, path: [{ ...to }], walk: true };
+  },
   shift: (s,u,dx,dy,cells,ev) => {
     for (let i=0;i<cells && alive(u) && !s.over;i++) {
       const to={x:u.pos.x+dx,y:u.pos.y+dy};

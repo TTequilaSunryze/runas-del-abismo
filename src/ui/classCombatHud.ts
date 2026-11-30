@@ -1,3 +1,4 @@
+import { aimConditions } from '../render/targeting';
 import { ALCHEMY_NAMES, alchemyEffect, compatible, isAlchemist } from '../core/combat/alchemy';
 import { isBallistic, shotPlan, shotRange } from '../core/combat/ballistics';
 import { heroDmg } from '../core/combat/circuits';
@@ -91,20 +92,23 @@ function alchemyHud(c: CombatState, me: Unit, board: Board, myTurn: boolean): st
   const target=focus ? unitAt(c,focus) : undefined;
   const source=def?.id==='z2_maldicion' && board.tactical.anchor ? unitAt(c,board.tactical.anchor) : target;
   const selected=board.tactical.conditions ?? [];
+  const dual = def?.id === 'z2_transmutacion' && !!def.tacticLegend;
   const group = (t: Unit, multi: boolean): string => {
-    const choices=compatible(t);
+    const choices = def && focus && def.id !== 'z2_eclipse' ? aimConditions(c, me, def, focus, board.tactical) : compatible(t);
     return `<div class="tactical-status"><b>${esc(t.name)}</b>${choices.map((k)=>{
       const active=multi ? selected.some((e)=>e.unit===t.id && e.condition===k) : board.tactical.condition===k;
       return `<button data-act="${multi?'eclipsepick':'alchemypick'}" data-id="${multi?t.id+':':''}${k}" aria-pressed="${active}" ${!myTurn?'disabled':''}
-        ${tip(esc(alchemyEffect(t,k)))}>${ALCHEMY_NAMES[k]}</button>`;
+        ${tip(esc(alchemyEffect(t,k,def)))}>${ALCHEMY_NAMES[k]}</button>`;
     }).join('')}</div>`;
   };
   const selector = !focus || !def ? '' : def.id==='z2_eclipse'
     ? c.units.filter((u)=>alive(u)&&u.team!==me.team&&dist(u.pos,focus)<=2&&compatible(u).length).map((u)=>group(u,true)).join('')
-    : source ? group(source,false) : '';
+    : source ? group(source, dual) : '';
+  const summary = dual && source ? selected.map(({ condition }) => '<span>' + ALCHEMY_NAMES[condition] + ' · ' + esc(alchemyEffect(source, condition, def)) + '</span>').join('') : '';
+  const canConfirm = myTurn && def && focus && !castProblem(c, me, def, focus, board.tactical);
   return panel('Alquimia espiritual',me.alchemy2?.bonus?'Resonancia lista':(me.alchemy2?.count??0)+'/3',`<div class="tactical-alchemy">
     ${def?.id==='z2_maldicion' ? (board.tactical.anchor?'Elige quién recibe el estado':'Elige el enemigo que perderá el estado') : 'Transmuta Quemadura, Ralentización, Veneno o Vulnerabilidad'}
-    ${selector ? `<div class="tactical-choices">${selector}</div><div class="tactical-buttons"><button data-act="tacticalconfirm" ${!myTurn?'disabled':''}>Confirmar</button><button data-act="tacticalcancel">Cancelar</button></div>` : ''}
+    ${selector ? `<div class="tactical-choices">${dual ? "<span>Estados elegidos " + selected.length + "/2</span>" : ""}${selector}${summary}</div><div class="tactical-buttons"><button data-act="tacticalconfirm" ${!canConfirm?'disabled':''}>Confirmar</button><button data-act="tacticalcancel">Cancelar</button></div>` : ''}
     </div>`);
 }
 

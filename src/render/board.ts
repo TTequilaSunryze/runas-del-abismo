@@ -12,7 +12,7 @@ import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } fro
 import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, canProgram, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
 import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
-import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf } from '../core/combat/circuits';
+import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf, relocationPlan, relocationStamp } from '../core/combat/circuits';
 import { astralPlan } from '../core/combat/astral';
 import { drumPlan, type Bullet } from '../core/combat/drum';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
@@ -868,8 +868,9 @@ export class Board {
     const opts = this.aimOptions();
     if (firstAim(def, opts) || aimProblem(c, me, def, at, opts)) return [];
     const choices = aimConditions(c, me, def, at, opts);
-    if (!opts.condition && choices.length > 1) return [];
-    opts.condition ??= choices[0];
+    if (!opts.condition && !opts.conditions?.length && choices.length > 1) return [];
+    if (!opts.conditions?.length) opts.condition ??= choices[0];
+    if (def.special === 'a2move') opts.relocation = relocationStamp(c, me);
     const stamp = JSON.stringify([c, me.id, def.id, at, opts]);
     if (this.forecastCache?.stamp !== stamp) {
       const result = cast(structuredClone(c), me.id, def.id, at, opts);
@@ -893,9 +894,10 @@ export class Board {
       const raw = me && spellOf(me, this.sel);
       if (!me || !raw || this.sel === 'b2_sacrificio') return;
       const def = mutationSpell(me, raw), opts = this.aimOptions();
-      if (aimProblem(c, me, def, p, opts)) return;
+      if (this.tacticalFocus || aimProblem(c, me, def, p, opts)) return;
       if (firstAim(def, opts)) {
         this.tactical.anchor = p;
+        if (def.special === 'a2move') this.tactical.relocation = relocationStamp(c, me);
         this.onSelect();
         return;
       }
@@ -1877,6 +1879,7 @@ export class Board {
         const aim = this.tacticalFocus ?? (def.range[1] === 0 && def.special !== 'implode' ? me.pos : this.hover);
         if (aim) for (const ev of this.forecast(c, me, def, aim)) {
           if (ev.t === 'move') for (const p of ev.path) fill(p, 'rgba(128,213,201,.35)');
+          if (ev.t === 'blink' || ev.t === 'push') fill(ev.to, 'rgba(128,213,201,.35)');
           if (ev.t === 'markAdd') fill(ev.at, 'rgba(128,213,201,.40)');
           if (ev.t !== 'damage' && ev.t !== 'status' && ev.t !== 'heal' && ev.t !== 'shield') continue;
           const target = c.units.find((u) => u.id === ev.unit);
@@ -1958,6 +1961,32 @@ export class Board {
           for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) if ((def.square ? Math.max(Math.abs(x - ac.x), Math.abs(y - ac.y)) : dist({ x, y }, ac)) <= def.area && !(x === me.pos.x && y === me.pos.y && def.range[1] === 0)) fill({ x, y }, 'rgba(255,60,60,.2)');
         }
         // Arquitecto 2.0: lo que hará la habilidad sobre la casilla del ratón (mismo cálculo que el motor)
+        if (def.special === 'a2move' && this.tactical.anchor) {
+          const origin = this.tactical.anchor, to = this.hover;
+          fill(origin, 'rgba(242,193,78,.65)');
+          if (to && !castProblem(c, me, def, to, this.tactical)) {
+            fill(to, 'rgba(132,235,207,.65)');
+            const plan = relocationPlan(c, me, origin, to);
+            if (plan) {
+              g.save();
+              const drawLinks = (links: typeof plan.added, nodes: typeof plan.after, color: string, dash: number[]) => {
+                g.strokeStyle = color; g.lineWidth = 4; g.setLineDash(dash);
+                for (const link of links) {
+                  const a = nodes.find((n) => n.id === link.a)!.pos, b = nodes.find((n) => n.id === link.b)!.pos;
+                  g.beginPath(); g.moveTo((a.x + .5) * TILE, (a.y + .5) * TILE);
+                  g.lineTo((b.x + .5) * TILE, (b.y + .5) * TILE); g.stroke();
+                }
+              };
+              drawLinks(plan.removed, plan.before, '#ed826f', [7, 5]);
+              drawLinks(plan.added, plan.after, '#84ebcf', []);
+              for (const p of plan.cells) {
+                const target = unitAt(c, p);
+                fill(p, target?.team === me.team ? 'rgba(121,187,255,.62)' : target ? 'rgba(253,162,117,.62)' : 'rgba(132,235,207,.36)');
+              }
+              g.restore();
+            }
+          }
+        }
         if (this.hover && def.special?.startsWith('a2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) this.drawCircuitPlan(c, me, def, this.hover);
         // Pistolero 2.0: balas que se consumen, reacción y daño previsto (el mismo código que el motor, sobre una copia)
         if (this.hover && def.special?.startsWith('p2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) {
@@ -2419,7 +2448,7 @@ export class Board {
       else if (firstAim(def, opts)) L.push(['Primera selección válida', '#f2c14e']);
       else {
         const choices = aimConditions(c, me, def, at, opts);
-        L.push([!opts.condition && choices.length > 1 ? 'Elige qué estado transformar' : 'Objetivo válido', '#f2c14e']);
+        L.push([!opts.condition && !opts.conditions?.length && choices.length > 1 ? 'Elige qué estado transformar' : 'Objetivo válido', '#f2c14e']);
         for (const ev of this.forecast(c, me, def, at)) {
           if (ev.t !== 'damage' && ev.t !== 'status' && ev.t !== 'heal' && ev.t !== 'shield' && ev.t !== 'resist') continue;
           const target = c.units.find((v) => v.id === ev.unit);

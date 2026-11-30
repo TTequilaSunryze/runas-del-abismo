@@ -11,7 +11,7 @@ export function cleanTacticalOpts(input: TacticalOpts): TacticalOpts {
   const conditions = Array.isArray(input.conditions) ? input.conditions.slice(0,3).filter((e) =>
     e && Number.isSafeInteger(e.unit) && isCondition(e.condition)).map((e) => ({unit:e.unit,condition:e.condition})) : undefined;
   return { soul:isSoul(input.soul) ? input.soul : undefined, convert:isSoul(input.convert) ? input.convert : undefined,
-    condition:isCondition(input.condition) ? input.condition : undefined, anchor:pos(input.anchor), twin:pos(input.twin), conditions };
+    condition:isCondition(input.condition) ? input.condition : undefined, anchor:pos(input.anchor), relocation: typeof input.relocation === 'string' && /^\d+:\d+:[01]$/.test(input.relocation) ? input.relocation : undefined, twin:pos(input.twin), conditions };
 }
 
 export function tacticalProblem(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: TacticalOpts): string | null {

@@ -241,13 +241,32 @@ export function placeNode(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx: 
   return m;
 }
 
-/** Acción auxiliar de Espacial: recoloca el nodo propio más cercano a la casilla elegida (empates: el más antiguo). */
-export function moveNodeTo(s: CombatState, u: Unit, at: Pos, ev: GameEvent[]): BoardMark | undefined {
-  const m = [...nodesOf(s, u.id)].sort((a, b) => cheb(a.pos, at) - cheb(b.pos, at) || a.id - b.id)[0];
-  if (!m) return undefined;
-  ev.push({ t: 'markMove', kind: NODE, from: { ...m.pos }, to: { ...at } });
-  m.pos = { ...at };
-  return m;
+/** Vincula la confirmación al turno y a la carga que se está usando. */
+export function relocationStamp(s: CombatState, u: Unit): string {
+  const uses = u.spells.find((slot) => slot.id === 'a2_recolocar')?.uses ?? 0;
+  return [s.round, s.turn, uses].join(':');
+}
+
+/** Mueve la marca existente sin crearla ni destruirla. La llamada se valida en el motor. */
+export function moveNodeTo(node: BoardMark, at: Pos, ev: GameEvent[]): void {
+  ev.push({ t: 'markMove', kind: NODE, from: { ...node.pos }, to: { ...at } });
+  node.pos = { ...at };
+}
+
+export function relocationPlan(s: CombatState, owner: Unit, from: Pos, to: Pos) {
+  const node = ownNodeAt(s, owner, from);
+  if (!node) return null;
+  const before = nodesOf(s, owner.id);
+  const after = before.map((n) => n.id === node.id ? { ...n, pos: to } : n);
+  const oldLinks = linksFor(s, owner, before), newLinks = linksFor(s, owner, after);
+  const signature = (link: CircuitLink, nodes: BoardMark[]) =>
+    key(nodes.find((n) => n.id === link.a)!.pos) + '|' + key(nodes.find((n) => n.id === link.b)!.pos);
+  const oldKeys = new Set(oldLinks.map((link) => signature(link, before)));
+  const newKeys = new Set(newLinks.map((link) => signature(link, after)));
+  const removed = oldLinks.filter((link) => !newKeys.has(signature(link, before)));
+  const added = newLinks.filter((link) => !oldKeys.has(signature(link, after)));
+  const cells = uniqueCells(added.flatMap((link) => link.cells));
+  return { before, after, removed, added, cells };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -280,10 +299,10 @@ export function circuitPlan(s: CombatState, u: Unit, def: SpellDef, at: Pos): Ci
   const sp = def.special;
   if (!sp || !sp.startsWith('a2')) return null;
   const geo = geoBonusReady(s, u);
-  if (sp === 'a2node' || sp === 'a2move') {
+  if (sp === 'a2node') {
     let nodes = nodesOf(s, u.id).map((n) => ({ id: n.id, pos: n.pos, sub: n.sub }));
-    if (sp === 'a2move') { const m = [...nodesOf(s, u.id)].sort((a, b) => cheb(a.pos, at) - cheb(b.pos, at) || a.id - b.id)[0]; if (m) nodes = nodes.map((n) => (n.id === m.id ? { ...n, pos: { ...at } } : n)); }
-    else { nodes = nodes.slice(Math.max(0, nodes.length - maxNodes(u) + 1)); nodes.push({ id: s.nextId, pos: { ...at }, sub: undefined }); }
+    nodes = nodes.slice(Math.max(0, nodes.length - maxNodes(u) + 1));
+    nodes.push({ id: s.nextId, pos: { ...at }, sub: undefined });
     const links = linksFor(s, u, nodes);
     return { mode: 'place', cells: uniqueCells([...nodes.map((n) => n.pos), ...links.flatMap((l) => l.cells)]), links, targets: [], geo: false };
   }
@@ -346,7 +365,6 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
     if (!alive(t) && !res.killed.includes(t)) res.killed.push(t);
   };
   if (sp === 'a2node') { placeNode(s, u, def, at, ctx, ev); return res; }
-  if (sp === 'a2move') { moveNodeTo(s, u, at, ev); return res; }
   const node = ownNodeAt(s, u, at);
   if (!node) {
     // modalidad directa: la sigue el motor (daño o escudo normal)

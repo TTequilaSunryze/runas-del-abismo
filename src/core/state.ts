@@ -21,6 +21,8 @@ export type StatusKind = 'burn' | 'poison' | 'slow' | 'stun' | 'mark' | 'empower
 export type ClassId = 'guerrero' | 'mago' | 'clerigo' | 'picaro' | 'arquero' | 'zorro' | 'esferas' | 'carcelero' | 'acechador' | 'barbaro' | 'arquitecto' | 'pistolero';
 
 export interface StatusState {
+  /** Estado residual de Dualidad espiritual, excluido de nuevas transmutaciones. */
+  alchemyResidual?: boolean;
   turns: number;
   stacks: number;
   /** unidad que aplicó el estado (Encantado, Marca de la muerte, Guardián, Verdugo…) */
@@ -106,7 +108,7 @@ export interface Unit {
   soulSnare?: { until: number };
   soulShield?: number;
   ballistics2?: { lines: WatchedLine[]; tactical?: boolean; nextAp?: boolean; reach?: boolean; bonus?: number; magic?: boolean };
-  alchemy2?: { count: number; bonus?: boolean; refunded?: string; spread?: string };
+  alchemy2?: { count: number; bonus?: boolean; refunded?: string; spread?: string; kitsuneStep?: string; kitsuneReady?: string };
   foxBurn?: { owner: number; spreads: boolean };
   metamorphosis?: MetamorphosisState;
   provokedBy?: number;

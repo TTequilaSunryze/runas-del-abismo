@@ -661,9 +661,10 @@ document.addEventListener('click', (e) => {
       const b=ui.board;
       if (!b?.tacticalFocus || !isCondition(k) || !Number.isSafeInteger(unit)) break;
       const current=b.tactical.conditions ?? [];
-      const without=current.filter((e)=>e.unit!==unit);
+      const dual = b.sel === 'z2_transmutacion';
+      const without = current.filter((e) => e.unit !== unit || (dual && e.condition !== k));
       if (current.some((e)=>e.unit===unit && e.condition===k)) b.tactical.conditions=without;
-      else if (without.length<3) b.tactical.conditions=[...without,{unit,condition:k}];
+      else if (without.length < (dual ? 2 : 3)) b.tactical.conditions=[...without,{unit,condition:k}];
       ui.rerender(); break;
     }
     case 'tacticalcancel': ui.board?.select(null); break;

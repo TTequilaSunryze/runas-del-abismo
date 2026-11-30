@@ -2,16 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SPELLS } from '../src/core/classes/spells';
 import { REDESIGNS, skillsOf } from '../src/core/classes/redesign';
-import { CIRCUIT, circuitLinks, circuitPlan, components, heroDmg as H, nodesOf } from '../src/core/combat/circuits';
+import { CIRCUIT, circuitLinks, circuitPlan, components, heroDmg as H, nodesOf, relocationPlan, relocationStamp } from '../src/core/combat/circuits';
 import { cast, castProblem, createCombat, current, endTurn, move, spellOf } from '../src/core/combat/engine';
 import { runAiTurn } from '../src/core/combat/ai';
 import { makeEnemy } from '../src/content/enemies';
 import { EVOLUTIONS } from '../src/core/evolutions';
-import { RUNES2, placeProblem, runeProblem } from '../src/core/runes2';
+import { RUNE2_LIST, RUNES2, placeProblem, runeProblem } from '../src/core/runes2';
 import type { CombatState, Pos, Unit } from '../src/core/state';
 import { heroSpec, metaAction, migrateRun, newRun, offerBossReward, replaceRunes, runeSkills, skillOffer, type HeroSave, type RunState } from '../src/game/run';
 import { Session } from '../src/game/session';
 import type { Peer, Transport } from '../src/net/transport';
+import { makeOffer2 } from '../src/game/runes2Loot';
 import { newRunClassic } from './helpers';
 
 const P = (owner = 'a', cls: HeroSave['cls'] = 'arquitecto') => ({ owner, name: owner, cls, routes: ['base'] });
@@ -262,14 +263,50 @@ describe('runas exclusivas', () => {
     expect(nodesOf(c, u.id)).toHaveLength(0);
     expect(hp - foes[0]!.hp).toBe(H(CIRCUIT.volatileDmg));
   });
-  it('Espacial da la acción auxiliar Recolocar nodo (sin ranuras de runa)', () => {
-    const { c, u } = arena({ tweak: withRunes({ a2_inscripcion: { tf: 'r2_a_espacial' } }) });
-    expect(u.spells.map((s) => s.id)).toContain('a2_recolocar');
-    node(c, u, { x: 2, y: 2 });
-    reset(u);
-    expect(cast(c, u.id, 'a2_recolocar', { x: 3, y: 2 }).ok).toBe(true);
-    expect(nodesOf(c, u.id)[0]!.pos).toEqual({ x: 3, y: 2 });
+  it('Arquitectura viviente conserva la marca y serializa sus dos cargas por turno', () => {
+    const { c, u } = arena({ tweak: (h) => { h.skillRunes = { a2_inscripcion: { mod: 'r2_a_persistencia', tf: 'r2_a_espacial' } }; h.evolutions = ['a2_nucleo']; } });
+    const origin = { x: 1, y: 1 }, other = { x: 3, y: 1 }, first = { x: 1, y: 3 }, second = { x: 2, y: 3 };
+    node(c, u, origin); node(c, u, other);
+    const mark = nodesOf(c, u.id)[0]!;
+    mark.sub = 'prism';
+    const savedMark = structuredClone(mark);
+    const pristine = structuredClone(c);
+    const preview = relocationPlan(c, u, origin, first)!;
+    expect(preview.removed).toHaveLength(1);
+    expect(preview.added[0]?.diag).toBe(true);
+    expect(preview.cells).toEqual([{ x: 2, y: 2 }]);
+    expect(c).toEqual(pristine);
+    u.ap = 0; u.mp = 0; u.firstCast = false;
+    const stamp = relocationStamp(c, u);
+    expect(cast(c, u.id, 'a2_recolocar', origin, { anchor: origin, relocation: stamp }).ok).toBe(false);
+    expect(cast(c, u.id, 'a2_recolocar', u.pos, { anchor: origin, relocation: stamp }).ok).toBe(false);
+    expect(cast(c, u.id, 'a2_recolocar', { x: 7, y: 2 }, { anchor: origin, relocation: stamp }).ok).toBe(false);
+    expect(cast(c, u.id, 'a2_recolocar', first, { anchor: { x: 0, y: 0 }, relocation: stamp }).ok).toBe(false);
+    const firstCast = cast(c, u.id, 'a2_recolocar', first, { anchor: origin, relocation: stamp });
+    expect(firstCast.ok && firstCast.events.map((e) => e.t)).toEqual(['cast', 'markMove']);
+    expect(mark).toEqual({ ...savedMark, pos: first });
+    expect(mark.turns).toBe(4);
+    expect(circuitLinks(c, u)).toEqual(preview.added);
+    expect(cast(c, u.id, 'a2_recolocar', second, { anchor: first, relocation: stamp }).ok).toBe(false);
+    expect(cast(c, u.id, 'a2_recolocar', second, { anchor: first, relocation: relocationStamp(c, u) }).ok).toBe(true);
+    expect(circuitLinks(c, u)).toHaveLength(0);
+    const restored = JSON.parse(JSON.stringify(c)) as CombatState;
+    const restoredUnit = restored.units[0]!;
+    expect(cast(restored, u.id, 'a2_recolocar', first, { anchor: second, relocation: relocationStamp(restored, restoredUnit) }).ok).toBe(false);
+    expect([u.ap, u.mp, u.firstCast]).toEqual([0, 0, false]);
+    nextOwnTurn(restored, restoredUnit);
+    expect(cast(restored, u.id, 'a2_recolocar', first, { anchor: second, relocation: relocationStamp(restored, restoredUnit) }).ok).toBe(true);
     expect(placeProblem(RUNES2.r2_verdugo, SPELLS.a2_recolocar, 'arquitecto', undefined)).toMatch(/no admite/);
+  });
+  it('Arquitectura viviente reemplaza el ID guardado y aparece como legendaria en ofertas', () => {
+    const run = arqRun(), h = run.heroes[0]!;
+    h.skillRunes = { a2_inscripcion: { tf: 'r2_a_espacial' } };
+    expect(heroSpec(h).spells.some((slot) => slot.id === 'a2_recolocar')).toBe(true);
+    expect(RUNES2.r2_a_espacial).toMatchObject({ name: 'Arquitectura viviente', rarity: 'legendary' });
+    expect(RUNE2_LIST.some((r) => r.name === 'Espacial')).toBe(false);
+    h.skillRunes = {};
+    const candidates = RUNE2_LIST.filter((r) => r.id !== 'r2_a_espacial').map((r) => r.id);
+    expect(makeOffer2({ rng: 1 }, h, runeSkills(h), 'final', { min: 'legendary', exclude: candidates }).runes).toEqual(['r2_a_espacial']);
   });
   it('Resonancia alcanza a los pegados a la red; Doble pulso repite al 50%; Penetración ignora 2 de armadura', () => {
     const { c, u, foes } = arena({ foes: [{ x: 2, y: 0 }], tweak: withRunes({ a2_lanza: { tf: 'r2_a_resonancia', mod: 'r2_a_penetracion' } }) });
@@ -402,6 +439,29 @@ describe('cooperativo', () => {
   let host: Session, cli: Session;
   beforeEach(() => { vi.useFakeTimers(); const bus = new MemBus(); host = new Session(new MemT('h', bus), 'h', 'ROOM', true, 's'); cli = new Session(new MemT('c', bus), 'c', 'ROOM', false, 's'); });
   afterEach(() => { host.leave(); cli.leave(); vi.useRealTimers(); });
+  it('sincroniza la posición y rechaza confirmaciones repetidas tras recuperar la partida', () => {
+    const run = newRun('ROOM', 12, [P('h', 'zorro'), P('c')]);
+    run.heroes[1]!.skillRunes = { a2_inscripcion: { tf: 'r2_a_espacial' } };
+    const { state: combat } = createCombat({ seed: 5, w: 10, h: 6, obstacles: [], units: [
+      heroSpec(run.heroes[1]!, { x: 0, y: 2 }), heroSpec(run.heroes[0]!, { x: 0, y: 4 }), makeEnemy('esqueleto', { x: 7, y: 2 })
+    ] });
+    const u = combat.units[0]!;
+    combat.deploy = null; combat.turn = combat.order.indexOf(u.id);
+    const origin = { x: 1, y: 1 }, to = { x: 2, y: 1 };
+    node(combat, u, origin);
+    run.phase = 'combat'; run.combat = combat;
+    host.resume(run);
+    const action = { a: 'cast', spell: 'a2_recolocar', at: to, anchor: origin, relocation: relocationStamp(combat, u) } as const;
+    cli.act(action);
+    const check = () => {
+      expect(nodesOf(cli.run!.combat!, u.id)[0]?.pos).toEqual(to);
+      expect(host.run!.combat!.units[0]!.spells.find((slot) => slot.id === 'a2_recolocar')?.uses).toBe(1);
+    };
+    check();
+    host.resume(JSON.parse(JSON.stringify(host.run)) as RunState);
+    cli.act(action);
+    check();
+  });
   it('el anfitrión valida evoluciones y sustituciones del cliente; todo se sincroniza y la reconexión no duplica', () => {
     const run = newRun('ROOM', 11, [P('h', 'zorro'), P('c')]);
     host.resume(run);

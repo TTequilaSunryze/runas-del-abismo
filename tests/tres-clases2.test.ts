@@ -189,3 +189,79 @@ describe('Alquimia espiritual',()=>{
     expect(foes[1]!.statuses.poison).toEqual(status);
   });
 });
+
+describe('runas aprobadas de la Hechicera', () => {
+  it('Brasa eterna alarga la Quemadura y Fuego espectral se propaga sin recursión', () => {
+    const { foes, use } = arena('zorro', [p(3, 2), p(4, 2), p(5, 2)], [], (h) => {
+      h.skillRunes = { z2_llama: { mod: 'r2_z2_brasa', tf: 'r2_z2_espectral' } };
+    });
+    const [a, b, c] = foes;
+    expect(use('z2_llama', a!.pos).ok).toBe(true);
+    expect(a!.statuses.burn?.turns).toBe(3);
+    a!.hp = 1;
+    use('z2_llama', a!.pos);
+    expect(b!.statuses.burn?.turns).toBe(1);
+    b!.hp = 1;
+    use('z2_llama', b!.pos);
+    expect(c!.statuses.burn).toBeUndefined();
+  });
+  it('Incendio solo se activa tras aplicar la primera Quemadura con éxito', () => {
+    const { foes, use } = arena('zorro', [p(2, 2), p(3, 2), p(4, 2), p(5, 2)], [], (h) => {
+      h.skillRunes = { z2_llama: { tf: 'r2_z2_incendio' } };
+    });
+    foes[0]!.traits = ['ignifugo'];
+    use('z2_llama', foes[0]!.pos);
+    expect(foes[1]!.statuses.burn).toBeUndefined();
+    use('z2_llama', foes[1]!.pos);
+    expect(foes[2]!.statuses.burn?.turns).toBe(2);
+    use('z2_llama', foes[2]!.pos);
+    expect(foes[3]!.statuses.burn).toBeUndefined();
+  });
+  it('Esencia y Dualidad descuentan un solo tic de Combustión y conservan un residuo no reutilizable', () => {
+    const { foes, use } = arena('zorro', undefined, [], (h) => {
+      h.skillRunes = { z2_transmutacion: { mod: 'r2_z2_foco', tf: 'r2_z2_amplificada' } };
+    });
+    const t = foes[0]!;
+    t.statuses.burn = { turns: 3, stacks: 2 };
+    const tick = burnPending(t) / 3, hp = t.hp;
+    expect(use('z2_transmutacion', t.pos, { condition: 'burn' }).ok).toBe(true);
+    expect(hp - t.hp).toBe(2 * tick + 2);
+    expect(t.statuses.burn).toEqual({ turns: 1, stacks: 2, alchemyResidual: true });
+  });
+  it('Alquimia prohibida valida dos estados distintos y cuenta dos éxitos con una devolución de PA', () => {
+    const { s, u, foes, use } = arena('zorro', undefined, [], (h) => {
+      h.skillRunes = { z2_transmutacion: { tf: 'r2_z2_fragmento' } };
+    });
+    const t = foes[0]!, ap = u.ap;
+    t.statuses = { burn: { turns: 2, stacks: 1 }, slow: { turns: 2, stacks: 1 } };
+    const before = structuredClone(s);
+    const burn = { unit: t.id, condition: 'burn' } as const;
+    const slow = { unit: t.id, condition: 'slow' } as const;
+    expect(use('z2_transmutacion', t.pos, { conditions: [burn, burn] }).ok).toBe(false);
+    expect(use('z2_transmutacion', t.pos, { conditions: [burn, { ...slow, unit: foes[1]!.id }] }).ok).toBe(false);
+    expect(s).toEqual(before);
+    expect(use('z2_transmutacion', t.pos, { conditions: [burn, slow] }).ok).toBe(true);
+    expect(t.statuses.burn).toBeUndefined();
+    expect(t.statuses.rooted?.turns).toBe(1);
+    expect(u.alchemy2?.count).toBe(2);
+    expect(u.ap).toBe(ap - 1);
+  });
+  it('Rastro ralentiza origen y destino y Nueve caminos da un paso libre tras el primer éxito', () => {
+    const targets = [p(1, 1), p(2, 2), p(3, 1)];
+    const rare = arena('zorro', targets, [], (h) => { h.skillRunes = { z2_paso: { tf: 'r2_z2_onda' } }; });
+    const step = rare.use('z2_paso', p(3, 2));
+    expect(step.ok && step.events.filter((ev) => ev.t === 'status' && ev.kind === 'slow')).toHaveLength(3);
+    const { u, foes, use } = arena('zorro', targets, [], (h) => { h.skillRunes = { z2_paso: { tf: 'r2_z2_estela' } }; });
+    expect(use('z2_nueve_caminos', p(1, 3)).ok).toBe(false);
+    expect(use('z2_paso', p(3, 2)).ok).toBe(true);
+    expect(use('z2_nueve_caminos', p(3, 3)).ok).toBe(false);
+    foes[0]!.statuses.vuln = { turns: 1, stacks: 1 };
+    expect(use('z2_transmutacion', foes[0]!.pos).ok).toBe(true);
+    const ap = u.ap, mp = u.mp;
+    expect(use('z2_nueve_caminos', p(2, 2)).ok).toBe(false);
+    const move = use('z2_nueve_caminos', p(3, 3));
+    expect(move.ok && move.events.some((ev) => ev.t === 'move')).toBe(true);
+    expect([u.ap, u.mp]).toEqual([ap, mp]);
+    expect(use('z2_nueve_caminos', p(3, 4)).ok).toBe(false);
+  });
+});
