@@ -387,13 +387,13 @@ export function homeScreen(msg: string): void {
   } else if (ui.front === 'play') {
     const d = dailyOf(today());
     body = `<div class="fhead">${backBtn()}<h2>Jugar</h2></div>
-    <div class="fcards">
-      <button class="raw fcard" data-act="abyssgo"><span class="fkick">EXPEDICIÓN</span><b>Adentrarse en el Abismo</b>
-        <p>Elige a tu héroe, prepárate en el Asentamiento y desciende sala a sala hasta los jefes del Abismo.</p>
-        <small>${maxAscOf() > 0 ? `Ascensión desbloqueada: ${maxAscOf()}` : 'Gana una expedición para desbloquear la ascensión'}</small></button>
-      <button class="raw fcard daily" data-act="dailygo"><span class="fkick">RETO DEL DÍA · ${today()}</span><b>Reto del día</b>
-        <p>La misma semilla para todo el mundo, ascensión 3 y dos modificadores. Tu resultado entra en la clasificación de hoy.</p>
-        <small>${d.mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)?.name ?? id)).join(' · ')}</small></button>
+    <div class="fcards playportals">
+      <button class="raw fcard" data-act="abyssgo"><span class="portalart expedition" aria-hidden="true"></span><span class="fkick">EXPEDICIÓN</span><b>Adentrarse en el Abismo</b>
+        <p>Prepara a tu héroe y desciende hasta los guardianes del Abismo.</p>
+        <small>${maxAscOf() > 0 ? `Ascensión desbloqueada: ${maxAscOf()}` : 'Gana una expedición para desbloquear la ascensión'}</small><span class="portalcta">Iniciar expedición →</span></button>
+      <button class="raw fcard daily" data-act="dailygo"><span class="portalart challenge" aria-hidden="true"></span><span class="fkick">RETO DEL DÍA · ${today()}</span><b>Reto del día</b>
+        <p>Semilla compartida · Ascensión 3. Compite en la clasificación diaria.</p>
+        <small>${d.mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)?.name ?? id)).join(' · ')}</small><span class="portalcta">Aceptar desafío →</span></button>
     </div>`;
   } else if (ui.front === 'multi') {
     const fr = currentAccount() ? friendsStatus().filter((f) => f.online && f.room) : [];

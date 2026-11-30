@@ -144,17 +144,17 @@ export function sideRail(run: RunState): string {
 /** Carta de una opción de la recompensa del jefe. */
 function bossCard(h: HeroSave, o: BossOption, i: number): string {
   const n = i + 1;
-  if (o.kind === 'gold') return `<div class="lootcard r1"><div class="row"><span class="emo big">💰</span><div><b>Oro</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recibes ${o.amount} de oro.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
-  if (o.kind === 'heal') return `<div class="lootcard r1"><div class="row"><span class="emo big">❤️</span><div><b>Curación</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recuperas el 50% de tu vida máxima.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
+  if (o.kind === 'gold') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">💰</span><div><b>Oro</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recibes ${o.amount} de oro.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
+  if (o.kind === 'heal') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">❤️</span><div><b>Curación</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recuperas el 50% de tu vida máxima.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
   if (o.kind === 'spell') {
     const d = SPELLS[o.id]!;
-    return `<div class="lootcard r3" ${tip(spellTip(d))}><div class="row">${spellIcon(d)}<div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Hechizo nuevo de ${esc(CLASSES[h.cls].name)}</div></div></div><div class="sm">${esc(d.text)}</div><div class="dim sm">${d.ap} PA · ${rangeText(d)}${d.perTurn ? ` · ${d.perTurn} por turno` : ''}${d.cd ? ` · espera ${d.cd + 1}` : ''}</div><button class="pri" data-act="bossreward" data-id="${i}">Aprender</button></div>`;
+    return `<div class="lootcard rewardskill r3" ${tip(spellTip(d))}><div class="rewardart">${spellIcon(d)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Hechizo nuevo de ${esc(CLASSES[h.cls].name)}</div></div></div><div class="sm">${esc(d.text)}</div><div class="dim sm">${d.ap} PA · ${rangeText(d)}${d.perTurn ? ` · ${d.perTurn} por turno` : ''}${d.cd ? ` · espera ${d.cd + 1}` : ''}</div><button class="pri" data-act="bossreward" data-id="${i}">Aprender</button></div>`;
   }
   const d = SPELLS[o.spell]!, g = UPGRADES[o.up], m = BOON_MODS[o.up];
   const have = [...h.boons.filter((b) => BOON_MODS[b]?.target === o.spell), ...(h.ups[o.spell] ?? [])];
   const now = tuned(d, { ups: have }), next = tuned(d, { ups: [...have, o.up] });
   const lvl = upCount(h, o.spell);
-  return `<div class="lootcard r2"><div class="row">${spellIcon(next)}<div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Mejora: ${g?.icon ?? '✨'} ${esc((g ?? m)?.name ?? o.up)}</div></div></div><div class="sm">${esc((g ?? m)?.text ?? '')}</div><div class="dim sm">Ahora: ${now.ap} PA · ${esc(spellSummary(now))}</div><div class="good sm">Después: ${next.ap} PA · ${esc(spellSummary(next))}</div><div class="dim sm">Nivel del hechizo: ${lvl + 1} → ${lvl + 2} de ${MAX_SPELL_UPS + 1}</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
+  return `<div class="lootcard rewardskill r2"><div class="rewardart">${spellIcon(next)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Mejora: ${g?.icon ?? '✨'} ${esc((g ?? m)?.name ?? o.up)}</div></div></div><div class="sm">${esc((g ?? m)?.text ?? '')}</div><div class="dim sm">Ahora: ${now.ap} PA · ${esc(spellSummary(now))}</div><div class="good sm">Después: ${next.ap} PA · ${esc(spellSummary(next))}</div><div class="dim sm">Nivel del hechizo: ${lvl + 1} → ${lvl + 2} de ${MAX_SPELL_UPS + 1}</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
 }
 
 /**
@@ -204,9 +204,9 @@ export function swapPanel(h: HeroSave): string {
 export function evolutionRow(run: RunState): string {
   const h = mine(run);
   if (!h?.evoOffer?.length) return '';
-  return `<div class="panel loot boon"><div class="row"><h3>🜂 Evolución de ${esc(CLASSES[h.cls].name)}: elige una</h3><span class="grow"></span><span class="dim sm">${(h.evolutions ?? []).length}/2 en la expedición</span></div>
+  return `<div class="panel loot boon evolutionreward"><div class="row"><h3>🜂 Evolución de ${esc(CLASSES[h.cls].name)}: elige una</h3><span class="grow"></span><span class="dim sm">${(h.evolutions ?? []).length}/2 en la expedición</span></div>
   <div class="dim sm">Cambia las reglas de tu clase hasta el final de la expedición. No ocupa ranuras de runa.</div>
-  <div class="evopts">${h.evoOffer.map((id, i) => { const e = EVOLUTIONS[id]!; return `<button class="raw evcard" data-act="evolve" data-id="${i}"><b><span class="evico">🜂</span>${esc(e.name)}</b><ul><li class="up">${esc(e.text)}</li></ul></button>`; }).join('')}</div></div>`;
+  <div class="evopts evolutionchoices">${h.evoOffer.map((id, i) => { const e = EVOLUTIONS[id]!; return `<button class="raw evcard" data-act="evolve" data-id="${i}"><span class="evoart" aria-hidden="true">ᛟ</span><b>${esc(e.name)}</b><ul><li class="up">${esc(e.text)}</li></ul><span class="portalcta">Evolucionar</span></button>`; }).join('')}</div></div>`;
 }
 
 /** Recompensa del jefe pendiente: mejora, mejora y hechizo nuevo. */
