@@ -19,3 +19,13 @@ export const ZONA3_ENEMIES: Record<string, EnemyDef> = {
   brasero_pira: { id: 'brasero_pira', name: 'Brasero de la Pira', hp: 26, armor: 2, ap: 0, mp: 0, initiative: 1, ai: 'pillar', spell: 'e_escoria', resist: { fire: 75, ice: -50 } },
   valvula: { id: 'valvula', name: 'Válvula del crisol', hp: 22, armor: 2, ap: 0, mp: 0, initiative: 1, ai: 'pillar', spell: 'e_escoria', resist: { fire: 75 } },
 };
+
+/** Kits 2.0 de Ceniza. Los encuentros anteriores siguen usando el catálogo clásico. */
+export const ASH_ENEMIES: Record<string, string[]> = {
+  sabueso: ['e_dentellada'], ceniciento: ['e_espadazo'],
+  piromante: ['e_c_bola', 'e_c_incendio'], escoria: ['e_escoria', 'e_c_ruptura'],
+  salamandra: ['e_dentellada'], forjador: ['e_martillo', 'e_c_arma', 'e_c_coraza'],
+  tirador: ['e_c_proyectil', 'e_c_municion'], ascua: ['e_dentellada'],
+  verdugo: ['e_c_hachazo', 'e_c_barrido', 'e_c_quebranto', 'e_c_ejecucion'],
+  inquisidor: ['e_c_llama', 'e_c_condena', 'e_c_propagacion', 'e_c_juicio'],
+};

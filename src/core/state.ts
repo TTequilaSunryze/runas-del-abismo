@@ -130,9 +130,20 @@ export interface ForestEnemy {
   growth?: { kind: 'spore' | 'nest'; at: number };
 }
 
+export interface AshEnemy {
+  stacks?: number;
+  weapon?: boolean;
+  execution?: boolean;
+  intent?: string;
+  core?: { at: Pos; round: number };
+  spentCore?: boolean;
+}
+
 export interface Unit {
   catacomb?: CatacombEnemy;
   forest?: ForestEnemy;
+  ash?: AshEnemy;
+  ashCondemnedUntil?: number;
   /** Queda pendiente de pasar un turno con el efecto y otro de recuperación. */
   forestRoot?: 1 | 2;
   forestThornStep?: boolean;
@@ -395,6 +406,7 @@ export interface CombatState extends RngBox {
   /** Unidades ya dañadas por un charco durante el turno en curso. */
   catacombPoolHits?: number[];
   forestEntryHits?: number[];
+  ashEntryHits?: number[];
   /** marcadores en el suelo (ver BoardMark) */
   marks?: BoardMark[];
   units: Unit[];

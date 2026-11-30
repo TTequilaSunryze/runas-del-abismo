@@ -21,6 +21,7 @@ import { afterRuneCast, onRuneCare, onRuneHit, runEchoes, type FxCtx } from './r
 import { key, type BoardMark, type CombatGoal, type CombatState, type Element, type EncounterState, type EncounterWave, type GameEvent, type Pos, type StatusKind, type Unit } from '../state';
 import { encounterTurnStart, objectiveExposes, onObjectiveDown, recordHit, wardApplies, wardOf, type EncounterCtx } from './encounter';
 import { alive, dist, hasLineOfSight, isFree, lineCells, pathTo, reachable, same, unitAt } from './grid';
+import { ashBonus, ashBurnBonus, ashDeath, ashHasCore, ashLeave, ashRound, ashStep, ashTakeWeapon, ashTurnStart, ashWounded } from './ash';
 import { forestDamage, forestDeath, forestExit, forestRoot, forestRound, forestTurnStart, forestWounded } from './forest';
 import { announceCrypt, clearCryptIntent, cryptArea, cryptDamageBonus, cryptProtected } from './catacombs';
 import { addMark, clearMarksOf, coneCells, dirOf, marksAt, marksOf, removeMark, tickMarks } from './marks';
@@ -189,7 +190,7 @@ export function interleave(units: Array<Pick<Unit, 'id' | 'team' | 'initiative'>
 }
 
 export function createCombat(setup: CombatSetup): { state: CombatState; events: GameEvent[] } {
-  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), ...(u.forest && { forest: { ...u.forest } }), id: i + 1 }));
+  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), ...(u.forest && { forest: { ...u.forest } }), ...(u.ash && { ash: { ...u.ash } }), id: i + 1 }));
   const order = interleave(units);
   const state: CombatState = {
     version: 1, rng: setup.seed >>> 0, seed0: setup.seed >>> 0, w: setup.w, h: setup.h, obstacles: [...setup.obstacles, ...(setup.braziers ?? [])].map(key), abyss: (setup.abyss ?? []).map(key), braziers: (setup.braziers ?? []).map(key), roots: (setup.roots ?? []).map(key), fire: {}, biome: setup.biome, traps: (setup.traps ?? []).map(key), puddles: (setup.puddles ?? []).map(key),
@@ -263,7 +264,7 @@ function checkOver(s: CombatState, ev: GameEvent[]): void {
   // sala con objetivo marcado: basta con acabar con los marcados
   else if (s.goal?.kind === 'targets' && s.units.some((u) => u.goal)) { if (!s.units.some((u) => u.goal && alive(u))) s.over = 'win'; else if (!enemies && s.waves?.length) spawnWave(s, ev, true); }
   // sin enemigos: si quedan refuerzos, entran ya (los anunciados se adelantan a la ronda siguiente, con aviso)
-  else if (!enemies) { if (s.waves?.[0]?.warn) hastenWave(s, ev); else if (s.waves?.length) spawnWave(s, ev, true); else s.over = 'win'; }
+  else if (!enemies && !ashHasCore(s)) { if (s.waves?.[0]?.warn) hastenWave(s, ev); else if (s.waves?.length) spawnWave(s, ev, true); else s.over = 'win'; }
   if (s.over) { clearEchoes(s); ev.push({ t: 'over', result: s.over }); }
 }
 
@@ -519,8 +520,10 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     }
   }
   forestWounded(s, u, ev);
+  ashWounded(s, u, ev);
   if (!alive(u)) {
     forestDeath(s, u, ev);
+    ashDeath(s, u, ev);
     clearCryptIntent(s, u, ev);
     ev.push({ t: 'death', unit: u.id });
     if (source !== 'onda del purgatorio') prisonDeath(s,u,ev,casting ?? undefined,castOpts.soul);
@@ -607,6 +610,7 @@ export function cryptStrike(s: CombatState, u: Unit, spell: string, at: Pos, tar
 
 export function announcedStrike(s: CombatState, u: Unit, spell: string, at: Pos, targets: Unit[], cells: Pos[], ev: GameEvent[]): Unit[] {
   const hit: Unit[] = [];
+  const weapon = targets.length > 0 && ashTakeWeapon(u);
   const def = SPELLS[spell]!;
   ev.push({ t: 'cast', unit: u.id, spell, at, cells, element: def.element });
   const previous = casting, school = castingSchool;
@@ -616,8 +620,10 @@ export function announcedStrike(s: CombatState, u: Unit, spell: string, at: Pos,
     for (const target of targets) {
       if (s.over || !alive(u)) break;
       const [low, high] = def.dmg!;
-      const raw = low === high ? low : randInt(s, low, high) + dmgFlat(u, target) + cryptDamageBonus(s, u, target) + forestDamage(s, u, target, spell);
+      const raw = low === high ? low : randInt(s, low, high) + dmgFlat(u, target) + cryptDamageBonus(s, u, target) + forestDamage(s, u, target, spell) + ashBonus(u, target) + (weapon ? 4 : 0);
+      const shield = target.shield;
       if (hurt(s, target, raw, ev, spell, { pierce: low === high, area: spell !== 'e_preparado', element: def.element }) > 0) hit.push(target);
+      if (weapon && alive(target) && (hit.includes(target) || target.shield < shield)) addStatus(target, 'burn', 2, 1, ev);
     }
   } finally { casting = previous; castingSchool = school; }
   return hit;
@@ -709,6 +715,11 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
       if (s.waves?.length) spawnWave(s, ev);
       tickMarks(s, undefined, ev);
       forestRound(s, ev);
+      if (ashHasCore(s)) {
+        ashRound(s, ev);
+        checkOver(s, ev);
+        if (s.over) return;
+      }
       // Q1: las oleadas anunciadas avisan una ronda antes de llegar
       for (const w of s.waves ?? []) if (w.warn && w.round === s.round + 1) announceWave(s, w, ev);
       for (const k of Object.keys(s.fire ?? {})) if (--s.fire![k]! <= 0) delete s.fire![k];
@@ -723,6 +734,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     }
     ev.push({ t: 'turn', unit: u.id, round: s.round });
     forestTurnStart(s, u, ev);
+    ashTurnStart(s, u, ev);
     tickMarks(s, u.id, ev);
     // acciones temporales: la cadena dura un turno; la linterna, mientras siga en el suelo
     delete u.hooked;
@@ -770,7 +782,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     // muerte súbita: desde la ronda 30 el Abismo consume a todos, cada vez más
     if (s.round >= SUDDEN_ROUND && u.ai !== 'pillar') hurt(s, u, u.maxHp * 0.05 * (s.round - SUDDEN_ROUND + 1), ev, 'abismo', { pierce: true });
     if (!alive(u) || s.over) continue;
-    if (u.statuses.burn) hurt(s, u, BURN_DMG + DOT.burnPerStack * Math.max(0, u.statuses.burn.stacks - 1), ev, 'burn', { pierce: true, element: 'fire' });
+    if (u.statuses.burn) hurt(s, u, BURN_DMG + DOT.burnPerStack * Math.max(0, u.statuses.burn.stacks - 1) + ashBurnBonus(s, u), ev, 'burn', { pierce: true, element: 'fire' });
     if (alive(u) && u.statuses.poison) hurt(s, u, POISON_DMG * u.statuses.poison.stacks * (u.statuses.corrupt ? 1.5 : 1), ev, 'poison', { pierce: true, element: 'poison' });
     if (alive(u) && u.statuses.bleed) hurt(s, u, BLEED_DMG * u.statuses.bleed.stacks, ev, 'bleed', { pierce: true });
     if (alive(u) && u.statuses.regen && !late) heal(u, REGEN_PER * u.statuses.regen.stacks, ev);
@@ -895,6 +907,7 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
     walked.push(p);
     // El espectro paga el paso intermedio, pero solo ocupa casillas válidas.
     if (phasing && !isFree(s, p)) continue;
+    ashLeave(s, u, p, ev);
     u.pos = { ...p };
     stepBlessings(s, u, ev);
     // Arquitecto 2.0: Sello de inercia y Protectora
@@ -1001,6 +1014,8 @@ function stepOn(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
   intercept(s,u,TCTX,ev);
   if (!alive(u) || s.over) return true;
   let stop = false;
+  ashStep(s, u, ev);
+  if (!alive(u) || s.over) return true;
   // terreno: raíces venenosas y casillas en llamas
   const here = key(u.pos);
   // Desplazar a la calavera interrumpe la mecha antes de que alcance la zona anunciada.
@@ -1246,6 +1261,7 @@ function stepToward(s: CombatState, t: Unit, to: Pos, ev: GameEvent[]): void {
   const [dx, dy] = dirOf(t.pos, to);
   const p = { x: t.pos.x + dx, y: t.pos.y + dy };
   if (!isFree(s, p)) return;
+  ashLeave(s, t, p, ev);
   t.pos = p;
   ev.push({ t: 'push', unit: t.id, to: { ...p } });
   springSnare(s, t, ev);
@@ -1282,6 +1298,7 @@ function pushDir(s: CombatState, u: Unit, dx: number, dy: number, cells: number,
       hurt(s, u, PUSH_CRASH_DMG, ev, 'push', { pierce: true });
       return true;
     }
+    ashLeave(s, u, n, ev);
     u.pos = n;
     ev.push({ t: 'push', unit: u.id, to: { ...n } });
     springSnare(s, u, ev);
@@ -1612,6 +1629,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   let hits = 0;
   let mainRaw = 0;
   const cared = new Set<number>();
+  const ashWeapon = !!def.dmg && targets.some((t) => alive(t) && t.team !== u.team) && ashTakeWeapon(u);
   // el orbe rebota: recorre la línea dos veces
   for (let pass = 0; pass < (def.bounce ?? 1); pass++)
   for (const t of pass ? [...targets].reverse() : targets) {
@@ -1629,7 +1647,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const pen = hasTrait(u, 'titanico') && furyBefore > 80 && melee ? 0.2 : 0;
       const pack = hasTrait(u, 'pack') ? s.units.filter((o) => o !== u && o.team === u.team && alive(o) && hasTrait(o, 'pack')).length * PACK_BONUS : 0;
       const fury = hasTrait(u, 'enrage') && u.hp < u.maxHp / 2 ? ENRAGE_POWER : 0;
-      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t) + forestDamage(s, u, t, def.id)) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
+      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t) + forestDamage(s, u, t, def.id) + ashBonus(u, t) + (ashWeapon ? 4 : 0)) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
       // Lanza resonante: +4 contra enemigos sobre o junto a un glifo tuyo
       const lres = def.id === 'r_lanza' && hasTrait(u, 'lanzares') && marksOf(s, 'glyph', u.id).some((m) => dist(m.pos, t.pos) <= 1) ? 4 : 0;
       // G3.4: daño extra contra objetivos con un estado concreto (Flecha ígnea contra quemados…); G3.3: Distancia letal
@@ -1644,6 +1662,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
         if (existing) existing.turns = 2;
         else addMark(s, { kind: 'forest-pool', pos: t.pos, team: u.team, turns: 2 }, ev);
       }
+      if (ashWeapon && def.status?.kind !== 'burn' && !pass && alive(t) && (got > 0 || t.shield < shieldBefore)) addStatus(t, 'burn', 2, 1, ev);
       if (u.catacomb?.hunger) delete u.catacomb.hunger;
       // Runas: efectos sobre cada objetivo del golpe principal (una vez por objetivo)
       if (!pass) onRuneHit(s, u, t, def, got, FX, ev, shieldBefore);
@@ -1752,6 +1771,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const [dx, dy] = dirOf(main.pos, u.pos);
       const p = { x: main.pos.x + dx, y: main.pos.y + dy };
       if (!isFree(s, p)) break;
+      ashLeave(s, main, p, ev);
       main.pos = p;
       ev.push({ t: 'push', unit: main.id, to: { ...p } });
       springSnare(s, main, ev);
@@ -2665,6 +2685,7 @@ const TCTX: TacticalContext = {
     for (let i=0;i<cells && alive(u) && !s.over;i++) {
       const to={x:u.pos.x+dx,y:u.pos.y+dy};
       if (!isFree(s,to)) break;
+      ashLeave(s, u, to, ev);
       u.pos=to; ev.push({t:'push',unit:u.id,to});
       if (springSnare(s,u,ev) || stepOn(s,u,ev)) break;
     }
@@ -2721,7 +2742,7 @@ const ECTX: ShadowContext = {
 const DCTX: DrumCtx = {
   hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
-  walk: (s, u, p, ev) => { u.pos = { ...p }; return springSnare(s, u, ev) || stepOn(s, u, ev); },
+  walk: (s, u, p, ev) => { ashLeave(s, u, p, ev); u.pos = { ...p }; return springSnare(s, u, ev) || stepOn(s, u, ev); },
   defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
 };
 /** Primitivas del motor para las esferas de la Tejedora 2.0 (core/combat/astral.ts). */

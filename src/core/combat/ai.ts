@@ -1,5 +1,6 @@
 // IA enemiga: apoyo a aliados, rasgos especiales (devorar, alzar muertos), acercarse y atacar.
 // El jefe tiene dos fases, invoca refuerzos y pilares que lo curan.
+import { ashTurn } from './ash';
 import { forestPack, forestPrey, forestTurn } from './forest';
 import { SPELLS, type SpellDef } from '../classes/spells';
 import { key, type CombatState, type GameEvent, type Pos, type Unit } from '../state';
@@ -43,7 +44,8 @@ const SUMMON_EVERY = 3;
 function attackAll(s: CombatState, u: Unit, def: SpellDef, ev: GameEvent[]): boolean {
   let attacked = false;
   const challenged = challengeTarget(s, u) ?? forestPrey(s, u);
-  const priority = (h: Unit) => Number(hasTrait(h, 'taunt')) * 4 + Number(h === challenged) * 2 + Number(forestPack(s, u, h));
+  const burning = (h: Unit) => Number(!!u.ash && u.kind === 'sabueso' && !!h.statuses.burn);
+  const priority = (h: Unit) => Number(hasTrait(h, 'taunt')) * 4 + Number(h === challenged) * 2 + Number(forestPack(s, u, h)) + burning(h);
   for (let i = 0; i < 6 && !s.over && alive(u); i++) {
     const target = s.units
       .filter((h) => h.team !== u.team && alive(h) && !castProblem(s, u, def, h.pos))
@@ -84,6 +86,7 @@ function fight(s: CombatState, u: Unit, def: SpellDef, keepAway: boolean, ev: Ga
   if (lure.length) foes = lure;
   const challenged = challengeTarget(s, u);
   if (!lure.length && challenged && foes.includes(challenged)) foes = [challenged];
+  if (!lure.length && u.ash && u.kind === 'sabueso' && foes.some((f) => f.statuses.burn)) foes = foes.filter((f) => f.statuses.burn);
   const provoker = s.units.find((h) => h.id === u.provokedBy && alive(h));
   if (provoker) foes = [provoker];
   // los cazadores van a por el más frágil
@@ -784,6 +787,7 @@ export function runAiTurn(s: CombatState, info?: BossInfo): GameEvent[] {
   else if (u.ai === 'champ') champTurn(s, u, ev);
   else if (u.catacomb) cryptTurn(s, u, ev);
   else if (u.forest) forestTurn(s, u, ev, () => fight(s, u, SPELLS[u.spells[0]!.id]!, u.ai === 'ranged', ev));
+  else if (u.ash) ashTurn(s, u, ev, () => fight(s, u, SPELLS[u.spells[0]!.id]!, u.ai === 'ranged', ev));
   else {
     support(s, u, ev);
     if (hasTrait(u, 'blink')) blink(s, u, ev);

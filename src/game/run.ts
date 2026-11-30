@@ -236,6 +236,7 @@ export interface RunState extends RngBox {
   /** Fase 13.2: reglas de las Catacumbas en expediciones nuevas. */
   catacombs?: 1;
   forest?: 1;
+  ash?: 1;
   /** zona actual (0 a 2) */
   zone: number;
   /** combates ganados en esta zona: marca la dificultad de sus enemigos */
@@ -375,7 +376,7 @@ export function dailyOf(date: string): { seed: number; mods: string[] } {
 export function newRun(code: string, seed: number, players: NewHero[], opts: RunOpts = {}): RunState {
   const daily = opts.daily ? dailyOf(opts.daily) : null;
   const run: RunState = {
-    version: 9, catacombs: 1, forest: 1, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
+    version: 9, catacombs: 1, forest: 1, ash: 1, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
     bossPick: [], abyss: !daily && !!opts.abyss, allies: [], omen: null, nextOmen: null, cage: null, ready: {}, stamp: 0,
     unlocked: [...new Set(opts.unlocked ?? [])], flags: [],
     zone: 0, zoneFight: 0, rng: (daily?.seed ?? seed) >>> 0, seed0: (daily?.seed ?? seed) >>> 0, fight: 0, step: 0, map: [], links: [], at: -1, trail: [], phase: 'map', kind: 'combat', combat: null,
@@ -847,6 +848,11 @@ function enemyList(run: RunState): string[] {
   }
   // en grupo, desde el segundo combate siempre hay un tirador que obliga a moverse
   if (n >= 2 && d >= 1 && !list.includes(z.shooter)) list[list.length - 1] = z.shooter;
+  if (run.zone === 2 && run.ash === 1 && list.length >= 2) {
+    const pair = list[0] === 'verdugo' ? 'forjador' : list[0] === 'inquisidor' ? 'escoria' : undefined;
+    const slot = list.findIndex((id, i) => i > 0 && (id !== z.shooter || n === 1));
+    if (pair && slot > 0 && !list.includes(pair)) list[slot] = pair;
+  }
   if (forest && list[0] === 'alfa' && list.length >= 2 && !list.includes('lobo')) {
     const escort = list.findIndex((id, i) => i > 0 && (id !== z.shooter || n === 1));
     if (escort > 0) list[escort] = 'lobo';
@@ -1166,6 +1172,7 @@ function enemyOpts(run: RunState, id: string, first: boolean) {
     affixes,
     catacombs: run.catacombs === 1 && run.zone === 0 && run.kind !== 'boss',
     forest: run.forest === 1 && run.zone === 1 && run.kind !== 'boss',
+    ash: run.ash === 1 && run.zone === 2 && run.kind !== 'boss',
     laterList: run.kind !== 'boss' && run.zoneFight >= 1,
     hpMul: escort * (1 + (id === bossOf(run).id && boost > 0 ? boost * BOSS_BOOST : boost) + pactEnemyHp(run.pact, strong) + (run.mods.includes('riesgo') ? 0.12 * Math.min(3, run.zone) : 0) + (id === bossOf(run).id ? (run.asc >= 6 ? 0.2 : 0) + (run.mods.includes('jefes') ? 0.3 : 0) + (run.flags.includes(`g2_carga_${run.zone}`) ? 0.25 : 0) - (run.flags.includes(weakBossFlag(run.zone)) ? WEAK_BOSS : 0) : (run.flags.includes('g4_sangre') ? SANGRE_HP : 0))),
     power: boost * 5 + (run.flags.includes('g4_sangre') && id !== bossOf(run).id ? SANGRE_POWER : 0) + (run.mods.includes('frenesi') ? 1 : 0) + (run.mods.includes('riesgo') ? Math.min(3, run.zone) : 0) + pactEnemyPower(run.pact),
@@ -2010,7 +2017,7 @@ function labHeroes(run: RunState): UnitSpec[] {
 /** Vida y daño base de un enemigo en una expedición (zona, ascensión y jugadores), sin retos ni pactos. */
 export function zoneOpts(zone: number, asc: number, players: number, id: string): EnemyOpts {
   const boost = zoneBoost({ zone, asc, heroes: { length: players } as RunState['heroes'] }), boss = ENEMIES[id]?.ai === 'boss';
-  return { catacombs: zone === 0, forest: zone === 1, hpMul: Math.max(0.3, 1 + (boss && boost > 0 ? boost * BOSS_BOOST : boost)), power: boost * 5 };
+  return { catacombs: zone === 0, forest: zone === 1, ash: zone === 2, hpMul: Math.max(0.3, 1 + (boss && boost > 0 ? boost * BOSS_BOOST : boost)), power: boost * 5 };
 }
 /** Vida y daño de los enemigos invocados en el laboratorio según la zona y la ascensión elegidas. */
 const labOpts = (run: RunState, id: string): EnemyOpts => zoneOpts(run.zone, run.asc, run.heroes.length, id);

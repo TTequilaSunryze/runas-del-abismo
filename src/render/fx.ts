@@ -71,6 +71,17 @@ export const SPELL_FX: Record<string, Partial<FxRecipe>> = {
   e_ritual: { travel: 'none', impact: 'ring', color: '#c39bff' },
   e_oseo: { travel: 'instant', impact: 'burst', area: true, color: '#e1d0a8' },
   e_monstruoso: { travel: 'instant', impact: 'ring', area: true, color: '#dfa777', shake: 5 },
+  // Ruinas de Ceniza
+  e_c_incendio: { travel: 'instant', impact: 'burst', area: true, color: '#f47c3c' },
+  e_c_ruptura: { travel: 'instant', impact: 'burst', area: true, color: '#ff9a45', shake: 3 },
+  e_c_municion: { proj: 'arrow', impact: 'burst', area: true, shake: 2 },
+  e_c_nucleo: { travel: 'instant', impact: 'burst', area: true, shake: 3 },
+  e_c_quebranto: { travel: 'instant', impact: 'slash', area: true, color: '#f5a957', shake: 4 },
+  e_c_barrido: { travel: 'instant', impact: 'slash', area: true },
+  e_c_ejecucion: { travel: 'instant', impact: 'slash', shake: 4 },
+  e_c_juicio: { travel: 'instant', impact: 'ring', area: true, shake: 3 },
+  e_c_arma: { travel: 'line', impact: 'ring', color: '#ffc071' },
+  e_c_coraza: { travel: 'line', impact: 'ring', color: '#dcac88' },
   // Bosque Corrompido
   e_b_raices: { travel: 'instant', impact: 'burst', area: true, color: '#ab8154', shake: 3 },
   e_b_asfixiante: { travel: 'instant', impact: 'ring', area: true, color: '#e3ddbf' },

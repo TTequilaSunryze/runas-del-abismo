@@ -1,5 +1,6 @@
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
+import { ASH_CORE, ASH_INTENT, ASH_TERRAIN, ashBurnBonus } from '../core/combat/ash';
 import { FOREST_TERRAIN } from '../core/combat/forest';
 import { challengeTarget, cryptProtected } from '../core/combat/catacombs';
 import { SPELLS, type SpellDef } from '../core/classes/spells';
@@ -1744,6 +1745,19 @@ export class Board {
         g.strokeStyle = 'rgba(140,210,255,.45)'; g.setLineDash([4, 4]); g.strokeRect(m.pos.x * TILE + 3, m.pos.y * TILE + 3, TILE - 6, TILE - 6); g.setLineDash([]);
       } else if (m.kind === 'smoke') {
         for (let i = 0; i < 4; i++) { const a = now / 900 + i * 1.6 + m.id; g.fillStyle = 'rgba(150,120,190,.32)'; g.beginPath(); g.arc(cx + Math.cos(a) * 9, (m.pos.y + 0.5) * TILE + Math.sin(a) * 6, TILE * 0.24, 0, 6.3); g.fill(); }
+      } else if (m.kind === ASH_TERRAIN) {
+        const molten = m.sub === 'molten';
+        const x = m.pos.x * TILE, y = m.pos.y * TILE;
+        g.save();
+        g.fillStyle = molten ? '#ff681d' : '#b63a17';
+        g.globalAlpha = 0.32 + 0.09 * Math.sin(now / 220 + m.id);
+        g.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
+        g.globalAlpha = 0.8;
+        g.strokeStyle = molten ? '#ffc071' : '#e8824d';
+        g.setLineDash(molten ? [] : [4, 3]);
+        g.strokeRect(x + 5, y + 5, TILE - 10, TILE - 10);
+        g.restore();
+        continue;
       } else if (FOREST_TERRAIN[m.kind]) {
         const { color } = FOREST_TERRAIN[m.kind]!;
         const x = m.pos.x * TILE, y = m.pos.y * TILE;
@@ -1757,7 +1771,7 @@ export class Board {
         g.strokeRect(x + 5, y + 5, TILE - 10, TILE - 10);
         g.restore();
         continue;
-      } else if (m.kind === 'omen' || m.kind === 'crypt-intent' || m.kind === 'forest-intent') {
+      } else if (m.kind === 'omen' || m.kind === 'crypt-intent' || m.kind === 'forest-intent' || m.kind === ASH_INTENT || m.kind === ASH_CORE) {
         if (m.sub === 'e_b_acecho') continue; // El anillo acompaña al héroe marcado.
         // Ataque anunciado: las casillas amenazadas laten hasta que se resuelve.
         const ritual = m.sub === 'e_ritual';
@@ -2164,8 +2178,8 @@ export class Board {
       const sh = g.createRadialGradient(cx, by - 1, 1, cx, by - 1, TILE * 0.36);
       sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = sh; g.beginPath(); g.ellipse(cx, by - 1, TILE * 0.36, 9, 0, 0, 6.3); g.fill();
-      if (challenged.has(u.id) || hunted.has(u.id) || u.catacomb?.petrified || u.catacomb?.counter) {
-        g.strokeStyle = hunted.has(u.id) ? '#fa9388' : challenged.has(u.id) ? '#ffd267' : u.catacomb?.petrified ? '#b7c4ce' : '#9cb9fb';
+      if (challenged.has(u.id) || hunted.has(u.id) || ashBurnBonus(c, u) || u.catacomb?.petrified || u.catacomb?.counter) {
+        g.strokeStyle = ashBurnBonus(c, u) ? '#ff9065' : hunted.has(u.id) ? '#fa9388' : challenged.has(u.id) ? '#ffd267' : u.catacomb?.petrified ? '#b7c4ce' : '#9cb9fb';
         g.lineWidth = 3; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.44, 11, 0, 0, 6.3); g.stroke();
       }
       const moving = s.x !== u.pos.x || s.y !== u.pos.y;
@@ -2498,14 +2512,18 @@ export class Board {
         }
       }
     }
-    const intents = (c.marks ?? []).filter((m) => (m.kind === 'crypt-intent' || m.kind === 'forest-intent') && m.sub !== 'e_b_acecho' && same(m.pos, h));
+    const intents = (c.marks ?? []).filter((m) => (m.kind === 'crypt-intent' || m.kind === 'forest-intent' || m.kind === ASH_INTENT || m.kind === ASH_CORE) && m.sub !== 'e_b_acecho' && same(m.pos, h));
     for (const m of intents) {
       const spell = SPELLS[m.sub ?? ''];
       if (!spell) continue;
       const damage = spell.dmg ? ` · ${spell.dmg[0]}${spell.dmg[0] === spell.dmg[1] ? '' : `–${spell.dmg[1]}`} de daño base` : '';
-      L.push([`${spell.name} · próximo turno${damage}`, m.sub === 'e_ritual' ? '#dab8ff' : '#ffad98']);
+      L.push([`${spell.name} · ${m.kind === ASH_CORE ? 'próxima ronda' : 'próximo turno'}${damage}`, m.sub === 'e_ritual' ? '#dab8ff' : '#ffad98']);
     }
     for (const m of c.marks ?? []) {
+      if (m.kind === ASH_TERRAIN && same(m.pos, h)) {
+        const text = m.sub === 'molten' ? 'Fundido · 6 de daño de fuego y Quemadura' : 'Ardiente · 4 de daño de fuego';
+        L.push([text + ' al entrar · ' + m.turns + ' r.', '#ffc071']);
+      }
       const terrain = FOREST_TERRAIN[m.kind];
       if (terrain && same(m.pos, h)) L.push([terrain.name + ' · ' + m.turns + ' r.', terrain.color]);
     }
@@ -2541,6 +2559,9 @@ export class Board {
         if (a.forest?.intent?.target === u.id) L.push(['Acecho · dos aliados adyacentes cancelan el salto', '#fa9388']);
         if (a.forest?.linked?.id === u.id && c.round < a.forest.linked.until && dist(a.pos, u.pos) <= 4) L.push(['Vínculo de savia · +5 PV al iniciar turno', '#b3e76a']);
       }
+      if (u.ash?.weapon) L.push(['Arma incandescente · +4 de daño y Quemadura en el próximo ataque', '#ffc071']);
+      if (u.ash?.stacks) L.push([(u.kind === 'ascua' ? 'Calor' : 'Ira de las cenizas') + ' · ' + u.ash.stacks + '/3', '#ffc071']);
+      if (ashBurnBonus(c, u)) L.push(['Condena ardiente · +3 al daño periódico de Quemadura', '#ff9065']);
       if (u.forest?.bark) L.push(['Corteza · al romperse potencia el siguiente ataque', '#dba16d']);
       if (u.forest?.barkBonus) L.push(['Corteza rota · +3 al siguiente ataque', '#dba16d']);
       if (u.forest && u.kind === 'zarzal') L.push(['Espinas · contraataca y cuesta 1 PM adicional alejarse', '#dba16d']);
