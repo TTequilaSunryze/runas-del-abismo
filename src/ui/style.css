@@ -1987,3 +1987,41 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .r2offer .r2compare {padding:16px;background:none;border:0;box-shadow:none;}
 .r2offer .r2compare > .row {margin-top:16px;justify-content:center;flex-wrap:wrap;}
 @media(max-width:640px){.r2offer{padding:12px;}.r2previews{grid-template-columns:1fr;}.r2art{min-height:96px;}.r2choices .runecard{padding:12px;}}
+
+/* Approved play screen only: existing scene art, no changes to navigation. */
+.playportals .fcard {width:min(360px,92vw);min-height:0;padding:14px;gap:12px;border-radius:0;border:3px solid #65513d;background:#25212b;box-shadow:0 0 0 3px #141018,inset 0 0 0 2px #c6a46b44;}
+.playportals .fcard.daily {border-color:#478d99;}
+.playportals .portalart {display:block;width:100%;height:clamp(130px,24vh,220px);background-position:center;background-size:cover;border:2px solid #65513d;image-rendering:pixelated;}
+.playportals .expedition {background-image:url('../../public/bg/puerta.jpg');}
+.playportals .challenge {background-image:url('../../public/bg/altar.jpg');border-color:#478d99;}
+.playportals .fcard p {flex:0;font-size:16px;line-height:1.45;}
+.playportals .fcard small {margin-top:auto;}
+.portalcta {display:block;padding:12px 10px;text-align:center;background:#65513d;color:#f0dfc0;border:2px solid #c6a46b;font-weight:bold;}
+.playportals .daily .portalcta {background:#21444d;border-color:#78d9c5;}
+/* Reward cards, using existing spell icons. */
+.rewardskill {display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:0;background:#25212b;border:2px solid #65513d;color:#f0dfc0;}
+.rewardskill .sm {font-size:15px;line-height:1.45;}
+.rewardskill b {font-size:20px;}
+.rewardskill button {margin-top:auto;min-height:44px;border-radius:0;}
+.rewardart {display:grid;place-items:center;min-height:110px;background:#141018;border:2px solid #65513d;}
+.rewardart img {width:88px;height:88px;object-fit:contain;image-rendering:pixelated;}
+.evolutionreward .evolutionchoices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;}
+.evolutionchoices .evcard {display:flex;flex-direction:column;gap:12px;clip-path:none;border:2px solid #a18bd5;background:#25212b;text-align:left;}
+.evolutionchoices .evcard::before,.evolutionchoices .evcard::after {display:none;}
+.evolutionchoices .evoart {display:grid;place-items:center;min-height:100px;background:#141018;color:#a18bd5;font-size:64px;border:2px solid #65513d;}
+.evolutionchoices .portalcta {margin-top:auto;width:100%;box-sizing:border-box;}
+/* Grimoire cards, excluding the compact target picker. */
+.r2grim .r2row {border:2px solid #65513d;background:#25212b;}
+.r2grim .r2row .grow > b {font-size:17px;}
+.r2grim .r2row .grow > .sm {font-size:14px;line-height:1.4;}
+/* Existing active hero panel: retain resources, portrait, status and inspect action. */
+.dhud .pixelhero {padding:8px;gap:10px;border:2px solid #65513d;background:#25212b;min-width:0;}
+.pixelhero .dport {width:64px;height:80px;object-fit:cover;image-rendering:pixelated;border:2px solid #c6a46b;border-radius:0;}
+.pixelhero-vitals {font-size:13px;color:#f0dfc0;}
+.pixelhero-vitals i {display:block;height:6px;background:#141018;border:1px solid #65513d;margin:4px 0;}
+.pixelhero-vitals em {display:block;height:100%;background:#a2d77b;}
+/* Keep room layouts and art; only style narrative and choices. */
+.stage .evhint,.stage .evresult,.storybox {background:#25212bf2;border:2px solid #65513d;border-radius:0;padding:12px;color:#f0dfc0;line-height:1.5;}
+.stage .evcard {border-radius:0;}
+@media(max-width:760px){.playportals .portalart{height:130px;}.pixelhero .dport{width:48px;height:60px;}.dhud .pixelhero{padding:4px;}}
+@media(prefers-reduced-motion:reduce){.playportals .fcard:hover{transform:none;}}
