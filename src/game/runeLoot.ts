@@ -3,6 +3,7 @@
 import { pick, rand, shuffle, type RngBox } from '../core/rng';
 import { RUNES, RUNE_LIST, RUNE_RESERVE, RUNE_SLOTS, cleanRunes, equipProblem, type RuneDef, type RuneRarity } from '../core/runes';
 import { RELIC_REFUND, RELIC_TO_RUNE } from '../core/runeCatalog';
+import { RUNES2 } from '../core/runes2';
 
 /**
  * De dónde sale una oferta de runas.
@@ -27,6 +28,8 @@ export interface RuneOffer {
   src: RuneSource;
   /** opciones (ids de runa); se elige una o se renuncia (salvo la inicial) */
   runes: string[];
+  /** Sistema Rúnico 2.0: las opciones son runas de habilidad (core/runes2.ts) */
+  sys?: 2;
 }
 
 /** Lo que necesita un héroe para llevar runas (subconjunto de HeroSave). */
@@ -127,7 +130,9 @@ export type RuneOp =
   | { op: 'equip'; idx: number; slot?: number }
   | { op: 'unequip'; slot: number }
   | { op: 'swap'; from: number; to: number }
-  | { op: 'drop'; idx: number };
+  | { op: 'drop'; idx: number }
+  /** Sistema Rúnico 2.0 (ver game/runes2Loot.ts): aplicar la runa elegida a una habilidad */
+  | { op: 'apply'; idx: number; spell: string; replace?: boolean };
 
 /** Mete una runa: al espacio indicado (lo que había va a la reserva), al primer espacio libre o a la reserva. */
 function place(h: RuneHolder, id: string, slot?: number, bag?: boolean): string | null {
@@ -195,6 +200,7 @@ export function runeAction(h: RuneHolder, a: RuneOp): string | null {
       res.splice(a.idx, 1);
       return null;
     }
+    case 'apply': return 'Esta expedición usa el sistema rúnico anterior';
   }
 }
 
@@ -212,7 +218,8 @@ export function migrateRunes(h: RuneHolder): boolean {
   if (h.runeBag !== undefined && !Array.isArray(h.runeBag)) { h.runeBag = []; changed = true; }
   if (h.runeBag) { const b = cleanRunes(h.runeBag, RUNE_RESERVE); if (b.length !== h.runeBag.length) { h.runeBag = b; changed = true; } }
   if (h.runeOffers !== undefined) {
-    const ok = Array.isArray(h.runeOffers) ? h.runeOffers.filter((o) => o && Array.isArray(o.runes)).map((o) => ({ src: o.src, runes: o.runes.filter((id) => !!RUNES[id]) })).filter((o) => o.runes.length) : [];
+    // las ofertas del Sistema Rúnico 2.0 se validan contra su propio catálogo (nunca se pierden por no estar en el antiguo)
+    const ok = Array.isArray(h.runeOffers) ? h.runeOffers.filter((o) => o && Array.isArray(o.runes)).map((o) => (o.sys === 2 ? { src: o.src, runes: o.runes.filter((id) => !!RUNES2[id]), sys: 2 as const } : { src: o.src, runes: o.runes.filter((id) => !!RUNES[id]) })).filter((o) => o.runes.length) : [];
     if (JSON.stringify(ok) !== JSON.stringify(h.runeOffers)) { h.runeOffers = ok; changed = true; }
   }
   if (h.relics?.length) {

@@ -1,0 +1,259 @@
+/**
+ * Sistema Rúnico 2.0: las runas se engarzan en las HABILIDADES, no en el personaje.
+ *
+ * - Cada habilidad permanente tiene dos ranuras independientes: «mod» (Modificación: propiedades y efectos secundarios
+ *   controlados) y «tf» (Transformación: comportamiento). Como mucho una runa por ranura, así que nunca hay dos
+ *   transformaciones en la misma habilidad ni la misma runa dos veces en ella.
+ * - Compatibilidad declarativa: cada habilidad expone etiquetas derivadas de su definición (spellTags) y cada runa declara
+ *   categoría (universal / especializada / exclusiva), clases, habilidades, etiquetas requeridas e incompatibles y ranura.
+ *   `runeProblem` es la ÚNICA función que decide si una runa encaja y explica por qué no: la usan recompensas, tienda,
+ *   Grimorio, motor (resolveSkill) y la validación del anfitrión.
+ * - Las operaciones son las del sistema anterior (core/runes.ts, applyRuneOp) más alguna propia; los efectos de combate
+ *   (runeFx) los ejecuta core/combat/runefx.ts con sus límites de activación.
+ * - Las familias (Vida, Muerte, Tiempo, Materia) son identidad narrativa y visual: aquí no hay sinergias automáticas.
+ * - Datos y lógica separados del sistema anterior: las partidas antiguas siguen usando core/runes.ts tal cual.
+ *
+ * Orden de resolución de una habilidad (resolveSkill), siempre sobre una copia (las definiciones no se tocan):
+ *   1. definición base (SPELLS)
+ *   2. mejoras de habilidad (tuned: lo hace quien llama)
+ *   3. runa de Transformación (cambia la forma: área, trayectoria, golpes secundarios…)
+ *   4. runa de Modificación (ajusta los números de la habilidad ya transformada: así «+1 de área» vale también para el
+ *      área que crea una transformación)
+ *   5. evoluciones activas (core/evolutions.ts; punto de enganche, sin evoluciones todavía)
+ *   Después, el motor aplica lo que depende del estado del momento (apCost: descuentos y gratuidades del turno; estados
+ *   temporales como Alcance). La previsualización usa la misma función y nunca toca el estado ni el azar.
+ */
+import type { SpellDef } from './classes/spells';
+import type { RuneFamily, RuneOp } from './runeCatalog';
+import { applyRuneOp } from './runes';
+import { applyEvolutions } from './evolutions';
+
+export type RuneSlotKind = 'mod' | 'tf';
+export const SLOT_NAME2: Record<RuneSlotKind, string> = { mod: 'Modificación', tf: 'Transformación' };
+export type RuneCategory = 'universal' | 'specialized' | 'exclusive';
+export const CATEGORY_NAME: Record<RuneCategory, string> = { universal: 'Universal', specialized: 'Especializada', exclusive: 'Exclusiva' };
+export type Rarity2 = 'common' | 'rare' | 'legendary';
+export const RARITY2_NAME: Record<Rarity2, string> = { common: 'Común', rare: 'Rara', legendary: 'Legendaria' };
+/** Para reutilizar los estilos de rareza del sistema anterior (rr1 … rr5). */
+export const RARITY2_CSS: Record<Rarity2, number> = { common: 1, rare: 3, legendary: 5 };
+
+/** Etiquetas funcionales de una habilidad (derivadas de su definición). */
+export type SpellTag =
+  | 'damage' | 'melee' | 'ranged' | 'projectile' | 'area' | 'line' | 'cone' | 'singleTarget'
+  | 'heal' | 'shield' | 'push' | 'pull' | 'teleport' | 'summon' | 'status' | 'persistentEntity' | 'classResource'
+  | 'costly' | 'cooldown' | 'delayedAction';
+
+/** Límite de activación de un efecto: veces por turno del dueño, por ronda o por combate. */
+export interface RuneLimit { per: 'turn' | 'round' | 'combat'; n: number }
+
+/** Operaciones propias del 2.0 (además de las del sistema anterior). */
+export type Rune2Op = RuneOp | { op: 'selfHp'; v: number };
+
+export interface Rune2Def {
+  /** id estable (con prefijo r2_: no se confunde con las runas del sistema anterior) */
+  id: string;
+  name: string;
+  family: RuneFamily;
+  rarity: Rarity2;
+  slot: RuneSlotKind;
+  category: RuneCategory;
+  /** efecto, tal cual funciona (breve) */
+  text: string;
+  /** clases permitidas (obligatorio en las exclusivas) */
+  classes?: string[];
+  /** habilidades permitidas (ids) */
+  spells?: string[];
+  /** etiquetas que debe tener la habilidad (todas) */
+  requires?: SpellTag[];
+  /** basta con una de estas */
+  requiresAny?: SpellTag[];
+  /** etiquetas incompatibles */
+  excludes?: SpellTag[];
+  ops: Rune2Op[];
+  /** límite de activación de sus efectos de combate */
+  limit?: RuneLimit;
+  /** no sale en recompensas ni tiendas (pruebas, catálogos futuros) */
+  hidden?: boolean;
+}
+
+const D = (d: Rune2Def): Rune2Def => d;
+
+/**
+ * Catálogo inicial (18): 4 universales, 14 especializadas; 9 comunes, 6 raras, 3 legendarias; 10 de modificación y
+ * 8 de transformación. Las exclusivas llegarán con cada rediseño de personaje (la infraestructura ya las admite).
+ */
+export const RUNE2_LIST: Rune2Def[] = [
+  // ---------- universales ----------
+  D({ id: 'r2_verdugo', name: 'Verdugo', family: 'muerte', rarity: 'common', slot: 'mod', category: 'universal', requires: ['damage'],
+    text: 'Eliminar a un enemigo con esta habilidad recupera 1 PA (una vez por turno).', ops: [{ op: 'trigger', t: 'hasteOnKill', v: 1 }], limit: { per: 'turn', n: 1 } }),
+  D({ id: 'r2_persecucion', name: 'Persecución', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'universal', requires: ['damage'],
+    text: 'Eliminar a un enemigo con esta habilidad recupera 2 PM (una vez por turno).', ops: [{ op: 'trigger', t: 'mpOnKill', v: 2 }], limit: { per: 'turn', n: 1 } }),
+  D({ id: 'r2_sacrificio', name: 'Sacrificio', family: 'muerte', rarity: 'rare', slot: 'mod', category: 'universal', requires: ['damage', 'costly'],
+    text: 'Cuesta 1 PA menos (mínimo 1) a cambio de 4 de vida.', ops: [{ op: 'apCost', v: -1 }, { op: 'selfHp', v: 4 }] }),
+  D({ id: 'r2_ruptura', name: 'Ruptura', family: 'materia', rarity: 'rare', slot: 'mod', category: 'universal', requires: ['damage'],
+    text: 'Si rompe el escudo del objetivo, queda Vulnerable 1 turno.', ops: [{ op: 'trigger', t: 'shieldBreak', v: 1 }] }),
+  // ---------- especializadas: modificación ----------
+  D({ id: 'r2_expansion', name: 'Expansión', family: 'materia', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['area'],
+    text: '+1 de área.', ops: [{ op: 'area', v: 1 }] }),
+  D({ id: 'r2_persistencia', name: 'Persistencia', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['status'],
+    text: 'Los estados que aplica duran 1 turno más.', ops: [{ op: 'statusTurns', v: 1 }] }),
+  D({ id: 'r2_repulsion', name: 'Repulsión', family: 'materia', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['push'],
+    text: 'Empuja 1 casilla más.', ops: [{ op: 'push', v: 1 }] }),
+  D({ id: 'r2_presteza', name: 'Presteza', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['ranged'],
+    text: '+1 de alcance máximo.', ops: [{ op: 'range', v: 1 }] }),
+  D({ id: 'r2_penetracion', name: 'Penetración', family: 'materia', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['damage'],
+    text: 'Ignora 3 de armadura.', ops: [{ op: 'armorIgnore', v: 3 }] }),
+  D({ id: 'r2_balsamo', name: 'Bálsamo', family: 'vida', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['heal'],
+    text: 'Cura un 35% más.', ops: [{ op: 'healMul', v: 1.35 }] }),
+  // ---------- especializadas: transformación ----------
+  D({ id: 'r2_brasa', name: 'Brasa', family: 'materia', rarity: 'common', slot: 'tf', category: 'specialized', requires: ['damage'],
+    text: 'El daño pasa a ser de fuego y aplica Quemadura (2 turnos).', ops: [{ op: 'element', el: 'fire' }, { op: 'status', kind: 'burn', turns: 2, stacks: 1 }] }),
+  D({ id: 'r2_fragmentacion', name: 'Fragmentación', family: 'materia', rarity: 'rare', slot: 'tf', category: 'specialized', requires: ['singleTarget'],
+    text: 'El golpe salta a otro enemigo a 2 casillas al 50%.', ops: [{ op: 'trigger', t: 'splinter', v: 0.5, n: 1 }] }),
+  D({ id: 'r2_perforacion', name: 'Perforación', family: 'materia', rarity: 'rare', slot: 'tf', category: 'specialized', requires: ['projectile'],
+    text: 'El proyectil atraviesa al enemigo de detrás (70%) e ignora 2 de armadura.', ops: [{ op: 'trigger', t: 'pierceBehind', v: 0.7 }, { op: 'armorIgnore', v: 2 }] }),
+  D({ id: 'r2_reflejo', name: 'Reflejo', family: 'vida', rarity: 'rare', slot: 'tf', category: 'specialized', requires: ['shield'],
+    text: 'El escudo también da Baluarte prismático (2 turnos: devuelve parte del daño) y es un 20% mayor.', ops: [{ op: 'trigger', t: 'reflect', v: 2 }, { op: 'shieldMul', v: 1.2 }] }),
+  D({ id: 'r2_contagio', name: 'Contagio', family: 'vida', rarity: 'rare', slot: 'tf', category: 'specialized', requires: ['damage'],
+    text: 'Al rematar, los estados negativos del objetivo saltan a los enemigos pegados.', ops: [{ op: 'trigger', t: 'spreadOnKill', v: 1 }] }),
+  D({ id: 'r2_metralla', name: 'Metralla', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['singleTarget'],
+    text: 'El golpe rebota a 2 enemigos más (a 3 casillas) al 60%.', ops: [{ op: 'trigger', t: 'chain', v: 0.6, n: 2 }] }),
+  D({ id: 'r2_supernova', name: 'Supernova', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['singleTarget'],
+    text: 'El golpe a un objetivo estalla en un área cuadrada (radio 1) a daño completo. +1 PA.', ops: [{ op: 'mutate', m: 'nova', v: 1 }] }),
+  D({ id: 'r2_eco', name: 'Eco', family: 'tiempo', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['damage'], excludes: ['summon'],
+    text: 'Al empezar tu siguiente turno, la habilidad vuelve a golpear la misma casilla y su área al 50%.', ops: [{ op: 'trigger', t: 'echo', v: 0.5 }] }),
+];
+export const RUNES2: Record<string, Rune2Def> = Object.fromEntries(RUNE2_LIST.map((r) => [r.id, r]));
+export const isRune2 = (id: unknown): id is string => typeof id === 'string' && !!RUNES2[id];
+
+// ---------------------------------------------------------------------------------------------------------
+// Etiquetas de las habilidades
+// ---------------------------------------------------------------------------------------------------------
+
+const CONTROL = new Set(['stun', 'frozen']);
+/** Etiquetas funcionales derivadas de la definición (sin condiciones por id de habilidad). */
+export function spellTags(s: SpellDef): Set<SpellTag> {
+  const t = new Set<SpellTag>();
+  const dmg = !!s.dmg || !!s.followUp || !!s.detonate || !!s.sphereHit || !!s.consume;
+  if (dmg) t.add('damage');
+  if (s.dmg && s.target === 'enemy' && s.range[1] > 0 && s.range[1] <= 1) t.add('melee');
+  if (s.range[1] >= 2 && s.target !== 'self') t.add('ranged');
+  if (s.dmg && s.range[1] >= 2 && (s.target === 'enemy' || s.target === 'ground') && !s.cone && !s.area && (s.los || s.straight) && !s.special) t.add('projectile');
+  if (s.area) t.add('area');
+  if (s.line) t.add('line');
+  if (s.cone) t.add('cone');
+  if (s.dmg && (s.target === 'enemy' || s.target === 'ground') && !s.area && !s.line && !s.cone && !s.special && s.range[1] > 0) t.add('singleTarget');
+  if (s.heal || s.healPct || s.lantern?.heal) t.add('heal');
+  if (s.shield || s.selfShield || s.lantern) t.add('shield');
+  if (s.push) t.add('push');
+  if (s.pull || s.hook) t.add('pull');
+  if (s.dash || s.teleport || s.swapShadow || s.lanternJump || s.behind) t.add('teleport');
+  if (s.summon) t.add('summon');
+  if ([s.status, s.extraStatus, s.buff].some((x) => x && !CONTROL.has(x.kind))) t.add('status');
+  if (s.sphere || s.snare || s.lantern || s.shadow || s.special === 'seed' || s.special === 'glyph') t.add('persistentEntity');
+  if (s.furyCost || s.consume || s.soulShield || s.sphereShield || s.gun || s.needSphere || s.special === 'soulburst') t.add('classResource');
+  if (s.ap >= 2) t.add('costly');
+  if (s.cd > 0) t.add('cooldown');
+  if (s.special === 'deathmark' || s.shadow) t.add('delayedAction');
+  return t;
+}
+
+/** ¿Admite runas esta habilidad? Solo las permanentes: no los consumibles, las acciones temporales ni las de objetos o enemigos. */
+export function runeEligible(s: SpellDef | undefined, slot?: { charges?: number; temp?: boolean }): boolean {
+  if (!s || s.route === 'item' || s.route === 'enemy') return false;
+  if (slot?.charges !== undefined || slot?.temp) return false;
+  return true;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Compatibilidad (función central)
+// ---------------------------------------------------------------------------------------------------------
+
+const TAG_NAME: Record<SpellTag, string> = {
+  damage: 'que haga daño', melee: 'cuerpo a cuerpo', ranged: 'a distancia', projectile: 'de proyectil', area: 'de área', line: 'en línea', cone: 'en cono',
+  singleTarget: 'a un solo objetivo', heal: 'que cure', shield: 'que dé escudo', push: 'que empuje', pull: 'que atraiga', teleport: 'de desplazamiento',
+  summon: 'de invocación', status: 'que aplique un estado', persistentEntity: 'que deje algo en el tablero', classResource: 'que use un recurso de clase',
+  costly: 'de 2 PA o más', cooldown: 'con enfriamiento', delayedAction: 'de efecto diferido',
+};
+
+/**
+ * ¿Puede ir `r` en la habilidad `s` de un héroe de clase `cls`? Devuelve el motivo si no (null = compatible).
+ * Solo mira la runa y la habilidad; la ocupación de la ranura la mira `placeProblem`.
+ */
+export function runeProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cls: string): string | null {
+  if (!r) return 'Esa runa no existe';
+  if (!s) return 'Esa habilidad no existe';
+  if (!runeEligible(s)) return 'Esta habilidad no admite runas';
+  if (r.category === 'exclusive' && !r.classes?.length) return 'Runa exclusiva sin clase';
+  if (r.classes?.length && !r.classes.includes(cls)) return 'Es exclusiva de otra clase';
+  if (r.spells?.length && !r.spells.includes(s.id)) return 'No es para esta habilidad';
+  const tags = spellTags(s);
+  const miss = (r.requires ?? []).find((t) => !tags.has(t));
+  if (miss) return `Necesita una habilidad ${TAG_NAME[miss]}`;
+  if (r.requiresAny?.length && !r.requiresAny.some((t) => tags.has(t))) return `Necesita una habilidad ${r.requiresAny.map((t) => TAG_NAME[t]).join(' o ')}`;
+  const bad = (r.excludes ?? []).find((t) => tags.has(t));
+  if (bad) return `No sirve en una habilidad ${TAG_NAME[bad]}`;
+  return null;
+}
+
+export interface SkillRunes { mod?: string; tf?: string }
+
+/** ¿Se puede poner `runeId` en esa habilidad ahora? Además de la compatibilidad, mira las ranuras. `replace` permite sustituir. */
+export function placeProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cls: string, cur: SkillRunes | undefined, replace = false): string | null {
+  const p = runeProblem(r, s, cls);
+  if (p) return p;
+  const slot = cur?.[r!.slot];
+  if (slot === r!.id) return 'Ya lleva esa runa';
+  if (slot && !replace) return `La ranura de ${SLOT_NAME2[r!.slot]} está ocupada`;
+  return null;
+}
+
+/** Limpia las runas de una habilidad: solo ids que existen, en su ranura y compatibles (para restaurar partidas). */
+export function cleanSkillRunes(sr: unknown, s: SpellDef | undefined, cls: string): SkillRunes | null {
+  if (!sr || typeof sr !== 'object' || !s) return null;
+  const out: SkillRunes = {};
+  for (const k of ['mod', 'tf'] as const) {
+    const id = (sr as Record<string, unknown>)[k];
+    const r = isRune2(id) ? RUNES2[id] : undefined;
+    if (r && r.slot === k && !runeProblem(r, s, cls)) out[k] = r.id;
+  }
+  return out.mod || out.tf ? out : null;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Resolución de la habilidad efectiva
+// ---------------------------------------------------------------------------------------------------------
+
+export interface Resolve2Trace { rune: string; name: string; slot: RuneSlotKind; changes: string[]; applied: boolean }
+
+function applyOp2(s: SpellDef, op: Rune2Op): string | null {
+  if (op.op === 'selfHp') { s.selfDmg = (s.selfDmg ?? 0) + op.v; return `cuesta ${s.selfDmg} de vida`; }
+  return applyRuneOp(s, op);
+}
+
+/**
+ * Versión efectiva de una habilidad (ya con sus mejoras) con sus dos runas y las evoluciones de quien la usa.
+ * Pura: copia la definición; nunca muta SPELLS ni `base`, no consume recursos ni avanza el azar.
+ */
+export function resolveSkillTrace(base: SpellDef, sr: SkillRunes | undefined, cls: string, evolutions: readonly string[] = []): { spell: SpellDef; traces: Resolve2Trace[] } {
+  const traces: Resolve2Trace[] = [];
+  if (!runeEligible(base) || ((!sr?.mod && !sr?.tf) && !evolutions.length)) return { spell: base, traces };
+  const spell: SpellDef = structuredClone(base);
+  for (const k of ['tf', 'mod'] as const) {
+    const r = sr?.[k] ? RUNES2[sr[k]!] : undefined;
+    if (!r || r.slot !== k || runeProblem(r, base, cls)) continue;
+    const changes: string[] = [];
+    for (const op of r.ops) {
+      const before = spell.runeFx?.length ?? 0;
+      const text = applyOp2(spell, op);
+      if (text) changes.push(text);
+      // efecto de combate nuevo: quién lo da y su límite de activación
+      if (op.op === 'trigger') { const fx = spell.runeFx?.find((x) => x.t === op.t); if (fx && (spell.runeFx!.length > before || !fx.src)) { fx.src = r.id; if (r.limit) fx.lim = { ...r.limit }; } }
+    }
+    traces.push({ rune: r.id, name: r.name, slot: k, changes, applied: changes.length > 0 });
+  }
+  return { spell: applyEvolutions(spell, evolutions), traces };
+}
+export function resolveSkill(base: SpellDef, sr: SkillRunes | undefined, cls: string, evolutions: readonly string[] = []): SpellDef {
+  return resolveSkillTrace(base, sr, cls, evolutions).spell;
+}

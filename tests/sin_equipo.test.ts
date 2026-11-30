@@ -1,7 +1,7 @@
 // Fase 2.0: expediciones sin equipamiento tradicional (armas, armaduras y accesorios).
 import { describe, expect, it } from 'vitest';
 import { createCombat } from '../src/core/combat/engine';
-import { RUNES } from '../src/core/runes';
+import { RUNES2 } from '../src/core/runes2';
 import { COMMON_EVENTS } from '../src/content/commonEvents';
 import { SPECIAL_EVENTS } from '../src/content/specialEvents';
 import { ZONES } from '../src/content/zones';
@@ -92,7 +92,8 @@ describe('recompensas, tiendas, tesoros y eventos', () => {
     expect(h.runeOffers!.length).toBe(runes0 + 1);
     giveReward(run, h, 'boss', 2);
     expect(h.runeOffers!.length).toBe(runes0 + 2);
-    expect(h.runeOffers!.at(-1)!.runes.every((id) => RUNES[id]!.rarity >= 3)).toBe(true);
+    // Fase 3.0: runas del 2.0; «rara» = rara o legendaria
+    expect(h.runeOffers!.at(-1)!.runes.every((id) => RUNES2[id]!.rarity !== 'common')).toBe(true);
     expect(noItems(h)).toBe(true);
     // lleno de consumibles: oro
     for (const id of Object.keys(h.bag2)) h.bag2[id] = 99;
@@ -113,7 +114,7 @@ describe('recompensas, tiendas, tesoros y eventos', () => {
     expect(shop.some((sl) => sl.item)).toBe(false);
     const runes = shop.filter((sl) => sl.rune), up = shop.findIndex((sl) => sl.upgrade);
     expect(runes).toHaveLength(3);
-    expect(runes.every((sl) => RUNES[sl.rune!] && sl.price > 0)).toBe(true);
+    expect(runes.every((sl) => RUNES2[sl.rune!] && sl.price > 0)).toBe(true);
     expect(up).toBeGreaterThanOrEqual(0);
     expect(shop.filter((sl) => sl.consumable).length).toBeGreaterThan(0);
     for (const h of run!.heroes) h.gold = 1000;

@@ -1,0 +1,328 @@
+// Fase 3.0: Sistema Rúnico 2.0 (runas por habilidad).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PLAYABLE } from '../src/core/classes/classes';
+import { makeHero } from '../src/core/classes/factory';
+import { SPELLS } from '../src/core/classes/spells';
+import { apCost, cast, castProblem, createCombat, spellOf } from '../src/core/combat/engine';
+import { makeEnemy } from '../src/content/enemies';
+import { RUNE2_LIST, RUNES2, placeProblem, resolveSkill, runeProblem, spellTags, type Rune2Def } from '../src/core/runes2';
+import type { CombatState, ClassId, Unit } from '../src/core/state';
+import { heroSpec, loadable, metaAction, newRun, runeSkills, runes2, giveReward, type HeroSave, type RunState } from '../src/game/run';
+import { makeOffer2, rejectGold } from '../src/game/runes2Loot';
+import { Session } from '../src/game/session';
+import type { Peer, Transport } from '../src/net/transport';
+import { newRunClassic } from './helpers';
+
+const P = (cls: ClassId, owner = 'h') => ({ owner, name: owner, cls, routes: ['base'] });
+const R = (id: string): Rune2Def => RUNES2[id]!;
+/** Pone una oferta del 2.0 concreta (sin azar) para probar la aplicación. */
+const offer = (h: HeroSave, ids: string[]): void => { h.runeOffers = [{ src: 'event', runes: ids, sys: 2 }]; };
+/** Primera habilidad del héroe con esas etiquetas. */
+function skillWith(h: HeroSave, ...tags: string[]): string | undefined {
+  return runeSkills(h).find((sk) => tags.every((t) => spellTags(sk.def).has(t as never)))?.id;
+}
+/** Un héroe del 2.0 de una clase con alguna habilidad que cumpla las etiquetas. */
+function heroWith(...tags: string[]): { run: RunState; h: HeroSave; id: string } {
+  for (const cls of PLAYABLE) {
+    const run = newRun('T', 1, [P(cls)]), h = run.heroes[0]!;
+    h.runeOffers = [];
+    const id = skillWith(h, ...tags);
+    if (id) return { run, h, id };
+  }
+  throw new Error(`ninguna clase con ${tags.join('+')}`);
+}
+
+describe('arquitectura: dos ranuras independientes y compatibilidad', () => {
+  it('las expediciones nuevas usan el 2.0 y las antiguas el sistema anterior', () => {
+    const run = newRun('N', 2, [P('arquero')]);
+    expect(run.runeSys).toBe(2);
+    expect(runes2(run.heroes[0]!)).toBe(true);
+    expect(run.heroes[0]!.runeOffers![0]!.sys).toBe(2);
+    expect(run.heroes[0]!.runeOffers![0]!.runes.every((id) => RUNES2[id]?.rarity === 'common')).toBe(true);
+    const old = newRunClassic('N', 2, [P('arquero')]);
+    expect(old.runeSys).toBeUndefined();
+    expect(runes2(old.heroes[0]!)).toBe(false);
+    expect(old.heroes[0]!.runeOffers![0]!.sys).toBeUndefined();
+  });
+
+  it('cada habilidad permanente tiene una ranura de modificación y otra de transformación', () => {
+    const { run, h, id } = heroWith('ranged', 'singleTarget', 'damage');
+    offer(h, ['r2_presteza']);
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id })).toBeNull();
+    offer(h, ['r2_fragmentacion']);
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id })).toBeNull();
+    expect(h.skillRunes![id]).toEqual({ mod: 'r2_presteza', tf: 'r2_fragmentacion' });
+    // los consumibles no tienen ranuras
+    const unit = heroSpec(h);
+    for (const sp of unit.spells.filter((x) => x.charges !== undefined)) expect(unit.runeSlots![sp.id]).toBeUndefined();
+    expect(runeSkills(h).some((sk) => unit.spells.find((x) => x.id === sk.id)?.charges !== undefined)).toBe(false);
+  });
+
+  it('compatibilidad declarativa con motivo; exclusivas por clase', () => {
+    const arrow = SPELLS.flecha!;
+    expect(runeProblem(R('r2_presteza'), arrow, 'arquero')).toBeNull();
+    expect(runeProblem(R('r2_expansion'), arrow, 'arquero')).toMatch(/área/);
+    expect(runeProblem(R('r2_balsamo'), arrow, 'arquero')).toMatch(/cure/);
+    expect(runeProblem(R('r2_repulsion'), arrow, 'arquero')).toMatch(/empuje/);
+    // exclusiva de clase (definición de prueba, fuera del catálogo público)
+    const excl: Rune2Def = { id: 'r2_test_excl', name: 'Prueba', family: 'vida', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquero'], requires: ['damage'], text: '', ops: [], hidden: true };
+    expect(runeProblem(excl, arrow, 'arquero')).toBeNull();
+    expect(runeProblem(excl, arrow, 'barbaro')).toMatch(/exclusiva/);
+    expect(runeProblem({ ...excl, classes: undefined }, arrow, 'arquero')).toMatch(/sin clase/);
+    expect(runeProblem({ ...excl, spells: ['otra'] }, arrow, 'arquero')).toMatch(/esta habilidad/);
+    // ninguna exclusiva en el catálogo público todavía; las tres rarezas y las dos ranuras sí
+    expect(RUNE2_LIST.filter((r) => r.category === 'exclusive' && !r.hidden)).toEqual([]);
+    expect(new Set(RUNE2_LIST.map((r) => r.rarity))).toEqual(new Set(['common', 'rare', 'legendary']));
+    expect(new Set(RUNE2_LIST.map((r) => r.slot))).toEqual(new Set(['mod', 'tf']));
+    expect(RUNE2_LIST.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it('rechaza lo incompatible, la misma runa dos veces y ocupar una ranura sin confirmar', () => {
+    const { run, h, id } = heroWith('ranged', 'singleTarget', 'damage');
+    offer(h, ['r2_expansion']);
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id })).toMatch(/área/);
+    expect(h.runeOffers).toHaveLength(1);
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: 'no_existe' })).toBe('No tienes esa habilidad');
+    offer(h, ['r2_metralla']);
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id })).toBeNull();
+    // otra transformación en la misma habilidad: hay que confirmar la sustitución (no dos a la vez)
+    offer(h, ['r2_fragmentacion']);
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id })).toMatch(/ocupada/);
+    expect(h.skillRunes![id]!.tf).toBe('r2_metralla');
+    // la misma runa otra vez
+    expect(placeProblem(R('r2_metralla'), runeSkills(h).find((x) => x.id === id)!.def, h.cls, h.skillRunes![id], true)).toBe('Ya lleva esa runa');
+  });
+});
+
+describe('resolución de la habilidad efectiva', () => {
+  it('modifica de verdad la habilidad, sin tocar la definición original ni el azar', () => {
+    const before = JSON.stringify(SPELLS.flecha);
+    const base = SPELLS.flecha!;
+    const r = resolveSkill(base, { mod: 'r2_presteza', tf: 'r2_supernova' }, 'arquero');
+    expect(r.range[1]).toBe(base.range[1] + 1);
+    expect(r.area).toBe(1);
+    expect(r.ap).toBe(base.ap + 1);
+    expect(resolveSkill(base, { mod: 'r2_sacrificio' }, 'arquero')).toMatchObject({ ap: base.ap - 1, selfDmg: 4 });
+    // el mínimo de 1 PA
+    expect(resolveSkill({ ...base, ap: 2 }, { mod: 'r2_sacrificio' }, 'arquero').ap).toBe(1);
+    // incompatible: no se aplica (el motor usa la misma comprobación)
+    expect(JSON.stringify(resolveSkill(base, { mod: 'r2_expansion' }, 'arquero'))).toBe(JSON.stringify(base));
+    expect(JSON.stringify(SPELLS.flecha)).toBe(before);
+  });
+
+  it('la previsualización y la ejecución usan la misma habilidad; consultar no consume nada', () => {
+    const hero = { ...makeHero({ cls: 'arquero', name: 'A', owner: 'a', routes: ['base'], pos: { x: 0, y: 1 } }) };
+    const far = makeEnemy('esqueleto', { x: 6, y: 1 });
+    const { state: c } = createCombat({ seed: 3, w: 9, h: 4, obstacles: [], units: [hero, far] });
+    const u = c.units[0]!, t = c.units[1]!;
+    c.turn = c.order.indexOf(u.id);
+    u.ap = 99;
+    // sin runas: a 6 casillas está fuera de alcance (2-5)
+    expect(castProblem(c, u, SPELLS.flecha!, t.pos)).toMatch(/alcance/);
+    u.runeSlots = { flecha: { mod: 'r2_presteza' } };
+    const rng = c.rng, snap = JSON.stringify(c);
+    expect(castProblem(c, u, SPELLS.flecha!, t.pos)).toBeNull();
+    expect(spellOf(u, 'flecha')!.range[1]).toBe(6);
+    expect(apCost(u, 'flecha', c)).toBe(3);
+    expect(c.rng).toBe(rng);
+    expect(JSON.stringify(c)).toBe(snap);
+    expect(cast(c, u.id, 'flecha', t.pos).ok).toBe(true);
+    expect(u.ap).toBe(99 - 3);
+  });
+});
+
+/** Combate mínimo: un arquero y enemigos con 1 de vida en fila. */
+function killing(n: number, slots: Unit['runeSlots']): { c: CombatState; u: Unit; foes: Unit[] } {
+  const hero = makeHero({ cls: 'arquero', name: 'A', owner: 'a', routes: ['base'], pos: { x: 0, y: 1 } });
+  const foes = Array.from({ length: n }, (_, i) => makeEnemy('esqueleto', { x: 3 + i, y: 1 + (i % 2) }));
+  const { state: c } = createCombat({ seed: 9, w: 12, h: 4, obstacles: [], units: [hero, ...foes] });
+  const u = c.units[0]!;
+  c.turn = c.order.indexOf(u.id);
+  u.ap = 99; u.mp = 0; u.runeSlots = slots;
+  for (const f of c.units.slice(1)) { f.hp = 1; f.armor = 0; f.shield = 0; }
+  return { c, u, foes: c.units.slice(1) };
+}
+
+describe('efectos, límites y bucles', () => {
+  it('Persecución da PM al rematar una sola vez por turno (y de nuevo al turno siguiente)', () => {
+    // 4 enemigos: con el último muerto el combate acaba y ya no hay efectos que aplicar
+    const { c, u, foes } = killing(4, { flecha: { mod: 'r2_persecucion' } });
+    const shoot = (t: Unit) => { const sl = u.spells.find((x) => x.id === 'flecha')!; sl.cd = 0; delete sl.uses; return cast(c, u.id, 'flecha', t.pos); };
+    expect(shoot(foes[0]!).ok).toBe(true);
+    expect(u.mp).toBe(2);
+    expect(shoot(foes[1]!).ok).toBe(true);
+    expect(u.mp).toBe(2);
+    c.round++; // otro turno
+    expect(shoot(foes[2]!).ok).toBe(true);
+    expect(u.mp).toBe(4);
+  });
+
+  it('Verdugo: +1 PA al rematar, una vez por turno aunque esté en dos habilidades', () => {
+    const { c, u, foes } = killing(2, { flecha: { mod: 'r2_verdugo' }, tiro_rasante: { mod: 'r2_verdugo' } });
+    const ap0 = u.ap;
+    expect(cast(c, u.id, 'flecha', foes[0]!.pos).ok).toBe(true);
+    const after1 = u.ap;
+    expect(after1).toBe(ap0 - apCost({ ...u, ap: 99 }, 'flecha', c) + 1);
+    const p = castProblem(c, u, SPELLS.tiro_rasante!, foes[1]!.pos);
+    if (!p) { const cost = apCost(u, 'tiro_rasante', c); expect(cast(c, u.id, 'tiro_rasante', foes[1]!.pos).ok).toBe(true); expect(u.ap).toBe(after1 - cost); }
+  });
+
+  it('los golpes secundarios no reactivan efectos: Metralla + Eco terminan y no se multiplican', () => {
+    const { c, u, foes } = killing(5, { flecha: { tf: 'r2_metralla', mod: 'r2_ruptura' } });
+    for (const f of foes) { f.hp = f.maxHp = 500; }
+    const r = cast(c, u.id, 'flecha', foes[0]!.pos);
+    expect(r.ok).toBe(true);
+    const dmg = (r.ok ? r.events : []).filter((e) => e.t === 'damage');
+    // golpe principal + 2 rebotes como mucho
+    expect(dmg.length).toBeGreaterThanOrEqual(1);
+    expect(dmg.length).toBeLessThanOrEqual(3);
+    // con Eco: se programa un solo eco, que al resolverse solo hace daño
+    u.runeSlots = { flecha: { tf: 'r2_eco' } };
+    const sl = u.spells.find((x) => x.id === 'flecha')!; sl.cd = 0; delete sl.uses;
+    expect(cast(c, u.id, 'flecha', foes[1]!.pos).ok).toBe(true);
+    expect(u.runeEchoes ?? []).toHaveLength(1);
+  });
+
+  it('Ruptura: romper el escudo deja Vulnerable', () => {
+    const { c, u, foes } = killing(1, { flecha: { mod: 'r2_ruptura' } });
+    const t = foes[0]!;
+    t.hp = t.maxHp = 300; t.shield = 2;
+    expect(cast(c, u.id, 'flecha', t.pos).ok).toBe(true);
+    expect(t.shield).toBe(0);
+    expect(t.statuses.vuln).toBeDefined();
+  });
+});
+
+describe('recompensas', () => {
+  it('ofertas válidas: hasta tres distintas, todas compatibles, reproducibles; para todas las clases', () => {
+    for (const cls of PLAYABLE) {
+      const run = newRun('O', 5, [P(cls)]), h = run.heroes[0]!, skills = runeSkills(h);
+      for (const src of ['start', 'event', 'elite', 'boss', 'final', 'shop'] as const) {
+        const a = makeOffer2({ rng: 77 }, h, skills, src, { zone: 1 }), b = makeOffer2({ rng: 77 }, h, skills, src, { zone: 1 });
+        expect(a).toEqual(b);
+        expect(a.sys).toBe(2);
+        expect(a.runes.length).toBeLessThanOrEqual(src === 'shop' ? 1 : 3);
+        expect(new Set(a.runes).size).toBe(a.runes.length);
+        for (const id of a.runes) expect(skills.some((sk) => !runeProblem(R(id), sk.def, h.cls))).toBe(true);
+      }
+    }
+  });
+
+  it('una exclusiva candidata aparece siempre; sin candidatas, se reparten los pesos', () => {
+    const excl: Rune2Def = { id: 'r2_test_excl2', name: 'Prueba', family: 'vida', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquero'], requires: ['damage'], text: 'x', ops: [] };
+    RUNE2_LIST.push(excl); RUNES2[excl.id] = excl;
+    try {
+      const run = newRun('X', 5, [P('arquero')]), h = run.heroes[0]!;
+      for (let seed = 1; seed < 20; seed++) expect(makeOffer2({ rng: seed }, h, runeSkills(h), 'event').runes).toContain(excl.id);
+      const other = newRun('X', 5, [P('barbaro')]).heroes[0]!;
+      expect(makeOffer2({ rng: 3 }, other, runeSkills(other), 'event').runes).not.toContain(excl.id);
+    } finally { RUNE2_LIST.pop(); delete RUNES2[excl.id]; }
+  });
+
+  it('rechazar da oro y consume la oferta; cancelar (no enviar nada) no consume nada', () => {
+    const run = newRun('S', 6, [P('arquero')]), h = run.heroes[0]!;
+    const n = h.runeOffers!.length, g = h.gold;
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'skip' })).toBeNull();
+    expect(h.runeOffers!.length).toBe(n - 1);
+    expect(h.gold).toBe(g + rejectGold(run.zone));
+  });
+
+  it('sustituir solo con confirmación; la runa sustituida se pierde al confirmar', () => {
+    const { run, h, id } = heroWith('ranged', 'singleTarget', 'damage');
+    offer(h, ['r2_presteza']);
+    metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id });
+    offer(h, ['r2_penetracion']);
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id })).toMatch(/ocupada/);
+    expect(h.skillRunes![id]!.mod).toBe('r2_presteza');
+    expect(metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id, replace: true })).toBeNull();
+    expect(h.skillRunes![id]!.mod).toBe('r2_penetracion');
+    expect(h.runeOffers).toEqual([]);
+  });
+
+  it('sin equipamiento: eventos y tienda dan runas del 2.0', () => {
+    const run = newRun('G', 7, [P('arquero')]), h = run.heroes[0]!;
+    expect(run.noGear).toBe(true);
+    h.runeOffers = [];
+    giveReward(run, h, 'elite', 1);
+    expect(h.runeOffers![0]!.sys).toBe(2);
+  });
+});
+
+describe('persistencia, compatibilidad y cooperativo', () => {
+  it('guardar y cargar conserva runas equipadas y ofertas pendientes del 2.0 (sin duplicar)', () => {
+    const { run, h, id } = heroWith('ranged', 'singleTarget', 'damage');
+    offer(h, ['r2_presteza']);
+    metaAction(run, h.owner, { a: 'rune', op: 'apply', idx: 0, spell: id });
+    offer(h, ['r2_metralla', 'r2_eco']);
+    const saved = JSON.parse(JSON.stringify(run)) as RunState;
+    expect(loadable(saved)).toBe(true);
+    const h2 = saved.heroes[0]!;
+    expect(h2.skillRunes).toEqual(h.skillRunes);
+    expect(h2.runeOffers).toEqual([{ src: 'event', runes: ['r2_metralla', 'r2_eco'], sys: 2 }]);
+    expect(heroSpec(h2).runeSlots).toEqual(heroSpec(h).runeSlots);
+    // cargar dos veces no cambia nada
+    expect(loadable(saved)).toBe(true);
+    expect(saved.heroes[0]!.runeOffers).toHaveLength(1);
+  });
+
+  it('runas guardadas que ya no son válidas no se aplican, pero tampoco se borran', () => {
+    const { run, h, id } = heroWith('ranged', 'singleTarget', 'damage');
+    h.skillRunes = { [id]: { mod: 'r2_expansion', tf: 'no_existe' } };
+    expect(loadable(run)).toBe(true);
+    expect(heroSpec(h).runeSlots?.[id]).toBeUndefined();
+    expect(h.skillRunes[id]).toEqual({ mod: 'r2_expansion', tf: 'no_existe' });
+  });
+
+  it('las expediciones antiguas conservan sus runas globales y su efecto', () => {
+    const old = newRunClassic('V', 3, [P('arquero')]);
+    const h = old.heroes[0]!;
+    h.runes = ['caparazon'];
+    expect(heroSpec(h).armor).toBe(heroSpec({ ...h, runes: [] }).armor + 2);
+    expect(heroSpec(h).runeSlots).toBeUndefined();
+  });
+});
+
+// ---------- cooperativo real: anfitrión y cliente sobre un transporte en memoria ----------
+class MemBus { list: MemT[] = []; }
+class MemT implements Transport {
+  readonly kind = 'local' as const;
+  private hs = new Map<string, Array<(p: unknown, from: string) => void>>();
+  constructor(readonly id: string, private bus: MemBus) { bus.list.push(this); }
+  send(e: string, p: unknown): void { for (const o of this.bus.list) if (o !== this) o.emit(e, structuredClone(p), this.id); }
+  emit(e: string, p: unknown, from: string): void { for (const cb of this.hs.get(e) ?? []) cb(p, from); }
+  on(e: string, cb: (p: unknown, from: string) => void): void { this.hs.set(e, [...(this.hs.get(e) ?? []), cb]); }
+  setPresence(): void { /* nada */ }
+  peers(): Peer[] { return this.bus.list.filter((o) => o !== this).map((o) => ({ id: o.id, data: {} })); }
+  onPeers(): void { /* nada */ }
+  leave(): void { this.bus.list = this.bus.list.filter((o) => o !== this); }
+  connected(): boolean { return true; }
+}
+
+describe('cooperativo', () => {
+  let host: Session, cli: Session;
+  beforeEach(() => { vi.useFakeTimers(); const bus = new MemBus(); host = new Session(new MemT('h', bus), 'h', 'ROOM', true, 's'); cli = new Session(new MemT('c', bus), 'c', 'ROOM', false, 's'); });
+  afterEach(() => { host.leave(); cli.leave(); vi.useRealTimers(); });
+
+  it('el anfitrión valida la elección del cliente y todos ven la habilidad modificada', () => {
+    const run = newRun('ROOM', 11, [P('zorro', 'h'), P('arquero', 'c')]);
+    host.resume(run);
+    const c = host.run!.heroes.find((x) => x.owner === 'c')!;
+    const id = skillWith(c, 'ranged', 'damage')!;
+    c.runeOffers = [{ src: 'event', runes: ['r2_presteza', 'r2_expansion'], sys: 2 }];
+    host.resume(host.run!);
+    // opción incompatible: el anfitrión la rechaza (la interfaz no basta)
+    cli.act({ a: 'rune', op: 'apply', idx: 1, spell: id });
+    expect(host.run!.heroes.find((x) => x.owner === 'c')!.skillRunes?.[id]).toBeUndefined();
+    // un jugador no puede usar la oferta de otro: la acción va siempre a su propio héroe
+    expect(host.run!.heroes.find((x) => x.owner === 'h')!.skillRunes).toEqual({});
+    // la válida se aplica y se sincroniza
+    cli.act({ a: 'rune', op: 'apply', idx: 0, spell: id });
+    expect(host.run!.heroes.find((x) => x.owner === 'c')!.skillRunes![id]).toEqual({ mod: 'r2_presteza' });
+    expect(cli.run!.heroes.find((x) => x.owner === 'c')!.skillRunes![id]).toEqual({ mod: 'r2_presteza' });
+    expect(cli.run!.heroes.find((x) => x.owner === 'c')!.runeOffers).toEqual([]);
+    // reconexión: el estado reenviado es el mismo y no duplica nada
+    host.resume(JSON.parse(JSON.stringify(host.run)) as RunState);
+    expect(cli.run!.heroes.find((x) => x.owner === 'c')!.skillRunes![id]).toEqual({ mod: 'r2_presteza' });
+    expect(cli.run!.heroes.find((x) => x.owner === 'c')!.runeOffers).toEqual([]);
+  });
+});

@@ -9,6 +9,10 @@
 import { POTION_HEAL, POTION_PRICE, gearless, heroMaxHp, type HeroSave, type RunState, type ShopSlot } from '../game/run';
 import { RUNES } from '../core/runes';
 import { runeStone, runeTip } from './runes';
+import { RARITY2_CSS, RARITY2_NAME, RUNES2, SLOT_NAME2 } from '../core/runes2';
+import { runeSkills, runes2 } from '../game/run';
+import { fitsSkills } from '../game/runes2Loot';
+import { rune2Stone } from './runes2';
 import { CONSUMABLES, MAX_CONSUMABLE } from '../content/boons';
 import { SPELLS } from '../core/classes/spells';
 import { RARITY_NAME, SLOT_NAME, STAT_NAME, statShown, type Item, type Rarity, type StatKey } from '../core/items/items';
@@ -48,6 +52,20 @@ const merchantLine = (run: RunState): string => { const l = gearless(run) ? MERC
 
 /** Fase 2.0: carta de una runa a la venta. La compra un solo jugador y le llega como oferta de runa (la engarza al elegirla). */
 function runeCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
+  // Sistema Rúnico 2.0: runa de habilidad (solo se puede comprar si encaja en alguna de tus habilidades)
+  const r2 = RUNES2[sl.rune!];
+  if (r2) {
+    const fits = !!h && runes2(h) && fitsSkills(h, runeSkills(h), r2);
+    const st2: BuyState = { sold: sl.sold, can: !sl.sold && fits && h!.gold >= sl.price, reason: !h ? 'Espectador' : !fits ? 'No encaja' : 'Sin oro' };
+    return `<article class="wcard ${RAR_CLASS[Math.min(3, Math.max(0, RARITY2_CSS[r2.rarity] - 1))]} ${sl.sold ? 'is-sold' : ''}">
+    <header class="wcard-head"><span class="wcat" ${tip('<b>Runa de habilidad</b><div class="sm">Al comprarla eliges en qué habilidad engarzarla. Cada runa la compra un solo jugador.</div>')}>✧</span><h4 class="wname">${esc(r2.name)}</h4></header>
+    <div class="wcard-art"><span class="wart-in">${rune2Stone(r2.id, 'tabindex="-1"', true)}</span></div>
+    <div class="wrar">${esc(RARITY2_NAME[r2.rarity])} · ${esc(SLOT_NAME2[r2.slot])}</div>
+    <ul class="wcard-stats"><li class="wstat wstat-wide">${esc(r2.text)}</li></ul>
+    ${cardFoot(sl.price, idx, h, st2)}
+    ${sl.sold ? '<div class="wseal">Agotado</div>' : ''}
+  </article>`;
+  }
   const r = RUNES[sl.rune!];
   if (!r) return '';
   const owned = !!h && ((h.runes ?? []).includes(r.id) || (h.runeBag ?? []).includes(r.id)) && !r.stackable;

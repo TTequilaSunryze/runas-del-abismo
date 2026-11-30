@@ -39,6 +39,10 @@ export const ui = {
   tab: 'equipo' as 'equipo' | 'hechizos' | 'runas' | 'grupo',
   /** runa seleccionada en la pestaña de runas: "eq:0" o "bag:1" */
   selRune: '',
+  /** Sistema Rúnico 2.0: opción elegida de la oferta (−1 = ninguna), habilidad en comparación y oferta a la que pertenecen */
+  r2pick: -1,
+  r2target: '',
+  r2key: '',
   /** filtros del Grimorio rúnico */
   runeF: { fam: '', rar: '', kind: '' } as { fam: string; rar: string; kind: string },
   /** objeto seleccionado: "bag:3" o "slot:arma" */

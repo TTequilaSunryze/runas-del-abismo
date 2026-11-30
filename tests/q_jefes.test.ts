@@ -12,7 +12,7 @@ import { alive, reachable } from '../src/core/combat/grid';
 import { marksOf } from '../src/core/combat/marks';
 import type { ClassId, CombatState, GameEvent, Unit } from '../src/core/state';
 import { ESCORT_HP, bossEscorts, bossInfo, buildFight, heroSpec, newRun, type RunState } from '../src/game/run';
-import { autoplay, bringBoss } from './helpers';
+import { autoplay, bringBoss, newRunClassic } from './helpers';
 
 const P = (n: number) => Array.from({ length: n }, (_, i) => ({ owner: `p${i}`, name: `H${i}`, cls: (['arquero', 'barbaro', 'carcelero', 'esferas'] as ClassId[])[i]!, routes: ['base'] }));
 const BOSSES = ZONES.flatMap((z, zi) => z.bosses.map((b, bi) => ({ id: b.id, zone: zi, idx: bi })));
@@ -355,7 +355,7 @@ describe('Q1 · fases, final y runas', () => {
     }
   });
   it('Metralla rebota entre objetivos del encuentro; Ejecución no mata al jefe de golpe pero sí remata un objetivo', () => {
-    const run = newRun('R', 3, [{ owner: 'a', name: 'A', cls: 'arquero', routes: [] }]);
+    const run = newRunClassic('R', 3, [{ owner: 'a', name: 'A', cls: 'arquero', routes: [] }]);
     const hs = run.heroes[0]!; hs.runes = ['metralla', 'ejecucion'];
     const u = heroSpec(hs, { x: 1, y: 3 });
     const sello = (x: number, y: number) => ({ ...makeEnemy('sello', { x, y }), objective: { mech: 'seal' as const, role: 'required' as const, ward: 0.15 } });
