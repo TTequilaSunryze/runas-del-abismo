@@ -235,14 +235,10 @@ export function victoryModal(run: RunState): string {
   ${r.outro ? `<div class="panel note storybox">${r.title ? `<b>${esc(r.title)}</b>` : ''}<p>${esc(r.outro).replace(/\n/g, '<br>')}</p></div>` : ''}
   <div class="lbl">Has encontrado…</div>
   <div class="cells loot-icons">${chip('💰', `<b>Oro</b><div class="sm">+${r.gold} de oro para cada uno.</div>`)}${items}${mineLoot.map((l) => chip(l.icon, `<b>${esc(l.name)}</b><div class="sm">${esc(l.text)}</div>`, l.rare ? 'ir3' : 'ir1')).join('')}</div>
-  ${stashRow(run)}
-  ${boonRow(run)}
-  ${bossRow(run)}
-  ${runeOfferRow(run)}
   <div class="lbl">Resumen</div>
   <div class="vsum sm"><span>⏱️ ${r.turns} ronda${r.turns === 1 ? '' : 's'}</span><span>⚔️ ${r.damage.reduce((a, x) => a + x.dmg, 0)} de daño</span></div>
   ${r.damage.map((x) => `<div class="vbar sm"><span>${esc(x.name)}</span><i style="width:${Math.round((x.dmg / total) * 100)}%"></i><b>${x.dmg}</b></div>`).join('')}
-  <div class="row"><span class="grow"></span><button class="pri" data-act="report">Continuar</button></div></div></div>`;
+  <div class="row"><span class="grow"></span><button class="pri" data-act="report">Continuar a recompensas</button></div></div></div>`;
 }
 
 /**
