@@ -4,8 +4,8 @@ import { drawRuneAtlas, preloadRuneAtlas, readyRuneAtlas, runeAtlasDuration, typ
 type Launch = Extract<GameEvent, { t: 'cast' }>;
 type Link = RuneCastVisual['links'][number];
 interface Stroke { from: Pos; to: Pos; start: number; duration: number; lifted?: boolean; static?: boolean }
-interface Cue { event: GameEvent; at: Pos; time: number; compact?: boolean; atlas?: RuneAtlas }
-interface Contact { at: Pos; time: number; kind: 'shield' | 'hit' | 'node'; atlas?: RuneAtlas }
+interface Cue { event: GameEvent; at: Pos; time: number; from?: Pos; compact?: boolean; atlas?: RuneAtlas; brace?: boolean }
+interface Contact { at: Pos; time: number; kind: 'shield' | 'hit' | 'node' | 'burst' | 'seal' | 'fade' | 'cleanse'; atlas?: RuneAtlas; brace?: boolean }
 type Project = (p: Pos, lift: number, offset?: number) => Pos;
 interface Action {
   launch: Launch;
@@ -23,12 +23,23 @@ const RECIPES: Record<string, { signal: number; tail: number }> = {
   a2_inscripcion: { signal: 340, tail: 400 },
   a2_lanza: { signal: 170, tail: 120 },
   a2_bastion: { signal: 170, tail: 240 },
+  a2_pulso: { signal: 340, tail: 340 },
+  a2_sobrecarga: { signal: 340, tail: 380 },
+  a2_transposicion: { signal: 170, tail: 200 },
+  a2_ciudadela: { signal: 340, tail: 240 },
+  a2_sello: { signal: 340, tail: 220 },
+  a2_prisma: { signal: 340, tail: 200 },
+  a2_recolocar: { signal: 340, tail: 180 },
 };
 
 export function runeEventIndices(events: GameEvent[]): Set<number> {
   const indices = new Set<number>();
   events.forEach((event, i) => {
     if (event.t === 'shield' && event.step) indices.add(i);
+    if (event.t === 'runeContact') {
+      indices.add(i);
+      for (const result of event.results) indices.add(i + result.index);
+    }
     if (event.t !== 'cast' || !event.runeVisual || !event.from || !RECIPES[event.spell]) return;
     indices.add(i);
     for (const cue of event.runeVisual.results) indices.add(i + cue.index);
@@ -69,6 +80,32 @@ export class RuneTimeline {
   private compacted: Cue[] = [];
   private steps: Cue[] = [];
   private contacts: Contact[] = [];
+  private motions: Cue[] = [];
+
+  /** Los pies siguen la misma confirmación que daño y sonido, incluso al compactar la cola. */
+  motion(id: number, now: number): { at: Pos; alpha: number } | undefined {
+    let cue: Cue | undefined;
+    for (const c of this.motions) {
+      if (!('unit' in c.event) || c.event.unit !== id || c.compact || now >= c.time + (c.event.t === 'push' ? 140 : 120)) continue;
+      if (!cue || c.time <= now) cue = c;
+    }
+    if (!cue?.from) return;
+    if (cue.event.t === 'blink') {
+      if (now < cue.time) return { at: cue.from, alpha: Math.min(1, (cue.time - now) / 80) };
+      return { at: cue.at, alpha: Math.min(1, 0.25 + (now - cue.time) / 120) };
+    }
+    const k = Math.max(0, Math.min(1, (now - cue.time) / 140));
+    return { at: { x: cue.from.x + (cue.at.x - cue.from.x) * k, y: cue.from.y + (cue.at.y - cue.from.y) * k }, alpha: 1 };
+  }
+
+  /** Conserva el anclaje previo hasta que se confirma el gesto de recolocación. */
+  relocationOrigin(node: number, now: number): Pos | undefined {
+    for (const queue of this.actors.values()) for (const action of queue) {
+      if (action.launch.spell !== 'a2_recolocar' || now >= action.release) continue;
+      const move = action.launch.runeVisual?.results[0];
+      if (move?.node === node) return move?.from;
+    }
+  }
 
   get busy(): boolean { return this.actors.size > 0 || this.compacted.length > 0 || this.steps.length > 0 || this.contacts.length > 0; }
 
@@ -77,9 +114,16 @@ export class RuneTimeline {
     this.compacted.length = 0;
     this.contacts.length = 0;
     this.steps.length = 0;
+    this.motions.length = 0;
   }
 
-  cursor(actor: number): number { return this.actors.get(actor)?.at(-1)?.end ?? 0; }
+  cursor(actor: number): number {
+    let end = this.actors.get(actor)?.at(-1)?.end ?? 0;
+    for (const cue of this.motions) if (!cue.compact && 'unit' in cue.event && cue.event.unit === actor) {
+      end = Math.max(end, cue.time + (cue.event.t === 'push' ? 140 : 120));
+    }
+    return end;
+  }
 
   enqueue(launch: Launch, events: GameEvent[], index: number, now: number, ready: number, reduced: boolean): Cue[] {
     const visual = launch.runeVisual!, recipe = RECIPES[launch.spell]!;
@@ -103,11 +147,13 @@ export class RuneTimeline {
     }
     const start = Math.min(now + 900, Math.max(now, ready, queue[queue.length - 1]?.end ?? 0));
     const release = start + (reduced ? 0 : recipe.signal);
-    const traversal = visual.mode === 'network' ? network(visual.links, visual.node!, launch.at, release) : undefined;
+    const traversal = visual.mode === 'network' && launch.spell !== 'a2_sobrecarga' ? network(visual.links, visual.node!, launch.at, release) : undefined;
     const strokes = traversal?.strokes ?? [];
     const from = launch.from!;
-    if (visual.mode === 'direct' && key(from) !== key(launch.at)) {
+    if (visual.mode === 'direct' && (launch.spell === 'a2_lanza' || launch.spell === 'a2_bastion') && key(from) !== key(launch.at)) {
       strokes.push({ from, to: launch.at, start: release, duration: 120, lifted: true, static: launch.spell === 'a2_bastion' });
+    } else if (launch.spell === 'a2_prisma') {
+      for (const link of visual.links) strokes.push({ from: link.from, to: link.to, start: release, duration: 200, static: true });
     } else if (visual.mode === 'place') {
       for (const link of visual.links) strokes.push({
         from: link.a === visual.node ? link.from : link.to,
@@ -121,31 +167,44 @@ export class RuneTimeline {
       if (!event) continue;
       const arrival = traversal?.arrivals.get(key(result.from ?? result.at));
       const directTravel = launch.spell === 'a2_lanza' && visual.mode === 'direct' ? 120 : 0;
-      const time = reduced ? release : (arrival ?? release + directTravel) + (result.echo ? 100 : 0);
+      const time = reduced ? release : (result.delay === undefined ? arrival ?? release + directTravel : release + result.delay) + (result.echo ? 100 : 0);
+      if (launch.spell === 'a2_lanza' && visual.mode === 'network' && event.t === 'damage' && result.from && key(result.from) !== key(result.at)) {
+        strokes.push({ from: result.from, to: result.at, start: time, duration: 100, static: true });
+      }
       const atlas = launch.spell === 'a2_lanza' && event.t === 'damage' ? 'impact'
-        : launch.spell === 'a2_bastion' && event.t === 'shield' ? 'shield' : undefined;
+        : (launch.spell === 'a2_bastion' || launch.spell === 'a2_ciudadela') && event.t === 'shield' ? 'shield'
+        : event.t === 'runeContact' && event.kind === 'burst' ? 'burst' : undefined;
       if (atlas && !reduced) preloadRuneAtlas(atlas);
-      cues.push({ event, at: result.at, time, atlas: reduced ? undefined : atlas });
+      if (event.t === 'markAdd' && event.kind === 'pulse' && !['a2_lanza', 'a2_bastion'].includes(launch.spell)) continue;
+      const cue: Cue = { event, at: result.at, time, from: event.t === 'blink' ? from : result.from, atlas: reduced ? undefined : atlas,
+        brace: launch.spell === 'a2_ciudadela' };
+      cues.push(cue);
+      if (!reduced && (event.t === 'push' || event.t === 'blink')) this.motions.push(cue);
     }
     cues.sort((a, b) => a.time - b.time);
     // El siguiente gesto puede empezar al terminar el trazo o al confirmar el último receptor.
     const lastStroke = strokes.reduce((last, s) => Math.max(last, s.start + s.duration), release);
     if (reduced) for (const s of strokes) { s.start = release; s.duration = 150; }
-    const end = reduced ? release : Math.max(release + (visual.mode === 'place' ? 180 : 120),
+    const end = reduced ? release : Math.max(release + (visual.mode === 'place' ? 180 : launch.spell === 'a2_pulso' ? 340 : launch.spell === 'a2_transposicion' ? 200 : 120),
       cues[cues.length - 1]?.time ?? release, visual.mode === 'network' ? lastStroke : release);
     queue.push({ launch, start, ready, release, end, started: false, released: false, strokes, cues: cues.slice() });
     this.actors.set(launch.unit, queue);
     return cues;
   }
 
-  step(event: GameEvent, at: Pos, time: number): Cue {
-    const cue = { event, at, time };
+  step(event: GameEvent, at: Pos, time: number, reduced: boolean): Cue {
+    const atlas = reduced ? undefined : event.t === 'shield' ? 'shield'
+      : event.t === 'runeContact' && event.kind === 'burst' ? 'burst'
+      : event.t === 'runeContact' && event.kind === 'seal' ? 'impact' : undefined;
+    if (atlas) preloadRuneAtlas(atlas);
+    const cue: Cue = { event, at, time, atlas };
     this.steps.push(cue);
     return cue;
   }
 
   update(now: number, pose: (launch: Launch, start: number, duration: number) => void,
     sound: (launch: Launch) => void, impact: (cue: Cue, now: number) => void): void {
+    this.motions = this.motions.filter((c) => !c.compact && now < c.time + (c.event.t === 'push' ? 140 : 120));
     const due = this.compacted.splice(0);
     if (this.steps.length) {
       for (const cue of this.steps) if (cue.time <= now) due.push(cue);
@@ -173,16 +232,18 @@ export class RuneTimeline {
       if (now - cue.time >= 240) continue;
       impact(cue, now);
       const kind = cue.event.t === 'damage' && (cue.event.amount > 0 || cue.event.absorbed > 0) ? 'hit'
-        : cue.event.t === 'shield' && cue.event.amount > 0 ? 'shield' : undefined;
+        : cue.event.t === 'shield' && cue.event.amount > 0 ? 'shield'
+        : cue.event.t === 'runeContact' && (cue.event.kind === 'burst' || cue.event.kind === 'seal' || cue.event.kind === 'fade') ? cue.event.kind
+        : cue.event.t === 'resist' && cue.event.what === 'Refugio' ? 'cleanse' : undefined;
       if (kind) {
         // Se elige el recurso al confirmar. Una carga tardía no cambia un contacto ya visible.
         const atlas = !cue.compact && cue.atlas && readyRuneAtlas(cue.atlas) ? cue.atlas : undefined;
         this.contacts = this.contacts.filter((c) => c.kind !== kind || c.at.x !== cue.at.x || c.at.y !== cue.at.y);
-        this.contacts.push({ at: cue.at, time: now, kind, atlas });
+        this.contacts.push({ at: cue.at, time: now, kind, atlas, brace: cue.brace });
       }
       if (cue.compact && cue.event.t === 'markAdd' && cue.event.kind === 'node') this.contacts.push({ at: cue.at, time: now, kind: 'node' });
     }
-    this.contacts = this.contacts.filter((c) => now - c.time < (c.atlas ? runeAtlasDuration(c.atlas) : c.kind === 'shield' ? 240 : 150));
+    this.contacts = this.contacts.filter((c) => now - c.time < (c.atlas ? runeAtlasDuration(c.atlas) : c.kind === 'shield' || c.kind === 'burst' ? 240 : 150));
     if (this.contacts.length > 12) this.contacts.splice(0, this.contacts.length - 12);
   }
 
@@ -197,6 +258,32 @@ export class RuneTimeline {
         g.strokeStyle = '#ffe2a0'; g.lineWidth = 2;
         g.beginPath(); g.arc(x, y, tile * 0.34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (reduced ? 1 : trace / 180)); g.stroke();
       }
+      if (layer === 'ground' && trace >= 0) {
+        const { spell, at, from, runeVisual } = a.launch;
+        if (spell === 'a2_sobrecarga' && !reduced) for (const cue of a.cues) {
+          if (cue.event.t === 'runeContact' && cue.event.kind === 'burst' && now < cue.time) {
+            drawRuneDiamond(g, cue.at, tile, tile * 0.28, '#ffe2a0', 0.65);
+          }
+        }
+        if (spell === 'a2_pulso' && trace < 200) {
+          const r = tile * (reduced ? 0.7 : 2.3 - 2 * trace / 200);
+          drawRuneDiamond(g, at, tile, r, '#b9f5ed');
+        }
+        if (spell === 'a2_transposicion' && trace < 200) {
+          const arrival = reduced || trace >= 80;
+          const k = reduced ? 0.5 : arrival ? (trace - 80) / 120 : trace / 80;
+          drawRuneDiamond(g, arrival ? at : from!, tile, tile * (arrival ? 0.14 + k * 0.48 : 0.62 - k * 0.48), '#ffe2a0', 1 - k * 0.7);
+        }
+        if (spell === 'a2_recolocar' && trace < 180) {
+          const origin = a.launch.runeVisual?.results[0]?.from;
+          const k = reduced ? 0.5 : trace / 180;
+          if (origin) drawRuneDiamond(g, origin, tile, tile * (0.35 - k * 0.2), '#ffe2a0', 1 - k);
+          drawRuneDiamond(g, at, tile, tile * (0.15 + k * 0.2), '#ffe2a0');
+        }
+        if ((spell === 'a2_prisma' || runeVisual?.empowered) && trace < 200) {
+          drawRuneDiamond(g, at, tile, tile * 0.48, '#e7ffff', reduced ? 0.7 : 1 - trace / 200);
+        }
+      }
       for (const s of a.strokes) {
         if ((layer === 'upright') !== !!s.lifted) continue;
         const elapsed = now - s.start;
@@ -206,12 +293,16 @@ export class RuneTimeline {
         const ground = (p: Pos): Pos => ({ x: (p.x + 0.5) * tile, y: (p.y + 0.5) * tile });
         const from = s.lifted ? project(s.from, 29, Math.sign(s.to.x - s.from.x - s.to.y + s.from.y) * 9) : ground(s.from);
         const to = s.lifted ? project(s.to, 26) : ground(s.to);
-        g.strokeStyle = a.launch.spell === 'a2_bastion' ? '#a0e9ef' : '#ffe2a0';
-        g.lineWidth = s.lifted ? 3 : 2;
+        g.strokeStyle = a.launch.spell === 'a2_bastion' || a.launch.spell === 'a2_ciudadela' ? '#a0e9ef' : '#ffe2a0';
+        g.lineWidth = (s.lifted ? 3 : 2) + Number(!!a.launch.runeVisual?.penetration);
+        if (a.launch.runeVisual?.penetration) g.setLineDash([7, 2]);
         g.beginPath(); g.moveTo(from.x, from.y); g.lineTo(from.x + (to.x - from.x) * progress, from.y + (to.y - from.y) * progress); g.stroke();
+        g.setLineDash([]);
       }
     }
     if (layer === 'ground') for (const c of this.contacts) {
+      if (c.kind === 'fade') drawSealCell(g, c.at, tile, reduced ? 0.45 : Math.max(0, 1 - (now - c.time) / 150));
+      if (c.kind === 'burst' || c.kind === 'seal') drawRuneDiamond(g, c.at, tile, tile * 0.46, '#ffe2a0', reduced ? 0.7 : Math.max(0, 1 - (now - c.time) / 240));
       if (c.kind === 'node') {
         g.strokeStyle = '#ffe2a0'; g.lineWidth = 2;
         g.strokeRect((c.at.x + 0.18) * tile, (c.at.y + 0.18) * tile, tile * 0.64, tile * 0.64);
@@ -222,21 +313,29 @@ export class RuneTimeline {
   }
 
   standingContacts(depth: (p: Pos) => number): Contact[] {
-    return this.contacts.filter((c) => c.kind !== 'node').sort((a, b) => depth(a.at) - depth(b.at));
+    return this.contacts.filter((c) => c.kind !== 'node' && c.kind !== 'fade').sort((a, b) => depth(a.at) - depth(b.at));
   }
 
   drawContact(g: CanvasRenderingContext2D, c: Contact, now: number, reduced: boolean, project: Project, scale: number): void {
     g.save();
-    const { x, y } = project(c.at, c.atlas === 'shield' && !reduced ? 4 : 26);
+    const { x, y } = project(c.at, c.kind === 'burst' || (c.atlas === 'shield' && !reduced) ? 4 : 26);
     if (c.atlas && !reduced) {
       drawRuneAtlas(g, c.atlas, now - c.time, x, y, scale);
-    } else {
+    }
+    if (!c.atlas || reduced || c.brace) {
       const k = reduced ? 0 : (now - c.time) / (c.kind === 'shield' ? 240 : 150);
       g.strokeStyle = c.kind === 'shield' ? '#a0e9ef' : '#fff0bb'; g.globalAlpha = 1 - k * 0.65; g.lineWidth = 2.5;
       g.beginPath();
       if (c.kind === 'shield') {
-        g.moveTo(x - 14, y - 12); g.lineTo(x + 14, y - 12); g.lineTo(x + 11, y + 8);
+        const top = c.brace && c.atlas ? y - 35 : y - 12;
+        g.moveTo(x - 14, top);
+        if (c.brace) {
+          for (const dx of [-14, -3, 8]) { g.lineTo(x + dx, top - 5); g.lineTo(x + dx + 6, top - 5); g.lineTo(x + dx + 6, top); }
+        }
+        g.lineTo(x + 14, top); g.lineTo(x + 11, y + 8);
         g.lineTo(x, y + 17); g.lineTo(x - 11, y + 8); g.closePath();
+      } else if (c.kind === 'cleanse') {
+        g.moveTo(x - 10, y); g.lineTo(x - 3, y + 7); g.lineTo(x + 10, y - 8);
       } else {
         const r = 7 + k * 12;
         g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r);
@@ -246,4 +345,24 @@ export class RuneTimeline {
     }
     g.restore();
   }
+}
+
+function drawRuneDiamond(g: CanvasRenderingContext2D, at: Pos, tile: number, r: number, color: string, alpha = 1): void {
+  const x = (at.x + 0.5) * tile, y = (at.y + 0.5) * tile;
+  g.save();
+  g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.stroke();
+  g.restore();
+}
+
+/** Trama de suelo compartida por el sello del snapshot y su apagado. */
+export function drawSealCell(g: CanvasRenderingContext2D, at: Pos, tile: number, alpha = 1): void {
+  const x = at.x * tile, y = at.y * tile;
+  g.save();
+  g.globalAlpha = alpha;
+  g.fillStyle = 'rgba(133,218,222,.16)'; g.fillRect(x + 4, y + 4, tile - 8, tile - 8);
+  g.strokeStyle = '#a5dcdd'; g.lineWidth = 1.5; g.setLineDash([5, 4]);
+  g.strokeRect(x + 4, y + 4, tile - 8, tile - 8);
+  g.beginPath(); g.moveTo(x + 9, y + tile - 9); g.lineTo(x + tile - 9, y + 9); g.stroke();
+  g.restore();
 }
