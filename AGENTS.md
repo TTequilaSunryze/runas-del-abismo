@@ -1,0 +1,80 @@
+# AGENTS.md — Runas del Abismo
+
+Guía para los agentes (y las personas) que trabajan en este repositorio: roguelike táctico por turnos en TypeScript, con
+tablero en Canvas 2D, metaprogresión y partidas cooperativas con anfitrión que manda.
+
+## Comandos
+
+```bash
+npm install
+npm test        # vitest run: debe quedar todo en verde
+npm run build   # tsc --noEmit + vite build: debe compilar limpio
+npm run dev     # servidor local
+```
+
+Antes de dar por terminado cualquier cambio: `npm test` y `npm run build`.
+
+## Flujo de git
+
+1. `git pull` de la rama en la que trabajas.
+2. Fusiona los cambios de `main` (`git fetch origin && git merge origin/main`) y resuelve los conflictos.
+3. `npm test` y `npm run build`.
+4. Commit con un mensaje descriptivo (qué cambia y por qué).
+5. `git push` de la rama.
+
+Reglas:
+- Cada fase va en su propia rama (`feature/…`) salvo que se indique lo contrario. No hagas push directo a `main` ni
+  force push sin instrucción expresa.
+- Un push a `main` lanza el despliegue (`.github/workflows/deploy.yml`). `[skip ci]` en el mensaje lo evita.
+- No despliegues ni empieces la fase siguiente sin que se pida.
+
+## Reglas permanentes
+
+- **Código**: TypeScript estricto, limpio y documentado (los comentarios del proyecto están en español). Respeta los
+  patrones existentes: sin arquitecturas paralelas ni catálogos o estados duplicados.
+- **IDs estables**: enemigos, hechizos, runas, reliquias, nodos y evoluciones se referencian por id, nunca por su nombre.
+- **Motor determinista**: el combate (`src/core/combat/engine.ts`, `rng.ts`) no tiene efectos secundarios imprevistos.
+  Las previsualizaciones nunca cambian el estado ni avanzan el azar.
+- **Metaprogresión intocable**: nunca borres, corrompas ni reinicies Meta ni el almacenamiento local o remoto (Ecos,
+  mejoras, maestría, logros, colecciones, contratos).
+- **Guardados**: cualquier cambio de esquema es retrocompatible, con migraciones limpias (`migrateRun`, `migrateRunes`).
+  Los campos nuevos son opcionales y marcan la versión (`rhythm`, `noGear`, `runeSys`, `skillRunes`, `classV`…), así las
+  partidas antiguas conservan sus reglas.
+- **Idempotencia**: descubrimientos, contratos, misiones, colecciones y recompensas nunca se entregan dos veces por
+  recargas, sincronizaciones o reintentos.
+- **Supabase**: no toques tablas, RPC, políticas RLS, `SECURITY DEFINER` ni autenticación sin autorización explícita.
+- **Cooperativo**: el anfitrión valida y aplica todas las acciones (`Session.apply` → motor → reenvío del `RunState`
+  completo). Los clientes solo envían acciones. Cuidado con la pérdida o duplicidad de datos.
+- **Balance**: no añadas poder permanente unilateralmente. Respeta casillas y placaje, la gestión de recursos y la
+  asimetría de clases.
+- **Render**: Canvas con escalado nítido (`image-rendering: pixelated`), *slicing* exacto de las láminas y orden de capas
+  correcto (las unidades pasan por detrás de columnas, braseros y obstáculos).
+- **Interfaz**: DOM modular de fantasía oscura (hierro forjado, pergaminos, tooltips, tarjetas). La interfaz lee los datos
+  del motor y no repite sus reglas.
+
+## Mapa del código
+
+| Ruta | Contenido |
+| --- | --- |
+| `src/core/combat/engine.ts` | motor de combate: turnos, movimiento, lanzamientos, daño (`hurt`), especiales |
+| `src/core/combat/circuits.ts` | Arquitecto Rúnico 2.0: nodos, conexiones, activaciones, `circuitPlan` (motor, interfaz e IA) |
+| `src/core/combat/ai.ts` | IA de enemigos, jefes y campeones |
+| `src/core/combat/marks.ts` | marcas del tablero (glifos, nodos, sombras…) |
+| `src/core/combat/runefx.ts` | efectos de combate de las runas, con sus límites de activación |
+| `src/core/classes/` | clases, hechizos (`spells.ts`), fábrica de héroes y rediseños (`redesign.ts`) |
+| `src/core/runes2.ts` | Sistema Rúnico 2.0: catálogo, compatibilidad (`runeProblem`) y resolución de habilidades |
+| `src/core/evolutions.ts` | evoluciones mayores de personaje |
+| `src/game/run.ts` | expedición: mapa, recompensas, tienda, `heroSpec`, `metaAction`, migraciones |
+| `src/game/pace.ts` | ritmo de la expedición (mapa compacto, tempo, economía) |
+| `src/game/session.ts` | sesión cooperativa (anfitrión y clientes) |
+| `src/render/board.ts` | tablero en Canvas |
+| `src/ui/` | pantallas, paneles y HUD |
+| `tests/` | pruebas (`helpers.ts`: `autoplay`, `newRunClassic` para las reglas clásicas) |
+| `FASE_*.md`, `docs/` | especificaciones e informes de cada fase |
+
+## Pruebas
+
+- Los tests que dependen de las reglas clásicas usan `newRunClassic` (sin el ritmo nuevo, el equipamiento ni las runas
+  por habilidad).
+- Para el cooperativo se usa un transporte en memoria y `vi.useFakeTimers()` (ver `tests/runas2.test.ts`).
+- Cada mecánica nueva lleva sus pruebas: determinismo, idempotencia, migración de partidas antiguas y sincronización.
