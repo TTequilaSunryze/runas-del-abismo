@@ -148,6 +148,7 @@ interface Wave { x: number; y: number; t0: number; dur: number; color: string; r
 /** Capa de efectos del tablero. Todo en píxeles del tablero (casilla = `tile`). */
 export class FxLayer {
   private parts: Particle[] = [];
+  private readonly particleLimit = 64;
   private projs: Projectile[] = [];
   private beams: Beam[] = [];
   private flashes: Flash[] = [];
@@ -162,7 +163,7 @@ export class FxLayer {
 
   /** Estallido de partículas. */
   burst(x: number, y: number, color: string, n: number, t0: number, speed = 0.18, grav = 0.0004): void {
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n && this.parts.length < this.particleLimit; i++) {
       const a = Math.random() * Math.PI * 2, v = speed * (0.4 + Math.random() * 0.8);
       this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.05, t0, life: 380 + Math.random() * 320, color: i % 3 ? color : '#ffffff', size: 2 + Math.random() * 3, grav });
     }
@@ -185,7 +186,7 @@ export class FxLayer {
     if (r.onSelf !== 'none') {
       this.waves.push({ x: x0, y: y0 + this.tile * 0.15, t0: now, dur: 520, color: r.color, r: this.tile * 0.75 });
       if (r.onSelf === 'burst') this.burst(x0, y0, r.color, 18, now, 0.22);
-      else for (let i = 0; i < 12; i++) this.parts.push({ x: x0 + (Math.random() - 0.5) * this.tile * 0.7, y: y0 + this.tile * 0.35, vx: 0, vy: -0.05 - Math.random() * 0.06, t0: now + i * 25, life: 600, color: i % 2 ? r.color : r.glow, size: 2 + Math.random() * 2, grav: 0 });
+      else for (let i = 0; i < 12 && this.parts.length < this.particleLimit; i++) this.parts.push({ x: x0 + (Math.random() - 0.5) * this.tile * 0.7, y: y0 + this.tile * 0.35, vx: 0, vy: -0.05 - Math.random() * 0.06, t0: now + i * 25, life: 600, color: i % 2 ? r.color : r.glow, size: 2 + Math.random() * 2, grav: 0 });
     }
     if (r.travel === 'line' || r.travel === 'arc') {
       if (len > 0.6) {
@@ -217,7 +218,7 @@ export class FxLayer {
   /** ¿Hay algo que dibujar? (para no repintar en vano) */
   busy(now: number): boolean { return this.parts.length + this.projs.length + this.beams.length + this.flashes.length + this.slashes.length + this.waves.length > 0 || now < this.shakeUntil; }
 
-  draw(g: CanvasRenderingContext2D, now: number): void {
+  draw(g: CanvasRenderingContext2D, now: number, reduced = false, trajectories = 8): number {
     const T = this.tile;
     // destellos de área: las casillas afectadas se iluminan y se apagan
     this.flashes = this.flashes.filter((f) => now - f.t0 < f.dur);
@@ -240,7 +241,9 @@ export class FxLayer {
     // haces: línea gruesa con núcleo blanco que se estrecha
     this.beams = this.beams.filter((b) => now - b.t0 < b.dur);
     for (const b of this.beams) {
+      if (trajectories <= 0) break;
       if (now < b.t0) continue;
+      trajectories--;
       const k = (now - b.t0) / b.dur;
       g.lineCap = 'round';
       g.globalAlpha = 0.5 * (1 - k); g.strokeStyle = b.color; g.lineWidth = 14 * (1 - k) + 2; g.beginPath(); g.moveTo(b.x0, b.y0); g.lineTo(b.x1, b.y1); g.stroke();
@@ -251,7 +254,9 @@ export class FxLayer {
     // proyectiles (en línea o en arco), con estela
     this.projs = this.projs.filter((p) => now - p.t0 < p.dur);
     for (const p of this.projs) {
+      if (trajectories <= 0) break;
       if (now < p.t0) continue;
+      trajectories--;
       const at = (k: number): [number, number] => {
         const x = p.x0 + (p.x1 - p.x0) * k, y = p.y0 + (p.y1 - p.y0) * k;
         return [x, p.arc ? y - Math.sin(Math.PI * k) * T * 0.9 : y];
@@ -277,6 +282,7 @@ export class FxLayer {
     // partículas
     this.parts = this.parts.filter((q) => now - q.t0 < q.life);
     for (const q of this.parts) {
+      if (reduced) break;
       if (now < q.t0) continue;
       const t = now - q.t0, k = t / q.life;
       const x = q.x + q.vx * t, y = q.y + q.vy * t + q.grav * t * t;
@@ -285,6 +291,7 @@ export class FxLayer {
       g.fillRect(x - s / 2, y - s / 2, s, s);
     }
     g.globalAlpha = 1;
+    return trajectories;
   }
 }
 

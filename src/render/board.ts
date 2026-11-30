@@ -1,3 +1,5 @@
+import { playEvents } from '../audio/sfx';
+import { RuneTimeline, runeEventIndices } from './runeTimeline';
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
 import { ABYSS_FRACTURE, ABYSS_INTENT, ABYSS_PORTAL, ABYSS_SINGULARITY, ABYSS_WATCH, abyssIntentCells, abyssUnitNotes } from '../core/combat/abyss';
@@ -545,6 +547,11 @@ export class Board {
   /** momento del dibujo anterior (para los movimientos suaves por tiempo) */
   private lastDraw = performance.now();
   /** vida y escudo que aún no se han «visto» caer: la barra baja cuando la animación golpea, no antes */
+  private readonly runeTimeline = new RuneTimeline();
+  private readonly listeners = new AbortController();
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private visualEpoch = 0;
+  private runeBars: { id: number; cue: { time: number }; damage: number; shield: number }[] = [];
   private hpPend: Array<{ id: number; t: number; d: number; sh: number }> = [];
   private flash = new Map<number, number>();
   private floats: Float[] = [];
@@ -639,7 +646,7 @@ export class Board {
    */
   private drawGridUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, img: HTMLImageElement, now: number, moving: boolean, heroIdx: number | undefined): number {
     const ac = this.acts.get(u.id);
-    let f: { row: number; col: number; anim?: string } | null = ac && now >= ac.t0 ? rigFrame(rig, rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)), now - ac.t0) : null;
+    let f: { row: number; col: number; anim?: string } | null = ac && now >= ac.t0 && now - ac.t0 < (ac.ms ?? Infinity) ? rigFrame(rig, rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)), now - ac.t0) : null;
     const acting = !!f;
     const since = now - (this.hurtAt.get(u.id) ?? -1e9);
     let recoil = 0;
@@ -821,14 +828,15 @@ export class Board {
 
   constructor(private canvas: HTMLCanvasElement, private session: Session) {
     this.g = canvas.getContext('2d')!;
-    canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.setHover(this.cell(e)); });
-    canvas.addEventListener('mouseleave', () => { if (!this.touch) this.setHover(null); });
-    canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); this.select(null); });
-    window.addEventListener('pointerdown', (e) => { this.touch = e.pointerType !== 'mouse'; });
+    const options = { signal: this.listeners.signal };
+    canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.setHover(this.cell(e)); }, options);
+    canvas.addEventListener('mouseleave', () => { if (!this.touch) this.setHover(null); }, options);
+    canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); this.select(null); }, options);
+    window.addEventListener('pointerdown', (e) => { this.touch = e.pointerType !== 'mouse'; }, options);
     // editor de salas: pintar al pulsar y al arrastrar
-    canvas.addEventListener('pointerdown', (e) => { if (!this.pick || e.button !== 0) return; const p = this.cell(e); this.painting = p; if (p) this.pick(p, false); });
-    canvas.addEventListener('pointermove', (e) => { if (!this.pick || !this.painting || !(e.buttons & 1)) return; const p = this.cell(e); if (p && (p.x !== this.painting.x || p.y !== this.painting.y)) { this.painting = p; this.pick(p, true); } });
-    window.addEventListener('pointerup', () => { this.painting = null; });
+    canvas.addEventListener('pointerdown', (e) => { if (!this.pick || e.button !== 0) return; const p = this.cell(e); this.painting = p; if (p) this.pick(p, false); }, options);
+    canvas.addEventListener('pointermove', (e) => { if (!this.pick || !this.painting || !(e.buttons & 1)) return; const p = this.cell(e); if (p && (p.x !== this.painting.x || p.y !== this.painting.y)) { this.painting = p; this.pick(p, true); } }, options);
+    window.addEventListener('pointerup', () => { this.painting = null; }, options);
     canvas.addEventListener('click', (e) => {
       if (this.pick) return;
       const p = this.cell(e);
@@ -836,13 +844,16 @@ export class Board {
       if (this.touch && p && !(this.hover && this.hover.x === p.x && this.hover.y === p.y) && !this.c?.deploy) { this.setHover(p); return; }
       this.click(p);
       if (this.touch) this.setHover(null);
-    });
+    }, options);
     const loop = (): void => { this.raf = requestAnimationFrame(loop); this.draw(); };
     loop();
   }
 
   destroy(): void {
     cancelAnimationFrame(this.raf);
+    this.listeners.abort();
+    this.runeTimeline.clear();
+    this.runeBars.length = 0;
   }
 
   select(id: string | null): void {
@@ -961,10 +972,41 @@ export class Board {
    * Efectos visuales de lo que acaba de pasar. Devuelve la duración ESTIMADA (ms) de lo que se ha programado
    * con esta tanda (Fase 1.1, telemetría): solo se lee lo ya programado, no cambia ninguna animación.
    */
-  applyEvents(events: GameEvent[]): number {
+  private syncVisualEpoch(): void {
+    if (this.visualEpoch === this.session.visualEpoch) return;
+    this.visualEpoch = this.session.visualEpoch;
+    this.runeTimeline.clear();
+    this.runeBars.length = 0;
+    this.hpPend.length = 0;
+    this.acts.clear();
+    this.pendingAct.clear();
+    this.hurtAt.clear();
+    this.flash.clear();
+    this.walks.clear();
+    this.walkSeg.clear();
+    this.shown.clear();
+    this.ghosts.length = 0;
+    this.seedSeen.clear();
+    this.beamSeen.clear();
+    this.beamGhosts.length = 0;
+    this.blasts.length = 0;
+    this.blastAt = 0;
+    this.spins.clear();
+    this.lunge.clear();
+    this.echoDissolves.length = 0;
+    this.floats.length = 0;
+    this.shots.length = 0;
+    this.rings.length = 0;
+    this.arrows.length = 0;
+    this.fx = new FxLayer(TILE);
+  }
+
+  applyEvents(events: GameEvent[], contact?: { at: Pos; time: number }): number {
+    this.syncVisualEpoch();
     const c = this.c;
     if (!c) return 0;
-    const now0 = performance.now();
+    const now0 = contact?.time ?? performance.now();
+    const runeIndices = contact ? new Set<number>() : runeEventIndices(events);
     const mark = { floats: this.floats.length, shots: this.shots.length, rings: this.rings.length, arrows: this.arrows.length, ghosts: this.ghosts.length };
     /** retraso de lo que viene detrás de un disparo con flecha propia: el golpe se ve cuando llega */
     let late = 0;
@@ -972,15 +1014,49 @@ export class Board {
     let walkLate = 0;
     const float = (id: number, text: string, color: string): void => {
       const u = c.units.find((x) => x.id === id), t0 = now0 + late;
-      const p = this.shown.get(id) ?? u?.pos;
+      const p = contact?.at ?? this.shown.get(id) ?? u?.pos;
       if (p) this.floats.push({ x: (p.x + 0.5) * TILE + (Math.random() * 16 - 8), y: p.y * TILE + 8 - this.floats.filter((f) => Math.abs(f.t0 - t0) < 200).length * 14, text, color, t0 });
     };
     const heroIdx = teamIdx(c);
-    for (const e of events) {
+    let runeSpan = 0;
+    for (const [index, e] of events.entries()) {
+      if (runeIndices.has(index)) {
+        if (e.t === 'shield' && e.step) {
+          const walk = this.walks.get(e.unit);
+          const i = e.step.index ?? walk?.path.findIndex((p) => key(p) === key(e.step!.at)) ?? -1;
+          let time = now0;
+          if (walk && i >= 0 && !this.reducedMotion.matches) {
+            // Mismo avance suavizado que usa la interpolación de los pies.
+            const target = (i + 1) / walk.path.length;
+            let lo = 0, hi = 1;
+            for (let j = 0; j < 10; j++) {
+              const mid = (lo + hi) / 2;
+              if (walkEase(mid) < target) lo = mid;
+              else hi = mid;
+            }
+            time = walk.t0 + hi * (walk.end - walk.t0);
+          }
+          const cue = this.runeTimeline.step(e, e.step.at, time);
+          this.runeBars.push({ id: e.unit, cue, damage: 0, shield: -e.amount });
+          runeSpan = Math.max(runeSpan, time - now0);
+        }
+        if (e.t === 'cast' && e.runeVisual && e.from) {
+          const ready = Math.max(now0 + walkLate, this.walks.get(e.unit)?.end ?? now0);
+          const cues = this.runeTimeline.enqueue(e, events, index, now0, ready, this.reducedMotion.matches);
+          for (const cue of cues) {
+            const result = cue.event;
+            if (result.t === 'damage') this.runeBars.push({ id: result.unit, cue, damage: result.amount, shield: result.absorbed });
+            else if (result.t === 'heal') this.runeBars.push({ id: result.unit, cue, damage: -result.amount, shield: 0 });
+            else if (result.t === 'shield') this.runeBars.push({ id: result.unit, cue, damage: 0, shield: -result.amount });
+            runeSpan = Math.max(runeSpan, cue.time - now0);
+          }
+        }
+        continue;
+      }
       // lo que no es el propio lanzamiento llega con el retraso de la flecha
       const now = e.t === 'cast' ? now0 + walkLate : now0 + late;
       const u = 'unit' in e ? c.units.find((x) => x.id === e.unit) : undefined;
-      const from = u ? this.shown.get(u.id) ?? u.pos : undefined;
+      const from = contact?.at ?? (e.t === 'move' ? e.from : undefined) ?? (u ? this.shown.get(u.id) ?? u.pos : undefined);
       const shc = this.iso && u ? sheetOf(u) : undefined;
       // héroes con lámina en rejilla: la secuencia del hechizo (p. ej. canalizar y detonar) dice cuánto dura y cuándo golpea
       const gru = u ? gridOf(u) : undefined;
@@ -1058,7 +1134,7 @@ export class Board {
         if (from && last.x !== Math.round(from.x)) this.faceLeft.set(u.id, last.x < from.x);
         // andar: recorre el camino casilla a casilla; lo que pase después en el turno espera a que llegue
         if (e.walk && from) {
-          const start = Math.max(now, this.walks.get(u.id)?.end ?? 0);
+          const start = Math.max(now, this.walks.get(u.id)?.end ?? 0, Math.min(now + 900, this.runeTimeline.cursor(u.id)));
           this.walks.set(u.id, { from: { x: Math.round(from.x), y: Math.round(from.y) }, path: e.path.map((p) => ({ ...p })), t0: start, end: start + e.path.length * stepMs(u), ms: stepMs(u) });
           walkLate = Math.max(walkLate, start + e.path.length * stepMs(u) - now0);
           late = Math.max(late, walkLate);
@@ -1066,12 +1142,12 @@ export class Board {
       } else if (e.t === 'death' && u && from) {
         if (u.seed === undefined) this.ghosts.push({ id: u.id, kind: lookKind(u), team: u.team, idx: heroIdx.get(u.id) ?? 0, x: from.x, y: from.y, t0: now, sheet: sheetOf(u) ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`] ? `${u.kind}2` : u.kind) : undefined, dir: this.facing.get(u.id) ?? 0, phase: u.phase });
       }
-      if (e.t === 'damage' && e.amount > 0) { this.hurtAt.set(e.unit, now); this.hpPend.push({ id: e.unit, t: now, d: e.amount, sh: e.absorbed }); }
-      else if (e.t === 'damage' && e.absorbed) this.hpPend.push({ id: e.unit, t: now, d: 0, sh: e.absorbed });
-      if (e.t === 'heal') this.hpPend.push({ id: e.unit, t: now, d: -e.amount, sh: 0 });
-      if (e.t === 'damage') {
+      if (e.t === 'damage' && e.amount > 0) { this.hurtAt.set(e.unit, now); if (!contact) this.hpPend.push({ id: e.unit, t: now, d: e.amount, sh: e.absorbed }); }
+      else if (!contact && e.t === 'damage' && e.absorbed) this.hpPend.push({ id: e.unit, t: now, d: 0, sh: e.absorbed });
+      if (!contact && e.t === 'heal') this.hpPend.push({ id: e.unit, t: now, d: -e.amount, sh: 0 });
+      if (e.t === 'damage' && (!contact || e.amount > 0 || e.absorbed > 0)) {
         this.flash.set(e.unit, now + 180);
-        if (from && e.amount > 0) this.fx.hit(from, e.crit, now);
+        if (!contact && from && e.amount > 0) this.fx.hit(from, e.crit, now);
         float(e.unit, e.amount > 0 ? `-${e.amount}${e.crit ? '!' : ''}` : `escudo -${e.absorbed}`, e.crit ? '#ffd24a' : '#ff7080');
       } else if (e.t === 'heal') float(e.unit, `+${e.amount}`, '#5fcf80');
       else if (e.t === 'shield') float(e.unit, `escudo +${e.amount}`, '#58a6ff');
@@ -1106,7 +1182,7 @@ export class Board {
       else if (e.t === 'caged') float(e.unit, '¡La caja!', '#7fe0b0');
       else if (e.t === 'reset') float(e.unit, `¡Remate! ${SPELLS[e.spell]?.name ?? ''} gratis`, '#4ad0ff');
     }
-    return this.scheduledSpan(now0, mark, Math.max(late, walkLate));
+    return this.scheduledSpan(now0, mark, Math.max(late, walkLate, runeSpan));
   }
 
   /** Fase 1.1: hasta cuándo dura lo programado desde `now0` (números flotantes, disparos, ondas, flechas, acciones, pasos y caídas). */
@@ -1648,11 +1724,25 @@ export class Board {
     // (antes se veía un rectángulo negro alrededor de la sala)
     if (this.iso) g.clearRect(0, 0, size.w, size.h); else { g.fillStyle = '#07050a'; g.fillRect(0, 0, this.canvas.width, PAD); }
     const now = performance.now();
+    this.syncVisualEpoch();
+    const reduced = this.reducedMotion.matches;
+    if (this.runeTimeline.busy) this.runeTimeline.update(now, (launch, start, duration) => {
+      if (reduced) return;
+      const dx = launch.at.x - launch.from!.x, dy = launch.at.y - launch.from!.y;
+      const len = Math.hypot(dx, dy);
+      if (len) this.lunge.set(launch.unit, { t0: start, dx: dx / len, dy: dy / len });
+      if (dx) this.faceLeft.set(launch.unit, dx < 0);
+      this.setAct(launch.unit, { t0: start, anim: animFor(launch.spell, !!SPELLS[launch.spell]?.dmg), ms: duration, spell: launch.spell });
+    }, (launch) => playEvents([launch]), (cue, time) => {
+      this.applyEvents([cue.event], { at: cue.at, time });
+      if (cue.event.t !== 'damage' || cue.event.amount > 0 || cue.event.absorbed > 0) playEvents([cue.event]);
+    });
+    if (this.runeBars.length) this.runeBars = this.runeBars.filter((p) => p.cue.time > now);
     // acercamiento suave por tiempo, no por fotograma (a 30 FPS iba a la mitad de velocidad)
     const settle = 1 - Math.exp(-Math.min(100, Math.max(0, now - this.lastDraw)) / SETTLE_MS);
     this.lastDraw = now;
     // H6: temblor de pantalla de los golpes fuertes
-    this.shake = this.fx.offset(now);
+    this.shake = reduced ? [0, 0] : this.fx.offset(now);
     g.imageSmoothingEnabled = !this.iso;
     const bio = biomeOf(this.session.run?.zone);
     this.biome = bio;
@@ -1969,6 +2059,7 @@ export class Board {
         g.beginPath(); g.moveTo((a.pos.x + 0.5) * TILE, (a.pos.y + 0.5) * TILE); g.lineTo((b.pos.x + 0.5) * TILE, (b.pos.y + 0.5) * TILE); g.stroke(); g.restore();
       }
     }
+    const runicPaths = this.runeTimeline.busy ? this.runeTimeline.draw(g, TILE, now, reduced, 'ground', (p) => p) : 0;
     // Arquitecto 2.0: conductores entre nodos (las conexiones las calcula el motor: circuits.ts)
     for (const owner of c.units.filter((x) => x.hp > 0 && isCircuitUnit(x) && nodesOf(c, x.id).length)) {
       const mine = owner.id === me?.id, col = mine ? '242,193,78' : '200,170,110';
@@ -2209,6 +2300,7 @@ export class Board {
     };
     // cadáveres: se quedan en el suelo con el último fotograma de su animación de muerte hasta que se consumen
     // (devorados, alzados, revividos o usados por una runa); se dibujan antes que los vivos de su misma diagonal
+    this.ghosts = this.ghosts.filter((d) => now - d.t0 < (d.sheet ? 1600 * animMul(d.kind, 'death', d.team === 'enemy') : isModel(d.kind) ? DEATH_MS : 600)).slice(-12);
     const isCorpse = (u: Unit): boolean => !alive(u) && !u.used && u.seed === undefined && u.ai !== 'decoy' && !this.ghosts.some((d) => d.id === u.id);
     // figuras de pie que no son unidades (la Sombra del acechador con su lámina): van por profundidad con ellas,
     // así la Sombra que está delante de su dueño le tapa, y la de detrás queda tapada
@@ -2225,15 +2317,13 @@ export class Board {
     const flushStanding = (row: number): void => {
       while (si < standing.length && depth(standing[si]!.pos) <= row) { const m = standing[si++]!; this.upright(m.pos.x, m.pos.y); this.drawShadowSprite(c, m, now); }
     };
-    for (const u of c.units.filter((x) => alive(x) || isCorpse(x)).sort((a, b) => depth(a.pos) - depth(b.pos) || Number(alive(a)) - Number(alive(b)))) {
-      flushProps(depth(u.pos));
-      // a igual profundidad, la Sombra antes que la unidad (queda detrás)
-      flushStanding(depth(u.pos));
-      if (!alive(u)) { this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
+    const visiblyAlive = (u: Unit): boolean => alive(u) || this.runeBars.some((p) => p.id === u.id && p.damage > 0);
+    const figures = c.units.filter((u) => visiblyAlive(u) || isCorpse(u)).map((u) => {
+      if (!visiblyAlive(u)) return { u, s: u.pos };
       // posición mostrada: se acerca suavemente a la real
       const s = this.shown.get(u.id) ?? { ...u.pos };
       const wk = this.walks.get(u.id);
-      if (wk && now < wk.end) {
+      if (wk && now < wk.end && !reduced) {
         // andando: posición a lo largo del camino, a paso constante
         const n = wk.path.length, k = Math.max(0, walkEase((now - wk.t0) / ((wk.ms ?? STEP_MS) * n)) * n), i = Math.min(n - 1, Math.floor(k)), f = Math.min(1, k - i);
         const a = i === 0 ? wk.from : wk.path[i - 1]!, b = wk.path[i]!;
@@ -2241,11 +2331,18 @@ export class Board {
         this.walkSeg.set(u.id, { dx: b.x - a.x, dy: b.y - a.y, dist: k });
       } else {
         if (wk) { this.walks.delete(u.id); this.walkSeg.delete(u.id); }
-        s.x += (u.pos.x - s.x) * settle; s.y += (u.pos.y - s.y) * settle;
+        s.x += (u.pos.x - s.x) * (reduced ? 1 : settle); s.y += (u.pos.y - s.y) * (reduced ? 1 : settle);
         if (Math.abs(u.pos.x - s.x) < 0.02) s.x = u.pos.x;
         if (Math.abs(u.pos.y - s.y) < 0.02) s.y = u.pos.y;
       }
       this.shown.set(u.id, s);
+      return { u, s };
+    });
+    figures.sort((a, b) => depth(a.s) - depth(b.s) || Number(visiblyAlive(a.u)) - Number(visiblyAlive(b.u)));
+    for (const { u, s } of figures) {
+      flushProps(depth(s));
+      flushStanding(depth(s));
+      if (!visiblyAlive(u)) { this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
       this.upright(s.x, s.y);
       const cx = (s.x + 0.5) * TILE, by = (s.y + 1) * TILE - 6;
       if (cur?.id === u.id) { g.strokeStyle = u.team === 'hero' ? '#f2c14e' : '#e0475b'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.36, 8, 0, 0, 6.3); g.stroke(); }
@@ -2283,7 +2380,7 @@ export class Board {
         // anillo con el color del jugador (los modelos tienen colores propios)
         if (u.team === 'hero' && u.summoner === undefined) { const pc = PLAYER_COLORS[(heroIdx.get(u.id) ?? 0) % 4]!; g.strokeStyle = pc.b; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.33, 7, 0, 0, 6.3); g.stroke(); }
       }
-      const bob = model ? 0 : moving ? -Math.abs(Math.sin(now / 70)) * 5 : Math.sin(now / 260 + u.id) * 1.5;
+      const bob = reduced || model ? 0 : moving ? -Math.abs(Math.sin(now / 70)) * 5 : Math.sin(now / 260 + u.id) * 1.5;
       const lg = this.lunge.get(u.id);
       const lk = lg ? (now - lg.t0) / LUNGE_MS : 1;
       const swing = lk < 1 ? Math.sin(lk * Math.PI) : 0;
@@ -2383,13 +2480,17 @@ export class Board {
     this.seedSeen = seedsNow;
     this.blasts = this.blasts.filter((b) => now < b.t0 + SEED_RIG.cols * SEED_BLAST_MS);
     const seedImg = rigImage(SEED_RIG.file);
-    if (seedImg) for (const b of this.blasts) {
+    let spritesLeft = 12 - this.ghosts.length;
+    const liveArrows = this.iso ? this.arrows.filter((a) => now >= a.t0 && now - a.t0 < a.dur).length : 0;
+    const seedFx = Math.max(0, spritesLeft - Math.min(8, liveArrows));
+    if (seedImg && seedFx > 0) for (const b of this.blasts.slice(-seedFx)) {
+      spritesLeft--;
       const tile = this.iso ? ISO_W : TILE, before = now < b.t0;
       const col = before ? Math.floor(now / FRAME_MS) % SEED_RIG.cols : Math.floor((now - b.t0) / SEED_BLAST_MS);
       this.gridFrame(c, seedImg, SEED_RIG.cols, SEED_RIG.rows, before ? SEED_RIG.idleRow : SEED_RIG.blastRow, col, b.x, b.y, { tilePx: ART_TILE, foot: [0.5, 0.5], lift: tile * 0.34, scale: before ? 1 : 1.35 });
     }
     // caídos: se desvanecen hacia arriba
-    this.ghosts = this.ghosts.filter((d) => now - d.t0 < (d.sheet ? 1600 * animMul(d.kind, 'death', d.team === 'enemy') : isModel(d.kind) ? DEATH_MS : 600));
+
     for (const d of this.ghosts) {
       const gs = d.sheet && this.iso ? (d.team === 'enemy' ? SHEETS[d.sheet] : HERO_SHEETS[d.sheet]) : undefined;
       if (gs && sheetReady(gs)) {
@@ -2433,10 +2534,26 @@ export class Board {
       } else { g.lineWidth = 4 * (1 - k) + 1; g.beginPath(); g.arc(r.x, r.y, r.r * (0.2 + k * 0.8), 0, 6.3); g.stroke(); }
       g.globalAlpha = 1;
     }
+    let pathsLeft = 8 - runicPaths;
+    if (this.runeTimeline.busy) {
+      this.screen();
+      pathsLeft -= this.runeTimeline.draw(g, TILE, now, reduced, 'upright', (p, lift, offset = 0) => {
+        const [sx, sy] = this.shake;
+        if (!this.iso) return { x: (p.x + 0.5) * TILE + sx + offset, y: (p.y + 1) * TILE + PAD + sy - lift };
+        const base = isoPoint(p.x + 0.5, p.y + 0.5, c.h);
+        return { x: base.x + sx + offset, y: base.y + ISO_FOOT + sy - lift * ISO_UP };
+      }, pathsLeft);
+      this.ground();
+    }
+    const arrowsVisible = Math.min(pathsLeft, liveArrows, spritesLeft);
+    // H6: las trayectorias de lanzamiento y las flechas tienen prioridad sobre las estelas decorativas.
+    pathsLeft = this.fx.draw(g, now, reduced, pathsLeft - arrowsVisible);
     // proyectiles con estela
     this.shots = this.shots.filter((p) => now - p.t0 < p.dur);
     for (const p of this.shots) {
+      if (pathsLeft <= 0) break;
       if (now < p.t0) continue;
+      pathsLeft--;
       if (p.orb) {
         // orbe brillante: halo, núcleo blanco y una estela de chispas
         const k = (now - p.t0) / p.dur, x = p.x0 + (p.x1 - p.x0) * k, y = p.y0 + (p.y1 - p.y0) * k;
@@ -2454,14 +2571,15 @@ export class Board {
       }
       g.globalAlpha = 1;
     }
-    // H6: efectos de habilidades (recetas)
-    this.fx.draw(g, now);
     if (this.iso && this.arrows.length) {
       // flechas propias: vuelan en línea recta en pantalla, giradas hacia el blanco
       this.screen();
       this.arrows = this.arrows.filter((a) => now - a.t0 < a.dur);
+      let drawn = 0;
       for (const a of this.arrows) {
+        if (drawn >= arrowsVisible) break;
         if (now < a.t0) continue;
+        drawn++;
         const p0 = this.top(c, a.from.x + 0.5, a.from.y + 0.5), p1 = this.top(c, a.at.x + 0.5, a.at.y + 0.5), k = (now - a.t0) / a.dur;
         const y0 = p0.y + ISO_FOOT - a.lift, y1 = p1.y - 40, x = p0.x + (p1.x - p0.x) * k, y = y0 + (y1 - y0) * k;
         g.save(); g.translate(x, y); g.rotate(Math.atan2(y1 - y0, p1.x - p0.x)); g.drawImage(a.img, -a.img.naturalWidth * 1.5, -a.img.naturalHeight, a.img.naturalWidth * 2, a.img.naturalHeight * 2); g.restore();
@@ -2483,8 +2601,8 @@ export class Board {
     g.fillStyle = vg; g.fillRect(0, 0, W, H); g.restore();
     this.floats = this.floats.filter((f) => now - f.t0 < 1100);
     g.font = 'bold 16px ui-monospace, monospace'; g.textAlign = 'center';
-    for (const f of this.floats) {
-      if (now < f.t0) continue;
+    const floatingLabels = this.floats.filter((f) => now >= f.t0).slice(-8);
+    for (const f of floatingLabels) {
       const k = (now - f.t0) / 1100;
       if (this.iso) { this.upright(Math.floor(f.x / TILE), Math.floor(f.y / TILE)); g.font = 'bold 16px ui-monospace, monospace'; g.textAlign = 'center'; }
       g.globalAlpha = 1 - k * k; g.lineWidth = 4; g.strokeStyle = '#000';
@@ -2534,6 +2652,7 @@ export class Board {
     if (this.hpPend.length && this.hpPend[0]!.t < now - 4000) this.hpPend = this.hpPend.filter((p) => p.t >= now - 4000);
     let hpLag = 0, shLag = 0;
     for (const p of this.hpPend) if (p.id === u.id && p.t > now) { hpLag += p.d; shLag += p.sh; }
+    for (const p of this.runeBars) if (p.id === u.id) { hpLag += p.damage; shLag += p.shield; }
     u = hpLag || shLag ? { ...u, hp: Math.max(0, Math.min(u.maxHp, u.hp + hpLag)), shield: u.shield + shLag } : u;
     // barra con borde de hierro, vida actual/total centrada y la vida que falta en rojo oscuro (más grande y legible)
     const bh = 12;

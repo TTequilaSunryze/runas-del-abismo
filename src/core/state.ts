@@ -479,14 +479,22 @@ export interface EncounterWave {
 export type CombatGoal = { kind: 'survive'; rounds: number } | { kind: 'targets' };
 
 /** Lo que pasó al ejecutar una acción; el render lo anima y la red lo reenvía. */
+export interface RuneCastVisual {
+  mode: 'place' | 'direct' | 'network';
+  node?: number;
+  cells: Pos[];
+  links: { a: number; b: number; from: Pos; to: Pos; cells: Pos[] }[];
+  results: { index: number; at: Pos; from?: Pos; node?: number; echo?: boolean }[];
+}
+
 export type GameEvent =
   | { t: 'turn'; unit: number; round: number }
-  | { t: 'move'; unit: number; path: Pos[]; walk?: boolean }
+  | { t: 'move'; unit: number; path: Pos[]; walk?: boolean; from?: Pos }
   /** echo: réplica rúnica (eco) de un lanzamiento anterior: se anima como un lanzamiento pero no cuenta como uno */
-  | { t: 'cast'; unit: number; spell: string; at: Pos; element?: Element; echo?: boolean; cells?: Pos[] }
-  | { t: 'damage'; unit: number; amount: number; absorbed: number; crit: boolean; source: string }
+  | { t: 'cast'; unit: number; spell: string; at: Pos; element?: Element; echo?: boolean; cells?: Pos[]; from?: Pos; runeVisual?: RuneCastVisual }
+  | { t: 'damage'; unit: number; amount: number; absorbed: number; crit: boolean; source: string; at?: Pos }
   | { t: 'heal'; unit: number; amount: number }
-  | { t: 'shield'; unit: number; amount: number }
+  | { t: 'shield'; unit: number; amount: number; step?: { at: Pos; owner: number; link: [number, number]; index?: number } }
   | { t: 'status'; unit: number; kind: StatusKind; turns: number }
   | { t: 'push'; unit: number; to: Pos }
   | { t: 'skip'; unit: number; reason: StatusKind }
@@ -515,9 +523,9 @@ export type GameEvent =
   | { t: 'flame'; unit: number; from: Pos; at: Pos }
   | { t: 'detonate'; unit: number; amount: number }
   | { t: 'caged'; unit: number }
-  | { t: 'markAdd'; kind: string; at: Pos }
-  | { t: 'markGone'; kind: string; at: Pos }
-  | { t: 'markMove'; kind: string; from: Pos; to: Pos }
+  | { t: 'markAdd'; kind: string; at: Pos; node?: number }
+  | { t: 'markGone'; kind: string; at: Pos; node?: number; reason?: 'expire' | 'replace' | 'destroy' }
+  | { t: 'markMove'; kind: string; from: Pos; to: Pos; node?: number }
   | { t: 'note'; text: string }
   | { t: 'over'; result: 'win' | 'lose' };
 
