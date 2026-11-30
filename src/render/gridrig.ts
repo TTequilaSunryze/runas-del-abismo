@@ -163,15 +163,24 @@ export const GRID_RIGS: Record<string, GridRig> = {
   }),
   // fila 0 reposo · 1 dispara (fogonazo en el 2.º dibujo) · 2 apunta y carga runas · 3 rueda y se rehace
   pistolero: hero('pistolero', {
+    walkStrip: { file: 'iso/units/pistolero_walk.png', cols: 4, rows: 1, ms: 95 },
+    deathStrip: { file: 'iso/units/pistolero_death.png', cols: 4, rows: 1, ends: [120, 280, 480, 900] },
     // al recibir un golpe hinca la rodilla (3.er dibujo de la fila de rodar)
-    anims: { idle: idle([0, 3], 420), shoot: { row: 1, hit: 1 }, arcane: { row: 2, hit: 1 }, roll: { row: 3, hit: 2 }, hurt: { row: 3, frames: [2, 2, 3], ms: HURT_FRAME_MS } },
+    anims: { idle: idle([0, 3], 420), shoot: { row: 1, hit: 1 }, arcane: { row: 2, hit: 1 }, roll: { row: 3, hit: 2 },
+      reloadHands: { row: 2, frames: [0, 0, 0], ms: 125 },
+      prepareShot: { row: 2, frames: [0], ms: 140 },
+      primeShot: { row: 2, frames: [0, 1], ms: 155 },
+      aimShot: { row: 2, frames: [3], ms: 320 },
+      recoverShot: { row: 1, frames: [3], ms: 140 },
+      hurt: { row: 3, frames: [2, 2, 3], ms: HURT_FRAME_MS } },
     idle: 'idle', hurt: 'hurt',
     spells: {
       ...each(['g_disparo', 'g_rebote', 'g_rodilla', 'g_abanico', 'g_bengala', 'g_gancho', 'g_danza'], ['shoot']),
       // Pistolero 2.0
-      ...each(['p2_disparo', 'p2_ultima'], ['shoot']),
-      ...each(['p2_fusion', 'p2_ruptura'], ['arcane', 'shoot']),
-      ...each(['p2_recarga', 'p2_camara', 'p2_giro', 'p2_reaccion', 'p2_inicial'], ['arcane']),
+      ...each(['p2_disparo', 'p2_ultima'], ['prepareShot', 'aimShot', 'recoverShot']),
+      ...each(['p2_fusion', 'p2_ruptura'], ['primeShot', 'aimShot', 'recoverShot']),
+      ...each(['p2_recarga', 'p2_camara', 'p2_giro', 'p2_inicial'], ['reloadHands']),
+      p2_reaccion: ['arcane'],
       ...each(['p2_paso', 'p2_fantasma'], ['roll']),
       // apuntar antes de disparar
       ...each(['g_certero', 'g_tambor', 'g_trazadora'], ['arcane', 'shoot']),

@@ -172,10 +172,20 @@ export function nextFusion(u: Unit, def: SpellDef | undefined): { bullets: Bulle
   return { bullets: d.slice(0, 2), name: r.name, text: heroText(r.text), cataclysm: false };
 }
 
+const drumVisual = (ev: GameEvent[]) => {
+  const launch = ev[0];
+  return launch?.t === 'cast' ? launch.runeVisual?.drum : undefined;
+};
+
 /** Ejecuta la fusión sobre el objetivo `t`. Devuelve los enemigos alcanzados. */
 function fuse(s: CombatState, u: Unit, def: SpellDef, t: Unit, opts: CastOpts, ctx: DrumCtx, ev: GameEvent[]): Unit[] {
   const nf = nextFusion(u, def)!;
   const used = nf.bullets;
+  const visual = drumVisual(ev);
+  if (visual) {
+    visual.bullet = used[0];
+    visual.reaction = nf.cataclysm ? CATACLYSM.id : reactionOf(used[0]!, used[1]!).id;
+  }
   u.drum = drumOf(u).slice(used.length);
   const wide = !!u.drumWide; u.drumWide = false;
   const armorFlat = def.catalyst ?? 0;
@@ -202,8 +212,10 @@ function fuse(s: CombatState, u: Unit, def: SpellDef, t: Unit, opts: CastOpts, c
   if (new Set(used).size > 1 && takeTurn(s, u, 'improv')) { u.mp += 1; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 1 }); ev.push({ t: 'resist', unit: u.id, what: 'Improvisación arcana' }); }
   // Una bala de vuelta como mucho: Tambor imposible (la elegida) o Reacción residual (la primera consumida)
   const pick = opts.ammo?.find((b) => used.includes(b)) ?? used[0]!;
-  if (hasEvo(u, EVO_IMPOSIBLE) && takeTurn(s, u, 'imposible')) load(u, [pick], drumCap(u, ctx), ev);
-  else if (def.residual && takeTurn(s, u, 'residual')) load(u, [used[0]!], drumCap(u, ctx), ev);
+  let returned: Bullet[] | undefined;
+  if (hasEvo(u, EVO_IMPOSIBLE) && takeTurn(s, u, 'imposible')) returned = load(u, [pick], drumCap(u, ctx), ev);
+  else if (def.residual && takeTurn(s, u, 'residual')) returned = load(u, [used[0]!], drumCap(u, ctx), ev);
+  if (visual && returned?.length) visual.returned = true;
   // Corazón de pólvora: cada enemigo que la fusión remata estalla (las explosiones no encadenan)
   if (hasEvo(u, EVO_POLVORA)) {
     const dead = before.filter((x) => !alive(x));
@@ -212,6 +224,7 @@ function fuse(s: CombatState, u: Unit, def: SpellDef, t: Unit, opts: CastOpts, c
       if (blasted.has(x.id) || s.over) continue;
       blasted.add(x.id);
       ctx.hurt(s, x, heroDmg(DRUM.powderBlast), ev, 'polvora');
+      if (visual && !visual.powder?.some((p) => same(p, d.pos))) (visual.powder ??= []).push({ ...d.pos });
       if (!hit.includes(x)) hit.push(x);
     }
   }
@@ -268,6 +281,7 @@ export function castDrum(s: CombatState, u: Unit, def: SpellDef, at: Pos, opts: 
     const d = drumOf(u);
     u.drum = [...d.slice(1), d[0]!];
   } else if (sp === 'p2step') {
+    const from = { ...u.pos };
     const dir = { x: Math.sign(at.x - u.pos.x), y: Math.sign(at.y - u.pos.y) }, n = cheb(u.pos, at), path: Pos[] = [];
     for (let i = 0; i < n; i++) {
       const p = { x: u.pos.x + dir.x, y: u.pos.y + dir.y };
@@ -275,18 +289,27 @@ export function castDrum(s: CombatState, u: Unit, def: SpellDef, at: Pos, opts: 
       path.push(p);
       if (ctx.walk(s, u, p, ev)) break;
     }
-    if (path.length) ev.push({ t: 'move', unit: u.id, path, walk: true });
+    if (path.length) ev.push({ t: 'move', unit: u.id, path, walk: true, from });
     if (alive(u)) load(u, opts.ammo?.slice(0, 1) ?? defaultAmmo(1), cap, ev);
   } else if (sp === 'p2react' && t) {
     const b = drumOf(u)[0]!;
+    const visual = drumVisual(ev);
+    if (visual) visual.bullet = b;
     res.targets = [t, ...applyBullet(s, u, t, b, ctx, ev)];
   } else if (sp === 'p2last' && t) {
     const d = drumOf(u);
     u.drum = [];
-    for (const b of d) { if (!alive(t) || s.over) break; ctx.hurt(s, t, heroDmg(DRUM.lastWord), ev, 'ultima'); res.targets.push(t, ...applyBullet(s, u, t, b, ctx, ev)); }
+    const visual = drumVisual(ev);
+    for (const b of d) {
+      if (!alive(t) || s.over) break;
+      if (visual) (visual.volley ??= []).push({ index: ev.length, bullet: b });
+      ctx.hurt(s, t, heroDmg(DRUM.lastWord), ev, 'ultima');
+      res.targets.push(t, ...applyBullet(s, u, t, b, ctx, ev));
+    }
   } else if (sp === 'p2ghost') {
+    const from = { ...u.pos };
     u.pos = { ...at };
-    ev.push({ t: 'move', unit: u.id, path: [{ ...at }], walk: true });
+    ev.push({ t: 'move', unit: u.id, path: [{ ...at }], walk: true, from });
     ctx.walk(s, u, at, ev);
     u.spells = u.spells.filter((x) => x.id !== def.id);
   }
@@ -303,6 +326,8 @@ export function drumAfterHit(s: CombatState, u: Unit, def: SpellDef, main: Unit 
   const b = drumOf(u)[0];
   if (!b) return;
   u.drum = drumOf(u).slice(1);
+  const visual = drumVisual(ev);
+  if (visual) visual.bullet = b;
   if (!main) return;
   applyBullet(s, u, main, b, ctx, ev);
   if (def.replica && def.special === 'p2shot' && dealt > 0 && alive(main) && takeTurn(s, u, 'replica')) {

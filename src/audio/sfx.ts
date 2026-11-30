@@ -42,7 +42,16 @@ export function playEvents(events: GameEvent[]): void {
   let i = 0;
   for (const e of events) {
     const d = Math.min(0.5, i * 0.06);
-    if (e.t === 'cast') tone(420, 0.2, 'triangle', 0.05, 500, d);
+    if (e.t === 'cast' && e.runeVisual?.drum) {
+      if (e.spell === 'p2_recarga' || e.spell === 'p2_inicial' || e.spell === 'p2_giro') {
+        tone(410, 0.045, 'square', 0.026, -90, d);
+        tone(610, 0.055, 'triangle', 0.035, -170, d + 0.05);
+      } else if (['p2_disparo', 'p2_ruptura', 'p2_fusion', 'p2_ultima'].includes(e.spell)) {
+        tone(180, 0.075, 'square', 0.034, -130, d);
+        tone(660, 0.065, 'triangle', 0.036, -490, d);
+      } else tone(465, 0.14, 'triangle', 0.041, 320, d);
+    }
+    else if (e.t === 'cast') tone(420, 0.2, 'triangle', 0.05, 500, d);
     else if (e.t === 'damage') e.crit ? tone(300, 0.18, 'sawtooth', 0.07, -200, d) : tone(200, 0.13, 'sawtooth', 0.06, -140, d);
     else if (e.t === 'heal') { tone(520, 0.1, 'sine', 0.06, 0, d); tone(780, 0.15, 'sine', 0.06, 0, d + 0.09); }
     else if (e.t === 'shield') tone(300, 0.2, 'triangle', 0.05, 200, d);

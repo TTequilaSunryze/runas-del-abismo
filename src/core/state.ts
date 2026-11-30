@@ -481,6 +481,14 @@ export type CombatGoal = { kind: 'survive'; rounds: number } | { kind: 'targets'
 export interface RuneCastVisual {
   mode: 'place' | 'direct' | 'network';
   node?: number;
+  /** Confirmaciones del tambor para la presentación. Los índices son relativos al lanzamiento. */
+  drum?: {
+    bullet?: 'fire' | 'ice' | 'volt';
+    reaction?: string;
+    volley?: { index: number; bullet: 'fire' | 'ice' | 'volt' }[];
+    powder?: Pos[];
+    returned?: boolean;
+  };
   penetration?: boolean;
   empowered?: boolean;
   cells: Pos[];

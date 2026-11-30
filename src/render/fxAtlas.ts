@@ -1,0 +1,64 @@
+/** Registro compartido de láminas. Cada archivo se pide solo cuando aparece su primer uso. */
+const strip = (file: string, size = 128, x = 64, y = 96, ms = 40, frames = 6, rows = 1) =>
+  ({ file, size, x, y, ms, frames, rows });
+
+const ATLAS = {
+  impact: strip('arquitecto_impact', 64, 32, 32, 40, 5),
+  shield: strip('arquitecto_shield', 96, 48, 80, 60, 4),
+  burst: strip('arquitecto_burst'),
+  muzzle: strip('pistolero_muzzle', 64, 16, 32, 25),
+  projectiles: strip('pistolero_projectiles', 64, 32, 32, 48, 4, 3),
+  reload: strip('pistolero_reload', 96, 48, 48, 58),
+  thermal: strip('pistolero_fusion_fire_ice'),
+  firestorm: strip('pistolero_fusion_fire_lightning'),
+  conductive: strip('pistolero_fusion_ice_lightning'),
+  cataclysm: strip('pistolero_fusion_pure'),
+  slash: strip('vfx_physical_slash'),
+  heavy: strip('vfx_heavy_impact'),
+  heal: strip('vfx_heal'),
+  fire: strip('vfx_fire_burst'),
+  ice: strip('vfx_ice_burst'),
+  abyss: strip('vfx_abyssal_burst'),
+  lightning: strip('vfx_lightning_hit'),
+  poison: strip('vfx_poison_burst'),
+  buff: strip('vfx_buff'),
+} as const;
+
+export type FxAtlas = keyof typeof ATLAS;
+const images = new Map<string, HTMLImageElement>();
+
+export function preloadFxAtlas(kind: FxAtlas): void {
+  const { file } = ATLAS[kind];
+  if (images.has(file) || typeof Image === 'undefined') return;
+  const img = new Image();
+  images.set(file, img);
+  img.src = `${import.meta.env.BASE_URL}iso/fx/${file}.png`;
+}
+
+export function readyFxAtlas(kind: FxAtlas): boolean {
+  const { file, size, frames, rows } = ATLAS[kind], img = images.get(file);
+  return !!img?.complete && img.naturalWidth === size * frames && img.naturalHeight === size * rows;
+}
+
+export function fxAtlasDuration(kind: FxAtlas): number {
+  return ATLAS[kind].frames * ATLAS[kind].ms;
+}
+
+/** Dibuja el fotograma sobre su pivote, conservando el píxel y la orientación en pantalla. */
+export function drawFxAtlas(g: CanvasRenderingContext2D, kind: FxAtlas, elapsed: number,
+  cx: number, cy: number, scale: number, angle = 0, row = 0): boolean {
+  const { file, size, frames, x, y, ms } = ATLAS[kind];
+  const img = images.get(file);
+  if (!img || !readyFxAtlas(kind) || elapsed < 0) return false;
+  const frame = Math.floor(elapsed / ms);
+  if (kind !== 'projectiles' && frame >= frames) return false;
+  const side = Math.max(1, Math.round(size * scale));
+  g.save();
+  g.imageSmoothingEnabled = false;
+  g.translate(Math.round(cx), Math.round(cy));
+  if (angle) g.rotate(angle);
+  g.drawImage(img, (frame % frames) * size, row * size, size, size,
+    Math.round(-x * side / size), Math.round(-y * side / size), side, side);
+  g.restore();
+  return true;
+}
