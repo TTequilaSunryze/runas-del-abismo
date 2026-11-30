@@ -803,7 +803,7 @@ export class Board {
       const spell = SPELLS[this.sel];
       const me = this.session.myUnit();
       const opts = { shadowId: this.shadowPicked };
-      if (spell?.special?.startsWith('s2') && me && castProblem(c, me, spell, p, opts)) return;
+      if (me && spell && /^(s2|p2)/.test(spell.special ?? '') && castProblem(c, me, spell, p, opts)) return;
       if (spell?.special?.startsWith('s2')) this.shadowPicked = undefined;
       this.session.act({ a: 'cast', spell: this.sel, at: p, ...this.castExtra(), ...opts });
       this.select(null);

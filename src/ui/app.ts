@@ -528,12 +528,23 @@ document.addEventListener('click', (e) => {
     case 'swapcancel': ui.swapPick = -1; render([]); break;
     case 'evolve': s?.act({ a: 'evolve', idx: Number(id) }); break;
     // Pistolero 2.0: selección rápida de munición (sin ventanas: se envía con el siguiente lanzamiento)
-    case 'ammo': if (ui.ammo.length >= 3) ui.ammo.shift(); ui.ammo.push(id); render([]); break;
-    case 'ammoclear': ui.ammo = []; ui.ammoSlot = -1; render([]); break;
+    case 'ammo': {
+      const limit = Math.max(1, Math.min(3, Number(el.dataset.limit) || 3));
+      ui.ammo = [...ui.ammo, id].slice(-limit);
+      const keyboard = e.detail === 0;
+      ui.rerender();
+      if (keyboard) document.querySelector<HTMLElement>(`[data-act="ammo"][data-id="${CSS.escape(id)}"]`)?.focus();
+      break;
+    }
+    case 'ammoclear': ui.ammo = []; ui.ammoSlot = -1; ui.rerender(); break;
     case 'echopick':
       if (ui.board) { const next = Number(id); ui.board.shadowPicked = ui.board.shadowPicked === next ? undefined : next; ui.rerender(); }
       break;
-    case 'ammoslot': ui.ammoSlot = ui.ammoSlot === Number(id) ? -1 : Number(id); render([]); break;
+    case 'ammoslot':
+      ui.ammoSlot = ui.ammoSlot === Number(id) ? -1 : Number(id);
+      ui.rerender();
+      if (e.detail === 0) document.querySelector<HTMLElement>(`[data-act="ammoslot"][data-id="${CSS.escape(id)}"]`)?.focus();
+      break;
     case 'report': ui.reportClosed = s?.run?.report?.stamp ?? -1; lastKey = ''; render([]); break;
     case 'boon': s?.act({ a: 'boon', idx: Number(id) }); break;
     case 'ready': s?.act({ a: 'ready' }); break;
