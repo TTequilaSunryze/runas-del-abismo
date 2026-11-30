@@ -37,7 +37,8 @@ export function addMark(s: CombatState, o: { kind: string; pos: Pos; team: Team;
 /** Resta un turno a los marcadores de `owner` (undefined = los que no tienen dueño) y quita los gastados. */
 export function tickMarks(s: CombatState, owner: number | undefined, ev: GameEvent[]): void {
   // los nodos del Arquitecto caducan aparte (core/combat/circuits.ts): al desaparecer tienen efectos propios
-  for (const m of [...(s.marks ?? [])]) if (m.kind !== 'node' && m.owner === owner && --m.turns <= 0) removeMark(s, m, ev);
+  // (y las esferas de la Tejedora 2.0, en core/combat/astral.ts)
+  for (const m of [...(s.marks ?? [])]) if (m.kind !== 'node' && m.kind !== 'orb' && m.owner === owner && --m.turns <= 0) removeMark(s, m, ev);
 }
 
 /** Quita todos los marcadores de una unidad (al morir). */

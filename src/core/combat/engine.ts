@@ -5,6 +5,7 @@ import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
+import { astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
 import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, type CircuitCtx } from './circuits';
 import { resolveSkill } from '../runes2';
 import { CORRUPT_HEAL, DOOM_PCT, DOT, FREEZE_AT, NEGATIVE_STATUSES, REGEN_PER, STATUSES, THERMAL_DMG, WEAK_PCT } from '../statuses';
@@ -635,6 +636,8 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     u.bastionLeft = 0;
     // Arquitecto 2.0: caducan sus nodos y sellos, Geometría Bélica y Fortaleza viviente (orden en circuits.ts)
     if (isCircuitUnit(u) || nodesOf(s, u.id).length || s.circuitSeals?.some((x) => x.owner === u.id)) circuitTurnStart(s, u, CCTX, ev);
+    // Tejedora 2.0: caducan sus esferas, su órbita golpea y evolución Orbital (orden en astral.ts)
+    if (isAstralUnit(u) || orbsOfOwner(s, u.id).length) astralTurnStart(s, u, ACTX, ev);
     // a partir de la ronda 20 se acaban los escudos y curas automáticos: ningún combate dura para siempre
     const late = s.round >= LATE_ROUND;
     if (hasTrait(u, 'guard') && !late) {
@@ -743,6 +746,8 @@ export function move(s: CombatState, unitId: number, to: Pos): ActionResult {
     stepBlessings(s, u, ev);
     // Arquitecto 2.0: Sello de inercia y Protectora
     if (s.marks?.some((m) => m.kind === 'node')) { circuitStep(s, u, p, CCTX, ev); if (!alive(u)) break; }
+    // Tejedora 2.0: la esfera en órbita la acompaña
+    if (s.marks?.some((m) => m.kind === 'orb')) astralStep(s, u, p);
     if (s.traps.includes(key(p))) {
       ev.push({ t: 'trap', unit: u.id });
       hurt(s, u, TRAP_DMG, ev, 'trap', { pierce: true });
@@ -928,6 +933,9 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos): s
   // Arquitecto 2.0: nodos (colocar, activar la red o habilidades que solo van sobre un nodo propio)
   const cp = circuitProblem(s, u, def, at);
   if (cp !== undefined) return cp;
+  // Tejedora 2.0: esferas
+  const ap = astralProblem(s, u, def, at);
+  if (ap !== undefined) return ap;
   const t = unitAt(s, at);
   const around = def.range[1] === 0;
   if ((def.target === 'self' || around) && !same(at, u.pos)) return 'Solo sobre ti';
@@ -1134,6 +1142,18 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       for (const t of foes) onRuneHit(s, u, t, def, r.got.get(t.id) ?? 0, FX, ev, r.shieldBefore.get(t.id) ?? 0);
       if (def.runeFx?.length && !s.over) {
         const { reset } = afterRuneCast(s, u, def, at, undefined, foes, 0, r.killed, FX, ev);
+        if (reset && !slotUsed.free && alive(u)) { slotUsed.uses = 0; slotUsed.free = true; slotUsed.cd = 0; ev.push({ t: 'reset', unit: u.id, spell: def.id }); }
+      }
+      return { ok: true, events: ev };
+    }
+  }
+  // Tejedora 2.0: esferas (Pulso astral sigue el camino normal y genera su esfera al final)
+  if (def.special?.startsWith('o2')) {
+    const r = castAstral(s, u, def, at, ACTX, ev);
+    if (r.handled) {
+      for (const t of r.targets) onRuneHit(s, u, t, def, 0, FX, ev, 0);
+      if (def.runeFx?.length && !s.over) {
+        const { reset } = afterRuneCast(s, u, def, at, undefined, r.targets, 0, r.killed, FX, ev);
         if (reset && !slotUsed.free && alive(u)) { slotUsed.uses = 0; slotUsed.free = true; slotUsed.cd = 0; ev.push({ t: 'reset', unit: u.id, spell: def.id }); }
       }
       return { ok: true, events: ev };
@@ -1439,6 +1459,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     if (sh > 0) { u.shield += sh; ev.push({ t: 'shield', unit: u.id, amount: sh }); }
   }
   if (def.sphere && alive(u)) addSphere(s, u, at, def.sphere.turns, def.sphere.max, ev);
+  if (def.special === 'o2pulse' && alive(u)) pulseSpawn(s, u, def, at, ev);
   if (def.special === 'singularity' && alive(u)) for (const p of [at, square2[3]!]) if (p.x < s.w && p.y < s.h && !s.obstacles.includes(key(p))) addSphere(s, u, p, 2, 4, ev);
   if (u.essence !== undefined && hits > 0 && !essenceSpent) gainEssence(u, 1, ev);
   if (u.essence !== undefined && def.pull && hasTrait(u, 'mirada') && main && !essenceSpent) gainEssence(u, 1, ev);
@@ -2306,6 +2327,12 @@ const FX: FxCtx = {
   hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
   heal: (u, amount, ev) => heal(u, amount, ev),
+};
+/** Primitivas del motor para las esferas de la Tejedora 2.0 (core/combat/astral.ts). */
+const ACTX: AstralCtx = {
+  hurt: (s, u, raw, ev, source) => hurt(s, u, raw, ev, source),
+  stepToward: (s, t, to, ev) => stepToward(s, t, to, ev),
+  defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
 };
 /** Primitivas del motor para los circuitos del Arquitecto 2.0 (core/combat/circuits.ts). */
 const CCTX: CircuitCtx = {

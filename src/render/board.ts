@@ -7,6 +7,7 @@ import { animMul } from '../content/animSpeed';
 import { CRIT_FLAT, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
 import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf } from '../core/combat/circuits';
+import { astralPlan } from '../core/combat/astral';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
 import { alive, dist, hasLineOfSight, reachable } from '../core/combat/grid';
 import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../core/state';
@@ -446,6 +447,22 @@ export class Board {
   spotId: number | null = null;
   /** Casilla bajo el ratón (para la tecla G). */
   hoverCell(): Pos | null { return this.hover; }
+
+  /** Tejedora 2.0: recorrido de la esfera (violeta), casillas que estallan (rojo), esferas nuevas (contorno) y cifras. */
+  private drawAstralPlan(c: CombatState, me: Unit, def: SpellDef, at: Pos): void {
+    const plan = astralPlan(c, me, def, at);
+    if (!plan) return;
+    const g = this.g, a = (0.24 + 0.1 * Math.sin(performance.now() / 200)).toFixed(3);
+    for (const p of plan.path) { g.fillStyle = `rgba(170,110,255,${a})`; g.fillRect(p.x * TILE + 3, p.y * TILE + 3, TILE - 6, TILE - 6); }
+    for (const b of plan.blasts) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { g.fillStyle = `rgba(255,80,60,${a})`; g.fillRect((b.x + dx) * TILE + 3, (b.y + dy) * TILE + 3, TILE - 6, TILE - 6); }
+    for (const p of plan.spawns) { g.strokeStyle = '#c9a0ff'; g.lineWidth = 3; g.setLineDash([5, 4]); g.strokeRect(p.x * TILE + 6, p.y * TILE + 6, TILE - 12, TILE - 12); g.setLineDash([]); }
+    for (const t of plan.targets) {
+      const u = c.units.find((x) => x.id === t.unit);
+      if (!u) continue;
+      g.strokeStyle = t.kind === 'dmg' ? '#ff6a4a' : '#f2c14e'; g.lineWidth = 3; g.strokeRect(u.pos.x * TILE + 4, u.pos.y * TILE + 4, TILE - 8, TILE - 8);
+      this.netLabels.push({ x: u.pos.x, y: u.pos.y, text: t.kind === 'dmg' ? `-${t.amount}` : '⇢' });
+    }
+  }
 
   /**
    * Arquitecto 2.0: previsualización de una habilidad de circuito (colocar o mover un nodo, activar la red…). Todo sale de
@@ -1497,16 +1514,17 @@ export class Board {
     }
     // marcadores en el suelo (esferas oscuras…); los que flotan o están de pie no se deforman
     for (const m of c.marks ?? []) {
-      if (['sphere', 'shadow', 'flame', 'soul', 'lantern'].includes(m.kind)) this.upright(m.pos.x, m.pos.y); else this.ground();
+      if (['sphere', 'orb', 'shadow', 'flame', 'soul', 'lantern'].includes(m.kind)) this.upright(m.pos.x, m.pos.y); else this.ground();
       const cx = (m.pos.x + 0.5) * TILE, cy = (m.pos.y + 0.45) * TILE, pulse = 1 + Math.sin(performance.now() / 260 + m.id) * 0.06;
-      const orbImg = m.kind === 'sphere' ? rigImage(ORB_RIG.file) : null;
+      // las esferas astrales de la Tejedora 2.0 usan la misma lámina (la de órbita, más alta: va sobre ella)
+      const orbImg = m.kind === 'sphere' || m.kind === 'orb' ? rigImage(ORB_RIG.file) : null;
       if (orbImg) {
         // Esfera oscura: su lámina de 4 fotogramas en bucle, flotando sobre la casilla. Va en esta capa:
         // encima del suelo y de las marcas tácticas, debajo de los personajes.
         const tile = this.iso ? ISO_W : TILE;
         this.gridFrame(c, orbImg, ORB_RIG.cols, ORB_RIG.rows, 0, Math.floor((now + m.id * 131) / FRAME_MS) % ORB_RIG.cols, m.pos.x, m.pos.y,
-          { tilePx: ART_TILE, foot: [0.5, 0.5], lift: tile * (0.36 + 0.03 * Math.sin(now / 300 + m.id)), alpha: 0.95 });
-      } else if (m.kind === 'sphere') {
+          { tilePx: ART_TILE, foot: [0.5, 0.5], lift: tile * ((m.sub === 'orbit' ? 0.9 : 0.36) + 0.03 * Math.sin(now / 300 + m.id)), alpha: 0.95 });
+      } else if (m.kind === 'sphere' || m.kind === 'orb') {
         // sin la lámina cargada: la esfera dibujada por código de siempre
         const fy = cy + Math.sin(now / 300 + m.id) * 3;
         const gl = g.createRadialGradient(cx, fy, 2, cx, fy, TILE * 0.42 * pulse);
@@ -1739,6 +1757,8 @@ export class Board {
         }
         // Arquitecto 2.0: lo que hará la habilidad sobre la casilla del ratón (mismo cálculo que el motor)
         if (this.hover && def.special?.startsWith('a2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) this.drawCircuitPlan(c, me, def, this.hover);
+        // Tejedora 2.0: recorrido, choques y daño previstos (el mismo código que el motor, sobre una copia)
+        if (this.hover && def.special?.startsWith('o2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) this.drawAstralPlan(c, me, def, this.hover);
       } else {
         const reach = reachable(c, me.pos, usableMp(c, me));
         for (const [k, cost] of reach.cost) {

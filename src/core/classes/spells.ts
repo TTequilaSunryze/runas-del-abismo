@@ -172,6 +172,25 @@ export interface SpellDef {
   fortress?: number;
   /** Espacial: la habilidad da esta acción auxiliar (id de SPELLS) */
   grantAux?: string;
+  // ---------- Tejedora de Esferas 2.0 (core/combat/astral.ts) ----------
+  /** turnos propios que duran las esferas que genera */
+  orbTurns?: number;
+  /** Gemela: genera dos esferas */
+  orbTwin?: number;
+  /** Órbita: la esfera aparece junto a la Tejedora */
+  orbNear?: number;
+  /** Rebote: la esfera rebota contra bordes y obstáculos */
+  orbBounce?: number;
+  /** Aceleración: casillas extra de recorrido */
+  orbTravel?: number;
+  /** Refracción: al detenerse, dos rayos perpendiculares */
+  refract?: number;
+  /** Gravedad: radio de atracción extra */
+  pullBonus?: number;
+  /** Singularidad (runa): el Colapso no consume la esfera */
+  keepOrb?: number;
+  /** Supernova (runa): el Colapso hace estallar las esferas cercanas */
+  chainBlast?: number;
   /** Runas: daño extra contra objetivos con estos estados */
   runeBonusVs?: Array<{ kind: StatusKind; dmg: number }>;
   /** Runas: efectos de combate que ejecuta core/combat/runefx.ts (uno por tipo) */
@@ -353,6 +372,16 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 'desvanecer', name: 'Desvanecerse', route: 'base', ap: 3, cd: 4, range: [0, 0], los: false, target: 'self', buff: { kind: 'invis', turns: 2 }, text: 'Invisible este turno y el siguiente: no te pueden apuntar ni placar. Atacar te hace visible.' }),
     // ---------- Consumibles ----------
     // --- v15: Arquitecto Rúnico (glifos y escudos, daño mágico) ---
+    // ---------- Tejedora de Esferas 2.0: billar táctico (ver core/combat/astral.ts; parámetros en ASTRAL) ----------
+    S({ id: 'o2_pulso', name: 'Pulso astral', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'ground', dmg: [7, 9], special: 'o2pulse', orbTurns: 3, text: 'Daña al enemigo (7-9) y genera una esfera en una casilla libre pegada a él; sobre una casilla vacía, la esfera aparece allí. Máximo 3 esferas, duran 3 turnos propios.' }),
+    S({ id: 'o2_impulso', name: 'Impulso cinético', route: 'base', ap: 2, cd: 0, range: [1, 6], los: false, target: 'ground', special: 'o2push', text: 'Elige una casilla alineada con una de tus esferas: la esfera avanza hacia ella hasta 4 casillas, atravesando enemigos (6 de daño a cada uno). Si choca con otra esfera tuya, estallan.' }),
+    S({ id: 'o2_colapso', name: 'Colapso gravitatorio', route: 'base', ap: 2, cd: 0, range: [1, 5], los: false, target: 'ground', special: 'o2collapse', text: 'Consume una de tus esferas: atrae una casilla a los enemigos a 2 o menos y hace 8 de daño a su alrededor.' }),
+    S({ id: 'o2_rebote', name: 'Rebote astral', route: 'boon', ap: 2, cd: 1, range: [1, 8], los: false, target: 'ground', special: 'o2bounce', text: 'Lanza en diagonal una de tus esferas: recorre 6 casillas rebotando hasta dos veces en paredes y obstáculos (6 de daño a cada enemigo atravesado).' }),
+    S({ id: 'o2_singularidad', name: 'Singularidad', route: 'boon', ap: 3, cd: 2, range: [2, 5], los: true, target: 'ground', special: 'o2well', text: 'Un pozo gravitatorio: enemigos y esferas tuyas a 3 casillas o menos se acercan una casilla (las esferas pueden chocar). 5 de daño a los enemigos pegados al centro.' }),
+    S({ id: 'o2_intercambio', name: 'Intercambio dimensional', route: 'boon', ap: 2, cd: 1, range: [1, 6], los: false, target: 'ground', special: 'o2swap', text: 'Cambias tu posición con una de tus esferas (sin placaje).' }),
+    S({ id: 'o2_fragmentacion', name: 'Fragmentación', route: 'boon', ap: 3, cd: 1, range: [1, 6], los: false, target: 'ground', special: 'o2shards', text: 'Consume una de tus esferas: cuatro fragmentos salen en cruz y golpean al primer enemigo de cada lado (7 de daño, hasta 4 casillas).' }),
+    S({ id: 'o2_orbita', name: 'Órbita letal', route: 'boon', ap: 2, cd: 0, perTurn: 1, range: [0, 0], los: false, target: 'self', special: 'o2orbit', text: 'Tu esfera más cercana (o una nueva) pasa a orbitarte: te acompaña y, al empezar tu turno, hace 6 de daño a los enemigos pegados a ti.' }),
+    S({ id: 'o2_supernova', name: 'Supernova', route: 'boon', ap: 4, cd: 2, range: [0, 0], los: false, target: 'self', special: 'o2nova', text: 'Todas tus esferas estallan (12 de daño a su casilla y alrededor). Un enemigo recibe como mucho dos explosiones.' }),
     // ---------- Arquitecto Rúnico 2.0: circuitos (ver core/combat/circuits.ts; parámetros en CIRCUIT) ----------
     S({ id: 'a2_inscripcion', name: 'Inscripción rúnica', route: 'base', ap: 2, cd: 0, range: [1, 4], los: true, target: 'ground', special: 'a2node', nodeTurns: 3, text: 'Coloca un nodo durante 3 turnos propios (máximo 4: el quinto sustituye al más antiguo). Los nodos alineados a 4 casillas o menos, sin obstáculos entre ellos, se conectan.' }),
     S({ id: 'a2_lanza', name: 'Lanza conductora', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'enemy', dmg: [8, 10], special: 'a2lance', netMode: true, text: 'Sobre un enemigo: 8-10 de daño. Sobre un nodo propio: 6 de daño a cada enemigo sobre su red conectada.' }),

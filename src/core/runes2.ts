@@ -53,12 +53,17 @@ export type Rune2Op = RuneOp | { op: 'selfHp'; v: number } | CircuitOp;
  * Arquitecto 2.0: operaciones de las runas exclusivas sobre los campos de circuito de la habilidad (ver
  * core/combat/circuits.ts). `add` suma al valor actual; si no, lo fija. `grant` da una acción auxiliar.
  */
-export type CircuitField = 'nodeTurns' | 'nodeVolatile' | 'netReach' | 'netEcho' | 'cleanseOne' | 'protector' | 'fortress';
+export type CircuitField = 'nodeTurns' | 'nodeVolatile' | 'netReach' | 'netEcho' | 'cleanseOne' | 'protector' | 'fortress'
+  // Tejedora de Esferas 2.0 (core/combat/astral.ts)
+  | 'orbTurns' | 'orbTwin' | 'orbNear' | 'orbBounce' | 'orbTravel' | 'refract' | 'pullBonus' | 'keepOrb' | 'chainBlast';
 export type CircuitOp = { op: 'circuit'; field: CircuitField; v: number; add?: boolean } | { op: 'grant'; spell: string };
 const CIRCUIT_TEXT: Record<CircuitField, (v: number) => string> = {
   nodeTurns: (v) => `los nodos duran ${v} turnos`, nodeVolatile: (v) => `el nodo que desaparece hace ${v} de daño alrededor`,
   netReach: (v) => `alcanza a ${v} casilla de la red`, netEcho: (v) => `repite la activación al ${Math.round(v * 100)}%`,
   cleanseOne: () => 'quita un estado negativo', protector: (v) => `${v} de escudo al cruzar cada conductor`, fortress: (v) => `${Math.round(v * 100)}% de lo absorbido potencia la Lanza`,
+  orbTurns: (v) => `las esferas duran ${v} turnos`, orbTwin: () => 'genera dos esferas', orbNear: () => 'la esfera aparece junto a ti y te escuda',
+  orbBounce: () => 'la esfera rebota', orbTravel: (v) => `+${v} casillas de recorrido`, refract: () => 'dos rayos al detenerse',
+  pullBonus: (v) => `+${v} de radio de atracción`, keepOrb: () => 'no consume la esfera y atrae a las demás', chainBlast: () => 'estallan las esferas cercanas',
 };
 
 export interface Rune2Def {
@@ -152,6 +157,25 @@ export const RUNE2_LIST: Rune2Def[] = [
     text: 'El primer aliado que cruza cada uno de tus conductores en la ronda recibe 4 de escudo.', ops: [{ op: 'circuit', field: 'protector', v: 4 }] }),
   D({ id: 'r2_a_fortaleza', name: 'Fortaleza', family: 'vida', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_bastion'],
     text: 'El 25% del daño que absorben tus escudos de Bastión potencia tu siguiente Lanza conductora (máx. +6).', ops: [{ op: 'circuit', field: 'fortress', v: 0.25 }] }),
+  // ---------- exclusivas de la Tejedora de Esferas 2.0 (parámetros en core/combat/astral.ts) ----------
+  D({ id: 'r2_t_persistencia', name: 'Persistencia astral', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['esferas'], spells: ['o2_pulso'],
+    text: 'Las esferas de Pulso astral duran 1 turno propio más.', ops: [{ op: 'circuit', field: 'orbTurns', v: 1, add: true }] }),
+  D({ id: 'r2_t_orbita', name: 'Órbita', family: 'vida', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_pulso'],
+    text: 'La esfera aparece pegada a ti, del lado del objetivo, y te da 4 de escudo.', ops: [{ op: 'circuit', field: 'orbNear', v: 1 }] }),
+  D({ id: 'r2_t_gemela', name: 'Gemela', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_pulso'],
+    text: 'Pulso astral genera dos esferas (en casillas distintas).', ops: [{ op: 'circuit', field: 'orbTwin', v: 1 }] }),
+  D({ id: 'r2_t_aceleracion', name: 'Aceleración', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['esferas'], spells: ['o2_impulso'],
+    text: 'Impulso cinético recorre 2 casillas más.', ops: [{ op: 'circuit', field: 'orbTravel', v: 2, add: true }] }),
+  D({ id: 'r2_t_rebote', name: 'Rebote', family: 'materia', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_impulso'],
+    text: 'La esfera rebota hasta dos veces en paredes y obstáculos y recorre siempre toda su distancia.', ops: [{ op: 'circuit', field: 'orbBounce', v: 1 }] }),
+  D({ id: 'r2_t_refraccion', name: 'Refracción', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_impulso'],
+    text: 'Al detenerse sin chocar, la esfera lanza dos rayos perpendiculares (6 de daño al primer enemigo de cada lado, hasta 3 casillas).', ops: [{ op: 'circuit', field: 'refract', v: 1 }] }),
+  D({ id: 'r2_t_gravedad', name: 'Gravedad', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['esferas'], spells: ['o2_colapso'],
+    text: 'Colapso gravitatorio atrae desde 1 casilla más lejos.', ops: [{ op: 'circuit', field: 'pullBonus', v: 1, add: true }] }),
+  D({ id: 'r2_t_singularidad', name: 'Singularidad', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_colapso'],
+    text: 'La esfera no se consume: atrae una casilla a tus otras esferas a 3 o menos (si chocan con ella, estallan).', ops: [{ op: 'circuit', field: 'keepOrb', v: 1 }] }),
+  D({ id: 'r2_t_supernova', name: 'Supernova', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_colapso'],
+    text: 'Tras el Colapso, tus esferas a 2 casillas o menos estallan (12 de daño alrededor; máx. dos explosiones por enemigo).', ops: [{ op: 'circuit', field: 'chainBlast', v: 1 }] }),
   D({ id: 'r2_eco', name: 'Eco', family: 'tiempo', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['damage'], excludes: ['summon'],
     text: 'Al empezar tu siguiente turno, la habilidad vuelve a golpear la misma casilla y su área al 50%.', ops: [{ op: 'trigger', t: 'echo', v: 0.5 }] }),
 ];
