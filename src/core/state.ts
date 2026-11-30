@@ -104,6 +104,16 @@ export interface Unit {
   /** escudo de Bastión con Fortaleza que le queda y quién se lo dio */
   bastionLeft?: number;
   bastionBy?: number;
+  /** Pistolero 2.0 (core/combat/drum.ts): tambor (balas 'fire' | 'ice' | 'volt'; la primera se dispara antes) */
+  drum?: string[];
+  /** efectos de una vez por turno ya usados (sello «ronda:turno») */
+  drumTurn?: { at: string; used: string[] };
+  /** Cámara ardiente: la siguiente fusión se amplía */
+  drumWide?: boolean;
+  /** ya eligió sus balas iniciales en este combate */
+  drumInit?: boolean;
+  /** Alquimia pura ya usada en este combate */
+  drumPure?: boolean;
   ai: 'melee' | 'ranged' | 'boss' | 'pillar' | 'champ' | 'decoy' | null;
   /**
    * Rasgos especiales: puddle (al morir deja una casilla pegajosa), guard (empieza su turno con escudo),

@@ -5,6 +5,7 @@ import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
+import { castDrum, drumAfterHit, drumDef, drumProblem, type CastOpts, type DrumCtx } from './drum';
 import { astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
 import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, type CircuitCtx } from './circuits';
 import { resolveSkill } from '../runes2';
@@ -132,6 +133,8 @@ const slowed = (t: Unit): boolean => !!(t.statuses.slow || t.statuses.rooted || 
 let casting: number | null = null;
 /** escuela del hechizo en curso: lo mágico usa el % de daño mágico del equipo y lo demás el físico */
 let castingSchool: 'phys' | 'magic' | null = null;
+/** Pistolero 2.0: elección de munición que acompaña al lanzamiento en curso (core/combat/drum.ts). */
+let castOpts: CastOpts = {};
 
 
 /**
@@ -936,6 +939,9 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos): s
   // Tejedora 2.0: esferas
   const ap = astralProblem(s, u, def, at);
   if (ap !== undefined) return ap;
+  // Pistolero 2.0: tambor
+  const dp = drumProblem(s, u, def, at, DCTX);
+  if (dp !== undefined) return dp;
   const t = unitAt(s, at);
   const around = def.range[1] === 0;
   if ((def.target === 'self' || around) && !same(at, u.pos)) return 'Solo sobre ti';
@@ -1053,12 +1059,13 @@ function pushDir(s: CombatState, u: Unit, dx: number, dy: number, cells: number,
   return false;
 }
 
-export function cast(s: CombatState, unitId: number, spellId: string, at: Pos): ActionResult {
+export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, opts: CastOpts = {}): ActionResult {
   casting = unitId;
+  castOpts = opts;
   // el tipo de daño lo marca la clase: las mágicas escalan con daño mágico y las físicas con daño físico
   const caster = getUnit(s, unitId);
   castingSchool = caster && caster.team === 'hero' ? schoolOf(caster.kind) : null;
-  try { return castInner(s, unitId, spellId, at); } finally { casting = null; castingSchool = null; }
+  try { return castInner(s, unitId, spellId, at); } finally { casting = null; castingSchool = null; castOpts = {}; }
 }
 
 function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): ActionResult {
@@ -1068,7 +1075,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (!base) return fail('Hechizo desconocido');
   const problem = castProblem(s, u, base, at);
   if (problem) return fail(problem);
-  const def = spellOf(u, spellId)!;
+  // Pistolero 2.0: con el tambor vacío, Disparo arcano es un disparo básico
+  const def = drumDef(u, spellOf(u, spellId)!);
 
   const ev: GameEvent[] = [{ t: 'cast', unit: u.id, spell: def.id, at: { ...at }, element: def.element }];
   // runas: quién estaba vivo antes del lanzamiento (para los efectos de remate)
@@ -1150,6 +1158,18 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   // Tejedora 2.0: esferas (Pulso astral sigue el camino normal y genera su esfera al final)
   if (def.special?.startsWith('o2')) {
     const r = castAstral(s, u, def, at, ACTX, ev);
+    if (r.handled) {
+      for (const t of r.targets) onRuneHit(s, u, t, def, 0, FX, ev, 0);
+      if (def.runeFx?.length && !s.over) {
+        const { reset } = afterRuneCast(s, u, def, at, undefined, r.targets, 0, r.killed, FX, ev);
+        if (reset && !slotUsed.free && alive(u)) { slotUsed.uses = 0; slotUsed.free = true; slotUsed.cd = 0; ev.push({ t: 'reset', unit: u.id, spell: def.id }); }
+      }
+      return { ok: true, events: ev };
+    }
+  }
+  // Pistolero 2.0: tambor (Disparo arcano y de ruptura siguen el camino normal y consumen su bala al final)
+  if (def.special?.startsWith('p2')) {
+    const r = castDrum(s, u, def, at, castOpts, DCTX, ev);
     if (r.handled) {
       for (const t of r.targets) onRuneHit(s, u, t, def, 0, FX, ev, 0);
       if (def.runeFx?.length && !s.over) {
@@ -1460,6 +1480,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   }
   if (def.sphere && alive(u)) addSphere(s, u, at, def.sphere.turns, def.sphere.max, ev);
   if (def.special === 'o2pulse' && alive(u)) pulseSpawn(s, u, def, at, ev);
+  if ((def.special === 'p2shot' || def.special === 'p2break') && alive(u)) drumAfterHit(s, u, def, main, dealt, DCTX, ev);
   if (def.special === 'singularity' && alive(u)) for (const p of [at, square2[3]!]) if (p.x < s.w && p.y < s.h && !s.obstacles.includes(key(p))) addSphere(s, u, p, 2, 4, ev);
   if (u.essence !== undefined && hits > 0 && !essenceSpent) gainEssence(u, 1, ev);
   if (u.essence !== undefined && def.pull && hasTrait(u, 'mirada') && main && !essenceSpent) gainEssence(u, 1, ev);
@@ -2327,6 +2348,13 @@ const FX: FxCtx = {
   hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
   heal: (u, amount, ev) => heal(u, amount, ev),
+};
+/** Primitivas del motor para el tambor del Pistolero 2.0 (core/combat/drum.ts). */
+const DCTX: DrumCtx = {
+  hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
+  addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
+  walk: (s, u, p, ev) => { u.pos = { ...p }; return springSnare(s, u, ev) || stepOn(s, u, ev); },
+  defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
 };
 /** Primitivas del motor para las esferas de la Tejedora 2.0 (core/combat/astral.ts). */
 const ACTX: AstralCtx = {

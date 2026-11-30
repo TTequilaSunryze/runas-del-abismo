@@ -43,6 +43,9 @@ export const ui = {
   r2pick: -1,
   /** Fase 4.0: habilidad nueva elegida que necesita sustituir otra (índice de la oferta; −1 = ninguna) */
   swapPick: -1,
+  /** Pistolero 2.0: munición elegida para el siguiente lanzamiento (en orden) y ranura a sustituir (Recarga táctica) */
+  ammo: [] as string[],
+  ammoSlot: -1,
   r2target: '',
   r2key: '',
   /** filtros del Grimorio rúnico */

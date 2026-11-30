@@ -20,12 +20,16 @@
  * sin azar: la interfaz y la IA ven lo mismo que hará el motor.
  */
 import type { SpellDef } from '../classes/spells';
+import { heroDmg } from './circuits';
 import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../state';
 import { key } from '../state';
 import { alive, isFree, same } from './grid';
 import { marksOf, removeMark } from './marks';
 
-/** Parámetros de la Tejedora 2.0 (provisionales: aquí se equilibra todo). */
+/**
+ * Parámetros de la Tejedora 2.0 (provisionales: aquí se equilibra todo). Los daños son los del diseño y se aplican en la
+ * escala de los hechizos de héroe (heroDmg: ×HERO_DMG_MULT, como el resto de hechizos de los héroes).
+ */
 export const ASTRAL = {
   maxOrbs: 3,
   /** con la evolución Orbital */
@@ -114,7 +118,7 @@ function blast(s: CombatState, u: Unit, at: Pos, dmg: number, ctx: AstralCtx, ev
     const n = hits.get(t.id) ?? 0;
     if (n >= ASTRAL.maxBlasts || s.over) continue;
     hits.set(t.id, n + 1);
-    ctx.hurt(s, t, dmg + (collider ? ASTRAL.colliderBonus : 0), ev, 'resonancia');
+    ctx.hurt(s, t, heroDmg(dmg + (collider ? ASTRAL.colliderBonus : 0)), ev, 'resonancia');
     // Colisionadora: la onda aparta una casilla (los élites y jefes no se mueven)
     if (collider && alive(t) && !t.rank && !same(t.pos, at)) {
       const p = { x: t.pos.x + Math.sign(t.pos.x - at.x), y: t.pos.y + Math.sign(t.pos.y - at.y) };
@@ -166,7 +170,7 @@ function travel(s: CombatState, u: Unit, m: BoardMark, dir: Pos, steps: number, 
     }
     m.pos = n;
     out.path.push(n); out.end = n;
-    for (const t of s.units.filter((x) => foesOf(u)(x) && same(x.pos, n) && !out.hit.includes(x))) { out.hit.push(t); if (pass > 0) ctx.hurt(s, t, pass, ev, 'impulso'); }
+    for (const t of s.units.filter((x) => foesOf(u)(x) && same(x.pos, n) && !out.hit.includes(x))) { out.hit.push(t); if (pass > 0) ctx.hurt(s, t, heroDmg(pass), ev, 'impulso'); }
   }
   if (!same(from, m.pos)) ev.push({ t: 'markMove', kind: ORB, from, to: { ...m.pos } });
   return out;
@@ -252,14 +256,14 @@ export function castAstral(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx:
         const p = { x: m.pos.x + d.x * k, y: m.pos.y + d.y * k };
         if (solid(s, p)) break;
         const t = s.units.find((x) => foesOf(u)(x) && same(x.pos, p));
-        if (t) { ctx.hurt(s, t, ASTRAL.refractDmg, ev, 'refraccion'); res.targets.push(t); break; }
+        if (t) { ctx.hurt(s, t, heroDmg(ASTRAL.refractDmg), ev, 'refraccion'); res.targets.push(t); break; }
       }
     }
   } else if (sp === 'o2collapse' && orb) {
     const radius = ASTRAL.pullRadius + (def.pullBonus ?? 0);
     pull(s, u, orb.pos, radius, pullSteps(u), { foes: true, orbs: false }, ctx, ev, hits);
     const area = ASTRAL.collapseRadius + (hasEvo(u, EVO_GRAVEDAD) ? 1 : 0);
-    for (const t of foesNear(s, u, orb.pos, area)) { ctx.hurt(s, t, ASTRAL.collapseDmg, ev, 'colapso'); res.targets.push(t); }
+    for (const t of foesNear(s, u, orb.pos, area)) { ctx.hurt(s, t, heroDmg(ASTRAL.collapseDmg), ev, 'colapso'); res.targets.push(t); }
     const center = { ...orb.pos };
     // Singularidad (runa): la esfera no se consume y atrae a las demás (pueden chocar con ella)
     if (def.keepOrb) pull(s, u, center, 3, 1, { foes: false, orbs: true }, ctx, ev, hits);
@@ -268,7 +272,7 @@ export function castAstral(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx:
     if (def.chainBlast) for (const o of orbsOfOwner(s, u.id).filter((x) => cheb(x.pos, center) <= 2)) { const p = { ...o.pos }; removeMark(s, o, ev); blast(s, u, p, ASTRAL.collision, ctx, ev, hits); }
   } else if (sp === 'o2well') {
     pull(s, u, at, ASTRAL.wellRadius, pullSteps(u), { foes: true, orbs: true }, ctx, ev, hits);
-    for (const t of foesNear(s, u, at, 1)) { ctx.hurt(s, t, ASTRAL.wellDmg, ev, 'singularidad'); res.targets.push(t); }
+    for (const t of foesNear(s, u, at, 1)) { ctx.hurt(s, t, heroDmg(ASTRAL.wellDmg), ev, 'singularidad'); res.targets.push(t); }
   } else if (sp === 'o2swap' && orb) {
     const from = { ...u.pos };
     u.pos = { ...orb.pos };
@@ -288,7 +292,7 @@ export function castAstral(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx:
         const p = { x: c.x + d.x * k, y: c.y + d.y * k };
         if (solid(s, p)) break;
         const t = s.units.find((x) => foesOf(u)(x) && same(x.pos, p));
-        if (t) { ctx.hurt(s, t, ASTRAL.shardDmg, ev, 'fragmentacion'); res.targets.push(t); break; }
+        if (t) { ctx.hurt(s, t, heroDmg(ASTRAL.shardDmg), ev, 'fragmentacion'); res.targets.push(t); break; }
       }
     }
   } else if (sp === 'o2orbit') {
@@ -331,11 +335,11 @@ export function astralTurnStart(s: CombatState, u: Unit, ctx: AstralCtx, ev: Gam
   const orbit = orbsOfOwner(s, u.id).find((m) => m.sub === 'orbit');
   if (orbit) {
     orbit.pos = { ...u.pos };
-    for (const t of foesNear(s, u, u.pos, 1)) if (!s.over) ctx.hurt(s, t, ASTRAL.orbitDmg, ev, 'orbita');
+    for (const t of foesNear(s, u, u.pos, 1)) if (!s.over) ctx.hurt(s, t, heroDmg(ASTRAL.orbitDmg), ev, 'orbita');
   }
   if (hasEvo(u, EVO_ORBITAL)) {
     const done = new Set<number>();
-    for (const m of orbsOfOwner(s, u.id)) for (const t of foesNear(s, u, m.pos, 1)) if (!done.has(t.id) && !s.over) { done.add(t.id); ctx.hurt(s, t, ASTRAL.orbitalTouch, ev, 'orbital'); }
+    for (const m of orbsOfOwner(s, u.id)) for (const t of foesNear(s, u, m.pos, 1)) if (!done.has(t.id) && !s.over) { done.add(t.id); ctx.hurt(s, t, heroDmg(ASTRAL.orbitalTouch), ev, 'orbital'); }
   }
 }
 

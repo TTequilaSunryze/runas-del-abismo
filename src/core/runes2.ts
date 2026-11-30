@@ -23,7 +23,7 @@
  *   Después, el motor aplica lo que depende del estado del momento (apCost: descuentos y gratuidades del turno; estados
  *   temporales como Alcance). La previsualización usa la misma función y nunca toca el estado ni el azar.
  */
-import type { SpellDef } from './classes/spells';
+import { heroText, type SpellDef } from './classes/spells';
 import type { RuneFamily, RuneOp } from './runeCatalog';
 import { applyRuneOp } from './runes';
 import { applyEvolutions } from './evolutions';
@@ -55,7 +55,9 @@ export type Rune2Op = RuneOp | { op: 'selfHp'; v: number } | CircuitOp;
  */
 export type CircuitField = 'nodeTurns' | 'nodeVolatile' | 'netReach' | 'netEcho' | 'cleanseOne' | 'protector' | 'fortress'
   // Tejedora de Esferas 2.0 (core/combat/astral.ts)
-  | 'orbTurns' | 'orbTwin' | 'orbNear' | 'orbBounce' | 'orbTravel' | 'refract' | 'pullBonus' | 'keepOrb' | 'chainBlast';
+  | 'orbTurns' | 'orbTwin' | 'orbNear' | 'orbBounce' | 'orbTravel' | 'refract' | 'pullBonus' | 'keepOrb' | 'chainBlast'
+  // Pistolero Arcano 2.0 (core/combat/drum.ts); retreat es el campo común de retroceso
+  | 'retreat' | 'drumBonus' | 'tactical' | 'pureAlchemy' | 'catalyst' | 'residual' | 'trifusion' | 'replica';
 export type CircuitOp = { op: 'circuit'; field: CircuitField; v: number; add?: boolean } | { op: 'grant'; spell: string };
 const CIRCUIT_TEXT: Record<CircuitField, (v: number) => string> = {
   nodeTurns: (v) => `los nodos duran ${v} turnos`, nodeVolatile: (v) => `el nodo que desaparece hace ${v} de daño alrededor`,
@@ -64,6 +66,8 @@ const CIRCUIT_TEXT: Record<CircuitField, (v: number) => string> = {
   orbTurns: (v) => `las esferas duran ${v} turnos`, orbTwin: () => 'genera dos esferas', orbNear: () => 'la esfera aparece junto a ti y te escuda',
   orbBounce: () => 'la esfera rebota', orbTravel: (v) => `+${v} casillas de recorrido`, refract: () => 'dos rayos al detenerse',
   pullBonus: (v) => `+${v} de radio de atracción`, keepOrb: () => 'no consume la esfera y atrae a las demás', chainBlast: () => 'estallan las esferas cercanas',
+  retreat: (v) => `retrocedes ${v} casilla`, drumBonus: (v) => `+${v} ranura en el tambor`, tactical: () => 'puede sustituir una bala', pureAlchemy: () => 'la primera recarga da una bala más',
+  catalyst: (v) => `las fusiones ignoran ${v} de armadura`, residual: () => 'devuelve una bala', trifusion: () => 'tres balas distintas: Cataclismo', replica: () => 'segundo impacto al 50%',
 };
 
 export interface Rune2Def {
@@ -93,7 +97,8 @@ export interface Rune2Def {
   hidden?: boolean;
 }
 
-const D = (d: Rune2Def): Rune2Def => d;
+/** Los daños del texto ({6}) se muestran en la escala de héroe (heroText). */
+const D = (d: Rune2Def): Rune2Def => ({ ...d, text: heroText(d.text) });
 
 /**
  * Catálogo (27): 4 universales, 14 especializadas y 9 exclusivas del Arquitecto Rúnico 2.0 (3 por habilidad básica:
@@ -142,7 +147,7 @@ export const RUNE2_LIST: Rune2Def[] = [
   D({ id: 'r2_a_persistencia', name: 'Persistencia', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_inscripcion'],
     text: 'Tus nodos duran 1 turno propio más.', ops: [{ op: 'circuit', field: 'nodeTurns', v: 1, add: true }] }),
   D({ id: 'r2_a_volatil', name: 'Volátil', family: 'materia', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_inscripcion'],
-    text: 'Cuando uno de tus nodos desaparece, hace 6 de daño a los enemigos pegados a él.', ops: [{ op: 'circuit', field: 'nodeVolatile', v: 6 }] }),
+    text: 'Cuando uno de tus nodos desaparece, hace {6} de daño a los enemigos pegados a él.', ops: [{ op: 'circuit', field: 'nodeVolatile', v: 6 }] }),
   D({ id: 'r2_a_espacial', name: 'Espacial', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_inscripcion'],
     text: 'Acción auxiliar (1 PA, una vez por turno): recoloca tu nodo más cercano.', ops: [{ op: 'grant', spell: 'a2_recolocar' }] }),
   D({ id: 'r2_a_penetracion', name: 'Penetración', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_lanza'],
@@ -169,13 +174,32 @@ export const RUNE2_LIST: Rune2Def[] = [
   D({ id: 'r2_t_rebote', name: 'Rebote', family: 'materia', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_impulso'],
     text: 'La esfera rebota hasta dos veces en paredes y obstáculos y recorre siempre toda su distancia.', ops: [{ op: 'circuit', field: 'orbBounce', v: 1 }] }),
   D({ id: 'r2_t_refraccion', name: 'Refracción', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_impulso'],
-    text: 'Al detenerse sin chocar, la esfera lanza dos rayos perpendiculares (6 de daño al primer enemigo de cada lado, hasta 3 casillas).', ops: [{ op: 'circuit', field: 'refract', v: 1 }] }),
+    text: 'Al detenerse sin chocar, la esfera lanza dos rayos perpendiculares ({6} de daño al primer enemigo de cada lado, hasta 3 casillas).', ops: [{ op: 'circuit', field: 'refract', v: 1 }] }),
   D({ id: 'r2_t_gravedad', name: 'Gravedad', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['esferas'], spells: ['o2_colapso'],
     text: 'Colapso gravitatorio atrae desde 1 casilla más lejos.', ops: [{ op: 'circuit', field: 'pullBonus', v: 1, add: true }] }),
   D({ id: 'r2_t_singularidad', name: 'Singularidad', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_colapso'],
     text: 'La esfera no se consume: atrae una casilla a tus otras esferas a 3 o menos (si chocan con ella, estallan).', ops: [{ op: 'circuit', field: 'keepOrb', v: 1 }] }),
   D({ id: 'r2_t_supernova', name: 'Supernova', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_colapso'],
-    text: 'Tras el Colapso, tus esferas a 2 casillas o menos estallan (12 de daño alrededor; máx. dos explosiones por enemigo).', ops: [{ op: 'circuit', field: 'chainBlast', v: 1 }] }),
+    text: 'Tras el Colapso, tus esferas a 2 casillas o menos estallan ({12} de daño alrededor; máx. dos explosiones por enemigo).', ops: [{ op: 'circuit', field: 'chainBlast', v: 1 }] }),
+  // ---------- exclusivas del Pistolero Arcano 2.0 (parámetros en core/combat/drum.ts) ----------
+  D({ id: 'r2_p_perforante', name: 'Perforante', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['pistolero'], spells: ['p2_disparo'],
+    text: 'Disparo arcano ignora 2 de armadura más.', ops: [{ op: 'armorIgnore', v: 2 }] }),
+  D({ id: 'r2_p_propulsora', name: 'Propulsora', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['pistolero'], spells: ['p2_disparo'],
+    text: 'Después de disparar, retrocedes una casilla si está libre.', ops: [{ op: 'circuit', field: 'retreat', v: 1 }] }),
+  D({ id: 'r2_p_replica', name: 'Réplica', family: 'tiempo', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['pistolero'], spells: ['p2_disparo'],
+    text: 'El primer disparo elemental de cada turno da un segundo impacto con el 50% del daño (sin otra bala ni otra Réplica).', ops: [{ op: 'circuit', field: 'replica', v: 1 }] }),
+  D({ id: 'r2_p_reserva', name: 'Reserva', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['pistolero'], spells: ['p2_recarga'],
+    text: 'El tambor tiene una ranura más.', ops: [{ op: 'circuit', field: 'drumBonus', v: 1, add: true }] }),
+  D({ id: 'r2_p_tactica', name: 'Recarga táctica', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['pistolero'], spells: ['p2_recarga'],
+    text: 'Al recargar puedes sustituir una bala del tambor por la primera que elijas (también con el tambor lleno).', ops: [{ op: 'circuit', field: 'tactical', v: 1 }] }),
+  D({ id: 'r2_p_pura', name: 'Alquimia pura', family: 'vida', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['pistolero'], spells: ['p2_recarga'],
+    text: 'La primera recarga de cada combate genera una bala más (sin pasar de la capacidad).', ops: [{ op: 'circuit', field: 'pureAlchemy', v: 1 }] }),
+  D({ id: 'r2_p_catalizador', name: 'Catalizador', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['pistolero'], spells: ['p2_fusion'],
+    text: 'Las fusiones ignoran 2 de armadura.', ops: [{ op: 'circuit', field: 'catalyst', v: 2, add: true }] }),
+  D({ id: 'r2_p_residual', name: 'Reacción residual', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['pistolero'], spells: ['p2_fusion'],
+    text: 'La fusión devuelve al tambor una de las balas consumidas (una vez por turno).', ops: [{ op: 'circuit', field: 'residual', v: 1 }] }),
+  D({ id: 'r2_p_trifusion', name: 'Trifusión', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['pistolero'], spells: ['p2_fusion'],
+    text: 'Si las tres primeras balas son distintas, la fusión las consume y desata el Cataclismo elemental ({22} de daño en área, quema, -1 PM y propaga daño).', ops: [{ op: 'circuit', field: 'trifusion', v: 1 }] }),
   D({ id: 'r2_eco', name: 'Eco', family: 'tiempo', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['damage'], excludes: ['summon'],
     text: 'Al empezar tu siguiente turno, la habilidad vuelve a golpear la misma casilla y su área al 50%.', ops: [{ op: 'trigger', t: 'echo', v: 0.5 }] }),
 ];

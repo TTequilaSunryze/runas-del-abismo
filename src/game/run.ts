@@ -684,7 +684,12 @@ export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
   u.runes = runes;
   // Fase 4.0: clase rediseñada: sus 3 habilidades básicas (las aprendidas llegan con `boons`) y el rasgo de su mecánica
   const rd = redesignOf(h);
-  if (rd) { u.spells = rd.start.map((id) => ({ id, cd: 0 })); traits.push(rd.trait); }
+  if (rd) {
+    u.spells = [...rd.start, ...(rd.aux ?? [])].map((id) => ({ id, cd: 0 }));
+    traits.push(rd.trait);
+    // el Cargador arcano es del Pistolero anterior: el 2.0 usa su tambor (core/combat/drum.ts)
+    delete u.magazine;
+  }
   for (const t of rb.traits) if (!traits.includes(t)) traits.push(t);
   for (const t of pat.traits) if (!traits.includes(t)) traits.push(t);
   // Carcelero: las almas de toda la partida dan armadura (+1 cada 5)
@@ -1969,7 +1974,7 @@ function labHeroes(run: RunState): UnitSpec[] {
     const u = heroSpec(h, { x: 2, y: 4 });
     u.hp = u.maxHp;
     const rd = redesignOf(h);
-    u.spells = (rd ? [...rd.start, ...rd.learnable] : catalogSpells(h.cls)).map((id) => ({ id, cd: 0 }));
+    u.spells = (rd ? [...rd.start, ...rd.learnable, ...(rd.aux ?? [])] : catalogSpells(h.cls)).map((id) => ({ id, cd: 0 }));
     if (labOn(run, 'god')) u.traits = [...(u.traits ?? []), 'labgod'];
     return u;
   });

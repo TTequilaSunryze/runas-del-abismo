@@ -3,6 +3,7 @@ import { cleanLook, type Look } from '../render/looks';
 import { PLAYABLE, canPickRoute } from '../core/classes/classes';
 import { runAiTurn } from '../core/combat/ai';
 import { cast, current, deployMove, endTurn, move, startCombat, type ActionResult } from '../core/combat/engine';
+import { cleanCastOpts } from '../core/combat/drum';
 import type { ClassId, GameEvent, Pos } from '../core/state';
 import { saveRun, type Peer, type Transport } from '../net/transport';
 import { clearSnapshot, saveSnapshot } from './snapshot';
@@ -16,7 +17,7 @@ import { pendingOf, waitingFor, type HeroSave } from './run';
 import { mapChoice } from './run';
 import { bossInfo, chooseNode, recordEvents, finishFight, isTraining, labAction, labOn, labTick, leaveNode, metaAction, newArena, newRun, newTraining, resolveEvent, type LabScene, type LabSetup, type MetaAction, type RunState } from './run';
 
-export type Action = { a: 'move'; to: Pos } | { a: 'cast'; spell: string; at: Pos } | { a: 'end' } | { a: 'deploy'; to: Pos } | { a: 'deployready'; force?: boolean } | MetaAction;
+export type Action = { a: 'move'; to: Pos } | { a: 'cast'; spell: string; at: Pos; ammo?: string[]; slot?: number } | { a: 'end' } | { a: 'deploy'; to: Pos } | { a: 'deployready'; force?: boolean } | MetaAction;
 
 export interface LobbyPlayer {
   id: string;
@@ -405,7 +406,8 @@ export class Session {
     if (!u || (u.owner !== from && !(from === this.myId && this.puppet()))) return;
     let r: ActionResult;
     if (a.a === 'move' && a.to) r = move(c, u.id, { x: a.to.x | 0, y: a.to.y | 0 });
-    else if (a.a === 'cast' && a.at) r = cast(c, u.id, String(a.spell), { x: a.at.x | 0, y: a.at.y | 0 });
+    // Pistolero 2.0: la munición elegida llega con el lanzamiento y el anfitrión la limpia (cleanCastOpts) y la valida
+    else if (a.a === 'cast' && a.at) r = cast(c, u.id, String(a.spell), { x: a.at.x | 0, y: a.at.y | 0 }, cleanCastOpts(a));
     else if (a.a === 'end') { this.telemetry.beforeEnd(c, u.id); r = endTurn(c, u.id); }
     else return;
     if (!r.ok) return this.reject(from, r.reason);

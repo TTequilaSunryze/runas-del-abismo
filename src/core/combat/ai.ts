@@ -3,6 +3,7 @@
 import { SPELLS, type SpellDef } from '../classes/spells';
 import type { CombatState, GameEvent, Pos, Unit } from '../state';
 import { astralPlan, maxOrbs, orbsOfOwner } from './astral';
+import { DRUM, drumOf, drumPlan } from './drum';
 import { circuitLinks, circuitPlan, maxNodes, nodeAt, nodesOf } from './circuits';
 import { LATE_ROUND, apCost, applyStatus, cast, castProblem, current, endTurn, hasTrait, heal, move, spellOf, strike, summon, type UnitSpec } from './engine';
 import { alive, dist, hasLineOfSight, isFree, reachable, same } from './grid';
@@ -424,6 +425,20 @@ function champAstral(s: CombatState, u: Unit, d: SpellDef, consider: (d: SpellDe
   }
 }
 
+/**
+ * Pistolero 2.0 (adaptación mínima): elige sus balas iniciales, recarga cuando cabe un par, y dispara o fusiona según el
+ * daño previsto por drumPlan (el mismo código que el motor). La munición elegida es la de por defecto del motor.
+ */
+function champDrum(s: CombatState, u: Unit, d: SpellDef, foes: Unit[], consider: (d: SpellDef, at: Pos, score: number) => void): void {
+  const sp = d.special!, n = drumOf(u).length;
+  if (sp === 'p2init') { if (!u.drumInit) consider(d, u.pos, 30); return; }
+  if (sp === 'p2reload') { if (n <= DRUM.capacity - 2) consider(d, u.pos, 9 - n); return; }
+  if (sp === 'p2chamber') { if (n >= 2 && !u.drumWide && foes.length >= 2) consider(d, u.pos, 4); return; }
+  if (sp === 'p2shot' || sp === 'p2fusion' || sp === 'p2break' || sp === 'p2react' || sp === 'p2last') {
+    for (const f of foes) { const plan = drumPlan(s, u, d, f.pos); if (plan) consider(d, f.pos, plan.targets.reduce((a, t) => a + t.amount, 0) + (sp === 'p2react' ? 3 : 0) - (sp === 'p2last' ? 2 * n : 0)); }
+  }
+}
+
 /** Lanza lo mejor que tenga a mano: primero ayuda a un aliado malherido, luego el hechizo que más daño haga. */
 function champCast(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
   const defs = u.spells.filter((sp) => sp.cd === 0).map((sp) => spellOf(u, sp.id)!).filter((d) => d && apCost(u, d.id, s) <= u.ap);
@@ -443,6 +458,7 @@ function champCast(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
     // Arquitecto 2.0: valora con circuitPlan (el mismo cálculo que el motor y la previsualización)
     if (sp?.startsWith('a2')) { champCircuit(s, u, d, foes, allies, consider); continue; }
     if (sp?.startsWith('o2')) { champAstral(s, u, d, consider); continue; }
+    if (sp?.startsWith('p2')) { champDrum(s, u, d, foes, consider); continue; }
     if (sp === 'fatuo') { if (foes.some((f) => dist(f.pos, u.pos) <= 3)) consider(d, u.pos, 3 * avgD); continue; }
     if (sp === 'decoy') { if (u.hp < u.maxHp * 0.5 && adj(u.pos).length) consider(d, u.pos, 16); continue; }
     if (sp === 'orbit') { if (u.hp < u.maxHp * 0.7 && u.shield === 0) consider(d, u.pos, 8); continue; }

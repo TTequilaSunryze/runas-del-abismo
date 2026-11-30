@@ -10,7 +10,7 @@
  * Los enganches a eventos de combate se añadirán con la primera evolución que los necesite (reutilizando los puntos de
  * core/combat/runefx.ts), para no construir abstracciones sin uso.
  */
-import type { SpellDef } from './classes/spells';
+import { heroText, type SpellDef } from './classes/spells';
 import type { Unit } from './state';
 
 export interface EvolutionDef {
@@ -25,19 +25,24 @@ export interface EvolutionDef {
   unit?: (u: Omit<Unit, 'id'>) => void;
 }
 
-const E = (d: EvolutionDef): EvolutionDef => d;
+/** Los daños del texto ({6}) se muestran en la escala de héroe (heroText). */
+const E = (d: EvolutionDef): EvolutionDef => ({ ...d, text: heroText(d.text) });
 /**
  * Registro de evoluciones. Las del Arquitecto 2.0 cambian reglas de sus circuitos; sus efectos están en
  * core/combat/circuits.ts (hasEvo), así que aquí solo se declaran.
  */
 export const EVOLUTIONS: Record<string, EvolutionDef> = Object.fromEntries([
-  E({ id: 'a2_nucleo', name: 'Núcleo inestable', cls: 'arquitecto', text: 'Cuando uno de tus nodos caduca o es sustituido, los nodos conectados a él estallan en cadena (6 de daño a los enemigos pegados a cada uno) y desaparecen. Cada nodo estalla una sola vez.' }),
+  E({ id: 'a2_nucleo', name: 'Núcleo inestable', cls: 'arquitecto', text: 'Cuando uno de tus nodos caduca o es sustituido, los nodos conectados a él estallan en cadena ({6} de daño a los enemigos pegados a cada uno) y desaparecen. Cada nodo estalla una sola vez.' }),
   E({ id: 'a2_viviente', name: 'Fortaleza viviente', cls: 'arquitecto', text: 'Al empezar tu turno, los aliados que estén sobre tu red reciben 4 de escudo.' }),
   E({ id: 'a2_imposible', name: 'Geometría imposible', cls: 'arquitecto', text: 'Puedes mantener 5 nodos y todos ellos se conectan también en diagonal.' }),
   // Tejedora de Esferas 2.0 (efectos en core/combat/astral.ts; valores provisionales)
-  E({ id: 't2_colisionadora', name: 'Colisionadora', cls: 'esferas', text: 'Tus explosiones de esfera hacen 4 más y apartan una casilla a los enemigos alcanzados (élites y jefes no se mueven).' }),
+  E({ id: 't2_colisionadora', name: 'Colisionadora', cls: 'esferas', text: 'Tus explosiones de esfera hacen {4} más y apartan una casilla a los enemigos alcanzados (élites y jefes no se mueven).' }),
   E({ id: 't2_gravitacional', name: 'Gravitacional', cls: 'esferas', text: 'Tus atracciones mueven dos casillas y el daño del Colapso alcanza una casilla más.' }),
-  E({ id: 't2_orbital', name: 'Orbital', cls: 'esferas', text: 'Puedes mantener 4 esferas y, al empezar tu turno, cada esfera pegada a un enemigo le hace 4 de daño (una vez por enemigo).' }),
+  // Pistolero Arcano 2.0 (efectos en core/combat/drum.ts)
+  E({ id: 'p2_polvora', name: 'Corazón de pólvora', cls: 'pistolero', text: 'Cuando una fusión elimina a un enemigo, estalla: {6} de daño a los enemigos pegados (las explosiones no encadenan).' }),
+  E({ id: 'p2_fantasma', name: 'Fantasma del gatillo', cls: 'pistolero', text: 'Tras una fusión puedes desplazarte hasta 2 casillas gratis ignorando el placaje, eligiendo el destino. Una vez por turno.' }),
+  E({ id: 'p2_imposible', name: 'Tambor imposible', cls: 'pistolero', text: 'La primera fusión de cada turno devuelve al tambor una de las balas consumidas, la que elijas (no se suma a Reacción residual).' }),
+  E({ id: 't2_orbital', name: 'Orbital', cls: 'esferas', text: 'Puedes mantener 4 esferas y, al empezar tu turno, cada esfera pegada a un enemigo le hace {4} de daño (una vez por enemigo).' }),
 ].map((e) => [e.id, e]));
 /** Evoluciones de una clase (en orden de catálogo). */
 export const evolutionsOf = (cls: string): EvolutionDef[] => Object.values(EVOLUTIONS).filter((e) => e.cls === cls);
