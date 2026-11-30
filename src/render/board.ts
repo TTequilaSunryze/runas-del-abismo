@@ -4,6 +4,7 @@ import { SPELLS, type SpellDef } from '../core/classes/spells';
 // Tablero de combate: dibuja el estado y convierte clics en acciones.
 import { ZONES } from '../content/zones';
 import { animMul } from '../content/animSpeed';
+import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } from '../core/combat/metamorphosis';
 import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
 import { CRIT_FLAT, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
@@ -12,7 +13,7 @@ import { astralPlan } from '../core/combat/astral';
 import { drumPlan, type Bullet } from '../core/combat/drum';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
 import { alive, dist, hasLineOfSight, reachable } from '../core/combat/grid';
-import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../core/state';
+import type { BoardMark, CombatState, GameEvent, MutationRegion, Pos, Unit } from '../core/state';
 import type { Session } from '../game/session';
 import { PLAYER_COLORS, drawUnit, isModel, lookKind } from './sprites';
 import { lookOf } from './looks';
@@ -443,6 +444,7 @@ export class Board {
   private g: CanvasRenderingContext2D;
   private hover: Pos | null = null;
   shadowPicked?: number;
+  mutationPicked?: MutationRegion;
   private echoDissolves: Array<{ pos: Pos; start: number }> = [];
   /** editor de salas / laboratorio: si está puesto, los clics van aquí en vez de al combate (drag = arrastrando) */
   pick: ((p: Pos, drag: boolean) => void) | null = null;
@@ -617,11 +619,34 @@ export class Board {
     }
     if (!f) { const loop = rig.furious && (u.fury ?? 0) >= FURY_AURA ? rig.furious : rig.idle; f = { ...rigLoop(rig, loop, now, u.id * 397), anim: loop }; }
     const flip = this.gridFacesLeft(c, u, s, moving, acting);
-    const rim = u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
+    const rim = isAvatar(u) ? '#f18a65' : u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
     this.gridFrame(c, img, rig.cols, rig.rows, f.row, f.col, s.x, s.y,
       { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, rim, alpha: u.statuses.invis ? 0.4 : 1, flash: this.flashing(u.id, now),
         glow: f.anim ? rig.glow?.[f.anim] : undefined });
-    return rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
+    const head = rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
+    if (u.metamorphosis && !u.statuses.invis) {
+      const a = this.rigAnchor(c, s.x, s.y);
+      const g = this.g, beat = Math.floor(now / 140) % 4;
+      g.save(); this.screen();
+      g.fillStyle = '#f18a65';
+      if (mutationLevel(u, 'brazos')) for (const sign of [-1, 1]) {
+        for (let i = 0; i < 3; i++) g.fillRect(a.px + sign * (a.tile * .2 + i * 4), a.py - head * .45 + i * 3, 3, 3);
+      }
+      if (mutationLevel(u, 'piernas')) for (const sign of [-1, 1]) {
+        g.fillStyle = '#b83e42';
+        g.fillRect(a.px + sign * a.tile * .14 - beat, a.py - head * .12, 5 + beat, 3);
+      }
+      if (mutationLevel(u, 'torso')) for (const sign of [-1, 1]) {
+        g.fillStyle = '#d6c4a5';
+        g.fillRect(a.px + sign * a.tile * .15, a.py - head * .66, 3, 5);
+      }
+      if (mutationLevel(u, 'corazon')) {
+        g.fillStyle = beat === 0 ? '#ffd3a6' : '#f18a65';
+        g.fillRect(a.px - 2, a.py - head * .54, 4, 4);
+      }
+      g.restore();
+    }
+    return head;
   }
 
   /**
@@ -768,6 +793,7 @@ export class Board {
   }
 
   select(id: string | null): void {
+    if (id !== this.sel) this.mutationPicked = undefined;
     this.sel = id;
     this.onSelect();
   }
@@ -800,10 +826,11 @@ export class Board {
     if (!this.sel && there) { this.onInspect(there.id); if (alive(there)) return; }
     if (!this.session.isMyTurn()) return;
     if (this.sel) {
+      if (this.sel === 'b2_sacrificio') return;
       const spell = SPELLS[this.sel];
       const me = this.session.myUnit();
       const opts = { shadowId: this.shadowPicked };
-      if (me && spell && /^(s2|p2)/.test(spell.special ?? '') && castProblem(c, me, spell, p, opts)) return;
+      if (me && spell && /^(s2|p2|b2)/.test(spell.special ?? '') && castProblem(c, me, spell, p, opts)) return;
       if (spell?.special?.startsWith('s2')) this.shadowPicked = undefined;
       this.session.act({ a: 'cast', spell: this.sel, at: p, ...this.castExtra(), ...opts });
       this.select(null);
@@ -854,6 +881,10 @@ export class Board {
         const color = e.kind === 'echo-overlap' ? '#c6a46b' : e.t === 'markGone' ? '#483465' : '#a18bd5';
         this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.5) * TILE, color, t0: now, dur: 320, r: TILE * 0.65 });
         if (e.t === 'markGone') this.echoDissolves.push({ pos: e.at, start: now });
+      }
+      if (e.t === 'markAdd' && e.kind.startsWith('mutation')) {
+        this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.5) * TILE, color: '#f18a65',
+          t0: now, dur: e.kind === 'mutation-avatar' ? 460 : 300, r: TILE * (e.kind === 'mutation-avatar' ? 1.3 : 0.65) });
       }
       if (e.t === 'markAdd' && e.kind === 'pulse') this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.45) * TILE, color: '#c9a0ff', t0: now, dur: 420, r: TILE * 1.2 });
       if (e.t === 'flame') {
@@ -1752,7 +1783,8 @@ export class Board {
       g.restore();
     }
     if (me && cur?.id === me.id && !c.over) {
-      const def = this.sel ? spellOf(me, this.sel) : undefined;
+      const rawDef = this.sel ? spellOf(me, this.sel) : undefined;
+      const def = rawDef ? mutationSpell(me, rawDef) : undefined;
       // Implosión: solo se marcan tus semillas; al pasar por encima de una, su red y todo lo que alcanzará
       if (def?.special === 'implode') {
         for (const sd of c.units.filter((x) => x.hp > 0 && x.seed !== undefined && x.summoner === me.id)) { g.strokeStyle = '#f2c14e'; g.lineWidth = 3; g.strokeRect(sd.pos.x * TILE + 4, sd.pos.y * TILE + 4, TILE - 8, TILE - 8); }
@@ -1762,6 +1794,20 @@ export class Board {
           for (const p of pv.blast) fill(p, 'rgba(255,60,60,.24)');
           for (const p of pv.lines) fill(p, 'rgba(255,90,200,.32)');
           for (const p of pv.seeds) { g.strokeStyle = '#ff5a5a'; g.lineWidth = 4; g.strokeRect(p.x * TILE + 3, p.y * TILE + 3, TILE - 6, TILE - 6); }
+        }
+      } else if (def?.special?.startsWith('b2')) {
+        if (def.id !== 'b2_sacrificio') {
+          for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+            const at = { x, y };
+            if (!castProblem(c, me, def, at)) fill(at, 'rgba(216,95,80,.27)');
+          }
+          const at = def.range[1] === 0 ? me.pos : this.hover;
+          if (at && !castProblem(c, me, def, at)) {
+            const charge = def.id === 'b2_embestida' ? chargePlan(c, me, at) : null;
+            for (const p of charge?.path ?? []) fill(p, 'rgba(241,138,101,.37)');
+            if (charge) fill(charge.to, 'rgba(198,164,107,.65)');
+            for (const p of mutationCells(c, me, def, at)) fill(p, 'rgba(216,95,80,.50)');
+          }
         }
       } else if (def?.special?.startsWith('s2')) {
         const opts = { shadowId: this.shadowPicked };

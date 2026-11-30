@@ -5,6 +5,7 @@ import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
+import { castMutation, isMetamorph, mutationKill, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
 import { castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, type CastOpts, type DrumCtx } from './drum';
 import { astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
@@ -135,7 +136,7 @@ let casting: number | null = null;
 /** escuela del hechizo en curso: lo mágico usa el % de daño mágico del equipo y lo demás el físico */
 let castingSchool: 'phys' | 'magic' | null = null;
 /** Pistolero 2.0: elección de munición que acompaña al lanzamiento en curso (core/combat/drum.ts). */
-let castOpts: CastOpts & ShadowOpts = {};
+let castOpts: CastOpts & ShadowOpts & MutationOpts = {};
 
 
 /**
@@ -425,6 +426,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     addFury(u, -60, ev);
     ev.push({ t: 'resist', unit: u.id, what: '¡Se niega a morir!' });
   }
+  if (attacker && attacker.team !== u.team && isMetamorph(u)) dmg = mutationSurvive(s, u, dmg, ev);
   // laboratorio del creador: vida infinita
   if (hasTrait(u, 'labgod')) dmg = Math.min(dmg, Math.max(0, u.hp - 1));
   u.hp = Math.max(0, u.hp - dmg);
@@ -443,6 +445,9 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     if (u.statuses.kinetic && absorbed > 0 && dist(attacker.pos, u.pos) <= 1 && alive(attacker)) { delete u.statuses.kinetic; push(s, u.pos, attacker, 1, ev); }
     // Reflejos de duelo: al recibir un ataque a distancia, tiro rápido de vuelta
     if (dist(attacker.pos, u.pos) > 1 && alive(u)) duelShot(s, u, attacker, ev);
+  }
+  if (attacker && attacker.team !== u.team && alive(u) && dmg + absorbed > 0 && isMetamorph(u)) {
+    mutationRetaliate(s, u, attacker, opts.origin ?? attacker.pos, MCTX, ev);
   }
   if (dmg > 0 && u.fury !== undefined) { u.furyHot = true; addFury(u, 10, ev); }
   // Lágrima del Eco: una vez por combate, al bajar del 30% se cura el 25%
@@ -473,6 +478,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     }
     const killer = casting !== null ? getUnit(s, casting) : undefined;
     if (killer && alive(killer) && killer.team !== u.team) {
+      if (isMetamorph(killer) && source !== 'hambre insaciable') mutationKill(s, killer, u, MCTX, ev);
       // Piel del Devorador: rematar cura el 5%
       if (hasTrait(killer, 'devorador')) heal(killer, killer.maxHp * 0.05, ev);
       // Ojo del Volcán: el rematado estalla
@@ -689,6 +695,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     u.apMod = 0;
     u.mpMod = 0;
     u.gunKill = false;
+    if (isMetamorph(u)) mutationTurnStart(u, MCTX, ev);
     if (isEchoUnit(u)) {
       const previous = casting, school = castingSchool;
       casting = u.id;
@@ -720,6 +727,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     if (u.statuses.stun || u.statuses.frozen) {
       tick(u, 'stun');
       tick(u, 'frozen');
+      delete u.provokedBy;
       ev.push({ t: 'skip', unit: u.id, reason: 'stun' });
       continue;
     }
@@ -906,7 +914,7 @@ function circuitProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos): string
 }
 
 /** Motivo por el que `u` no puede lanzar el hechizo sobre `at`, o null si puede. */
-export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, opts: ShadowOpts = {}): string | null {
+export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, opts: ShadowOpts & MutationOpts = {}): string | null {
   const slot = u.spells.find((x) => x.id === base.id);
   if (!slot) return 'No conoces ese hechizo';
   const def = spellOf(u, base.id) ?? tuned(SPELLS[base.id] ?? base, slot);
@@ -935,6 +943,14 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, op
     const o = l.owner === undefined ? undefined : getUnit(s, l.owner);
     if (!o || !alive(o)) return 'Su dueño ha caído';
     return dashCell(s, u, o.pos) ? null : 'No hay hueco junto al Carcelero';
+  }
+  if (u.provokedBy !== undefined && def.target === 'enemy' && def.range[1] > 0) {
+    const provoker = getUnit(s, u.provokedBy);
+    if (provoker && alive(provoker) && provoker.team !== u.team && !same(provoker.pos, at)) return 'Provocado: solo puedes atacar a quien te provocó';
+  }
+  if (def.special?.startsWith('b2')) {
+    return mutationProblem(s, u, mutationSpell(u, def), at, opts,
+      def.special !== 'b2charge' || !tacklersOf(s, u) || usableMp(s, u) > 0) ?? null;
   }
   const ep = echoProblem(s, u, def, at, opts);
   if (ep !== undefined) return ep;
@@ -1069,7 +1085,7 @@ function pushDir(s: CombatState, u: Unit, dx: number, dy: number, cells: number,
   return false;
 }
 
-export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, opts: CastOpts & ShadowOpts = {}): ActionResult {
+export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, opts: CastOpts & ShadowOpts & MutationOpts = {}): ActionResult {
   casting = unitId;
   castOpts = opts;
   // el tipo de daño lo marca la clase: las mágicas escalan con daño mágico y las físicas con daño físico
@@ -1086,7 +1102,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   const problem = castProblem(s, u, base, at, castOpts);
   if (problem) return fail(problem);
   // Pistolero 2.0: con el tambor vacío, Disparo arcano es un disparo básico
-  const def = drumDef(u, spellOf(u, spellId)!);
+  const def = mutationSpell(u, drumDef(u, spellOf(u, spellId)!));
 
   const ev: GameEvent[] = [{ t: 'cast', unit: u.id, spell: def.id, at: { ...at }, element: def.element }];
   // runas: quién estaba vivo antes del lanzamiento (para los efectos de remate)
@@ -1118,6 +1134,12 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       ev.push({ t: 'note', text: 'El señuelo intercepta el ataque.' });
       return { ok: true, events: ev };
     }
+  }
+  if (def.special?.startsWith('b2')) {
+    if (def.dmg || def.special === 'b2leap') delete u.statuses.invis;
+    castMutation(s, u, def, at, castOpts, cost, MCTX, ev);
+    if (!alive(u) && !s.over) beginNext(s, ev);
+    return { ok: true, events: ev };
   }
   // atacar rompe la invisibilidad (Ejecución silenciosa: el crítico se decide con la invisibilidad de antes)
   const wasInvis = !!u.statuses.invis;
@@ -1645,6 +1667,7 @@ export function endTurn(s: CombatState, unitId: number): ActionResult {
   const u = actor(s, unitId);
   if (typeof u === 'string') return fail(u);
   const ev: GameEvent[] = [];
+  delete u.provokedBy;
   flamesFly(s, u, ev);
   // Marca de la muerte: estalla al final del turno de quien la puso, con todo el daño guardado
   for (const t of s.units) {
@@ -2377,6 +2400,32 @@ const FX: FxCtx = {
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
   heal: (u, amount, ev) => heal(u, amount, ev),
 };
+const MCTX: MutationContext = {
+  hit: (s, u, t, source, raw, ev, armor, direct) => {
+    const previous = casting, school = castingSchool;
+    casting = u.id;
+    castingSchool = u.team === 'hero' ? schoolOf(u.kind) : null;
+    try {
+      const crit = !!direct && u.crit > 0 && rand(s) * 100 < u.crit;
+      const start = ev.length;
+      hurt(s, t, raw + (direct ? dmgFlat(u, t) : 0) + (crit ? critFlat(u) : 0), ev, source, { crit, armorFlat: armor });
+      return ev.slice(start).some((e) => e.t === 'damage' && e.unit === t.id && e.source === source && e.amount + e.absorbed > 0);
+    } finally { casting = previous; castingSchool = school; }
+  },
+  heal,
+  bleed: (u, turns, ev) => addStatus(u, 'bleed', turns, 1, ev),
+  walk: (s, u, to, ev) => {
+    u.pos = { ...to };
+    ev.push({ t: 'blink', unit: u.id, to: { ...to } });
+    stepBlessings(s, u, ev);
+    if (s.marks?.some((m) => m.kind === 'node')) circuitStep(s, u, to, CCTX, ev);
+    if (!alive(u) || s.over) return;
+    if (s.traps.includes(key(to))) { ev.push({ t: 'trap', unit: u.id }); hurt(s, u, TRAP_DMG, ev, 'trap', { pierce: true }); }
+    if (alive(u) && !s.over && !springSnare(s, u, ev)) stepOn(s, u, ev);
+  },
+  slide: (s, u, dx, dy, ev) => { pushDir(s, u, dx, dy, 1, ev); },
+};
+
 const ECTX: ShadowContext = {
   defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
   hit: (s, u, t, origin, attack, bonus, ev) => {

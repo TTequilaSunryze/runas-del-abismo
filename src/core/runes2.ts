@@ -58,9 +58,17 @@ export type CircuitField = 'nodeTurns' | 'nodeVolatile' | 'netReach' | 'netEcho'
   | 'orbTurns' | 'orbTwin' | 'orbNear' | 'orbBounce' | 'orbTravel' | 'refract' | 'pullBonus' | 'keepOrb' | 'chainBlast'
   // Pistolero Arcano 2.0 (core/combat/drum.ts); retreat es el campo común de retroceso
   | 'retreat' | 'drumBonus' | 'tactical' | 'pureAlchemy' | 'catalyst' | 'residual' | 'trifusion' | 'replica'
-  | 'echoBleed' | 'echoDouble' | 'echoDuration' | 'echoDecoy' | 'echoCapacity' | 'echoSwift' | 'echoResidual' | 'echoEternal';
+  | 'echoBleed' | 'echoDouble' | 'echoDuration' | 'echoDecoy' | 'echoCapacity' | 'echoSwift' | 'echoResidual' | 'echoEternal'
+  | 'mutationBleed' | 'mutationDevour' | 'mutationPush' | 'mutationRefund' | 'mutationDiscount' | 'mutationRegen' | 'mutationUpgrade';
 export type CircuitOp = { op: 'circuit'; field: CircuitField; v: number; add?: boolean } | { op: 'grant'; spell: string };
 const CIRCUIT_TEXT: Record<CircuitField, (v: number) => string> = {
+  mutationBleed: () => 'Con Brazos, aplica Sangrado durante dos turnos.',
+  mutationDevour: () => 'El primer remate por turno genera un golpe secundario al 50%.',
+  mutationPush: () => 'Empuja a los enemigos alcanzados a una casilla lateral libre.',
+  mutationRefund: () => 'Con Piernas, la primera Embestida que remata devuelve sus PA.',
+  mutationDiscount: () => 'Reduce en dos PV el coste de Sacrificio.',
+  mutationRegen: () => 'Recupera dos PV al inicio de los próximos dos turnos.',
+  mutationUpgrade: () => 'Permite un segundo nivel de mutación por región.',
   echoBleed: (v) => `Sangrado durante ${v} turnos`, echoDouble: () => 'alcanza la casilla posterior',
   echoDuration: () => '+1 turno de sombra', echoDecoy: () => 'la primera sombra es un señuelo', echoCapacity: () => '+1 sombra',
   echoSwift: () => '+1 PM al activar al menos dos sombras', echoResidual: () => 'conserva la primera sombra vacía',
@@ -204,6 +212,24 @@ export const RUNE2_LIST: Rune2Def[] = [
     text: 'Conserva vacía la primera sombra activada.', ops: [{ op: 'circuit', field: 'echoResidual', v: 1 }] }),
   D({ id: 'r2_s_noche', name: 'Noche eterna', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['acechador'], spells: ['s2_ocaso'],
     text: 'Conserva las sombras que no alcanzan enemigos.', ops: [{ op: 'circuit', field: 'echoEternal', v: 1 }] }),
+  D({ id: 'r2_b_colmillo', name: 'Colmillo', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['barbaro'], spells: ['b2_desgarrar'],
+    text: 'Ignora dos puntos adicionales de armadura.', ops: [{ op: 'armorIgnore', v: 2 }] }),
+  D({ id: 'r2_b_carniceria', name: 'Carnicería', family: 'vida', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['barbaro'], spells: ['b2_desgarrar'],
+    text: 'Con Brazos, aplica Sangrado durante dos turnos.', ops: [{ op: 'circuit', field: 'mutationBleed', v: 2 }] }),
+  D({ id: 'r2_b_devoradora', name: 'Devoradora', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['barbaro'], spells: ['b2_desgarrar'],
+    text: 'El primer remate por turno genera un golpe secundario al 50%.', ops: [{ op: 'circuit', field: 'mutationDevour', v: 1 }] }),
+  D({ id: 'r2_b_tendones', name: 'Tendones reforzados', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['barbaro'], spells: ['b2_embestida'],
+    text: 'Aumenta el alcance en una casilla.', ops: [{ op: 'range', v: 1 }] }),
+  D({ id: 'r2_b_arrolladora', name: 'Arrolladora', family: 'vida', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['barbaro'], spells: ['b2_embestida'],
+    text: 'Empuja a los enemigos alcanzados a una casilla lateral libre.', ops: [{ op: 'circuit', field: 'mutationPush', v: 1 }] }),
+  D({ id: 'r2_b_depredador', name: 'Depredador', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['barbaro'], spells: ['b2_embestida'],
+    text: 'Con Piernas, la primera Embestida que remata devuelve sus PA.', ops: [{ op: 'circuit', field: 'mutationRefund', v: 1 }] }),
+  D({ id: 'r2_b_adaptativa', name: 'Sangre adaptativa', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['barbaro'], spells: ['b2_sacrificio'],
+    text: 'Reduce en dos PV el coste de Sacrificio.', ops: [{ op: 'circuit', field: 'mutationDiscount', v: 2 }] }),
+  D({ id: 'r2_b_corrupta', name: 'Regeneración corrupta', family: 'vida', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['barbaro'], spells: ['b2_sacrificio'],
+    text: 'Recupera dos PV al inicio de los próximos dos turnos.', ops: [{ op: 'circuit', field: 'mutationRegen', v: 2 }] }),
+  D({ id: 'r2_b_aberrante', name: 'Evolución aberrante', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['barbaro'], spells: ['b2_sacrificio'],
+    text: 'Permite un segundo nivel de mutación por región.', ops: [{ op: 'circuit', field: 'mutationUpgrade', v: 1 }] }),
   // ---------- exclusivas del Pistolero Arcano 2.0 (parámetros en core/combat/drum.ts) ----------
   D({ id: 'r2_p_perforante', name: 'Perforante', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['pistolero'], spells: ['p2_disparo'],
     text: 'Disparo arcano ignora 2 de armadura más.', ops: [{ op: 'armorIgnore', v: 2 }] }),

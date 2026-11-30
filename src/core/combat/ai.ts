@@ -58,6 +58,8 @@ function fight(s: CombatState, u: Unit, def: SpellDef, keepAway: boolean, ev: Ga
   // un señuelo cercano atrae a los enemigos
   const lure = foes.filter((h) => hasTrait(h, 'taunt') && dist(h.pos, u.pos) <= 5);
   if (lure.length) foes = lure;
+  const provoker = s.units.find((h) => h.id === u.provokedBy && alive(h));
+  if (provoker) foes = [provoker];
   // los cazadores van a por el más frágil
   if (hasTrait(u, 'hunter') && foes.length) foes = [foes.reduce((a, b) => (b.maxHp < a.maxHp ? b : a))];
   const ghost = hasTrait(u, 'ghost');

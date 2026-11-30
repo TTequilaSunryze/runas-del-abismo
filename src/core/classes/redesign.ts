@@ -42,6 +42,14 @@ export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
     trait: 'astral',
     passive: { name: 'Resonancia cinética', icon: '🔮', text: 'Si una de tus esferas choca con otra tuya, las dos se consumen y estallan: {12} de daño a los enemigos de la casilla de impacto y de las adyacentes.' },
   },
+  barbaro: {
+    cls: 'barbaro',
+    start: ['b2_desgarrar', 'b2_embestida', 'b2_sacrificio'],
+    learnable: ['b2_mandibula', 'b2_salto', 'b2_espinas', 'b2_rugido', 'b2_hemorragia', 'b2_catastrofe'],
+    maxSkills: 6,
+    trait: 'metamorfosis',
+    passive: { name: 'Instinto de supervivencia', icon: '◆', text: 'Al rematar recuperas 2 PV por región mutada. Con una mutación, el primer impacto cuerpo a cuerpo de tu turno recupera 2 PV.' },
+  },
   acechador: {
     cls: 'acechador',
     start: ['s2_incision', 's2_presencia', 's2_ocaso'],

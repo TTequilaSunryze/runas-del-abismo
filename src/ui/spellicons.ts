@@ -170,6 +170,7 @@ export function spellLook(d: SpellDef): [string, string] {
 }
 
 const PIXEL_ATLASES: Record<string, { folder: string; spells: readonly string[] }> = {
+  b2: { folder: 'barbaro2', spells: ['desgarrar', 'embestida', 'sacrificio', 'mandibula', 'salto', 'espinas', 'rugido', 'hemorragia', 'catastrofe'] },
   s2: { folder: 'acechador2', spells: ['incision', 'presencia', 'ocaso', 'reflejo', 'paso', 'corte', 'lluvia', 'errante', 'sentencia'] },
   o2: { folder: 'tejedora2', spells: ['pulso', 'impulso', 'colapso', 'rebote', 'singularidad', 'intercambio', 'fragmentacion', 'orbita', 'supernova'] },
   p2: { folder: 'pistolero2', spells: ['disparo', 'recarga', 'fusion', 'camara', 'giro', 'paso', 'ruptura', 'reaccion', 'ultima', 'inicial', 'fantasma'] },

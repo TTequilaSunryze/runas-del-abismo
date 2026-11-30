@@ -13,6 +13,7 @@ import { clearSnapshot, readSnapshot } from '../game/snapshot';
 import { descendFx, fadeTo, finishTyping, lobbyScene, placeParent, talkLines } from './settlement';
 import { NPCS } from '../content/dialogues';
 import { investigate } from '../game/research';
+import { isRegion } from '../core/combat/metamorphosis';
 import { addLog, closeIntro, combatScreen, inspectUnit, labClick, logTab, zoomBoard } from './combat';
 import { trackGroup } from './grouplog';
 import { closeEditor, editorScreen } from './editor';
@@ -616,6 +617,18 @@ document.addEventListener('click', (e) => {
     }
     case 'logout': ui.busy = true; void signOut().then(() => { ui.busy = false; ui.acctMsg = 'Sesión cerrada. Tu progreso sigue en este navegador.'; if (ui.screen === 'home' || ui.screen === 'lobby') homeScreen(''); }); break;
     case 'end': s?.act({ a: 'end' }); break;
+    case 'mutationpick':
+      if (ui.board?.sel === 'b2_sacrificio' && isRegion(id)) { ui.board.mutationPicked = id; ui.rerender(); }
+      break;
+    case 'mutationcancel': ui.board?.select(null); break;
+    case 'mutationconfirm': {
+      const region = ui.board?.mutationPicked, unit = s?.myUnit();
+      if (ui.board?.sel === 'b2_sacrificio' && region && unit && s?.isMyTurn()) {
+        s.act({ a: 'cast', spell: 'b2_sacrificio', at: unit.pos, region });
+        ui.board.select(null);
+      }
+      break;
+    }
     case 'spell': pickSpell(id); break;
     case 'togglelog': ui.logOpen = !ui.logOpen; store.set('rda_logopen', ui.logOpen ? '1' : '0'); render([]); break;
     case 'logtab': logTab(id); break;
@@ -656,6 +669,7 @@ document.addEventListener('keydown', (e) => {
   // G: señal táctica en la casilla bajo el ratón (la ven todos)
   // G: señal táctica en la casilla bajo el ratón (la ven todos); sin casilla debajo, activa el modo «señalar» del botón
   if (ui.screen === 'combat' && (e.key === 'g' || e.key === 'G') && (e.target as HTMLElement).tagName !== 'INPUT') { const p = ui.board?.hoverCell(); if (p && s) s.ping(p.x, p.y); else if (ui.board) { ui.board.pingMode = !ui.board.pingMode; lastKey = ''; render([]); } return; }
+  if (e.key === 'Escape' && ui.board?.sel === 'b2_sacrificio') { ui.board.select(null); return; }
   // Escape en combate: cancela el modo señalar y cierra la ficha de unidad
   if (ui.screen === 'combat' && e.key === 'Escape' && ui.board?.pingMode) { ui.board.pingMode = false; lastKey = ''; render([]); return; }
   if (ui.screen === 'combat' && e.key === 'Escape' && document.getElementById('uinspect')?.classList.contains('open')) { inspectUnit(null); return; }

@@ -79,6 +79,8 @@ export const GRID_RIGS: Record<string, GridRig> = {
     // el fuego se recortó de un fondo negro y quedó apagado: una pasada aditiva le devuelve el resplandor
     glow: { rage: 0.38, aura: 0.45 },
     spells: {
+      ...each(['b2_sacrificio', 'b2_espinas', 'b2_rugido', 'b2_hemorragia'], ['rage']),
+      ...each(['b2_desgarrar', 'b2_embestida', 'b2_mandibula', 'b2_salto', 'b2_catastrofe'], ['attack']),
       ...each(['b_sed', 'b_grito', 'b_pacto', 'b_frenesi', 'b_piel', 'b_arenga', 'b_mirada'], ['rage']),
       ...each(['b_tajo', 'b_colosal', 'b_decapitar', 'b_salto', 'b_agarre', 'b_embiste', 'b_cuchillada'], ['attack']),
     },

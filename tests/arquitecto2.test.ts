@@ -68,7 +68,7 @@ describe('versionado y kit', () => {
     expect(saved.heroes[0]!.classV).toBeUndefined();
     expect(heroSpec(saved.heroes[0]!).spells.map((s) => s.id)).not.toContain('a2_lanza');
     // las demás clases no cambian
-    expect(newRun('O', 1, [P('o', 'barbaro')]).heroes[0]!.classV).toBeUndefined();
+    expect(newRun('O', 1, [P('o', 'carcelero')]).heroes[0]!.classV).toBeUndefined();
   });
   it('la runa inicial del 2.0 es compatible con las habilidades básicas', () => {
     const h = arqRun(3).heroes[0]!;
