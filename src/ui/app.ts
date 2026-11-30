@@ -675,7 +675,10 @@ document.addEventListener('click', (e) => {
       }
       break;
     }
-    case 'spell': pickSpell(id); break;
+    case 'combatitems': ui.combatItemsOpen = !ui.combatItemsOpen; ui.rerender(); break;
+    case 'spell':
+      if (el.closest('.combat-item-list')) ui.combatItemsOpen = false;
+      pickSpell(id); break;
     case 'togglelog': ui.logOpen = !ui.logOpen; store.set('rda_logopen', ui.logOpen ? '1' : '0'); render([]); break;
     case 'logtab': logTab(id); break;
     case 'uinspect': inspectUnit(id === '' ? null : Number(id)); break;

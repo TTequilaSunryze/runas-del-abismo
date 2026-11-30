@@ -295,11 +295,10 @@
 #app.combatmode #hud .combat-items small { font-size: 10px; line-height: 1.07; }
 #app.combatmode #hud .combat-items-more { display: none; position: relative; }
 #app.combatmode #hud .combat-items[data-count='4'] .combat-items-more { display: block; }
-#app.combatmode #hud .combat-items-more summary {
+#app.combatmode #hud .combat-items-more > button {
   display: grid; place-items: center; min-width: 28px; min-height: 42px; cursor: pointer;
   border-image: var(--hud-button-art) 7 fill / 7px stretch; list-style: none; font-size: 10px;
 }
-#app.combatmode #hud .combat-items-more summary::-webkit-details-marker { display: none; }
 #app.combatmode #hud .combat-item-list {
   position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 7;
   display: flex; flex-wrap: wrap; gap: 5px; width: max-content; max-width: min(320px,75vw); padding: 11px;
@@ -336,6 +335,6 @@
 #app.combatmode #hud .combat-aux { position: relative; }
 #app.combatmode #hud .combat-aux .dclock { position: absolute; right: 0; bottom: 100%; }
 #app.combatmode #hud .combat-item-list > .item { min-width: 0; }
-#app.combatmode #hud .combat-items-more:not([open]) .combat-item-list { display: none; }
+#app.combatmode #hud .combat-item-list[hidden] { display: none; }
 #app.combatmode #hud .spellcluster { container-type: inline-size; }
 #app.combatmode #hud .spellbar { --hud-slot: clamp(36px, calc((100cqw - 55px) / 6), 100px); }

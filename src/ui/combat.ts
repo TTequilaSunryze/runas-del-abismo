@@ -319,6 +319,7 @@ export function combatScreen(events: GameEvent[]): void {
       if (caster && combat && panel && ui.board) panel.innerHTML = archerShotInfo(combat, caster, ui.board.sel, at, ui.board.tactical);
     };
     ui.ammo = []; ui.ammoSlot = -1;
+    ui.combatItemsOpen = false;
     ui.board.castPreview = () => {
       const caster = s.myUnit(), id = ui.board?.sel;
       return caster && id ? drumSelection(caster, id) : {};
@@ -405,7 +406,6 @@ export function combatScreen(events: GameEvent[]): void {
   hud.classList.toggle('pixel-combat-hud', !!me);
   hud.classList.toggle('metamorph-hud', !!me && isMetamorph(me));
   hud.dataset.class = me?.kind ?? '';
-  const itemsOpen = hud.querySelector<HTMLDetailsElement>('.combat-items-more')?.open;
   const scrollable = ['.spellbar', '.combat-resource', '.combat-item-list'];
   const scrollPositions = scrollable.map((selector) => {
     const element = hud.querySelector(selector);
@@ -428,7 +428,7 @@ export function combatScreen(events: GameEvent[]): void {
       </div>
       <div class="combat-resource">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : specialtyPanel(c, me, board, myTurn)}
       ${resourceModule(c, me)}</div>
-      <div class="combat-aux"><div class="combat-items" data-count="${Math.min(itemButtons.length, 4)}">${itemButtons.slice(0, 3).join('')}${itemButtons.length > 1 ? `<details class="combat-items-more" ${itemsOpen ? 'open' : ''}><summary aria-label="Todos los consumibles">${combatIcon('hud_bolsa')}<span>${itemButtons.length}</span></summary><div class="combat-item-list hud-frame" aria-label="Todos los consumibles">${itemButtons.join('')}</div></details>` : ''}</div>${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="combat-action-glyph" aria-hidden="true">${combatIcon('hud_senal')}</span><small>Señalar (G)</small></button></div><div class="dend">${endBtn}</div>`
+      <div class="combat-aux"><div class="combat-items" data-count="${Math.min(itemButtons.length, 4)}">${itemButtons.slice(0, 3).join('')}${itemButtons.length > 1 ? `<div class="combat-items-more"><button type="button" data-act="combatitems" aria-expanded="${ui.combatItemsOpen}" aria-controls="combat-item-list" aria-label="Todos los consumibles">${combatIcon('hud_bolsa')}<span>${itemButtons.length}</span></button><div id="combat-item-list" class="combat-item-list hud-frame" aria-label="Todos los consumibles" ${ui.combatItemsOpen ? '' : 'hidden'}>${itemButtons.join('')}</div></div>` : ''}</div>${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="combat-action-glyph" aria-hidden="true">${combatIcon('hud_senal')}</span><small>Señalar (G)</small></button></div><div class="dend">${endBtn}</div>`
     : '<span class="dim">Estás como espectador en este combate.</span>';
   scrollable.forEach((selector, i) => hud.querySelector(selector)?.scrollTo(...scrollPositions[i]!));
   // salas creadas: texto al entrar (cada jugador lo cierra por su cuenta)
