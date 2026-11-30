@@ -1,7 +1,5 @@
-// Sistema Rúnico 2.0 en la interfaz: Grimorio centrado en habilidades (dos ranuras por habilidad) y elección de las
-// recompensas de runa: elegir runa → elegir habilidad compatible → comparar si la ranura está ocupada → confirmar o
-// cancelar. Cancelar no consume nada (es solo la selección de la interfaz); rechazar la recompensa da un poco de oro.
-// Toda la validación real la hace el anfitrión (metaAction → runeAction2); aquí solo se proponen opciones válidas.
+import './runes2.css';
+// Grimorio y recompensas del Sistema Rúnico 2.0. El anfitrión valida el engarce.
 import { spellOf } from '../core/combat/engine';
 import { FAMILY_COLOR, FAMILY_ICON, FAMILY_NAME } from '../core/runeCatalog';
 import {
@@ -9,13 +7,26 @@ import {
 } from '../core/runes2';
 import { heroSpec, runeSkills, type HeroSave, type RunState } from '../game/run';
 import { SOURCE_NAME } from '../game/runeLoot';
-import { rejectGold } from '../game/runes2Loot';
+import { offerKey2, rejectGold } from '../game/runes2Loot';
 import { esc, mine, tip, ui } from './ctx';
 import { spellIcon, spellTip } from './icons';
-import { spellSummary } from './spellicons';
+import { spellEffects, spellRows, spellSummary } from './spellicons';
 
-const GLYPHS = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
-const glyph = (id: string): string => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return [...GLYPHS][h % [...GLYPHS].length]!; };
+const runeArt = (r: Rune2Def): string => `<img class="rune-art" src="${import.meta.env.BASE_URL}icons/runes2/${r.id}.png" alt="">`;
+
+export function combatRuneSlots(slots: Partial<Record<RuneSlotKind, string>>): string {
+  return (['mod', 'tf'] as const).map((k) => {
+    const r = slots[k] ? RUNES2[slots[k]!] : undefined;
+    return `<i class="combat-rune-slot ${r ? RARITY2_CSS[r.rarity] : 'empty'}" aria-hidden="true">${r ? runeArt(r) : ''}</i>`;
+  }).join('');
+}
+
+export function combatRuneDetails(slots: Partial<Record<RuneSlotKind, string>>): string {
+  return (['mod', 'tf'] as const).map((k) => {
+    const r = slots[k] ? RUNES2[slots[k]!] : undefined;
+    return r ? `<div class="sm">${rune2Tip(r)}</div>` : `<div class="sm dim">${SLOT_NAME2[k]} · Vacía</div>`;
+  }).join('');
+}
 
 /** Ficha breve de una runa del 2.0 (tooltip). */
 export function rune2Tip(r: Rune2Def, extra = ''): string {
@@ -25,7 +36,7 @@ export function rune2Tip(r: Rune2Def, extra = ''): string {
 export function rune2Stone(id: string | undefined, attrs = '', big = false, sel = false, slot?: RuneSlotKind): string {
   const r = id ? RUNES2[id] : undefined;
   if (!r) return `<button class="runestone empty ${big ? 'big' : ''}" ${attrs || 'disabled'} ${slot ? tip(`<b>Ranura de ${SLOT_NAME2[slot]}</b><div class="sm">${slot === 'mod' ? 'Propiedades: alcance, área, coste, estados…' : 'Comportamiento: golpes secundarios, trayectoria, estallidos…'}</div>`) : ''}><i>${slot === 'tf' ? '✦' : '+'}</i></button>`;
-  return `<button class="runestone rr${RARITY2_CSS[r.rarity]} ${big ? 'big' : ''} ${sel ? 'sel' : ''}" style="--fam:${FAMILY_COLOR[r.family]}" ${attrs} ${tip(rune2Tip(r))}><i>${glyph(r.id)}</i><small>${r.slot === 'tf' ? '✦' : '◆'}</small></button>`;
+  return `<button class="runestone rr${RARITY2_CSS[r.rarity]} ${big ? 'big' : ''} ${sel ? 'sel' : ''}" style="--fam:${FAMILY_COLOR[r.family]}" ${attrs} ${tip(rune2Tip(r))}>${runeArt(r)}<small>${r.slot === 'tf' ? '✦' : '◆'}</small></button>`;
 }
 
 /** Fila de una habilidad en el Grimorio: icono, nombre, PA, alcance, efecto y sus dos ranuras. */
@@ -64,56 +75,70 @@ export function grimoire(h: HeroSave, opts: { pick?: Rune2Def; target?: string }
   ${opts.pick ? '' : '<div class="dim sm">Cada habilidad tiene dos ranuras: una de Modificación (propiedades) y una de Transformación (comportamiento). Las runas se consiguen en recompensas, tesoros, eventos y la tienda.</div>'}`;
 }
 
-/** Comparación al sustituir: runa actual frente a la nueva, con confirmar o cancelar. */
+/** Comparación de las dos resoluciones del motor con el mismo equipo y evoluciones. */
 function compare(h: HeroSave, pick: Rune2Def, spellId: string): string {
-  const cur = h.skillRunes?.[spellId]?.[pick.slot], old = cur ? RUNES2[cur] : undefined;
   const unit = heroSpec(h);
   const base = runeSkills(h).find((sk) => sk.id === spellId)?.def;
-  if (!base || placeProblem(pick, base, h.cls, h.skillRunes?.[spellId], true)) return '';
-  const before = spellOf(unit, spellId) ?? base;
-  const after = resolveSkillTrace(base, { ...unit.runeSlots?.[spellId], [pick.slot]: pick.id }, h.cls, unit.evolutions ?? []);
-  const card = (label: string, d: typeof before, extra = '') => `<div class="r2preview"><div class="r2eyebrow">${label}</div><div class="r2art">${spellIcon(d)}</div><h3>${esc(d.name)}</h3><div class="r2stats">${d.ap} PA · Alcance ${d.range[0]}–${d.range[1]}</div><p>${esc(spellSummary(d))}</p>${extra}</div>`;
-  return `<div class="r2compare"><div class="r2previews">${card('Actual', before, old ? '<p>'+esc(old.name)+': '+esc(old.text)+'</p>' : '')}${card('Con '+esc(pick.name), after.spell, '<p class="good">'+esc(pick.text)+'</p>')}</div>
-    ${old ? `<div class="sm bad">${esc(old.name)} se perderá al confirmar.</div>` : ''}
-    <div class="row"><button class="pri" data-act="r2confirm">Engarzar runa</button><button data-act="r2pick" data-id="${ui.r2pick}">Volver</button></div></div>`;
+  const slots = unit.runeSlots?.[spellId];
+  if (!base || placeProblem(pick, base, h.cls, slots, true)) return '';
+  const oldId = slots?.[pick.slot], old = oldId ? RUNES2[oldId] : undefined;
+  const newSlots = { ...slots, [pick.slot]: pick.id };
+  const before = resolveSkillTrace(base, slots, h.cls, unit.evolutions ?? []);
+  const after = resolveSkillTrace(base, newSlots, h.cls, unit.evolutions ?? []);
+  const rowsFor = (d: typeof before.spell) => spellRows(d).filter(([label]) => d.special !== 'p2shot' || label !== 'Daño');
+  const beforeRows = new Map(rowsFor(before.spell));
+  const card = (label: string, resolved: typeof before, equipped: typeof newSlots, isResult = false): string => {
+    const d = resolved.spell;
+    return `<section class="r2preview ${isResult ? 'r2result' : ''}"><div class="r2eyebrow">${label}</div>
+      <div class="r2skill-title">${spellIcon(d, false)}<h3>${esc(d.name)}</h3></div>
+      <dl class="r2stat-list">${rowsFor(d).map(([k,v]) => `<dt>${esc(k)}</dt><dd class="${isResult && beforeRows.get(k) !== v ? 'r2changed' : ''}">${esc(v)}</dd>`).join('')}</dl>
+      <div class="r2slots">${(['mod','tf'] as const).map(k => `<span>${rune2Stone(equipped?.[k], 'tabindex="-1" disabled', false, false, k)}${SLOT_NAME2[k]}</span>`).join('')}</div>
+      ${resolved.traces.filter(t => t.applied).map(t => `<p class="${isResult ? 'good' : 'dim'}"><strong>${esc(t.name)}</strong> · ${esc(t.changes.join(' · '))}</p>`).join('')}
+      <details class="r2rules"><summary>Condiciones y efectos</summary>${d.text ? `<p>${esc(d.text)}</p>` : ''}${spellEffects(d).map(effect => `<div>${esc(effect)}</div>`).join('')}</details></section>`;
+  };
+  return `<div class="r2previews">${card('Habilidad actual', before, slots ?? {})}${card('Habilidad resultante', after, newSlots, true)}</div>
+    ${old ? `<p class="r2loss bad"><strong>Al sustituir se pierde ${esc(old.name)}</strong> · ${esc(old.text)}</p>` : ''}`;
 }
 
-/** Recompensa de runa pendiente (2.0). */
+/** Mantiene las cartas, la elección de destinatario y la comparación en la misma pantalla. */
 export function runeOfferRow2(run: RunState, modal = false): string {
-  const h = mine(run);
-  const o = h?.runeOffers?.[0];
+  const h = mine(run), o = h?.runeOffers?.[0];
   if (!h || !o || o.sys !== 2) return '';
-  // si la oferta cambió (se resolvió o llegó otra), la selección de la interfaz vuelve a empezar
-  const key = `${o.src}:${o.runes.join(',')}:${h.runeOffers!.length}`;
-  if (ui.r2key !== key) { ui.r2key = key; ui.r2pick = -1; ui.r2target = ''; }
-  const pick = ui.r2pick >= 0 ? RUNES2[o.runes[ui.r2pick] ?? ''] : undefined;
+  const key = offerKey2(o, h.runeOffers!.length);
   const skills = runeSkills(h);
+  const compatible = (r: Rune2Def) => skills.filter(sk => !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id], true));
+  if (ui.r2key !== key) {
+    ui.r2key = key;
+    ui.r2pick = o.runes.findIndex(id => RUNES2[id] && compatible(RUNES2[id]!).length > 0);
+    ui.r2target = '';
+  }
+  const pick = RUNES2[o.runes[ui.r2pick] ?? ''];
+  const targets = pick ? compatible(pick) : [];
+  if (!targets.some(sk => sk.id === ui.r2target)) ui.r2target = targets[0]?.id ?? '';
   const cards = o.runes.map((id, i) => {
     const r = RUNES2[id];
     if (!r) return '';
-    const compatible = skills.filter((sk) => !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id], true));
-    const n = compatible.length;
-    return `<div class="lootcard runecard rr${RARITY2_CSS[r.rarity]} ${ui.r2pick === i ? 'sel' : ''}" style="--fam:${FAMILY_COLOR[r.family]}">
-      <div class="r2eyebrow">${RARITY2_NAME[r.rarity]} · ${SLOT_NAME2[r.slot]}</div><div class="r2art">${rune2Stone(r.id, 'tabindex="-1" disabled', true)}</div><h3 class="rname">${esc(r.name)}</h3>
-      <div class="sm">${esc(r.text)}</div><div class="sm dim">${compatible.map(sk => esc(sk.def.name)).join(' · ') || 'Sin habilidades compatibles'}</div>
-      <button class="${ui.r2pick === i ? '' : 'pri'}" data-act="r2pick" data-id="${i}" ${n ? '' : 'disabled'}>${ui.r2pick === i ? 'Elegida' : 'Elegir'}</button></div>`;
+    const matching = compatible(r);
+    return `<button class="raw lootcard runecard rr${RARITY2_CSS[r.rarity]}" data-act="r2pick" data-id="${i}" aria-pressed="${ui.r2pick === i}" ${matching.length ? '' : 'disabled'}>
+      <span class="r2eyebrow">${RARITY2_NAME[r.rarity]}</span>${runeArt(r)}<strong>${esc(r.name)}</strong>
+      <span class="r2-target-name">${matching.length === 1 ? esc(matching[0]!.def.name) : matching.length ? `${matching.length} habilidades compatibles` : 'Sin habilidades compatibles'}</span><span>${esc(r.text)}</span></button>`;
   }).join('');
-  const more = h.runeOffers!.length - 1;
-  const compatible = pick ? skills.filter(sk => !placeProblem(pick, sk.def, h.cls, h.skillRunes?.[sk.id], true)) : [];
-  if (pick && compatible.length === 1) ui.r2target = compatible[0]!.id;
-  if (ui.r2target && !compatible.some(sk => sk.id === ui.r2target)) ui.r2target = '';
-  const body = `<div class="panel loot boon runeoffer r2offer ${modal ? 'wide' : ''}"><div class="row"><h3>${pick ? 'Transforma tu habilidad' : 'El despertar de las runas'}</h3><span class="grow"></span>${more ? `<span class="pill sm">+${more} pendiente</span>` : ''}<button class="mini" data-act="r2skip">Rechazar (+${rejectGold(run.zone)} oro)</button></div>
-    <div class="r2eyebrow">${esc(SOURCE_NAME[o.src])}</div>
-    ${!pick ? `<div class="cards c${Math.min(3, o.runes.length)} r2choices">${cards}</div>` : ui.r2target ? compare(h, pick, ui.r2target) : `<p>Elige una habilidad para ${esc(pick.name)}.</p>${grimoire(h, { pick })}<button data-act="r2pick" data-id="${ui.r2pick}">Volver</button>`}</div>`;
+  const body = `<section class="panel loot runeoffer r2offer r2workbench ${modal ? 'wide' : ''}">
+    <header><h2>El despertar de las runas</h2><p>${o.src === 'start' ? 'Selecciona la primera runa de tu expedición' : esc(SOURCE_NAME[o.src])}</p></header>
+    <div class="r2choices">${cards}</div>
+    ${pick ? `<div class="r2selection"><strong>${esc(pick.name)}</strong><span>${CATEGORY_NAME[pick.category]} · ${FAMILY_NAME[pick.family]} · ${SLOT_NAME2[pick.slot]}</span></div>` : ''}
+    ${targets.length > 1 ? `<div class="r2targets" aria-label="Habilidad destinataria">${targets.map(sk => `<button data-act="r2target" data-id="${esc(sk.id)}" aria-pressed="${ui.r2target === sk.id}">${esc(sk.def.name)}</button>`).join('')}</div>` : ''}
+    ${pick && ui.r2target ? compare(h, pick, ui.r2target) : ''}
+    <footer><button class="raw pri" data-act="r2confirm" data-id="${esc(key)}" ${pick && ui.r2target ? '' : 'disabled'}>Engarzar runa</button>
+      <button class="raw r2reject" data-act="r2skip" data-id="${esc(key)}">Rechazar recompensa · +${rejectGold(run.zone)} oro</button></footer>
+  </section>`;
   return modal ? `<div class="modal runemodal">${body}</div>` : body;
 }
 
-/** Al pulsar una habilidad compatible: si la ranura está libre, se aplica; si está ocupada, se compara primero. */
-export function rune2Target(run: RunState, spellId: string): { act: 'apply' | 'compare' } | null {
+export function rune2Target(run: RunState, spellId: string): boolean {
   const h = mine(run), o = h?.runeOffers?.[0];
-  const pick = o && ui.r2pick >= 0 ? RUNES2[o.runes[ui.r2pick] ?? ''] : undefined;
-  if (!h || !pick) return null;
+  if (!h || !o || o.sys !== 2) return false;
+  const pick = RUNES2[o.runes[ui.r2pick] ?? ''];
   const base = runeSkills(h).find(sk => sk.id === spellId)?.def;
-  if (placeProblem(pick, base, h.cls, h.skillRunes?.[spellId], true)) return null;
-  return { act: 'compare' };
+  return !!pick && !placeProblem(pick, base, h.cls, h.skillRunes?.[spellId], true);
 }

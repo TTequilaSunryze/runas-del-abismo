@@ -30,6 +30,7 @@ export interface RuneOffer {
   runes: string[];
   /** Sistema Rúnico 2.0: las opciones son runas de habilidad (core/runes2.ts) */
   sys?: 2;
+  nonce?: number;
 }
 
 /** Lo que necesita un héroe para llevar runas (subconjunto de HeroSave). */
@@ -126,13 +127,13 @@ export function guaranteedOffer(box: RngBox, h: RuneHolder, src: 'elite' | 'boss
 // ---------- gestión de runas (equipar, sustituir, reserva) ----------
 export type RuneOp =
   | { op: 'take'; idx: number; slot?: number; bag?: boolean }
-  | { op: 'skip' }
+  | { op: 'skip'; offer?: string }
   | { op: 'equip'; idx: number; slot?: number }
   | { op: 'unequip'; slot: number }
   | { op: 'swap'; from: number; to: number }
   | { op: 'drop'; idx: number }
   /** Sistema Rúnico 2.0 (ver game/runes2Loot.ts): aplicar la runa elegida a una habilidad */
-  | { op: 'apply'; idx: number; spell: string; replace?: boolean };
+  | { op: 'apply'; idx: number; spell: string; replace?: boolean; offer?: string };
 
 /** Mete una runa: al espacio indicado (lo que había va a la reserva), al primer espacio libre o a la reserva. */
 function place(h: RuneHolder, id: string, slot?: number, bag?: boolean): string | null {
@@ -219,7 +220,7 @@ export function migrateRunes(h: RuneHolder): boolean {
   if (h.runeBag) { const b = cleanRunes(h.runeBag, RUNE_RESERVE); if (b.length !== h.runeBag.length) { h.runeBag = b; changed = true; } }
   if (h.runeOffers !== undefined) {
     // las ofertas del Sistema Rúnico 2.0 se validan contra su propio catálogo (nunca se pierden por no estar en el antiguo)
-    const ok = Array.isArray(h.runeOffers) ? h.runeOffers.filter((o) => o && Array.isArray(o.runes)).map((o) => (o.sys === 2 ? { src: o.src, runes: o.runes.filter((id) => !!RUNES2[id]), sys: 2 as const } : { src: o.src, runes: o.runes.filter((id) => !!RUNES[id]) })).filter((o) => o.runes.length) : [];
+    const ok = Array.isArray(h.runeOffers) ? h.runeOffers.filter((o) => o && Array.isArray(o.runes)).map((o) => (o.sys === 2 ? { src: o.src, runes: o.runes.filter((id) => !!RUNES2[id]), sys: 2 as const, ...(Number.isFinite(o.nonce) ? { nonce: o.nonce } : {}) } : { src: o.src, runes: o.runes.filter((id) => !!RUNES[id]) })).filter((o) => o.runes.length) : [];
     if (JSON.stringify(ok) !== JSON.stringify(h.runeOffers)) { h.runeOffers = ok; changed = true; }
   }
   if (h.relics?.length) {
