@@ -21,6 +21,7 @@ import { afterRuneCast, onRuneCare, onRuneHit, runEchoes, type FxCtx } from './r
 import { key, type BoardMark, type CombatGoal, type CombatState, type Element, type EncounterState, type EncounterWave, type GameEvent, type Pos, type StatusKind, type Unit } from '../state';
 import { encounterTurnStart, objectiveExposes, onObjectiveDown, recordHit, wardApplies, wardOf, type EncounterCtx } from './encounter';
 import { alive, dist, hasLineOfSight, isFree, lineCells, pathTo, reachable, same, unitAt } from './grid';
+import { abyssBonus, abyssCast, abyssDeath, abyssExit, abyssInfect, abyssPending, abyssPortals, abyssResistance, abyssRound, abyssStep } from './abyss';
 import { ashBonus, ashBurnBonus, ashDeath, ashHasCore, ashLeave, ashRound, ashStep, ashTakeWeapon, ashTurnStart, ashWounded } from './ash';
 import { forestDamage, forestDeath, forestExit, forestRoot, forestRound, forestTurnStart, forestWounded } from './forest';
 import { announceCrypt, clearCryptIntent, cryptArea, cryptDamageBonus, cryptProtected } from './catacombs';
@@ -190,7 +191,7 @@ export function interleave(units: Array<Pick<Unit, 'id' | 'team' | 'initiative'>
 }
 
 export function createCombat(setup: CombatSetup): { state: CombatState; events: GameEvent[] } {
-  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), ...(u.forest && { forest: { ...u.forest } }), ...(u.ash && { ash: { ...u.ash } }), id: i + 1 }));
+  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), ...(u.forest && { forest: { ...u.forest } }), ...(u.ash && { ash: { ...u.ash } }), ...(u.abisal && { abisal: { ...u.abisal } }), id: i + 1 }));
   const order = interleave(units);
   const state: CombatState = {
     version: 1, rng: setup.seed >>> 0, seed0: setup.seed >>> 0, w: setup.w, h: setup.h, obstacles: [...setup.obstacles, ...(setup.braziers ?? [])].map(key), abyss: (setup.abyss ?? []).map(key), braziers: (setup.braziers ?? []).map(key), roots: (setup.roots ?? []).map(key), fire: {}, biome: setup.biome, traps: (setup.traps ?? []).map(key), puddles: (setup.puddles ?? []).map(key),
@@ -215,9 +216,11 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
       if (units.some((u) => u.team !== 'hero' && same(u.pos, { x, y }))) continue;
       cells.push(k);
     }
+    abyssPortals(state, cells, events);
     state.deploy = { cells, ready: [] };
     return { state, events };
   }
+  abyssPortals(state, [], events);
   beginNext(state, events);
   return { state, events };
 }
@@ -264,7 +267,7 @@ function checkOver(s: CombatState, ev: GameEvent[]): void {
   // sala con objetivo marcado: basta con acabar con los marcados
   else if (s.goal?.kind === 'targets' && s.units.some((u) => u.goal)) { if (!s.units.some((u) => u.goal && alive(u))) s.over = 'win'; else if (!enemies && s.waves?.length) spawnWave(s, ev, true); }
   // sin enemigos: si quedan refuerzos, entran ya (los anunciados se adelantan a la ronda siguiente, con aviso)
-  else if (!enemies && !ashHasCore(s)) { if (s.waves?.[0]?.warn) hastenWave(s, ev); else if (s.waves?.length) spawnWave(s, ev, true); else s.over = 'win'; }
+  else if (!enemies && !ashHasCore(s) && !abyssPending(s)) { if (s.waves?.[0]?.warn) hastenWave(s, ev); else if (s.waves?.length) spawnWave(s, ev, true); else s.over = 'win'; }
   if (s.over) { clearEchoes(s); ev.push({ t: 'over', result: s.over }); }
 }
 
@@ -380,6 +383,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   const spell = SPELLS[source];
   const direct = attacker && attacker.team !== u.team && !opts.secondary && !opts.area &&
     !spell?.area && !spell?.line && !spell?.cone && !spell?.bounce && !spell?.fullArea;
+  const abyssReduction = direct && attacker && u.abisal && u.kind === 'guardian' ? abyssResistance(u, opts.origin ?? attacker.pos) : 1;
   const protector = direct ? s.units.find((g) => alive(g) && cryptProtected(s, g) === u) : undefined;
   if (protector) {
     protector.catacomb!.guardRound = s.round;
@@ -422,6 +426,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   const found = hasTrait(u, 'cimientos') && nearOwnGlyph(s, u) ? 2 : 0;
   const armor = Math.max(0, Math.floor(Math.max(0, u.armor + souls + found - (u.statuses.exposed?.stacks ?? 0)) * (1 - (opts.armorPen ?? 0))) - (opts.armorFlat ?? 0));
   let dmg = opts.pierce ? Math.max(1, Math.round(raw)) : Math.max(1, Math.round(raw) - armor);
+  if (abyssReduction < 1) dmg = Math.round(dmg * abyssReduction);
   if (u.catacomb?.petrified) dmg = Math.floor(dmg / 2);
   // Ciudadela (Arquitecto 2.0): el siguiente impacto se reduce
   const brace = u.statuses.brace;
@@ -524,6 +529,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   if (!alive(u)) {
     forestDeath(s, u, ev);
     ashDeath(s, u, ev);
+    abyssDeath(s, u, ev);
     clearCryptIntent(s, u, ev);
     ev.push({ t: 'death', unit: u.id });
     if (source !== 'onda del purgatorio') prisonDeath(s,u,ev,casting ?? undefined,castOpts.soul);
@@ -587,7 +593,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     if (maker && hasTrait(u, 'wail')) { maker.apMod -= 1; ev.push({ t: 'note', text: `El lamento se quiebra: ${maker.name} pierde 1 PA en su próximo turno.` }); }
     if (maker && hasTrait(u, 'echo')) { ev.push({ t: 'note', text: `El eco vuelve a ${maker.name} y lo hiere.` }); hurt(s, maker, maker.maxHp * ECHO_BACKLASH, ev, 'eco', { pierce: true }); }
     // Las esporas se desprenden al morir el hongo y maduran por su cuenta.
-    for (const m of s.units.filter((x) => alive(x) && x.summoner === u.id && x.forest?.growth?.kind !== 'spore')) {
+    for (const m of s.units.filter((x) => alive(x) && x.summoner === u.id && x.forest?.growth?.kind !== 'spore' && !x.abisal?.summon)) {
       m.hp = 0; m.shield = 0;
       forestDeath(s, m, ev);
       ev.push({ t: 'death', unit: m.id });
@@ -620,7 +626,7 @@ export function announcedStrike(s: CombatState, u: Unit, spell: string, at: Pos,
     for (const target of targets) {
       if (s.over || !alive(u)) break;
       const [low, high] = def.dmg!;
-      const raw = low === high ? low : randInt(s, low, high) + dmgFlat(u, target) + cryptDamageBonus(s, u, target) + forestDamage(s, u, target, spell) + ashBonus(u, target) + (weapon ? 4 : 0);
+      const raw = low === high ? low : randInt(s, low, high) + dmgFlat(u, target) + cryptDamageBonus(s, u, target) + forestDamage(s, u, target, spell) + ashBonus(u, target) + abyssBonus(u, spell) + (weapon ? 4 : 0);
       const shield = target.shield;
       if (hurt(s, target, raw, ev, spell, { pierce: low === high, area: spell !== 'e_preparado', element: def.element }) > 0) hit.push(target);
       if (weapon && alive(target) && (hit.includes(target) || target.shield < shield)) addStatus(target, 'burn', 2, 1, ev);
@@ -703,6 +709,10 @@ function tick(u: Unit, kind: StatusKind): void {
 }
 
 /** Pasa a la siguiente unidad viva y prepara su turno. Salta muertos y aturdidos. */
+export function upcomingAp(u: Unit): number {
+  return Math.max(0, u.maxAp + u.apMod + (u.abyssHaste ? 2 : 0) - (u.abyssDrain && u.apMod >= 0 ? 1 : 0));
+}
+
 function beginNext(s: CombatState, ev: GameEvent[]): void {
   for (let guard = 0; guard < s.order.length * 4 && !s.over; guard++) {
     s.turn++;
@@ -713,6 +723,12 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
       // salas creadas: sobrevivir N rondas, y refuerzos
       if (s.goal?.kind === 'survive' && s.round > s.goal.rounds) { s.over = 'win'; clearEchoes(s); ev.push({ t: 'over', result: 'win' }); return; }
       if (s.waves?.length) spawnWave(s, ev);
+      delete s.abyssEntryHits;
+      if (s.units.some((x) => x.abisal)) {
+        abyssRound(s, ev);
+        checkOver(s, ev);
+        if (s.over) return;
+      }
       tickMarks(s, undefined, ev);
       forestRound(s, ev);
       if (ashHasCore(s)) {
@@ -727,6 +743,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     const u = getUnit(s, s.order[s.turn]!)!;
     if (!alive(u)) continue;
     delete s.catacombPoolHits;
+    delete s.abyssEntryHits;
     if (u.catacomb) {
       u.catacomb.turns = (u.catacomb.turns ?? 0) + 1;
       delete u.catacomb.counter;
@@ -813,7 +830,10 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     // Red de implosión: empezar el turno dentro de una conexión enemiga hace su daño
     netHit(s, u, ev);
     if (!alive(u) || s.over) continue;
-    u.ap = Math.max(0, u.maxAp + u.apMod);
+    u.ap = upcomingAp(u);
+    delete u.abyssDrain;
+    delete u.abyssHaste;
+    tick(u, 'abyssInfection');
     u.mp = Math.max(0, u.maxMp + u.mpMod - (u.statuses.slow?.stacks ?? 0));
     if (u.statuses.haste) { const n = u.statuses.haste.stacks; u.ap += 1; u.mp += n; ev.push({ t: 'drain', unit: u.id, ap: 1, mp: n }); }
     u.apMod = 0;
@@ -921,6 +941,8 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
     }
     if (springSnare(s, u, ev)) { u.mp = 0; break; }
     if (stepOn(s, u, ev)) { u.mp = 0; break; }
+    const exit = abyssExit(s, p);
+    if (exit) { relocateAbyss(s, u, exit, ev); break; }
     // los héroes se quedan pegados en los charcos: pierden el resto de PM
     if (u.team === 'hero' && s.puddles.includes(key(p)) && !s.obstacles.includes(key(p))) {
       u.mp = 0;
@@ -928,7 +950,7 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
       break;
     }
   }
-  if (phasing) while (walked.length && !same(walked.at(-1)!, u.pos)) walked.pop();
+  if (phasing && !ev.some((e) => e.t === 'move' && e.unit === u.id)) while (walked.length && !same(walked.at(-1)!, u.pos)) walked.pop();
   ev.unshift({ t: 'move', unit: u.id, path: walked, walk: true });
   if (!alive(u) && !s.over) beginNext(s, ev);
   return { ok: true, events: ev };
@@ -954,7 +976,7 @@ function tacklersAt(s: CombatState, u: Unit, pos: Pos): number {
  * Previsualización de un movimiento: el camino que seguiría `u` hasta `to`, las casillas al salir de las cuales
  * perdería PM por placaje (`tackled`) y hasta dónde llegaría de verdad (`stop`).
  */
-export function movePreview(s: CombatState, u: Unit, to: Pos): { path: Pos[]; tackled: Pos[]; stop: number } | null {
+export function movePreview(s: CombatState, u: Unit, to: Pos): { path: Pos[]; tackled: Pos[]; stop: number; portal?: Pos } | null {
   const phasing = !!u.catacomb && u.kind === 'espectro';
   const reach = reachable(s, u.pos, u.mp, phasing, hasTrait(u, 'ghost'));
   if (!isFree(s, to) || !reach.cost.get(key(to))) return null;
@@ -974,6 +996,8 @@ export function movePreview(s: CombatState, u: Unit, to: Pos): { path: Pos[]; ta
       if (s.catacombHazards?.some((h) => h.kind === 'pit' && same(h.pos, pos))) mp--;
       if (u.owner !== null && !u.forestRoot && (s.marks ?? []).some((m) => m.kind === 'forest-web' && m.team !== u.team && same(m.pos, pos))) mp = 0;
     }
+    const portal = same(pos, next) && mp >= 0 ? abyssExit(s, next) : undefined;
+    if (portal) return { path: path.slice(0, i + 1), tackled, stop: i + 1, portal };
     if (mp <= 0 && i < path.length - 1) { stop = i + 1; break; }
   }
   return { path, tackled, stop };
@@ -1015,6 +1039,7 @@ function stepOn(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
   if (!alive(u) || s.over) return true;
   let stop = false;
   ashStep(s, u, ev);
+  if (alive(u) && !s.over) abyssStep(s, u, ev);
   if (!alive(u) || s.over) return true;
   // terreno: raíces venenosas y casillas en llamas
   const here = key(u.pos);
@@ -1256,7 +1281,7 @@ function chainPartner(s: CombatState, u: Unit, t: Unit): Unit | undefined {
 }
 
 /** Un paso de `t` hacia `to` (si la casilla está libre). */
-function stepToward(s: CombatState, t: Unit, to: Pos, ev: GameEvent[]): void {
+export function stepToward(s: CombatState, t: Unit, to: Pos, ev: GameEvent[]): void {
   if (!alive(t) || dist(t.pos, to) === 0) return;
   const [dx, dy] = dirOf(t.pos, to);
   const p = { x: t.pos.x + dx, y: t.pos.y + dy };
@@ -1266,6 +1291,18 @@ function stepToward(s: CombatState, t: Unit, to: Pos, ev: GameEvent[]): void {
   ev.push({ t: 'push', unit: t.id, to: { ...p } });
   springSnare(s, t, ev);
   stepOn(s, t, ev);
+}
+
+export function relocateAbyss(s: CombatState, u: Unit, to: Pos, ev: GameEvent[]): void {
+  u.pos = { ...to };
+  ev.push({ t: 'move', unit: u.id, path: [{ ...to }] });
+  if (s.traps.includes(key(to))) { ev.push({ t: 'trap', unit: u.id }); hurt(s, u, TRAP_DMG, ev, 'trap', { pierce: true }); }
+  if (!alive(u) || s.over) return;
+  if (s.marks?.some((m) => m.kind === 'node')) circuitStep(s, u, to, CCTX, ev);
+  if (!alive(u) || s.over) return;
+  if (s.marks?.some((m) => m.kind === 'orb')) astralStep(s, u, to);
+  stepBlessings(s, u, ev);
+  if (!springSnare(s, u, ev)) stepOn(s, u, ev);
 }
 
 /** Linterna de tu bando pegada a ti (también en diagonal). */
@@ -1346,6 +1383,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     if (!alive(u) && !s.over) beginNext(s, ev);
     return { ok: true, events: ev };
   }
+  abyssCast(s, u, base, at, ev);
+  const charges = def.id === 'e_a_rayo' ? u.abisal?.charges ?? 0 : 0;
+  if (charges && u.abisal) delete u.abisal.charges;
   const cost = apCost(u, def.id, s);
   if (!slotUsed.free && (u.discount ?? 0) > 0) u.discount = 0;
   if (slotUsed.charges === undefined) u.firstCast = true;
@@ -1413,6 +1453,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     const cell = behindCell(s, u, t0)!;
     u.pos = cell;
     ev.push({ t: 'blink', unit: u.id, to: { ...cell } });
+    abyssStep(s, u, ev);
+    if (!alive(u) || s.over) { if (!s.over) beginNext(s, ev); return { ok: true, events: ev }; }
     u.behindNow = true;
     // Cuchillas gemelas: el siguiente ataque cuerpo a cuerpo de este turno hace sangrar
     if (hasTrait(u, 'gemelas')) u.twinBlades = true;
@@ -1426,6 +1468,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     if (!same(cell, u.pos)) {
       u.pos = cell;
       ev.push({ t: 'move', unit: u.id, path: [{ ...cell }] });
+      abyssStep(s, u, ev);
+      if (!alive(u) || s.over) { if (!s.over) beginNext(s, ev); return { ok: true, events: ev }; }
     }
   }
   if (def.selfDmg) u.hp = Math.max(1, u.hp - def.selfDmg);
@@ -1483,6 +1527,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     sh.pos = from;
     ev.push({ t: 'blink', unit: u.id, to: { ...u.pos } }, { t: 'markMove', kind: 'shadow', from: { ...u.pos }, to: { ...from } });
     springSnare(s, u, ev);
+    abyssStep(s, u, ev);
+    if (!alive(u) && !s.over) beginNext(s, ev);
     return { ok: true, events: ev };
   }
   if (def.lanternJump) {
@@ -1491,6 +1537,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     u.pos = { ...cell };
     ev.push({ t: 'blink', unit: u.id, to: { ...cell } });
     u.spells = u.spells.filter((sp) => sp.id !== def.id);
+    abyssStep(s, u, ev);
+    if (!alive(u) || s.over) { if (!s.over) beginNext(s, ev); return { ok: true, events: ev }; }
     // Faro de las sombras: quien toma la linterna se cura
     if (hasTrait(o, 'faro')) heal(u, 10, ev);
     return { ok: true, events: ev };
@@ -1509,6 +1557,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     if (def.teleport) {
       u.pos = { ...at }; ev.push({ t: 'blink', unit: u.id, to: { ...at } });
       intercept(s,u,TCTX,ev);
+      if (alive(u) && !s.over) abyssStep(s, u, ev);
       if (!alive(u) || s.over) { if (!s.over) beginNext(s,ev); return {ok:true,events:ev}; }
     }
     if (def.followUp) {
@@ -1572,7 +1621,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   // Singularidad: cuadrado de 2×2
   const square2 = def.special === 'singularity' ? [at, { x: at.x + 1, y: at.y }, { x: at.x, y: at.y + 1 }, { x: at.x + 1, y: at.y + 1 }] : [];
   const lane = def.line ? lineCells(u.pos, at) : def.cone ? coneCells(u.pos, at, def.cone) : [];
-  const inArea = (p: Pos): boolean => !!def.area && (def.square ? Math.max(Math.abs(p.x - at.x), Math.abs(p.y - at.y)) : dist(p, at)) <= def.area;
+  const inArea = (p: Pos): boolean => def.id === 'e_a_impacto' ? dist(p, u.pos) === 1 : !!def.area && (def.square ? Math.max(Math.abs(p.x - at.x), Math.abs(p.y - at.y)) : dist(p, at)) <= def.area;
   const targets = s.units.filter((t) => alive(t) && t.team === wantTeam && (t === main || inArea(t.pos) || lane.some((p) => same(p, t.pos)) || square2.some((p) => same(p, t.pos)) || (def.special === 'gravity' && dist(t.pos, at) <= 2)));
   // Convergencia letal: la Sombra se lanza junto al objetivo; si lo flanqueáis por lados opuestos, críticos
   let flank = false;
@@ -1647,7 +1696,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const pen = hasTrait(u, 'titanico') && furyBefore > 80 && melee ? 0.2 : 0;
       const pack = hasTrait(u, 'pack') ? s.units.filter((o) => o !== u && o.team === u.team && alive(o) && hasTrait(o, 'pack')).length * PACK_BONUS : 0;
       const fury = hasTrait(u, 'enrage') && u.hp < u.maxHp / 2 ? ENRAGE_POWER : 0;
-      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t) + forestDamage(s, u, t, def.id) + ashBonus(u, t) + (ashWeapon ? 4 : 0)) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
+      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t) + forestDamage(s, u, t, def.id) + ashBonus(u, t) + abyssBonus(u, def.id, charges) + (ashWeapon ? 4 : 0)) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
       // Lanza resonante: +4 contra enemigos sobre o junto a un glifo tuyo
       const lres = def.id === 'r_lanza' && hasTrait(u, 'lanzares') && marksOf(s, 'glyph', u.id).some((m) => dist(m.pos, t.pos) <= 1) ? 4 : 0;
       // G3.4: daño extra contra objetivos con un estado concreto (Flecha ígnea contra quemados…); G3.3: Distancia letal
@@ -1664,6 +1713,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       }
       if (ashWeapon && def.status?.kind !== 'burn' && !pass && alive(t) && (got > 0 || t.shield < shieldBefore)) addStatus(t, 'burn', 2, 1, ev);
       if (u.catacomb?.hunger) delete u.catacomb.hunger;
+      if (!pass && def.id === 'e_a_mordisco' && (got > 0 || t.shield < shieldBefore)) abyssInfect(s, t, ev);
       // Runas: efectos sobre cada objetivo del golpe principal (una vez por objetivo)
       if (!pass) onRuneHit(s, u, t, def, got, FX, ev, shieldBefore);
       // Munición incendiaria: el disparo con el cargador lleno quema
@@ -1810,6 +1860,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       if (!isFree(s, n)) break;
       u.pos = n;
       ev.push({ t: 'push', unit: u.id, to: { ...n } });
+      abyssStep(s, u, ev);
+      if (!alive(u) || s.over) { if (!s.over) beginNext(s, ev); return { ok: true, events: ev }; }
     }
   }
   if (def.selfShield && alive(u)) {

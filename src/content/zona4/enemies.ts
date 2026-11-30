@@ -1,6 +1,13 @@
 // Zona 4: El Abismo. Enemigos.
 import type { EnemyDef } from '../enemies';
 
+export const ABYSS_ENEMIES: Record<string, string[]> = {
+  vacio: ['e_a_corte'], ojo: ['e_a_rayo'], devorador: ['e_a_mandibula'],
+  heraldo: ['e_a_pulso', 'e_a_aceleracion', 'e_a_barrera'],
+  larva: ['e_a_mordisco'], guardian: ['e_a_impacto'],
+  centinela: ['e_a_espada'], mimico: ['e_a_garra'],
+};
+
 export const ZONA4_ENEMIES: Record<string, EnemyDef> = {
   vacio: { id: 'vacio', name: 'Errante del vacío', hp: 38, armor: 0, ap: 3, mp: 4, initiative: 18, ai: 'melee', spell: 'e_zarpa', resist: { shadow: 75, holy: -40 }, traits: ['blink', 'ghost', 'hunter'] },
   ojo: { id: 'ojo', name: 'Ojo del abismo', hp: 34, armor: 0, ap: 3, mp: 2, initiative: 14, ai: 'ranged', spell: 'e_mirada', resist: { shadow: 60, holy: -40 } },

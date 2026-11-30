@@ -5,7 +5,7 @@ import type { Element, Pos } from '../core/state';
 import { ZONA1_ENEMIES } from './zona1/enemies';
 import { FOREST_ENEMIES, ZONA2_ENEMIES } from './zona2/enemies';
 import { ASH_ENEMIES, ZONA3_ENEMIES } from './zona3/enemies';
-import { ZONA4_ENEMIES } from './zona4/enemies';
+import { ABYSS_ENEMIES, ZONA4_ENEMIES } from './zona4/enemies';
 
 export interface EnemyDef {
   id: string;
@@ -85,6 +85,7 @@ export interface EnemyOpts {
   catacombs?: boolean;
   forest?: boolean;
   ash?: boolean;
+  abisal?: boolean;
 }
 
 /** Crea un enemigo, escalado por profundidad dentro de la zona (0 = primera sala) y, si es élite o jefe, por jugadores. */
@@ -121,6 +122,12 @@ export function makeEnemy(id: string, pos: Pos, depth = 0, players = 1, opts: En
     u.ash = {};
     u.traits = undefined;
     u.spells = ash.map((sid) => ({ id: sid, cd: 0 }));
+  }
+  const abisal = opts.abisal && ABYSS_ENEMIES[id];
+  if (abisal) {
+    u.abisal = {};
+    u.traits = undefined;
+    u.spells = abisal.map((sid) => ({ id: sid, cd: 0 }));
   }
   const names: string[] = [];
   for (const a of opts.affixes ?? []) {

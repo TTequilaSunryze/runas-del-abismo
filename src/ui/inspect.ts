@@ -1,6 +1,7 @@
 // Ficha de unidad en combate (clic en una miniatura del orden de turnos o en el tablero) y explicación de los estados.
 // Todo sale del catálogo único de estados (core/statuses) y del estado del combate: aquí no se decide nada del juego.
 import { DOOM_PCT, DOT, REGEN_PER, RESONANCE_AT, RESONANCE_DMG, STATUSES } from '../core/statuses';
+import { abyssUnitNotes } from '../core/combat/abyss';
 import { essenceNeed, furyCrit, furyPower, spellOf } from '../core/combat/engine';
 import { RUNES } from '../core/runes';
 import type { CombatState, StatusKind, Unit } from '../core/state';
@@ -91,6 +92,7 @@ export function turnForecast(u: Unit): string {
  * y (héroes) runas equipadas. Sirve para aliados, enemigos, uno mismo y cadáveres.
  */
 export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
+  const notes = abyssUnitNotes(c, u);
   const run = ui.session?.run;
   const alive = u.hp > 0;
   const tot = Math.max(u.maxHp, u.hp + u.shield);
@@ -111,6 +113,7 @@ export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
   ${res.length ? `<div class="sm">${res.join(' · ')}</div>` : ''}
   <div class="lbl">Estados <span class="dim">${sts.length}</span></div>
   ${sts.length ? `<div class="ustlist">${sts.map(([k, v]) => `<div class="ust" style="--st:${STATUSES[k]?.color ?? '#ccc'}">${statusGi(k, STATUSES[k]?.icon ?? '•', 'big')}<div><b>${esc(STATUSES[k]?.name ?? k)}</b>${v.stacks > 1 && STATUSES[k]?.stack === 'add' ? ` <i>×${v.stacks}</i>` : ''} <span class="dim sm">· ${v.turns} turno${v.turns === 1 ? '' : 's'}</span><div class="sm">${esc(STATUSES[k]?.text ?? '')}</div>${alive ? `<div class="sm">${statusNow(u, k)}</div>` : ''}</div></div>`).join('')}</div>` : '<div class="dim sm">Sin estados.</div>'}
+  ${alive && notes.length ? '<div class="lbl">Intenciones</div>' + notes.map((note) => '<div class="sm">' + esc(note) + '</div>').join('') : ''}
   ${alive ? turnForecast(u) : ''}
   ${(u.traits ?? []).some((t) => TRAIT_TEXT[t]) ? `<div class="lbl">Rasgos</div>${(u.traits ?? []).filter((t) => TRAIT_TEXT[t]).map((t) => `<div class="sm">· ${esc(TRAIT_TEXT[t]!)}</div>`).join('')}` : ''}
   ${spells.length ? `<div class="lbl">Habilidades</div><div class="uspells">${spells.map((d) => `<span ${tip(spellTip(d))}>${spellIcon(d, false)}</span>`).join('')}</div>` : ''}

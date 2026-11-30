@@ -1,5 +1,6 @@
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
+import { ABYSS_FRACTURE, ABYSS_INTENT, ABYSS_PORTAL, ABYSS_SINGULARITY, ABYSS_WATCH, abyssIntentCells, abyssUnitNotes } from '../core/combat/abyss';
 import { ASH_CORE, ASH_INTENT, ASH_TERRAIN, ashBurnBonus } from '../core/combat/ash';
 import { FOREST_TERRAIN } from '../core/combat/forest';
 import { challengeTarget, cryptProtected } from '../core/combat/catacombs';
@@ -13,7 +14,7 @@ import { prisonMarked } from '../core/combat/prison';
 import type { TacticalOpts } from '../core/combat/tacticalTypes';
 import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } from '../core/combat/metamorphosis';
 import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, canProgram, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
-import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
+import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, upcomingAp, usableMp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
 import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf, relocationPlan, relocationStamp } from '../core/combat/circuits';
 import { astralPlan } from '../core/combat/astral';
@@ -1745,6 +1746,39 @@ export class Board {
         g.strokeStyle = 'rgba(140,210,255,.45)'; g.setLineDash([4, 4]); g.strokeRect(m.pos.x * TILE + 3, m.pos.y * TILE + 3, TILE - 6, TILE - 6); g.setLineDash([]);
       } else if (m.kind === 'smoke') {
         for (let i = 0; i < 4; i++) { const a = now / 900 + i * 1.6 + m.id; g.fillStyle = 'rgba(150,120,190,.32)'; g.beginPath(); g.arc(cx + Math.cos(a) * 9, (m.pos.y + 0.5) * TILE + Math.sin(a) * 6, TILE * 0.24, 0, 6.3); g.fill(); }
+      } else if (m.kind === ABYSS_FRACTURE || m.kind === ABYSS_PORTAL || m.kind === ABYSS_SINGULARITY) {
+        g.save();
+        g.translate(cx, cy);
+        g.lineWidth = 3;
+        g.globalAlpha = 0.85;
+        g.strokeStyle = m.kind === ABYSS_PORTAL ? '#52D9D0' : '#B78AFF';
+        g.fillStyle = m.kind === ABYSS_SINGULARITY ? '#100B1C' : '#252038';
+        g.beginPath();
+        if (m.kind === ABYSS_FRACTURE) {
+          g.strokeStyle = '#713AC2';
+          g.moveTo(-16, -13); g.lineTo(-4, -4); g.lineTo(-11, 3); g.lineTo(6, 3); g.lineTo(17, 14);
+          g.moveTo(-4, -4); g.lineTo(7, -14); g.moveTo(6, 3); g.lineTo(15, -2);
+          g.stroke();
+          g.lineWidth = 1;
+          g.strokeStyle = '#B78AFF'; g.stroke();
+        } else {
+          g.arc(0, 0, (m.kind === ABYSS_PORTAL ? 14 : 16) * pulse, 0, Math.PI * 2);
+          g.fill(); g.stroke();
+          g.rotate(now / (m.kind === ABYSS_PORTAL ? 600 : -500));
+          g.setLineDash([5, 5]); g.beginPath(); g.arc(0, 0, 20, 0, Math.PI * 2); g.stroke();
+        }
+        g.restore();
+      } else if (m.kind === ABYSS_INTENT || m.kind === ABYSS_WATCH) {
+        g.save();
+        g.lineWidth = 2;
+        g.setLineDash([5, 3]);
+        g.strokeStyle = m.kind === ABYSS_WATCH ? '#C6A46B' : '#B78AFF';
+        g.fillStyle = m.kind === ABYSS_WATCH ? '#C6A46B24' : '#713AC24D';
+        for (const p of abyssIntentCells(c, m)) {
+          g.fillRect(p.x * TILE + 5, p.y * TILE + 5, TILE - 10, TILE - 10);
+          g.strokeRect(p.x * TILE + 5, p.y * TILE + 5, TILE - 10, TILE - 10);
+        }
+        g.restore();
       } else if (m.kind === ASH_TERRAIN) {
         const molten = m.sub === 'molten';
         const x = m.pos.x * TILE, y = m.pos.y * TILE;
@@ -2069,6 +2103,11 @@ export class Board {
             g.beginPath(); g.moveTo(a.x * TILE + TILE / 2, a.y * TILE + TILE / 2); g.lineTo(b.x * TILE + TILE / 2, b.y * TILE + TILE / 2); g.stroke();
           }
           g.setLineDash([]);
+          if (pv.portal) {
+            fill(pv.portal, '#52D9D033');
+            g.strokeStyle = '#52D9D0'; g.lineWidth = 3;
+            g.strokeRect(pv.portal.x * TILE + 8, pv.portal.y * TILE + 8, TILE - 16, TILE - 16);
+          }
           if (pv.stop < pv.path.length) { const e = pv.path[Math.max(0, pv.stop - 1)] ?? me.pos; g.fillStyle = '#ff4a4a'; g.font = 'bold 14px ui-monospace, monospace'; g.textAlign = 'center'; g.fillText('✋', e.x * TILE + TILE / 2, e.y * TILE + 16); }
         }
       }
@@ -2181,6 +2220,11 @@ export class Board {
       if (challenged.has(u.id) || hunted.has(u.id) || ashBurnBonus(c, u) || u.catacomb?.petrified || u.catacomb?.counter) {
         g.strokeStyle = ashBurnBonus(c, u) ? '#ff9065' : hunted.has(u.id) ? '#fa9388' : challenged.has(u.id) ? '#ffd267' : u.catacomb?.petrified ? '#b7c4ce' : '#9cb9fb';
         g.lineWidth = 3; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.44, 11, 0, 0, 6.3); g.stroke();
+      }
+      if (u.abisal?.summon || (u.kind === 'mimico' && u.abisal)) {
+        const tint = u.abisal.summon ? '#52D9D0' : '#C6A46B';
+        g.strokeStyle = tint;
+        g.lineWidth = 2; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.36, 8, 0, 0, Math.PI * 2); g.stroke();
       }
       const moving = s.x !== u.pos.x || s.y !== u.pos.y;
       const model = isModel(lookKind(u));
@@ -2524,6 +2568,14 @@ export class Board {
         const text = m.sub === 'molten' ? 'Fundido · 6 de daño de fuego y Quemadura' : 'Ardiente · 4 de daño de fuego';
         L.push([text + ' al entrar · ' + m.turns + ' r.', '#ffc071']);
       }
+      if (same(m.pos, h)) {
+        if (m.kind === ABYSS_FRACTURE) L.push(['Fractura · 5 de daño al entrar · ' + m.turns + ' r.', '#B78AFF']);
+        if (m.kind === ABYSS_PORTAL && m.c) L.push(['Portal · destino ' + (m.c.x + 1) + ', ' + (m.c.y + 1) + (unitAt(c, m.c) ? ' · ocupado' : '') + ' · ' + m.turns + ' r.', '#52D9D0']);
+        if (m.kind === ABYSS_SINGULARITY) L.push(['Singularidad · atrae en radio 2 al final de ronda · ' + m.turns + ' r.', '#B78AFF']);
+      }
+      if (m.kind === ABYSS_INTENT && abyssIntentCells(c, m).some((p) => same(p, h))) {
+        L.push([SPELLS[m.sub ?? '']!.name + ' · próximo turno', '#B78AFF']);
+      }
       const terrain = FOREST_TERRAIN[m.kind];
       if (terrain && same(m.pos, h)) L.push([terrain.name + ' · ' + m.turns + ' r.', terrain.color]);
     }
@@ -2538,7 +2590,7 @@ export class Board {
       const res = !FEATURES.resistances ? '' : Object.entries(u.resist ?? {}).filter(([, v]) => v).map(([k, v]) => (v! > 0 ? `Resiste ${ELEMENT_NAME[k]} ${v}%` : `Débil a ${ELEMENT_NAME[k]} ${-v!}%`)).join(' · ');
       // PA y PM: los de ahora si es su turno; si no, los que tendrá en su próximo turno (con lo que le han quitado)
       const isCur = current(c)?.id === u.id;
-      const apNow = isCur ? u.ap : Math.max(0, u.maxAp + u.apMod);
+      const apNow = isCur ? u.ap : upcomingAp(u);
       const mpNow = isCur ? u.mp : Math.max(0, u.maxMp + u.mpMod - (u.statuses.slow?.stacks ?? 0));
       const armorNow = Math.max(0, u.armor - (u.statuses.exposed?.stacks ?? 0));
       const tk = me && u.team !== me.team && u.ai !== 'pillar' ? ` · Placaje ${u.tackle ?? 0}` : '';
@@ -2559,6 +2611,7 @@ export class Board {
         if (a.forest?.intent?.target === u.id) L.push(['Acecho · dos aliados adyacentes cancelan el salto', '#fa9388']);
         if (a.forest?.linked?.id === u.id && c.round < a.forest.linked.until && dist(a.pos, u.pos) <= 4) L.push(['Vínculo de savia · +5 PV al iniciar turno', '#b3e76a']);
       }
+      for (const note of abyssUnitNotes(c, u)) L.push([note, '#B78AFF']);
       if (u.ash?.weapon) L.push(['Arma incandescente · +4 de daño y Quemadura en el próximo ataque', '#ffc071']);
       if (u.ash?.stacks) L.push([(u.kind === 'ascua' ? 'Calor' : 'Ira de las cenizas') + ' · ' + u.ash.stacks + '/3', '#ffc071']);
       if (ashBurnBonus(c, u)) L.push(['Condena ardiente · +3 al daño periódico de Quemadura', '#ff9065']);

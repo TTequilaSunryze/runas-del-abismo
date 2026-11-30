@@ -237,6 +237,7 @@ export interface RunState extends RngBox {
   catacombs?: 1;
   forest?: 1;
   ash?: 1;
+  abisal?: 1;
   /** zona actual (0 a 2) */
   zone: number;
   /** combates ganados en esta zona: marca la dificultad de sus enemigos */
@@ -376,7 +377,7 @@ export function dailyOf(date: string): { seed: number; mods: string[] } {
 export function newRun(code: string, seed: number, players: NewHero[], opts: RunOpts = {}): RunState {
   const daily = opts.daily ? dailyOf(opts.daily) : null;
   const run: RunState = {
-    version: 9, catacombs: 1, forest: 1, ash: 1, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
+    version: 9, catacombs: 1, forest: 1, ash: 1, abisal: 1, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
     bossPick: [], abyss: !daily && !!opts.abyss, allies: [], omen: null, nextOmen: null, cage: null, ready: {}, stamp: 0,
     unlocked: [...new Set(opts.unlocked ?? [])], flags: [],
     zone: 0, zoneFight: 0, rng: (daily?.seed ?? seed) >>> 0, seed0: (daily?.seed ?? seed) >>> 0, fight: 0, step: 0, map: [], links: [], at: -1, trail: [], phase: 'map', kind: 'combat', combat: null,
@@ -830,10 +831,12 @@ function enemyList(run: RunState): string[] {
     : undefined;
   const list: string[] = [];
   const forest = run.zone === 1 && run.forest === 1;
+  const abisal = run.zone === 3 && run.abisal === 1;
   const control = ['tejedora', 'ent'];
   while (list.length < Math.max(1, count)) {
     const candidates = forest ? pool.filter((id) => !control.includes(id) ||
-      list.filter((other) => control.includes(other)).length < (n === 1 ? 1 : 2)) : choices;
+      list.filter((other) => control.includes(other)).length < (n === 1 ? 1 : 2))
+      : abisal ? pool.filter((id) => id !== 'heraldo' || !list.includes(id)) : choices;
     const fresh = candidates?.filter((id) => !list.includes(id));
     list.push(pick(run, fresh?.length ? fresh : candidates ?? pool));
   }
@@ -1154,7 +1157,8 @@ function enemyOpts(run: RunState, id: string, first: boolean) {
   const z = zoneOf(run);
   const boost = zoneBoost(run);
   const affixes: string[] = [];
-  const all = Object.keys(AFFIXES);
+  const abisal = run.abisal === 1 && run.zone === 3 && run.kind !== 'boss';
+  const all = Object.keys(AFFIXES).filter((a) => !(abisal && a === 'escindido'));
   if (run.kind === 'elite' && first && z.elites.includes(id)) {
     const cursed = run.flags.includes('cursed_elite');
     if (cursed) run.flags = run.flags.filter((f) => f !== 'cursed_elite');
@@ -1173,6 +1177,7 @@ function enemyOpts(run: RunState, id: string, first: boolean) {
     catacombs: run.catacombs === 1 && run.zone === 0 && run.kind !== 'boss',
     forest: run.forest === 1 && run.zone === 1 && run.kind !== 'boss',
     ash: run.ash === 1 && run.zone === 2 && run.kind !== 'boss',
+    abisal,
     laterList: run.kind !== 'boss' && run.zoneFight >= 1,
     hpMul: escort * (1 + (id === bossOf(run).id && boost > 0 ? boost * BOSS_BOOST : boost) + pactEnemyHp(run.pact, strong) + (run.mods.includes('riesgo') ? 0.12 * Math.min(3, run.zone) : 0) + (id === bossOf(run).id ? (run.asc >= 6 ? 0.2 : 0) + (run.mods.includes('jefes') ? 0.3 : 0) + (run.flags.includes(`g2_carga_${run.zone}`) ? 0.25 : 0) - (run.flags.includes(weakBossFlag(run.zone)) ? WEAK_BOSS : 0) : (run.flags.includes('g4_sangre') ? SANGRE_HP : 0))),
     power: boost * 5 + (run.flags.includes('g4_sangre') && id !== bossOf(run).id ? SANGRE_POWER : 0) + (run.mods.includes('frenesi') ? 1 : 0) + (run.mods.includes('riesgo') ? Math.min(3, run.zone) : 0) + pactEnemyPower(run.pact),
@@ -2017,7 +2022,7 @@ function labHeroes(run: RunState): UnitSpec[] {
 /** Vida y daño base de un enemigo en una expedición (zona, ascensión y jugadores), sin retos ni pactos. */
 export function zoneOpts(zone: number, asc: number, players: number, id: string): EnemyOpts {
   const boost = zoneBoost({ zone, asc, heroes: { length: players } as RunState['heroes'] }), boss = ENEMIES[id]?.ai === 'boss';
-  return { catacombs: zone === 0, forest: zone === 1, ash: zone === 2, hpMul: Math.max(0.3, 1 + (boss && boost > 0 ? boost * BOSS_BOOST : boost)), power: boost * 5 };
+  return { catacombs: zone === 0, forest: zone === 1, ash: zone === 2, abisal: zone === 3 && !boss, hpMul: Math.max(0.3, 1 + (boss && boost > 0 ? boost * BOSS_BOOST : boost)), power: boost * 5 };
 }
 /** Vida y daño de los enemigos invocados en el laboratorio según la zona y la ascensión elegidas. */
 const labOpts = (run: RunState, id: string): EnemyOpts => zoneOpts(run.zone, run.asc, run.heroes.length, id);

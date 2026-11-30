@@ -57,6 +57,7 @@ export const REGEN_PER = 3;
 export const THERMAL_DMG = 6;
 
 export const STATUSES: Record<StatusKind, StatusInfo> = {
+  abyssInfection: S('abyssInfection', 'Infección abisal', '✦', '#b78aff', 'mark', true, 'add', 3, 'La tercera carga inflige 10 de daño y abre una fractura. Caduca tras dos turnos sin reaplicación.'),
   // ---------- daño progresivo ----------
   burn: S('burn', 'Quemadura', '🔥', '#ff8c3a', 'dot', true, 'add', 5, `${DOT.burn} de daño de fuego al empezar el turno, +${DOT.burnPerStack} por carga extra (máx. 5). Quemar a un objetivo con Escarcha o Congelado provoca Choque térmico.`),
   poison: S('poison', 'Veneno', '☠️', '#7fd36a', 'dot', true, 'add', 10, `${DOT.poison} de daño de veneno por carga al empezar el turno (máx. 10). Con Corrupción, un 50% más.`),

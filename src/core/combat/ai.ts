@@ -1,5 +1,6 @@
 // IA enemiga: apoyo a aliados, rasgos especiales (devorar, alzar muertos), acercarse y atacar.
 // El jefe tiene dos fases, invoca refuerzos y pilares que lo curan.
+import { abyssTurn } from './abyss';
 import { ashTurn } from './ash';
 import { forestPack, forestPrey, forestTurn } from './forest';
 import { SPELLS, type SpellDef } from '../classes/spells';
@@ -782,7 +783,8 @@ export function runAiTurn(s: CombatState, info?: BossInfo): GameEvent[] {
     const result = endTurn(s, u.id);
     return result.ok ? result.events : ev;
   }
-  if (u.ai === 'pillar') pillarTurn(s, u, ev);
+  if (u.abisal) abyssTurn(s, u, ev, () => fight(s, u, SPELLS[u.spells[0]!.id]!, u.ai === 'ranged', ev));
+  else if (u.ai === 'pillar') pillarTurn(s, u, ev);
   else if (u.ai === 'boss') bossTurn(s, u, info, ev);
   else if (u.ai === 'champ') champTurn(s, u, ev);
   else if (u.catacomb) cryptTurn(s, u, ev);

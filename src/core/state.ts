@@ -8,7 +8,7 @@ export interface Pos {
 
 export type Team = 'hero' | 'enemy';
 /** empower: +daño (stacks = %); reach: +alcance; invis: no se le puede apuntar; exposed: -armadura (stacks). */
-export type StatusKind = 'burn' | 'poison' | 'slow' | 'stun' | 'mark' | 'empower' | 'reach' | 'invis' | 'exposed' | 'charm'
+export type StatusKind = 'abyssInfection' | 'burn' | 'poison' | 'slow' | 'stun' | 'mark' | 'empower' | 'reach' | 'invis' | 'exposed' | 'charm'
   | 'vuln' | 'bleed' | 'hobble' | 'guarded' | 'deathmark' | 'verdugo' | 'frenzy' | 'orbita' | 'chained'
   // v15: Arquitecto Rúnico y Pistolero Arcano
   | 'rooted' | 'anchor' | 'silver' | 'smoke' | 'immune' | 'kinetic' | 'prism'
@@ -130,6 +130,29 @@ export interface ForestEnemy {
   growth?: { kind: 'spore' | 'nest'; at: number };
 }
 
+export interface AbyssAttack {
+  from: Pos;
+  at: Pos;
+  damage: [number, number];
+  element?: Element;
+}
+
+export interface AbyssEnemy {
+  turns?: number;
+  ready?: number;
+  opened?: boolean;
+  intent?: { spell: string; at: Pos; target?: number };
+  watch?: { target: number; until: number };
+  charges?: number;
+  fed?: number;
+  fedNext?: number;
+  adaptation?: { category: 'melee' | 'ranged'; count: number };
+  attack?: AbyssAttack;
+  imitation?: AbyssAttack & { pattern: string };
+  summon?: 'egg' | 'minor' | 'echo' | 'reflection';
+  expires?: number;
+}
+
 export interface AshEnemy {
   stacks?: number;
   weapon?: boolean;
@@ -143,6 +166,9 @@ export interface Unit {
   catacomb?: CatacombEnemy;
   forest?: ForestEnemy;
   ash?: AshEnemy;
+  abisal?: AbyssEnemy;
+  abyssDrain?: boolean;
+  abyssHaste?: boolean;
   ashCondemnedUntil?: number;
   /** Queda pendiente de pasar un turno con el efecto y otro de recuperación. */
   forestRoot?: 1 | 2;
@@ -407,6 +433,7 @@ export interface CombatState extends RngBox {
   catacombPoolHits?: number[];
   forestEntryHits?: number[];
   ashEntryHits?: number[];
+  abyssEntryHits?: number[];
   /** marcadores en el suelo (ver BoardMark) */
   marks?: BoardMark[];
   units: Unit[];
