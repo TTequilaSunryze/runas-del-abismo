@@ -12,7 +12,8 @@ import { SPELLS } from '../core/classes/spells';
 import { MAG_MAX, SOULS_PER_ARMOR, SOUL_ARMOR, apCost, current, essenceNeed, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
 import { marksOf } from '../core/combat/marks';
 import { ASTRAL, isAstralUnit, maxOrbs, orbsOfOwner } from '../core/combat/astral';
-import { BULLETS, BULLET_INFO, drumCap, drumOf, isBullet, isDrumUnit, nextFusion, turnFree, type Bullet } from '../core/combat/drum';
+import { canProgram, echoCapacity, echoesOf, isEchoUnit } from '../core/combat/shadowEchoes';
+import { BULLETS, BULLET_INFO, drumCap, drumOf, isBullet, isDrumUnit, nextFusion, type Bullet } from '../core/combat/drum';
 import { CIRCUIT, fortressBank, heroDmg, geoBonusReady, isCircuitUnit, maxNodes, nodesOf } from '../core/combat/circuits';
 import type { CombatState, Unit } from '../core/state';
 import { OMENS } from '../content/modes';
@@ -302,13 +303,18 @@ export function combatScreen(events: GameEvent[]): void {
     ui.board?.destroy();
     ui.board = new Board(document.getElementById('cv') as HTMLCanvasElement, s);
     ui.board.onSelect = () => ui.rerender();
-    // Pistolero 2.0: la munición elegida viaja con el lanzamiento y la selección se vacía
+    ui.ammo = []; ui.ammoSlot = -1;
+    ui.board.castPreview = () => {
+      const caster = s.myUnit(), id = ui.board?.sel;
+      return caster && id ? drumSelection(caster, id) : {};
+    };
     ui.board.castExtra = () => {
-      const out = { ...(ui.ammo.length ? { ammo: [...ui.ammo] } : {}), ...(ui.ammoSlot >= 0 ? { slot: ui.ammoSlot } : {}) };
-      ui.ammo = []; ui.ammoSlot = -1;
+      const caster = s.myUnit(), id = ui.board?.sel;
+      const out = caster && id ? drumSelection(caster, id) : {};
+      if (caster && id && ammoLimit(caster, id)) ui.ammo = [];
+      if (id === 'p2_recarga') ui.ammoSlot = -1;
       return out;
     };
-    ui.board.castPreview = () => ({ ...(ui.ammo.length ? { ammo: ui.ammo.filter(isBullet) } : {}), ...(ui.ammoSlot >= 0 ? { slot: ui.ammoSlot } : {}) });
     ui.board.onInspect = (id) => { inspectId = id; ui.rerender(); };
     installCamera(document.getElementById('cstage')!);
     installLogWin(document.getElementById('clogwin')!);
@@ -362,18 +368,26 @@ export function combatScreen(events: GameEvent[]): void {
   const endBtn = deploying
     ? `<button class="pri endturn ${ready ? 'done' : 'glow'}" data-act="deployready" ${ready || !me ? 'disabled' : ''}>${ready ? '✔ Listo' : '¡Listo!'}<small>(E)</small></button>`
     : `<button class="pri endturn ${myTurn ? 'glow' : ''}" data-act="end" ${myTurn ? '' : 'disabled'}>${myTurn ? 'Pasar turno' : 'Esperando…'}<small>(E)</small></button>`;
-  document.getElementById('hud')!.innerHTML = me
-    ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}<i><em style="width:${Math.max(0, Math.min(100, me.hp / Math.max(1, me.maxHp) * 100))}%"></em></i><span class="lap">${me.ap} PA</span> · <span class="lmp">${me.mp} PM</span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
+  const itemButtons = me?.spells.filter((sp) => sp.charges !== undefined).map((sp) => {
+    const d = spellOf(me, sp.id)!;
+    const off = !myTurn || (sp.charges ?? 0) <= 0 || me.hp <= 0;
+    return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}>${spellIcon(d, false)}<span class="cost free">0</span><span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`;
+  }).join('') ?? '';
+  const hud = document.getElementById('hud')!;
+  hud.classList.toggle('pixel-combat-hud', !!me);
+  hud.innerHTML = me
+    ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}<i><em style="width:${Math.max(0, Math.min(100, me.hp / Math.max(1, me.maxHp) * 100))}%"></em></i><span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
       <div class="dvital" hidden>${heartSvg(me.hp, me.maxHp, me.shield)}<div class="apmp"><span class="star" ${tip('Puntos de acción: se gastan al lanzar hechizos.')}>${starSvg(me.ap)}</span><span class="dia" ${tip('Puntos de movimiento: cada casilla cuesta 1.')}>${diaSvg(me.mp)}</span></div></div>
+      <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : ''}
       <div class="spellbar">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = spellOf(me, sp.id)!; const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0;
         // Corte de Guadaña: el icono cambia de color con la carga (gris → violeta → magenta con almas)
         const chg = d.special === 'scythe' ? Math.min(3, me.scytheCharge ?? 0) : -1;
         const chgTip = chg >= 0 ? `<div class="sm" style="color:#d88bff">Carga ${chg}/3: +${scytheBonus(me)} de daño</div>` : '';
         return `<button class="sbtn ${board.sel === d.id ? 'on' : ''} ${sp.cd > 0 ? 'cd' : ''} ${chg >= 0 ? `chg${chg}` : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `${chgTip}${sp.cd > 0 ? `<div class="sm bad">Disponible en ${sp.cd} turno(s)</div>` : ''}${d.perTurn ? `<div class="sm ${spent ? 'bad' : 'dim'}">Usado ${sp.uses ?? 0}/${d.perTurn} este turno</div>` : ''}${sp.free ? '<div class="sm good">¡Gratis tras rematar!</div>' : ''}`))}>
           <kbd>${i + 1}</kbd>${spellIcon(d, false)}<span class="cost ${sp.free ? 'free' : ''}">${cost}</span>${d.perTurn ? `<span class="uses">${(d.perTurn - (sp.uses ?? 0))}/${d.perTurn}</span>` : ''}${sp.cd > 0 ? `<span class="cdn">${sp.cd}</span>` : ''}<small>${esc(d.name)}</small></button>`; }).join('')}
-      ${me.spells.some((sp) => sp.charges !== undefined) ? `<span class="itemsep"></span>${me.spells.filter((sp) => sp.charges !== undefined).map((sp) => { const d = spellOf(me, sp.id)!; const off = !myTurn || (sp.charges ?? 0) <= 0 || me.hp <= 0;
-        return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}>${spellIcon(d, false)}<span class="cost free">0</span><span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`; }).join('')}` : ''}</div>
-      <div class="dend">${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}>📍<small>Señalar (G)</small></button>${endBtn}</div>`
+      ${'<span class="sbtn hud-empty-slot" aria-hidden="true"></span>'.repeat(Math.max(0, 6 - me.spells.filter((sp) => sp.charges === undefined).length))}</div>
+      </div>
+      <div class="dend">${itemButtons ? `<div class="hud-items" aria-label="Consumibles">${itemButtons}</div>` : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="hud-ping-glyph" aria-hidden="true">📍</span><small>Señalar (G)</small></button>${endBtn}</div>`
     : '<span class="dim">Estás como espectador en este combate.</span>';
   // salas creadas: texto al entrar (cada jugador lo cierra por su cuenta)
   const introKey = c.story?.intro ? `${run.code}:${run.step}:${run.zone}:${c.story.title}` : '';
@@ -429,10 +443,9 @@ function resourceHtml(c: CombatState, me: Unit): string {
   if (me.fury !== undefined) out.push(`<div class="sm res fury" ${tip('Furia: +20 al golpear, +10 al recibir daño. Cada 40: +1 de daño (máx. +2); cada 20: +6% de crítico. Si pasas un turno sin atacar ni recibir daño, pierdes 20.')}>🔥 Furia <span class="fbar"><i style="width:${me.fury}%"></i></span> ${me.fury}/100 · +${furyPower(me)} daño · +${furyCrit(me)}% crít.</div>`);
   const marked = c.units.filter((u) => u.hp > 0 && u.statuses.deathmark?.from === me.id);
   if (marked.length) out.push(`<div class="sm res bad">☠ Marca de la muerte: ${marked.map((u) => `${esc(u.name.split(' ')[0]!)} guarda ${u.statuses.deathmark!.stacks} (${u.statuses.deathmark!.turns} t.)`).join(' · ')}</div>`);
-  if (me.kind === 'acechador') { const n = marksOf(c, 'shadow', me.id).length; if (n) out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
+  if (me.kind === 'acechador' && !isEchoUnit(me)) { const n = marksOf(c, 'shadow', me.id).length; if (n) out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
   if (me.magazine !== undefined) { const full = me.magazine >= MAG_MAX; out.push(`<div class="sm res mag ${full ? 'good' : ''}" ${tip(`Cargador arcano: cada disparo suma 1 carga. Con ${MAG_MAX}, el siguiente disparo es un crítico seguro con daño elemental extra y vacía el tambor.`)}>🔫 Cargador ${'●'.repeat(me.magazine)}${'○'.repeat(Math.max(0, MAG_MAX - me.magazine))}${full ? ' · ¡próximo disparo crítico!' : ''}</div>`); }
   // Pistolero 2.0: tambor en orden (la primera se dispara antes), siguiente fusión y selección rápida de munición
-  if (isDrumUnit(me)) out.push(drumPanel(c, me));
   // Tejedora 2.0: esferas y la que caduca antes (leído del motor)
   if (isAstralUnit(me)) {
     const os = orbsOfOwner(c, me.id), next = os.length ? Math.min(...os.map((m) => m.turns)) : 0, orbit = os.some((m) => m.sub === 'orbit');
@@ -452,16 +465,71 @@ function resourceHtml(c: CombatState, me: Unit): string {
  * fusión (balas que consume y reacción) y la selección rápida de munición para Recarga, Paso de pólvora, las balas
  * iniciales y la bala que devuelve una fusión. Todo sale del motor (drumOf, drumCap, nextFusion).
  */
-function drumPanel(c: CombatState, me: Unit): string {
+function echoPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): string {
+  const echoes = c.over ? [] : echoesOf(me);
+  const cap = echoCapacity(spellOf(me, 's2_presencia'));
+  const selected = echoes.find((echo) => echo.id === board.shadowPicked);
+  if (!selected) board.shadowPicked = undefined;
+  const def = board.sel ? spellOf(me, board.sel) : undefined;
+  const mode = def && canProgram(def) ? (selected ? 'Programar · sombra ' + (echoes.indexOf(selected) + 1) : 'Ataque directo') : '';
+  const slots = Array.from({ length: cap }, (_, i) => {
+    const echo = echoes[i];
+    if (!echo) return '<span class="echo-slot echo-free" aria-label="Ranura libre">' + spellIcon(SPELLS.s2_presencia!, false) + '</span>';
+    const name = echo.attack ? SPELLS[echo.attack.spell]?.name : echo.decoy ? 'Señuelo' : 'Vacía';
+    const detail = echo.attack ? ` · ${echo.attack.damage.join('–')} daño base` : '';
+    return `<button class="raw echo-slot ${echo.attack ? 'echo-ready' : ''} ${echo.turns === 1 ? 'echo-expiring' : ''}" data-act="echopick"
+      data-id="${echo.id}" aria-pressed="${echo.id === selected?.id}" ${tip(`${esc(name ?? '')}${detail} · ${echo.turns} t.`)}>
+      <span>${i + 1}</span>${spellIcon(SPELLS[echo.attack?.spell ?? 's2_presencia']!, false)}<small>${echo.turns} t.</small></button>`;
+  }).join('');
+  return `<section class="class-mechanic echo-panel"><strong>Ecos de oscuridad <span>${echoes.length}/${cap}</span></strong>
+    <div class="echo-slots">${slots}</div>
+    <small class="echo-summary"><span>${echoes.filter((echo) => echo.attack).length} ataques preparados</span><span>Hora del ocaso · <b>${apCost(me, 's2_ocaso', c)} PA</b></span></small>
+    ${mode && myTurn ? `<small class="echo-mode">${mode}</small>` : ''}</section>`;
+}
+
+function ammoLimit(me: Unit, id: string): number {
+  if (id === 'p2_inicial') return 2;
+  if (id === 'p2_recarga') return spellOf(me, id)?.pureAlchemy && !me.drumPure ? 3 : 2;
+  if (id === 'p2_paso') return 1;
+  if (id === 'p2_fusion' && me.evolutions?.includes('p2_imposible')) return 1;
+  return 0;
+}
+
+function drumSelection(me: Unit, id: string): { ammo?: Bullet[]; slot?: number } {
+  const ammo = ui.ammo.filter(isBullet).slice(0, ammoLimit(me, id));
+  const slot = id === 'p2_recarga' && spellOf(me, id)?.tactical && ui.ammoSlot >= 0 && ui.ammoSlot < drumOf(me).length
+    ? ui.ammoSlot : undefined;
+  return { ...(ammo.length ? { ammo } : {}), ...(slot !== undefined ? { slot } : {}) };
+}
+
+function drumPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): string {
   const d = drumOf(me), defOf = (u: Unit, id: string) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined);
   const cap = drumCap(me, { defOf }), nf = nextFusion(me, defOf(me, 'p2_fusion'));
-  const chip = (b: Bullet, i: number, spent: boolean): string => `<button class="raw drumb ${spent ? 'spent' : ''} ${ui.ammoSlot === i ? 'on' : ''}" data-act="ammoslot" data-id="${i}" style="--bc:${BULLET_INFO[b].color}" ${tip(`<b>${i + 1}. ${BULLET_INFO[b].name}</b>: ${BULLET_INFO[b].text}${spent ? '<br>La consume la siguiente fusión.' : ''}`)}>${BULLET_INFO[b].icon}</button>`;
-  const slots = d.map((b, i) => chip(b, i, !!nf && i < nf.bullets.length)).join('') + '<span class="drumb empty">·</span>'.repeat(Math.max(0, cap - d.length));
-  const pick = BULLETS.map((b) => `<button class="raw drumb pick" data-act="ammo" data-id="${b}" style="--bc:${BULLET_INFO[b].color}" ${tip(`Elegir bala ${BULLET_INFO[b].name}`)}>${BULLET_INFO[b].icon}</button>`).join('');
-  const chosen = ui.ammo.length ? `${ui.ammo.map((b) => BULLET_INFO[b as Bullet]?.icon ?? '').join('')} <button class="raw" data-act="ammoclear" ${tip('Borrar la selección')}>✕</button>` : '<span class="dim">elige al cargar</span>';
-  const fusion = nf ? `${nf.bullets.map((b) => BULLET_INFO[b].icon).join('+')} → <b>${esc(nf.name)}</b>: ${esc(nf.text)}` : 'Fusión: necesitas dos balas';
-  const improv = turnFree(c, me, 'improv') ? ' · Improvisación lista' : '';
-  return `<div class="sm res drum">🧪 Tambor ${d.length}/${cap} <span class="drumrow">${slots}</span>${me.drumWide ? ' · 🔥 fusión ampliada' : ''}</div>
-  <div class="sm res">${fusion}${improv}</div>
-  <div class="sm res">Munición: ${pick} ${chosen}</div>`;
+  const slotMode = myTurn && board.sel === 'p2_recarga' && !!defOf(me, 'p2_recarga')?.tactical;
+  const limit = board.sel ? ammoLimit(me, board.sel) : 0;
+  const ammo = ui.ammo.filter(isBullet);
+  const mark = (b: Bullet): string => `<i class="cartridge cartridge-${b}" title="${BULLET_INFO[b].name}"></i>`;
+  const slots = Array.from({ length: cap }, (_, i) => {
+    const b = d[i], angle = Math.PI * 2 * i / cap;
+    const pos = `--x:${50 + Math.sin(angle) * 32}%;--y:${50 - Math.cos(angle) * 32}%`;
+    const next = board.sel === 'p2_ultima' ? !!b
+      : board.sel === 'p2_fusion' ? i < (nf?.bullets.length ?? 0) : i === 0 && !!b && board.sel !== 'p2_reaccion';
+    const label = `${i + 1}. ${b ? BULLET_INFO[b].name : 'Vacía'}${next ? ' · próxima en salir' : ''}`;
+    return `<button class="drum-slot ${next ? 'drum-next' : ''}" style="${pos}" type="button" data-act="ammoslot"
+      data-id="${i}" aria-label="${label}" ${tip(label)} aria-pressed="${slotMode && ui.ammoSlot === i}"
+      ${slotMode && b ? '' : 'disabled'}><span>${i + 1}</span>${b ? mark(b) : '<i class="cartridge-empty"></i>'}</button>`;
+  }).join('');
+  const picks = BULLETS.map((b) => `<button class="drum-ammo" type="button" data-act="ammo" data-id="${b}"
+    data-limit="${limit || 3}" ${myTurn ? '' : 'disabled'}>${mark(b)}${BULLET_INFO[b].name}</button>`).join('');
+  return `<section class="class-mechanic drum-panel" aria-label="Tambor alquímico">
+    <div class="drum-wheel" style="--drum-art:url(\'${import.meta.env.BASE_URL}icons/pistolero2/tambor.png\')" role="group" aria-label="Cámaras en orden de disparo">${slots}</div>
+    <div class="drum-console">
+      <header><strong>Tambor alquímico</strong><span>${d.length}/${cap}</span></header>
+      <div class="drum-fusion" ${nf ? tip(esc(nf.text)) : ''}>${nf ? `Fusión · <b>${esc(nf.name)}</b>${me.drumWide ? ' · ampliada' : ''}` : 'Fusión · requiere 2 balas'}</div>
+      <div class="drum-picks" role="group" aria-label="Elegir munición">${picks}</div>
+      <div class="drum-queue"><span>${slotMode ? 'Elige una cámara para sustituir' : board.sel === 'p2_fusion' && limit ? 'Bala a recuperar' : limit ? 'Munición para esta habilidad' : 'Munición preparada'}</span>
+        <span class="drum-queue-bullets">${ammo.slice(0, limit || 3).map(mark).join('') || '<span>Por defecto</span>'}</span>
+        ${ammo.length || (slotMode && ui.ammoSlot >= 0) ? '<button class="drum-clear" type="button" data-act="ammoclear" aria-label="Borrar selección">×</button>' : ''}</div>
+    </div>
+  </section>`;
 }

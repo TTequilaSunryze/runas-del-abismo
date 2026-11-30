@@ -140,6 +140,9 @@ const LOOK: Record<string, [string, string]> = {
   o2_singularidad: ['vortex', 'blood'], o2_intercambio: ['twin', 'arcane'], o2_fragmentacion: ['rain', 'shadow'], o2_orbita: ['circle', 'shadow'],
   o2_supernova: ['sun', 'shadow'],
   // Pistolero Arcano 2.0
+  s2_incision: ['star', 'shadow'], s2_presencia: ['twin', 'shadow'], s2_ocaso: ['cloud', 'shadow'],
+  s2_reflejo: ['twin', 'arcane'], s2_paso: ['twin', 'steel'], s2_corte: ['whirl', 'shadow'],
+  s2_lluvia: ['multi', 'arcane'], s2_errante: ['whirl', 'arcane'], s2_sentencia: ['skull', 'shadow'],
   p2_disparo: ['pistol', 'arcane'], p2_recarga: ['bullet', 'gold'], p2_fusion: ['multi', 'fire'], p2_camara: ['flame', 'fire'], p2_giro: ['whirl', 'arcane'],
   p2_paso: ['dash', 'fire'], p2_ruptura: ['crosshair', 'blood'], p2_reaccion: ['bullet', 'ice'], p2_ultima: ['pistol', 'fire'], p2_inicial: ['bullet', 'arcane'], p2_fantasma: ['leap', 'shadow'],
   g_disparo: ['pistol', 'arcane'], g_rebote: ['multi', 'arcane'], g_recarga: ['bullet', 'gold'], g_abanico: ['multi', 'fire'], g_trazadora: ['crosshair', 'arcane'],
@@ -166,8 +169,17 @@ export function spellLook(d: SpellDef): [string, string] {
   return [d.range[1] > 1 ? 'arrow' : 'sword', pal];
 }
 
+const PIXEL_ATLASES: Record<string, { folder: string; spells: readonly string[] }> = {
+  s2: { folder: 'acechador2', spells: ['incision', 'presencia', 'ocaso', 'reflejo', 'paso', 'corte', 'lluvia', 'errante', 'sentencia'] },
+  o2: { folder: 'tejedora2', spells: ['pulso', 'impulso', 'colapso', 'rebote', 'singularidad', 'intercambio', 'fragmentacion', 'orbita', 'supernova'] },
+  p2: { folder: 'pistolero2', spells: ['disparo', 'recarga', 'fusion', 'camara', 'giro', 'paso', 'ruptura', 'reaccion', 'ultima', 'inicial', 'fantasma'] },
+  a2: { folder: 'arquitecto2', spells: ['inscripcion', 'lanza', 'bastion', 'pulso', 'sobrecarga', 'transposicion', 'ciudadela', 'sello', 'prisma', 'recolocar'] },
+};
 const cache = new Map<string, string>();
 export function spellIconUrl(d: SpellDef): string {
+  const [prefix, name] = d.id.split('_', 2);
+  const atlas = PIXEL_ATLASES[prefix ?? ''];
+  if (atlas && name && atlas.spells.includes(name)) return `${import.meta.env.BASE_URL}icons/${atlas.folder}/${name}.png`;
   const [g, p] = spellLook(d);
   const k = `${g}:${p}`;
   let url = cache.get(k);

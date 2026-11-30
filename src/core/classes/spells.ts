@@ -194,6 +194,14 @@ export interface SpellDef {
   // ---------- Pistolero Arcano 2.0 (core/combat/drum.ts) ----------
   /** Reserva: ranuras extra del tambor */
   drumBonus?: number;
+  echoBleed?: number;
+  echoDouble?: number;
+  echoDuration?: number;
+  echoDecoy?: number;
+  echoCapacity?: number;
+  echoSwift?: number;
+  echoResidual?: number;
+  echoEternal?: number;
   /** Recarga táctica: puede sustituir una bala */
   tactical?: number;
   /** Alquimia pura: la primera recarga del combate da una bala más */
@@ -387,6 +395,16 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 'desvanecer', name: 'Desvanecerse', route: 'base', ap: 3, cd: 4, range: [0, 0], los: false, target: 'self', buff: { kind: 'invis', turns: 2 }, text: 'Invisible este turno y el siguiente: no te pueden apuntar ni placar. Atacar te hace visible.' }),
     // ---------- Consumibles ----------
     // --- v15: Arquitecto Rúnico (glifos y escudos, daño mágico) ---
+    S({ id: 's2_incision', name: 'Incisión umbría', route: 'base', ap: 2, cd: 0, range: [1, 4], los: true, target: 'enemy', dmg: [8, 10], element: 'shadow', special: 's2incision', text: 'Ataca a un enemigo o programa el ataque en una sombra vacía.' }),
+    S({ id: 's2_presencia', name: 'Presencia ilusoria', route: 'base', ap: 1, cd: 0, perTurn: 2, range: [1, 4], los: false, target: 'ground', special: 's2create', text: 'Crea una sombra vacía durante tres turnos propios.' }),
+    S({ id: 's2_ocaso', name: 'Hora del ocaso', route: 'base', ap: 1, cd: 0, perTurn: 1, range: [0, 0], los: false, target: 'self', special: 's2activate', text: 'Ejecuta y consume todas tus sombras preparadas.' }),
+    S({ id: 's2_reflejo', name: 'Falso reflejo', route: 'boon', ap: 2, cd: 0, range: [0, 99], los: false, target: 'ground', special: 's2decoy', text: 'Convierte una sombra vacía en un señuelo hasta tu próximo turno.' }),
+    S({ id: 's2_paso', name: 'Paso entre tinieblas', route: 'boon', ap: 1, cd: 0, range: [0, 99], los: false, target: 'ground', special: 's2step', text: 'Teletranspórtate a una sombra propia si su casilla está libre.' }),
+    S({ id: 's2_corte', name: 'Corte del verdugo', route: 'boon', ap: 3, cd: 0, range: [1, 1], los: false, target: 'enemy', dmg: [14, 14], element: 'shadow', special: 's2cut', text: 'Ataca cuerpo a cuerpo o programa el ataque en una sombra.' }),
+    S({ id: 's2_lluvia', name: 'Lluvia espectral', route: 'boon', ap: 3, cd: 0, range: [1, 4], los: true, target: 'ground', dmg: [8, 8], element: 'shadow', special: 's2rain', text: 'Ataca en cruz o programa el ataque en una sombra.' }),
+    S({ id: 's2_errante', name: 'Sombra errante', route: 'boon', ap: 1, cd: 0, range: [1, 3], los: false, target: 'ground', special: 's2move', text: 'Mueve una sombra hasta tres casillas y desplaza su zona preparada.' }),
+    S({ id: 's2_sentencia', name: 'Sentencia nocturna', route: 'boon', ap: 3, cd: 0, range: [1, 4], los: true, target: 'enemy', dmg: [10, 10], element: 'shadow', special: 's2sentence', text: 'Ataca y marca al enemigo. Tu siguiente ataque almacenado que lo alcance consume la marca y le inflige {6} de daño adicional.' }),
+
     // ---------- Pistolero Arcano 2.0: tambor alquímico (ver core/combat/drum.ts; parámetros en DRUM y REACTIONS) ----------
     S({ id: 'p2_disparo', name: 'Disparo arcano', route: 'base', ap: 2, cd: 0, range: [1, 6], los: true, target: 'enemy', dmg: [8, 10], special: 'p2shot', text: 'Dispara la primera bala del tambor ({8-10} de daño y su efecto: Ígnea quema, Glacial ralentiza, Voltaica salta a enemigos cercanos). Con el tambor vacío, disparo básico de {6-8}.' }),
     S({ id: 'p2_recarga', name: 'Recarga alquímica', route: 'base', ap: 1, cd: 0, perTurn: 1, range: [0, 0], los: false, target: 'self', special: 'p2reload', text: 'Carga las dos balas que elijas al final del tambor (máximo 4) y ganas 1 PM. Una vez por turno.' }),

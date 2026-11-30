@@ -57,9 +57,14 @@ export type CircuitField = 'nodeTurns' | 'nodeVolatile' | 'netReach' | 'netEcho'
   // Tejedora de Esferas 2.0 (core/combat/astral.ts)
   | 'orbTurns' | 'orbTwin' | 'orbNear' | 'orbBounce' | 'orbTravel' | 'refract' | 'pullBonus' | 'keepOrb' | 'chainBlast'
   // Pistolero Arcano 2.0 (core/combat/drum.ts); retreat es el campo común de retroceso
-  | 'retreat' | 'drumBonus' | 'tactical' | 'pureAlchemy' | 'catalyst' | 'residual' | 'trifusion' | 'replica';
+  | 'retreat' | 'drumBonus' | 'tactical' | 'pureAlchemy' | 'catalyst' | 'residual' | 'trifusion' | 'replica'
+  | 'echoBleed' | 'echoDouble' | 'echoDuration' | 'echoDecoy' | 'echoCapacity' | 'echoSwift' | 'echoResidual' | 'echoEternal';
 export type CircuitOp = { op: 'circuit'; field: CircuitField; v: number; add?: boolean } | { op: 'grant'; spell: string };
 const CIRCUIT_TEXT: Record<CircuitField, (v: number) => string> = {
+  echoBleed: (v) => `Sangrado durante ${v} turnos`, echoDouble: () => 'alcanza la casilla posterior',
+  echoDuration: () => '+1 turno de sombra', echoDecoy: () => 'la primera sombra es un señuelo', echoCapacity: () => '+1 sombra',
+  echoSwift: () => '+1 PM al activar al menos dos sombras', echoResidual: () => 'conserva la primera sombra vacía',
+  echoEternal: () => 'conserva los ataques que no impactan',
   nodeTurns: (v) => `los nodos duran ${v} turnos`, nodeVolatile: (v) => `el nodo que desaparece hace ${v} de daño alrededor`,
   netReach: (v) => `alcanza a ${v} casilla de la red`, netEcho: (v) => `repite la activación al ${Math.round(v * 100)}%`,
   cleanseOne: () => 'quita un estado negativo', protector: (v) => `${v} de escudo al cruzar cada conductor`, fortress: (v) => `${Math.round(v * 100)}% de lo absorbido potencia la Lanza`,
@@ -181,6 +186,24 @@ export const RUNE2_LIST: Rune2Def[] = [
     text: 'La esfera no se consume: atrae una casilla a tus otras esferas a 3 o menos (si chocan con ella, estallan).', ops: [{ op: 'circuit', field: 'keepOrb', v: 1 }] }),
   D({ id: 'r2_t_supernova', name: 'Supernova', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['esferas'], spells: ['o2_colapso'],
     text: 'Tras el Colapso, tus esferas a 2 casillas o menos estallan ({12} de daño alrededor; máx. dos explosiones por enemigo).', ops: [{ op: 'circuit', field: 'chainBlast', v: 1 }] }),
+  D({ id: 'r2_s_filo', name: 'Filo oscuro', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['acechador'], spells: ['s2_incision'],
+    text: 'Aumenta el alcance en una casilla.', ops: [{ op: 'range', v: 1 }] }),
+  D({ id: 'r2_s_herida', name: 'Herida espectral', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['acechador'], spells: ['s2_incision'],
+    text: 'Aplica Sangrado durante dos turnos.', ops: [{ op: 'circuit', field: 'echoBleed', v: 2 }] }),
+  D({ id: 'r2_s_doble', name: 'Doble incisión', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['acechador'], spells: ['s2_incision'],
+    text: 'Alcanza también la casilla detrás del objetivo.', ops: [{ op: 'circuit', field: 'echoDouble', v: 1 }] }),
+  D({ id: 'r2_s_persistencia', name: 'Persistencia', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['acechador'], spells: ['s2_presencia'],
+    text: 'Las sombras duran un turno más.', ops: [{ op: 'circuit', field: 'echoDuration', v: 1 }] }),
+  D({ id: 'r2_s_espejismo', name: 'Espejismo', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['acechador'], spells: ['s2_presencia'],
+    text: 'La primera sombra del combate es un señuelo.', ops: [{ op: 'circuit', field: 'echoDecoy', v: 1 }] }),
+  D({ id: 'r2_s_legion', name: 'Legión', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['acechador'], spells: ['s2_presencia'],
+    text: 'Puedes mantener cuatro sombras.', ops: [{ op: 'circuit', field: 'echoCapacity', v: 1 }] }),
+  D({ id: 'r2_s_veloz', name: 'Ocaso veloz', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['acechador'], spells: ['s2_ocaso'],
+    text: 'Ganas 1 PM si activas al menos dos sombras.', ops: [{ op: 'circuit', field: 'echoSwift', v: 1 }] }),
+  D({ id: 'r2_s_residual', name: 'Eco residual', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['acechador'], spells: ['s2_ocaso'],
+    text: 'Conserva vacía la primera sombra activada.', ops: [{ op: 'circuit', field: 'echoResidual', v: 1 }] }),
+  D({ id: 'r2_s_noche', name: 'Noche eterna', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['acechador'], spells: ['s2_ocaso'],
+    text: 'Conserva las sombras que no alcanzan enemigos.', ops: [{ op: 'circuit', field: 'echoEternal', v: 1 }] }),
   // ---------- exclusivas del Pistolero Arcano 2.0 (parámetros en core/combat/drum.ts) ----------
   D({ id: 'r2_p_perforante', name: 'Perforante', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['pistolero'], spells: ['p2_disparo'],
     text: 'Disparo arcano ignora 2 de armadura más.', ops: [{ op: 'armorIgnore', v: 2 }] }),
