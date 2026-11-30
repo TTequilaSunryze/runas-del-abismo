@@ -202,6 +202,13 @@ export interface SpellDef {
   echoSwift?: number;
   echoResidual?: number;
   echoEternal?: number;
+  mutationBleed?: number;
+  mutationDevour?: number;
+  mutationPush?: number;
+  mutationRefund?: number;
+  mutationDiscount?: number;
+  mutationRegen?: number;
+  mutationUpgrade?: number;
   /** Recarga táctica: puede sustituir una bala */
   tactical?: number;
   /** Alquimia pura: la primera recarga del combate da una bala más */
@@ -406,6 +413,16 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 's2_sentencia', name: 'Sentencia nocturna', route: 'boon', ap: 3, cd: 0, range: [1, 4], los: true, target: 'enemy', dmg: [10, 10], element: 'shadow', special: 's2sentence', text: 'Ataca y marca al enemigo. Tu siguiente ataque almacenado que lo alcance consume la marca y le inflige {6} de daño adicional.' }),
 
     // ---------- Pistolero Arcano 2.0: tambor alquímico (ver core/combat/drum.ts; parámetros en DRUM y REACTIONS) ----------
+    S({ id: 'b2_desgarrar', name: 'Desgarrar', route: 'base', ap: 2, cd: 0, range: [1, 1], los: false, target: 'enemy', dmg: [9, 11], special: 'b2rend', text: 'Ataque cuerpo a cuerpo. Las garras amplían el ataque.' }),
+    S({ id: 'b2_embestida', name: 'Embestida', route: 'base', ap: 2, cd: 0, range: [1, 3], los: false, target: 'ground', dmg: [6, 8], perTurn: 1, straight: true, special: 'b2charge', text: 'Avanza en línea recta e impacta al enemigo del destino.' }),
+    S({ id: 'b2_sacrificio', name: 'Sacrificio', route: 'base', ap: 1, cd: 0, range: [0, 0], los: false, target: 'self', perTurn: 1, special: 'b2sacrifice', text: 'Sacrifica vida para mutar una región corporal.' }),
+    S({ id: 'b2_mandibula', name: 'Mandíbula voraz', route: 'boon', ap: 3, cd: 0, range: [1, 1], los: false, target: 'enemy', dmg: [12, 12], special: 'b2bite', text: 'Un impacto exitoso recupera 5 PV.' }),
+    S({ id: 'b2_salto', name: 'Salto depredador', route: 'boon', ap: 2, cd: 0, range: [1, 3], los: false, target: 'cell', special: 'b2leap', text: 'Salta a una casilla libre. Con Piernas, inflige {6} de daño al aterrizar.' }),
+    S({ id: 'b2_espinas', name: 'Espinas de sangre', route: 'boon', ap: 2, cd: 0, range: [0, 0], los: false, target: 'self', special: 'b2thorns', text: 'Otorga 8 de escudo. Con Torso, el siguiente atacante sufre Sangrado.' }),
+    S({ id: 'b2_rugido', name: 'Rugido abisal', route: 'boon', ap: 2, cd: 0, range: [0, 0], los: false, target: 'self', special: 'b2roar', text: 'Provoca a enemigos cercanos. Con Torso, gana escudo por enemigo provocado.' }),
+    S({ id: 'b2_hemorragia', name: 'Hemorragia voluntaria', route: 'boon', ap: 1, cd: 0, range: [0, 0], los: false, target: 'self', perTurn: 1, special: 'b2blood', text: 'Sacrifica 5 PV. El siguiente ataque directo suma {6} de daño.' }),
+    S({ id: 'b2_catastrofe', name: 'Catástrofe corporal', route: 'boon', ap: 4, cd: 0, range: [0, 0], los: false, target: 'self', area: 2, dmg: [12, 12], special: 'b2catastrophe', text: 'Con dos mutaciones o más, inflige {12} de daño más {2} por región en radio 2.' }),
+
     S({ id: 'p2_disparo', name: 'Disparo arcano', route: 'base', ap: 2, cd: 0, range: [1, 6], los: true, target: 'enemy', dmg: [8, 10], special: 'p2shot', text: 'Dispara la primera bala del tambor ({8-10} de daño y su efecto: Ígnea quema, Glacial ralentiza, Voltaica salta a enemigos cercanos). Con el tambor vacío, disparo básico de {6-8}.' }),
     S({ id: 'p2_recarga', name: 'Recarga alquímica', route: 'base', ap: 1, cd: 0, perTurn: 1, range: [0, 0], los: false, target: 'self', special: 'p2reload', text: 'Carga las dos balas que elijas al final del tambor (máximo 4) y ganas 1 PM. Una vez por turno.' }),
     S({ id: 'p2_fusion', name: 'Fusión balística', route: 'base', ap: 3, cd: 0, perTurn: 1, range: [1, 5], los: true, target: 'enemy', special: 'p2fusion', text: 'Consume las dos primeras balas y desata su reacción alquímica sobre el objetivo. Una vez por turno.' }),

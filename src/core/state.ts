@@ -67,7 +67,22 @@ export interface ShadowEcho {
   attack?: ShadowAttack;
 }
 
+export type MutationRegion = 'brazos' | 'piernas' | 'torso' | 'corazon';
+
+export interface MetamorphosisState {
+  levels: Partial<Record<MutationRegion, 1 | 2>>;
+  regen?: number;
+  blood?: boolean;
+  thorns?: boolean;
+  titan?: boolean;
+  heartAp?: boolean;
+  retaliation?: { round: number; count: number };
+  turn?: { stamp: string; melee?: boolean; hunger?: boolean; devour?: boolean; hunter?: number };
+}
+
 export interface Unit {
+  metamorphosis?: MetamorphosisState;
+  provokedBy?: number;
   id: number;
   team: Team;
   /** id de clase (héroes) o de enemigo (ver content/) */

@@ -9,7 +9,8 @@ import { enemyOptions } from './editor';
 import { canRooms, canTest, isCreatorAccount } from '../game/meta';
 import type { ClassId } from '../core/state';
 import { SPELLS } from '../core/classes/spells';
-import { MAG_MAX, SOULS_PER_ARMOR, SOUL_ARMOR, apCost, current, essenceNeed, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
+import { isAvatar, isMetamorph, MUTATIONS, mutationCount, mutationOption, mutationSpell, REGIONS } from '../core/combat/metamorphosis';
+import { castProblem, MAG_MAX, SOULS_PER_ARMOR, SOUL_ARMOR, apCost, current, essenceNeed, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
 import { marksOf } from '../core/combat/marks';
 import { ASTRAL, isAstralUnit, maxOrbs, orbsOfOwner } from '../core/combat/astral';
 import { canProgram, echoCapacity, echoesOf, isEchoUnit } from '../core/combat/shadowEchoes';
@@ -375,11 +376,12 @@ export function combatScreen(events: GameEvent[]): void {
   }).join('') ?? '';
   const hud = document.getElementById('hud')!;
   hud.classList.toggle('pixel-combat-hud', !!me);
+  hud.classList.toggle('metamorph-hud', !!me && isMetamorph(me));
   hud.innerHTML = me
-    ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}<i><em style="width:${Math.max(0, Math.min(100, me.hp / Math.max(1, me.maxHp) * 100))}%"></em></i><span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
+    ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}${healthPreview(c, me, board, myTurn)}<span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
       <div class="dvital" hidden>${heartSvg(me.hp, me.maxHp, me.shield)}<div class="apmp"><span class="star" ${tip('Puntos de acción: se gastan al lanzar hechizos.')}>${starSvg(me.ap)}</span><span class="dia" ${tip('Puntos de movimiento: cada casilla cuesta 1.')}>${diaSvg(me.mp)}</span></div></div>
-      <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : ''}
-      <div class="spellbar">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = spellOf(me, sp.id)!; const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0;
+      <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : ''}
+      <div class="spellbar">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = mutationSpell(me, spellOf(me, sp.id)!); const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0;
         // Corte de Guadaña: el icono cambia de color con la carga (gris → violeta → magenta con almas)
         const chg = d.special === 'scythe' ? Math.min(3, me.scytheCharge ?? 0) : -1;
         const chgTip = chg >= 0 ? `<div class="sm" style="color:#d88bff">Carga ${chg}/3: +${scytheBonus(me)} de daño</div>` : '';
@@ -485,6 +487,53 @@ function echoPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
     <div class="echo-slots">${slots}</div>
     <small class="echo-summary"><span>${echoes.filter((echo) => echo.attack).length} ataques preparados</span><span>Hora del ocaso · <b>${apCost(me, 's2_ocaso', c)} PA</b></span></small>
     ${mode && myTurn ? `<small class="echo-mode">${mode}</small>` : ''}</section>`;
+}
+
+function regionArt(id: string): string {
+  return `${import.meta.env.BASE_URL}icons/barbaro2/${id}.png`;
+}
+
+function healthPreview(c: CombatState, me: Unit, board: Board, myTurn: boolean): string {
+  const selected = myTurn && board.sel === 'b2_sacrificio' ? board.mutationPicked : undefined;
+  const d = selected ? spellOf(me, 'b2_sacrificio') : undefined;
+  const option = selected && d && !castProblem(c, me, d, me.pos, { region: selected }) ? mutationOption(me, d, selected) : null;
+  const max = Math.max(1, me.maxHp);
+  const remaining = Math.max(0, Math.min(me.hp, me.hp - (option?.cost ?? 0)));
+  const percent = (v: number): number => Math.max(0, Math.min(100, v / max * 100));
+  return `<i class="hud-health"><em style="width:${percent(remaining)}%"></em>${option ? `<span class="mutation-loss" style="left:${percent(remaining)}%;width:${percent(me.hp) - percent(remaining)}%"></span>` : ''}</i>
+    ${option ? `<span class="mutation-after">Después · ${remaining}/${me.maxHp} PV</span>` : ''}`;
+}
+
+function metamorphPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): string {
+  const def = spellOf(me, 'b2_sacrificio')!;
+  const selecting = myTurn && !c.over && !c.deploy && board.sel === def.id;
+  const avatar = isAvatar(me), count = mutationCount(me);
+  const options = REGIONS.map((region) => {
+    const effects = MUTATIONS[region];
+    const { cost, level, reason } = mutationOption(me, def, region);
+    const blocked = reason === 'Requiere dos regiones mutadas';
+    const disabled = castProblem(c, me, def, me.pos, { region });
+    const details = level ? effects.upgrade : effects.hint;
+    const state = level === 2 ? 'Nivel II' : level === 1 ? 'Mutada' : blocked ? 'Bloqueada' : 'Sin mutar';
+    const image = `<img src="${regionArt(region)}" alt="">`;
+    return {
+      slot: `<span class="mutation-slot ${level ? 'is-mutated' : ''} ${level === 2 ? 'is-upgraded' : ''} ${blocked ? 'is-locked' : ''}"
+        ${tip(`<b>${effects.form}</b><br>${effects.hint}${reason ? '<br>' + reason : ''}`)}>${image}<span>${effects.name}</span><small>${state}</small></span>`,
+      card: `<button type="button" class="mutation-card" data-act="mutationpick" data-id="${region}" aria-pressed="${board.mutationPicked === region}"
+        ${disabled ? 'disabled' : ''}>${image}<strong>${effects.name}</strong><b>${cost} PV</b><small>${disabled ?? details}</small></button>`,
+    };
+  });
+  const selected = board.mutationPicked;
+  const canConfirm = !!selected && !castProblem(c, me, def, me.pos, { region: selected });
+  return `<section class="class-mechanic mutation-panel ${avatar ? 'is-avatar' : ''}" aria-label="Metamorfosis abisal">
+    ${selecting ? `<div class="mutation-picker"><div class="mutation-picker-head"><strong>Sacrificio</strong><span>${apCost(me, def.id, c)} PA</span></div>
+      <div class="mutation-options">${options.map((x) => x.card).join('')}</div>
+      <div class="mutation-actions"><button type="button" data-act="mutationcancel">Cancelar</button><button type="button" data-act="mutationconfirm" ${canConfirm ? '' : 'disabled'}>Confirmar mutación</button></div>
+    </div>` : ''}
+    <header><strong>Metamorfosis abisal</strong><span>${count}/4</span></header>
+    <div class="mutation-slots">${options.map((x) => x.slot).join('')}</div>
+    <small>${avatar ? `<img src="${regionArt('avatar')}" alt=""> Avatar del Abismo` : `${count}/4 regiones transformadas`}</small>
+  </section>`;
 }
 
 function ammoLimit(me: Unit, id: string): number {

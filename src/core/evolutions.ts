@@ -38,6 +38,9 @@ export const EVOLUTIONS: Record<string, EvolutionDef> = Object.fromEntries([
   // Tejedora de Esferas 2.0 (efectos en core/combat/astral.ts; valores provisionales)
   E({ id: 't2_colisionadora', name: 'Colisionadora', cls: 'esferas', text: 'Tus explosiones de esfera hacen {4} más y apartan una casilla a los enemigos alcanzados (élites y jefes no se mueven).' }),
   E({ id: 't2_gravitacional', name: 'Gravitacional', cls: 'esferas', text: 'Tus atracciones mueven dos casillas y el daño del Colapso alcanza una casilla más.' }),
+  E({ id: 'b2_hambre', name: 'Hambre insaciable', cls: 'barbaro', text: 'El primer remate de tu turno cura 8 PV adicionales. Con Brazos, hace {4} de daño a los enemigos adyacentes.' }),
+  E({ id: 'b2_cazador', name: 'Cazador primigenio', cls: 'barbaro', text: 'Atravesar enemigos mediante Embestida da 1 PM por enemigo, hasta 2 PM por turno.' }),
+  E({ id: 'b2_titan', name: 'El último titán', cls: 'barbaro', text: 'El primer golpe enemigo letal te deja a 1 PV y da 15 de escudo. Con Torso, provoca a los enemigos cercanos.' }),
   E({ id: 's2_muerte', name: 'La muerte anticipada', cls: 'acechador', text: 'El primer remate de una emboscada en cada turno te devuelve 2 PA.' }),
   E({ id: 's2_ejercito', name: 'Ejército de nadie', cls: 'acechador', text: 'Al empezar tu turno sin sombras, creas una sombra vacía en una casilla adyacente válida.' }),
   E({ id: 's2_eclipse', name: 'Eclipse perpetuo', cls: 'acechador', text: 'La primera sombra preparada que caduca en tu turno ejecuta su ataque.' }),
