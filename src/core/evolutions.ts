@@ -38,6 +38,9 @@ export const EVOLUTIONS: Record<string, EvolutionDef> = Object.fromEntries([
   // Tejedora de Esferas 2.0 (efectos en core/combat/astral.ts; valores provisionales)
   E({ id: 't2_colisionadora', name: 'Colisionadora', cls: 'esferas', text: 'Tus explosiones de esfera hacen {4} más y apartan una casilla a los enemigos alcanzados (élites y jefes no se mueven).' }),
   E({ id: 't2_gravitacional', name: 'Gravitacional', cls: 'esferas', text: 'Tus atracciones mueven dos casillas y el daño del Colapso alcanza una casilla más.' }),
+  E({ id: 's2_muerte', name: 'La muerte anticipada', cls: 'acechador', text: 'El primer remate de una emboscada en cada turno te devuelve 2 PA.' }),
+  E({ id: 's2_ejercito', name: 'Ejército de nadie', cls: 'acechador', text: 'Al empezar tu turno sin sombras, creas una sombra vacía en una casilla adyacente válida.' }),
+  E({ id: 's2_eclipse', name: 'Eclipse perpetuo', cls: 'acechador', text: 'La primera sombra preparada que caduca en tu turno ejecuta su ataque.' }),
   // Pistolero Arcano 2.0 (efectos en core/combat/drum.ts)
   E({ id: 'p2_polvora', name: 'Corazón de pólvora', cls: 'pistolero', text: 'Cuando una fusión elimina a un enemigo, estalla: {6} de daño a los enemigos pegados (las explosiones no encadenan).' }),
   E({ id: 'p2_fantasma', name: 'Fantasma del gatillo', cls: 'pistolero', text: 'Tras una fusión puedes desplazarte hasta 2 casillas gratis ignorando el placaje, eligiendo el destino. Una vez por turno.' }),

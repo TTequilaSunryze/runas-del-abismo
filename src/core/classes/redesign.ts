@@ -42,6 +42,14 @@ export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
     trait: 'astral',
     passive: { name: 'Resonancia cinética', icon: '🔮', text: 'Si una de tus esferas choca con otra tuya, las dos se consumen y estallan: {12} de daño a los enemigos de la casilla de impacto y de las adyacentes.' },
   },
+  acechador: {
+    cls: 'acechador',
+    start: ['s2_incision', 's2_presencia', 's2_ocaso'],
+    learnable: ['s2_reflejo', 's2_paso', 's2_corte', 's2_lluvia', 's2_errante', 's2_sentencia'],
+    maxSkills: 6,
+    trait: 'ecosumbríos',
+    passive: { name: 'Ataque desde lo imposible', icon: '◆', text: 'Dos sombras que golpean al mismo enemigo durante Hora del ocaso causan {4} de daño adicional. La primera emboscada exitosa de cada turno da 1 PM.' },
+  },
   pistolero: {
     cls: 'pistolero',
     start: ['p2_disparo', 'p2_recarga', 'p2_fusion'],

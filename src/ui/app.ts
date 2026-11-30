@@ -530,6 +530,9 @@ document.addEventListener('click', (e) => {
     // Pistolero 2.0: selección rápida de munición (sin ventanas: se envía con el siguiente lanzamiento)
     case 'ammo': if (ui.ammo.length >= 3) ui.ammo.shift(); ui.ammo.push(id); render([]); break;
     case 'ammoclear': ui.ammo = []; ui.ammoSlot = -1; render([]); break;
+    case 'echopick':
+      if (ui.board) { const next = Number(id); ui.board.shadowPicked = ui.board.shadowPicked === next ? undefined : next; ui.rerender(); }
+      break;
     case 'ammoslot': ui.ammoSlot = ui.ammoSlot === Number(id) ? -1 : Number(id); render([]); break;
     case 'report': ui.reportClosed = s?.run?.report?.stamp ?? -1; lastKey = ''; render([]); break;
     case 'boon': s?.act({ a: 'boon', idx: Number(id) }); break;

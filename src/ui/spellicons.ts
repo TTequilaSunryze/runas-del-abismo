@@ -140,6 +140,9 @@ const LOOK: Record<string, [string, string]> = {
   o2_singularidad: ['vortex', 'blood'], o2_intercambio: ['twin', 'arcane'], o2_fragmentacion: ['rain', 'shadow'], o2_orbita: ['circle', 'shadow'],
   o2_supernova: ['sun', 'shadow'],
   // Pistolero Arcano 2.0
+  s2_incision: ['star', 'shadow'], s2_presencia: ['twin', 'shadow'], s2_ocaso: ['cloud', 'shadow'],
+  s2_reflejo: ['twin', 'arcane'], s2_paso: ['twin', 'steel'], s2_corte: ['whirl', 'shadow'],
+  s2_lluvia: ['multi', 'arcane'], s2_errante: ['whirl', 'arcane'], s2_sentencia: ['skull', 'shadow'],
   p2_disparo: ['pistol', 'arcane'], p2_recarga: ['bullet', 'gold'], p2_fusion: ['multi', 'fire'], p2_camara: ['flame', 'fire'], p2_giro: ['whirl', 'arcane'],
   p2_paso: ['dash', 'fire'], p2_ruptura: ['crosshair', 'blood'], p2_reaccion: ['bullet', 'ice'], p2_ultima: ['pistol', 'fire'], p2_inicial: ['bullet', 'arcane'], p2_fantasma: ['leap', 'shadow'],
   g_disparo: ['pistol', 'arcane'], g_rebote: ['multi', 'arcane'], g_recarga: ['bullet', 'gold'], g_abanico: ['multi', 'fire'], g_trazadora: ['crosshair', 'arcane'],

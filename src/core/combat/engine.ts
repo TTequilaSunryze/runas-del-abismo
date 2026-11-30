@@ -5,6 +5,7 @@ import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
+import { castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, type CastOpts, type DrumCtx } from './drum';
 import { astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
 import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, type CircuitCtx } from './circuits';
@@ -134,7 +135,7 @@ let casting: number | null = null;
 /** escuela del hechizo en curso: lo mágico usa el % de daño mágico del equipo y lo demás el físico */
 let castingSchool: 'phys' | 'magic' | null = null;
 /** Pistolero 2.0: elección de munición que acompaña al lanzamiento en curso (core/combat/drum.ts). */
-let castOpts: CastOpts = {};
+let castOpts: CastOpts & ShadowOpts = {};
 
 
 /**
@@ -255,7 +256,7 @@ function checkOver(s: CombatState, ev: GameEvent[]): void {
   else if (s.goal?.kind === 'targets' && s.units.some((u) => u.goal)) { if (!s.units.some((u) => u.goal && alive(u))) s.over = 'win'; else if (!enemies && s.waves?.length) spawnWave(s, ev, true); }
   // sin enemigos: si quedan refuerzos, entran ya (los anunciados se adelantan a la ronda siguiente, con aviso)
   else if (!enemies) { if (s.waves?.[0]?.warn) hastenWave(s, ev); else if (s.waves?.length) spawnWave(s, ev, true); else s.over = 'win'; }
-  if (s.over) ev.push({ t: 'over', result: s.over });
+  if (s.over) { clearEchoes(s); ev.push({ t: 'over', result: s.over }); }
 }
 
 /** Q1: primitivas del motor para las mecánicas de encuentro (encounter.ts). */
@@ -358,11 +359,11 @@ function spawnWave(s: CombatState, ev: GameEvent[], early = false): void {
 }
 
 /** Aplica daño ya calculado (antes de armadura). Devuelve la vida perdida. */
-function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; crit?: boolean; element?: Element; armorPen?: number; armorFlat?: number } = {}): number {
+function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; crit?: boolean; element?: Element; armorPen?: number; armorFlat?: number; origin?: Pos } = {}): number {
   if (!alive(u)) return 0;
   const attacker = casting !== null && SPELLS[source] ? getUnit(s, casting) : undefined;
   // Cortina de humo: dentro de la nube se esquivan los ataques a distancia
-  if (attacker && attacker.team !== u.team && dist(attacker.pos, u.pos) > 1 && (u.statuses.smoke || (s.marks ?? []).some((m) => m.kind === 'smoke' && m.team === u.team && same(m.pos, u.pos)))) {
+  if (attacker && attacker.team !== u.team && dist(opts.origin ?? attacker.pos, u.pos) > 1 && (u.statuses.smoke || (s.marks ?? []).some((m) => m.kind === 'smoke' && m.team === u.team && same(m.pos, u.pos)))) {
     ev.push({ t: 'resist', unit: u.id, what: '¡Esquiva en el humo!' });
     duelShot(s, u, attacker, ev);
     return 0;
@@ -603,7 +604,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
       s.turn = 0;
       s.round++;
       // salas creadas: sobrevivir N rondas, y refuerzos
-      if (s.goal?.kind === 'survive' && s.round > s.goal.rounds) { s.over = 'win'; ev.push({ t: 'over', result: 'win' }); return; }
+      if (s.goal?.kind === 'survive' && s.round > s.goal.rounds) { s.over = 'win'; clearEchoes(s); ev.push({ t: 'over', result: 'win' }); return; }
       if (s.waves?.length) spawnWave(s, ev);
       tickMarks(s, undefined, ev);
       // Q1: las oleadas anunciadas avisan una ronda antes de llegar
@@ -688,6 +689,13 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     u.apMod = 0;
     u.mpMod = 0;
     u.gunKill = false;
+    if (isEchoUnit(u)) {
+      const previous = casting, school = castingSchool;
+      casting = u.id;
+      castingSchool = u.team === 'hero' ? schoolOf(u.kind) : null;
+      try { echoTurnStart(s, u, ECTX, ev); } finally { casting = previous; castingSchool = school; }
+      if (!alive(u) || s.over) continue;
+    }
     // Inmovilizado: sin PM este turno
     if (u.statuses.rooted) { u.mp = 0; ev.push({ t: 'resist', unit: u.id, what: 'Inmovilizado' }); }
     zoneTurnStart(s, u, ev);
@@ -898,7 +906,7 @@ function circuitProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos): string
 }
 
 /** Motivo por el que `u` no puede lanzar el hechizo sobre `at`, o null si puede. */
-export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos): string | null {
+export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, opts: ShadowOpts = {}): string | null {
   const slot = u.spells.find((x) => x.id === base.id);
   if (!slot) return 'No conoces ese hechizo';
   const def = spellOf(u, base.id) ?? tuned(SPELLS[base.id] ?? base, slot);
@@ -928,6 +936,8 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos): s
     if (!o || !alive(o)) return 'Su dueño ha caído';
     return dashCell(s, u, o.pos) ? null : 'No hay hueco junto al Carcelero';
   }
+  const ep = echoProblem(s, u, def, at, opts);
+  if (ep !== undefined) return ep;
   const d = dist(u.pos, at);
   const extra = def.range[1] > 1 ? u.statuses.reach?.stacks ?? 0 : 0;
   if (d < def.range[0] || d > def.range[1] + extra) return 'Fuera de alcance';
@@ -1059,7 +1069,7 @@ function pushDir(s: CombatState, u: Unit, dx: number, dy: number, cells: number,
   return false;
 }
 
-export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, opts: CastOpts = {}): ActionResult {
+export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, opts: CastOpts & ShadowOpts = {}): ActionResult {
   casting = unitId;
   castOpts = opts;
   // el tipo de daño lo marca la clase: las mágicas escalan con daño mágico y las físicas con daño físico
@@ -1073,7 +1083,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (typeof u === 'string') return fail(u);
   const base = SPELLS[spellId];
   if (!base) return fail('Hechizo desconocido');
-  const problem = castProblem(s, u, base, at);
+  const problem = castProblem(s, u, base, at, castOpts);
   if (problem) return fail(problem);
   // Pistolero 2.0: con el tambor vacío, Disparo arcano es un disparo básico
   const def = drumDef(u, spellOf(u, spellId)!);
@@ -1095,6 +1105,20 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   // Recarga táctica: la Recarga acrobática no tiene espera
   if (def.special === 'reload' && hasTrait(u, 'recargatac')) slotUsed.cd = 0;
   if (slotUsed.charges !== undefined) slotUsed.charges--;
+  const defender = def.target === 'enemy' && def.range[1] > 0 && def.dmg && !def.area && !def.cone
+    && !def.line && !def.bounce && !def.firstHit && !def.behind && !def.dash ? unitAt(s, at) : undefined;
+  if (defender && defender.team !== u.team) {
+    const decoy = echoesOf(defender).find((e) => e.decoy && dist(u.pos, e.pos) >= def.range[0]
+      && dist(u.pos, e.pos) <= def.range[1] && (!def.straight || u.pos.x === e.pos.x || u.pos.y === e.pos.y)
+      && (!def.los || hasLineOfSight(s, u.pos, e.pos)));
+    if (decoy) {
+      delete decoy.decoy;
+      ev[0] = { t: 'cast', unit: u.id, spell: def.id, at: { ...decoy.pos }, element: def.element };
+      delete u.statuses.invis;
+      ev.push({ t: 'note', text: 'El señuelo intercepta el ataque.' });
+      return { ok: true, events: ev };
+    }
+  }
   // atacar rompe la invisibilidad (Ejecución silenciosa: el crítico se decide con la invisibilidad de antes)
   const wasInvis = !!u.statuses.invis;
   if (def.dmg && u.statuses.invis) delete u.statuses.invis;
@@ -1108,6 +1132,10 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     essenceSpent = true;
   }
   if (def.furyCost) addFury(u, -def.furyCost, ev);
+  if (def.special?.startsWith('s2')) {
+    castEcho(s, u, def, at, castOpts, ECTX, ev);
+    return { ok: true, events: ev };
+  }
   // golpe a un brasero (sin enemigo en la casilla): solo lo rompe
   if (def.target === 'enemy' && !unitAt(s, at) && (s.braziers ?? []).includes(key(at))) {
     breakBrazier(s, at, dirOf(u.pos, at), ev);
@@ -2349,6 +2377,26 @@ const FX: FxCtx = {
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
   heal: (u, amount, ev) => heal(u, amount, ev),
 };
+const ECTX: ShadowContext = {
+  defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
+  hit: (s, u, t, origin, attack, bonus, ev) => {
+    const isBonus = attack.spell === 'emboscada';
+    const threshold = (u.crit + (attack.crit ?? 0)) * (attack.critMul ?? 1);
+    const crit = !isBonus && threshold > 0 && rand(s) * 100 < threshold;
+    const raw = isBonus ? bonus : randInt(s, attack.damage[0], attack.damage[1]) + dmgFlat(u, t, bonus) + (crit ? critFlat(u) : 0);
+    const start = ev.length;
+    hurt(s, t, raw, ev, attack.spell, { element: 'shadow', origin, crit, armorFlat: isBonus ? undefined : attack.armorIgnore });
+    const hit = ev.slice(start).some((e) => e.t === 'damage' && e.unit === t.id && e.source === attack.spell);
+    if (hit && attack.bleed && alive(t)) addStatus(t, 'bleed', attack.bleed, 1, ev);
+    return hit ? 1 : 0;
+  },
+  walk: (s, u, at, ev) => {
+    u.pos = { ...at };
+    ev.push({ t: 'blink', unit: u.id, to: { ...at } });
+    if (!springSnare(s, u, ev)) stepOn(s, u, ev);
+  },
+};
+
 /** Primitivas del motor para el tambor del Pistolero 2.0 (core/combat/drum.ts). */
 const DCTX: DrumCtx = {
   hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),

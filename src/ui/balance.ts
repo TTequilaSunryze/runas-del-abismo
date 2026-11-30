@@ -4,6 +4,7 @@ import { CLASSES, PLAYABLE } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
 import { ENEMIES } from '../content/enemies';
 import { catalogSpells } from '../content/spellCatalog';
+import { REDESIGNS } from '../core/classes/redesign';
 import { CLASS_STATS, ENEMY_STATS, SPELL_FLAGS, SPELL_LABEL, balanceSize, getPath, groupOf, originals, spellPaths, stepOf, type Balance, type Group } from '../game/balance';
 import { ENEMY_ZONE, ZONE_SHORT } from '../game/salas';
 import { discardDraft, draftBalance, draftPending, liveBalance, publishBalance, setDraft, testDraft } from '../net/balance';
@@ -59,7 +60,7 @@ const changedCount = (r: Record<string, unknown> | undefined): number => Object.
 const spellChanges = (b: Balance, ids: string[]): number => ids.reduce((s, id) => s + changedCount(b.spells[id]), 0);
 
 function heroList(b: Balance): string {
-  return `<div class="cbox"><div class="cboxh">Clases</div><div class="edlist">${PLAYABLE.map((c) => { const k = changedCount(b.classes[c]) + spellChanges(b, catalogSpells(c));
+  return `<div class="cbox"><div class="cboxh">Clases</div><div class="edlist">${PLAYABLE.map((c) => { const k = changedCount(b.classes[c]) + spellChanges(b, balanceClassSpells(c));
     return `<button class="edroom ${c === st.cls ? 'on' : ''}" data-ba="cls" data-id="${c}"><b>${esc(CLASSES[c].name)}</b><small>${k ? `✎ ${k} cambio${k === 1 ? '' : 's'}` : 'sin cambios'}</small></button>`; }).join('')}</div></div>`;
 }
 
@@ -85,7 +86,7 @@ function row(scope: string, id: string, path: string, label: string, orig: numbe
 
 function heroMain(b: Balance): string {
   const c = st.cls, o = originals().classes[c] as Record<string, number>;
-  const spells = catalogSpells(c);
+  const spells = balanceClassSpells(c);
   if (!spells.includes(st.spell)) st.spell = spells[0] ?? '';
   return `<div class="bacols"><div class="cbox"><div class="cboxh">${esc(CLASSES[c].name)} · estadísticas <button class="mini" data-ba="resetall" data-id="class|${c}">↺ Todo</button></div>
       <table class="edstats batable"><tr class="dim sm"><td></td><td>Original</td><td>Valor</td><td></td></tr>${CLASS_STATS.map(([k, name]) => row('class', c, k, name, o[k] ?? 0, b.classes[c]?.[k] ?? o[k] ?? 0)).join('')}</table>
@@ -147,6 +148,11 @@ function previewLoop(): void {
   const k = Math.min(2, (cv.height - 40) / s.size);
   g.imageSmoothingEnabled = false;
   g.drawImage(img, fr * s.size, 0, s.size, s.size, (cv.width - s.size * k) / 2, cv.height - 30 - s.size * k + 4 * k, s.size * k, s.size * k);
+}
+
+function balanceClassSpells(cls: keyof typeof REDESIGNS): string[] {
+  const redesign = REDESIGNS[cls];
+  return [...new Set([...catalogSpells(cls), ...(redesign?.start ?? []), ...(redesign?.learnable ?? []), ...(redesign?.aux ?? [])])];
 }
 
 function spellBlock(b: Balance, ids: string[], title: string): string {

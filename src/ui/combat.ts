@@ -12,6 +12,7 @@ import { SPELLS } from '../core/classes/spells';
 import { MAG_MAX, SOULS_PER_ARMOR, SOUL_ARMOR, apCost, current, essenceNeed, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
 import { marksOf } from '../core/combat/marks';
 import { ASTRAL, isAstralUnit, maxOrbs, orbsOfOwner } from '../core/combat/astral';
+import { canProgram, echoCapacity, echoesOf, isEchoUnit } from '../core/combat/shadowEchoes';
 import { BULLETS, BULLET_INFO, drumCap, drumOf, isBullet, isDrumUnit, nextFusion, turnFree, type Bullet } from '../core/combat/drum';
 import { CIRCUIT, fortressBank, heroDmg, geoBonusReady, isCircuitUnit, maxNodes, nodesOf } from '../core/combat/circuits';
 import type { CombatState, Unit } from '../core/state';
@@ -362,18 +363,26 @@ export function combatScreen(events: GameEvent[]): void {
   const endBtn = deploying
     ? `<button class="pri endturn ${ready ? 'done' : 'glow'}" data-act="deployready" ${ready || !me ? 'disabled' : ''}>${ready ? '✔ Listo' : '¡Listo!'}<small>(E)</small></button>`
     : `<button class="pri endturn ${myTurn ? 'glow' : ''}" data-act="end" ${myTurn ? '' : 'disabled'}>${myTurn ? 'Pasar turno' : 'Esperando…'}<small>(E)</small></button>`;
+  const echoHud = me && isEchoUnit(me);
+  const itemButtons = me?.spells.filter((sp) => sp.charges !== undefined).map((sp) => {
+    const d = spellOf(me, sp.id)!;
+    const off = !myTurn || (sp.charges ?? 0) <= 0 || me.hp <= 0;
+    return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}>${spellIcon(d, false)}<span class="cost free">0</span><span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`;
+  }).join('') ?? '';
   document.getElementById('hud')!.innerHTML = me
     ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}<i><em style="width:${Math.max(0, Math.min(100, me.hp / Math.max(1, me.maxHp) * 100))}%"></em></i><span class="lap">${me.ap} PA</span> · <span class="lmp">${me.mp} PM</span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
       <div class="dvital" hidden>${heartSvg(me.hp, me.maxHp, me.shield)}<div class="apmp"><span class="star" ${tip('Puntos de acción: se gastan al lanzar hechizos.')}>${starSvg(me.ap)}</span><span class="dia" ${tip('Puntos de movimiento: cada casilla cuesta 1.')}>${diaSvg(me.mp)}</span></div></div>
+      <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? `<div class="class-mechanic">${drumPanel(c, me)}</div>` : ''}
       <div class="spellbar">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = spellOf(me, sp.id)!; const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0;
         // Corte de Guadaña: el icono cambia de color con la carga (gris → violeta → magenta con almas)
         const chg = d.special === 'scythe' ? Math.min(3, me.scytheCharge ?? 0) : -1;
         const chgTip = chg >= 0 ? `<div class="sm" style="color:#d88bff">Carga ${chg}/3: +${scytheBonus(me)} de daño</div>` : '';
         return `<button class="sbtn ${board.sel === d.id ? 'on' : ''} ${sp.cd > 0 ? 'cd' : ''} ${chg >= 0 ? `chg${chg}` : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `${chgTip}${sp.cd > 0 ? `<div class="sm bad">Disponible en ${sp.cd} turno(s)</div>` : ''}${d.perTurn ? `<div class="sm ${spent ? 'bad' : 'dim'}">Usado ${sp.uses ?? 0}/${d.perTurn} este turno</div>` : ''}${sp.free ? '<div class="sm good">¡Gratis tras rematar!</div>' : ''}`))}>
           <kbd>${i + 1}</kbd>${spellIcon(d, false)}<span class="cost ${sp.free ? 'free' : ''}">${cost}</span>${d.perTurn ? `<span class="uses">${(d.perTurn - (sp.uses ?? 0))}/${d.perTurn}</span>` : ''}${sp.cd > 0 ? `<span class="cdn">${sp.cd}</span>` : ''}<small>${esc(d.name)}</small></button>`; }).join('')}
-      ${me.spells.some((sp) => sp.charges !== undefined) ? `<span class="itemsep"></span>${me.spells.filter((sp) => sp.charges !== undefined).map((sp) => { const d = spellOf(me, sp.id)!; const off = !myTurn || (sp.charges ?? 0) <= 0 || me.hp <= 0;
-        return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}>${spellIcon(d, false)}<span class="cost free">0</span><span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`; }).join('')}` : ''}</div>
-      <div class="dend">${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}>📍<small>Señalar (G)</small></button>${endBtn}</div>`
+      ${echoHud ? '<span class="sbtn echo-spell-empty" aria-hidden="true"></span>'.repeat(Math.max(0, 6 - me.spells.filter((sp) => sp.charges === undefined).length)) :
+        itemButtons ? '<span class="itemsep"></span>' + itemButtons : ''}</div>
+      </div>
+      <div class="dend">${echoHud ? itemButtons : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}>📍<small>Señalar (G)</small></button>${endBtn}</div>`
     : '<span class="dim">Estás como espectador en este combate.</span>';
   // salas creadas: texto al entrar (cada jugador lo cierra por su cuenta)
   const introKey = c.story?.intro ? `${run.code}:${run.step}:${run.zone}:${c.story.title}` : '';
@@ -429,10 +438,9 @@ function resourceHtml(c: CombatState, me: Unit): string {
   if (me.fury !== undefined) out.push(`<div class="sm res fury" ${tip('Furia: +20 al golpear, +10 al recibir daño. Cada 40: +1 de daño (máx. +2); cada 20: +6% de crítico. Si pasas un turno sin atacar ni recibir daño, pierdes 20.')}>🔥 Furia <span class="fbar"><i style="width:${me.fury}%"></i></span> ${me.fury}/100 · +${furyPower(me)} daño · +${furyCrit(me)}% crít.</div>`);
   const marked = c.units.filter((u) => u.hp > 0 && u.statuses.deathmark?.from === me.id);
   if (marked.length) out.push(`<div class="sm res bad">☠ Marca de la muerte: ${marked.map((u) => `${esc(u.name.split(' ')[0]!)} guarda ${u.statuses.deathmark!.stacks} (${u.statuses.deathmark!.turns} t.)`).join(' · ')}</div>`);
-  if (me.kind === 'acechador') { const n = marksOf(c, 'shadow', me.id).length; if (n) out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
+  if (me.kind === 'acechador' && !isEchoUnit(me)) { const n = marksOf(c, 'shadow', me.id).length; if (n) out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
   if (me.magazine !== undefined) { const full = me.magazine >= MAG_MAX; out.push(`<div class="sm res mag ${full ? 'good' : ''}" ${tip(`Cargador arcano: cada disparo suma 1 carga. Con ${MAG_MAX}, el siguiente disparo es un crítico seguro con daño elemental extra y vacía el tambor.`)}>🔫 Cargador ${'●'.repeat(me.magazine)}${'○'.repeat(Math.max(0, MAG_MAX - me.magazine))}${full ? ' · ¡próximo disparo crítico!' : ''}</div>`); }
   // Pistolero 2.0: tambor en orden (la primera se dispara antes), siguiente fusión y selección rápida de munición
-  if (isDrumUnit(me)) out.push(drumPanel(c, me));
   // Tejedora 2.0: esferas y la que caduca antes (leído del motor)
   if (isAstralUnit(me)) {
     const os = orbsOfOwner(c, me.id), next = os.length ? Math.min(...os.map((m) => m.turns)) : 0, orbit = os.some((m) => m.sub === 'orbit');
@@ -452,6 +460,28 @@ function resourceHtml(c: CombatState, me: Unit): string {
  * fusión (balas que consume y reacción) y la selección rápida de munición para Recarga, Paso de pólvora, las balas
  * iniciales y la bala que devuelve una fusión. Todo sale del motor (drumOf, drumCap, nextFusion).
  */
+function echoPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): string {
+  const echoes = c.over ? [] : echoesOf(me);
+  const cap = echoCapacity(spellOf(me, 's2_presencia'));
+  const selected = echoes.find((echo) => echo.id === board.shadowPicked);
+  if (!selected) board.shadowPicked = undefined;
+  const def = board.sel ? spellOf(me, board.sel) : undefined;
+  const mode = def && canProgram(def) ? (selected ? 'Programar · sombra ' + (echoes.indexOf(selected) + 1) : 'Ataque directo') : '';
+  const slots = Array.from({ length: cap }, (_, i) => {
+    const echo = echoes[i];
+    if (!echo) return '<span class="echo-slot echo-free">' + spellIcon(SPELLS.s2_presencia!, false) + '</span>';
+    const name = echo.attack ? SPELLS[echo.attack.spell]?.name : echo.decoy ? 'Señuelo' : 'Vacía';
+    const detail = echo.attack ? ` · ${echo.attack.damage.join('–')} daño base` : '';
+    return `<button class="raw echo-slot ${echo.attack ? 'echo-ready' : ''} ${echo.turns === 1 ? 'echo-expiring' : ''}" data-act="echopick"
+      data-id="${echo.id}" aria-pressed="${echo.id === selected?.id}" ${tip(`${esc(name ?? '')}${detail} · ${echo.turns} t.`)}>
+      <span>${i + 1}</span>${spellIcon(SPELLS[echo.attack?.spell ?? 's2_presencia']!, false)}<small>${echo.turns} t.</small></button>`;
+  }).join('');
+  return `<section class="class-mechanic echo-panel"><strong>Ecos de oscuridad — ${echoes.length}/${cap}</strong>
+    <div class="echo-slots">${slots}</div>
+    <small>${echoes.filter((echo) => echo.attack).length} ataques preparados · Hora del ocaso: ${apCost(me, 's2_ocaso', c)} PA</small>
+    ${mode && myTurn ? `<small class="echo-mode">${mode}</small>` : ''}</section>`;
+}
+
 function drumPanel(c: CombatState, me: Unit): string {
   const d = drumOf(me), defOf = (u: Unit, id: string) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined);
   const cap = drumCap(me, { defOf }), nf = nextFusion(me, defOf(me, 'p2_fusion'));

@@ -48,6 +48,25 @@ export interface SpellSlot {
   free?: boolean;
 }
 
+export interface ShadowAttack {
+  spell: string;
+  offset: Pos;
+  damage: [number, number];
+  bleed: number;
+  double: boolean;
+  armorIgnore?: number;
+  crit?: number;
+  critMul?: number;
+}
+
+export interface ShadowEcho {
+  id: number;
+  pos: Pos;
+  turns: number;
+  decoy?: boolean;
+  attack?: ShadowAttack;
+}
+
 export interface Unit {
   id: number;
   team: Team;
@@ -106,6 +125,10 @@ export interface Unit {
   bastionBy?: number;
   /** Pistolero 2.0 (core/combat/drum.ts): tambor (balas 'fire' | 'ice' | 'volt'; la primera se dispara antes) */
   drum?: string[];
+  shadowEchoes?: ShadowEcho[];
+  shadowCreated?: boolean;
+  shadowMarkedBy?: number[];
+  shadowTurn?: { stamp: string; ambush?: boolean; execution?: boolean };
   /** efectos de una vez por turno ya usados (sello «ronda:turno») */
   drumTurn?: { at: string; used: string[] };
   /** Cámara ardiente: la siguiente fusión se amplía */

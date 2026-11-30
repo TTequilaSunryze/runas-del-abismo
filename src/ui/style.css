@@ -2015,6 +2015,22 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .r2grim .r2row .grow > b {font-size:17px;}
 .r2grim .r2row .grow > .sm {font-size:14px;line-height:1.4;}
 /* Existing active hero panel: retain resources, portrait, status and inspect action. */
+.spellcluster { position:relative; grid-area:spells; min-width:0; flex:1; }
+@media(min-width:761px) { .combatmode .dhud { grid-template-areas:'me spells end'; } }
+.class-mechanic { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); z-index:2; background:#141018; color:#f0dfc0; border:2px solid #65513d; box-shadow:0 0 0 2px #25212b; }
+.combatmode .dhud .echo-spell-empty { opacity:.32; pointer-events:none; }
+.echo-panel { display:grid; justify-items:center; gap:4px; width:min(300px, 80vw); padding:6px 10px; }
+.echo-panel strong { color:#c6a46b; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+.echo-slots { display:flex; gap:8px; }
+.echo-slot { display:grid; grid-template-columns:12px 24px 18px; gap:2px; align-items:center; justify-content:center; width:60px; height:36px; padding:2px; border:1px solid #8069be; color:#f0dfc0; background:#25212b; }
+.echo-slot .sicon { width:24px; height:24px; }
+.echo-slot .sicon img { image-rendering:pixelated; }
+.echo-slot.echo-free { display:grid; grid-template-columns:24px; opacity:.38; filter:grayscale(1); }
+.echo-slot.echo-ready { background:#483465; }
+.echo-slot.echo-expiring { border-color:#c6a46b; }
+.echo-slot[aria-pressed=true], .echo-slot:hover { outline:2px solid #a18bd5; outline-offset:1px; }
+.echo-slot small { font-size:9px; white-space:nowrap; }
+.echo-mode { position:absolute; bottom:100%; color:#f0dfc0; background:#25212b; padding:2px 8px; }
 .dhud .pixelhero {padding:8px;gap:10px;border:2px solid #65513d;background:#25212b;min-width:0;}
 .pixelhero .dport {width:64px;height:80px;object-fit:cover;image-rendering:pixelated;border:2px solid #c6a46b;border-radius:0;}
 .pixelhero-vitals {font-size:13px;color:#f0dfc0;}

@@ -4,6 +4,7 @@ import { SPELLS, type SpellDef } from '../core/classes/spells';
 // Tablero de combate: dibuja el estado y convierte clics en acciones.
 import { ZONES } from '../content/zones';
 import { animMul } from '../content/animSpeed';
+import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
 import { CRIT_FLAT, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
 import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf } from '../core/combat/circuits';
@@ -17,8 +18,17 @@ import { PLAYER_COLORS, drawUnit, isModel, lookKind } from './sprites';
 import { lookOf } from './looks';
 import { auraDef, drawAura } from './palettes';
 import { STATUS_ART, iconUrl } from '../ui/gameicons';
+import { spellIconUrl } from '../ui/spellicons';
 
 /** Iconos de estado (se cargan una vez; mientras tanto, el cuadradito de color). */
+const echoSpellImages = new Map<string, HTMLImageElement>();
+function echoSpellImage(spell: string): HTMLImageElement | undefined {
+  const def = SPELLS[spell];
+  if (!def) return undefined;
+  let img = echoSpellImages.get(spell);
+  if (!img) { img = new Image(); img.src = spellIconUrl(def); echoSpellImages.set(spell, img); }
+  return img.complete && img.naturalWidth ? img : undefined;
+}
 const statusImg = new Map<string, HTMLImageElement>();
 function statusIcon(k: string): HTMLImageElement | null {
   const name = STATUS_ART[k];
@@ -432,6 +442,8 @@ export class Board {
   pingMode = false;
   private g: CanvasRenderingContext2D;
   private hover: Pos | null = null;
+  shadowPicked?: number;
+  private echoDissolves: Array<{ pos: Pos; start: number }> = [];
   /** editor de salas / laboratorio: si está puesto, los clics van aquí en vez de al combate (drag = arrastrando) */
   pick: ((p: Pos, drag: boolean) => void) | null = null;
   private painting: Pos | null = null;
@@ -617,14 +629,14 @@ export class Board {
    * Cuando su dueño golpea, la Sombra replica el mismo ataque, en negro. Devuelve false si no hay lámina
    * (entonces la dibuja la capa de marcas con el modelo de siempre).
    */
-  private drawShadowSprite(c: CombatState, m: BoardMark, now: number): boolean {
+  private drawShadowSprite(c: CombatState, m: BoardMark, now: number, echo = false): boolean {
     const o = c.units.find((x) => x.id === m.owner);
     const so = o ? gridOf(o) : undefined, img = so ? rigImage(so.file) : null;
     if (!o || !so?.shadow || !img) return false;
     const ac = this.acts.get(o.id), spell = ac?.spell, dmg = !!(spell && SPELLS[spell]?.dmg);
     const f = ac && dmg && now >= ac.t0 ? rigFrame(so, rigSequence(so, spell, true), now - ac.t0) : null;
     this.gridFrame(c, img, so.cols, so.rows, f ? f.row : so.shadow.row, f ? f.col : so.shadow.col, m.pos.x, m.pos.y,
-      { tilePx: so.tilePx, foot: so.foot, flip: this.iso && [4, 5, 6, 7].includes(this.facing.get(o.id) ?? 0), alpha: f ? 0.9 : 0.86 + 0.08 * Math.sin(now / 240 + m.id), shade: f ? { color: '#160a26', k: 0.66 } : undefined, rim: '#a46bff' });
+      { tilePx: so.tilePx, foot: so.foot, flip: this.iso && [4, 5, 6, 7].includes(this.facing.get(o.id) ?? 0), scale: echo ? 0.52 : 1, alpha: echo ? 0.63 : f ? 0.9 : 0.86 + 0.08 * Math.sin(now / 240 + m.id), shade: echo ? { color: '#141018', k: 0.30 } : f ? { color: '#160a26', k: 0.66 } : undefined, rim: '#a46bff' });
     return true;
   }
 
@@ -788,7 +800,12 @@ export class Board {
     if (!this.sel && there) { this.onInspect(there.id); if (alive(there)) return; }
     if (!this.session.isMyTurn()) return;
     if (this.sel) {
-      this.session.act({ a: 'cast', spell: this.sel, at: p, ...this.castExtra() });
+      const spell = SPELLS[this.sel];
+      const me = this.session.myUnit();
+      const opts = { shadowId: this.shadowPicked };
+      if (spell?.special?.startsWith('s2') && me && castProblem(c, me, spell, p, opts)) return;
+      if (spell?.special?.startsWith('s2')) this.shadowPicked = undefined;
+      this.session.act({ a: 'cast', spell: this.sel, at: p, ...this.castExtra(), ...opts });
       this.select(null);
     } else {
       this.session.act({ a: 'move', to: p });
@@ -832,6 +849,11 @@ export class Board {
         this.spins.set(u.id, now);
         const sh = c.marks?.find((m) => m.kind === 'shadow' && m.owner === u.id);
         for (const p of [from, ...(sh ? [sh.pos] : [])]) this.rings.push({ x: (p.x + 0.5) * TILE, y: (p.y + 0.55) * TILE, color: e.element ? ELEMENT_COLOR[e.element] ?? '#e8e0ff' : '#e8e0ff', t0: now + (grc?.hit ?? 0), dur: SPIN_MS, r: TILE * 0.85, spin: true });
+      }
+      if ((e.t === 'markAdd' || e.t === 'markGone') && e.kind.startsWith('echo-')) {
+        const color = e.kind === 'echo-overlap' ? '#c6a46b' : e.t === 'markGone' ? '#483465' : '#a18bd5';
+        this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.5) * TILE, color, t0: now, dur: 320, r: TILE * 0.65 });
+        if (e.t === 'markGone') this.echoDissolves.push({ pos: e.at, start: now });
       }
       if (e.t === 'markAdd' && e.kind === 'pulse') this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.45) * TILE, color: '#c9a0ff', t0: now, dur: 420, r: TILE * 1.2 });
       if (e.t === 'flame') {
@@ -1741,6 +1763,38 @@ export class Board {
           for (const p of pv.lines) fill(p, 'rgba(255,90,200,.32)');
           for (const p of pv.seeds) { g.strokeStyle = '#ff5a5a'; g.lineWidth = 4; g.strokeRect(p.x * TILE + 3, p.y * TILE + 3, TILE - 6, TILE - 6); }
         }
+      } else if (def?.special?.startsWith('s2')) {
+        const opts = { shadowId: this.shadowPicked };
+        for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+          const at = { x, y };
+          if (!castProblem(c, me, def, at, opts)) fill(at, 'rgba(161,139,213,.26)');
+        }
+        const at = def.special === 's2activate' ? me.pos : this.hover;
+        if (at && !castProblem(c, me, def, at, opts)) {
+          const counts = new Map<string, { pos: Pos; count: number }>();
+          for (const zone of echoPreview(c, me, def, at, opts)) for (const p of zone) {
+            const k = p.x + ',' + p.y;
+            const seen = counts.get(k);
+            if (seen) seen.count++;
+            else counts.set(k, { pos: p, count: 1 });
+          }
+          for (const { pos, count } of counts.values()) fill(pos, count > 1 ? 'rgba(198,164,107,.62)' : 'rgba(128,105,190,.50)');
+          if (def.special === 's2activate') for (const target of c.units.filter((u) => alive(u) && u.team !== me.team)) {
+            const attacks = echoesOf(me).filter((e) => e.attack && echoCells(c, e.pos, e.attack).some((p) => p.x === target.pos.x && p.y === target.pos.y));
+            if (!attacks.length) continue;
+            const total = attacks.reduce((sum, e) => sum + Math.round((e.attack!.damage[0] + e.attack!.damage[1]) / 2), 0);
+            const mark = target.shadowMarkedBy?.includes(me.id) ? ECHO_MARK_DAMAGE : 0;
+            const extra = attacks.length > 1 ? ECHO_MULTI_DAMAGE : 0;
+            const point = this.rigAnchor(c, target.pos.x, target.pos.y);
+            const label = '≈' + (total + mark) + (extra ? ' +' + extra : '');
+            g.save(); this.screen();
+            g.font = 'bold 14px monospace';
+            g.fillStyle = extra ? '#f5cf8a' : '#e6d3ff';
+            g.strokeStyle = '#141018'; g.lineWidth = 4;
+            g.strokeText(label, point.px + 7, point.py + 9); g.fillText(label, point.px + 7, point.py + 9);
+            g.restore();
+          }
+        }
       } else if (def) {
         for (let y = 0; y < c.h; y++)
           for (let x = 0; x < c.w; x++) {
@@ -1969,6 +2023,47 @@ export class Board {
     }
     flushProps(this.iso ? c.w + c.h : c.h);
     flushStanding(Infinity);
+    const hoveredEcho = Number(document.querySelector<HTMLElement>('[data-act="echopick"]:hover')?.dataset.id);
+    if (!c.over) for (const owner of c.units.filter(alive)) {
+      for (const [i, echo] of echoesOf(owner).entries()) {
+        const active = this.shadowPicked === echo.id || hoveredEcho === echo.id;
+        if (active) {
+          this.ground();
+          for (const p of echo.attack ? echoCells(c, echo.pos, echo.attack) : [echo.pos]) {
+            g.strokeStyle = '#a18bd5';
+            g.lineWidth = 3;
+            g.strokeRect(p.x * TILE + 5, p.y * TILE + 5, TILE - 10, TILE - 10);
+          }
+        }
+        this.upright(echo.pos.x, echo.pos.y);
+        this.drawShadowSprite(c, { id: echo.id, kind: 'shadow', owner: owner.id, pos: echo.pos, turns: echo.turns, team: owner.team }, now, true);
+        const anchor = this.rigAnchor(c, echo.pos.x, echo.pos.y);
+        g.save(); this.screen();
+        g.fillStyle = '#141018'; g.fillRect(anchor.px - 15, anchor.py - 13, 30, 12);
+        g.fillStyle = echo.turns === 1 ? '#c6a46b' : '#f0dfc0';
+        g.font = 'bold 10px monospace';
+        g.fillText((i + 1) + '·' + echo.turns, anchor.px - 13, anchor.py - 4);
+        const attackIcon = echo.attack && echoSpellImage(echo.attack.spell);
+        if (attackIcon) { g.imageSmoothingEnabled = false; g.drawImage(attackIcon, anchor.px + 4, anchor.py - 13, 11, 11); }
+        g.restore();
+      }
+    }
+    this.echoDissolves = this.echoDissolves.filter((fx) => now < fx.start + 360);
+    if (this.echoDissolves.length) {
+      g.save(); this.screen();
+      for (const fx of this.echoDissolves) {
+        const t = (now - fx.start) / 360;
+        if (t < 0) continue;
+        const point = this.rigAnchor(c, fx.pos.x, fx.pos.y);
+        g.globalAlpha = 1 - t;
+        for (let i = 0; i < 12; i++) {
+          const angle = i * 2.4, radius = (5 + 23 * t) * (1 - (i % 3) * 0.18);
+          g.fillStyle = i % 2 ? '#483465' : '#8069be';
+          g.fillRect(Math.round(point.px + Math.cos(angle) * radius), Math.round(point.py - 8 + Math.sin(angle) * radius * 0.6 - 23 * t), 3, 3);
+        }
+      }
+      g.restore();
+    }
     // Semillas oscuras que desaparecen (detonadas o destruidas): estallan con su lámina, a la vez que el golpe
     const seedsNow = new Map(c.units.filter((x) => x.seed !== undefined && alive(x)).map((x) => [x.id, { ...x.pos }]));
     for (const [id, p] of this.seedSeen) if (!seedsNow.has(id)) this.blasts.push({ x: p.x, y: p.y, t0: Math.max(now, this.blastAt) });
