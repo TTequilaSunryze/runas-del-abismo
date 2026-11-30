@@ -8,6 +8,7 @@ import { CRIT_FLAT, castProblem, current, essenceNeed, furyCrit, furyPower, impl
 import { coneCells } from '../core/combat/marks';
 import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf } from '../core/combat/circuits';
 import { astralPlan } from '../core/combat/astral';
+import { drumPlan, type Bullet } from '../core/combat/drum';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
 import { alive, dist, hasLineOfSight, reachable } from '../core/combat/grid';
 import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../core/state';
@@ -436,6 +437,10 @@ export class Board {
   private painting: Pos | null = null;
   /** marcas del editor sobre el suelo: color de relleno, borde y texto */
   overlay: Array<{ x: number; y: number; fill: string; stroke?: string; text?: string }> = [];
+  /** Pistolero 2.0: munición elegida en el HUD que acompaña al lanzamiento (la pone la interfaz) */
+  castExtra: () => { ammo?: string[]; slot?: number } = () => ({});
+  /** la misma elección sin vaciarla, para previsualizar */
+  castPreview: () => { ammo?: Bullet[]; slot?: number } = () => ({});
   /** Arquitecto 2.0: cifras previstas de la habilidad apuntada (se rehacen en cada fotograma) */
   private netLabels: Array<{ x: number; y: number; text: string }> = [];
   /** señales tácticas (tecla G) */
@@ -783,7 +788,7 @@ export class Board {
     if (!this.sel && there) { this.onInspect(there.id); if (alive(there)) return; }
     if (!this.session.isMyTurn()) return;
     if (this.sel) {
-      this.session.act({ a: 'cast', spell: this.sel, at: p });
+      this.session.act({ a: 'cast', spell: this.sel, at: p, ...this.castExtra() });
       this.select(null);
     } else {
       this.session.act({ a: 'move', to: p });
@@ -1757,6 +1762,16 @@ export class Board {
         }
         // Arquitecto 2.0: lo que hará la habilidad sobre la casilla del ratón (mismo cálculo que el motor)
         if (this.hover && def.special?.startsWith('a2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) this.drawCircuitPlan(c, me, def, this.hover);
+        // Pistolero 2.0: balas que se consumen, reacción y daño previsto (el mismo código que el motor, sobre una copia)
+        if (this.hover && def.special?.startsWith('p2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) {
+          const plan = drumPlan(c, me, def, this.hover, this.castPreview());
+          if (plan) for (const t of plan.targets) {
+            const x = c.units.find((y) => y.id === t.unit);
+            if (!x) continue;
+            g.strokeStyle = '#ff6a4a'; g.lineWidth = 3; g.strokeRect(x.pos.x * TILE + 4, x.pos.y * TILE + 4, TILE - 8, TILE - 8);
+            this.netLabels.push({ x: x.pos.x, y: x.pos.y, text: `-${t.amount}` });
+          }
+        }
         // Tejedora 2.0: recorrido, choques y daño previstos (el mismo código que el motor, sobre una copia)
         if (this.hover && def.special?.startsWith('o2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) this.drawAstralPlan(c, me, def, this.hover);
       } else {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SPELLS } from '../src/core/classes/spells';
 import { REDESIGNS, skillsOf } from '../src/core/classes/redesign';
 import { ASTRAL, astralPlan, orbsOfOwner } from '../src/core/combat/astral';
+import { heroDmg as H } from '../src/core/combat/circuits';
 import { cast, castProblem, createCombat, current, endTurn, move, spellOf } from '../src/core/combat/engine';
 import { runAiTurn } from '../src/core/combat/ai';
 import { makeEnemy } from '../src/content/enemies';
@@ -94,7 +95,7 @@ describe('esferas', () => {
     orb(c, u, { x: 2, y: 1 });
     const hp = foes.map((f) => f.hp);
     use(c, u, 'o2_impulso', { x: 6, y: 1 });
-    expect(foes.map((f, i) => hp[i]! - f.hp)).toEqual([ASTRAL.passDmg, ASTRAL.passDmg]);
+    expect(foes.map((f, i) => hp[i]! - f.hp)).toEqual([H(ASTRAL.passDmg), H(ASTRAL.passDmg)]);
     expect(orbs(c, u)).toEqual(['5,1']);
     expect(castProblem(c, u, SPELLS.o2_impulso!, { x: 3, y: 3 })).toMatch(/alineada/);
   });
@@ -104,7 +105,7 @@ describe('esferas', () => {
     const hp = foes.map((f) => f.hp), mine = u.hp;
     use(c, u, 'o2_impulso', { x: 4, y: 1 });
     expect(orbs(c, u)).toEqual([]);
-    expect(hp[0]! - foes[0]!.hp).toBe(ASTRAL.collision);
+    expect(hp[0]! - foes[0]!.hp).toBe(H(ASTRAL.collision));
     expect(foes[1]!.hp).toBe(hp[1]);
     expect(u.hp).toBe(mine);
   });
@@ -121,7 +122,7 @@ describe('esferas', () => {
     const hp = foes[0]!.hp;
     use(c, u, 'o2_colapso', { x: 4, y: 2 });
     expect(foes[0]!.pos).toEqual({ x: 5, y: 2 });
-    expect(hp - foes[0]!.hp).toBe(ASTRAL.collapseDmg);
+    expect(hp - foes[0]!.hp).toBe(H(ASTRAL.collapseDmg));
     expect(orbs(c, u)).toEqual([]);
   });
   it('la previsualización no toca el estado ni el azar y coincide con el resultado', () => {
@@ -163,11 +164,11 @@ describe('habilidades avanzadas', () => {
     orb(c, u, { x: 4, y: 3 });
     const hp = foes.map((f) => f.hp);
     use(c, u, 'o2_fragmentacion', { x: 4, y: 3 });
-    expect(foes.map((f, i) => hp[i]! - f.hp)).toEqual([ASTRAL.shardDmg, 0, ASTRAL.shardDmg]); // el de (7,2) no está en cruz
+    expect(foes.map((f, i) => hp[i]! - f.hp)).toEqual([H(ASTRAL.shardDmg), 0, H(ASTRAL.shardDmg)]); // el de (7,2) no está en cruz
     orb(c, u, { x: 6, y: 2 }); orb(c, u, { x: 8, y: 2 });
     const h2 = foes[1]!.hp;
     use(c, u, 'o2_supernova', u.pos);
-    expect(h2 - foes[1]!.hp).toBe(ASTRAL.collision * ASTRAL.maxBlasts); // tres esferas cerca, máximo dos explosiones
+    expect(h2 - foes[1]!.hp).toBe(H(ASTRAL.collision) * ASTRAL.maxBlasts); // tres esferas cerca, máximo dos explosiones
     expect(orbs(c, u)).toEqual([]);
   });
   it('Órbita letal: la esfera la acompaña y golpea al empezar su turno', () => {
@@ -178,7 +179,7 @@ describe('habilidades avanzadas', () => {
     expect(orbs(c, u)).toEqual(['3,2']);
     const hp = foes[0]!.hp;
     nextOwnTurn(c, u);
-    expect(hp - foes[0]!.hp).toBe(ASTRAL.orbitDmg);
+    expect(hp - foes[0]!.hp).toBe(H(ASTRAL.orbitDmg));
   });
 });
 
@@ -219,7 +220,7 @@ describe('runas exclusivas', () => {
     orb(c3, u3, { x: 1, y: 1 });
     const hp = foes[0]!.hp;
     use(c3, u3, 'o2_impulso', { x: 4, y: 1 });
-    expect(hp - foes[0]!.hp).toBe(ASTRAL.refractDmg);
+    expect(hp - foes[0]!.hp).toBe(H(ASTRAL.refractDmg));
   });
   it('Colapso: Gravedad (+1 de radio), Singularidad (no consume) y Supernova (estallan las cercanas)', () => {
     const { c, u, foes } = arena({ foes: [{ x: 7, y: 2 }], tweak: rs({ o2_colapso: { mod: 'r2_t_gravedad', tf: 'r2_t_singularidad' } }) });
@@ -232,7 +233,7 @@ describe('runas exclusivas', () => {
     const hp = f2[0]!.hp;
     use(c2, u2, 'o2_colapso', { x: 4, y: 2 });
     expect(orbs(c2, u2)).toEqual([]);
-    expect(hp - f2[0]!.hp).toBe(ASTRAL.collision);
+    expect(hp - f2[0]!.hp).toBe(H(ASTRAL.collision));
   });
 });
 
@@ -242,7 +243,7 @@ describe('evoluciones', () => {
     orb(c, u, { x: 1, y: 1 }); orb(c, u, { x: 4, y: 1 });
     const hp = foes[0]!.hp;
     use(c, u, 'o2_impulso', { x: 4, y: 1 });
-    expect(hp - foes[0]!.hp).toBe(ASTRAL.collision + ASTRAL.colliderBonus);
+    expect(hp - foes[0]!.hp).toBe(H(ASTRAL.collision + ASTRAL.colliderBonus));
     expect(foes[0]!.pos).toEqual({ x: 6, y: 1 });
     const { c: c2, u: u2, foes: f2 } = arena({ foes: [{ x: 6, y: 2 }], tweak: (h) => { h.evolutions = ['t2_gravitacional']; } });
     orb(c2, u2, { x: 3, y: 2 });
@@ -254,7 +255,7 @@ describe('evoluciones', () => {
     orb(c3, u3, { x: 5, y: 4 }); // la quinta sustituye a la más antigua
     const hp3 = f3[0]!.hp;
     nextOwnTurn(c3, u3);
-    expect(hp3 - f3[0]!.hp).toBe(ASTRAL.orbitalTouch);
+    expect(hp3 - f3[0]!.hp).toBe(H(ASTRAL.orbitalTouch));
   });
   it('se ofrecen tras los jefes (las de su clase, como mucho 2) y la elección es idempotente', () => {
     const run = tejRun(), h = run.heroes[0]!;

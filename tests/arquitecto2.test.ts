@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SPELLS } from '../src/core/classes/spells';
 import { REDESIGNS, skillsOf } from '../src/core/classes/redesign';
-import { CIRCUIT, circuitLinks, circuitPlan, components, nodesOf } from '../src/core/combat/circuits';
+import { CIRCUIT, circuitLinks, circuitPlan, components, heroDmg as H, nodesOf } from '../src/core/combat/circuits';
 import { cast, castProblem, createCombat, current, endTurn, move, spellOf } from '../src/core/combat/engine';
 import { runAiTurn } from '../src/core/combat/ai';
 import { makeEnemy } from '../src/content/enemies';
@@ -132,15 +132,15 @@ describe('habilidades básicas', () => {
     node(c, u, { x: 1, y: 1 }); node(c, u, { x: 4, y: 1 }); node(c, u, { x: 1, y: 4 });
     const plan = circuitPlan(c, u, spellOf(u, 'a2_lanza')!, { x: 1, y: 1 })!;
     expect(plan.mode).toBe('network');
-    expect(plan.targets.map((t) => [t.unit, t.amount])).toEqual([[foes[0]!.id, 8], [foes[1]!.id, 8]]);
+    expect(plan.targets.map((t) => [t.unit, t.amount])).toEqual([[foes[0]!.id, H(8)], [foes[1]!.id, H(8)]]);
     const hp = foes.map((f) => f.hp);
     reset(u);
     expect(cast(c, u.id, 'a2_lanza', { x: 1, y: 1 }).ok).toBe(true);
-    expect(foes.map((f, i) => hp[i]! - f.hp)).toEqual([8, 8, 0]);
+    expect(foes.map((f, i) => hp[i]! - f.hp)).toEqual([H(8), H(8), 0]);
     // segunda activación del turno: sin el +2
     reset(u);
     expect(cast(c, u.id, 'a2_lanza', { x: 4, y: 1 }).ok).toBe(true);
-    expect(hp[0]! - foes[0]!.hp).toBe(8 + CIRCUIT.lanceNet);
+    expect(hp[0]! - foes[0]!.hp).toBe(H(8) + H(CIRCUIT.lanceNet));
     // directa
     reset(u);
     const before = foes[2]!.hp;
@@ -195,7 +195,7 @@ describe('habilidades avanzadas', () => {
     const hp = foes[0]!.hp;
     reset(u);
     expect(cast(c, u.id, 'a2_sobrecarga', { x: 1, y: 1 }).ok).toBe(true);
-    expect(hp - foes[0]!.hp).toBe(CIRCUIT.overloadDmg * 2 + CIRCUIT.geoBonus);
+    expect(hp - foes[0]!.hp).toBe(H(CIRCUIT.overloadDmg + CIRCUIT.geoBonus) + H(CIRCUIT.overloadDmg));
     expect(nodesOf(c, u.id)).toHaveLength(2); // (2,0) y (2,2) no estaban conectados con (1,1)
   });
   it('Pulso gravitatorio atrae; Transposición teletransporta a un nodo libre', () => {
@@ -227,7 +227,7 @@ describe('habilidades avanzadas', () => {
     c.turn = c.order.indexOf(foes[0]!.id);
     const f = foes[0]!; f.mp = 3; const hp = f.hp;
     expect(move(c, f.id, { x: 3, y: 2 }).ok).toBe(true);
-    expect(hp - f.hp).toBe(CIRCUIT.sealDmg + CIRCUIT.geoBonus);
+    expect(hp - f.hp).toBe(H(CIRCUIT.sealDmg + CIRCUIT.geoBonus));
     expect(f.mp).toBe(0); // 2 pasos y 1 PM menos
     expect(c.circuitSeals![0]!.used).toBe(true);
   });
@@ -260,7 +260,7 @@ describe('runas exclusivas', () => {
     const hp = foes[0]!.hp;
     for (let i = 0; i < 4; i++) nextOwnTurn(c, u);
     expect(nodesOf(c, u.id)).toHaveLength(0);
-    expect(hp - foes[0]!.hp).toBe(CIRCUIT.volatileDmg);
+    expect(hp - foes[0]!.hp).toBe(H(CIRCUIT.volatileDmg));
   });
   it('Espacial da la acción auxiliar Recolocar nodo (sin ranuras de runa)', () => {
     const { c, u } = arena({ tweak: withRunes({ a2_inscripcion: { tf: 'r2_a_espacial' } }) });
@@ -277,12 +277,12 @@ describe('runas exclusivas', () => {
     node(c, u, { x: 1, y: 1 }); node(c, u, { x: 4, y: 1 });
     const hp = foes[0]!.hp; reset(u);
     expect(cast(c, u.id, 'a2_lanza', { x: 1, y: 1 }).ok).toBe(true);
-    expect(hp - foes[0]!.hp).toBe(CIRCUIT.lanceNet + CIRCUIT.geoBonus);
+    expect(hp - foes[0]!.hp).toBe(H(CIRCUIT.lanceNet + CIRCUIT.geoBonus));
     const { c: c2, u: u2, foes: f2 } = arena({ foes: [{ x: 2, y: 1 }], tweak: withRunes({ a2_lanza: { tf: 'r2_a_doblepulso' } }) });
     node(c2, u2, { x: 1, y: 1 }); node(c2, u2, { x: 4, y: 1 });
     const hp2 = f2[0]!.hp; reset(u2);
     expect(cast(c2, u2.id, 'a2_lanza', { x: 1, y: 1 }).ok).toBe(true);
-    expect(hp2 - f2[0]!.hp).toBe(8 + 4);
+    expect(hp2 - f2[0]!.hp).toBe(H(8) + H(8) / 2);
   });
   it('Refugio limpia un estado; Protectora da escudo al cruzar un conductor; Fortaleza potencia la Lanza (máx. +6)', () => {
     const { c, u, allies, foes } = arena({ allies: [{ x: 2, y: 4 }], foes: [{ x: 9, y: 5 }], tweak: withRunes({ a2_bastion: { mod: 'r2_a_refugio', tf: 'r2_a_fortaleza' } }) });
@@ -311,7 +311,7 @@ describe('evoluciones', () => {
     const hp = foes[0]!.hp;
     nextOwnTurn(c, u); nextOwnTurn(c, u); // caduca el primero: estallan los conectados
     expect(nodesOf(c, u.id)).toHaveLength(0);
-    expect(hp - foes[0]!.hp).toBe(CIRCUIT.chainDmg);
+    expect(hp - foes[0]!.hp).toBe(H(CIRCUIT.chainDmg));
   });
   it('Fortaleza viviente da escudo a los aliados de la red; Geometría imposible: 5 nodos y diagonales', () => {
     const { c, u, allies } = arena({ allies: [{ x: 2, y: 2 }], tweak: (h) => { h.evolutions = ['a2_viviente', 'a2_imposible']; } });

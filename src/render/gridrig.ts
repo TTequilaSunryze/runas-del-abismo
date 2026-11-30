@@ -123,6 +123,9 @@ export const GRID_RIGS: Record<string, GridRig> = {
       // canaliza y detona en el impacto
       ...each(['t_descarga', 't_voluntad', 't_singularidad', 't_implosion', 't_resonancia', 't_gravedad', 't_pozo', 't_vacio', 't_eclipse', 't_dispersion'], ['conjure', 'detonate']),
       t_orbita: ['ward'],
+      // Tejedora 2.0
+      ...each(['o2_pulso', 'o2_intercambio', 'o2_orbita'], ['conjure']),
+      ...each(['o2_impulso', 'o2_colapso', 'o2_rebote', 'o2_singularidad', 'o2_fragmentacion', 'o2_supernova'], ['conjure', 'detonate']),
     },
     dmg: ['conjure', 'detonate'], util: ['conjure'],
   }),
@@ -133,6 +136,11 @@ export const GRID_RIGS: Record<string, GridRig> = {
     idle: 'idle', hurt: 'hurt',
     spells: {
       ...each(['g_disparo', 'g_rebote', 'g_rodilla', 'g_abanico', 'g_bengala', 'g_gancho', 'g_danza'], ['shoot']),
+      // Pistolero 2.0
+      ...each(['p2_disparo', 'p2_ultima'], ['shoot']),
+      ...each(['p2_fusion', 'p2_ruptura'], ['arcane', 'shoot']),
+      ...each(['p2_recarga', 'p2_camara', 'p2_giro', 'p2_reaccion', 'p2_inicial'], ['arcane']),
+      ...each(['p2_paso', 'p2_fantasma'], ['roll']),
       // apuntar antes de disparar
       ...each(['g_certero', 'g_tambor', 'g_trazadora'], ['arcane', 'shoot']),
       ...each(['g_plata', 'g_mina', 'g_humo', 'g_muralla', 'g_estandarte'], ['arcane']),

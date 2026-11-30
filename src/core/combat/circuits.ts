@@ -22,7 +22,7 @@
  * en la primera activación del turno, una vez por activación, no por nodo ni por conexión) → efectos secundarios (Doble
  * pulso, runas). Los efectos secundarios nunca vuelven a activar la red ni la pasiva.
  */
-import type { SpellDef } from '../classes/spells';
+import { HERO_DMG_MULT, type SpellDef } from '../classes/spells';
 import type { BoardMark, CombatState, GameEvent, Pos, StatusKind, Unit } from '../state';
 import { key } from '../state';
 import { NEGATIVE_STATUSES } from '../statuses';
@@ -59,6 +59,12 @@ export const CIRCUIT = {
   fortressRate: 0.25,
   fortressCap: 6,
 } as const;
+
+/**
+ * Daño de los circuitos en la escala de los hechizos de héroe (v12: los hechizos de los héroes hacen el doble; ver
+ * HERO_DMG_MULT en spells.ts). Los valores de CIRCUIT son los del diseño; el escudo no se escala.
+ */
+export const heroDmg = (n: number): number => Math.round(n * HERO_DMG_MULT);
 
 export const NODE = 'node';
 /** Rasgo de la mecánica de circuitos (lo pone heroSpec al Arquitecto 2.0). */
@@ -216,11 +222,11 @@ export function removeNode(s: CombatState, owner: Unit, m: BoardMark, why: NodeE
   const chain = hasEvo(owner, EVO_NUCLEO) && (why === 'expire' || why === 'replace') ? (componentOf(s, owner, m)?.nodes ?? []).filter((n) => n.id !== m.id) : [];
   removeMark(s, m, ev);
   const vol = inscription(ctx, owner)?.nodeVolatile ?? 0;
-  if (vol > 0 && !s.over) for (const t of unitsOn(s, [m.pos], foesOf(owner), 1)) ctx.hurt(s, t, vol, ev, 'volatil', { pierce: true });
+  if (vol > 0 && !s.over) for (const t of unitsOn(s, [m.pos], foesOf(owner), 1)) ctx.hurt(s, t, heroDmg(vol), ev, 'volatil', { pierce: true });
   for (const n of chain) {
     if (done.has(n.id) || s.over) continue;
     ev.push({ t: 'note', text: 'Núcleo inestable: el circuito estalla en cadena.' });
-    for (const t of unitsOn(s, [n.pos], foesOf(owner), 1)) ctx.hurt(s, t, CIRCUIT.chainDmg, ev, 'nucleo', { pierce: true });
+    for (const t of unitsOn(s, [n.pos], foesOf(owner), 1)) ctx.hurt(s, t, heroDmg(CIRCUIT.chainDmg), ev, 'nucleo', { pierce: true });
     removeNode(s, owner, n, 'destroy', ctx, ev, done);
   }
 }
@@ -291,7 +297,7 @@ export function circuitPlan(s: CombatState, u: Unit, def: SpellDef, at: Pos): Ci
   const bonus = netSpecials.has(sp) && geo ? CIRCUIT.geoBonus : 0;
   const base: CircuitPlan = { mode: netSpecials.has(sp) ? 'network' : 'node', cells: comp.cells, links: comp.links, targets: [], geo: bonus > 0 };
   if (sp === 'a2lance') {
-    const raw = CIRCUIT.lanceNet + bonus + fortressBank(u);
+    const raw = heroDmg(CIRCUIT.lanceNet + bonus) + fortressBank(u);
     base.targets = unitsOn(s, comp.cells, foesOf(u), def.netReach ?? 0).map((t) => ({ unit: t.id, amount: afterArmor(t, raw, def.armorIgnore), kind: 'dmg' }));
   } else if (sp === 'a2bastion') {
     base.targets = unitsOn(s, comp.cells, alliesOf(u)).map((t) => ({ unit: t.id, amount: CIRCUIT.bastionNet + bonus, kind: 'shield' }));
@@ -300,7 +306,7 @@ export function circuitPlan(s: CombatState, u: Unit, def: SpellDef, at: Pos): Ci
   } else if (sp === 'a2overload') {
     const hits = new Map<number, number>();
     for (const n of comp.nodes) for (const t of unitsOn(s, [n.pos], foesOf(u), CIRCUIT.overloadRadius)) if ((hits.get(t.id) ?? 0) < CIRCUIT.overloadMaxHits) hits.set(t.id, (hits.get(t.id) ?? 0) + 1);
-    base.targets = [...hits].map(([id, n]) => { const t = s.units.find((x) => x.id === id)!; return { unit: id, amount: afterArmor(t, CIRCUIT.overloadDmg + bonus) + (n - 1) * afterArmor(t, CIRCUIT.overloadDmg), kind: 'dmg' as const }; });
+    base.targets = [...hits].map(([id, n]) => { const t = s.units.find((x) => x.id === id)!; return { unit: id, amount: afterArmor(t, heroDmg(CIRCUIT.overloadDmg + bonus)) + (n - 1) * afterArmor(t, heroDmg(CIRCUIT.overloadDmg)), kind: 'dmg' as const }; });
   } else if (sp === 'a2seal') {
     base.targets = [];
   } else if (sp === 'a2pulse') {
@@ -354,9 +360,9 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
   if (sp === 'a2lance') {
     const bonus = takeGeoBonus(s, u), fort = takeFortress(u);
     res.targets = unitsOn(s, comp.cells, foesOf(u), def.netReach ?? 0);
-    for (const t of res.targets) hit(t, CIRCUIT.lanceNet + bonus + fort, { armorFlat: def.armorIgnore });
+    for (const t of res.targets) hit(t, heroDmg(CIRCUIT.lanceNet + bonus) + fort, { armorFlat: def.armorIgnore });
     // Doble pulso: repite el efecto ofensivo al 50% sobre los mismos objetivos (no es otra activación)
-    if (def.netEcho) for (const t of res.targets) hit(t, (CIRCUIT.lanceNet + bonus) * def.netEcho, { armorFlat: def.armorIgnore });
+    if (def.netEcho) for (const t of res.targets) hit(t, heroDmg(CIRCUIT.lanceNet + bonus) * def.netEcho, { armorFlat: def.armorIgnore });
   } else if (sp === 'a2bastion' || sp === 'a2citadel') {
     const bonus = takeGeoBonus(s, u);
     res.targets = unitsOn(s, comp.cells, alliesOf(u));
@@ -375,13 +381,13 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
         if (k >= CIRCUIT.overloadMaxHits) continue;
         hits.set(t.id, k + 1);
         if (!res.targets.includes(t)) res.targets.push(t);
-        hit(t, CIRCUIT.overloadDmg + (k === 0 ? bonus : 0));
+        hit(t, heroDmg(CIRCUIT.overloadDmg + (k === 0 ? bonus : 0)));
       }
       removeNode(s, u, n, 'destroy', ctx, ev, done);
     }
   } else if (sp === 'a2seal') {
     const bonus = takeGeoBonus(s, u);
-    (s.circuitSeals ??= []).push({ owner: u.id, team: u.team, cells: comp.cells.map(key), dmg: CIRCUIT.sealDmg + bonus, mp: CIRCUIT.sealMp, used: false });
+    (s.circuitSeals ??= []).push({ owner: u.id, team: u.team, cells: comp.cells.map(key), dmg: heroDmg(CIRCUIT.sealDmg + bonus), mp: CIRCUIT.sealMp, used: false });
     ev.push({ t: 'note', text: 'Sello de inercia sobre el circuito.' });
   } else if (sp === 'a2pulse') {
     for (const t of pulseTargets(s, u, node)) {

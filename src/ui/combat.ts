@@ -12,7 +12,8 @@ import { SPELLS } from '../core/classes/spells';
 import { MAG_MAX, SOULS_PER_ARMOR, SOUL_ARMOR, apCost, current, essenceNeed, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
 import { marksOf } from '../core/combat/marks';
 import { ASTRAL, isAstralUnit, maxOrbs, orbsOfOwner } from '../core/combat/astral';
-import { CIRCUIT, fortressBank, geoBonusReady, isCircuitUnit, maxNodes, nodesOf } from '../core/combat/circuits';
+import { BULLETS, BULLET_INFO, drumCap, drumOf, isBullet, isDrumUnit, nextFusion, turnFree, type Bullet } from '../core/combat/drum';
+import { CIRCUIT, fortressBank, heroDmg, geoBonusReady, isCircuitUnit, maxNodes, nodesOf } from '../core/combat/circuits';
 import type { CombatState, Unit } from '../core/state';
 import { OMENS } from '../content/modes';
 import type { GameEvent } from '../core/state';
@@ -301,6 +302,13 @@ export function combatScreen(events: GameEvent[]): void {
     ui.board?.destroy();
     ui.board = new Board(document.getElementById('cv') as HTMLCanvasElement, s);
     ui.board.onSelect = () => ui.rerender();
+    // Pistolero 2.0: la munición elegida viaja con el lanzamiento y la selección se vacía
+    ui.board.castExtra = () => {
+      const out = { ...(ui.ammo.length ? { ammo: [...ui.ammo] } : {}), ...(ui.ammoSlot >= 0 ? { slot: ui.ammoSlot } : {}) };
+      ui.ammo = []; ui.ammoSlot = -1;
+      return out;
+    };
+    ui.board.castPreview = () => ({ ...(ui.ammo.length ? { ammo: ui.ammo.filter(isBullet) } : {}), ...(ui.ammoSlot >= 0 ? { slot: ui.ammoSlot } : {}) });
     ui.board.onInspect = (id) => { inspectId = id; ui.rerender(); };
     installCamera(document.getElementById('cstage')!);
     installLogWin(document.getElementById('clogwin')!);
@@ -423,10 +431,12 @@ function resourceHtml(c: CombatState, me: Unit): string {
   if (marked.length) out.push(`<div class="sm res bad">☠ Marca de la muerte: ${marked.map((u) => `${esc(u.name.split(' ')[0]!)} guarda ${u.statuses.deathmark!.stacks} (${u.statuses.deathmark!.turns} t.)`).join(' · ')}</div>`);
   if (me.kind === 'acechador') { const n = marksOf(c, 'shadow', me.id).length; if (n) out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
   if (me.magazine !== undefined) { const full = me.magazine >= MAG_MAX; out.push(`<div class="sm res mag ${full ? 'good' : ''}" ${tip(`Cargador arcano: cada disparo suma 1 carga. Con ${MAG_MAX}, el siguiente disparo es un crítico seguro con daño elemental extra y vacía el tambor.`)}>🔫 Cargador ${'●'.repeat(me.magazine)}${'○'.repeat(Math.max(0, MAG_MAX - me.magazine))}${full ? ' · ¡próximo disparo crítico!' : ''}</div>`); }
+  // Pistolero 2.0: tambor en orden (la primera se dispara antes), siguiente fusión y selección rápida de munición
+  if (isDrumUnit(me)) out.push(drumPanel(c, me));
   // Tejedora 2.0: esferas y la que caduca antes (leído del motor)
   if (isAstralUnit(me)) {
     const os = orbsOfOwner(c, me.id), next = os.length ? Math.min(...os.map((m) => m.turns)) : 0, orbit = os.some((m) => m.sub === 'orbit');
-    out.push(`<div class="sm res" ${tip(`Esferas astrales: no bloquean, duran ${ASTRAL.orbTurns} turnos propios y atraviesan a los enemigos al moverse. Resonancia cinética: si una choca con otra tuya, estallan (${ASTRAL.collision} de daño en la casilla y alrededor).`)}>🔮 Esferas ${os.length}/${maxOrbs(me)}${os.length ? ` · la próxima caduca en ${next} t.` : ''}${orbit ? ' · órbita activa' : ''}</div>`);
+    out.push(`<div class="sm res" ${tip(`Esferas astrales: no bloquean, duran ${ASTRAL.orbTurns} turnos propios y atraviesan a los enemigos al moverse. Resonancia cinética: si una choca con otra tuya, estallan (${heroDmg(ASTRAL.collision)} de daño en la casilla y alrededor).`)}>🔮 Esferas ${os.length}/${maxOrbs(me)}${os.length ? ` · la próxima caduca en ${next} t.` : ''}${orbit ? ' · órbita activa' : ''}</div>`);
   }
   // Arquitecto 2.0: nodos, duración del que caduca antes, Geometría Bélica y Fortaleza (todo leído del motor)
   if (isCircuitUnit(me)) {
@@ -435,4 +445,23 @@ function resourceHtml(c: CombatState, me: Unit): string {
     out.push(`<div class="sm res ${geo ? 'good' : ''}" ${tip(`Circuito: tus nodos alineados (a ${CIRCUIT.linkMax} casillas o menos, sin obstáculos entre ellos) se conectan. Lanza conductora y Bastión sobre un nodo propio activan toda su red. Geometría Bélica: al empezar tu turno sobre tu red o junto a un nodo, +${CIRCUIT.geoShield} de escudo; la primera activación de red de cada turno, +${CIRCUIT.geoBonus}.`)}>🔶 Nodos ${ns.length}/${maxNodes(me)}${ns.length ? ` · el próximo caduca en ${next} t.` : ''} · Geometría ${geo ? 'lista' : 'usada'}${fort ? ` · Fortaleza +${fort}` : ''}</div>`);
   } else if (me.kind === 'arquitecto') { const n = marksOf(c, 'glyph', me.id).length; out.push(`<div class="sm res ${me.glyphBonus ? 'good' : ''}" ${tip('Geometría Bélica: al empezar tu turno sobre o junto a un glifo tuyo, ganas 4 de escudo y tu siguiente hechizo de daño hace +2.')}>🔷 Glifos ${n}/6${me.glyphBonus ? ` · +${me.glyphBonus} al próximo daño` : ''}</div>`); }
   return out.join('');
+}
+
+/**
+ * Pistolero 2.0: el tambor (orden de disparo de izquierda a derecha, con símbolo y color por elemento), la siguiente
+ * fusión (balas que consume y reacción) y la selección rápida de munición para Recarga, Paso de pólvora, las balas
+ * iniciales y la bala que devuelve una fusión. Todo sale del motor (drumOf, drumCap, nextFusion).
+ */
+function drumPanel(c: CombatState, me: Unit): string {
+  const d = drumOf(me), defOf = (u: Unit, id: string) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined);
+  const cap = drumCap(me, { defOf }), nf = nextFusion(me, defOf(me, 'p2_fusion'));
+  const chip = (b: Bullet, i: number, spent: boolean): string => `<button class="raw drumb ${spent ? 'spent' : ''} ${ui.ammoSlot === i ? 'on' : ''}" data-act="ammoslot" data-id="${i}" style="--bc:${BULLET_INFO[b].color}" ${tip(`<b>${i + 1}. ${BULLET_INFO[b].name}</b>: ${BULLET_INFO[b].text}${spent ? '<br>La consume la siguiente fusión.' : ''}`)}>${BULLET_INFO[b].icon}</button>`;
+  const slots = d.map((b, i) => chip(b, i, !!nf && i < nf.bullets.length)).join('') + '<span class="drumb empty">·</span>'.repeat(Math.max(0, cap - d.length));
+  const pick = BULLETS.map((b) => `<button class="raw drumb pick" data-act="ammo" data-id="${b}" style="--bc:${BULLET_INFO[b].color}" ${tip(`Elegir bala ${BULLET_INFO[b].name}`)}>${BULLET_INFO[b].icon}</button>`).join('');
+  const chosen = ui.ammo.length ? `${ui.ammo.map((b) => BULLET_INFO[b as Bullet]?.icon ?? '').join('')} <button class="raw" data-act="ammoclear" ${tip('Borrar la selección')}>✕</button>` : '<span class="dim">elige al cargar</span>';
+  const fusion = nf ? `${nf.bullets.map((b) => BULLET_INFO[b].icon).join('+')} → <b>${esc(nf.name)}</b>: ${esc(nf.text)}` : 'Fusión: necesitas dos balas';
+  const improv = turnFree(c, me, 'improv') ? ' · Improvisación lista' : '';
+  return `<div class="sm res drum">🧪 Tambor ${d.length}/${cap} <span class="drumrow">${slots}</span>${me.drumWide ? ' · 🔥 fusión ampliada' : ''}</div>
+  <div class="sm res">${fusion}${improv}</div>
+  <div class="sm res">Munición: ${pick} ${chosen}</div>`;
 }

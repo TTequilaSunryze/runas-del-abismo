@@ -7,6 +7,7 @@
  * siempre: aquí no se toca nada de la versión anterior.
  */
 import type { ClassId } from '../state';
+import { heroText } from './spells';
 
 export interface ClassRedesign {
   cls: ClassId;
@@ -20,6 +21,8 @@ export interface ClassRedesign {
   trait: string;
   /** pasiva de la versión 2 (sustituye a la de CLASS_PASSIVE en la interfaz) */
   passive: { name: string; icon: string; text: string };
+  /** acciones auxiliares fijas (no cuentan como habilidad ni admiten runas) */
+  aux?: string[];
 }
 
 export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
@@ -37,9 +40,21 @@ export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
     learnable: ['o2_rebote', 'o2_singularidad', 'o2_intercambio', 'o2_fragmentacion', 'o2_orbita', 'o2_supernova'],
     maxSkills: 6,
     trait: 'astral',
-    passive: { name: 'Resonancia cinética', icon: '🔮', text: 'Si una de tus esferas choca con otra tuya, las dos se consumen y estallan: 12 de daño a los enemigos de la casilla de impacto y de las adyacentes.' },
+    passive: { name: 'Resonancia cinética', icon: '🔮', text: 'Si una de tus esferas choca con otra tuya, las dos se consumen y estallan: {12} de daño a los enemigos de la casilla de impacto y de las adyacentes.' },
+  },
+  pistolero: {
+    cls: 'pistolero',
+    start: ['p2_disparo', 'p2_recarga', 'p2_fusion'],
+    learnable: ['p2_camara', 'p2_giro', 'p2_paso', 'p2_ruptura', 'p2_reaccion', 'p2_ultima'],
+    maxSkills: 6,
+    trait: 'tambor',
+    aux: ['p2_inicial'],
+    passive: { name: 'Improvisación arcana', icon: '🧪', text: 'Al empezar cada combate eliges dos balas iniciales. La primera fusión de elementos distintos de cada turno te da 1 PM.' },
   },
 };
+
+// los daños de las pasivas ({12}) en la escala de héroe, como en los hechizos
+for (const r of Object.values(REDESIGNS)) r.passive = { ...r.passive, text: heroText(r.passive.text) };
 
 /** Rediseño que usa el héroe, si lo tiene. */
 export const redesignOf = (h: { cls: string; classV?: number }): ClassRedesign | undefined => (h.classV === 2 ? REDESIGNS[h.cls as ClassId] : undefined);

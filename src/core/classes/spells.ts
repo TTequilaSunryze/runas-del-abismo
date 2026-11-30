@@ -191,6 +191,21 @@ export interface SpellDef {
   keepOrb?: number;
   /** Supernova (runa): el Colapso hace estallar las esferas cercanas */
   chainBlast?: number;
+  // ---------- Pistolero Arcano 2.0 (core/combat/drum.ts) ----------
+  /** Reserva: ranuras extra del tambor */
+  drumBonus?: number;
+  /** Recarga táctica: puede sustituir una bala */
+  tactical?: number;
+  /** Alquimia pura: la primera recarga del combate da una bala más */
+  pureAlchemy?: number;
+  /** Catalizador: armadura que ignoran las fusiones */
+  catalyst?: number;
+  /** Reacción residual: la fusión devuelve una bala (una vez por turno) */
+  residual?: number;
+  /** Trifusión: tres balas distintas → Cataclismo elemental */
+  trifusion?: number;
+  /** Réplica: segundo impacto del primer disparo elemental del turno */
+  replica?: number;
   /** Runas: daño extra contra objetivos con estos estados */
   runeBonusVs?: Array<{ kind: StatusKind; dmg: number }>;
   /** Runas: efectos de combate que ejecuta core/combat/runefx.ts (uno por tipo) */
@@ -372,25 +387,37 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 'desvanecer', name: 'Desvanecerse', route: 'base', ap: 3, cd: 4, range: [0, 0], los: false, target: 'self', buff: { kind: 'invis', turns: 2 }, text: 'Invisible este turno y el siguiente: no te pueden apuntar ni placar. Atacar te hace visible.' }),
     // ---------- Consumibles ----------
     // --- v15: Arquitecto Rúnico (glifos y escudos, daño mágico) ---
+    // ---------- Pistolero Arcano 2.0: tambor alquímico (ver core/combat/drum.ts; parámetros en DRUM y REACTIONS) ----------
+    S({ id: 'p2_disparo', name: 'Disparo arcano', route: 'base', ap: 2, cd: 0, range: [1, 6], los: true, target: 'enemy', dmg: [8, 10], special: 'p2shot', text: 'Dispara la primera bala del tambor ({8-10} de daño y su efecto: Ígnea quema, Glacial ralentiza, Voltaica salta a enemigos cercanos). Con el tambor vacío, disparo básico de {6-8}.' }),
+    S({ id: 'p2_recarga', name: 'Recarga alquímica', route: 'base', ap: 1, cd: 0, perTurn: 1, range: [0, 0], los: false, target: 'self', special: 'p2reload', text: 'Carga las dos balas que elijas al final del tambor (máximo 4) y ganas 1 PM. Una vez por turno.' }),
+    S({ id: 'p2_fusion', name: 'Fusión balística', route: 'base', ap: 3, cd: 0, perTurn: 1, range: [1, 5], los: true, target: 'enemy', special: 'p2fusion', text: 'Consume las dos primeras balas y desata su reacción alquímica sobre el objetivo. Una vez por turno.' }),
+    S({ id: 'p2_camara', name: 'Cámara ardiente', route: 'boon', ap: 2, cd: 1, range: [0, 0], los: false, target: 'self', special: 'p2chamber', text: 'Toda tu munición pasa a ser Ígnea y tu siguiente fusión alcanza también a los enemigos pegados al objetivo.' }),
+    S({ id: 'p2_giro', name: 'Giro de tambor', route: 'boon', ap: 1, cd: 0, range: [0, 0], los: false, target: 'self', special: 'p2spin', text: 'La primera bala pasa al último lugar del tambor.' }),
+    S({ id: 'p2_paso', name: 'Paso de pólvora', route: 'boon', ap: 2, cd: 1, range: [1, 3], los: false, straight: true, target: 'cell', special: 'p2step', text: 'Avanzas hasta 3 casillas en línea recta (el camino debe estar libre) y cargas una bala elegida.' }),
+    S({ id: 'p2_ruptura', name: 'Disparo de ruptura', route: 'boon', ap: 3, cd: 1, range: [1, 6], los: true, target: 'enemy', dmg: [14, 14], special: 'p2break', text: 'Rompe el escudo del objetivo, le hace {14} de daño y consume la primera bala (con su efecto).' }),
+    S({ id: 'p2_reaccion', name: 'Reacción alquímica', route: 'boon', ap: 2, cd: 0, range: [1, 6], los: true, target: 'enemy', special: 'p2react', text: 'Aplica el efecto de la primera bala al objetivo sin consumirla.' }),
+    S({ id: 'p2_ultima', name: 'Última palabra', route: 'boon', ap: 4, cd: 2, range: [1, 6], los: true, target: 'enemy', special: 'p2last', text: 'Vacía el tambor sobre el objetivo: {5} de daño por bala, cada una con su efecto.' }),
+    S({ id: 'p2_inicial', name: 'Improvisación arcana', route: 'aux', ap: 0, cd: 0, range: [0, 0], los: false, target: 'self', special: 'p2init', text: 'Eliges tus dos balas iniciales del combate (una vez por combate, sin coste).' }),
+    S({ id: 'p2_fantasma', name: 'Fantasma del gatillo', route: 'temp', ap: 0, cd: 0, range: [1, 2], los: false, target: 'cell', special: 'p2ghost', text: 'Tras una fusión: te desplazas hasta 2 casillas ignorando el placaje.' }),
     // ---------- Tejedora de Esferas 2.0: billar táctico (ver core/combat/astral.ts; parámetros en ASTRAL) ----------
-    S({ id: 'o2_pulso', name: 'Pulso astral', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'ground', dmg: [7, 9], special: 'o2pulse', orbTurns: 3, text: 'Daña al enemigo (7-9) y genera una esfera en una casilla libre pegada a él; sobre una casilla vacía, la esfera aparece allí. Máximo 3 esferas, duran 3 turnos propios.' }),
-    S({ id: 'o2_impulso', name: 'Impulso cinético', route: 'base', ap: 2, cd: 0, range: [1, 6], los: false, target: 'ground', special: 'o2push', text: 'Elige una casilla alineada con una de tus esferas: la esfera avanza hacia ella hasta 4 casillas, atravesando enemigos (6 de daño a cada uno). Si choca con otra esfera tuya, estallan.' }),
-    S({ id: 'o2_colapso', name: 'Colapso gravitatorio', route: 'base', ap: 2, cd: 0, range: [1, 5], los: false, target: 'ground', special: 'o2collapse', text: 'Consume una de tus esferas: atrae una casilla a los enemigos a 2 o menos y hace 8 de daño a su alrededor.' }),
-    S({ id: 'o2_rebote', name: 'Rebote astral', route: 'boon', ap: 2, cd: 1, range: [1, 8], los: false, target: 'ground', special: 'o2bounce', text: 'Lanza en diagonal una de tus esferas: recorre 6 casillas rebotando hasta dos veces en paredes y obstáculos (6 de daño a cada enemigo atravesado).' }),
-    S({ id: 'o2_singularidad', name: 'Singularidad', route: 'boon', ap: 3, cd: 2, range: [2, 5], los: true, target: 'ground', special: 'o2well', text: 'Un pozo gravitatorio: enemigos y esferas tuyas a 3 casillas o menos se acercan una casilla (las esferas pueden chocar). 5 de daño a los enemigos pegados al centro.' }),
+    S({ id: 'o2_pulso', name: 'Pulso astral', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'ground', dmg: [7, 9], special: 'o2pulse', orbTurns: 3, text: 'Daña al enemigo ({7-9}) y genera una esfera en una casilla libre pegada a él; sobre una casilla vacía, la esfera aparece allí. Máximo 3 esferas, duran 3 turnos propios.' }),
+    S({ id: 'o2_impulso', name: 'Impulso cinético', route: 'base', ap: 2, cd: 0, range: [1, 6], los: false, target: 'ground', special: 'o2push', text: 'Elige una casilla alineada con una de tus esferas: la esfera avanza hacia ella hasta 4 casillas, atravesando enemigos ({6} de daño a cada uno). Si choca con otra esfera tuya, estallan.' }),
+    S({ id: 'o2_colapso', name: 'Colapso gravitatorio', route: 'base', ap: 2, cd: 0, range: [1, 5], los: false, target: 'ground', special: 'o2collapse', text: 'Consume una de tus esferas: atrae una casilla a los enemigos a 2 o menos y hace {8} de daño a su alrededor.' }),
+    S({ id: 'o2_rebote', name: 'Rebote astral', route: 'boon', ap: 2, cd: 1, range: [1, 8], los: false, target: 'ground', special: 'o2bounce', text: 'Lanza en diagonal una de tus esferas: recorre 6 casillas rebotando hasta dos veces en paredes y obstáculos ({6} de daño a cada enemigo atravesado).' }),
+    S({ id: 'o2_singularidad', name: 'Singularidad', route: 'boon', ap: 3, cd: 2, range: [2, 5], los: true, target: 'ground', special: 'o2well', text: 'Un pozo gravitatorio: enemigos y esferas tuyas a 3 casillas o menos se acercan una casilla (las esferas pueden chocar). {5} de daño a los enemigos pegados al centro.' }),
     S({ id: 'o2_intercambio', name: 'Intercambio dimensional', route: 'boon', ap: 2, cd: 1, range: [1, 6], los: false, target: 'ground', special: 'o2swap', text: 'Cambias tu posición con una de tus esferas (sin placaje).' }),
-    S({ id: 'o2_fragmentacion', name: 'Fragmentación', route: 'boon', ap: 3, cd: 1, range: [1, 6], los: false, target: 'ground', special: 'o2shards', text: 'Consume una de tus esferas: cuatro fragmentos salen en cruz y golpean al primer enemigo de cada lado (7 de daño, hasta 4 casillas).' }),
-    S({ id: 'o2_orbita', name: 'Órbita letal', route: 'boon', ap: 2, cd: 0, perTurn: 1, range: [0, 0], los: false, target: 'self', special: 'o2orbit', text: 'Tu esfera más cercana (o una nueva) pasa a orbitarte: te acompaña y, al empezar tu turno, hace 6 de daño a los enemigos pegados a ti.' }),
-    S({ id: 'o2_supernova', name: 'Supernova', route: 'boon', ap: 4, cd: 2, range: [0, 0], los: false, target: 'self', special: 'o2nova', text: 'Todas tus esferas estallan (12 de daño a su casilla y alrededor). Un enemigo recibe como mucho dos explosiones.' }),
+    S({ id: 'o2_fragmentacion', name: 'Fragmentación', route: 'boon', ap: 3, cd: 1, range: [1, 6], los: false, target: 'ground', special: 'o2shards', text: 'Consume una de tus esferas: cuatro fragmentos salen en cruz y golpean al primer enemigo de cada lado ({7} de daño, hasta 4 casillas).' }),
+    S({ id: 'o2_orbita', name: 'Órbita letal', route: 'boon', ap: 2, cd: 0, perTurn: 1, range: [0, 0], los: false, target: 'self', special: 'o2orbit', text: 'Tu esfera más cercana (o una nueva) pasa a orbitarte: te acompaña y, al empezar tu turno, hace {6} de daño a los enemigos pegados a ti.' }),
+    S({ id: 'o2_supernova', name: 'Supernova', route: 'boon', ap: 4, cd: 2, range: [0, 0], los: false, target: 'self', special: 'o2nova', text: 'Todas tus esferas estallan ({12} de daño a su casilla y alrededor). Un enemigo recibe como mucho dos explosiones.' }),
     // ---------- Arquitecto Rúnico 2.0: circuitos (ver core/combat/circuits.ts; parámetros en CIRCUIT) ----------
     S({ id: 'a2_inscripcion', name: 'Inscripción rúnica', route: 'base', ap: 2, cd: 0, range: [1, 4], los: true, target: 'ground', special: 'a2node', nodeTurns: 3, text: 'Coloca un nodo durante 3 turnos propios (máximo 4: el quinto sustituye al más antiguo). Los nodos alineados a 4 casillas o menos, sin obstáculos entre ellos, se conectan.' }),
-    S({ id: 'a2_lanza', name: 'Lanza conductora', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'enemy', dmg: [8, 10], special: 'a2lance', netMode: true, text: 'Sobre un enemigo: 8-10 de daño. Sobre un nodo propio: 6 de daño a cada enemigo sobre su red conectada.' }),
+    S({ id: 'a2_lanza', name: 'Lanza conductora', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'enemy', dmg: [8, 10], special: 'a2lance', netMode: true, text: 'Sobre un enemigo: {8-10} de daño. Sobre un nodo propio: {6} de daño a cada enemigo sobre su red conectada.' }),
     S({ id: 'a2_bastion', name: 'Bastión rúnico', route: 'base', ap: 2, cd: 0, perTurn: 1, range: [0, 4], los: true, target: 'ally', shield: 8, special: 'a2bastion', netMode: true, text: 'Sobre ti o un aliado: 8 de escudo. Sobre un nodo propio: 6 de escudo a cada aliado sobre su red conectada. Una vez por turno.' }),
     S({ id: 'a2_pulso', name: 'Pulso gravitatorio', route: 'boon', ap: 2, cd: 1, range: [0, 6], los: false, target: 'ground', special: 'a2pulse', needNode: true, text: 'Elige un nodo propio: los enemigos a 2 casillas o menos se acercan una casilla hacia él (élites y jefes resisten).' }),
-    S({ id: 'a2_sobrecarga', name: 'Sobrecarga', route: 'boon', ap: 3, cd: 2, range: [0, 6], los: false, target: 'ground', special: 'a2overload', needNode: true, text: 'Destruye los nodos de la red elegida: cada uno estalla (12 de daño a 1 casilla). Un enemigo recibe como mucho dos explosiones.' }),
+    S({ id: 'a2_sobrecarga', name: 'Sobrecarga', route: 'boon', ap: 3, cd: 2, range: [0, 6], los: false, target: 'ground', special: 'a2overload', needNode: true, text: 'Destruye los nodos de la red elegida: cada uno estalla ({12} de daño a 1 casilla). Un enemigo recibe como mucho dos explosiones.' }),
     S({ id: 'a2_transposicion', name: 'Transposición rúnica', route: 'boon', ap: 2, cd: 1, range: [1, 12], los: false, target: 'ground', special: 'a2swap', needNode: true, text: 'Te teletransportas a un nodo propio que no tenga a nadie encima.' }),
     S({ id: 'a2_ciudadela', name: 'Ciudadela', route: 'boon', ap: 3, cd: 2, range: [0, 6], los: false, target: 'ground', special: 'a2citadel', needNode: true, text: 'Los aliados sobre la red elegida reciben 10 de escudo y el siguiente impacto que reciban se reduce en 2.' }),
-    S({ id: 'a2_sello', name: 'Sello de inercia', route: 'boon', ap: 2, cd: 1, range: [0, 6], los: false, target: 'ground', special: 'a2seal', needNode: true, text: 'Durante una ronda, el primer enemigo que cruce la red elegida recibe 5 de daño y pierde 1 PM.' }),
+    S({ id: 'a2_sello', name: 'Sello de inercia', route: 'boon', ap: 2, cd: 1, range: [0, 6], los: false, target: 'ground', special: 'a2seal', needNode: true, text: 'Durante una ronda, el primer enemigo que cruce la red elegida recibe {5} de daño y pierde 1 PM.' }),
     S({ id: 'a2_prisma', name: 'Prisma rúnico', route: 'boon', ap: 2, cd: 0, perTurn: 1, range: [0, 6], los: false, target: 'ground', special: 'a2prism', needNode: true, text: 'Convierte un nodo propio en prisma: puede conectarse también en diagonal (mismo límite de distancia, respetando obstáculos).' }),
     S({ id: 'a2_recolocar', name: 'Recolocar nodo', route: 'aux', ap: 1, cd: 0, perTurn: 1, range: [1, 4], los: true, target: 'ground', special: 'a2move', text: 'Acción auxiliar (runa Espacial): mueve tu nodo más cercano a la casilla elegida, conservando su duración. Una vez por turno.' }),
     S({ id: 'r_glifo', name: 'Glifo fulminante', route: 'base', ap: 2, cd: 0, range: [1, 4], los: true, target: 'ground', dmg: [6, 8], special: 'glyph', text: 'Dibuja un glifo en la casilla durante 2 turnos. Si un enemigo lo pisa (o ya está encima), explota: daña y le quita 1 PM (Ralentizado 1 turno). Máximo 6 glifos.' }),
@@ -511,6 +538,11 @@ SPELLS.flecha_hielo!.element = 'ice';
 // El potenciado pasa de % a daño plano (+1 por cada 10% antiguo).
 // ---------------------------------------------------------------------------
 export const HERO_DMG_MULT = 2;
+/**
+ * Textos de las clases rediseñadas: «{6}» o «{8-10}» es un daño del diseño y se muestra en la escala de héroe (fijo: la
+ * media por HERO_DMG_MULT), igual que el daño de los hechizos. Así el texto coincide con lo que hace el motor.
+ */
+export const heroText = (t: string): string => t.replace(/\{(\d+)(?:-(\d+))?\}/g, (_, a: string, b?: string) => String(Math.max(1, Math.round((b ? (+a + +b) / 2 : +a) * HERO_DMG_MULT))));
 const fixed = (r: readonly [number, number], m: number): [number, number] => { const v = Math.max(1, Math.round(((r[0] + r[1]) / 2) * m)); return [v, v]; };
 const flatEmpower = (b: SpellDef['buff']): SpellDef['buff'] => (b?.kind === 'empower' && b.stacks ? { ...b, stacks: Math.max(1, Math.round(b.stacks / 10)) } : b);
 for (const d of Object.values(SPELLS)) {
@@ -523,6 +555,7 @@ for (const d of Object.values(SPELLS)) {
   if (d.furyScale) d.furyScale *= m;
   if (d.snare) d.snare = { ...d.snare, dmg: d.snare.dmg * m };
   d.buff = flatEmpower(d.buff);
+  if (d.text.includes('{')) d.text = heroText(d.text);
   d.selfBuff2 = flatEmpower(d.selfBuff2);
 }
 

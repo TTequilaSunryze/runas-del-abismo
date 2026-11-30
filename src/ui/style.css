@@ -2025,3 +2025,11 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .stage .evcard {border-radius:0;}
 @media(max-width:760px){.playportals .portalart{height:130px;}.pixelhero .dport{width:48px;height:60px;}.dhud .pixelhero{padding:4px;}}
 @media(prefers-reduced-motion:reduce){.playportals .fcard:hover{transform:none;}}
+
+/* Pistolero 2.0: tambor (indicador funcional; el estilo global es del rediseño visual) */
+.drumrow { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
+.drumb { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bc, #666); background: rgba(0, 0, 0, .45); font-size: 12px; line-height: 1; padding: 0; cursor: pointer; }
+.drumb.empty { border-style: dashed; border-color: #555; color: #666; cursor: default; }
+.drumb.spent { box-shadow: 0 0 0 2px #ff6a4a; }
+.drumb.on { outline: 2px solid #f2c14e; outline-offset: 1px; }
+.drumb.pick { width: 24px; height: 24px; }
