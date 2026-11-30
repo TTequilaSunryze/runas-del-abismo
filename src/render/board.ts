@@ -235,6 +235,22 @@ const RIM: ReadonlyArray<readonly [number, number]> = [[-2, 0], [2, 0], [0, -2],
 const RECOIL_MS = 260;
 /** Furia a partir de la cual el bárbaro arde con su aura (la misma que ya lo tiñe de rojo). */
 const FURY_AURA = 60;
+/** Altura del saltito de cada paso de los héroes sin fila de andar (fracción de la casilla). */
+const HOP = 0.05;
+/** Respiración en reposo: cuánto crece el alto y cuánto dura cada respiración. */
+const BREATH = 0.015;
+const BREATH_MS = 2200;
+/** Cuánto se adelanta un personaje al golpear (en casillas). */
+const LUNGE_TILES = 0.16;
+/** Arranque rápido y llegada suave (0..1). */
+const easeOut = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return 1 - (1 - k) * (1 - k); };
+/**
+ * Avance a lo largo de un camino: acelera al salir y frena al llegar sin cambiar la duración total
+ * (los golpes programados para cuando termina de andar siguen en su sitio). Mezcla de lineal y suavizado.
+ */
+const walkEase = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return 0.6 * k + 0.4 * k * k * (3 - 2 * k); };
+/** Constante de tiempo del acercamiento suave a la casilla real (ms), igual con cualquier tasa de refresco. */
+const SETTLE_MS = 55;
 
 /** Silueta de una lámina en un color (contorno de los héroes, la Sombra del acechador replicando), con caché. */
 const silhouettes = new Map<string, HTMLCanvasElement>();
@@ -526,6 +542,8 @@ export class Board {
     }
   }
   private shown = new Map<number, Pos>();
+  /** momento del dibujo anterior (para los movimientos suaves por tiempo) */
+  private lastDraw = performance.now();
   /** vida y escudo que aún no se han «visto» caer: la barra baja cuando la animación golpea, no antes */
   private hpPend: Array<{ id: number; t: number; d: number; sh: number }> = [];
   private flash = new Map<number, number>();
@@ -576,10 +594,12 @@ export class Board {
    * Conserva la transformación de quien llama.
    */
   private gridFrame(c: CombatState, img: HTMLImageElement, cols: number, rows: number, row: number, col: number, x: number, y: number,
-    o: { tilePx: number; foot: readonly [number, number]; flip?: boolean; alpha?: number; dx?: number; lift?: number; rim?: string; tint?: string; flash?: boolean; gray?: boolean; scale?: number; glow?: number; shade?: { color: string; k: number } }): void {
+    o: { tilePx: number; foot: readonly [number, number]; flip?: boolean; alpha?: number; dx?: number; lift?: number; rim?: string; tint?: string; flash?: boolean; gray?: boolean; scale?: number; glow?: number; shade?: { color: string; k: number }; breath?: number }): void {
     const { w, h } = frameSize(img, cols, rows);
     const a = this.rigAnchor(c, x, y), k = (a.tile / o.tilePx) * (o.scale ?? 1), g = this.g;
-    const sx = col * w, sy = row * h, dx = -o.foot[0] * w * k, dy = -o.foot[1] * h * k, dw = w * k, dh = h * k, alpha = o.alpha ?? 1;
+    // respiración: estira el dibujo en vertical desde los pies (los pies no se mueven del suelo)
+    const kb = k * (o.breath ?? 1);
+    const sx = col * w, sy = row * h, dx = -o.foot[0] * w * k, dy = -o.foot[1] * h * kb, dw = w * k, dh = h * kb, alpha = o.alpha ?? 1;
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = false;
@@ -629,16 +649,33 @@ export class Board {
       // sin fila de herido (carcelero, acechador, pistolero): retrocede un instante; el destello lo pone `flashing`
       else recoil = Math.sin(Math.min(1, since / RECOIL_MS) * Math.PI) * 6;
     }
+    // pasos: sin fila de andar, cada casilla es un pequeño salto (antes el reposo se aceleraba y el héroe patinaba)
+    let lift = 0;
     if (!f && moving) {
-      const wk = this.walks.get(u.id);
-      f = rig.move && wk && now < wk.end ? rigSpan(rig, rig.move, (now - wk.t0) / Math.max(1, wk.end - wk.t0)) : rigLoop(rig, rig.idle, now * 1.8, u.id * 397);
+      const wk = this.walks.get(u.id), sg = this.walkSeg.get(u.id);
+      if (rig.move && wk && now < wk.end) f = rigSpan(rig, rig.move, (now - wk.t0) / Math.max(1, wk.end - wk.t0));
+      else {
+        f = rigLoop(rig, rig.idle, now, u.id * 397);
+        if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * (this.iso ? ISO_W : TILE) * HOP;
+      }
     }
+    // reposo: respira (un 1,5 % de alto, con su propio desfase) entre dibujo y dibujo
+    const idle = !f;
     if (!f) { const loop = rig.furious && (u.fury ?? 0) >= FURY_AURA ? rig.furious : rig.idle; f = { ...rigLoop(rig, loop, now, u.id * 397), anim: loop }; }
+    const breath = idle ? 1 + BREATH * Math.sin((now + u.id * 397) / BREATH_MS * Math.PI * 2) : 1;
+    // embestida: se adelanta hacia el objetivo hasta el fotograma del golpe y vuelve a su casilla
+    let px = s.x, py = s.y;
+    const lg = this.lunge.get(u.id);
+    if (acting && ac && lg && ac.spell && SPELLS[ac.spell]?.dmg) {
+      const t = rigTiming(rig, rigSequence(rig, ac.spell, true)), e = now - ac.t0;
+      const k = e < t.hit ? easeOut(e / Math.max(1, t.hit)) : 1 - easeOut((e - t.hit) / Math.max(1, t.ms - t.hit));
+      px += lg.dx * k * LUNGE_TILES; py += lg.dy * k * LUNGE_TILES;
+    }
     const flip = this.gridFacesLeft(c, u, s, moving, acting);
     const rim = isAvatar(u) ? '#f18a65' : u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
-    this.gridFrame(c, img, rig.cols, rig.rows, f.row, f.col, s.x, s.y,
-      { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, rim, alpha: u.statuses.invis ? 0.4 : 1, flash: this.flashing(u.id, now),
-        glow: f.anim ? rig.glow?.[f.anim] : undefined });
+    this.gridFrame(c, img, rig.cols, rig.rows, f.row, f.col, px, py,
+      { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, lift, rim, alpha: u.statuses.invis ? 0.4 : 1, flash: this.flashing(u.id, now),
+        glow: f.anim ? rig.glow?.[f.anim] : undefined, breath });
     const head = rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
     if (u.metamorphosis && !u.statuses.invis) {
       const a = this.rigAnchor(c, s.x, s.y);
@@ -1341,9 +1378,9 @@ export class Board {
     }
     dir ??= 0; this.facing.set(u.id, dir);
     const n = (a: SheetAnim): number => sh.frames[a] ?? 1;
-    // reposo: ciclo de ida y vuelta (0 1 2 3 2 1…) y lento, unos 1,2 s por vuelta sea cual sea el número de dibujos
-    // (antes 1,2 s por vuelta; ahora unos 3 s, y el creador puede ajustarlo por personaje)
-    const en = u.team === 'enemy', ni = n('idle'), idleMs = Math.max(280, 3000 / ni) * animMul(u.kind, 'idle', en), loop = ni > 2 ? ni * 2 - 2 : ni, step = Math.floor((now + u.id * 397) / idleMs) % loop;
+    // reposo: ciclo de ida y vuelta (0 1 2 3 2 1…), unos 1,8 s por media vuelta sea cual sea el número de dibujos.
+    // Con 3 s y hojas de 4 dibujos cada uno duraba 750 ms y el reposo iba a trompicones; el creador puede ajustarlo por personaje.
+    const en = u.team === 'enemy', ni = n('idle'), idleMs = Math.max(180, 1800 / ni) * animMul(u.kind, 'idle', en), loop = ni > 2 ? ni * 2 - 2 : ni, step = Math.floor((now + u.id * 397) / idleMs) % loop;
     let anim: SheetAnim = 'idle', fr = step < ni ? step : loop - step;
     // hechizos sin daño: animación de lanzar si la hoja la tiene
     // pilares: un dibujo por estado según la vida que le queda
@@ -1358,7 +1395,13 @@ export class Board {
       const sg = this.walkSeg.get(u.id);
       fr = sg ? Math.floor(sg.dist * n('walk') / (2 * animMul(u.kind, 'walk', en))) % n('walk') : Math.floor(now / Math.max(90, 800 / n('walk'))) % n('walk');
     }
-    this.sheetFrame(c, sh, anim, fr, dir, s.x, s.y, u.statuses.invis ? 0.4 : 1, this.flashing(u.id, now));
+    // embestida: en los ataques se adelanta hacia el objetivo hasta que suelta el golpe y vuelve a su casilla
+    let px = s.x, py = s.y;
+    if (ac && ak < 1 && lg && anim !== 'cast' && anim !== 'transform' && SPELLS[ac.spell ?? '']?.dmg) {
+      const rel = Math.min(0.9, Math.max(0.1, sh.release ?? 0.5)), k = ak < rel ? easeOut(ak / rel) : 1 - easeOut((ak - rel) / (1 - rel));
+      px += lg.dx * k * LUNGE_TILES; py += lg.dy * k * LUNGE_TILES;
+    }
+    this.sheetFrame(c, sh, anim, fr, dir, px, py, u.statuses.invis ? 0.4 : 1, this.flashing(u.id, now));
     this.upright(s.x, s.y);
   }
 
@@ -1605,6 +1648,9 @@ export class Board {
     // (antes se veía un rectángulo negro alrededor de la sala)
     if (this.iso) g.clearRect(0, 0, size.w, size.h); else { g.fillStyle = '#07050a'; g.fillRect(0, 0, this.canvas.width, PAD); }
     const now = performance.now();
+    // acercamiento suave por tiempo, no por fotograma (a 30 FPS iba a la mitad de velocidad)
+    const settle = 1 - Math.exp(-Math.min(100, Math.max(0, now - this.lastDraw)) / SETTLE_MS);
+    this.lastDraw = now;
     // H6: temblor de pantalla de los golpes fuertes
     this.shake = this.fx.offset(now);
     g.imageSmoothingEnabled = !this.iso;
@@ -2189,13 +2235,13 @@ export class Board {
       const wk = this.walks.get(u.id);
       if (wk && now < wk.end) {
         // andando: posición a lo largo del camino, a paso constante
-        const k = Math.max(0, (now - wk.t0) / (wk.ms ?? STEP_MS)), i = Math.min(wk.path.length - 1, Math.floor(k)), f = Math.min(1, k - i);
+        const n = wk.path.length, k = Math.max(0, walkEase((now - wk.t0) / ((wk.ms ?? STEP_MS) * n)) * n), i = Math.min(n - 1, Math.floor(k)), f = Math.min(1, k - i);
         const a = i === 0 ? wk.from : wk.path[i - 1]!, b = wk.path[i]!;
         s.x = a.x + (b.x - a.x) * f; s.y = a.y + (b.y - a.y) * f;
         this.walkSeg.set(u.id, { dx: b.x - a.x, dy: b.y - a.y, dist: k });
       } else {
         if (wk) { this.walks.delete(u.id); this.walkSeg.delete(u.id); }
-        s.x += (u.pos.x - s.x) * 0.25; s.y += (u.pos.y - s.y) * 0.25;
+        s.x += (u.pos.x - s.x) * settle; s.y += (u.pos.y - s.y) * settle;
         if (Math.abs(u.pos.x - s.x) < 0.02) s.x = u.pos.x;
         if (Math.abs(u.pos.y - s.y) < 0.02) s.y = u.pos.y;
       }
