@@ -6,7 +6,7 @@ import { makeHero } from '../src/core/classes/factory';
 import { makeEnemy } from '../src/content/enemies';
 import { tuned, UPGRADES } from '../src/core/upgrades';
 import { advanceZone, championOf, cleanChampion, finishFight, heroSpec, metaAction, newArena, newRun, type Champion } from '../src/game/run';
-import { autoplay } from './helpers';
+import { autoplay, newRunClassic } from './helpers';
 
 const hero = (cls: 'arquero' | 'guerrero', routes: string[], pos = { x: 1, y: 3 }): UnitSpec => makeHero({ cls, name: 'H', owner: 'p0', routes, pos, level: 3 });
 const board = (units: UnitSpec[]) => createCombat({ seed: 5, w: 12, h: 7, obstacles: [], units }).state;
@@ -58,7 +58,7 @@ describe('arquero', () => {
 
 describe('mejoras de hechizo', () => {
   it('H4: la recompensa solo llega al vencer al jefe: 3 bendiciones de clase', () => {
-    const run = newRun('T', 3, [{ owner: 'a', name: 'A', cls: 'zorro', routes: [] }]);
+    const run = newRunClassic('T', 3, [{ owner: 'a', name: 'A', cls: 'zorro', routes: [] }]);
     const h = run.heroes[0]!;
     expect(h.boonOffer).toBeNull(); expect(h.bossOffer).toBeNull();
     for (const kind of ['combat', 'combat', 'elite'] as const) {
@@ -92,7 +92,7 @@ describe('mejoras de hechizo', () => {
 });
 
 describe('salón y duelos', () => {
-  const run = newRun('T', 3, [{ owner: 'a', name: 'Ana', cls: 'guerrero', routes: ['baluarte'] }, { owner: 'b', name: 'Leo', cls: 'mago', routes: ['fuego'] }, { owner: 'c', name: 'Sara', cls: 'arquero', routes: ['francotirador'] }]);
+  const run = newRunClassic('T', 3, [{ owner: 'a', name: 'Ana', cls: 'guerrero', routes: ['baluarte'] }, { owner: 'b', name: 'Leo', cls: 'mago', routes: ['fuego'] }, { owner: 'c', name: 'Sara', cls: 'arquero', routes: ['francotirador'] }]);
   for (const h of run.heroes) h.level = 8;
   const team = run.heroes.map((h) => championOf(run, h));
   it('limpia los héroes que llegan de fuera', () => {
@@ -118,7 +118,7 @@ describe('salón y duelos', () => {
   it('el némesis aparece como élite en la zona 2', () => {
     let seen = false;
     for (let seed = 1; seed < 12 && !seen; seed++) {
-      const r = newRun('T', seed, [{ owner: 'a', name: 'A', cls: 'guerrero', routes: ['baluarte'] }], { nemesis: team });
+      const r = newRunClassic('T', seed, [{ owner: 'a', name: 'A', cls: 'guerrero', routes: ['baluarte'] }], { nemesis: team });
       r.zone = 1; r.kind = 'elite';
       seen = r.nemesis.length === 3 && !!(awaitFight(r));
     }

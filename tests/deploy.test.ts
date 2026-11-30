@@ -1,9 +1,9 @@
 import { it, expect } from 'vitest';
-import { newRun, chooseNode } from '../src/game/run';
-import { roomStep } from './helpers';
+import { chooseNode } from '../src/game/run';
+import { roomStep, newRunClassic } from './helpers';
 import { current, deployMove, startCombat } from '../src/core/combat/engine';
 it('fase de colocación: zona, intercambio y arranque', () => {
-  const run = roomStep(newRun('T', 3, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }, { owner: 'b', name: 'B', cls: 'zorro', routes: [] }]));
+  const run = roomStep(newRunClassic('T', 3, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }, { owner: 'b', name: 'B', cls: 'zorro', routes: [] }]));
   chooseNode(run, 0);
   const c = run.combat!;
   expect(c.deploy?.cells.length).toBeGreaterThanOrEqual(3);

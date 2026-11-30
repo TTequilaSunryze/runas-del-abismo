@@ -7,9 +7,9 @@ import { registerChronicleProgress } from '../src/game/atlas';
 import { emptyContracts, mergeContracts, normalizeContracts } from '../src/game/contractsData';
 import { FRAMES, TITLES, emptyCosmetics, mergeCosmetics, normalizeCosmetics } from '../src/game/cosmetics';
 import { MASTERY_XP, mergeMeta, meta, replaceMeta, saveMeta } from '../src/game/meta';
-import { chooseNode, cleanChampion, heroSpec, newRun, type RunState } from '../src/game/run';
+import { chooseNode, cleanChampion, heroSpec, type RunState } from '../src/game/run';
 import { BOSS_FAST_ROUNDS, SPECIALS, claimSpecialReward, equipCosmetic, evaluateSpecials, registerSpecial, specialDef, specialRows } from '../src/game/specials';
-import { roomStep } from './helpers';
+import { roomStep, newRunClassic } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = {
@@ -19,7 +19,7 @@ const store: Record<string, string> = {};
 const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: [] as string[] }];
 const reset = (): void => { const m = meta(); m.contracts = emptyContracts(); m.archive = emptyArchive(); m.cosmetics = emptyCosmetics(); m.ecos = 0; resetArchiveTracking(); };
 const boss0 = ZONES[0]!.bosses[0]!.id; // desafío «sin bajas»
-const bossFight = (): RunState => { const run = roomStep(newRun('SPCL', 3, P)); chooseNode(run, 0); run.kind = 'boss'; run.bossPick[0] = 0; return run; };
+const bossFight = (): RunState => { const run = roomStep(newRunClassic('SPCL', 3, P)); chooseNode(run, 0); run.kind = 'boss'; run.bossPick[0] = 0; return run; };
 
 describe('Fase D · catálogo', () => {
   it('4 tipos, ids únicos, recompensas existentes y sin repetir', () => {
@@ -105,13 +105,13 @@ describe('Fase D · recompensas idempotentes', () => {
     const d = specialDef(`boss_${boss0}`)!;
     expect(claimSpecialReward(meta(), d.id)).toBeNull();
     registerSpecial(meta(), { t: 'boss', boss: boss0, downs: 0, rounds: 1, pact: null });
-    const run = newRun('SPCL', 3, P), before = JSON.stringify(heroSpec(run.heroes[0]!));
+    const run = newRunClassic('SPCL', 3, P), before = JSON.stringify(heroSpec(run.heroes[0]!));
     expect(claimSpecialReward(meta(), d.id)).toEqual(d.reward);
     expect(claimSpecialReward(meta(), d.id)).toBeNull();
     const list = d.reward.kind === 'title' ? meta().cosmetics!.titles : meta().cosmetics!.frames;
     expect(list.filter((x) => x === d.reward.id)).toHaveLength(1);
     expect(meta().ecos).toBe(0);
-    expect(JSON.stringify(heroSpec(newRun('SPCL', 3, P).heroes[0]!))).toBe(before);
+    expect(JSON.stringify(heroSpec(newRunClassic('SPCL', 3, P).heroes[0]!))).toBe(before);
     expect(claimSpecialReward(meta(), 'no_existe')).toBeNull();
   });
   it('equipar: solo lo desbloqueado; null lo quita', () => {

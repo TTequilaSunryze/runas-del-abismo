@@ -5,9 +5,9 @@ import { emptyArchive } from '../src/game/archiveData';
 import { REWARD, activeContracts, claimContractReward, dayKey, generateContracts, refreshContracts, trackContract, weekKey } from '../src/game/contracts';
 import { emptyContracts, mergeContracts, normalizeContracts } from '../src/game/contractsData';
 import { MASTERY_XP, mergeMeta, meta, replaceMeta, saveMeta } from '../src/game/meta';
-import { chooseNode, newRun, type RunState } from '../src/game/run';
+import { chooseNode, type RunState } from '../src/game/run';
 import { ENEMIES } from '../src/content/enemies';
-import { roomStep } from './helpers';
+import { roomStep, newRunClassic } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = {
@@ -16,7 +16,7 @@ const store: Record<string, string> = {};
 
 const T = Date.parse('2026-11-21T12:00:00Z'); // sábado
 const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: [] as string[] }];
-const fight = (): RunState => { const run = roomStep(newRun('CTRS', 3, P)); chooseNode(run, 0); return run; };
+const fight = (): RunState => { const run = roomStep(newRunClassic('CTRS', 3, P)); chooseNode(run, 0); return run; };
 const reset = (): void => { const m = meta(); m.contracts = emptyContracts(); m.archive = emptyArchive(); m.ecos = 0; resetArchiveTracking(); };
 const force = (target: Parameters<typeof trackContract>[1]['t'], id: string, n = 1) => {
   const c = meta().contracts!.daily[0]!; c.targetType = target; c.targetId = id; c.requiredCount = n; c.progress = 0; c.completed = false; c.claimed = false; return c;

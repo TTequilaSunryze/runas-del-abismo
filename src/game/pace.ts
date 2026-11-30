@@ -1,11 +1,13 @@
-// Fase 1.2: ritmo de juego experimental. Dos perfiles independientes entre sí y de los multiplicadores de vida A/B/C:
-//  - «map»   (Mapa compacto): 9 salas por zona contando el jefe, con economía y escalado compensados.
-//  - «tempo» (Tiempos ágiles): menos espera entre turnos de la IA y unidades auxiliares, despliegue cooperativo con
+// Ritmo de juego. Dos perfiles, independientes de los multiplicadores de vida A/B/C:
+//  - «map»   (mapa compacto): 9 salas por zona contando el jefe, con economía y escalado compensados.
+//  - «tempo» (tiempos ágiles): menos espera entre turnos de la IA y unidades auxiliares, despliegue cooperativo con
 //    límite y fin de turno automático opcional (preferencia de cada jugador, apagada por defecto).
-// Se fijan en RunState.exp al crear la expedición (solo el creador como anfitrión; nunca en diarios ni duelos) y viajan
-// con la partida: se conservan al reanudar y los clientes los reciben con la sincronización. Sin ellos, todo es oficial.
 //
-// Todos los valores experimentales están aquí: revertir es no activarlos (o borrar este módulo y sus usos).
+// Fase 1.3: los dos son el ritmo PREDETERMINADO de las expediciones nuevas (RunState.rhythm = RHYTHM). Las partidas
+// guardadas antes no tienen esa marca y terminan con su configuración original: ritmo clásico, o el de su experimento de
+// la Fase 1.2 (RunState.exp.map / exp.tempo). La marca viaja con la partida (reanudación y sincronización cooperativa).
+//
+// Todos los valores están aquí. Revertir a la Fase 1.2: que newRun no ponga la marca (ver rhythmFor).
 
 import { SPELLS } from '../core/classes/spells';
 import { castProblem, usableMp } from '../core/combat/engine';
@@ -15,11 +17,28 @@ import type { RunState } from './run';
 
 export interface Pace { map: boolean; tempo: boolean }
 
-type PaceRun = Pick<RunState, 'exp'> & Partial<Pick<RunState, 'daily' | 'arena'>>;
+/** Fase 1.3: versión de ritmo con la que se crean las expediciones nuevas (mapa compacto y tiempos ágiles). */
+export const RHYTHM = 2;
+/**
+ * Retos diarios: los de esta fecha en adelante se juegan con el nuevo ritmo; los anteriores, con el clásico, para no
+ * cambiar de forma retroactiva un reto ni su clasificación (la puntuación depende de las salas y las bajas).
+ * Ajustar a la fecha en que se publique esta versión.
+ */
+export const DAILY_RHYTHM_FROM = '2026-12-01';
+/** Marca de ritmo para una expedición nueva (undefined = ritmo clásico). */
+export const rhythmFor = (opts: { daily?: string | null; classic?: boolean } = {}): number | undefined =>
+  (opts.classic || (opts.daily && opts.daily < DAILY_RHYTHM_FROM) ? undefined : RHYTHM);
 
-/** Perfiles activos de una partida (nunca en el reto diario ni en duelos, aunque vinieran en un guardado). */
+type PaceRun = Pick<RunState, 'exp'> & Partial<Pick<RunState, 'daily' | 'arena' | 'rhythm'>>;
+
+/**
+ * Perfiles activos de una partida. Nunca en duelos. Las expediciones con la marca de la Fase 1.3 usan los dos; las
+ * anteriores, solo los de su experimento de la Fase 1.2 (que no existían en el reto diario).
+ */
 export function paceOf(run: PaceRun | null | undefined): Pace {
-  if (!run?.exp || run.daily || run.arena) return { map: false, tempo: false };
+  if (!run || run.arena) return { map: false, tempo: false };
+  if (run.rhythm === RHYTHM) return { map: true, tempo: true };
+  if (!run.exp || run.daily) return { map: false, tempo: false };
   return { map: run.exp.map === true, tempo: run.exp.tempo === true };
 }
 /** Etiqueta del perfil para la telemetría ('' = oficial). */

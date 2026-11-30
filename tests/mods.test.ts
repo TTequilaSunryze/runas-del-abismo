@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DAILY_MODS, DAILY_POOL, MOD_ECOS, cleanMods, modConflict, modEcos } from '../src/content/modes';
 import { ecosFor } from '../src/game/meta';
-import { chooseNode, heroMaxHp, newRun, shrineSize } from '../src/game/run';
-import { roomStep } from './helpers';
+import { chooseNode, heroMaxHp, shrineSize } from '../src/game/run';
+import { roomStep, newRunClassic } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } as Storage;
@@ -19,10 +19,10 @@ describe('Fase G1 · modificadores de expedición', () => {
     expect(modConflict('codicia', ['ecos_inestables'])).toMatch(/Ecos inestables/);
     expect(modConflict('oscuridad', ['codicia'])).toBeNull();
     expect(cleanMods(['codicia', 'ecos_inestables', 'x', 'codicia', 'riesgo', 'horda', 'llamas'])).toEqual(['codicia', 'riesgo', 'horda']);
-    expect(newRun('MODS', 1, P, { mods: ['maldicion', 'cristal'] }).mods).toEqual(['maldicion']);
+    expect(newRunClassic('MODS', 1, P, { mods: ['maldicion', 'cristal'] }).mods).toEqual(['maldicion']);
   });
   it('sin modificadores la expedición es la de siempre', () => {
-    const a = newRun('NORM', 5, P), b = newRun('NORM', 5, P, { mods: [] });
+    const a = newRunClassic('NORM', 5, P), b = newRunClassic('NORM', 5, P, { mods: [] });
     expect(a.mods).toEqual([]);
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     a.zone = 1; a.step = 3; a.phase = 'lost';
@@ -30,21 +30,21 @@ describe('Fase G1 · modificadores de expedición', () => {
     a.mods = ['oscuridad']; expect(Math.abs(ecosFor(a) - base * 1.1)).toBeLessThanOrEqual(1);
   });
   it('maldición persistente: menos vida máxima y una runa más por héroe', () => {
-    const n = newRun('MAL', 3, P), m = newRun('MAL', 3, P, { mods: ['maldicion'] });
+    const n = newRunClassic('MAL', 3, P), m = newRunClassic('MAL', 3, P, { mods: ['maldicion'] });
     expect(heroMaxHp(m.heroes[0]!)).toBeLessThan(heroMaxHp(n.heroes[0]!));
     expect(m.heroes[0]!.runeOffers!.length).toBe(n.heroes[0]!.runeOffers!.length + 1);
   });
   it('enemigos reforzados empiezan con escudo; riesgo creciente sube con la zona', () => {
-    const r = roomStep(newRun('REF', 3, P, { mods: ['reforzados'] })); chooseNode(r, 0);
+    const r = roomStep(newRunClassic('REF', 3, P, { mods: ['reforzados'] })); chooseNode(r, 0);
     const e = r.combat!.units.find((u) => u.team === 'enemy')!;
     expect(e.shield).toBeGreaterThanOrEqual(Math.round(e.maxHp * 0.15));
-    const z0 = roomStep(newRun('RSK', 3, P, { mods: ['riesgo'] })); chooseNode(z0, 0);
-    const n0 = roomStep(newRun('RSK', 3, P)); chooseNode(n0, 0);
+    const z0 = roomStep(newRunClassic('RSK', 3, P, { mods: ['riesgo'] })); chooseNode(z0, 0);
+    const n0 = roomStep(newRunClassic('RSK', 3, P)); chooseNode(n0, 0);
     expect(z0.combat!.units.filter((u) => u.team === 'enemy').map((u) => u.maxHp)).toEqual(n0.combat!.units.filter((u) => u.team === 'enemy').map((u) => u.maxHp));
   });
   it('santuario agrietado: una opción menos (mínimo 2)', () => {
     const P2 = [{ owner: 'a', name: 'A', cls: 'arquitecto' as const, routes: [] as string[] }];
-    const n = newRun('SAN', 3, P2), m = newRun('SAN', 3, P2, { mods: ['agrietado'] });
+    const n = newRunClassic('SAN', 3, P2), m = newRunClassic('SAN', 3, P2, { mods: ['agrietado'] });
     expect(shrineSize(m, m.heroes[0]!)).toBe(Math.max(2, shrineSize(n, n.heroes[0]!) - 1));
   });
 });

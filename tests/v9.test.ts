@@ -9,7 +9,8 @@ import { SPELLS } from '../src/core/classes/spells';
 import { cast, castProblem, createCombat, current, endTurn, essenceNeed, move, type UnitSpec } from '../src/core/combat/engine';
 import { addMark, marksOf } from '../src/core/combat/marks';
 import { runAiTurn } from '../src/core/combat/ai';
-import { buildBossOffer, finishFight, heroSpec, newRun, offerBoon } from '../src/game/run';
+import { buildBossOffer, finishFight, heroSpec, offerBoon } from '../src/game/run';
+import { newRunClassic } from './helpers';
 import type { ClassId, CombatState, Unit } from '../src/core/state';
 
 const NEW: ClassId[] = ['zorro', 'esferas', 'carcelero', 'acechador', 'barbaro'];
@@ -38,7 +39,7 @@ describe('pool de cada clase', () => {
   });
   it('el santuario ofrece las bendiciones de su clase y el jefe sus hechizos únicos, al azar', () => {
     for (const c of NEW) {
-      const run = newRun('T', 11, [{ owner: 'a', name: 'A', cls: c, routes: [] }]);
+      const run = newRunClassic('T', 11, [{ owner: 'a', name: 'A', cls: c, routes: [] }]);
       const h = run.heroes[0]!;
       const pool = new Set(patronsOf(c).flatMap((p) => p.spells));
       expect(h.boonOffer, c).toBeNull();
@@ -52,7 +53,7 @@ describe('pool de cada clase', () => {
   });
   it('sin ofertas de hechizo hasta derrotar al jefe', () => {
     for (const seed of [1, 2, 3]) {
-      const run = newRun('T', seed, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }]);
+      const run = newRunClassic('T', seed, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }]);
       const h = run.heroes[0]!;
       for (const room of [0, 1]) {
         run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state;
@@ -420,7 +421,7 @@ describe('simulación corta', () => {
     }
   });
   it('las bendiciones se aplican al héroe', () => {
-    const run = newRun('T', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: [] }]);
+    const run = newRunClassic('T', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: [] }]);
     const h = run.heroes[0]!;
     h.boons = ['tb_poder', 'tb_onda'];
     const u = heroSpec(h);

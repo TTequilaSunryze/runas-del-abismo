@@ -11,7 +11,7 @@ import {
   restoreOfficialScaling, spellAvailability, COMBAT_CSV_HEAD,
 } from '../src/game/telemetry';
 import {
-  TelemetryHub, combatRecords, exportText, flushTelemetry, newRunExperiment, perspectiveRecords, putCombat, selectExperiment, selectPace, setLabExperiment, setTelemetryStorage,
+  TelemetryHub, combatRecords, exportText, flushTelemetry, newRunExperiment, perspectiveRecords, putCombat, selectExperiment, setLabExperiment, setTelemetryStorage,
   TELEMETRY_KEY, type StorageLike,
 } from '../src/game/telemetryStore';
 import { autoplay } from './helpers';
@@ -55,8 +55,8 @@ function handmade(): { c: CombatState; h1: Unit; h2: Unit; e1: Unit; e2: Unit; s
   return { c, h1, h2, e1, e2, sum };
 }
 
-beforeEach(() => { setTelemetryStorage(memStorage()); restoreOfficialScaling(); selectExperiment('A'); selectPace('map', false); selectPace('tempo', false); });
-afterEach(() => { restoreOfficialScaling(); selectExperiment('A'); selectPace('map', false); selectPace('tempo', false); });
+beforeEach(() => { setTelemetryStorage(memStorage()); restoreOfficialScaling(); selectExperiment('A'); });
+afterEach(() => { restoreOfficialScaling(); selectExperiment('A'); });
 
 describe('atribución', () => {
   it('daño directo, exceso, escudo, curación, estados, invocaciones, réplicas y bajas', () => {

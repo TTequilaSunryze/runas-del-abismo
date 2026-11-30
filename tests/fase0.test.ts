@@ -8,14 +8,15 @@ import { PATRONS } from '../src/content/boons';
 import { AFFIXES } from '../src/content/enemies';
 import { ACT_ROOMS } from '../src/game/map';
 import { ACHIEVEMENTS, ROOM_SCALE, achievementCount, ecosFor, listedAchievements, masteryXpFor, meta, roomsCleared } from '../src/game/meta';
-import { buildBossOffer, dailyZone, newRun, newSpellPool, offerBoon, offerSize, type RunState } from '../src/game/run';
+import { buildBossOffer, dailyZone, newSpellPool, offerBoon, offerSize, type RunState } from '../src/game/run';
+import { newRunClassic } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = {
   getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; },
 } as Storage;
 
-const mk = (mastery = 0, cls: 'arquero' | 'arquitecto' = 'arquero'): RunState => newRun('TEST', 7, [{ owner: 'a', name: 'A', cls, routes: [], mastery }]);
+const mk = (mastery = 0, cls: 'arquero' | 'arquitecto' = 'arquero'): RunState => newRunClassic('TEST', 7, [{ owner: 'a', name: 'A', cls, routes: [], mastery }]);
 const at = (r: RunState, zone: number, step: number, phase: RunState['phase'] = 'lost', flags: string[] = []): RunState => { r.zone = zone; r.step = step; r.phase = phase; r.flags = flags; return r; };
 
 describe('Fase 0 · reto diario', () => {

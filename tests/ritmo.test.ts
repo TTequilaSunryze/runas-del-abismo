@@ -4,11 +4,12 @@ import { createCombat, current } from '../src/core/combat/engine';
 import { SPELLS } from '../src/core/classes/spells';
 import type { CombatState } from '../src/core/state';
 import { COMPACT_MAP, OFFICIAL_MAP, makeActMap, mapOk, pathRange } from '../src/game/map';
-import { COMPACT, OFFICIAL_TEMPO, TEMPO, aiDelayFor, deployLimited, earlyRuneFlag, earlyUpFlag, hasValidAction, paceOf, rewardDelayFor, zoneDepth } from '../src/game/pace';
-import { advanceZone, buildFight, dropChance, dropChanceOf, finishFight, loadable, newRun, newTraining, type RunState } from '../src/game/run';
+import { COMPACT, DAILY_RHYTHM_FROM, OFFICIAL_TEMPO, RHYTHM, TEMPO, aiDelayFor, deployLimited, earlyRuneFlag, earlyUpFlag, hasValidAction, paceOf, rewardDelayFor, zoneDepth } from '../src/game/pace';
+import { advanceZone, buildFight, dropChance, dropChanceOf, finishFight, loadable, newRun, type RunState } from '../src/game/run';
 import { Session } from '../src/game/session';
 import { CombatTelemetry, COMBAT_CSV_HEAD, combatsCsv, hash32 } from '../src/game/telemetry';
-import { newRunExperiment, selectExperiment, selectPace } from '../src/game/telemetryStore';
+import { newRunExperiment, selectExperiment } from '../src/game/telemetryStore';
+import { newRunClassic } from './helpers';
 import type { Peer, Transport } from '../src/net/transport';
 
 const two = [{ owner: 'h', name: 'Ana', cls: 'zorro' as const, routes: ['base'] }, { owner: 'c', name: 'Bea', cls: 'barbaro' as const, routes: ['base'] }];
@@ -24,14 +25,14 @@ function winFight(run: RunState, kind: 'combat' | 'elite' = 'combat'): void {
   finishFight(run);
 }
 
-afterEach(() => { selectExperiment('A'); selectPace('map', false); selectPace('tempo', false); });
+afterEach(() => { selectExperiment('A'); });
 
 describe('mapas', () => {
   it('el perfil oficial genera exactamente los mismos mapas que antes de la Fase 1.2', () => {
     let a = '';
     for (let s = 1; s <= 500; s++) a += hash32(JSON.stringify(makeActMap({ rng: s })));
     let b = '';
-    for (let s = 1; s <= 100; s++) { const r = newRun('FP', s * 31, [{ owner: 'a', name: 'a', cls: 'zorro', routes: ['base'] }]); b += hash32(JSON.stringify([r.map, r.links, r.rng])); }
+    for (let s = 1; s <= 100; s++) { const r = newRunClassic('FP', s * 31, [{ owner: 'a', name: 'a', cls: 'zorro', routes: ['base'] }]); b += hash32(JSON.stringify([r.map, r.links, r.rng])); }
     // huellas tomadas con el generador anterior a la Fase 1.2
     expect(hash32(a)).toBe('c8281314');
     expect(hash32(b)).toBe('66dfc137');
@@ -58,8 +59,10 @@ describe('mapas', () => {
     expect(seen.size).toBe(300);
   });
 
-  it('una expedición compacta lo es en todas sus zonas (también tras reanudarla)', () => {
-    const run = newRun('M', 3, two, { exp: exp({ map: true }) });
+  it('una expedición nueva es compacta en todas sus zonas (también tras reanudarla)', () => {
+    const run = newRun('M', 3, two);
+    expect(run.rhythm).toBe(RHYTHM);
+    expect(paceOf(run)).toEqual({ map: true, tempo: true });
     // Altar de Pactos + 9 salas
     expect(run.map).toHaveLength(10);
     expect(run.map[0]).toEqual(['altar']);
@@ -70,14 +73,14 @@ describe('mapas', () => {
     expect(saved.zone).toBe(1);
     expect(saved.map).toHaveLength(9);
     expect(mapOk({ layers: saved.map, links: saved.links }, COMPACT_MAP)).toBe(true);
-    // la oficial sigue con 15 (+ altar)
-    expect(newRun('M', 3, two).map).toHaveLength(OFFICIAL_MAP.rooms + 2);
+    // el ritmo clásico sigue con 15 (+ altar)
+    expect(newRunClassic('M', 3, two).map).toHaveLength(OFFICIAL_MAP.rooms + 2);
   });
 });
 
 describe('economía, escalado y recompensas del mapa compacto', () => {
   it('oro ×1,5 y probabilidad de objeto +25 puntos (tope 0,95); la oficial no cambia', () => {
-    const off = newRun('G', 8, two), cmp = newRun('G', 8, two, { exp: exp({ map: true }) });
+    const off = newRunClassic('G', 8, two), cmp = newRun('G', 8, two);
     winFight(off); winFight(cmp);
     const g0 = off.heroes[0]!.gold, g1 = cmp.heroes[0]!.gold;
     // primer combate: (25 + 0 × 8) × 1,2 = 30 de oro; compacto: × 1,5 = 45
@@ -92,7 +95,7 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
   });
 
   it('profundidad ×1,5 con el mismo tope; la oficial no cambia', () => {
-    const off = newRun('D', 1, two), cmp = newRun('D', 1, two, { exp: exp({ map: true }) });
+    const off = newRunClassic('D', 1, two), cmp = newRun('D', 1, two);
     const at = (r: RunState, cap?: number) => [0, 1, 2, 3, 4, 5, 6].map((f) => { r.zoneFight = f; return zoneDepth(r, cap); });
     expect(at(off)).toEqual([0, 1, 2, 3, 4, 5, 5]);
     expect(at(cmp)).toEqual([0, 1, 3, 4, 5, 5, 5]);
@@ -101,7 +104,7 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
   });
 
   it('runa tras el 1.er combate y mejora (2 opciones) tras el 2.º de cada zona, una sola vez', () => {
-    const run = newRun('E', 21, two, { exp: exp({ map: true }) });
+    const run = newRun('E', 21, two);
     const runes = () => run.heroes.map((h) => h.runeOffers?.length ?? 0);
     const before = runes();
     winFight(run);
@@ -131,7 +134,7 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
   });
 
   it('las recompensas tempranas no se repiten al recargar, reconectar o reanudar', () => {
-    const run = newRun('R', 22, two, { exp: exp({ map: true }) });
+    const run = newRun('R', 22, two);
     winFight(run);
     const after = JSON.stringify(run.heroes.map((h) => h.runeOffers));
     // recarga/reanudación tras el cierre: el combate ya no existe y finishFight no hace nada
@@ -146,9 +149,9 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
     expect(saved.flags.filter((f) => f === earlyRuneFlag(0))).toHaveLength(1);
   });
 
-  it('sin mapa compacto (oficial, solo tiempos ágiles o solo vida B) no hay recompensas tempranas', () => {
+  it('sin mapa compacto (ritmo clásico, o un experimento antiguo solo de tiempos o de vida) no hay recompensas tempranas', () => {
     for (const e of [undefined, exp({ tempo: true }), exp({ id: 'B' })]) {
-      const run = newRun('O', 23, two, { exp: e });
+      const run = newRunClassic('O', 23, two, { exp: e });
       const before = run.heroes.map((h) => h.runeOffers?.length ?? 0);
       winFight(run); winFight(run);
       expect(run.heroes.map((h) => h.runeOffers?.length ?? 0)).toEqual(before);
@@ -158,26 +161,52 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
 });
 
 describe('configuraciones independientes y compatibilidad', () => {
-  it('mapa, tiempos y vida se eligen por separado; nunca en diarios ni duelos; A por defecto', () => {
+  it('el ritmo nuevo no depende de interruptores; A/B/C siguen siendo experimentos independientes', () => {
     const who = { creator: true, host: true };
     expect(newRunExperiment(who)).toBeUndefined();
-    selectPace('map', true);
-    expect(newRunExperiment(who)).toEqual({ id: 'A', flatHp: 2.75, map: true });
-    selectPace('map', false); selectPace('tempo', true);
-    expect(newRunExperiment(who)).toEqual({ id: 'A', flatHp: 2.75, tempo: true });
-    selectExperiment('C'); selectPace('map', true);
-    expect(newRunExperiment(who)).toEqual({ id: 'C', flatHp: 1.925, map: true, tempo: true });
-    expect(newRunExperiment(who, { daily: '2026-11-30' })).toBeUndefined();
+    selectExperiment('C');
+    expect(newRunExperiment(who)).toEqual({ id: 'C', flatHp: 1.925 });
+    expect(newRunExperiment(who, { daily: '2026-12-05' })).toBeUndefined();
     expect(newRunExperiment({ creator: false, host: true })).toBeUndefined();
-    expect(paceOf({ exp: exp({ map: true, tempo: true }), daily: '2026-11-30' })).toEqual({ map: false, tempo: false });
-    expect(paceOf({ exp: exp({ map: true }), arena: { a: 'x', b: null, nameA: 'x', nameB: 'y' } })).toEqual({ map: false, tempo: false });
-    expect(paceOf(newTraining('L', 1, 'h', 'h', 'zorro'))).toEqual({ map: false, tempo: false });
+    const c = newRun('X', 2, two, { exp: newRunExperiment(who) });
+    expect(c.exp!.id).toBe('C');
+    expect(paceOf(c)).toEqual({ map: true, tempo: true });
+    // nunca en duelos
+    expect(paceOf({ ...newRun('X', 2, two), arena: { a: 'x', b: null, nameA: 'x', nameB: 'y' } })).toEqual({ map: false, tempo: false });
   });
 
-  it('partidas antiguas (sin exp, o con el exp de la Fase 1.1) se juegan como oficiales', () => {
+  it('retos diarios: los anteriores a la fecha de corte conservan el ritmo clásico (sin cambios retroactivos)', () => {
+    const before = newRun('D', 1, two, { daily: '2026-11-30' }), after = newRun('D', 1, two, { daily: DAILY_RHYTHM_FROM });
+    expect(before.rhythm).toBeUndefined();
+    expect(paceOf(before)).toEqual({ map: false, tempo: false });
+    expect(before.map).toHaveLength(OFFICIAL_MAP.rooms + 2);
+    // mismo reto, mismo mapa que antes de esta versión
+    expect(JSON.stringify(before.map)).toBe(JSON.stringify(newRunClassic('D', 1, two, { daily: '2026-11-30' }).map));
+    expect(after.rhythm).toBe(RHYTHM);
+    expect(paceOf(after)).toEqual({ map: true, tempo: true });
+    expect(after.map).toHaveLength(COMPACT_MAP.rooms + 2);
+  });
+
+  it('una expedición guardada antes de la Fase 1.3 termina con su ritmo original y no se regenera su mapa', () => {
+    const old = JSON.parse(JSON.stringify(newRunClassic('OLD', 7, two))) as RunState;
+    delete old.seed0;
+    const map0 = JSON.stringify(old.map);
+    expect(loadable(old)).toBe(true);
+    expect(JSON.stringify(old.map)).toBe(map0);
+    expect(paceOf(old)).toEqual({ map: false, tempo: false });
+    old.zoneClear = true;
+    advanceZone(old);
+    expect(old.map).toHaveLength(OFFICIAL_MAP.rooms + 1);
+    expect(mapOk({ layers: old.map, links: old.links })).toBe(true);
+    // las de la Fase 1.2 con experimento de ritmo siguen con él
+    const p12 = JSON.parse(JSON.stringify(newRunClassic('P12', 7, two, { exp: exp({ map: true }) }))) as RunState;
+    expect(paceOf(p12)).toEqual({ map: true, tempo: false });
+  });
+
+  it('partidas antiguas (sin exp, o con el exp de la Fase 1.1) se juegan con el ritmo clásico', () => {
     const run = newRun('V', 4, two);
     const old = JSON.parse(JSON.stringify(run)) as RunState;
-    delete old.exp; delete old.seed0;
+    delete old.exp; delete old.seed0; delete old.rhythm;
     expect(loadable(old)).toBe(true);
     expect(paceOf(old)).toEqual({ map: false, tempo: false });
     old.exp = { id: 'B', flatHp: 2.2 };
@@ -189,13 +218,13 @@ describe('configuraciones independientes y compatibilidad', () => {
   });
 
   it('la telemetría identifica el perfil usado', () => {
-    const run = newRun('T', 5, two, { exp: exp({ map: true, tempo: true }) });
+    const run = newRun('T', 5, two);
     const c = createCombat(buildFight(run)).state;
     const rec = CombatTelemetry.begin(run, c, { mode: 'run' }, null).record;
     expect(rec.pace).toBe('map+tempo');
     expect(COMBAT_CSV_HEAD).toContain('pace');
     expect(combatsCsv([rec]).split('\n')[1]).toContain(',map+tempo,');
-    expect(CombatTelemetry.begin(newRun('T', 5, two), c, { mode: 'run' }, null).record.pace).toBe('');
+    expect(CombatTelemetry.begin(newRunClassic('T', 5, two), c, { mode: 'run' }, null).record.pace).toBe('');
   });
 });
 
@@ -207,6 +236,7 @@ describe('tiempos ágiles', () => {
     // los objetivos de jefe (mecánicas) conservan la pausa normal
     expect(aiDelayFor(t, { ai: 'pillar', objective: { mech: 'seal', role: 'required' } })).toBe(300);
     expect(aiDelayFor({ exp: undefined }, { ai: 'pillar' })).toBe(420);
+    expect(aiDelayFor(newRun('N', 1, two), { ai: 'melee' })).toBe(300);
     expect(rewardDelayFor({ ...t, kind: 'combat' })).toBe(1000);
     expect(rewardDelayFor({ ...t, kind: 'boss' })).toBe(1600);
     expect(TEMPO.auxStepMs).toBe(240);
@@ -250,8 +280,8 @@ class MemTransport implements Transport {
   connected(): boolean { return true; }
 }
 
-function deployRun(e: RunState['exp'], heroes = two): RunState {
-  const run = newRun('ROOM', 31, heroes, { exp: e });
+function deployRun(e: RunState['exp'], heroes = two, classic = false): RunState {
+  const run = (classic ? newRunClassic : newRun)('ROOM', 31, heroes, { exp: e });
   run.kind = 'combat';
   run.combat = createCombat({ ...buildFight(run), deploy: true }).state;
   run.phase = 'combat';
@@ -301,18 +331,18 @@ describe('cooperativo: despliegue, sincronización y reanudación', () => {
     expect(host.run!.combat!.deploy).toBeFalsy();
   });
 
-  it('sin tiempos ágiles (oficial) o en solitario no hay límite de despliegue', () => {
-    host.resume(deployRun(undefined));
+  it('con el ritmo clásico (partidas antiguas) o en solitario no hay límite de despliegue', () => {
+    host.resume(deployRun(undefined, two, true));
     vi.advanceTimersByTime(90_000);
     expect(host.run!.combat!.deploy).toBeTruthy();
-    host.resume(deployRun(exp({ tempo: true }), [two[0]!]));
+    host.resume(deployRun(undefined, [two[0]!]));
     expect(deployLimited(host.run, host.run!.combat)).toBe(false);
     vi.advanceTimersByTime(90_000);
     expect(host.run!.combat!.deploy).toBeTruthy();
   });
 
   it('reanudar una expedición experimental conserva sus perfiles y su mapa', () => {
-    const run = newRun('ROOM', 41, two, { exp: exp({ map: true, tempo: true, id: 'B' }) });
+    const run = newRun('ROOM', 41, two, { exp: { id: 'B', flatHp: 2.2 } });
     host.resume(JSON.parse(JSON.stringify(run)) as RunState);
     expect(paceOf(host.run)).toEqual({ map: true, tempo: true });
     expect(host.run!.exp!.id).toBe('B');
@@ -320,8 +350,32 @@ describe('cooperativo: despliegue, sincronización y reanudación', () => {
     expect(cli.run!.map).toEqual(host.run!.map);
   });
 
+  it('una expedición nueva empieza con el nuevo ritmo en solitario y en cooperativo, sin interruptores', () => {
+    const me = { name: 'Ana', cls: 'zorro', routes: ['base'], host: true };
+    // solitario
+    host.announce(me);
+    cli.leave();
+    host.startRun();
+    expect(host.run!.heroes).toHaveLength(1);
+    expect(host.run!.rhythm).toBe(RHYTHM);
+    expect(host.run!.map).toHaveLength(COMPACT_MAP.rooms + 2);
+    expect(host.run!.exp).toBeUndefined();
+    host.backToLobby();
+  });
+
+  it('cooperativo: el cliente recibe la expedición con el nuevo ritmo', () => {
+    host.announce({ name: 'Ana', cls: 'zorro', routes: ['base'], host: true });
+    cli.announce({ name: 'Bea', cls: 'barbaro', routes: ['base'] });
+    host.startRun();
+    expect(host.run!.heroes).toHaveLength(2);
+    expect(cli.run!.rhythm).toBe(RHYTHM);
+    expect(paceOf(cli.run)).toEqual({ map: true, tempo: true });
+    expect(cli.run!.map).toEqual(host.run!.map);
+    expect(cli.run!.map).toHaveLength(COMPACT_MAP.rooms + 2);
+  });
+
   it('fin de turno automático: solo con la preferencia activa y sin ninguna acción válida', () => {
-    const run = newRun('ROOM', 51, [two[0]!], { exp: exp({ tempo: true }) });
+    const run = newRun('ROOM', 51, [two[0]!]);
     run.kind = 'combat';
     run.combat = createCombat(buildFight(run)).state;
     run.phase = 'combat';

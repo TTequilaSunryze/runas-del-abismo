@@ -5,8 +5,8 @@ import { RELICS } from '../src/content/relics';
 import { BESTIARY, DOCUMENTED_KILLS, GRIMOIRE, LV, catalogIds, completion, completionAll, discover, discovered, entriesOf, levelFor, recordArchive, resetArchiveTracking, setLevel } from '../src/game/archive';
 import { emptyArchive, mergeArchive, normalizeArchive, raise } from '../src/game/archiveData';
 import { MASTERY_XP, ecosFor, mergeMeta, meta, replaceMeta, saveMeta, settle } from '../src/game/meta';
-import { chooseNode, newRun } from '../src/game/run';
-import { roomStep } from './helpers';
+import { chooseNode } from '../src/game/run';
+import { roomStep, newRunClassic } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = {
@@ -14,7 +14,7 @@ const store: Record<string, string> = {};
 } as Storage;
 
 const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: [] as string[] }];
-const fight = (seed = 3) => { const run = roomStep(newRun('ARCH', seed, P)); chooseNode(run, 0); expect(run.phase).toBe('combat'); return run; };
+const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH', seed, P)); chooseNode(run, 0); expect(run.phase).toBe('combat'); return run; };
 const reset = (): void => { meta().archive = normalizeArchive(undefined); meta().hall = []; resetArchiveTracking(); };
 
 describe('Archivo · modelo', () => {

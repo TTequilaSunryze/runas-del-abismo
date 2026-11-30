@@ -138,8 +138,9 @@ export function pathCount(m: ActMap): number {
 const PLAN: MapKind[] = ['elite', 'elite', 'rest', 'treasure', 'treasure', 'event', 'event', 'event', 'combat', 'combat', 'combat', 'combat', 'combat'];
 
 /**
- * Perfil del generador. El oficial (OFFICIAL_MAP) reproduce exactamente el mapa de siempre (mismas tiradas en el mismo
- * orden); el compacto (Fase 1.2, experimental) tiene 8 salas y el jefe, con reglas por ruta proporcionales.
+ * Perfil del generador. OFFICIAL_MAP es el ritmo CLÁSICO: reproduce exactamente el mapa de siempre (mismas tiradas en el
+ * mismo orden) y lo siguen usando las partidas guardadas antes de la Fase 1.3 y los retos diarios anteriores a su fecha.
+ * COMPACT_MAP (8 salas y el jefe) es el predeterminado de las expediciones nuevas desde la Fase 1.3 (ver game/pace.ts).
  */
 export interface MapProfile {
   id: 'official' | 'compact';
@@ -166,7 +167,7 @@ export const OFFICIAL_MAP: MapProfile = {
   ],
 };
 /**
- * Fase 1.2 (experimental): 9 salas recorridas por zona contando el jefe. Por ruta: 2–5 combates, 1 élite,
+ * Fases 1.2–1.3 (predeterminado en las expediciones nuevas): 9 salas recorridas por zona contando el jefe. Por ruta: 2–5 combates, 1 élite,
  * 1–2 descansos (el previo al jefe siempre), 1–2 tesoros o santuarios, 1–3 «?» y 1–2 tiendas (todas las rutas pasan
  * por una). Medido en 1000 semillas: ~2,5 ms por mapa, ningún mapa de reserva y 1000 mapas distintos.
  * Conserva bifurcaciones, Senda de sangre, pasaje secreto y salas especiales (salen de los «?» y Tesoros).

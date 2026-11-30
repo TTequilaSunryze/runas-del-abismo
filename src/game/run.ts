@@ -19,7 +19,7 @@ import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits
 import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
 import { makeActMap, type ActMap } from './map';
-import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, zoneDepth } from './pace';
+import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, zoneDepth } from './pace';
 import { CORRIDOR_CHANCE, genTerrain } from './terrain';
 import { cleanRoom, roomSetup, type RoomDef } from './salas';
 import BUILTIN_ROOMS from '../content/salas.json';
@@ -181,6 +181,11 @@ export interface RunState extends RngBox {
    * Fase 1.1: experimento de equilibrio fijado para toda la expedición (solo lo crea el creador como anfitrión).
    * Sin él, la partida usa el equilibrio oficial. Ver game/telemetry.ts (applyRunExperiment).
    */
+  /**
+   * Fase 1.3: versión de ritmo (2 = mapa compacto y tiempos ágiles, el predeterminado de las expediciones nuevas).
+   * Sin ella (partidas anteriores), la expedición termina con su configuración original. Ver game/pace.ts.
+   */
+  rhythm?: number;
   exp?: {
     id: 'A' | 'B' | 'C'; flatHp: number; lab?: boolean;
     /** Fase 1.2: mapa compacto (9 salas por zona con el jefe) y tiempos ágiles; independientes del multiplicador. Ver game/pace.ts */
@@ -314,6 +319,8 @@ export interface RunOpts {
   firstRun?: boolean;
   /** Fase 1.2: experimento fijado para toda la expedición (se ignora en el reto diario) */
   exp?: RunState['exp'];
+  /** Fase 1.3: 'classic' crea la expedición con el ritmo anterior (pruebas y simulaciones de comparación) */
+  rhythm?: 'classic';
 }
 
 export type NewHero = Pick<HeroSave, 'owner' | 'name' | 'cls' | 'routes'> & { mastery?: number; kit?: unknown };
@@ -345,7 +352,10 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
       relics: [], runes: [], runeBag: [], runeOffers: [], boons: [], boonOffer: null, bag2: { c_vida: 1 }, ups: {}, bossOffer: null, mastery: Math.max(0, Math.min(5, Math.floor(Number(p.mastery) || 0))),
     })),
   };
-  // Fase 1.2: el experimento se fija antes de generar el primer mapa (nunca en el reto diario)
+  // Fase 1.3: el nuevo ritmo es el predeterminado (los diarios anteriores a su fecha conservan el clásico).
+  // Fase 1.2: el experimento se fija antes de generar el primer mapa (nunca en el reto diario).
+  const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
+  if (rhythm) run.rhythm = rhythm;
   if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run, !run.arena);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));

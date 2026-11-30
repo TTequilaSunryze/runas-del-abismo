@@ -6,12 +6,12 @@ import { SPELLS } from '../src/core/classes/spells';
 import { applyStatus, cast, createCombat, current, endTurn, getUnit, spellOf, type UnitSpec } from '../src/core/combat/engine';
 import { RUNES, RUNE_LIST, RUNE_SLOTS, SYNERGY_LIST, activeSynergies, applyRunes, cleanRunes, equipProblem, runeResult, runeUnitBonus } from '../src/core/runes';
 import { DOT, STATUSES } from '../src/core/statuses';
-import { finishFight, heroSpec, lastZone, loadable, metaAction, migrateRun, newRun, pendingOf, runeKindOf, type HeroSave, type RunState } from '../src/game/run';
+import { finishFight, heroSpec, lastZone, loadable, metaAction, migrateRun, pendingOf, runeKindOf, type HeroSave, type RunState } from '../src/game/run';
 import { RARITY_WEIGHTS, guaranteedOffer, makeOffer, migrateRunes } from '../src/game/runeLoot';
 
 const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: [] }];
 const enemy = (pos: { x: number; y: number }, hp = 200, extra: Partial<UnitSpec> = {}): UnitSpec => ({ ...makeEnemy('esqueleto', pos), hp, maxHp: hp, armor: 0, traits: [], resist: {}, ...extra });
-const withRunes = (cls: HeroSave['cls'], runes: string[], pos = { x: 1, y: 2 }) => { const run = newRun('R', 3, [{ owner: 'a', name: 'A', cls, routes: [] }]); const h = run.heroes[0]!; h.runes = runes; return heroSpec(h, pos); };
+const withRunes = (cls: HeroSave['cls'], runes: string[], pos = { x: 1, y: 2 }) => { const run = newRunClassic('R', 3, [{ owner: 'a', name: 'A', cls, routes: [] }]); const h = run.heroes[0]!; h.runes = runes; return heroSpec(h, pos); };
 const board = (units: UnitSpec[]) => createCombat({ seed: 7, w: 12, h: 6, obstacles: [], units }).state;
 const evs = (r: ReturnType<typeof cast>) => (r.ok ? r.events : []);
 const turnOf = (s: ReturnType<typeof board>, id: number) => { for (let i = 0; i < 30 && current(s)!.id !== id; i++) endTurn(s, current(s)!.id); };
@@ -19,7 +19,7 @@ const turnOf = (s: ReturnType<typeof board>, id: number) => { for (let i = 0; i 
 describe('runas · espacios e inicio', () => {
   it('cada personaje empieza con una oferta de 3 runas comunes distintas y, al elegir, 1 runa equipada y 3 espacios libres', () => {
     for (const cls of PLAYABLE) {
-      const run = newRun(`S${cls}`, 11, [{ owner: 'a', name: 'A', cls, routes: [] }]);
+      const run = newRunClassic(`S${cls}`, 11, [{ owner: 'a', name: 'A', cls, routes: [] }]);
       const h = run.heroes[0]!;
       expect(h.runes).toEqual([]);
       const offer = h.runeOffers![0]!;
@@ -45,7 +45,7 @@ describe('runas · espacios e inicio', () => {
     expect(cleanRunes(['brote', 'brote'])).toEqual(['brote', 'brote']);
     expect(equipProblem(['fractura', 'espora', 'aceleracion', 'condena'], 'metralla')).toMatch(/4 runas/);
     expect(equipProblem(['fractura'], 'fractura')).toMatch(/dos veces/);
-    const run = newRun('S', 3, P), h = run.heroes[0]!;
+    const run = newRunClassic('S', 3, P), h = run.heroes[0]!;
     h.runeOffers = [];
     h.runes = ['fractura', 'espora', 'aceleracion', 'condena'];
     h.runeOffers = [{ src: 'elite', runes: ['metralla'] }];
@@ -66,7 +66,7 @@ describe('runas · espacios e inicio', () => {
 
 describe('runas · recompensas garantizadas', () => {
   const win = (kind: 'elite' | 'boss', zone = 0, opts: { ambush?: boolean } = {}): RunState => {
-    const run = newRun(`W${kind}${zone}`, 5, P);
+    const run = newRunClassic(`W${kind}${zone}`, 5, P);
     run.zone = zone; run.kind = kind; run.ambush = !!opts.ambush;
     const h = run.heroes[0]!; h.runeOffers = []; h.boonOffer = null;
     run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state;
@@ -77,7 +77,7 @@ describe('runas · recompensas garantizadas', () => {
   it('los élites (también las emboscadas) dan SIEMPRE una recompensa rúnica de calidad de élite', () => {
     let total = 0;
     for (let z = 0; z < 3; z++) for (let seed = 0; seed < 40; seed++) {
-      const run = newRun(`E${seed}`, seed, P); run.zone = z; run.kind = 'elite';
+      const run = newRunClassic(`E${seed}`, seed, P); run.zone = z; run.kind = 'elite';
       const h = run.heroes[0]!; h.runeOffers = [];
       run.combat = createCombat({ seed, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state; run.combat.over = 'win'; run.phase = 'combat';
       finishFight(run);
@@ -91,13 +91,13 @@ describe('runas · recompensas garantizadas', () => {
       expect(o!.runes.some((id) => !!RUNES[id]!.boss || !!RUNES[id]!.final)).toBe(false);
     }
     expect(total).toBe(120);
-    const amb = newRun('AMB', 9, P); amb.kind = 'combat'; amb.ambush = true;
+    const amb = newRunClassic('AMB', 9, P); amb.kind = 'combat'; amb.ambush = true;
     expect(runeKindOf(amb)).toBe('elite');
   });
 
   it('un combate normal ya no deja runas: dejaron de ser un goteo aleatorio', () => {
     for (let z = 0; z < 3; z++) for (let seed = 0; seed < 25; seed++) {
-      const run = newRun(`C${seed}`, seed, P); run.zone = z; run.kind = 'combat'; run.ambush = false;
+      const run = newRunClassic(`C${seed}`, seed, P); run.zone = z; run.kind = 'combat'; run.ambush = false;
       const h = run.heroes[0]!; h.runeOffers = [];
       run.combat = createCombat({ seed, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state; run.combat.over = 'win'; run.phase = 'combat';
       finishFight(run);
@@ -121,7 +121,7 @@ describe('runas · recompensas garantizadas', () => {
     }
   });
   it('el jefe final da su recompensa excepcional: el Juicio del Segador y legendarias', () => {
-    const run = newRun('FIN', 5, P);
+    const run = newRunClassic('FIN', 5, P);
     run.zone = lastZone(run); run.kind = 'boss';
     const h = run.heroes[0]!; h.runeOffers = [];
     run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state; run.combat.over = 'win'; run.phase = 'combat';
@@ -310,7 +310,7 @@ describe('runas · efectos en combate', () => {
     expect(far.hp).toBeLessThan(hp);
   });
   it('Floración: la curación daña a los enemigos pegados al aliado curado', () => {
-    const run = newRun('FL', 3, [{ owner: 'a', name: 'A', cls: 'carcelero', routes: [] }]);
+    const run = newRunClassic('FL', 3, [{ owner: 'a', name: 'A', cls: 'carcelero', routes: [] }]);
     const h = run.heroes[0]!; h.runes = ['floracion'];
     const u = heroSpec(h, { x: 1, y: 2 });
     // un hechizo de curación genérico sobre uno mismo
@@ -324,12 +324,12 @@ describe('runas · efectos en combate', () => {
 
 describe('runas · persistencia', () => {
   it('las runas equipadas no pasan a la siguiente expedición', () => {
-    const a = newRun('P1', 3, P); a.heroes[0]!.runes = ['metralla', 'eco_diferido'];
-    const b = newRun('P2', 3, P);
+    const a = newRunClassic('P1', 3, P); a.heroes[0]!.runes = ['metralla', 'eco_diferido'];
+    const b = newRunClassic('P2', 3, P);
     expect(b.heroes[0]!.runes).toEqual([]);
   });
   it('las partidas antiguas siguen cargando: sin runas reciben Fractura; las reliquias migran o se reembolsan', () => {
-    const run = newRun('OLD', 3, P);
+    const run = newRunClassic('OLD', 3, P);
     const h = run.heroes[0]! as HeroSave & Record<string, unknown>;
     delete h.runes; delete h.runeBag; delete h.runeOffers;
     h.relics = ['caparazon', 'raiz', 'colmillo'];
@@ -353,11 +353,11 @@ describe('runas · persistencia', () => {
 
 import { orbsOf, seedsOf } from '../src/core/combat/engine';
 import { availableNodes, bossInfo, chooseNode, leaveNode, resolveEvent } from '../src/game/run';
-import { autoplay, roomStep } from './helpers';
+import { autoplay, roomStep, newRunClassic } from './helpers';
 
 describe('fixes', () => {
   it('Dispersión empuja también a los aliados del cono, sin dañarlos', () => {
-    const run = newRun('DI', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: [] }, { owner: 'b', name: 'B', cls: 'barbaro', routes: [] }]);
+    const run = newRunClassic('DI', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: [] }, { owner: 'b', name: 'B', cls: 'barbaro', routes: [] }]);
     const t = heroSpec(run.heroes[0]!, { x: 2, y: 2 }), ally = heroSpec(run.heroes[1]!, { x: 3, y: 2 });
     const s = board([t, ally, enemy({ x: 9, y: 4 })]);
     const me = s.units[0]!, al = s.units[1]!;
@@ -369,7 +369,7 @@ describe('fixes', () => {
     expect(al.hp).toBe(hp);
   });
   it('las bendiciones de esferas cuentan las Semillas oscuras', () => {
-    const run = newRun('SE', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: [] }]);
+    const run = newRunClassic('SE', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: [] }]);
     const h = run.heroes[0]!; h.kit = undefined; h.boons = ['t_semilla', 't_implosion', 'tb_orbita'];
     const s = board([heroSpec(h, { x: 2, y: 2 }), enemy({ x: 9, y: 4 })]);
     const me = s.units[0]!;
@@ -384,7 +384,7 @@ describe('fixes', () => {
     expect(me.shield).toBeGreaterThan(0);
   });
   it('tras el jefe de zona, primero las recompensas y luego el descenso', () => {
-    const run = newRun('ZC', 3, P);
+    const run = newRunClassic('ZC', 3, P);
     run.kind = 'boss'; run.phase = 'combat';
     const h = run.heroes[0]!; h.runeOffers = [];
     run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state; run.combat.over = 'win';
@@ -401,7 +401,7 @@ describe('fixes', () => {
 describe('expedición completa con runas', () => {
   it('las ocho clases eligen runas en cada oferta y terminan la expedición sin atascos ni errores', () => {
     for (const [i, cls] of PLAYABLE.entries()) {
-      const run = newRun(`FULL${cls}`, 100 + i, [{ owner: 'a', name: 'A', cls, routes: [] }, { owner: 'b', name: 'B', cls: PLAYABLE[(i + 3) % 8]!, routes: [] }]);
+      const run = newRunClassic(`FULL${cls}`, 100 + i, [{ owner: 'a', name: 'A', cls, routes: [] }, { owner: 'b', name: 'B', cls: PLAYABLE[(i + 3) % 8]!, routes: [] }]);
       for (let step = 0; step < 220 && run.phase !== 'won' && run.phase !== 'lost'; step++) {
         for (const h of run.heroes) {
           // coge siempre la primera opción; con los espacios llenos, sustituye el primero
@@ -431,7 +431,7 @@ describe('expedición completa con runas', () => {
 import { sacrificeRune, transformRune } from '../src/game/run';
 describe('runas · eventos y cofres', () => {
   it('reforjar transforma la runa en otra de la misma familia y rareza superior; fundir la quita', () => {
-    const run = newRun('EV', 3, P), h = run.heroes[0]!;
+    const run = newRunClassic('EV', 3, P), h = run.heroes[0]!;
     h.runes = ['fractura'];
     const t = transformRune(run, h)!;
     expect(t).toMatch(/Fractura →/);

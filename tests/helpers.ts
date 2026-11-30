@@ -55,7 +55,12 @@ export function autoplay(s: CombatState, maxTurns = 600, info?: Parameters<typeo
   }
 }
 
-import { leaveNode, metaAction, type RunState } from '../src/game/run';
+import { leaveNode, metaAction, newRun, type RunState } from '../src/game/run';
+/**
+ * Fase 1.3: expedición con el ritmo CLÁSICO (15 salas por zona y tiempos anteriores). Para las pruebas de sistemas que
+ * dependen de mapas concretos por semilla o de reglas del ritmo anterior; el nuevo ritmo se prueba en ritmo.test.ts.
+ */
+export const newRunClassic = (...[code, seed, players, opts]: Parameters<typeof newRun>): RunState => newRun(code, seed, players, { ...(opts ?? {}), rhythm: 'classic' });
 /** Resuelve una sala especial como lo haría un grupo de bots (pacto 0, abrir cofre, descansar, salir de la forja). */
 export function roomStep(run: RunState): RunState {
   if (run.phase !== 'room' || !run.room) return run;

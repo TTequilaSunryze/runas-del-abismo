@@ -5,13 +5,14 @@ import { createCombat } from '../src/core/combat/engine';
 import { runEchoes } from '../src/core/combat/runefx';
 import type { GameEvent } from '../src/core/state';
 import { enterRoom, roomDone } from '../src/game/rooms';
-import { advanceZone, chooseNode, finishFight, heroSpec, leaveNode, metaAction, newRun, pendingOf, runeKindOf } from '../src/game/run';
+import { advanceZone, chooseNode, finishFight, heroSpec, leaveNode, metaAction, pendingOf, runeKindOf } from '../src/game/run';
+import { newRunClassic } from './helpers';
 
 const P = [{ owner: 'a', name: 'A', cls: 'zorro' as const, routes: ['base'] }];
 
 describe('ecos rúnicos: la réplica se anima como el lanzamiento', () => {
   it('cada eco emite un lanzamiento marcado como eco antes de su daño', () => {
-    const run = newRun('ECO', 1, P);
+    const run = newRunClassic('ECO', 1, P);
     const h = run.heroes[0]!;
     const st = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state;
     const me = st.units[0]!;
@@ -34,7 +35,7 @@ describe('ecos rúnicos: la réplica se anima como el lanzamiento', () => {
 describe('las runas solo salen de élites, jefes y la runa inicial', () => {
   /** Gana un combate del tipo indicado y devuelve las ofertas de runa que ha dejado. */
   const winAs = (kind: 'combat' | 'elite' | 'boss', seed: number) => {
-    const run = newRun('RUNAS', seed, P);
+    const run = newRunClassic('RUNAS', seed, P);
     run.kind = kind;
     const h = run.heroes[0]!;
     h.runeOffers = [];
@@ -62,7 +63,7 @@ describe('las runas solo salen de élites, jefes y la runa inicial', () => {
   });
 
   it('la expedición arranca con una oferta de runa inicial', () => {
-    const run = newRun('INICIO', 5, P);
+    const run = newRunClassic('INICIO', 5, P);
     expect(run.heroes[0]!.runeOffers!.some((o) => o.src === 'start')).toBe(true);
   });
 });
@@ -70,7 +71,7 @@ describe('las runas solo salen de élites, jefes y la runa inicial', () => {
 describe('el mercader no vende runas', () => {
   /** Fuerza la visita a la tienda poniendo un nodo de comerciante en la fila actual del mapa. */
   const visitShop = (seed: number) => {
-    const run = newRun('TIENDA', seed, P);
+    const run = newRunClassic('TIENDA', seed, P);
     run.heroes[0]!.gold = 9999;
     run.phase = 'map';
     run.map[run.step] = run.map[run.step]!.map(() => 'shop' as const);
@@ -97,7 +98,7 @@ describe('el mercader no vende runas', () => {
 
 describe('Sala de los Pactos', () => {
   const beatBoss = (seed: number) => {
-    const run = newRun('PACTO', seed, P); run.kind = 'boss';
+    const run = newRunClassic('PACTO', seed, P); run.kind = 'boss';
     const h = run.heroes[0]!;
     run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state; run.combat.over = 'win'; run.phase = 'combat';
     finishFight(run);
@@ -136,7 +137,7 @@ describe('Sala de los Pactos', () => {
 
 describe('Santuario', () => {
   it('una runa pendiente bloquea la salida hasta elegirla o renunciar (y la sala la muestra)', () => {
-    const run = newRun('SANT', 2, P);
+    const run = newRunClassic('SANT', 2, P);
     const h = run.heroes[0]!;
     h.runeOffers = [{ src: 'shrine', runes: ['espora'] }];
     h.bossOffer = null; h.boonOffer = null;
