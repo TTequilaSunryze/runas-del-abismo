@@ -1,16 +1,16 @@
 import { STATUSES } from '../core/statuses';
-import { FEATURES, schoolOf } from '../core/tuning';
+import { FEATURES } from '../core/tuning';
 import { SPELLS, type SpellDef } from '../core/classes/spells';
 // Tablero de combate: dibuja el estado y convierte clics en acciones.
 import { ZONES } from '../content/zones';
 import { animMul } from '../content/animSpeed';
-import { compatible } from '../core/combat/alchemy';
-import { shotPlan, shotRange } from '../core/combat/ballistics';
-import { prisonCells, prisonMarked } from '../core/combat/prison';
+import { aimConditions, aimProblem, aimRange, firstAim, type AimOptions } from './targeting';
+import { shotPlan } from '../core/combat/ballistics';
+import { prisonMarked } from '../core/combat/prison';
 import type { TacticalOpts } from '../core/combat/tacticalTypes';
 import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } from '../core/combat/metamorphosis';
-import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
-import { CRIT_FLAT, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
+import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, canProgram, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
+import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
 import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf } from '../core/combat/circuits';
 import { astralPlan } from '../core/combat/astral';
@@ -810,6 +810,7 @@ export class Board {
       this.tactical = {}; this.tacticalFocus = null;
     }
     this.sel = id;
+    if (!id && this.touch) this.setHover(null);
     this.onSelect();
   }
 
@@ -830,6 +831,53 @@ export class Board {
     return p.x >= 0 && p.y >= 0 && p.x < c.w && p.y < c.h ? p : null;
   }
 
+  private aimOptions(): AimOptions {
+    return { ...this.castPreview(), ...this.tactical, shadowId: this.shadowPicked, region: this.mutationPicked };
+  }
+
+  private aimCache?: { stamp: string; cells: Array<{ pos: Pos; valid: boolean }> };
+  private forecastCache?: { stamp: string; events: GameEvent[] };
+
+  private drawAim(c: CombatState, me: Unit, def: SpellDef, fill: (p: Pos, color: string) => void): void {
+    const opts = this.aimOptions();
+    const stamp = JSON.stringify([c, me.id, def.id, opts]);
+    if (this.aimCache?.stamp !== stamp) {
+      const cells: Array<{ pos: Pos; valid: boolean }> = [];
+      const shadow = echoesOf(me).find((e) => e.id === opts.shadowId);
+      const origin = shadow && (canProgram(def) || def.special === 's2move') ? shadow.pos : me.pos;
+      for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+        const pos = { x, y }, d = dist(origin, pos);
+        const valid = !aimProblem(c, me, def, pos, opts);
+        const within = d >= def.range[0] && d <= aimRange(me, def)
+          && (!def.straight || x === origin.x || y === origin.y)
+          && (!def.los || d <= 1 || hasLineOfSight(c, origin, pos));
+        if (valid || (within && !c.obstacles.includes(key(pos)))) cells.push({ pos, valid });
+      }
+      this.aimCache = { stamp, cells };
+    }
+    for (const { pos, valid } of this.aimCache.cells) {
+      fill(pos, valid ? 'rgba(242,193,78,.35)' : 'rgba(236,151,84,.17)');
+      if (!valid) continue;
+      this.g.strokeStyle = '#f2c14e';
+      this.g.lineWidth = 3;
+      this.g.strokeRect(pos.x * TILE + 4, pos.y * TILE + 4, TILE - 8, TILE - 8);
+    }
+  }
+
+  private forecast(c: CombatState, me: Unit, def: SpellDef, at: Pos): GameEvent[] {
+    const opts = this.aimOptions();
+    if (firstAim(def, opts) || aimProblem(c, me, def, at, opts)) return [];
+    const choices = aimConditions(c, me, def, at, opts);
+    if (!opts.condition && choices.length > 1) return [];
+    opts.condition ??= choices[0];
+    const stamp = JSON.stringify([c, me.id, def.id, at, opts]);
+    if (this.forecastCache?.stamp !== stamp) {
+      const result = cast(structuredClone(c), me.id, def.id, at, opts);
+      this.forecastCache = { stamp, events: result.ok ? result.events : [] };
+    }
+    return this.forecastCache.events;
+  }
+
   private click(p: Pos | null): void {
     const c = this.c;
     if (!c || !p) return;
@@ -841,38 +889,25 @@ export class Board {
     if (!this.sel && there) { this.onInspect(there.id); if (alive(there)) return; }
     if (!this.session.isMyTurn()) return;
     if (this.sel) {
-      if (this.sel === 'b2_sacrificio') return;
-      const spell = SPELLS[this.sel];
       const me = this.session.myUnit();
-      if (me && spell && /^[krz]2_/.test(spell.id)) {
-        const def = spellOf(me,spell.id)!;
-        const target = unitAt(c,p);
-        if (['r2_rebote','r2_bifurcada','k2_destino','z2_maldicion'].includes(def.id) && !this.tactical.anchor) {
-          const enemy = def.id==='k2_destino' || def.id==='z2_maldicion';
-          const pivot = def.id==='r2_rebote';
-          if (dist(me.pos,p)>shotRange(me,def) || (enemy && (!target || target.team===me.team))
-            || (def.id==='z2_maldicion' && (!target || !compatible(target).length))
-            || (pivot && !c.obstacles.includes(key(p)) && !(c.braziers ?? []).includes(key(p))
-                && (!me.evolutions?.includes('r2_geometria') || me.ballistics2?.magic))) return;
-          this.tactical.anchor = p; this.onSelect(); return;
-        }
-        if ((def.id==='z2_transmutacion' || def.id==='z2_espejo' || def.id==='z2_maldicion') && !this.tactical.condition) {
-          const source = def.id==='z2_maldicion' ? unitAt(c,this.tactical.anchor!) : target;
-          if (source && compatible(source).length>1 && !castProblem(c,me,def,p,{...this.tactical,condition:compatible(source)[0]})) {
-            this.tacticalFocus=p; this.onSelect(); return;
-          }
-        }
-        if (def.id==='z2_eclipse' && !castProblem(c,me,def,p,this.tactical)) {
-          this.tacticalFocus=p; this.onSelect(); return;
-        }
-        if (castProblem(c,me,def,p,this.tactical)) return;
-        this.session.act({a:'cast',spell:def.id,at:p,...this.tactical});
-        this.select(null); return;
+      const raw = me && spellOf(me, this.sel);
+      if (!me || !raw || this.sel === 'b2_sacrificio') return;
+      const def = mutationSpell(me, raw), opts = this.aimOptions();
+      if (aimProblem(c, me, def, p, opts)) return;
+      if (firstAim(def, opts)) {
+        this.tactical.anchor = p;
+        this.onSelect();
+        return;
       }
-      const opts = { shadowId: this.shadowPicked };
-      if (me && spell && /^(s2|p2|b2)/.test(spell.special ?? '') && castProblem(c, me, spell, p, opts)) return;
-      if (spell?.special?.startsWith('s2')) this.shadowPicked = undefined;
-      this.session.act({ a: 'cast', spell: this.sel, at: p, ...this.castExtra(), ...opts });
+      const choices = aimConditions(c, me, def, p, opts);
+      if (def.id === 'z2_eclipse' || (!opts.condition && choices.length > 1)) {
+        this.tacticalFocus = p;
+        this.onSelect();
+        return;
+      }
+      this.session.act({ a: 'cast', spell: def.id, at: p, ...this.castExtra(), ...this.tactical,
+        condition: opts.condition ?? choices[0], shadowId: this.shadowPicked });
+      if (def.special?.startsWith('s2')) this.shadowPicked = undefined;
       this.select(null);
     } else {
       this.session.act({ a: 'move', to: p });
@@ -1837,6 +1872,17 @@ export class Board {
       const rawDef = this.sel ? spellOf(me, this.sel) : undefined;
       const def = rawDef ? mutationSpell(me, rawDef) : undefined;
       // Implosión: solo se marcan tus semillas; al pasar por encima de una, su red y todo lo que alcanzará
+      if (def && !c.deploy && def.id !== 'b2_sacrificio') {
+        this.drawAim(c, me, def, fill);
+        const aim = this.tacticalFocus ?? (def.range[1] === 0 && def.special !== 'implode' ? me.pos : this.hover);
+        if (aim) for (const ev of this.forecast(c, me, def, aim)) {
+          if (ev.t === 'move') for (const p of ev.path) fill(p, 'rgba(128,213,201,.35)');
+          if (ev.t === 'markAdd') fill(ev.at, 'rgba(128,213,201,.40)');
+          if (ev.t !== 'damage' && ev.t !== 'status' && ev.t !== 'heal' && ev.t !== 'shield') continue;
+          const target = c.units.find((u) => u.id === ev.unit);
+          if (target) fill(target.pos, ev.t === 'damage' ? 'rgba(255,93,83,.45)' : 'rgba(128,213,201,.40)');
+        }
+      }
       if (def?.special === 'implode') {
         for (const sd of c.units.filter((x) => x.hp > 0 && x.seed !== undefined && x.summoner === me.id)) { g.strokeStyle = '#f2c14e'; g.lineWidth = 3; g.strokeRect(sd.pos.x * TILE + 4, sd.pos.y * TILE + 4, TILE - 8, TILE - 8); }
         const hv = this.hover ? c.units.find((x) => x.hp > 0 && x.seed !== undefined && x.summoner === me.id && x.pos.x === this.hover!.x && x.pos.y === this.hover!.y) : undefined;
@@ -1859,22 +1905,9 @@ export class Board {
               this.netLabels.push({x:hit.unit.pos.x,y:hit.unit.pos.y,text:(i+1)+' · ≈'+hit.damage});
             }
           }
-        } else if (at) {
-          const t=unitAt(c,at);
-          const opts={...this.tactical,condition:this.tactical.condition ?? (t ? compatible(t)[0] : undefined)};
-          if (!castProblem(c,me,def,at,opts)) {
-            const area=def.id.startsWith('k2_') ? prisonCells(c,me,def,at)
-              : c.units.filter((u)=>alive(u) && u.team!==me.team && dist(u.pos,at)<=
-                (def.id==='z2_eclipse' ? 2 : ['z2_fuego','z2_paso','z2_danza'].includes(def.id) ? 1 : 0)).map((u)=>u.pos);
-            for (const p of [...area,at]) fill(p,def.id.startsWith('k2_') ? 'rgba(131,189,161,.46)' : 'rgba(210,135,189,.45)');
-          }
         }
       } else if (def?.special?.startsWith('b2')) {
         if (def.id !== 'b2_sacrificio') {
-          for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
-            const at = { x, y };
-            if (!castProblem(c, me, def, at)) fill(at, 'rgba(216,95,80,.27)');
-          }
           const at = def.range[1] === 0 ? me.pos : this.hover;
           if (at && !castProblem(c, me, def, at)) {
             const charge = def.id === 'b2_embestida' ? chargePlan(c, me, at) : null;
@@ -1885,10 +1918,6 @@ export class Board {
         }
       } else if (def?.special?.startsWith('s2')) {
         const opts = { shadowId: this.shadowPicked };
-        for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
-          const at = { x, y };
-          if (!castProblem(c, me, def, at, opts)) fill(at, 'rgba(161,139,213,.26)');
-        }
         const at = def.special === 's2activate' ? me.pos : this.hover;
         if (at && !castProblem(c, me, def, at, opts)) {
           const counts = new Map<string, { pos: Pos; count: number }>();
@@ -1916,18 +1945,6 @@ export class Board {
           }
         }
       } else if (def) {
-        for (let y = 0; y < c.h; y++)
-          for (let x = 0; x < c.w; x++) {
-            const p = { x, y }, d = dist(me.pos, p);
-            // el alcance extra (Ojo de halcón y similares) cuenta en cuanto se aplica
-            const reach = def.range[1] + (def.range[1] > 1 ? me.statuses.reach?.stacks ?? 0 : 0);
-            if (d < def.range[0] || d > reach || c.obstacles.includes(`${x},${y}`)) continue;
-            // solo las casillas que respetan la geometría del hechizo: línea recta y línea de visión
-            if (def.straight && d > 0 && x !== me.pos.x && y !== me.pos.y) continue;
-            if (def.los && d > 1 && !hasLineOfSight(c, me.pos, p)) continue;
-            fill(p, 'rgba(255,150,60,.18)');
-            if (!castProblem(c, me, SPELLS[def.id]!, p)) { g.strokeStyle = '#f2c14e'; g.lineWidth = 3; g.strokeRect(x * TILE + 4, y * TILE + 4, TILE - 8, TILE - 8); }
-          }
         if (this.hover && def.cone && !castProblem(c, me, SPELLS[def.id]!, this.hover)) for (const p of coneCells(me.pos, this.hover, def.cone)) if (!c.obstacles.includes(`${p.x},${p.y}`)) fill(p, 'rgba(255,60,60,.25)');
         if (me.kind === 'arquero' && def.line && this.hover && !castProblem(c, me, def, this.hover)) {
           for (const p of lineCells(me.pos, this.hover)) {
@@ -1937,7 +1954,7 @@ export class Board {
         }
         // área: alrededor de la casilla del ratón, o de ti si la habilidad es sobre ti
         const ac = def.range[1] === 0 ? me.pos : this.hover;
-        if (ac && def.area) {
+        if (ac && def.area && !castProblem(c, me, def, ac, this.aimOptions())) {
           for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) if ((def.square ? Math.max(Math.abs(x - ac.x), Math.abs(y - ac.y)) : dist({ x, y }, ac)) <= def.area && !(x === me.pos.x && y === me.pos.y && def.range[1] === 0)) fill({ x, y }, 'rgba(255,60,60,.2)');
         }
         // Arquitecto 2.0: lo que hará la habilidad sobre la casilla del ratón (mismo cálculo que el motor)
@@ -2391,43 +2408,53 @@ export class Board {
   private tooltip(c: CombatState): void {
     const h = this.hover!;
     const u = c.units.find((x) => alive(x) && x.pos.x === h.x && x.pos.y === h.y);
-    if (!u) return;
-    const g = this.g;
-    const st = [...Object.entries(u.statuses).map(([k, v]) => `${STATUS_NAME[k]}${STATUSES[k as keyof typeof STATUSES]?.stack === 'add' && v!.stacks > 1 ? ` ×${v!.stacks}` : ''} ${v!.turns}${k === 'deathmark' || k === 'doom' ? ` (guarda ${v!.stacks})` : ''}`), ...(u.essence !== undefined ? [`Esencia ${u.essence}/${essenceNeed(u)}${u.essence >= essenceNeed(u) ? ' ¡cura!' : ''}`] : []), ...(u.souls !== undefined ? [`Almas ${u.souls} (${u.soulBank ?? 0} para gastar)`] : []), ...(u.fury !== undefined ? [`Furia ${u.fury}: +${furyPower(u)}% daño, +${furyCrit(u)}% crít.`] : [])].join(', ');
-    const res = !FEATURES.resistances ? '' : Object.entries(u.resist ?? {}).filter(([, v]) => v).map(([k, v]) => (v! > 0 ? `Resiste ${ELEMENT_NAME[k]} ${v}%` : `Débil a ${ELEMENT_NAME[k]} ${-v!}%`)).join(' · ');
-    // daño estimado del hechizo elegido sobre esta unidad
-    let est = '';
     const me = this.session.myUnit();
-    const def = me && this.sel ? spellOf(me, this.sel) : undefined;
-    if (me && def?.dmg && u.team !== me.team) {
-      const res = FEATURES.resistances && def.element ? Math.min(75, u.resist[def.element] ?? 0) : 0;
-      const school = me.team === 'hero' ? (schoolOf(me.kind) === 'magic' ? me.powerMagic ?? 0 : me.powerPhys ?? 0) : 0;
-      // daño plano: fijo del hechizo + daño del personaje y de su tipo + potenciado + Marcado/Vulnerable − armadura
-      const bonus = me.power + school + (me.statuses.empower?.stacks ?? 0) + (u.statuses.mark ? 2 : 0) + (u.statuses.charm ? 2 : 0) + (u.statuses.vuln ? 2 : 0) + (u.statuses.frenzy ? 1 : 0);
-      const arm = def.pierce ? 0 : Math.max(0, u.armor - (u.statuses.exposed?.stacks ?? 0));
-      const v = Math.max(1, Math.round((def.dmg[0] + bonus) * (1 - res / 100)) - arm);
-      const crit = Math.max(1, Math.round((def.dmg[0] + bonus + CRIT_FLAT) * (1 - res / 100)) - arm);
-      est = `${def.name}: ${v} de daño (crítico ${crit})${v >= u.hp + u.shield ? ' · ¡LO MATA!' : crit >= u.hp + u.shield ? ' · lo mata con crítico' : ''}`;
-    }
-    // PA y PM: los de ahora si es su turno; si no, los que tendrá en su próximo turno (con lo que le han quitado)
-    const isCur = current(c)?.id === u.id;
-    const apNow = isCur ? u.ap : Math.max(0, u.maxAp + u.apMod);
-    const mpNow = isCur ? u.mp : Math.max(0, u.maxMp + u.mpMod - (u.statuses.slow?.stacks ?? 0));
-    const armorNow = Math.max(0, u.armor - (u.statuses.exposed?.stacks ?? 0));
-    const tk = me && u.team !== me.team && u.ai !== 'pillar' ? ` · Placaje ${u.tackle ?? 0}` : '';
+    const raw = me && this.sel && this.session.isMyTurn() ? spellOf(me, this.sel) : undefined;
+    const def = me && raw ? mutationSpell(me, raw) : undefined;
     const L: Array<[string, string]> = [];
-    if (est) L.push([est, '#f2c14e']);
-    L.push([`${u.name}  ${u.hp}/${u.maxHp} PV${u.shield ? `  escudo ${u.shield}` : ''}`, '#e8e0f5']);
-    if (u.rank) L.push([`${u.rank === 'boss' ? 'Jefe' : 'Élite'}: inmune a aturdir · resiste PA/PM y empujones`, '#c9a0ff']);
-    // Q1: protección por objetivos y qué hace cada objetivo estructural
-    const ward = wardOf(c, u);
-    if (ward > 0) L.push([`Protegido: −${Math.round(ward * 100)}% de daño mientras sigan en pie sus ${objectivesOf(c).filter((o) => o.objective?.ward).length} objetivos`, '#ffb060']);
-    if (u.objective) L.push([`${u.objective.role === 'required' ? 'Objetivo obligatorio' : 'Objetivo opcional'}: ${OBJECTIVE_TEXT[u.objective.mech]}`, '#ffd24a']);
-    L.push([`PA ${apNow}${apNow !== u.maxAp ? `/${u.maxAp}` : ''}${isCur ? '' : ' (próx. turno)'}`, apNow < u.maxAp ? '#f2c14e' : '#9a8fb5']);
-    L.push([`PM ${mpNow}${mpNow !== u.maxMp ? `/${u.maxMp}` : ''}${mpNow < u.maxMp ? ` (−${u.maxMp - mpNow})` : ''}`, mpNow < u.maxMp ? '#58a6ff' : '#9a8fb5']);
-    L.push([`Armadura ${armorNow}${armorNow !== u.armor ? ` (−${u.armor - armorNow})` : ''} · Huida ${u.dodge ?? 0}${tk}`, '#9a8fb5']);
-    if (res) L.push([res, '#9a8fb5']);
-    if (st) L.push([st, '#9a8fb5']);
+    if (me && def) {
+      const at = this.tacticalFocus ?? h, opts = this.aimOptions();
+      const issue = aimProblem(c, me, def, at, opts);
+      if (issue) L.push([issue, '#ffad98']);
+      else if (firstAim(def, opts)) L.push(['Primera selección válida', '#f2c14e']);
+      else {
+        const choices = aimConditions(c, me, def, at, opts);
+        L.push([!opts.condition && choices.length > 1 ? 'Elige qué estado transformar' : 'Objetivo válido', '#f2c14e']);
+        for (const ev of this.forecast(c, me, def, at)) {
+          if (ev.t !== 'damage' && ev.t !== 'status' && ev.t !== 'heal' && ev.t !== 'shield' && ev.t !== 'resist') continue;
+          const target = c.units.find((v) => v.id === ev.unit);
+          if (!target) continue;
+          const effect = ev.t === 'damage' ? '≈' + ev.amount + ' daño' + (ev.absorbed ? ' · ' + ev.absorbed + ' absorbido' : '')
+            : ev.t === 'status' ? STATUS_NAME[ev.kind] + ' · ' + ev.turns + ' t.'
+            : ev.t === 'resist' ? 'Resiste ' + ev.what : '+' + ev.amount + (ev.t === 'heal' ? ' PV' : ' escudo');
+          L.push([target.name + ' · ' + effect, '#e8e0f5']);
+          if (L.length === 8) break;
+        }
+      }
+    }
+    if (!u && !L.length) return;
+    const g = this.g;
+    if (u) {
+      const st = [...Object.entries(u.statuses).map(([k, v]) => `${STATUS_NAME[k]}${STATUSES[k as keyof typeof STATUSES]?.stack === 'add' && v!.stacks > 1 ? ` ×${v!.stacks}` : ''} ${v!.turns}${k === 'deathmark' || k === 'doom' ? ` (guarda ${v!.stacks})` : ''}`), ...(u.essence !== undefined ? [`Esencia ${u.essence}/${essenceNeed(u)}${u.essence >= essenceNeed(u) ? ' ¡cura!' : ''}`] : []), ...(u.souls !== undefined ? [`Almas ${u.souls} (${u.soulBank ?? 0} para gastar)`] : []), ...(u.fury !== undefined ? [`Furia ${u.fury}: +${furyPower(u)}% daño, +${furyCrit(u)}% crít.`] : [])].join(', ');
+      const res = !FEATURES.resistances ? '' : Object.entries(u.resist ?? {}).filter(([, v]) => v).map(([k, v]) => (v! > 0 ? `Resiste ${ELEMENT_NAME[k]} ${v}%` : `Débil a ${ELEMENT_NAME[k]} ${-v!}%`)).join(' · ');
+      // PA y PM: los de ahora si es su turno; si no, los que tendrá en su próximo turno (con lo que le han quitado)
+      const isCur = current(c)?.id === u.id;
+      const apNow = isCur ? u.ap : Math.max(0, u.maxAp + u.apMod);
+      const mpNow = isCur ? u.mp : Math.max(0, u.maxMp + u.mpMod - (u.statuses.slow?.stacks ?? 0));
+      const armorNow = Math.max(0, u.armor - (u.statuses.exposed?.stacks ?? 0));
+      const tk = me && u.team !== me.team && u.ai !== 'pillar' ? ` · Placaje ${u.tackle ?? 0}` : '';
+      L.push([`${u.name}  ${u.hp}/${u.maxHp} PV${u.shield ? `  escudo ${u.shield}` : ''}`, '#e8e0f5']);
+      if (u.rank) L.push([`${u.rank === 'boss' ? 'Jefe' : 'Élite'}: inmune a aturdir · resiste PA/PM y empujones`, '#c9a0ff']);
+      // Q1: protección por objetivos y qué hace cada objetivo estructural
+      const ward = wardOf(c, u);
+      if (ward > 0) L.push([`Protegido: −${Math.round(ward * 100)}% de daño mientras sigan en pie sus ${objectivesOf(c).filter((o) => o.objective?.ward).length} objetivos`, '#ffb060']);
+      if (u.objective) L.push([`${u.objective.role === 'required' ? 'Objetivo obligatorio' : 'Objetivo opcional'}: ${OBJECTIVE_TEXT[u.objective.mech]}`, '#ffd24a']);
+      L.push([`PA ${apNow}${apNow !== u.maxAp ? `/${u.maxAp}` : ''}${isCur ? '' : ' (próx. turno)'}`, apNow < u.maxAp ? '#f2c14e' : '#9a8fb5']);
+      L.push([`PM ${mpNow}${mpNow !== u.maxMp ? `/${u.maxMp}` : ''}${mpNow < u.maxMp ? ` (−${u.maxMp - mpNow})` : ''}`, mpNow < u.maxMp ? '#58a6ff' : '#9a8fb5']);
+      L.push([`Armadura ${armorNow}${armorNow !== u.armor ? ` (−${u.armor - armorNow})` : ''} · Huida ${u.dodge ?? 0}${tk}`, '#9a8fb5']);
+      if (res) L.push([res, '#9a8fb5']);
+      if (st) L.push([st, '#9a8fb5']);
+    }
     const lines = L.map((l) => l[0]);
     g.font = '14px ui-monospace, monospace'; g.textAlign = 'left';
     const w = Math.max(...lines.map((l) => g.measureText(l).width)) + 14, hh = lines.length * 18 + 8;
