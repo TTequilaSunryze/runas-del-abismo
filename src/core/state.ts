@@ -101,7 +101,24 @@ export interface PrisonState {
 
 export interface WatchedLine { cells: Pos[]; remaining: number; seen: number[]; damage: number; drain: number }
 
+/** Estado propio de los enemigos de las Catacumbas 2.0. Su ausencia conserva las reglas clásicas. */
+export interface CatacombEnemy {
+  version: 1;
+  turns?: number;
+  guardRound?: number;
+  counter?: boolean;
+  petrified?: boolean;
+  hunger?: boolean;
+  bones?: number;
+  challenged?: { id: number; until: number };
+  intent?: { spell: string; corpse?: number; turn: number };
+  smashed?: boolean;
+}
+
 export interface Unit {
+  catacomb?: CatacombEnemy;
+  /** El cadáver fue consumido por una mecánica de Catacumbas 2.0. */
+  cryptConsumed?: boolean;
   prison2?: PrisonState;
   soulGuard?: { owner: number; until: number };
   soulBond?: { owner: number; other: number; until: number };
@@ -350,6 +367,12 @@ export interface CombatState extends RngBox {
   /** casillas pegajosas: detienen al héroe que entra */
   puddles: string[];
   snares?: Snare[];
+  /** Fosas y residuos temporales sin dueño, que afectan a ambos bandos. */
+  catacombHazards?: Array<{ pos: Pos; kind: 'pool' | 'pit'; until: number }>;
+  /** Una sola resurrección ritual entre todos los acólitos. */
+  catacombRaised?: boolean;
+  /** Unidades ya dañadas por un charco durante el turno en curso. */
+  catacombPoolHits?: number[];
   /** marcadores en el suelo (ver BoardMark) */
   marks?: BoardMark[];
   units: Unit[];
@@ -399,7 +422,7 @@ export type GameEvent =
   | { t: 'turn'; unit: number; round: number }
   | { t: 'move'; unit: number; path: Pos[]; walk?: boolean }
   /** echo: réplica rúnica (eco) de un lanzamiento anterior: se anima como un lanzamiento pero no cuenta como uno */
-  | { t: 'cast'; unit: number; spell: string; at: Pos; element?: Element; echo?: boolean }
+  | { t: 'cast'; unit: number; spell: string; at: Pos; element?: Element; echo?: boolean; cells?: Pos[] }
   | { t: 'damage'; unit: number; amount: number; absorbed: number; crit: boolean; source: string }
   | { t: 'heal'; unit: number; amount: number }
   | { t: 'shield'; unit: number; amount: number }

@@ -64,6 +64,13 @@ export const SPELL_FX: Record<string, Partial<FxRecipe>> = {
   // Pistolero
   g_tambor: { travel: 'beam', particles: 26, shake: 5, color: '#ff8a30' }, g_certero: { travel: 'beam', shake: 3 }, g_abanico: { particles: 18, shake: 2 },
   g_bengala: { travel: 'arc', impact: 'ring', particles: 22, color: '#ff8a30' }, g_mina: { travel: 'arc', impact: 'none' }, g_gancho: { proj: 'chain' },
+  // Catacumbas
+  e_preparado: { proj: 'arrow' },
+  e_sentencia: { travel: 'instant', impact: 'slash', color: '#ffd19a', area: true },
+  e_detonacion: { travel: 'instant', impact: 'burst', area: true, shake: 2 },
+  e_ritual: { travel: 'none', impact: 'ring', color: '#c39bff' },
+  e_oseo: { travel: 'instant', impact: 'burst', area: true, color: '#e1d0a8' },
+  e_monstruoso: { travel: 'instant', impact: 'ring', area: true, color: '#dfa777', shake: 5 },
   // Arquero
   a_letal: { travel: 'beam', shake: 4, particles: 16 }, perforante: { travel: 'beam', shake: 3 }, a_abanico: { travel: 'arc', particles: 18 },
   a_ignea: { color: '#ff8a30', particles: 14 }, flecha_hielo: { color: '#8ae0ff' }, red: { travel: 'arc', impact: 'ring', color: '#c8b070' },

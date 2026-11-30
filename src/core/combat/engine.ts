@@ -21,6 +21,7 @@ import { afterRuneCast, onRuneCare, onRuneHit, runEchoes, type FxCtx } from './r
 import { key, type BoardMark, type CombatGoal, type CombatState, type Element, type EncounterState, type EncounterWave, type GameEvent, type Pos, type StatusKind, type Unit } from '../state';
 import { encounterTurnStart, objectiveExposes, onObjectiveDown, recordHit, wardApplies, wardOf, type EncounterCtx } from './encounter';
 import { alive, dist, hasLineOfSight, isFree, lineCells, pathTo, reachable, same, unitAt } from './grid';
+import { announceCrypt, clearCryptIntent, cryptArea, cryptDamageBonus, cryptProtected } from './catacombs';
 import { addMark, clearMarksOf, coneCells, dirOf, marksAt, marksOf, removeMark, tickMarks } from './marks';
 
 export type UnitSpec = Omit<Unit, 'id'>;
@@ -187,7 +188,7 @@ export function interleave(units: Array<Pick<Unit, 'id' | 'team' | 'initiative'>
 }
 
 export function createCombat(setup: CombatSetup): { state: CombatState; events: GameEvent[] } {
-  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), id: i + 1 }));
+  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), id: i + 1 }));
   const order = interleave(units);
   const state: CombatState = {
     version: 1, rng: setup.seed >>> 0, seed0: setup.seed >>> 0, w: setup.w, h: setup.h, obstacles: [...setup.obstacles, ...(setup.braziers ?? [])].map(key), abyss: (setup.abyss ?? []).map(key), braziers: (setup.braziers ?? []).map(key), roots: (setup.roots ?? []).map(key), fire: {}, biome: setup.biome, traps: (setup.traps ?? []).map(key), puddles: (setup.puddles ?? []).map(key),
@@ -365,7 +366,7 @@ function spawnWave(s: CombatState, ev: GameEvent[], early = false): void {
 }
 
 /** Aplica daño ya calculado (antes de armadura). Devuelve la vida perdida. */
-function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; crit?: boolean; element?: Element; armorPen?: number; armorFlat?: number; origin?: Pos; secondary?: boolean } = {}): number {
+function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; crit?: boolean; element?: Element; armorPen?: number; armorFlat?: number; origin?: Pos; secondary?: boolean; area?: boolean } = {}): number {
   if (!alive(u)) return 0;
   const attacker = casting !== null && SPELLS[source] ? getUnit(s, casting) : undefined;
   // Cortina de humo: dentro de la nube se esquivan los ataques a distancia
@@ -373,6 +374,15 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     ev.push({ t: 'resist', unit: u.id, what: '¡Esquiva en el humo!' });
     duelShot(s, u, attacker, ev);
     return 0;
+  }
+  const spell = SPELLS[source];
+  const direct = attacker && attacker.team !== u.team && !opts.secondary && !opts.area &&
+    !spell?.area && !spell?.line && !spell?.cone && !spell?.bounce && !spell?.fullArea;
+  const protector = direct ? s.units.find((g) => alive(g) && cryptProtected(s, g) === u) : undefined;
+  if (protector) {
+    protector.catacomb!.guardRound = s.round;
+    hurt(s, protector, raw * 0.4, ev, 'guardia funeraria', { ...opts, secondary: true, crit: false });
+    raw *= 0.6;
   }
   // Sacrificio del guardián: parte del daño lo recibe el Carcelero (con su armadura)
   const spiritual = u.soulGuard;
@@ -410,6 +420,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   const found = hasTrait(u, 'cimientos') && nearOwnGlyph(s, u) ? 2 : 0;
   const armor = Math.max(0, Math.floor(Math.max(0, u.armor + souls + found - (u.statuses.exposed?.stacks ?? 0)) * (1 - (opts.armorPen ?? 0))) - (opts.armorFlat ?? 0));
   let dmg = opts.pierce ? Math.max(1, Math.round(raw)) : Math.max(1, Math.round(raw) - armor);
+  if (u.catacomb?.petrified) dmg = Math.floor(dmg / 2);
   // Ciudadela (Arquitecto 2.0): el siguiente impacto se reduce
   const brace = u.statuses.brace;
   if (brace && dmg > 0) { dmg = Math.max(0, dmg - brace.stacks); delete u.statuses.brace; ev.push({ t: 'resist', unit: u.id, what: 'Ciudadela' }); }
@@ -482,7 +493,19 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   // Condena: guarda parte de todo el daño recibido (salvo el suyo propio)
   const doom = u.statuses.doom;
   if (doom && dmg > 0 && source !== 'condena') doom.stacks += Math.round(dmg * DOOM_PCT);
+  if (attacker && direct && u.catacomb?.counter && dist(opts.origin ?? attacker.pos, u.pos) === 1) {
+    delete u.catacomb.counter;
+    if (alive(u) && alive(attacker)) {
+      ev.push({ t: 'note', text: `${u.name} contraataca con Guardia del condenado.` });
+      hurt(s, attacker, 6, ev, 'guardia del condenado', { pierce: true, secondary: true });
+    }
+  }
+  if (alive(u) && u.kind === 'abominacion' && u.catacomb && !u.catacomb.smashed && u.hp <= u.maxHp * 0.3) {
+    u.catacomb.smashed = true;
+    announceCrypt(s, u, 'e_monstruoso', cryptArea(s, u.pos, 2), ev);
+  }
   if (!alive(u)) {
+    clearCryptIntent(s, u, ev);
     ev.push({ t: 'death', unit: u.id });
     if (source !== 'onda del purgatorio') prisonDeath(s,u,ev,casting ?? undefined,castOpts.soul);
     alchemyDeath(s,u,TCTX,ev);
@@ -512,6 +535,12 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     if (u.summoner === undefined) for (const a of s.units) if (a !== u && alive(a) && a.team === u.team && hasTrait(a, 'viuda')) a.power += 2;
     // Corrupción: al morir contagia Corrupción y Veneno a sus vecinos
     if (u.statuses.corrupt) for (const o of s.units.filter((x) => x !== u && alive(x) && x.team === u.team && dist(x.pos, u.pos) <= 1)) { addStatus(o, 'corrupt', 2, 1, ev); addStatus(o, 'poison', 2, 1, ev); }
+    if (u.kind === 'limo' && u.catacomb && isFree(s, u.pos)) {
+      const hazards = (s.catacombHazards ??= []);
+      const pool = hazards.find((h) => h.kind === 'pool' && same(h.pos, u.pos));
+      if (pool) pool.until = s.round + 2;
+      else hazards.push({ pos: { ...u.pos }, kind: 'pool', until: s.round + 2 });
+    }
     if (hasTrait(u, 'puddle') && !s.puddles.includes(key(u.pos))) s.puddles.push(key(u.pos));
     if (hasTrait(u, 'split') && u.maxHp >= 16) splitUnit(s, u, ev);
     if (hasTrait(u, 'bomb')) {
@@ -554,6 +583,23 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
 export function strike(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; element?: Element } = {}): number {
   return hurt(s, u, raw, ev, source, opts);
 }
+/** Ejecuta un ataque anunciado conservando la atribución normal de daño del motor. */
+export function cryptStrike(s: CombatState, u: Unit, spell: string, at: Pos, targets: Unit[], cells: Pos[], ev: GameEvent[]): void {
+  const def = SPELLS[spell]!;
+  ev.push({ t: 'cast', unit: u.id, spell, at, cells, element: def.element });
+  const previous = casting, school = castingSchool;
+  casting = u.id;
+  castingSchool = null;
+  try {
+    for (const target of targets) {
+      if (s.over || !alive(u)) break;
+      const [low, high] = def.dmg!;
+      const raw = low === high ? low : randInt(s, low, high) + dmgFlat(u, target) + cryptDamageBonus(s, u, target);
+      hurt(s, target, raw, ev, spell, { pierce: low === high, area: spell !== 'e_preparado', element: def.element });
+    }
+  } finally { casting = previous; castingSchool = school; }
+}
+
 /** G3.1: aplica un estado desde la IA (respeta inmunidades). */
 export function applyStatus(u: Unit, kind: StatusKind, turns: number, stacks: number, ev: GameEvent[]): void {
   addStatus(u, kind, turns, stacks, ev);
@@ -634,6 +680,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     if (s.turn >= s.order.length) {
       s.turn = 0;
       s.round++;
+      if (s.catacombHazards) s.catacombHazards = s.catacombHazards.filter((h) => s.round < h.until);
       // salas creadas: sobrevivir N rondas, y refuerzos
       if (s.goal?.kind === 'survive' && s.round > s.goal.rounds) { s.over = 'win'; clearEchoes(s); ev.push({ t: 'over', result: 'win' }); return; }
       if (s.waves?.length) spawnWave(s, ev);
@@ -644,6 +691,12 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     }
     const u = getUnit(s, s.order[s.turn]!)!;
     if (!alive(u)) continue;
+    delete s.catacombPoolHits;
+    if (u.catacomb) {
+      u.catacomb.turns = (u.catacomb.turns ?? 0) + 1;
+      delete u.catacomb.counter;
+      if (u.kind === 'gargola') u.catacomb.petrified = u.catacomb.turns % 2 === 0;
+    }
     ev.push({ t: 'turn', unit: u.id, round: s.round });
     tickMarks(s, u.id, ev);
     // acciones temporales: la cadena dura un turno; la linterna, mientras siga en el suelo
@@ -759,7 +812,9 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
       else if (!u.scytheUsed) u.scytheCharge = Math.min(3, u.scytheCharge + 1);
       u.scytheUsed = false;
     }
+    if (u.catacomb?.petrified) { u.ap = 0; u.mp = 0; }
     if (u.statuses.stun || u.statuses.frozen) {
+      clearCryptIntent(s, u, ev);
       tick(u, 'stun');
       tick(u, 'frozen');
       delete u.provokedBy;
@@ -777,12 +832,14 @@ function actor(s: CombatState, unitId: number): Unit | string {
   return u;
 }
 
-export function move(s: CombatState, unitId: number, to: Pos): ActionResult {
+export function move(s: CombatState, unitId: number, to: Pos, retreat = false): ActionResult {
   const u = actor(s, unitId);
   if (typeof u === 'string') return fail(u);
-  const reach = reachable(s, u.pos, u.mp, false, hasTrait(u, 'ghost'));
+  const phasing = !!u.catacomb && u.kind === 'espectro';
+  if (retreat && (!u.catacomb || u.kind !== 'murcielago')) return fail('Retirada no disponible');
+  const reach = reachable(s, u.pos, retreat ? 2 : u.mp, phasing, hasTrait(u, 'ghost'));
   const cost = reach.cost.get(key(to));
-  if (!cost || s.obstacles.includes(key(to)) || (s.abyss ?? []).includes(key(to))) return fail('Casilla fuera de alcance');
+  if (!cost || !isFree(s, to)) return fail('Casilla fuera de alcance');
   const path = pathTo(reach, u.pos, to);
   const ev: GameEvent[] = [];
   const walked: Pos[] = [];
@@ -793,17 +850,19 @@ export function move(s: CombatState, unitId: number, to: Pos): ActionResult {
     ev.push({t:'drain',unit:u.id,ap:0,mp:-lost});
   }
   for (const p of path) {
-    if (u.mp <= 0) break;
+    if (!retreat && u.mp <= 0) break;
     // placaje: al salir de una casilla pegada a enemigos se pierden PM
-    const keep = Math.floor(u.mp * tackleKeep(dodgeOf(s, u), tacklersOf(s, u)));
+    const keep = retreat ? u.mp : Math.floor(u.mp * tackleKeep(dodgeOf(s, u), tacklersOf(s, u)));
     if (keep < u.mp) {
       ev.push({ t: 'tackle', unit: u.id, lost: u.mp - keep });
       u.mp = keep;
       if (u.mp <= 0) break;
     }
-    u.pos = { ...p };
-    u.mp--;
+    if (!retreat) u.mp--;
     walked.push(p);
+    // El espectro paga el paso intermedio, pero solo ocupa casillas válidas.
+    if (phasing && !isFree(s, p)) continue;
+    u.pos = { ...p };
     stepBlessings(s, u, ev);
     // Arquitecto 2.0: Sello de inercia y Protectora
     if (s.marks?.some((m) => m.kind === 'node')) { circuitStep(s, u, p, CCTX, ev); if (!alive(u)) break; }
@@ -823,6 +882,7 @@ export function move(s: CombatState, unitId: number, to: Pos): ActionResult {
       break;
     }
   }
+  if (phasing) while (walked.length && !same(walked.at(-1)!, u.pos)) walked.pop();
   ev.unshift({ t: 'move', unit: u.id, path: walked, walk: true });
   if (!alive(u) && !s.over) beginNext(s, ev);
   return { ok: true, events: ev };
@@ -849,16 +909,22 @@ function tacklersAt(s: CombatState, u: Unit, pos: Pos): number {
  * perdería PM por placaje (`tackled`) y hasta dónde llegaría de verdad (`stop`).
  */
 export function movePreview(s: CombatState, u: Unit, to: Pos): { path: Pos[]; tackled: Pos[]; stop: number } | null {
-  const reach = reachable(s, u.pos, u.mp, false, hasTrait(u, 'ghost'));
-  if (!reach.cost.get(key(to))) return null;
+  const phasing = !!u.catacomb && u.kind === 'espectro';
+  const reach = reachable(s, u.pos, u.mp, phasing, hasTrait(u, 'ghost'));
+  if (!isFree(s, to) || !reach.cost.get(key(to))) return null;
   const path = pathTo(reach, u.pos, to);
   const tackled: Pos[] = [];
   let mp = u.mp, pos = u.pos, stop = path.length;
   for (let i = 0; i < path.length; i++) {
     const keep = Math.floor(mp * tackleKeep(dodgeOf(s, u), tacklersAt(s, u, pos)));
     if (keep < mp) { tackled.push({ ...pos }); mp = keep; if (mp <= 0) { stop = i; break; } }
-    pos = path[i]!;
+    const next = path[i]!;
     mp--;
+    if (!phasing || isFree(s, next)) {
+      pos = next;
+      if (s.catacombHazards?.some((h) => h.kind === 'pit' && same(h.pos, pos))) mp--;
+    }
+    if (mp <= 0 && i < path.length - 1) { stop = i + 1; break; }
   }
   return { path, tackled, stop };
 }
@@ -885,6 +951,25 @@ function stepOn(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
   let stop = false;
   // terreno: raíces venenosas y casillas en llamas
   const here = key(u.pos);
+  // Desplazar a la calavera interrumpe la mecha antes de que alcance la zona anunciada.
+  if (u.catacomb?.intent?.spell === 'e_detonacion') clearCryptIntent(s, u, ev);
+  for (const h of s.catacombHazards ?? []) {
+    if (!same(h.pos, u.pos) || !alive(u)) continue;
+    if (h.kind === 'pool') {
+      const hit = (s.catacombPoolHits ??= []);
+      if (hit.includes(u.id)) continue;
+      hit.push(u.id);
+      hurt(s, u, 3, ev, 'residuo pútrido', { pierce: true, element: 'poison' });
+    } else {
+      s.catacombHazards = s.catacombHazards!.filter((x) => x !== h);
+      ev.push({ t: 'snare', unit: u.id });
+      hurt(s, u, 5, ev, 'fosa funeraria', { pierce: true });
+      if (current(s) === u) u.mp = Math.max(0, u.mp - 1);
+      else u.mpMod--;
+      ev.push({ t: 'drain', unit: u.id, ap: 0, mp: -1 });
+    }
+  }
+  if (!alive(u) || s.over) return true;
   // Red de implosión: entrar en una casilla de una conexión enemiga hace su daño (cada casilla nueva)
   netHit(s, u, ev);
   if (alive(u) && (s.roots ?? []).includes(here)) addStatus(u, 'poison', 2, 1, ev);
@@ -1030,7 +1115,7 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, op
   if (around) return null;
   if (def.revive) {
     if (t) return 'La casilla está ocupada';
-    const dead = s.units.find((x) => !alive(x) && same(x.pos, at) && x.team === u.team && x.summoner === undefined);
+    const dead = s.units.find((x) => !alive(x) && !x.cryptConsumed && same(x.pos, at) && x.team === u.team && x.summoner === undefined);
     return dead ? null : 'Necesitas un aliado caído';
   }
   if (def.atSphere) return marksAt(s, 'sphere', at).some((m) => m.owner === u.id) ? null : 'Apunta a una de tus esferas';
@@ -1326,7 +1411,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     return { ok: true, events: ev };
   }
   if (def.revive) {
-    const dead = s.units.find((x) => !alive(x) && same(x.pos, at) && x.team === u.team && x.summoner === undefined)!;
+    const dead = s.units.find((x) => !alive(x) && !x.cryptConsumed && same(x.pos, at) && x.team === u.team && x.summoner === undefined)!;
     dead.hp = Math.max(1, Math.round(dead.maxHp * def.revive));
     dead.statuses = {};
     dead.shield = 0;
@@ -1476,7 +1561,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const pen = hasTrait(u, 'titanico') && furyBefore > 80 && melee ? 0.2 : 0;
       const pack = hasTrait(u, 'pack') ? s.units.filter((o) => o !== u && o.team === u.team && alive(o) && hasTrait(o, 'pack')).length * PACK_BONUS : 0;
       const fury = hasTrait(u, 'enrage') && u.hp < u.maxHp / 2 ? ENRAGE_POWER : 0;
-      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
+      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t)) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
       // Lanza resonante: +4 contra enemigos sobre o junto a un glifo tuyo
       const lres = def.id === 'r_lanza' && hasTrait(u, 'lanzares') && marksOf(s, 'glyph', u.id).some((m) => dist(m.pos, t.pos) <= 1) ? 4 : 0;
       // G3.4: daño extra contra objetivos con un estado concreto (Flecha ígnea contra quemados…); G3.3: Distancia letal
@@ -1485,6 +1570,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const prey = hasTrait(u, 'presa') && slowed(t) ? PREY_BONUS : 0;
       const shieldBefore = t.shield;
       const got = hurt(s, t, raw + lres + vs + prey + archerBonus(u, t), ev, def.id, { crit, element: fullMag ? 'fire' : def.element, pierce: def.pierce || (crit && opposite) || (!!def.gun && !!u.statuses.silver), armorPen: pen, armorFlat: def.armorIgnore });
+      if (u.catacomb?.hunger) delete u.catacomb.hunger;
       // Runas: efectos sobre cada objetivo del golpe principal (una vez por objetivo)
       if (!pass) onRuneHit(s, u, t, def, got, FX, ev, shieldBefore);
       // Munición incendiaria: el disparo con el cargador lleno quema

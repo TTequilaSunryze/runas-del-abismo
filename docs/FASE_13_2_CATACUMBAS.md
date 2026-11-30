@@ -1,0 +1,30 @@
+# Fase 13.2 · Catacumbas Olvidadas
+
+El rediseño se activa al iniciar una expedición nueva. La primera sala presenta al Limo, al Murciélago y al Esqueleto. La segunda introduce al Arquero y la Calavera. La tercera favorece control y movilidad con Momia, Sepulturero, Espectro y Gárgola. Desde la cuarta se mezclan los once comunes. La selección evita repetir una especie hasta agotar las opciones de la sala y conserva los tamaños de encuentro y el tirador en grupo.
+
+| Enemigo | Reglas de combate |
+| --- | --- |
+| Limo de osario | Golpe de 5–7. Al morir deja un residuo de dos rondas. Entrar inflige 3 de daño a cualquier bando, una vez por unidad durante el turno en curso. |
+| Murciélago de cripta | Mordisco de 3–5 con robo del 50% del daño infligido. Tras atacar se retira hasta dos pasos por casillas libres sin gastar PM ni sufrir placaje. El terreno sigue afectándolo. |
+| Esqueleto guardián | Golpe de 5–7. Protege al primer aliado adyacente elegible por orden de creación, excluyendo estructuras. Una vez por ronda desvía el 40% del daño bruto de un ataque directo antes de que cada unidad aplique sus defensas. Separar a la pareja o usar ataques de área evita el desvío. |
+| Arquero óseo | Flecha de 5–7. Cada dos turnos prepara una línea ortogonal de hasta cinco casillas. En el siguiente turno inflige 12 de daño al primer oponente en esa línea. Un obstáculo corta el disparo. |
+| Acólito hereje | Llama de 4–6 con Quemadura. Por 2 PA anuncia el ritual sobre un común caído a cinco casillas o menos. Si el cadáver sigue disponible y su casilla sigue libre, lo devuelve con el 25% de sus PV máximos y un turno nuevo al final del orden. Hay un único éxito entre todos los acólitos por combate. |
+| Necrófago | Zarpazo de 6–8 con Veneno. Consume un cadáver a una casilla de distancia o menos, gratis y como máximo una vez en su turno. Cura el 15% de sus PV máximos y obtiene +4 en el siguiente ataque. El bono pendiente se renueva sin acumularse. |
+| Espectro | Toque de 7–9 con Marca y +3 si el objetivo carece de aliados adyacentes. Paga los pasos que atraviesa y solo ocupa casillas libres. |
+| Momia del osario | Vendas de 6–8 y Ralentización. Cada dos turnos inmoviliza a un oponente adyacente para su siguiente turno, si tiene uno al alcance. |
+| Calavera ígnea | Impacto de 5–7. Al acabar junto a un oponente anuncia 14 de daño en las casillas adyacentes. Se consume al detonar al siguiente turno. Eliminarla o sacarla de la casilla de preparación cancela el aviso. |
+| Sepulturero | Palada a distancia de 5–7. Coloca por 1 PA una fosa visible a un máximo de cinco casillas, cerca de un oponente. Hay dos fosas simultáneas por combate y caducan después de dos rondas. Cada una se gasta al primer paso y causa 5 de daño y −1 PM en el turno actual o el próximo si la víctima fue desplazada. Afectan a ambos bandos. |
+| Gárgola | Garra de 7–9. Empieza activa. Desde su segundo turno alterna con una forma petrificada que pierde movimiento y ataques y reduce a la mitad el daño recibido. |
+
+## Élites
+
+- **Caballero sepulcral** · 70 PV de catálogo, 2 armadura, 6 PA, 3 PM, iniciativa 11. Tajo de 8–10 por 3 PA. Desafío por 2 PA sobre un único objetivo durante la ronda actual y la siguiente. El Caballero prioriza esa presa y le inflige +4. Guardia por 2 PA contra el primer ataque directo adyacente, con 6 de daño de respuesta si sobrevive. La usa cuando está rodeado y puede recurrir a ella en turnos pares contra un solo atacante. Cada tres turnos puede reservar 4 PA para anunciar Sentencia en una línea de hasta tres casillas. El siguiente turno golpea a los oponentes en la línea anunciada por 18–22 de base.
+- **Abominación de huesos** · 80 PV de catálogo, 1 armadura, 6 PA, 3 PM, iniciativa 9. Garra de osario de 9–12 por 3 PA. Absorción por 2 PA a distancia de hasta dos casillas, una vez por turno, con cura del 10% de PV máximos. Cada cadáver concede un nivel acumulativo hasta tres. El primero otorga +2 armadura, el segundo +4 de daño de ataque y el tercero +1 PM y radio 2 para Estallido. Estallido cuesta 3 PA e inflige 8–10 de base. Al llegar al 30% de PV anuncia una única vez Aplastamiento de radio 2 fijo, con 16–20 de base. Lo ejecuta en su siguiente turno si dispone de 4 PA.
+
+## Reglas compartidas y balance provisional
+
+- Los consumidores comparten el marcador de cadáver gastado. Consumirlo cancela cualquier ritual que lo haya seleccionado e impide que se use para otra resurrección. La unidad levantada por el ritual es una vida nueva. Los recursos por cadáver y las intenciones pertenecen al estado autoritativo del anfitrión.
+- La previsualización usa las casillas guardadas por el motor. Los ataques muestran avisos rojos, el ritual se distingue en violeta y el desafío en dorado. Los avisos pendientes se cancelan al morir o si un efecto hace perder el turno de resolución. Se reutilizan las hojas de sprites, proyectiles, animaciones y efectos del tablero.
+- Los valores son provisionales. Disparo, Detonación, Fosa, Residuo y Contraataque tienen daño base fijo y atraviesan armadura. Los escudos y reducciones aplicables siguen interviniendo. Los rangos de daño variable usan el poder normal de la unidad. Los ataques y la selección de objetivos enemigos pueden afectar a combatientes aliados de los héroes, incluidas sus invocaciones.
+- Solo los comunes del rediseño usan una base de PV ×2,00. Los multiplicadores adicionales siguen las reglas de cada encuentro. Como referencia, el Limo de catálogo con 20 PV usa 44 PV con el factor de común ×1,10, antes de profundidad y otros modificadores. Los élites conservan su escalado independiente de catálogo. Los jefes, sus escoltas y oleadas, las otras zonas, los hechizos compartidos y las expediciones guardadas con reglas clásicas conservan sus reglas.
+- La compilación y las comprobaciones focalizadas cubrieron escalado, compatibilidad, intenciones, movimiento, daño y competencia por cadáveres tras serializar el combate. El balance y la lectura de efectos en partidas completas quedan para la validación jugable.

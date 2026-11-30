@@ -18,6 +18,8 @@ export const ENEMY_SCALING = {
   commonHp: 1.1,
   /** v12: vida plana de todos los enemigos, élites y jefes (compensa quitar el azar y el daño ×2 de los héroes) */
   flatHp: 2.75,
+  /** Base provisional de vida de los comunes de Catacumbas 2.0. */
+  catacombCommonFlatHp: 2,
   /** +15% de vida a los enemigos comunes de las listas 2 y 3 de cada zona */
   laterListHp: 1.15,
 };

@@ -1,5 +1,6 @@
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
+import { challengeTarget, cryptProtected } from '../core/combat/catacombs';
 import { SPELLS, type SpellDef } from '../core/classes/spells';
 // Tablero de combate: dibuja el estado y convierte clics en acciones.
 import { ZONES } from '../content/zones';
@@ -16,7 +17,7 @@ import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf, relo
 import { astralPlan } from '../core/combat/astral';
 import { drumPlan, type Bullet } from '../core/combat/drum';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
-import { alive, dist, hasLineOfSight, lineCells, reachable, unitAt } from '../core/combat/grid';
+import { alive, dist, hasLineOfSight, lineCells, reachable, same, unitAt } from '../core/combat/grid';
 import { key, type BoardMark, type CombatState, type GameEvent, type MutationRegion, type Pos, type Unit } from '../core/state';
 import type { Session } from '../game/session';
 import { PLAYER_COLORS, drawUnit, isModel, lookKind } from './sprites';
@@ -1003,13 +1004,13 @@ export class Board {
           if (shc?.arrow && ready(shc.arrow) && (r.travel === 'line' || r.travel === 'arc')) {
             const len = Math.hypot(e.at.x - from.x, e.at.y - from.y), dur = Math.min(420, 110 + len * 45);
             this.arrows.push({ img: shc.arrow, from: { ...from }, at: { ...e.at }, t0: now + rel, dur, lift: (shc.arrowY ?? 20) * shc.scale });
-            this.fx.cast({ ...r, travel: 'instant', onSelf: 'none' }, from, e.at, fxCells(def, from, e.at, c.w, c.h), now + rel + dur);
+            this.fx.cast({ ...r, travel: 'instant', onSelf: 'none' }, from, e.at, e.cells ?? fxCells(def, from, e.at, c.w, c.h), now + rel + dur);
             // el golpe llega cuando termina de andar, suelta y vuela la flecha (antes se perdía el tiempo de andar: el daño salía antes que la animación)
             late = Math.max(late, now - now0 + rel + dur);
           } else {
             // sin flecha: el daño se ve en el momento del golpe de la animación (a mitad del ataque si la hoja no dice otra cosa)
             const hit = rel || (shc?.actMs ? shc.actMs * animMul(u.kind, 'attack', u.team === 'enemy') * 0.5 : def.dmg ? ACT_MS * 0.4 : 0);
-            this.fx.cast(r, from, e.at, fxCells(def, from, e.at, c.w, c.h), now + hit); late = Math.max(late, now - now0 + hit);
+            this.fx.cast(r, from, e.at, e.cells ?? fxCells(def, from, e.at, c.w, c.h), now + hit); late = Math.max(late, now - now0 + hit);
           }
         }
       } else if (e.t === 'move' && u && e.path.length) {
@@ -1628,13 +1629,21 @@ export class Board {
     this.drawFloor(c, zone, now);
     if (this.isoFloor) { this.screen(); this.drawIsoGround(c, now); this.ground(); }
     const me0 = this.session.myUnit();
-    for (const k of c.puddles ?? []) {
+    const hazards = c.catacombHazards ?? [];
+    for (const p of hazards.filter((h) => h.kind === 'pit')) {
+      const x = (p.pos.x + 0.5) * TILE, y = (p.pos.y + 0.52) * TILE;
+      g.fillStyle = '#231a17'; g.strokeStyle = '#dfad67'; g.lineWidth = 2;
+      g.beginPath(); g.rect(x - 14, y - 14, 28, 28); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(x - 10, y - 10); g.lineTo(x + 10, y + 10);
+      g.moveTo(x + 10, y - 10); g.lineTo(x - 10, y + 10); g.stroke();
+    }
+    for (const k of [...(c.puddles ?? []), ...hazards.filter((h) => h.kind === 'pool').map((h) => key(h.pos))]) {
       const [x, y] = k.split(',').map(Number) as [number, number];
       g.fillStyle = 'rgba(70,200,90,.38)'; g.beginPath(); g.ellipse((x + 0.5) * TILE, (y + 0.6) * TILE, TILE * 0.42, TILE * 0.28, 0, 0, 6.3); g.fill();
       g.fillStyle = 'rgba(190,255,150,.35)'; g.beginPath(); g.ellipse((x + 0.42) * TILE, (y + 0.55) * TILE, TILE * 0.14, TILE * 0.07, 0, 0, 6.3); g.fill();
     }
     // aliados caídos: charco, lápida y su nombre donde cayeron
-    for (const d of c.units.filter((x) => x.hp <= 0 && x.team === 'hero' && x.summoner === undefined && x.ai !== 'decoy' && !this.corpseArt(x) && !c.units.some((o) => o.hp > 0 && o.pos.x === x.pos.x && o.pos.y === x.pos.y))) {
+    for (const d of c.units.filter((x) => x.hp <= 0 && x.team === 'hero' && x.summoner === undefined && x.ai !== 'decoy' && !x.cryptConsumed && !this.corpseArt(x) && !c.units.some((o) => o.hp > 0 && o.pos.x === x.pos.x && o.pos.y === x.pos.y))) {
       this.upright(d.pos.x, d.pos.y);
       const cx = (d.pos.x + 0.5) * TILE, cy = (d.pos.y + 0.5) * TILE;
       g.fillStyle = 'rgba(110,10,18,.55)'; g.beginPath(); g.ellipse(cx + 3, cy + 12, TILE * 0.36, TILE * 0.17, 0.2, 0, 6.3); g.fill();
@@ -1734,16 +1743,17 @@ export class Board {
         g.strokeStyle = 'rgba(140,210,255,.45)'; g.setLineDash([4, 4]); g.strokeRect(m.pos.x * TILE + 3, m.pos.y * TILE + 3, TILE - 6, TILE - 6); g.setLineDash([]);
       } else if (m.kind === 'smoke') {
         for (let i = 0; i < 4; i++) { const a = now / 900 + i * 1.6 + m.id; g.fillStyle = 'rgba(150,120,190,.32)'; g.beginPath(); g.arc(cx + Math.cos(a) * 9, (m.pos.y + 0.5) * TILE + Math.sin(a) * 6, TILE * 0.24, 0, 6.3); g.fill(); }
-      } else if (m.kind === 'omen') {
-        // G3.1: ataque anunciado del jefe: casilla roja que late; estalla al empezar su siguiente turno
+      } else if (m.kind === 'omen' || m.kind === 'crypt-intent') {
+        // Ataque anunciado: las casillas amenazadas laten hasta que se resuelve.
+        const ritual = m.sub === 'e_ritual';
         const X = m.pos.x * TILE, Y = m.pos.y * TILE, a = 0.22 + 0.14 * Math.sin(now / 160 + m.id);
-        g.fillStyle = `rgba(255,40,40,${a.toFixed(3)})`; g.fillRect(X + 2, Y + 2, TILE - 4, TILE - 4);
-        g.strokeStyle = 'rgba(255,90,70,.9)'; g.lineWidth = 2; g.strokeRect(X + 3, Y + 3, TILE - 6, TILE - 6);
+        g.fillStyle = `rgba(${ritual ? '170,90,255' : '255,40,40'},${a.toFixed(3)})`; g.fillRect(X + 2, Y + 2, TILE - 4, TILE - 4);
+        g.strokeStyle = ritual ? '#dab8ff' : 'rgba(255,90,70,.9)'; g.lineWidth = 2; g.strokeRect(X + 3, Y + 3, TILE - 6, TILE - 6);
         g.save(); g.beginPath(); g.rect(X + 3, Y + 3, TILE - 6, TILE - 6); g.clip();
-        g.strokeStyle = 'rgba(255,120,90,.35)'; g.lineWidth = 2;
+        g.strokeStyle = ritual ? 'rgba(200,150,255,.5)' : 'rgba(255,120,90,.35)'; g.lineWidth = 2;
         for (let k = -TILE; k < TILE; k += 10) { g.beginPath(); g.moveTo(X + k, Y + TILE); g.lineTo(X + k + TILE, Y); g.stroke(); }
         g.restore();
-        g.save(); g.fillStyle = '#ffe0d0'; g.font = 'bold 16px monospace'; g.textAlign = 'center'; g.fillText('!', cx, cy + 6); g.restore();
+        g.save(); g.fillStyle = '#ffe0d0'; g.font = 'bold 16px monospace'; g.textAlign = 'center'; g.fillText(ritual ? '+' : '!', cx, cy + 6); g.restore();
         continue;
       } else if (m.kind === 'fence') {
         // se dibuja como obstáculo (drawFence)
@@ -2088,6 +2098,7 @@ export class Board {
     const isCorpse = (u: Unit): boolean => !alive(u) && !u.used && u.seed === undefined && u.ai !== 'decoy' && !this.ghosts.some((d) => d.id === u.id);
     // figuras de pie que no son unidades (la Sombra del acechador con su lámina): van por profundidad con ellas,
     // así la Sombra que está delante de su dueño le tapa, y la de detrás queda tapada
+    const challenged = new Set(c.units.filter(alive).map((u) => challengeTarget(c, u)?.id));
     const standing = (c.marks ?? []).filter((m) => m.kind === 'shadow').sort((a, b) => depth(a.pos) - depth(b.pos));
     let si = 0;
     const flushStanding = (row: number): void => {
@@ -2131,6 +2142,10 @@ export class Board {
       const sh = g.createRadialGradient(cx, by - 1, 1, cx, by - 1, TILE * 0.36);
       sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = sh; g.beginPath(); g.ellipse(cx, by - 1, TILE * 0.36, 9, 0, 0, 6.3); g.fill();
+      if (challenged.has(u.id) || u.catacomb?.petrified || u.catacomb?.counter) {
+        g.strokeStyle = challenged.has(u.id) ? '#ffd267' : u.catacomb?.petrified ? '#b7c4ce' : '#9cb9fb';
+        g.lineWidth = 3; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.44, 11, 0, 0, 6.3); g.stroke();
+      }
       const moving = s.x !== u.pos.x || s.y !== u.pos.y;
       const model = isModel(lookKind(u));
       // modelos animados: hechizo en curso, andar o reposo (sin el balanceo de los sprites antiguos)
@@ -2461,6 +2476,17 @@ export class Board {
         }
       }
     }
+    const intents = (c.marks ?? []).filter((m) => m.kind === 'crypt-intent' && same(m.pos, h));
+    for (const m of intents) {
+      const spell = SPELLS[m.sub ?? ''];
+      if (!spell) continue;
+      const damage = spell.dmg ? ` · ${spell.dmg[0]}${spell.dmg[0] === spell.dmg[1] ? '' : `–${spell.dmg[1]}`} de daño base` : '';
+      L.push([`${spell.name} · próximo turno${damage}`, m.sub === 'e_ritual' ? '#dab8ff' : '#ffad98']);
+    }
+    for (const hazard of c.catacombHazards ?? []) if (same(hazard.pos, h)) {
+      const effect = hazard.kind === 'pit' ? 'Fosa funeraria · 5 de daño y −1 PM' : 'Residuo pútrido · 3 de daño al entrar';
+      L.push([`${effect} · ${hazard.until - c.round} r.`, '#dfbd8c']);
+    }
     if (!u && !L.length) return;
     const g = this.g;
     if (u) {
@@ -2474,6 +2500,13 @@ export class Board {
       const tk = me && u.team !== me.team && u.ai !== 'pillar' ? ` · Placaje ${u.tackle ?? 0}` : '';
       L.push([`${u.name}  ${u.hp}/${u.maxHp} PV${u.shield ? `  escudo ${u.shield}` : ''}`, '#e8e0f5']);
       if (u.rank) L.push([`${u.rank === 'boss' ? 'Jefe' : 'Élite'}: inmune a aturdir · resiste PA/PM y empujones`, '#c9a0ff']);
+      const protects = cryptProtected(c, u);
+      if (protects) L.push([`Protege a ${protects.name} · redirige el 40% del primer golpe directo`, '#9cb9fb']);
+      const challenger = c.units.find((v) => alive(v) && challengeTarget(c, v) === u);
+      if (challenger) L.push([`Desafío de ${challenger.name} · recibe +4 de daño de él`, '#ffd267']);
+      if (u.catacomb?.petrified) L.push(['Petrificada · recibe la mitad del daño', '#b7c4ce']);
+      if (u.catacomb?.counter) L.push(['Guardia del condenado · contraataca el primer golpe cuerpo a cuerpo', '#9cb9fb']);
+      if (u.catacomb?.bones) L.push([`Metamorfosis ${u.catacomb.bones}/3`, '#dab8ff']);
       // Q1: protección por objetivos y qué hace cada objetivo estructural
       const ward = wardOf(c, u);
       if (ward > 0) L.push([`Protegido: −${Math.round(ward * 100)}% de daño mientras sigan en pie sus ${objectivesOf(c).filter((o) => o.objective?.ward).length} objetivos`, '#ffb060']);

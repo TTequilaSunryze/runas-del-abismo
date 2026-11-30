@@ -1,11 +1,12 @@
 // IA enemiga: apoyo a aliados, rasgos especiales (devorar, alzar muertos), acercarse y atacar.
 // El jefe tiene dos fases, invoca refuerzos y pilares que lo curan.
 import { SPELLS, type SpellDef } from '../classes/spells';
-import type { CombatState, GameEvent, Pos, Unit } from '../state';
+import { key, type CombatState, type GameEvent, type Pos, type Unit } from '../state';
+import { announceCrypt, challengeTarget, clearCryptIntent, cryptArea, cryptLine } from './catacombs';
 import { astralPlan, maxOrbs, orbsOfOwner } from './astral';
 import { DRUM, drumOf, drumPlan } from './drum';
 import { circuitLinks, circuitPlan, maxNodes, nodeAt, nodesOf } from './circuits';
-import { LATE_ROUND, apCost, applyStatus, cast, castProblem, current, endTurn, hasTrait, heal, move, spellOf, strike, summon, type UnitSpec } from './engine';
+import { LATE_ROUND, apCost, applyStatus, cast, castProblem, cryptStrike, current, endTurn, hasTrait, heal, move, spellOf, strike, summon, type UnitSpec } from './engine';
 import { alive, dist, hasLineOfSight, isFree, reachable, same } from './grid';
 import { addMark, coneCells, dirOf, marksOf, removeMark } from './marks';
 import { bossKit, type BossKit, type OmenDef } from './bosskits';
@@ -38,38 +39,63 @@ const PILLAR_HEAL = 0.03;
 /** G3.0: el jefe invoca cada 3 rondas (antes cada 2). */
 const SUMMON_EVERY = 3;
 
-function attackAll(s: CombatState, u: Unit, def: SpellDef, ev: GameEvent[]): void {
+function attackAll(s: CombatState, u: Unit, def: SpellDef, ev: GameEvent[]): boolean {
+  let attacked = false;
+  const challenged = challengeTarget(s, u);
+  const priority = (h: Unit) => Number(hasTrait(h, 'taunt')) * 2 + Number(h === challenged);
   for (let i = 0; i < 6 && !s.over && alive(u); i++) {
     const target = s.units
       .filter((h) => h.team !== u.team && alive(h) && !castProblem(s, u, def, h.pos))
-      .sort((a, b) => Number(hasTrait(b, 'taunt')) - Number(hasTrait(a, 'taunt')) || a.hp - b.hp)[0];
-    if (!target) return;
+      .sort((a, b) => priority(b) - priority(a) || a.hp - b.hp)[0];
+    if (!target) break;
     const r = cast(s, u.id, def.id, target.pos);
-    if (!r.ok) return;
+    if (!r.ok) break;
     ev.push(...r.events);
+    attacked = true;
+    if (u.catacomb && u.kind === 'murcielago') {
+      if (!s.over && alive(u) && current(s) === u) retreatBat(s, u, target, ev);
+      break;
+    }
+  }
+  return attacked;
+}
+
+function retreatBat(s: CombatState, u: Unit, victim: Unit, ev: GameEvent[]): void {
+  const foes = heroTargets(s, u);
+  if (!foes.length) return;
+  const distance = (p: Pos) => Math.min(...foes.map((f) => dist(f.pos, p)));
+  const at = cryptReach(s, u, 2).filter((p) => dist(p, victim.pos) > dist(u.pos, victim.pos))
+    .sort((a, b) => distance(b) - distance(a) || dist(b, victim.pos) - dist(a, victim.pos))[0];
+  if (at && distance(at) >= distance(u.pos)) {
+    const r = move(s, u.id, at, true);
+    if (r.ok) ev.push(...r.events);
   }
 }
 
 /** Ataca, se recoloca para poder atacar y vuelve a atacar. `keepAway` prefiere disparar desde lejos. */
 function fight(s: CombatState, u: Unit, def: SpellDef, keepAway: boolean, ev: GameEvent[]): void {
-  attackAll(s, u, def, ev);
+  const attacked = attackAll(s, u, def, ev);
+  if (attacked && u.catacomb && u.kind === 'murcielago') return;
   if (s.over || !alive(u) || current(s)?.id !== u.id || u.mp <= 0) return;
   let foes = s.units.filter((h) => h.team !== u.team && alive(h) && !h.statuses.invis);
   // un señuelo cercano atrae a los enemigos
   const lure = foes.filter((h) => hasTrait(h, 'taunt') && dist(h.pos, u.pos) <= 5);
   if (lure.length) foes = lure;
+  const challenged = challengeTarget(s, u);
+  if (!lure.length && challenged && foes.includes(challenged)) foes = [challenged];
   const provoker = s.units.find((h) => h.id === u.provokedBy && alive(h));
   if (provoker) foes = [provoker];
   // los cazadores van a por el más frágil
   if (hasTrait(u, 'hunter') && foes.length) foes = [foes.reduce((a, b) => (b.maxHp < a.maxHp ? b : a))];
   const ghost = hasTrait(u, 'ghost');
-  const reach = reachable(s, u.pos, u.mp, false, ghost);
+  const reach = reachable(s, u.pos, u.mp, !!u.catacomb && u.kind === 'espectro', ghost);
   let best: Pos | null = null;
   let bestScore = Infinity;
   for (const k of reach.cost.keys()) {
     if (s.obstacles.includes(k)) continue;
     const [x, y] = k.split(',').map(Number) as [number, number];
     const p = { x, y };
+    if (u.catacomb && !same(u.pos, p) && !isFree(s, p)) continue;
     const walk = reachable(s, p, 40, true, ghost).cost;
     let score = Infinity;
     for (const f of foes) {
@@ -81,6 +107,7 @@ function fight(s: CombatState, u: Unit, def: SpellDef, keepAway: boolean, ev: Ga
     }
     // las púas se evitan si hay alternativa
     score += reach.cost.get(k)! * 0.01 + (s.traps.includes(k) ? 3 : 0);
+    if (u.catacomb && s.catacombHazards?.some((h) => same(h.pos, p))) score += 2;
     if (score < bestScore) { bestScore = score; best = p; }
   }
   if (best && (best.x !== u.pos.x || best.y !== u.pos.y)) {
@@ -175,6 +202,181 @@ function raise(s: CombatState, u: Unit, info: BossInfo | undefined, ev: GameEven
   u.ap -= RAISE_AP;
   const nu = summon(s, info.minion(c.pos), c.pos, ev);
   if (nu) { nu.summoner = u.id; ev.push({ t: 'raise', unit: u.id, corpse: c.id }); }
+}
+
+/** Revalida el cadáver al consumirlo y despeja los rituales que lo estaban preparando. */
+function consumeCryptCorpse(s: CombatState, corpse: Unit, ev: GameEvent[]): void {
+  corpse.used = true;
+  corpse.cryptConsumed = true;
+  for (const other of s.units) if (other.catacomb?.intent?.corpse === corpse.id) clearCryptIntent(s, other, ev);
+}
+
+function cryptReach(s: CombatState, u: Unit, mp: number): Pos[] {
+  return [...reachable(s, u.pos, mp).cost.keys()].map((k) => {
+    const [x, y] = k.split(',').map(Number) as [number, number];
+    return { x, y };
+  }).filter((p) => isFree(s, p));
+}
+
+function cryptMove(s: CombatState, u: Unit, at: Pos, ev: GameEvent[]): void {
+  const result = move(s, u.id, at);
+  if (result.ok) ev.push(...result.events);
+}
+
+function cryptScavenge(s: CombatState, u: Unit, ev: GameEvent[]): void {
+  const kit = u.catacomb!;
+  const large = u.kind === 'abominacion';
+  if (large && u.ap < 2) return;
+  const range = large ? 2 : 1;
+  const bodies = corpses(s).filter((b) => b.seed === undefined && b.ai !== 'decoy');
+  const near = (p: Pos) => bodies.find((b) => dist(p, b.pos) <= range);
+  if (!near(u.pos)) {
+    const at = cryptReach(s, u, u.mp).find((p) => near(p) && !s.catacombHazards?.some((h) => same(h.pos, p)));
+    if (at) cryptMove(s, u, at, ev);
+  }
+  const corpse = near(u.pos);
+  if (!corpse || corpse.used || alive(corpse) || s.over || !alive(u) || current(s) !== u) return;
+  consumeCryptCorpse(s, corpse, ev);
+  ev.push({ t: 'devour', unit: u.id, corpse: corpse.id });
+  heal(u, u.maxHp * (large ? 0.1 : 0.15), ev);
+  if (!large) { kit.hunger = true; return; }
+  u.ap -= 2;
+  if ((kit.bones ?? 0) >= 3) return;
+  kit.bones = (kit.bones ?? 0) + 1;
+  if (kit.bones === 1) u.armor += 2;
+  if (kit.bones === 3) { u.maxMp++; u.mp++; }
+  ev.push({ t: 'note', text: `${u.name} alcanza Metamorfosis ${kit.bones}/3.` });
+}
+
+function resolveCryptIntent(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
+  const intent = u.catacomb!.intent;
+  if (!intent || intent.turn === u.catacomb!.turns) return false;
+  const cells = marksOf(s, 'crypt-intent', u.id);
+  clearCryptIntent(s, u, ev);
+  const first = cells[0];
+  if (!first || (intent.spell === 'e_detonacion' && first.c && !same(first.c, u.pos))) return false;
+  if (intent.spell === 'e_ritual') {
+    const corpse = corpses(s).find((b) => b.id === intent.corpse);
+    if (!corpse || s.catacombRaised || !isFree(s, corpse.pos)) return false;
+    const raised = summon(s, {
+      ...corpse, hp: Math.max(1, Math.round(corpse.maxHp * 0.25)), shield: 0, apMod: 0, mpMod: 0,
+      spells: corpse.spells.map((sp) => ({ id: sp.id, cd: 0, imbue: sp.imbue })),
+      catacomb: { version: 1 },
+    }, corpse.pos, ev);
+    if (!raised) return false;
+    consumeCryptCorpse(s, corpse, ev);
+    s.catacombRaised = true;
+    ev.push({ t: 'cast', unit: u.id, spell: intent.spell, at: corpse.pos }, { t: 'raise', unit: u.id, corpse: corpse.id });
+    for (const other of s.units) if (other.catacomb?.intent?.spell === 'e_ritual') clearCryptIntent(s, other, ev);
+    return true;
+  }
+  if (intent.spell === 'e_monstruoso') {
+    const cost = SPELLS[intent.spell]!.ap;
+    if (u.ap < cost) return false;
+    u.ap -= cost;
+  }
+  const targets: Unit[] = [];
+  const hitCells: Pos[] = [];
+  const line = intent.spell === 'e_preparado' || intent.spell === 'e_sentencia';
+  for (const m of cells) {
+    if (s.obstacles.includes(key(m.pos))) { if (line) break; else continue; }
+    hitCells.push(m.pos);
+    const target = s.units.find((t) => alive(t) && t.team !== u.team && same(t.pos, m.pos));
+    if (target) {
+      targets.push(target);
+      if (intent.spell === 'e_preparado') break;
+    }
+  }
+  const at = line ? hitCells.at(-1) ?? first.pos : first.c ?? first.pos;
+  cryptStrike(s, u, intent.spell, at, targets, hitCells, ev);
+  if (intent.spell === 'e_detonacion' && alive(u)) {
+    ev.push({ t: 'explode', unit: u.id });
+    strike(s, u, u.hp + u.shield, ev, 'detonación', { pierce: true, element: 'fire' });
+  }
+  return true;
+}
+
+function prepareCryptLine(s: CombatState, u: Unit, spell: string, foes: Unit[], ev: GameEvent[]): boolean {
+  const def = SPELLS[spell]!;
+  const length = def.range[1];
+  if (u.ap < def.ap) return false;
+  if (!cryptLine(s, u, length, foes).length) {
+    const at = cryptReach(s, u, u.mp).find((p) => cryptLine(s, { ...u, pos: p }, length, foes).length);
+    if (at) cryptMove(s, u, at, ev);
+  }
+  if (!alive(u) || s.over || current(s) !== u) return false;
+  const cells = cryptLine(s, u, length, foes, true);
+  if (!cells.length) return false;
+  u.ap -= def.ap;
+  announceCrypt(s, u, spell, cells, ev);
+  return true;
+}
+
+function cryptTurn(s: CombatState, u: Unit, ev: GameEvent[]): void {
+  const kit = u.catacomb!;
+  if (kit.petrified) return;
+  const resolved = resolveCryptIntent(s, u, ev);
+  if (!alive(u) || current(s) !== u || s.over) return;
+  let foes = heroTargets(s, u);
+  let close = foes.filter((f) => dist(f.pos, u.pos) === 1);
+  const turn = kit.turns ?? 1;
+  if (u.kind === 'arquero' && turn % 2 === 0 && prepareCryptLine(s, u, 'e_preparado', foes, ev)) return;
+  if (u.kind === 'caballero') {
+    const prepared = turn % 3 === 0 && prepareCryptLine(s, u, 'e_sentencia', foes, ev);
+    if (!alive(u) || current(s) !== u || s.over) return;
+    close = foes.filter((f) => dist(f.pos, u.pos) === 1);
+    if (u.ap >= 2 && (close.length >= 2 || (close.length === 1 && turn % 2 === 0))) {
+      u.ap -= 2;
+      kit.counter = true;
+      ev.push({ t: 'note', text: `${u.name} adopta Guardia del condenado.` });
+    }
+    if (u.ap >= 2 && !challengeTarget(s, u) && foes.length) {
+      const target = [...foes].sort((a, b) => dist(a.pos, u.pos) - dist(b.pos, u.pos) || a.id - b.id)[0]!;
+      u.ap -= 2;
+      kit.challenged = { id: target.id, until: s.round + 1 };
+      ev.push({ t: 'note', text: `${u.name} lanza Desafío funerario sobre ${target.name}.` });
+    }
+    if (prepared) return;
+  }
+  if (u.kind === 'acolito' && !s.catacombRaised && !kit.intent && u.ap >= SPELLS.e_ritual!.ap) {
+    const corpse = corpses(s).filter((b) => b.team === u.team && b.catacomb && !b.rank &&
+      b.kind !== 'caballero' && b.kind !== 'abominacion' && b.summoner === undefined &&
+      dist(u.pos, b.pos) <= 5 && isFree(s, b.pos)).sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos) || a.id - b.id)[0];
+    if (corpse) {
+      u.ap -= SPELLS.e_ritual!.ap;
+      announceCrypt(s, u, 'e_ritual', [corpse.pos], ev, corpse.id);
+    }
+  }
+  if (u.kind === 'sepulturero') {
+    const hazards = (s.catacombHazards ??= []);
+    const at = foes.flatMap((f) => cryptArea(s, f.pos, 1)).filter((p) => isFree(s, p) &&
+      dist(u.pos, p) <= 5 && !hazards.some((h) => same(h.pos, p)) && !s.traps.includes(key(p)))
+      .sort((a, b) => dist(u.pos, a) - dist(u.pos, b))[0];
+    if (at && u.ap >= 1 && hazards.filter((h) => h.kind === 'pit').length < 2) {
+      u.ap--;
+      hazards.push({ pos: at, kind: 'pit', until: s.round + 2 });
+      ev.push({ t: 'markAdd', kind: 'crypt-pit', at });
+    }
+  }
+  if (u.kind === 'necrofago' || u.kind === 'abominacion') cryptScavenge(s, u, ev);
+  if (!alive(u) || current(s) !== u || s.over) return;
+  if (u.kind === 'abominacion' && u.ap >= SPELLS.e_oseo!.ap) {
+    const radius = (kit.bones ?? 0) >= 3 ? 2 : 1;
+    const targets = foes.filter((f) => alive(f) && dist(f.pos, u.pos) <= radius);
+    if (targets.length >= 2 || targets.some((f) => dist(f.pos, u.pos) > 1)) {
+      u.ap -= SPELLS.e_oseo!.ap;
+      cryptStrike(s, u, 'e_oseo', u.pos, targets, cryptArea(s, u.pos, radius), ev);
+    }
+  }
+  if (!alive(u) || current(s) !== u || s.over) return;
+  fight(s, u, SPELLS[u.spells[0]!.id]!, u.ai === 'ranged', ev);
+  if (!alive(u) || current(s) !== u || s.over) return;
+  foes = heroTargets(s, u);
+  close = foes.filter((f) => dist(f.pos, u.pos) === 1);
+  if (u.kind === 'momia' && turn % 2 === 0 && close.length) applyStatus(close[0]!, 'rooted', 1, 1, ev);
+  if (u.kind === 'calavera' && !kit.intent && !resolved && close.length) {
+    announceCrypt(s, u, 'e_detonacion', cryptArea(s, u.pos, 1).filter((p) => !same(p, u.pos)), ev);
+  }
 }
 
 /** Héroes visibles (incluye sus invocaciones, no los señuelos). */
@@ -575,6 +777,7 @@ export function runAiTurn(s: CombatState, info?: BossInfo): GameEvent[] {
   if (u.ai === 'pillar') pillarTurn(s, u, ev);
   else if (u.ai === 'boss') bossTurn(s, u, info, ev);
   else if (u.ai === 'champ') champTurn(s, u, ev);
+  else if (u.catacomb) cryptTurn(s, u, ev);
   else {
     support(s, u, ev);
     if (hasTrait(u, 'blink')) blink(s, u, ev);

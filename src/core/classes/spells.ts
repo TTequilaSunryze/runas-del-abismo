@@ -547,6 +547,13 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 'p_danza', name: 'Danza de cuchillas', route: 'boon', ap: 3, cd: 2, range: [0, 0], los: false, target: 'enemy', area: 1, dmg: [9, 12], text: 'Golpea a todos los enemigos pegados a ti.' }),
     // ---------- Enemigos (Zona 1) ----------
     S({ id: 'e_golpe', name: 'Golpe', route: 'enemy', ap: 3, cd: 0, range: [1, 1], los: false, target: 'enemy', dmg: [5, 7], text: '' }),
+    S({ id: 'e_osario', name: 'Garra de osario', route: 'enemy', ap: 3, cd: 0, range: [1, 1], los: false, target: 'enemy', dmg: [9, 12], text: '' }),
+    S({ id: 'e_preparado', name: 'Disparo preparado', route: 'enemy', ap: 0, cd: 0, range: [1, 5], los: true, target: 'enemy', dmg: [12, 12], text: 'Dispara al primer héroe de la trayectoria anunciada.' }),
+    S({ id: 'e_sentencia', name: 'Sentencia sepulcral', route: 'enemy', ap: 4, cd: 0, range: [1, 3], los: false, target: 'ground', dmg: [18, 22], text: 'Alcanza a los héroes en la línea anunciada.' }),
+    S({ id: 'e_detonacion', name: 'Detonación inminente', route: 'enemy', ap: 0, cd: 0, range: [0, 0], los: false, target: 'ground', dmg: [14, 14], element: 'fire', text: 'Explota en las casillas adyacentes y consume a la calavera.' }),
+    S({ id: 'e_ritual', name: 'Ritual prohibido', route: 'enemy', ap: 2, cd: 0, range: [1, 5], los: false, target: 'cell', text: 'Resucita a un enemigo común con un 25% de sus PV máximos.' }),
+    S({ id: 'e_oseo', name: 'Estallido de huesos', route: 'enemy', ap: 3, cd: 0, range: [0, 0], los: false, target: 'ground', dmg: [8, 10], text: 'Alcanza a todos los héroes cercanos.' }),
+    S({ id: 'e_monstruoso', name: 'Aplastamiento monstruoso', route: 'enemy', ap: 4, cd: 0, range: [0, 0], los: false, target: 'ground', dmg: [16, 20], text: 'Golpea en las casillas anunciadas de radio dos.' }),
     S({ id: 'e_tajo', name: 'Tajo sepulcral', route: 'enemy', ap: 3, cd: 0, range: [1, 1], los: false, target: 'enemy', dmg: [8, 10], text: '' }),
     // Q1: habilidades exclusivas de jefe algo más dañinas (compensan las runas); las compartidas con enemigos comunes no cambian
     S({ id: 'e_maldicion', name: 'Maldición del Prior', route: 'enemy', ap: 3, cd: 0, range: [2, 7], los: true, target: 'enemy', dmg: [7, 10], status: { kind: 'mark', turns: 2 }, text: '' }),

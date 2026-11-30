@@ -47,6 +47,12 @@ export const CAGE_ALLY = ['mercenario', 'lobo_aliado', 'guardia_forja', 'caido']
 
 export const ENEMIES: Record<string, EnemyDef> = { ...ZONA1_ENEMIES, ...ZONA2_ENEMIES, ...ZONA3_ENEMIES, ...ZONA4_ENEMIES, ...ALLIES };
 
+const LEGACY_CATACOMB_TRAITS: Record<string, string[]> = {
+  limo: ['puddle'], esqueleto: ['guard'], acolito: ['raise'], necrofago: ['devour'],
+  momia: ['regen'], calavera: ['bomb'], sepulturero: ['trapper'], gargola: ['thorns'],
+  abominacion: ['devour', 'split'],
+};
+
 const addTrait = (u: UnitSpec, t: string): void => { if (!u.traits?.includes(t)) u.traits = [...(u.traits ?? []), t]; };
 
 /** Modificadores de élite: se aplican sobre un enemigo ya creado. */
@@ -75,6 +81,8 @@ export interface EnemyOpts {
   power?: number;
   /** viene de las listas 2 o 3 de la zona (+15% de vida si es común) */
   laterList?: boolean;
+  /** La versión nueva se activa al crear encuentros propios de las Catacumbas. */
+  catacombs?: boolean;
 }
 
 /** Crea un enemigo, escalado por profundidad dentro de la zona (0 = primera sala) y, si es élite o jefe, por jugadores. */
@@ -82,7 +90,9 @@ export function makeEnemy(id: string, pos: Pos, depth = 0, players = 1, opts: En
   const e = ENEMIES[id];
   if (!e) throw new Error(`Enemigo desconocido: ${id}`);
   const common = e.ai !== 'boss' && e.ai !== 'pillar' && !opts.affixes?.length ? ENEMY_SCALING.commonHp : 1;
-  const hp = Math.round(e.hp * ENEMY_SCALING.flatHp * common * (opts.laterList && common > 1 ? ENEMY_SCALING.laterListHp : 1) * (1 + depth * ENEMY_SCALING.hpPerDepth) * (e.scales || e.ai === 'pillar' ? 1 + 0.35 * (players - 1) : 1) * (opts.hpMul ?? 1));
+  const catacomb = opts.catacombs && Object.prototype.hasOwnProperty.call(ZONA1_ENEMIES, id) && (e.ai === 'melee' || e.ai === 'ranged');
+  const flatHp = catacomb && !e.scales ? ENEMY_SCALING.catacombCommonFlatHp : ENEMY_SCALING.flatHp;
+  const hp = Math.round(e.hp * flatHp * common * (opts.laterList && common > 1 ? ENEMY_SCALING.laterListHp : 1) * (1 + depth * ENEMY_SCALING.hpPerDepth) * (e.scales || e.ai === 'pillar' ? 1 + 0.35 * (players - 1) : 1) * (opts.hpMul ?? 1));
   const u: UnitSpec = {
     team: 'enemy', kind: e.id, name: e.name, owner: null, pos,
     hp, maxHp: hp, shield: 0, armor: e.armor, power: Math.round(depth * ENEMY_SCALING.powerPerDepth + (opts.power ?? 0) + (e.power ?? 0)), crit: e.crit ?? 0,
@@ -93,6 +103,11 @@ export function makeEnemy(id: string, pos: Pos, depth = 0, players = 1, opts: En
     dodge: e.dodge ?? (e.ai === 'boss' ? 6 : e.ai === 'ranged' ? 5 : 3),
     ...(e.ai === 'boss' ? { rank: 'boss' as const } : {}),
   };
+  if (catacomb) {
+    u.catacomb = { version: 1 };
+    u.traits = u.traits?.filter((t) => !LEGACY_CATACOMB_TRAITS[id]?.includes(t));
+    if (id === 'abominacion') u.spells[0]!.id = 'e_osario';
+  }
   const names: string[] = [];
   for (const a of opts.affixes ?? []) {
     const def = AFFIXES[a];
