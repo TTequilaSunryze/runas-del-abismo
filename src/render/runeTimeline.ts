@@ -1,9 +1,12 @@
 import { key, type GameEvent, type Pos, type RuneCastVisual } from '../core/state';
+import { drawRuneAtlas, preloadRuneAtlas, readyRuneAtlas, runeAtlasDuration, type RuneAtlas } from './runeAtlas';
 
 type Launch = Extract<GameEvent, { t: 'cast' }>;
 type Link = RuneCastVisual['links'][number];
 interface Stroke { from: Pos; to: Pos; start: number; duration: number; lifted?: boolean; static?: boolean }
-interface Cue { event: GameEvent; at: Pos; time: number; compact?: boolean }
+interface Cue { event: GameEvent; at: Pos; time: number; compact?: boolean; atlas?: RuneAtlas }
+interface Contact { at: Pos; time: number; kind: 'shield' | 'hit' | 'node'; atlas?: RuneAtlas }
+type Project = (p: Pos, lift: number, offset?: number) => Pos;
 interface Action {
   launch: Launch;
   start: number;
@@ -65,7 +68,7 @@ export class RuneTimeline {
   private actors = new Map<number, Action[]>();
   private compacted: Cue[] = [];
   private steps: Cue[] = [];
-  private contacts: { at: Pos; time: number; kind: 'shield' | 'hit' | 'node' }[] = [];
+  private contacts: Contact[] = [];
 
   get busy(): boolean { return this.actors.size > 0 || this.compacted.length > 0 || this.steps.length > 0 || this.contacts.length > 0; }
 
@@ -119,7 +122,10 @@ export class RuneTimeline {
       const arrival = traversal?.arrivals.get(key(result.from ?? result.at));
       const directTravel = launch.spell === 'a2_lanza' && visual.mode === 'direct' ? 120 : 0;
       const time = reduced ? release : (arrival ?? release + directTravel) + (result.echo ? 100 : 0);
-      cues.push({ event, at: result.at, time });
+      const atlas = launch.spell === 'a2_lanza' && event.t === 'damage' ? 'impact'
+        : launch.spell === 'a2_bastion' && event.t === 'shield' ? 'shield' : undefined;
+      if (atlas && !reduced) preloadRuneAtlas(atlas);
+      cues.push({ event, at: result.at, time, atlas: reduced ? undefined : atlas });
     }
     cues.sort((a, b) => a.time - b.time);
     // El siguiente gesto puede empezar al terminar el trazo o al confirmar el último receptor.
@@ -166,16 +172,22 @@ export class RuneTimeline {
     for (const cue of due) {
       if (now - cue.time >= 240) continue;
       impact(cue, now);
-      if (cue.event.t === 'damage' && (cue.event.amount > 0 || cue.event.absorbed > 0)) this.contacts.push({ at: cue.at, time: now, kind: 'hit' });
-      if (cue.event.t === 'shield' && cue.event.amount > 0) this.contacts.push({ at: cue.at, time: now, kind: 'shield' });
+      const kind = cue.event.t === 'damage' && (cue.event.amount > 0 || cue.event.absorbed > 0) ? 'hit'
+        : cue.event.t === 'shield' && cue.event.amount > 0 ? 'shield' : undefined;
+      if (kind) {
+        // Se elige el recurso al confirmar. Una carga tardía no cambia un contacto ya visible.
+        const atlas = !cue.compact && cue.atlas && readyRuneAtlas(cue.atlas) ? cue.atlas : undefined;
+        this.contacts = this.contacts.filter((c) => c.kind !== kind || c.at.x !== cue.at.x || c.at.y !== cue.at.y);
+        this.contacts.push({ at: cue.at, time: now, kind, atlas });
+      }
       if (cue.compact && cue.event.t === 'markAdd' && cue.event.kind === 'node') this.contacts.push({ at: cue.at, time: now, kind: 'node' });
     }
-    this.contacts = this.contacts.filter((c) => now - c.time < (c.kind === 'shield' ? 240 : 150));
+    this.contacts = this.contacts.filter((c) => now - c.time < (c.atlas ? runeAtlasDuration(c.atlas) : c.kind === 'shield' ? 240 : 150));
     if (this.contacts.length > 12) this.contacts.splice(0, this.contacts.length - 12);
   }
 
   draw(g: CanvasRenderingContext2D, tile: number, now: number, reduced: boolean, layer: 'ground' | 'upright',
-    project: (p: Pos, lift: number, offset?: number) => Pos, limit = 8): number {
+    project: Project, limit = 8): number {
     g.save();
     let visible = 0;
     for (const queue of this.actors.values()) for (const a of queue) {
@@ -199,13 +211,26 @@ export class RuneTimeline {
         g.beginPath(); g.moveTo(from.x, from.y); g.lineTo(from.x + (to.x - from.x) * progress, from.y + (to.y - from.y) * progress); g.stroke();
       }
     }
-    for (const c of this.contacts) {
-      if (layer === 'ground' && c.kind === 'node') {
+    if (layer === 'ground') for (const c of this.contacts) {
+      if (c.kind === 'node') {
         g.strokeStyle = '#ffe2a0'; g.lineWidth = 2;
         g.strokeRect((c.at.x + 0.18) * tile, (c.at.y + 0.18) * tile, tile * 0.64, tile * 0.64);
       }
-      if (layer !== 'upright' || c.kind === 'node') continue;
-      const { x, y } = project(c.at, 26);
+    }
+    g.restore();
+    return visible;
+  }
+
+  standingContacts(depth: (p: Pos) => number): Contact[] {
+    return this.contacts.filter((c) => c.kind !== 'node').sort((a, b) => depth(a.at) - depth(b.at));
+  }
+
+  drawContact(g: CanvasRenderingContext2D, c: Contact, now: number, reduced: boolean, project: Project, scale: number): void {
+    g.save();
+    const { x, y } = project(c.at, c.atlas === 'shield' && !reduced ? 4 : 26);
+    if (c.atlas && !reduced) {
+      drawRuneAtlas(g, c.atlas, now - c.time, x, y, scale);
+    } else {
       const k = reduced ? 0 : (now - c.time) / (c.kind === 'shield' ? 240 : 150);
       g.strokeStyle = c.kind === 'shield' ? '#a0e9ef' : '#fff0bb'; g.globalAlpha = 1 - k * 0.65; g.lineWidth = 2.5;
       g.beginPath();
@@ -220,6 +245,5 @@ export class RuneTimeline {
       g.stroke();
     }
     g.restore();
-    return visible;
   }
 }
