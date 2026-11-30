@@ -42,6 +42,21 @@ export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
     trait: 'astral',
     passive: { name: 'Resonancia cinética', icon: '🔮', text: 'Si una de tus esferas choca con otra tuya, las dos se consumen y estallan: {12} de daño a los enemigos de la casilla de impacto y de las adyacentes.' },
   },
+  carcelero: {
+    cls: 'carcelero', start: ["k2_cadena","k2_liberacion","k2_siega"],
+    learnable: ["k2_pacto","k2_guadana","k2_redencion","k2_destino","k2_prision","k2_juicio"], maxSkills: 6, trait: 'prision2', aux: ['k2_inicial'],
+    passive: { name: 'Guardián del purgatorio', icon: '◆', text: 'Elige un alma al inicio del combate y captura las de los enemigos que marcaste.' },
+  },
+  arquero: {
+    cls: 'arquero', start: ["r2_perforante","r2_rebote","r2_ejecucion"],
+    learnable: ["r2_parabolica","r2_anclaje","r2_salto","r2_bifurcada","r2_arrastre","r2_horizonte"], maxSkills: 6, trait: 'balistica2',
+    passive: { name: 'Geometría letal', icon: '◆', text: 'El primer tiro táctico exitoso de cada ciclo causa daño adicional.' },
+  },
+  zorro: {
+    cls: 'zorro', start: ["z2_llama","z2_transmutacion","z2_paso"],
+    learnable: ["z2_espejo","z2_maldicion","z2_fuego","z2_fractura","z2_danza","z2_eclipse"], maxSkills: 6, trait: 'alquimia2',
+    passive: { name: 'Resonancia espiritual', icon: '◆', text: 'La primera transmutación del turno devuelve 1 PA. Cada tercera potencia el siguiente ataque directo.' },
+  },
   barbaro: {
     cls: 'barbaro',
     start: ['b2_desgarrar', 'b2_embestida', 'b2_sacrificio'],

@@ -520,9 +520,9 @@ function lobbyOverlay(): string {
 function heroSelectScreen(): void {
   const s = ui.session!, me = ui.me, cls = CLASSES[me.cls], m = meta();
   const art = HERO_ART[me.cls];
-  const barbarian = me.cls === 'barbaro' ? REDESIGNS.barbaro : undefined;
-  const kit = barbarian?.start ?? kitFor(m, me.cls);
-  const passive = barbarian?.passive ?? CLASS_PASSIVE[me.cls];
+  const redesign = REDESIGNS[me.cls];
+  const kit = redesign?.start ?? kitFor(m, me.cls);
+  const passive = redesign?.passive ?? CLASS_PASSIVE[me.cls];
   const players = s.lobby();
   preloadHeroArt();
   // fundido cruzado: la ilustración anterior queda debajo mientras entra la nueva
@@ -538,7 +538,7 @@ function heroSelectScreen(): void {
       <p>${esc(CLASS_STORY[me.cls] ?? 'Un superviviente que ha aprendido a desafiar al Abismo.')}</p>
       ${passive ? `<div class="hsel-passive"><b>${passive.icon} ${esc(passive.name)}</b><span>${esc(passive.text)}</span></div>` : ''}
       <div class="hsel-kit">${kit.map((id) => SPELLS[id] ? `<span ${tip(spellTip(SPELLS[id]!))}>${spellIcon(SPELLS[id]!, false)}</span>` : '').join('')}
-        ${barbarian ? '' : '<button class="mini" data-act="overlay" data-id="kit">Cambiar habilidades</button>'}</div>
+        ${redesign ? '' : '<button class="mini" data-act="overlay" data-id="kit">Cambiar habilidades</button>'}</div>
       ${masteryBar(me.cls)}
     </div>
     ${difficultyCard()}

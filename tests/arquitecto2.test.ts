@@ -67,8 +67,8 @@ describe('versionado y kit', () => {
     migrateRun(saved);
     expect(saved.heroes[0]!.classV).toBeUndefined();
     expect(heroSpec(saved.heroes[0]!).spells.map((s) => s.id)).not.toContain('a2_lanza');
-    // las demás clases no cambian
-    expect(newRun('O', 1, [P('o', 'carcelero')]).heroes[0]!.classV).toBeUndefined();
+    // un Carcelero de una expedición clásica conserva su kit anterior
+    expect(newRunClassic('O', 1, [P('o', 'carcelero')]).heroes[0]!.classV).toBeUndefined();
   });
   it('la runa inicial del 2.0 es compatible con las habilidades básicas', () => {
     const h = arqRun(3).heroes[0]!;
@@ -362,6 +362,7 @@ describe('progresión de habilidades', () => {
   });
   it('las demás clases conservan sus flujos', () => {
     const run = newRun('O', 1, [P('o', 'zorro')]), h = run.heroes[0]!;
+    delete h.classV;
     offerBossReward(run, h);
     expect(h.evoOffer).toBeUndefined();
     expect(!!h.boonOffer || !!h.bossOffer).toBe(true);

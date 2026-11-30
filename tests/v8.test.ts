@@ -98,6 +98,7 @@ describe('v8', () => {
   it('nunca ofrece mejorar un hechizo que no tienes: ofrece primero el hechizo', () => {
     const run = newRun('T', 7, [{ owner: 'a', name: 'A', cls: 'arquero', routes: [] }]);
     const h = run.heroes[0]!;
+    delete h.classV;
     for (let i = 0; i < 40; i++) for (const o of buildBossOffer(run, h)) if (o.kind === 'up') expect([...CLASSES.arquero.base, ...h.boons]).toContain(o.spell);
     // con Flecha ígnea ya aprendida, su mejora sí puede salir
     // con todos los hechizos de la clase aprendidos, el jefe ofrece mejoras

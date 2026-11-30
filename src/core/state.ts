@@ -80,7 +80,34 @@ export interface MetamorphosisState {
   turn?: { stamp: string; melee?: boolean; hunger?: boolean; devour?: boolean; hunter?: number };
 }
 
+export type SoulKind = 'vital' | 'atormentada' | 'protectora';
+export type AlchemyKind = 'burn' | 'slow' | 'poison' | 'vuln';
+
+export interface PrisonState {
+  souls: SoulKind[];
+  marks: number[];
+  extracted: Record<number, number>;
+  initial?: boolean;
+  firstChain?: boolean;
+  converted?: string;
+  mercyDisabled?: boolean;
+  mercyUsed?: boolean;
+  doorRound?: number;
+  doorCount?: number;
+  consumed?: number;
+}
+
+export interface WatchedLine { cells: Pos[]; remaining: number; seen: number[]; damage: number; drain: number }
+
 export interface Unit {
+  prison2?: PrisonState;
+  soulGuard?: { owner: number; until: number };
+  soulBond?: { owner: number; other: number; until: number };
+  soulSnare?: { until: number };
+  soulShield?: number;
+  ballistics2?: { lines: WatchedLine[]; tactical?: boolean; nextAp?: boolean; reach?: boolean; bonus?: number; magic?: boolean };
+  alchemy2?: { count: number; bonus?: boolean; refunded?: string; spread?: string };
+  foxBurn?: { owner: number; spreads: boolean };
   metamorphosis?: MetamorphosisState;
   provokedBy?: number;
   id: number;

@@ -26,6 +26,7 @@ function heroWith(...tags: string[]): { run: RunState; h: HeroSave; id: string }
   for (const cls of PLAYABLE) {
     const run = newRun('T', 1, [P(cls)]), h = run.heroes[0]!;
     h.runeOffers = [];
+    if (tags.includes('singleTarget')) delete h.classV;
     const id = skillWith(h, ...tags);
     if (id) return { run, h, id };
   }
@@ -213,6 +214,7 @@ describe('recompensas', () => {
     RUNE2_LIST.push(excl); RUNES2[excl.id] = excl;
     try {
       const run = newRun('X', 5, [P('arquero')]), h = run.heroes[0]!;
+      delete h.classV;
       for (let seed = 1; seed < 20; seed++) expect(makeOffer2({ rng: seed }, h, runeSkills(h), 'event').runes).toContain(excl.id);
       const other = newRun('X', 5, [P('barbaro')]).heroes[0]!;
       expect(makeOffer2({ rng: 3 }, other, runeSkills(other), 'event').runes).not.toContain(excl.id);

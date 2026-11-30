@@ -39,6 +39,7 @@ describe('H3 · el héroe empieza con sus 4 habilidades', () => {
     const run = newRun('H3', 3, [{ owner: 'a', name: 'A', cls: 'arquero', routes: ['base'] }]);
     const old = JSON.parse(JSON.stringify(run));
     delete old.heroes[0].kit;
+    delete old.heroes[0].classV;
     expect(ids(heroSpec(old.heroes[0]).spells)).toEqual(CLASSES.arquero.base);
   });
   it('las habilidades aprendidas en la partida se suman a las 4', () => {

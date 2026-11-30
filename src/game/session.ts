@@ -3,6 +3,9 @@ import { cleanLook, type Look } from '../render/looks';
 import { PLAYABLE, canPickRoute } from '../core/classes/classes';
 import { runAiTurn } from '../core/combat/ai';
 import { cast, current, deployMove, endTurn, move, startCombat, type ActionResult } from '../core/combat/engine';
+import { isJailer, prisonOf } from '../core/combat/prison';
+import { cleanTacticalOpts } from '../core/combat/tactical';
+import type { TacticalOpts } from '../core/combat/tacticalTypes';
 import { isRegion } from '../core/combat/metamorphosis';
 import { cleanCastOpts } from '../core/combat/drum';
 import type { ClassId, GameEvent, Pos } from '../core/state';
@@ -18,7 +21,7 @@ import { pendingOf, waitingFor, type HeroSave } from './run';
 import { mapChoice } from './run';
 import { bossInfo, chooseNode, recordEvents, finishFight, isTraining, labAction, labOn, labTick, leaveNode, metaAction, newArena, newRun, newTraining, resolveEvent, type LabScene, type LabSetup, type MetaAction, type RunState } from './run';
 
-export type Action = { a: 'move'; to: Pos } | { a: 'cast'; spell: string; at: Pos; ammo?: string[]; slot?: number; shadowId?: number; region?: import('../core/state').MutationRegion } | { a: 'end' } | { a: 'deploy'; to: Pos } | { a: 'deployready'; force?: boolean } | MetaAction;
+export type Action = { a: 'soulmercy'; enabled: boolean } | { a: 'move'; to: Pos } | ({ a: 'cast'; spell: string; at: Pos; ammo?: string[]; slot?: number; shadowId?: number; region?: import('../core/state').MutationRegion } & TacticalOpts) | { a: 'end' } | { a: 'deploy'; to: Pos } | { a: 'deployready'; force?: boolean } | MetaAction;
 
 export interface LobbyPlayer {
   id: string;
@@ -392,6 +395,14 @@ export class Session {
       if (r.err) return this.reject(from, r.err);
       return this.afterChange(r.ev);
     }
+    if (a.a === 'soulmercy') {
+      const unit=run.combat?.units.find((u)=>u.owner===from && u.hp>0 && isJailer(u));
+      if (run.phase==='combat' && !run.combat?.over && unit?.evolutions?.includes('k2_segunda') && typeof a.enabled==='boolean') {
+        prisonOf(unit).mercyDisabled=!a.enabled;
+        this.afterChange([]);
+      }
+      return;
+    }
     if (a.a !== 'move' && a.a !== 'cast' && a.a !== 'end') {
       if (a.a === 'room' && a.op === 'seal' && !(from === this.myId && this.isHost)) return this.reject(from, 'Solo el anfitrión puede cerrar la votación');
       const err = metaAction(run, from, a);
@@ -408,7 +419,7 @@ export class Session {
     let r: ActionResult;
     if (a.a === 'move' && a.to) r = move(c, u.id, { x: a.to.x | 0, y: a.to.y | 0 });
     // Pistolero 2.0: la munición elegida llega con el lanzamiento y el anfitrión la limpia (cleanCastOpts) y la valida
-    else if (a.a === 'cast' && a.at) r = cast(c, u.id, String(a.spell), { x: a.at.x | 0, y: a.at.y | 0 }, { ...cleanCastOpts(a),
+    else if (a.a === 'cast' && a.at) r = cast(c, u.id, String(a.spell), { x: a.at.x | 0, y: a.at.y | 0 }, { ...cleanCastOpts(a), ...cleanTacticalOpts(a),
       ...(typeof a.shadowId === 'number' && Number.isSafeInteger(a.shadowId) && a.shadowId > 0 ? { shadowId: a.shadowId } : {}), ...(isRegion(a.region) ? { region: a.region } : {}) });
     else if (a.a === 'end') { this.telemetry.beforeEnd(c, u.id); r = endTurn(c, u.id); }
     else return;

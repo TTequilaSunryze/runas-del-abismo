@@ -13,6 +13,9 @@ import { clearSnapshot, readSnapshot } from '../game/snapshot';
 import { descendFx, fadeTo, finishTyping, lobbyScene, placeParent, talkLines } from './settlement';
 import { NPCS } from '../content/dialogues';
 import { investigate } from '../game/research';
+import { isCondition } from '../core/combat/alchemy';
+import { isSoul } from '../core/combat/prison';
+import { castProblem } from '../core/combat/engine';
 import { isRegion } from '../core/combat/metamorphosis';
 import { addLog, closeIntro, combatScreen, inspectUnit, labClick, logTab, zoomBoard } from './combat';
 import { trackGroup } from './grouplog';
@@ -626,6 +629,49 @@ document.addEventListener('click', (e) => {
       if (ui.board?.sel === 'b2_sacrificio' && region && unit && s?.isMyTurn()) {
         s.act({ a: 'cast', spell: 'b2_sacrificio', at: unit.pos, region });
         ui.board.select(null);
+      }
+      break;
+    }
+    case 'soulpick': {
+      if (!ui.board || !isSoul(id) || !s?.isMyTurn()) break;
+      ui.board.tactical.soul=id;
+      const me=s.myUnit();
+      if (me && ui.board.sel==='k2_inicial') {
+        s.act({a:'cast',spell:'k2_inicial',at:me.pos,soul:id}); ui.board.select(null);
+      } else ui.rerender();
+      break;
+    }
+    case 'soulconvert': {
+      const me=s?.myUnit(), b=ui.board;
+      if (me && b?.sel==='k2_liberacion' && s?.isMyTurn() && isSoul(id) && b.tactical.soul) {
+        s.act({a:'cast',spell:b.sel,at:me.pos,soul:b.tactical.soul,convert:id}); b.select(null);
+      }
+      break;
+    }
+    case 'soulmercy': {
+      const me=s?.myUnit();
+      if (me?.evolutions?.includes('k2_segunda')) s?.act({a:'soulmercy',enabled:!!me.prison2?.mercyDisabled});
+      break;
+    }
+    case 'alchemypick':
+      if (ui.board?.tacticalFocus && isCondition(id)) { ui.board.tactical.condition=id; ui.rerender(); }
+      break;
+    case 'eclipsepick': {
+      const [raw,k]=id.split(':'), unit=Number(raw);
+      const b=ui.board;
+      if (!b?.tacticalFocus || !isCondition(k) || !Number.isSafeInteger(unit)) break;
+      const current=b.tactical.conditions ?? [];
+      const without=current.filter((e)=>e.unit!==unit);
+      if (current.some((e)=>e.unit===unit && e.condition===k)) b.tactical.conditions=without;
+      else if (without.length<3) b.tactical.conditions=[...without,{unit,condition:k}];
+      ui.rerender(); break;
+    }
+    case 'tacticalcancel': ui.board?.select(null); break;
+    case 'tacticalconfirm': {
+      const me=s?.myUnit(), c=s?.run?.combat, b=ui.board;
+      const def=me && b?.sel ? spellOf(me,b.sel) : undefined;
+      if (me && c && def && b?.tacticalFocus && s?.isMyTurn() && !castProblem(c,me,def,b.tacticalFocus,b.tactical)) {
+        s.act({a:'cast',spell:def.id,at:b.tacticalFocus,...b.tactical}); b.select(null);
       }
       break;
     }

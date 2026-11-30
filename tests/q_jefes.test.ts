@@ -234,7 +234,7 @@ describe('Q1 · objetivos estructurales', () => {
     for (let i = 0; i < 30 && current(s)!.id !== h.id; i++) endTurn(s, current(s)!.id);
     valve.hp = 1; valve.armor = 0; h.ap = 99; h.pos = { x: Math.max(0, valve.pos.x - 3), y: valve.pos.y };
     if (s.units.some((u) => u !== h && alive(u) && u.pos.x === h.pos.x && u.pos.y === h.pos.y)) h.pos = { x: valve.pos.x, y: Math.max(0, valve.pos.y - 3) };
-    const res = cast(s, h.id, 'flecha', valve.pos);
+    const res = cast(s, h.id, 'r2_perforante', valve.pos);
     expect(res.ok).toBe(true);
     expect((s.marks ?? []).some((m) => m.sub === 'colada')).toBe(false);
     expect(boss.hp).toBeLessThan(hp);

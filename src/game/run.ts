@@ -690,6 +690,8 @@ export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
     // el Cargador arcano es del Pistolero anterior: el 2.0 usa su tambor (core/combat/drum.ts)
     delete u.magazine;
     if (h.cls === 'barbaro') delete u.fury;
+    if (h.cls === 'carcelero') { delete u.souls; delete u.soulBank; delete u.soulsFight; }
+    if (h.cls === 'zorro') delete u.essence;
   }
   for (const t of rb.traits) if (!traits.includes(t)) traits.push(t);
   for (const t of pat.traits) if (!traits.includes(t)) traits.push(t);

@@ -202,6 +202,9 @@ export interface SpellDef {
   echoSwift?: number;
   echoResidual?: number;
   echoEternal?: number;
+  tacticMod?: number;
+  tacticRare?: number;
+  tacticLegend?: number;
   mutationBleed?: number;
   mutationDevour?: number;
   mutationPush?: number;
@@ -413,6 +416,35 @@ export const SPELLS: Record<string, SpellDef> = Object.fromEntries(
     S({ id: 's2_sentencia', name: 'Sentencia nocturna', route: 'boon', ap: 3, cd: 0, range: [1, 4], los: true, target: 'enemy', dmg: [10, 10], element: 'shadow', special: 's2sentence', text: 'Ataca y marca al enemigo. Tu siguiente ataque almacenado que lo alcance consume la marca y le inflige {6} de daño adicional.' }),
 
     // ---------- Pistolero Arcano 2.0: tambor alquímico (ver core/combat/drum.ts; parámetros en DRUM y REACTIONS) ----------
+    S({ id: 'k2_cadena', name: 'Cadena del condenado', route: 'base', ap: 2, cd: 0, range: [1, 4], los: true, target: 'enemy', dmg: [7,9], perTurn: 2, special: 'k2_cadena', text: 'Marca al enemigo. Una segunda Cadena extrae el alma si hay espacio.' }),
+    S({ id: 'k2_liberacion', name: 'Liberación espiritual', route: 'base', ap: 2, cd: 0, range: [0, 5], los: false, target: 'ground', special: 'k2_liberacion', text: 'Consume el alma elegida para curar, dañar o proteger.' }),
+    S({ id: 'k2_siega', name: 'Siega espiritual', route: 'base', ap: 3, cd: 0, range: [1, 1], los: false, target: 'enemy', dmg: [8,10], perTurn: 1, special: 'k2_siega', text: 'Extrae el alma de un enemigo marcado.' }),
+    S({ id: 'k2_pacto', name: 'Pacto del guardián', route: 'boon', ap: 2, cd: 0, range: [1, 5], los: true, target: 'ally', special: 'k2_pacto', text: 'Consume un alma protectora y transfiere el 40% del daño del aliado durante una ronda.' }),
+    S({ id: 'k2_guadana', name: 'Guadaña de los condenados', route: 'boon', ap: 3, cd: 0, range: [1, 2], los: false, target: 'ground', dmg: [14,14], special: 'k2_guadana', text: 'Consume un alma atormentada y golpea en un arco frontal.' }),
+    S({ id: 'k2_redencion', name: 'Redención espiritual', route: 'boon', ap: 3, cd: 0, range: [0, 5], los: false, target: 'ground', special: 'k2_redencion', text: 'Consume un alma vital, cura 8 PV y purifica un estado negativo en radio dos.' }),
+    S({ id: 'k2_destino', name: 'Cadenas del destino', route: 'boon', ap: 2, cd: 0, range: [1, 5], los: true, target: 'enemy', special: 'k2_destino', text: 'Vincula a dos enemigos durante una ronda para transmitir el 30% del daño directo.' }),
+    S({ id: 'k2_prision', name: 'Prisión eterna', route: 'boon', ap: 2, cd: 0, range: [1, 5], los: true, target: 'enemy', special: 'k2_prision', text: 'Consume un alma para quitar hasta 2 PM al próximo desplazamiento voluntario.' }),
+    S({ id: 'k2_juicio', name: 'Juicio del purgatorio', route: 'boon', ap: 4, cd: 0, range: [0, 0], los: false, target: 'self', special: 'k2_juicio', text: 'Consume todas las almas. Cura, daña y protege en radio dos según la composición.' }),
+    S({ id: 'k2_inicial', name: 'Alma inicial', route: 'aux', ap: 0, cd: 0, range: [0, 0], los: false, target: 'self', perTurn: 1, special: 'k2_inicial', text: 'Elige gratuitamente la primera alma del combate.' }),
+    S({ id: 'r2_perforante', name: 'Flecha perforante', route: 'base', ap: 2, cd: 0, range: [1, 7], los: false, target: 'ground', dmg: [9,11], special: 'r2_perforante', text: 'Atraviesa hasta tres enemigos, con daño decreciente.' }),
+    S({ id: 'r2_rebote', name: 'Flecha de rebote', route: 'base', ap: 2, cd: 0, range: [1, 8], los: false, target: 'ground', dmg: [10,12], special: 'r2_rebote', text: 'Selecciona una superficie y la dirección de salida. Distancia total máxima de ocho casillas.' }),
+    S({ id: 'r2_ejecucion', name: 'Línea de ejecución', route: 'base', ap: 2, cd: 0, range: [2, 7], los: false, target: 'ground', special: 'r2_ejecucion', text: 'Vigila una trayectoria e intercepta al primer enemigo que entre.' }),
+    S({ id: 'r2_parabolica', name: 'Flecha parabólica', route: 'boon', ap: 3, cd: 0, range: [3, 6], los: false, target: 'enemy', dmg: [12,12], special: 'r2_parabolica', text: 'Alcanza al objetivo por encima de los obstáculos.' }),
+    S({ id: 'r2_anclaje', name: 'Flecha de anclaje', route: 'boon', ap: 2, cd: 0, range: [1, 6], los: true, target: 'enemy', dmg: [8,8], special: 'r2_anclaje', text: 'Inmoviliza durante un turno si hay un obstáculo detrás del objetivo.' }),
+    S({ id: 'r2_salto', name: 'Salto del cazador', route: 'boon', ap: 2, cd: 0, range: [1, 3], los: false, target: 'cell', special: 'r2_salto', text: 'Salta a una casilla libre y aumenta en uno el alcance del siguiente disparo.' }),
+    S({ id: 'r2_bifurcada', name: 'Flecha bifurcada', route: 'boon', ap: 3, cd: 0, range: [1, 6], los: false, target: 'ground', dmg: [8,8], special: 'r2_bifurcada', text: 'Elige dos direcciones. Cada enemigo solo puede recibir un disparo.' }),
+    S({ id: 'r2_arrastre', name: 'Flecha de arrastre', route: 'boon', ap: 2, cd: 0, range: [1, 6], los: true, target: 'enemy', dmg: [6,6], special: 'r2_arrastre', text: 'Atrae al enemigo hasta dos casillas.' }),
+    S({ id: 'r2_horizonte', name: 'Horizonte partido', route: 'boon', ap: 4, cd: 0, range: [1, 10], los: false, target: 'ground', dmg: [14,14], special: 'r2_horizonte', text: 'Atraviesa a todos los enemigos en la trayectoria hasta el primer obstáculo.' }),
+    S({ id: 'z2_llama', name: 'Llama espiritual', route: 'base', ap: 2, cd: 0, range: [1, 5], los: true, target: 'enemy', dmg: [7,9], special: 'z2_llama', text: 'Aplica Quemadura durante dos turnos.' }),
+    S({ id: 'z2_transmutacion', name: 'Transmutación espiritual', route: 'base', ap: 2, cd: 0, range: [1, 5], los: false, target: 'enemy', perTurn: 1, special: 'z2_transmutacion', text: 'Consume un estado negativo y lo transforma.' }),
+    S({ id: 'z2_paso', name: 'Paso kitsune', route: 'base', ap: 2, cd: 0, range: [1, 3], los: false, target: 'cell', perTurn: 1, special: 'z2_paso', text: 'Salta a una casilla libre y ralentiza a los enemigos adyacentes.' }),
+    S({ id: 'z2_espejo', name: 'Espejo espiritual', route: 'boon', ap: 2, cd: 0, range: [0, 5], los: false, target: 'ally', special: 'z2_espejo', text: 'Purifica un estado compatible y otorga 6 de escudo.' }),
+    S({ id: 'z2_maldicion', name: 'Maldición errante', route: 'boon', ap: 2, cd: 0, range: [1, 5], los: false, target: 'enemy', special: 'z2_maldicion', text: 'Traslada un estado negativo a otro enemigo conservando su duración.' }),
+    S({ id: 'z2_fuego', name: 'Fuego ilusorio', route: 'boon', ap: 3, cd: 0, range: [1, 5], los: true, target: 'ground', dmg: [8,8], special: 'z2_fuego', text: 'Inflige daño y quema en radio uno.' }),
+    S({ id: 'z2_fractura', name: 'Fractura espiritual', route: 'boon', ap: 3, cd: 0, range: [1, 5], los: true, target: 'enemy', dmg: [10,10], special: 'z2_fractura', text: 'Aplica Vulnerabilidad durante un turno.' }),
+    S({ id: 'z2_danza', name: 'Danza de los espíritus', route: 'boon', ap: 2, cd: 0, range: [1, 3], los: false, target: 'cell', special: 'z2_danza', text: 'Salta y prolonga los estados compatibles de los enemigos adyacentes.' }),
+    S({ id: 'z2_eclipse', name: 'Eclipse espiritual', route: 'boon', ap: 4, cd: 0, range: [1, 5], los: false, target: 'ground', special: 'z2_eclipse', text: 'Transmuta un estado en hasta tres enemigos dentro de radio dos.' }),
+
     S({ id: 'b2_desgarrar', name: 'Desgarrar', route: 'base', ap: 2, cd: 0, range: [1, 1], los: false, target: 'enemy', dmg: [9, 11], special: 'b2rend', text: 'Ataque cuerpo a cuerpo. Las garras amplían el ataque.' }),
     S({ id: 'b2_embestida', name: 'Embestida', route: 'base', ap: 2, cd: 0, range: [1, 3], los: false, target: 'ground', dmg: [6, 8], perTurn: 1, straight: true, special: 'b2charge', text: 'Avanza en línea recta e impacta al enemigo del destino.' }),
     S({ id: 'b2_sacrificio', name: 'Sacrificio', route: 'base', ap: 1, cd: 0, range: [0, 0], los: false, target: 'self', perTurn: 1, special: 'b2sacrifice', text: 'Sacrifica vida para mutar una región corporal.' }),

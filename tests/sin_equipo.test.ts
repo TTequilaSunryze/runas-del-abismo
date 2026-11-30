@@ -126,7 +126,7 @@ describe('recompensas, tiendas, tesoros y eventos', () => {
     // la mejora: una por jugador, con dos opciones (o las que queden)
     expect(metaAction(run!, a.owner, { a: 'buy', idx: up })).toBeNull();
     expect(a.bossOffer!.length).toBeGreaterThan(0);
-    expect(a.bossOffer!.every((o) => o.kind === 'up')).toBe(true);
+    expect(a.bossOffer!.every((o) => o.kind === 'up' || o.kind === 'spell')).toBe(true);
     expect(metaAction(run!, a.owner, { a: 'buy', idx: up })).not.toBeNull();
     expect(metaAction(run!, b.owner, { a: 'buy', idx: up })).toBeNull();
     // las elecciones se pueden resolver (nada bloqueado)
