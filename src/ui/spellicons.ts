@@ -170,14 +170,21 @@ export function spellLook(d: SpellDef): [string, string] {
 }
 
 const PIXEL_ATLASES: Record<string, { folder: string; spells: readonly string[] }> = {
+  k: { folder: 'carcelero', spells: ['sentencia', 'viaje', 'linterna', 'farol', 'guadana', 'despellejar', 'cosecha', 'grilletes',
+    'condena', 'azote', 'huesos', 'alma', 'caja', 'explosion', 'vinculo', 'atraccion', 'tormento', 'siega', 'sacrificio'] },
+  z: { folder: 'zorro', spells: ['orbe', 'encanto', 'impulso', 'drenaje', 'velo', 'colas', 'maldicion', 'fuego', 'espejismo',
+    'vortice', 'seduccion', 'estallido', 'vinculo', 'resguardo'] },
   b2: { folder: 'barbaro2', spells: ['desgarrar', 'embestida', 'sacrificio', 'mandibula', 'salto', 'espinas', 'rugido', 'hemorragia', 'catastrofe'] },
   s2: { folder: 'acechador2', spells: ['incision', 'presencia', 'ocaso', 'reflejo', 'paso', 'corte', 'lluvia', 'errante', 'sentencia'] },
   o2: { folder: 'tejedora2', spells: ['pulso', 'impulso', 'colapso', 'rebote', 'singularidad', 'intercambio', 'fragmentacion', 'orbita', 'supernova'] },
   p2: { folder: 'pistolero2', spells: ['disparo', 'recarga', 'fusion', 'camara', 'giro', 'paso', 'ruptura', 'reaccion', 'ultima', 'inicial', 'fantasma'] },
   a2: { folder: 'arquitecto2', spells: ['inscripcion', 'lanza', 'bastion', 'pulso', 'sobrecarga', 'transposicion', 'ciudadela', 'sello', 'prisma', 'recolocar'] },
 };
+const ARCHER_PIXEL_ICONS = new Set(['flecha', 'flecha_hielo', 'tiro_rasante', 'ojo_halcon', 'a_letal', 'a_abanico', 'a_campo', 'a_halcon',
+  'a_ignea', 'a_conmocion', 'perforante', 'salto_atras', 'red', 'orden']);
 const cache = new Map<string, string>();
 export function spellIconUrl(d: SpellDef): string {
+  if (ARCHER_PIXEL_ICONS.has(d.id)) return `${import.meta.env.BASE_URL}icons/arquero/${d.id}.png`;
   const [prefix, name] = d.id.split('_', 2);
   const atlas = PIXEL_ATLASES[prefix ?? ''];
   if (atlas && name && atlas.spells.includes(name)) return `${import.meta.env.BASE_URL}icons/${atlas.folder}/${name}.png`;
