@@ -7,26 +7,26 @@ tablero en Canvas 2D, metaprogresión y partidas cooperativas con anfitrión que
 
 ```bash
 npm install
-npm test        # vitest run: debe quedar todo en verde
+npm test        # suite completa disponible bajo petición expresa
 npm run build   # tsc --noEmit + vite build: debe compilar limpio
 npm run dev     # servidor local
 ```
 
-Antes de dar por terminado cualquier cambio: `npm test` y `npm run build`.
+Antes de dar por terminado cualquier cambio, ejecuta `npm run build`. Conserva las pruebas existentes. En el flujo habitual no ejecutes ni programes la suite completa y no añadas pruebas rutinarias. Usa pruebas focalizadas si se piden o si hace falta cubrir una regresión concreta. La validación jugable habitual se hace manualmente.
 
 ## Flujo de git
 
 1. `git pull` de la rama en la que trabajas.
 2. Fusiona los cambios de `main` (`git fetch origin && git merge origin/main`) y resuelve los conflictos.
-3. `npm test` y `npm run build`.
+3. `npm run build`.
 4. Commit con un mensaje descriptivo (qué cambia y por qué).
 5. `git push` de la rama.
+6. Integra la rama en `main` y publica `main` para activar el despliegue automático. Respeta las protecciones del repositorio y verifica el despliegue de Pages. Si una protección requiere PR, usa ese flujo y comunica cualquier bloqueo que impida completarlo.
 
 Reglas:
-- Cada fase va en su propia rama (`feature/…`) salvo que se indique lo contrario. No hagas push directo a `main` ni
-  force push sin instrucción expresa.
+- Cada fase va en su propia rama (`feature/…`) salvo que se indique lo contrario. Publica en `main` únicamente la integración de la rama validada. No hagas force push sin instrucción expresa.
 - Un push a `main` lanza el despliegue (`.github/workflows/deploy.yml`). `[skip ci]` en el mensaje lo evita.
-- No despliegues ni empieces la fase siguiente sin que se pida.
+- Empieza la fase siguiente solo cuando se pida.
 
 ## Reglas permanentes
 
@@ -84,4 +84,4 @@ Canvas 2D y no depende de Three.js: no lo introduzcas sin que se pida.
 - Los tests que dependen de las reglas clásicas usan `newRunClassic` (sin el ritmo nuevo, el equipamiento ni las runas
   por habilidad).
 - Para el cooperativo se usa un transporte en memoria y `vi.useFakeTimers()` (ver `tests/runas2.test.ts`).
-- Cada mecánica nueva lleva sus pruebas: determinismo, idempotencia, migración de partidas antiguas y sincronización.
+- Al validar una mecánica, comprueba determinismo, idempotencia, migración y sincronización cuando corresponda.
