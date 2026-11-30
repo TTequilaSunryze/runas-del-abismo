@@ -2,7 +2,7 @@
 // Desconocido tengan variedad suficiente. Se vota y el resultado afecta a todos por igual, como el resto de eventos.
 import { MAX_CONSUMABLE } from './boons';
 import { OMENS } from './modes';
-import { giveItem, giveRuneOffer, sacrificeRune, transformRune, type HeroSave, type RuneOffer, type RunState } from '../game/run';
+import { giveReward, giveRuneOffer, sacrificeRune, transformRune, type HeroSave, type RuneOffer, type RunState } from '../game/run';
 import { rand, pick } from '../core/rng';
 import { boon, healPct, losePct, type EventDef } from './zona1/events';
 
@@ -21,7 +21,7 @@ export const COMMON_EVENTS: EventDef[] = [
     text: 'Una montaña de armas rotas, abalorios y huesos que otros dejaron atrás. La pila se mueve y emite un ruido sordo, como si algo creciera dentro. Si rebuscas en la superficie, puede que encuentres algo decente. Si te zambulles, quizá algo antiguo.',
     options: [
       { label: 'Zambullirse', hint: 'Cada uno: pierde el 15% de su vida actual. Gana una runa a elegir', apply: (run) => { const got = run.heroes.map((h) => { losePct(h, 0.15); return giveRuneOffer(run, h, 'event'); }); return `Salís arañados, con algo olvidado entre las manos. ${relicNames(run, got)}`; } },
-      { label: 'Rebuscar en la superficie', hint: 'Cada uno: gana 60 de oro y un objeto aleatorio', apply: (run) => { const t = itemNames(run, (h) => { h.gold += 60; return giveItem(run, h, 'combat'); }); return `Entre la chatarra aparece algo útil. ${t}`; } },
+      { label: 'Rebuscar en la superficie', hint: 'Cada uno: gana 60 de oro y un objeto aleatorio', apply: (run) => { const t = itemNames(run, (h) => { h.gold += 60; return giveReward(run, h, 'combat'); }); return `Entre la chatarra aparece algo útil. ${t}`; } },
     ],
   },
   {
@@ -36,7 +36,7 @@ export const COMMON_EVENTS: EventDef[] = [
     id: 'c_mercader_ciego', title: 'El Mercader Ciego',
     text: 'Un viejo con los ojos vendados vende «cosas que aún no han caído» sobre una manta. Sabe cuántos sois sin mirar.',
     options: [
-      { label: 'Pagarle 50 de oro', hint: 'Cada uno que pueda: paga 50 de oro y gana un objeto Rare o mejor', apply: (run) => { const t = run.heroes.map((h) => { if (h.gold < 50) return `${h.name}: sin oro`; h.gold -= 50; return `${h.name}: ${giveItem(run, h, 'elite', 2).name}`; }).join(' · '); return `El viejo sonríe y os da exactamente lo que buscabais. ${t}`; } },
+      { label: 'Pagarle 50 de oro', hint: 'Cada uno que pueda: paga 50 de oro y gana un objeto Rare o mejor', apply: (run) => { const t = run.heroes.map((h) => { if (h.gold < 50) return `${h.name}: sin oro`; h.gold -= 50; return `${h.name}: ${giveReward(run, h, 'elite', 2).name}`; }).join(' · '); return `El viejo sonríe y os da exactamente lo que buscabais. ${t}`; } },
       { label: 'Robarle', hint: 'Cada uno: +90 de oro, pero el próximo combate es una emboscada', apply: (run) => { for (const h of run.heroes) h.gold += 90; run.ambush = true; return 'El viejo no grita. Silba. Algo le contesta desde la oscuridad.'; } },
     ],
   },
@@ -45,7 +45,7 @@ export const COMMON_EVENTS: EventDef[] = [
     text: 'Una silueta de luz repite una y otra vez el último golpe que dio antes de morir. Su arma sigue clavada en la roca.',
     options: [
       { label: 'Escuchar al eco', hint: 'Cada uno gana 2 Escofinas de Eco', apply: (run) => { for (const h of run.heroes) h.escofinas = (h.escofinas ?? 0) + 2; return 'El eco os enseña su golpe antes de apagarse. Guardáis el recuerdo como un filo.'; } },
-      { label: 'Arrancar su arma', hint: 'Cada uno: pierde el 10% de su vida actual. Gana un objeto Uncommon o mejor', apply: (run) => { const t = itemNames(run, (h) => { losePct(h, 0.1); return giveItem(run, h, 'combat', 1); }); return `La roca suelta el metal a regañadientes. ${t}`; } },
+      { label: 'Arrancar su arma', hint: 'Cada uno: pierde el 10% de su vida actual. Gana un objeto Uncommon o mejor', apply: (run) => { const t = itemNames(run, (h) => { losePct(h, 0.1); return giveReward(run, h, 'combat', 1); }); return `La roca suelta el metal a regañadientes. ${t}`; } },
     ],
   },
   {
@@ -76,8 +76,8 @@ export const COMMON_EVENTS: EventDef[] = [
     id: 'c_cofre_cadenas', title: 'El Cofre Encadenado',
     text: 'Un cofre envuelto en cadenas que alguien quiso que nadie abriera. Las cadenas están calientes al tacto.',
     options: [
-      { label: 'Romper las cadenas', hint: 'Cada uno: pierde el 20% de su vida actual. Gana un objeto Rare o mejor', apply: (run) => { const t = itemNames(run, (h) => { losePct(h, 0.2); return giveItem(run, h, 'elite', 2); }); return `Las cadenas os muerden al caer, pero el cofre cede. ${t}`; } },
-      { label: 'Forzar la cerradura', hint: 'Cada uno gana un objeto aleatorio', apply: (run) => { const t = itemNames(run, (h) => giveItem(run, h, 'combat')); return `Un clic discreto. Dentro, lo justo. ${t}`; } },
+      { label: 'Romper las cadenas', hint: 'Cada uno: pierde el 20% de su vida actual. Gana un objeto Rare o mejor', apply: (run) => { const t = itemNames(run, (h) => { losePct(h, 0.2); return giveReward(run, h, 'elite', 2); }); return `Las cadenas os muerden al caer, pero el cofre cede. ${t}`; } },
+      { label: 'Forzar la cerradura', hint: 'Cada uno gana un objeto aleatorio', apply: (run) => { const t = itemNames(run, (h) => giveReward(run, h, 'combat')); return `Un clic discreto. Dentro, lo justo. ${t}`; } },
     ],
   },
   {

@@ -1,6 +1,6 @@
 // Pantalla de combate: tablero, orden de iniciativa, barra de hechizos y registro.
 import { CLASSES, PLAYABLE } from '../core/classes/classes';
-import { allRooms, isTraining, labOn, labSceneOf, labSetupOf, type LabCheat, type LabSetup } from '../game/run';
+import { allRooms, gearless, isTraining, labOn, labSceneOf, labSetupOf, type LabCheat, type LabSetup } from '../game/run';
 import { MAX_LEVEL } from '../core/classes/classes';
 import { ENEMIES } from '../content/enemies';
 import { ZONES } from '../content/zones';
@@ -124,7 +124,7 @@ function trainingTools(c: CombatState): string {
       <div class="labrow">${[0, 1, 2, 3].map((i) => sel(`hero${i}`, [...(i ? [['', '—'] as [string, string]] : []), ...PLAYABLE.map((k) => [k, CLASSES[k].name] as [string, string])], d.heroes[i] ?? '')).join('')}</div>
       <div class="labrow sm">Nivel ${sel('level', Array.from({ length: MAX_LEVEL }, (_, i) => [i + 1, String(i + 1)]), d.level)} Zona ${sel('zone', ZONE_SHORT.map((z, i) => [i, `${i + 1} · ${z}`]), d.zone)}</div>
       <div class="labrow sm">Ascensión ${sel('asc', Array.from({ length: 11 }, (_, i) => [i, String(i)]), d.asc)} Profundidad ${sel('depth', Array.from({ length: 6 }, (_, i) => [i, i ? `sala ${i + 1}` : 'primera sala']), d.depth)}</div>
-      <div class="labrow sm">Objetos ${sel('gear', GEAR.map((g, i) => [i - 1, g]), d.gear)}</div>
+      ${gearless(run) ? '' : `<div class="labrow sm">Objetos ${sel('gear', GEAR.map((g, i) => [i - 1, g]), d.gear)}</div>`}
       <button class="mini ${changedSetup ? 'pri' : ''}" data-act="labsetup" ${changedSetup ? '' : 'disabled'}>Aplicar montaje</button></div>
     <div class="labsec"><div class="lbl">🗺️ Escenario <span class="dim sm">· ${esc(sceneName)}</span></div>
       <div class="labrow"><button class="mini" data-act="labscene" data-id='{"kind":"dummies"}'>🎯 Muñecos</button><button class="mini" data-act="labscene" data-id='{"kind":"fight","fight":"combat"}'>⚔️ Combate</button><button class="mini" data-act="labscene" data-id='{"kind":"fight","fight":"elite"}'>☠️ Élite</button><button class="mini" data-act="train" data-id="replay">↺ Repetir</button></div>

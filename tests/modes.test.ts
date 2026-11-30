@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { buildFight, dailyOf, finishFight, heroMaxHp, heroSpec, newRun, priceOf, recordEvents } from '../src/game/run';
+import { buildFight, dailyOf, finishFight, heroMaxHp, heroSpec, priceOf, recordEvents } from '../src/game/run';
+import { newRunClassic } from './helpers';
 import { cast, createCombat, current } from '../src/core/combat/engine';
 
 const P = [{ owner: 'p0', name: 'A', cls: 'guerrero' as const, routes: ['baluarte'] }];
 
 describe('ascensión', () => {
   it('endurece a los enemigos y encarece la tienda', () => {
-    const easy = newRun('T', 7, P), hard = newRun('T', 7, P, { asc: 9 });
+    const easy = newRunClassic('T', 7, P), hard = newRunClassic('T', 7, P, { asc: 9 });
     easy.kind = hard.kind = 'combat';
     const hpOf = (r: typeof easy) => buildFight(r).units.filter((u) => u.team === 'enemy').reduce((a, u) => a + u.maxHp, 0) / buildFight(r).units.filter((u) => u.team === 'enemy').length;
     expect(hpOf(hard)).toBeGreaterThan(hpOf(easy));
@@ -14,7 +15,7 @@ describe('ascensión', () => {
     expect(hard.heroes[0]!.hp).toBeLessThan(heroMaxHp(hard.heroes[0]!));
   });
   it('los élites llevan modificadores', () => {
-    const run = newRun('T', 7, P, { asc: 2 });
+    const run = newRunClassic('T', 7, P, { asc: 2 });
     run.kind = 'elite';
     const elite = buildFight(run).units.find((u) => u.rank === 'elite')!;
     expect(elite.name.split(',').length).toBe(2);
@@ -25,7 +26,7 @@ describe('reto diario', () => {
   it('la misma fecha da la misma semilla, modificadores y mapa', () => {
     expect(dailyOf('2026-11-16')).toEqual(dailyOf('2026-11-16'));
     expect(dailyOf('2026-11-16').mods).toHaveLength(2);
-    const a = newRun('A', 1, P, { daily: '2026-11-16' }), b = newRun('B', 999, P, { daily: '2026-11-16' });
+    const a = newRunClassic('A', 1, P, { daily: '2026-11-16' }), b = newRunClassic('B', 999, P, { daily: '2026-11-16' });
     expect(a.map).toEqual(b.map);
     expect(a.asc).toBe(3);
   });
@@ -33,14 +34,14 @@ describe('reto diario', () => {
 
 describe('mejoras permanentes retiradas', () => {
   it('ya no existen: sin vida ni oro extra; el botín de élite es individual (+1 solo con la lupa)', () => {
-    const run = newRun('T', 3, P);
+    const run = newRunClassic('T', 3, P);
     const h = run.heroes[0]!;
     expect('perks' in h).toBe(false);
     expect('rerolls' in h).toBe(false);
     expect(h.gold).toBe(0);
     expect(h.boon.hp ?? 0).toBe(0);
     const loot = (lupa: boolean): number => {
-      const r = newRun('T', 3, P), x = r.heroes[0]!;
+      const r = newRunClassic('T', 3, P), x = r.heroes[0]!;
       if (lupa) x.relics.push('lupa');
       x.boonOffer = null;
       r.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(x, { x: 1, y: 1 })] }).state;
@@ -58,7 +59,7 @@ describe('mejoras permanentes retiradas', () => {
 
 describe('estadísticas', () => {
   it('cuentan daño y bajas del héroe que lanza', () => {
-    const run = newRun('T', 5, P);
+    const run = newRunClassic('T', 5, P);
     run.kind = 'combat';
     run.combat = createCombat(buildFight(run)).state;
     const c = run.combat;

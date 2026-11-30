@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ZONA1_ITEMS } from '../src/content/zona1/items';
 import { SLOTS, genItem, statDiff } from '../src/core/items/items';
-import { availableNodes, bossInfo, chooseNode, finishFight, heroMaxHp, leaveNode, metaAction, newRun, resolveEvent, type RunState } from '../src/game/run';
-import { autoplay, roomStep } from './helpers';
+import { availableNodes, bossInfo, chooseNode, finishFight, heroMaxHp, leaveNode, metaAction, resolveEvent, type RunState } from '../src/game/run';
+import { autoplay, roomStep, newRunClassic } from './helpers';
 
 const CLS = [
   { cls: 'guerrero', routes: ['baluarte', 'duelista'] }, { cls: 'mago', routes: ['fuego', 'tormenta'] },
@@ -10,7 +10,7 @@ const CLS = [
 ] as const;
 
 const make = (n: number, seed: number): RunState =>
-  roomStep(newRun('TEST', seed, CLS.slice(0, n).map((c, i) => ({ owner: `p${i}`, name: `H${i}`, cls: c.cls, routes: [...c.routes] }))));
+  roomStep(newRunClassic('TEST', seed, CLS.slice(0, n).map((c, i) => ({ owner: `p${i}`, name: `H${i}`, cls: c.cls, routes: [...c.routes] }))));
 
 /** Juega una partida entera eligiendo siempre el nodo `prefer` si existe (o el primero). */
 function playRun(n: number, seed: number, prefer: string): RunState {

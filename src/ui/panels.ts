@@ -12,7 +12,7 @@ import { MAX_SPELL_UPS, UPGRADES, tuned } from '../core/upgrades';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, spellOf } from '../core/combat/engine';
 import { runeOfferRow, runeStone, runesTab } from './runes';
 import { consequences, secretOpen } from '../content/branching';
-import { NODE_HINT, NODE_NAME, availableNodes, heroMaxHp, heroSpec, pendingOf, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { NODE_HINT, NODE_NAME, availableNodes, gearless, heroMaxHp, heroSpec, pendingOf, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
 import { esc, mine, tip, ui } from './ctx';
 import { paceOf } from '../game/pace';
 import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
@@ -118,14 +118,15 @@ function groupTab(run: RunState): string {
   return run.heroes.map((h, i) => `<div class="member"><div class="row"><b class="p${i % 4}">${esc(h.name)}</b><span class="dim sm">${CLASSES[h.cls].name}</span><span class="grow"></span><span class="pill sm">💰 ${h.gold}</span>${escofinas(h)}</div>${soulsHtml(h)}
     <div class="dim sm">${h.routes.map((r) => findRoute(h.cls, r)?.name).join(' + ')}</div>${hpBar(h.hp, heroMaxHp(h))}
     <div class="runeslots tiny">${(h.runes ?? []).map((id) => runeStone(id, 'tabindex="-1"')).join('')}</div>
-    <div class="cells tiny">${SLOTS.map((sl) => cell(h.equip[sl], 'disabled', undefined, sl)).join('')}</div></div>`).join('');
+    ${gearless(run) ? '' : `<div class="cells tiny">${SLOTS.map((sl) => cell(h.equip[sl], 'disabled', undefined, sl)).join('')}</div>`}</div>`).join('');
 }
 
 /** Ficha lateral con pestañas. */
 export function sidePanel(run: RunState, selling = false): string {
   const h = mine(run);
-  const tabs: Array<[typeof ui.tab, string]> = [['equipo', '🎒 Equipo'], ['hechizos', '✨ Hechizos'], ['runas', '✧ Runas'], ['grupo', '👥 Grupo']];
-  const tab = h ? ui.tab : 'grupo';
+  // Fase 2.0: sin equipamiento no hay pestaña de equipo (la ficha abre en hechizos)
+  const tabs = ([['equipo', '🎒 Equipo'], ['hechizos', '✨ Hechizos'], ['runas', '✧ Runas'], ['grupo', '👥 Grupo']] as Array<[typeof ui.tab, string]>).filter(([id]) => id !== 'equipo' || !gearless(run));
+  const tab = h ? (ui.tab === 'equipo' && gearless(run) ? 'hechizos' : ui.tab) : 'grupo';
   return `<aside class="side"><div class="tabs">${tabs.map(([id, name]) => `<button class="${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'}>${name}</button>`).join('')}<button class="sq sideclose" data-act="side" ${tip('Cerrar')}>✕</button></div>
   <div class="tabbody">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : gearTab(run, h, selling)}</div></aside>`;
 }
@@ -133,7 +134,7 @@ export function sidePanel(run: RunState, selling = false): string {
 /** Iconos del borde derecho: abren el equipo, los hechizos o el grupo como panel por encima del juego. */
 export function sideRail(run: RunState): string {
   const h = mine(run);
-  const items: Array<[typeof ui.tab, string, string]> = [['equipo', '🎒', 'Equipo y mochila'], ['hechizos', '✨', 'Hechizos'], ['runas', '✧', 'Runas: espacios, sinergias y habilidades modificadas'], ['grupo', '👥', 'Grupo']];
+  const items = ([['equipo', '🎒', 'Equipo y mochila'], ['hechizos', '✨', 'Hechizos'], ['runas', '✧', 'Runas: espacios, sinergias y habilidades modificadas'], ['grupo', '👥', 'Grupo']] as Array<[typeof ui.tab, string, string]>).filter(([id]) => id !== 'equipo' || !gearless(run));
   return `<nav class="siderail">${items.map(([id, icon, name]) => `<button class="sq ${ui.sideOpen && (h ? ui.tab : 'grupo') === id ? 'on' : ''}" data-act="sidetab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'} ${tip(`<b>${name}</b>`)} aria-label="${name}">${icon}</button>`).join('')}</nav>`;
 }
 

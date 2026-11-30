@@ -87,7 +87,8 @@ describe('laboratorio', () => {
     const run = newTraining('L', 3, 'me', 'Yo', 'carcelero', { heroes: ['carcelero', 'zorro'], level: 6, zone: 1, asc: 0, gear: 2, depth: 2 });
     expect(run.heroes).toHaveLength(2);
     expect(run.heroes[0]!.level).toBe(6);
-    expect(Object.keys(run.heroes[0]!.equip)).toHaveLength(8);
+    // Fase 2.0: el laboratorio ya no pone equipamiento (las expediciones nuevas no lo usan)
+    expect(Object.keys(run.heroes[0]!.equip)).toHaveLength(0);
     const c = run.combat!;
     const free = { x: 8, y: 4 };
     expect(labAction(run, 'me', `spawn:lobo:${free.x}:${free.y}:enemy`).err).toBeNull();

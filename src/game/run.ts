@@ -16,7 +16,7 @@ import { makeHero } from '../core/classes/factory';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, createCombat, current, endTurn, summon as engineSummon, type CombatSetup, type UnitSpec } from '../core/combat/engine';
 import { reachable } from '../core/combat/grid';
 import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits';
-import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
+import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, rollRarity, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
 import { makeActMap, type ActMap } from './map';
 import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, zoneDepth } from './pace';
@@ -160,6 +160,10 @@ export const NODE_HINT: Record<NodeKind, string> = {
 
 export interface ShopSlot {
   item?: Item;
+  /** Fase 2.0: mejora de habilidad (cada jugador la compra una vez por visita; abre la elección de dos mejoras) */
+  upgrade?: boolean;
+  /** quién ha comprado ya la mejora en esta visita */
+  boughtBy?: string[];
   /** heredado: tiendas antiguas con reliquia (ya no se generan) */
   relic?: string;
   /** runa a la venta (con el oro de siempre) */
@@ -186,6 +190,11 @@ export interface RunState extends RngBox {
    * Sin ella (partidas anteriores), la expedición termina con su configuración original. Ver game/pace.ts.
    */
   rhythm?: number;
+  /**
+   * Fase 2.0: expedición SIN equipamiento tradicional (armas, armaduras y accesorios). Es el caso de todas las nuevas; las
+   * guardadas antes no tienen la marca y conservan su equipo hasta terminar. Ver gearless().
+   */
+  noGear?: boolean;
   exp?: {
     id: 'A' | 'B' | 'C'; flatHp: number; lab?: boolean;
     /** Fase 1.2: mapa compacto (9 salas por zona con el jefe) y tiempos ágiles; independientes del multiplicador. Ver game/pace.ts */
@@ -355,7 +364,8 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   // Fase 1.3: el nuevo ritmo es el predeterminado (los diarios anteriores a su fecha conservan el clásico).
   // Fase 1.2: el experimento se fija antes de generar el primer mapa (nunca en el reto diario).
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
-  if (rhythm) run.rhythm = rhythm;
+  // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
+  if (rhythm) { run.rhythm = rhythm; run.noGear = true; }
   if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run, !run.arena);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
@@ -1170,13 +1180,14 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     run.event = { id: e.id, votes: {} };
     run.phase = 'event';
   } else if (node === 'shop') {
-    run.shop = Array.from({ length: SHOP_ITEMS }, (): ShopSlot => {
+    // Fase 2.0: sin equipamiento, el mercader vende runas y una mejora de habilidad (más los consumibles de siempre)
+    run.shop = gearless(run) ? gearlessShop(run) : Array.from({ length: SHOP_ITEMS }, (): ShopSlot => {
       const item = genLoot(run, 'shop', 0, pick(run, run.heroes));
       return { item, price: priceOf(run, PRICE[item.rarity]), sold: false };
     });
     // El mercader NO vende runas: son el premio de vencer a un élite o a un jefe de zona (y la runa inicial).
     // consumibles: no se agotan (cada uno compra los suyos)
-    if (run.pact !== 'ayuno') for (const id of ['c_vida', 'c_fuego', 'c_humo', 'c_resu']) run.shop.push({ consumable: id, price: priceOf(run, CONSUMABLES[id]!.price), sold: false });
+    if (run.pact !== 'ayuno') for (const id of ['c_vida', 'c_fuego', 'c_humo', 'c_resu']) run.shop!.push({ consumable: id, price: priceOf(run, CONSUMABLES[id]!.price), sold: false });
     run.phase = 'shop';
   } else if (node === 'rest') {
     enterRoom(run, 'rest');
@@ -1331,7 +1342,9 @@ export function finishFight(run: RunState): void {
       if (gained > 0) extra.push(`${h.name}: ${h.souls} almas, +${gained * SOUL_ARMOR} de armadura`);
     }
     // objetos según la sala; los hechizos solo llegan al vencer al jefe de la zona
-    dropLoot(run, h, dropKindOf(run), (found[h.owner] ??= []));
+    // Fase 2.0: sin equipamiento, el botín de objetos se cobra en oro
+    if (gearless(run)) { const g = dropGold(run, dropKindOf(run)); if (g) { h.gold += g; loot.push({ owner: h.owner, icon: '💰', name: `+${g} de oro`, text: 'Botín del combate' }); } }
+    else dropLoot(run, h, dropKindOf(run), (found[h.owner] ??= []));
     // la bendición del jefe ya no se elige aquí: se recibe al empezar la zona siguiente, en la Sala de los Pactos (advanceZone)
     const max = heroMaxHp(h);
     // no hay curación gratis tras un combate: solo tras vencer al jefe (o en hogueras, eventos y habilidades).
@@ -1363,7 +1376,11 @@ export function finishFight(run: RunState): void {
   const rw = c.reward;
   if (rw) for (const h of run.heroes) {
     if (rw.gold) { h.gold += rw.gold; h.stats.maxGold = Math.max(h.stats.maxGold, h.gold); }
-    if (rw.item !== undefined) (found[h.owner] ??= []).push(giveItem(run, h, 'elite', Math.max(0, Math.min(3, rw.item)) as Rarity));
+    if (rw.item !== undefined) {
+      const min = Math.max(0, Math.min(3, rw.item)) as Rarity;
+      if (gearless(run)) loot.push(grantBounty(run, h, min >= 2 ? 2 : 1));
+      else (found[h.owner] ??= []).push(giveItem(run, h, 'elite', min));
+    }
     if (rw.relic) { const l = runeLoot(h, giveRuneOffer(run, h, 'event', rw.relic >= 2 ? true : undefined)); if (l) loot.push(l); }
     if (rw.escofinas) { h.escofinas = (h.escofinas ?? 0) + rw.escofinas; loot.push({ owner: h.owner, icon: '🔔', name: `${rw.escofinas} Escofina${rw.escofinas > 1 ? 's' : ''} de Eco`, text: 'Para templar hechizos en la Forja' }); }
   }
@@ -1440,6 +1457,75 @@ export function giveItem(run: RunState, h: HeroSave, kind: DropKind = 'combat', 
   return it;
 }
 
+/** Fase 2.0: ¿expedición sin equipamiento? (todas las nuevas; las guardadas antes conservan el suyo). */
+export const gearless = (run: Pick<RunState, 'noGear'> | null | undefined): boolean => run?.noGear === true;
+
+/** Fase 2.0: lo que recibe un héroe en lugar de un objeto (para el texto de eventos, salas y el resumen del combate). */
+export type Bounty = FightReport['loot'][number];
+
+/**
+ * Recompensa de eventos, tesoros y salas que antes daban un objeto. Con equipamiento (partidas anteriores), el objeto de
+ * siempre. Sin él, con los sistemas que ya existen y según lo bueno que era el objeto:
+ *  - «objeto» corriente → un consumible de combate (si lleva el máximo, oro);
+ *  - Uncommon o de élite → una oferta de runa (normal);
+ *  - Rare o mejor, o de jefe → una oferta de runa rara.
+ */
+export function giveReward(run: RunState, h: HeroSave, kind: DropKind = 'combat', min: Rarity = 0): { name: string } {
+  if (!gearless(run)) return giveItem(run, h, kind, min);
+  return grantBounty(run, h, min >= 2 || kind === 'boss' ? 2 : min >= 1 || kind === 'elite' ? 1 : 0);
+}
+/**
+ * Texto de las pistas de eventos y salas: en las expediciones sin equipamiento dice lo que se recibe de verdad (mismos
+ * escalones que giveReward). Las partidas anteriores ven el texto de siempre.
+ */
+export function rewardHint(run: Pick<RunState, 'noGear'> | null | undefined, text: string): string {
+  if (!gearless(run)) return text;
+  return text
+    .replace(/un objeto (Rare|épico)( o mejor)?/g, 'una runa rara')
+    .replace(/un objeto (Uncommon|raro)( o mejor)?/g, 'una runa')
+    .replace(/un objeto aleatorio/g, 'un consumible')
+    .replace(/un objeto/g, 'un consumible');
+}
+function grantBounty(run: RunState, h: HeroSave, tier: 0 | 1 | 2): Bounty {
+  if (tier > 0) { const l = runeLoot(h, giveRuneOffer(run, h, 'event', tier >= 2 ? true : undefined)); if (l) return l; }
+  const r = rand(run), id = r < 0.4 ? 'c_vida' : r < 0.65 ? 'c_fuego' : r < 0.9 ? 'c_humo' : 'c_resu';
+  if ((h.bag2[id] ?? 0) < MAX_CONSUMABLE) { h.bag2[id] = (h.bag2[id] ?? 0) + 1; return { owner: h.owner, icon: CONSUMABLES[id]!.icon, name: CONSUMABLES[id]!.name, text: 'Consumible de combate' }; }
+  const gold = 30 + 15 * run.zone;
+  h.gold += gold;
+  h.stats.maxGold = Math.max(h.stats.maxGold, h.gold);
+  return { owner: h.owner, icon: '💰', name: `${gold} de oro`, text: 'Llevas el máximo de consumibles' };
+}
+/**
+ * Fase 2.0: el botín de objetos de un combate se paga en oro (lo que valía venderlo), sin decisiones extra. Misma
+ * probabilidad y misma tirada de rareza que el objeto al que sustituye. Devuelve el oro ganado.
+ */
+function dropGold(run: RunState, kind: DropKind): number {
+  if (!(rand(run) < dropChanceOf(run, kind)) && !(kind === 'elite' && run.pact === 'tirano')) return 0;
+  const n = { combat: 1, elite: 1, boss: 2, shop: 1 }[kind];
+  let gold = 0;
+  for (let i = 0; i < n; i++) gold += Math.floor(PRICE[rollRarity(run, run.zone, kind, kind === 'elite' && run.pact === 'tirano' && i === 0 ? 2 : 0)] / 2);
+  return gold;
+}
+/** Acciones de equipo que no existen en las expediciones sin equipamiento. */
+const GEAR_ACTIONS: ReadonlySet<MetaAction['a']> = new Set(['pick', 'equip', 'unequip', 'give', 'sell', 'stash', 'drop']);
+
+/** Fase 2.0: precio provisional de las runas a la venta (por rareza) y de la mejora de habilidad del mercader. */
+export const RUNE_SHOP_PRICE: Record<number, number> = { 1: 60, 2: 90, 3: 140, 4: 200, 5: 280 };
+export const UPGRADE_SHOP_PRICE = (zone: number): number => 70 + 20 * zone;
+/** Runas que pone a la venta el mercader en una expedición sin equipamiento. */
+export const SHOP_RUNES = 3;
+/**
+ * Fase 2.0: catálogo del mercader sin equipamiento: tres runas (cada una la compra un solo jugador y entra como oferta
+ * de runa, con el flujo de siempre) y una mejora de habilidad (una por jugador y visita). Las runas salen del azar
+ * propio de las runas, así que no cambian mapas, botín ni combates.
+ */
+function gearlessShop(run: RunState): ShopSlot[] {
+  const runes = makeOffer(runeBox(run), { runes: [], runeBag: [] }, 'event', { zone: run.zone, size: SHOP_RUNES }).runes;
+  const out: ShopSlot[] = runes.map((id) => ({ rune: id, price: priceOf(run, RUNE_SHOP_PRICE[RUNES[id]!.rarity] ?? 120), sold: false }));
+  out.push({ upgrade: true, boughtBy: [], price: priceOf(run, UPGRADE_SHOP_PRICE(run.zone)), sold: false });
+  return out;
+}
+
 function receive(h: HeroSave, item: Item): boolean {
   if (!h.equip[item.slot]) h.equip[item.slot] = item;
   else if (h.bag.length < BAG_SIZE) h.bag.push(item);
@@ -1468,6 +1554,8 @@ export type MetaAction =
 
 /** Acciones de un jugador fuera del combate. Devuelve un mensaje de error o null si se aplicó. */
 export function metaAction(run: RunState, owner: string, a: MetaAction): string | null {
+  // Fase 2.0: las expediciones nuevas no tienen equipo (ni mochila, ni alijo, ni venta)
+  if (gearless(run) && GEAR_ACTIONS.has(a.a)) return 'Esta expedición no usa equipamiento';
   if (a.a === 'train') return trainingAction(run, owner, a.op);
   const h = run.heroes.find((x) => x.owner === owner);
   if (!h) return 'No formas parte de esta partida';
@@ -1565,6 +1653,16 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
       if (h.gold < slot.price) return 'No tienes oro suficiente';
       if (slot.consumable) { if ((h.bag2[slot.consumable] ?? 0) >= MAX_CONSUMABLE) return `Llevas el máximo (${MAX_CONSUMABLE})`; h.bag2[slot.consumable] = (h.bag2[slot.consumable] ?? 0) + 1; h.gold -= slot.price; break; }
       if (slot.relic) return 'Las reliquias ya no se venden';
+      if (slot.upgrade) {
+        if (slot.boughtBy?.includes(owner)) return 'Ya compraste tu mejora en esta visita';
+        if (h.bossOffer) return 'Elige antes la recompensa que tienes pendiente';
+        const ups = buildBossOffer(run, h, { size: 2 }).filter((o) => o.kind === 'up');
+        if (!ups.length) return 'No te quedan mejoras para tus habilidades';
+        h.bossOffer = ups.slice(0, 2);
+        h.gold -= slot.price;
+        (slot.boughtBy ??= []).push(owner);
+        break;
+      }
       if (slot.rune) { if (!queueOffer(h, { src: 'shop', runes: [slot.rune] })) return 'Esa runa ya no está'; }
       else if (!slot.item || !receive(h, slot.item)) return 'Mochila llena';
       h.gold -= slot.price;
@@ -1681,7 +1779,7 @@ export function newTraining(code: string, seed: number, owner: string, name: str
   run.zone = st.zone;
   for (const h of run.heroes) {
     h.level = st.level;
-    if (st.gear >= 0) for (const slot of SLOTS) h.equip[slot] = genItem(run, ZONES[st.zone]!.items, st.zone, 'boss', st.gear as Rarity, slot, schoolOf(h.cls));
+    if (st.gear >= 0 && !gearless(run)) for (const slot of SLOTS) h.equip[slot] = genItem(run, ZONES[st.zone]!.items, st.zone, 'boss', st.gear as Rarity, slot, schoolOf(h.cls));
     h.hp = heroMaxHp(h);
   }
   labScene(run, scene);

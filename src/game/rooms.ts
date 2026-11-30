@@ -5,7 +5,7 @@ import { AFFIX_NAMES, SLOT_POOL, rollAffix, type Item, type StatKey } from '../c
 import { pick, rand, shuffle } from '../core/rng';
 import { schoolOf } from '../core/tuning';
 import { UPGRADES } from '../core/upgrades';
-import { giveItem, healOf, heroMaxHp, heroSpec, upgradeChoices, zoneOf, type HeroSave, type RunState } from './run';
+import { giveReward, healOf, heroMaxHp, heroSpec, upgradeChoices, zoneOf, type HeroSave, type RunState } from './run';
 
 export type RoomState =
   | { kind: 'altar'; pacts: string[]; votes: Record<string, number>; result?: string }
@@ -227,7 +227,7 @@ function openChest(run: RunState): void {
   }
   r.cursed = null;
   for (const h of run.heroes) {
-    const it = giveItem(run, h, 'elite', 1);
+    const it = giveReward(run, h, 'elite', 1);
     r.lines.push(`${h.name}: ${it.name}`);
   }
   // un pellizco de oro para todos

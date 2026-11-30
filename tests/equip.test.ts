@@ -4,7 +4,8 @@ import { SLOTS, genItem, rarityWeights, rollRarity, type Rarity } from '../src/c
 import { cast, createCombat, current, endTurn } from '../src/core/combat/engine';
 import { makeHero } from '../src/core/classes/factory';
 import { makeEnemy } from '../src/content/enemies';
-import { dropChance, heroSpec, newRun } from '../src/game/run';
+import { dropChance, heroSpec } from '../src/game/run';
+import { newRunClassic } from './helpers';
 
 const box = (n: number) => ({ rng: n >>> 0 });
 
@@ -77,7 +78,7 @@ describe('equipamiento con afijos', () => {
     expect(magBoost).toBeGreaterThan(mag); expect(magPhys).toBe(mag);
   });
   it('el equipo con afijos llega al héroe', () => {
-    const r = newRun('T', 3, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }]);
+    const r = newRunClassic('T', 3, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }]);
     const h = r.heroes[0]!;
     const before = heroSpec(h);
     h.equip.arma = { slot: 'arma', name: 'X', rarity: 1, stats: { powerPhys: 10, hp: 8 } };
@@ -111,7 +112,7 @@ describe('rework de equipo v11', () => {
   });
   it('alijo individual: equipar, mochila y vender al 50%; vender en tienda al 50%', async () => {
     const { metaAction } = await import('../src/game/run');
-    const r = newRun('T', 3, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }, { owner: 'b', name: 'B', cls: 'zorro', routes: [] }]);
+    const r = newRunClassic('T', 3, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }, { owner: 'b', name: 'B', cls: 'zorro', routes: [] }]);
     r.phase = 'map';
     const mk = (rarity: Rarity) => ({ slot: 'arma' as const, name: 'X', rarity, stats: { crit: 3 } });
     r.stash = [{ ...mk(0), owner: 'b' }, { ...mk(1), owner: 'a' }, { ...mk(3), owner: 'a' }];

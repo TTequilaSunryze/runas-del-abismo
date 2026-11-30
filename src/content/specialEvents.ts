@@ -2,7 +2,7 @@
 // (votación, resolución por el anfitrión con el generador de la partida); solo cambian sus condiciones de aparición.
 import { rand } from '../core/rng';
 import type { RunState } from '../game/run';
-import { giveItem, giveRuneOffer, heroMaxHp } from '../game/run';
+import { giveReward, giveRuneOffer, heroMaxHp } from '../game/run';
 import { boon, healPct, losePct, type EventDef } from './zona1/events';
 
 export interface SpecialEventDef extends EventDef {
@@ -42,8 +42,8 @@ export const SPECIAL_EVENTS: SpecialEventDef[] = [
     id: 'sp_camara', special: 'especial', title: 'La Cámara Sellada',
     text: 'Una puerta de hierro con un mecanismo de monedas. Por la rendija se ve el brillo de un ajuar.',
     options: [
-      { label: 'Pagar la cerradura', hint: 'Quien tenga 80 de oro paga 80 y recibe un objeto raro o mejor.', apply: (run) => { let n = 0; each(run, (h) => { if (h.gold >= 80) { h.gold -= 80; giveItem(run, h, 'elite', 1); n++; } }); return n ? `La cerradura se traga el oro de ${n} de vosotros y se abre.` : 'Nadie tiene oro suficiente.'; } },
-      { label: 'Forzar la puerta', hint: '50%: todos reciben un objeto épico. 50%: una trampa os quita el 30% de la vida actual.', apply: (run) => { if (rand(run) < 0.5) { each(run, (h) => giveItem(run, h, 'boss', 2)); return '¡La puerta cede! El ajuar es vuestro.'; } each(run, (h) => losePct(h, 0.3)); return 'Una lluvia de dardos os recibe. La cámara estaba vacía.'; } },
+      { label: 'Pagar la cerradura', hint: 'Quien tenga 80 de oro paga 80 y recibe un objeto raro o mejor.', apply: (run) => { let n = 0; each(run, (h) => { if (h.gold >= 80) { h.gold -= 80; giveReward(run, h, 'elite', 1); n++; } }); return n ? `La cerradura se traga el oro de ${n} de vosotros y se abre.` : 'Nadie tiene oro suficiente.'; } },
+      { label: 'Forzar la puerta', hint: '50%: todos reciben un objeto épico. 50%: una trampa os quita el 30% de la vida actual.', apply: (run) => { if (rand(run) < 0.5) { each(run, (h) => giveReward(run, h, 'boss', 2)); return '¡La puerta cede! El ajuar es vuestro.'; } each(run, (h) => losePct(h, 0.3)); return 'Una lluvia de dardos os recibe. La cámara estaba vacía.'; } },
       { label: 'Dejarla', hint: 'No ocurre nada.', apply: () => 'Hay puertas que es mejor no abrir.' },
     ],
   },
@@ -69,8 +69,8 @@ export const SPECIAL_EVENTS: SpecialEventDef[] = [
     id: 'sp_forja', special: 'especial', title: 'La Forja Prohibida', zones: [1, 2, 3],
     text: 'Un yunque negro arde sin fuego. Templa el metal con lo que le des de ti.',
     options: [
-      { label: 'Templar con sangre', hint: 'Cada uno recibe un objeto épico o mejor; todos: −12 de vida máxima hasta el final.', apply: (run) => { each(run, (h) => { giveItem(run, h, 'boss', 2); boon(h, 'hp', -12); }); return 'El yunque bebe y devuelve acero vivo.'; } },
-      { label: 'Templar con oro', hint: 'Quien tenga 100 de oro paga 100 y recibe un objeto raro o mejor.', apply: (run) => { let n = 0; each(run, (h) => { if (h.gold >= 100) { h.gold -= 100; giveItem(run, h, 'elite', 1); n++; } }); return n ? `El yunque acepta el oro de ${n} de vosotros.` : 'Nadie tiene oro suficiente.'; } },
+      { label: 'Templar con sangre', hint: 'Cada uno recibe un objeto épico o mejor; todos: −12 de vida máxima hasta el final.', apply: (run) => { each(run, (h) => { giveReward(run, h, 'boss', 2); boon(h, 'hp', -12); }); return 'El yunque bebe y devuelve acero vivo.'; } },
+      { label: 'Templar con oro', hint: 'Quien tenga 100 de oro paga 100 y recibe un objeto raro o mejor.', apply: (run) => { let n = 0; each(run, (h) => { if (h.gold >= 100) { h.gold -= 100; giveReward(run, h, 'elite', 1); n++; } }); return n ? `El yunque acepta el oro de ${n} de vosotros.` : 'Nadie tiene oro suficiente.'; } },
       { label: 'No tocarla', hint: 'No ocurre nada.', apply: () => 'El yunque se enfría poco a poco.' },
     ],
   },

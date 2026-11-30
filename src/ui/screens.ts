@@ -12,7 +12,7 @@ import { ALLIES } from '../content/enemies';
 import { readSnapshot } from '../game/snapshot';
 import { RELICS } from '../content/relics';
 import { runeArchivePanel } from './runes';
-import { championOf, dailyOf, dailyScore, lastZone } from '../game/run';
+import { championOf, dailyOf, dailyScore, gearless, lastZone, rewardHint } from '../game/run';
 import { CLASS_STORY, ENDING_LOST, ENDING_WON, TUTORIAL, ZONE_STORY } from '../content/story';
 import { esc, mine, store, tip, today, ui } from './ctx';
 import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
@@ -672,7 +672,7 @@ export function eventScreen(): void {
   ${who && !ev.result ? npcSay(who.id, who.name, who.lines) : ''}
   ${ev.result ? `<div class="evresult"><b>${esc(ev.result)}</b></div>${advanceBar(run, 'Continuar →')}` : `
   <div class="dim sm evhint">Evento de grupo: decide la mayoría y afecta a todos. En empate decide el anfitrión.</div>
-  <div class="evopts">${def.options.map((o, i) => { const open = optionOpen(run, o), need = (o as BranchOption).need; return `<button class="raw evcard ${ev.votes[ui.myId] === i ? 'on' : ''} ${open ? '' : 'locked'}" data-act="vote" data-id="${i}" ${canVote && open ? '' : 'disabled'}><b>${open ? '' : '🔒 '}${esc(o.label)}</b>${outcomeList(o.hint)}${need ? `<span class="sm ${open ? 'good' : 'dim'}">${open ? '⑂ Disponible por una decisión anterior' : esc(need)}</span>` : ''}${run.heroes.length > 1 ? `<span class="votes">${voters(i) ? `🗳️ ${voters(i)}` : 'Sin votos'}</span>` : ''}</button>`; }).join('')}</div>
+  <div class="evopts">${def.options.map((o, i) => { const open = optionOpen(run, o), need = (o as BranchOption).need; return `<button class="raw evcard ${ev.votes[ui.myId] === i ? 'on' : ''} ${open ? '' : 'locked'}" data-act="vote" data-id="${i}" ${canVote && open ? '' : 'disabled'}><b>${open ? '' : '🔒 '}${esc(o.label)}</b>${outcomeList(rewardHint(run, o.hint))}${need ? `<span class="sm ${open ? 'good' : 'dim'}">${open ? '⑂ Disponible por una decisión anterior' : esc(need)}</span>` : ''}${run.heroes.length > 1 ? `<span class="votes">${voters(i) ? `🗳️ ${voters(i)}` : 'Sin votos'}</span>` : ''}</button>`; }).join('')}</div>
   <div class="row">${s.isHost ? `<button data-act="resolve" ${Object.keys(ev.votes).length ? '' : 'disabled'}>Cerrar la votación ya</button>` : '<span class="dim sm">Votad todos para continuar.</span>'}</div>`}
   </div>${who ? stageNpc(who.id, ev.result ? 'work' : 'talk') : ''}${pendingRows(run)}`);
 }
@@ -817,7 +817,8 @@ export function roomScreen(): void {
     const hone = `<div class="forgecol"><h3>🔔 Templar hechizo</h3><div class="dim sm">Con ${HONE_COST} Escofinas eliges tú la mejora exacta de un hechizo (máx. ${MAX_SPELL_UPS} por hechizo). Tienes <b class="gold">${h.escofinas ?? 0}</b>.</div>
       <div class="forgeitems">${spells.map((id) => `<button class="cell ${spSel === id ? 'on' : ''} ${upgradeChoices(h, id).length ? '' : 'off'}" data-act="fspell" data-id="${id}" ${tip(spellTip(SPELLS[id]!))}>${spellIcon(SPELLS[id]!, false)}</button>`).join('')}</div>
       ${spSel ? `<div class="sm"><b>${esc(SPELLS[spSel]!.name)}</b> <span class="dim">(${upCount(h, spSel)}/${MAX_SPELL_UPS} mejoras)</span></div><div class="affrow">${upgradeChoices(h, spSel).map((up) => `<button class="mini pri" data-act="fhone" data-id="${up}" ${(h.escofinas ?? 0) < HONE_COST ? 'disabled' : ''} ${tip(esc(UPGRADES[up]!.text))}>${UPGRADES[up]!.icon} ${esc(UPGRADES[up]!.name)}</button>`).join('') || '<span class="dim sm">Este hechizo ya no admite más mejoras.</span>'}</div>` : '<div class="dim sm">Elige un hechizo.</div>'}</div>`;
-    tools = `<div class="forgegrid">${recal}${scrap}${hone}</div>`;
+    // Fase 2.0: sin equipamiento solo queda templar habilidades (recalibrar y desguazar trabajan sobre objetos)
+    tools = gearless(run) ? `<div class="forgegrid">${hone}</div>` : `<div class="forgegrid">${recal}${scrap}${hone}</div>`;
   }
   const inner = `${heat}${tools}${r.log.length ? `<div class="panel note forgelog">${r.log.slice(-6).map((l) => `<div class="sm">🔥 ${esc(l)}</div>`).join('')}</div>` : ''}${advanceBar(run, 'Salir de la forja →')}`;
   frame(run, roomWin('', 'La Forja del Abismo', 'Kael ha levantado su fragua sobre una grieta que respira fuego. Os deja usar el yunque y el crisol, pero cada golpe aviva la grieta… y lo que espera en la siguiente sala lo sentirá.', inner, `forgewin ${tier.id}`) + stageNpc('kael', r.heat ? 'work' : 'idle', `heat-${tier.id}`) + pendingRows(run));

@@ -1,6 +1,6 @@
 // Zona 4: El Abismo. Equipo y eventos de grupo.
 import type { ItemTheme } from '../../core/items/items';
-import { addAlly, giveItem, giveRuneOffer } from '../../game/run';
+import { addAlly, giveReward, giveRuneOffer } from '../../game/run';
 import { boon, healPct, losePct, type EventDef } from '../zona1/events';
 
 export const ZONA4_ITEMS: ItemTheme = {
@@ -24,7 +24,7 @@ export const ZONA4_EVENTS: EventDef[] = [
     id: 'fuente_runas', title: 'La Fuente de las Runas',
     text: 'Un manantial de luz donde flotan tesoros sin dueño. Tocarlo duele; no tocarlo, también.',
     options: [
-      { label: 'Sumergir las manos', hint: 'Cada uno: un objeto Rare o mejor, pero pierde el 30% de la vida actual.', apply: (run) => { for (const h of run.heroes) { losePct(h, 0.3); giveItem(run, h, 'elite', 2); } return 'Los tesoros se os pegan a la piel como brasas frías.'; } },
+      { label: 'Sumergir las manos', hint: 'Cada uno: un objeto Rare o mejor, pero pierde el 30% de la vida actual.', apply: (run) => { for (const h of run.heroes) { losePct(h, 0.3); giveReward(run, h, 'elite', 2); } return 'Los tesoros se os pegan a la piel como brasas frías.'; } },
       { label: 'Beber de la fuente', hint: 'Todos se curan por completo.', apply: (run) => { for (const h of run.heroes) healPct(h, 1); return 'La luz os llena y se apaga despacio.'; } },
     ],
   },

@@ -82,7 +82,8 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
   it('oro ×1,5 y probabilidad de objeto +25 puntos (tope 0,95); la oficial no cambia', () => {
     const off = newRunClassic('G', 8, two), cmp = newRun('G', 8, two);
     winFight(off); winFight(cmp);
-    const g0 = off.heroes[0]!.gold, g1 = cmp.heroes[0]!.gold;
+    // oro del combate (el resumen); el botín aparte (Fase 2.0: sin equipamiento, el botín también se cobra en oro)
+    const g0 = off.report!.gold, g1 = cmp.report!.gold;
     // primer combate: (25 + 0 × 8) × 1,2 = 30 de oro; compacto: × 1,5 = 45
     expect(g0).toBe(30);
     expect(g1).toBe(45);
