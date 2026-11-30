@@ -271,3 +271,71 @@
 @media (min-width: 851px) and (max-width: 1350px) {
   #app.combatmode #hud .sbtn small { font-size: 10px; }
 }
+/* VS.02.3.1 · El inventario de combate tiene su propio espacio y no ensancha el HUD. */
+#app.combatmode { --hud-rail: clamp(215px, 19.5vw, 375px); --hud-left: clamp(90px, 10vw, 180px); }
+#app.combatmode #hud.pixel-combat-hud {
+  grid-template-areas: 'me spells resource auxiliary end';
+  grid-template-columns: minmax(185px, 27fr) minmax(0, 55fr) minmax(140px, 18fr) max-content max-content;
+  min-height: clamp(130px, 16.7vh, 190px); padding-block: 8px;
+}
+#app.combatmode #hud .dport { height: clamp(83px, 13.2vh, 145px); }
+#app.combatmode #hud .pixelhero { padding-block: 7px; }
+#app.combatmode #hud .combat-aux { grid-area: auxiliary; display: flex; align-items: center; justify-content: end; gap: 5px; min-width: 0; }
+#app.combatmode #hud .combat-items { display: flex; align-items: center; gap: 3px; }
+#app.combatmode #hud .combat-items > .item,
+#app.combatmode #hud .combat-item-list > .item {
+  --hud-slot: clamp(39px, 3.35vw, 64px);
+  display: grid; justify-items: center; grid-template-rows: var(--hud-slot) auto;
+  width: var(--hud-slot); height: calc(var(--hud-slot) + 32px); padding: 1px; position: relative;
+}
+#app.combatmode #hud .combat-items .sicon { width: 100%; height: 100%; border: 0; background: none; }
+#app.combatmode #hud .combat-items .sicon .combat-icon { width: 82%; height: 82%; }
+#app.combatmode #hud .combat-items .qty { left: 1px; top: 2px; padding-inline: 3px; }
+#app.combatmode #hud .combat-items .cost { right: 1px; min-width: 11px; font-size: 10px; }
+#app.combatmode #hud .combat-items small { font-size: 10px; line-height: 1.07; }
+#app.combatmode #hud .combat-items-more { display: none; position: relative; }
+#app.combatmode #hud .combat-items[data-count='4'] .combat-items-more { display: block; }
+#app.combatmode #hud .combat-items-more summary {
+  display: grid; place-items: center; min-width: 28px; min-height: 42px; cursor: pointer;
+  border-image: var(--hud-button-art) 7 fill / 7px stretch; list-style: none; font-size: 10px;
+}
+#app.combatmode #hud .combat-items-more summary::-webkit-details-marker { display: none; }
+#app.combatmode #hud .combat-item-list {
+  position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 7;
+  display: flex; flex-wrap: wrap; gap: 5px; width: max-content; max-width: min(320px,75vw); padding: 11px;
+  background: var(--hud-texture); border-image: url('./assets/hud/ornament.png') 17 / 13px stretch;
+}
+#app.combatmode #hud .combat-aux .ping {
+  display: grid; justify-items: center; align-content: center; gap: 3px; width: clamp(44px,4.6vw,84px); height: 74px; padding: 2px;
+}
+#app.combatmode #hud .combat-aux .ping small { text-align: center; font-size: clamp(9px,.72vw,13px); }
+#app.combatmode #hud .dend .endturn { height: clamp(72px,9vh,108px); min-width: clamp(78px,8vw,154px); }
+#app.combatmode #hud.metamorph-hud { grid-template-columns: minmax(180px, 26fr) minmax(0, 49fr) minmax(190px, 25fr) max-content max-content; }
+#app.combatmode #hud .combat-resource { max-height: clamp(111px,14.5vh,170px); }
+#app.combatmode #hud .mutation-slots { gap: 3px; }
+#app.combatmode #hud .mutation-slot { min-width: 0; height: auto; min-height: 62px; padding: 1px; overflow-wrap: anywhere; }
+#app.combatmode #hud .mutation-slot img { width: clamp(24px,2.1vw,38px); height: auto; }
+#app.combatmode #hud .mutation-panel.is-avatar { background: radial-gradient(at top, #69283c, #1e1420 70%); }
+@media (max-width: 1550px) {
+  #app.combatmode #hud .combat-items[data-count='3'] .combat-items-more { display: block; }
+  #app.combatmode #hud .combat-items > .item:nth-of-type(n+3) { display: none; }
+}
+@media (max-width: 1160px) {
+  #app.combatmode #hud .combat-items-more { display: block; }
+  #app.combatmode #hud .combat-items > .item:nth-of-type(n+2) { display: none; }
+}
+@media (max-width: 850px) {
+  #app.combatmode #hud.pixel-combat-hud, #app.combatmode #hud.metamorph-hud {
+    grid-template-areas: 'me resource auxiliary end' 'spells spells spells spells';
+    grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) max-content max-content;
+  }
+  #app.combatmode #hud .dport { height: 62px; }
+  #app.combatmode #hud .combat-aux .ping { height: 48px; width: 40px; }
+  #app.combatmode #hud .combat-aux .ping .combat-icon { width: 20px; height: 20px; }
+}
+#app.combatmode #hud .combat-aux { position: relative; }
+#app.combatmode #hud .combat-aux .dclock { position: absolute; right: 0; bottom: 100%; }
+#app.combatmode #hud .combat-item-list > .item { min-width: 0; }
+#app.combatmode #hud .combat-items-more:not([open]) .combat-item-list { display: none; }
+#app.combatmode #hud .spellcluster { container-type: inline-size; }
+#app.combatmode #hud .spellbar { --hud-slot: clamp(36px, calc((100cqw - 55px) / 6), 100px); }
