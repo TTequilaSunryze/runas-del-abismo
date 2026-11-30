@@ -34,6 +34,10 @@ export const EVOLUTIONS: Record<string, EvolutionDef> = Object.fromEntries([
   E({ id: 'a2_nucleo', name: 'Núcleo inestable', cls: 'arquitecto', text: 'Cuando uno de tus nodos caduca o es sustituido, los nodos conectados a él estallan en cadena (6 de daño a los enemigos pegados a cada uno) y desaparecen. Cada nodo estalla una sola vez.' }),
   E({ id: 'a2_viviente', name: 'Fortaleza viviente', cls: 'arquitecto', text: 'Al empezar tu turno, los aliados que estén sobre tu red reciben 4 de escudo.' }),
   E({ id: 'a2_imposible', name: 'Geometría imposible', cls: 'arquitecto', text: 'Puedes mantener 5 nodos y todos ellos se conectan también en diagonal.' }),
+  // Tejedora de Esferas 2.0 (efectos en core/combat/astral.ts; valores provisionales)
+  E({ id: 't2_colisionadora', name: 'Colisionadora', cls: 'esferas', text: 'Tus explosiones de esfera hacen 4 más y apartan una casilla a los enemigos alcanzados (élites y jefes no se mueven).' }),
+  E({ id: 't2_gravitacional', name: 'Gravitacional', cls: 'esferas', text: 'Tus atracciones mueven dos casillas y el daño del Colapso alcanza una casilla más.' }),
+  E({ id: 't2_orbital', name: 'Orbital', cls: 'esferas', text: 'Puedes mantener 4 esferas y, al empezar tu turno, cada esfera pegada a un enemigo le hace 4 de daño (una vez por enemigo).' }),
 ].map((e) => [e.id, e]));
 /** Evoluciones de una clase (en orden de catálogo). */
 export const evolutionsOf = (cls: string): EvolutionDef[] => Object.values(EVOLUTIONS).filter((e) => e.cls === cls);

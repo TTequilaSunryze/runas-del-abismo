@@ -135,6 +135,10 @@ const LOOK: Record<string, [string, string]> = {
   a2_inscripcion: ['rune', 'arcane'], a2_lanza: ['pierce', 'arcane'], a2_bastion: ['hexshield', 'storm'], a2_pulso: ['vortex', 'arcane'],
   a2_sobrecarga: ['bash', 'arcane'], a2_transposicion: ['leap', 'arcane'], a2_ciudadela: ['dome', 'arcane'], a2_sello: ['link', 'arcane'],
   a2_prisma: ['rune', 'gold'], a2_recolocar: ['circle', 'storm'],
+  // Tejedora de Esferas 2.0
+  o2_pulso: ['orbs', 'arcane'], o2_impulso: ['dash', 'shadow'], o2_colapso: ['vortex', 'shadow'], o2_rebote: ['multi', 'arcane'],
+  o2_singularidad: ['vortex', 'blood'], o2_intercambio: ['twin', 'arcane'], o2_fragmentacion: ['rain', 'shadow'], o2_orbita: ['circle', 'shadow'],
+  o2_supernova: ['sun', 'shadow'],
   g_disparo: ['pistol', 'arcane'], g_rebote: ['multi', 'arcane'], g_recarga: ['bullet', 'gold'], g_abanico: ['multi', 'fire'], g_trazadora: ['crosshair', 'arcane'],
   g_rodilla: ['bullet', 'blood'], g_danza: ['whirl', 'arcane'], g_mina: ['mine', 'fire'], g_certero: ['crosshair', 'blood'], g_humo: ['cloud', 'shadow'],
   g_plata: ['bullet', 'ice'], g_gancho: ['link', 'steel'], g_tambor: ['pistol', 'fire'],

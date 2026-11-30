@@ -26,7 +26,7 @@ describe('H3 · el héroe empieza con sus 4 habilidades', () => {
       expect(ids(makeHero({ cls: 'esferas', name: 'x', owner: 'x', routes: ['base'], pos: at, kit: bad }).spells)).toEqual(CLASSES.esferas.base);
   });
   it('la sala pasa la configuración a la partida y queda fija en el héroe', () => {
-    const run = newRun('H3', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: ['base'], kit: KIT }, { owner: 'b', name: 'B', cls: 'zorro', routes: ['base'], kit: ['z_orbe', 'hackeo', 'x', 'y'] }]);
+    const run = newRun('H3', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: ['base'], kit: KIT }, { owner: 'b', name: 'B', cls: 'zorro', routes: ['base'], kit: ['z_orbe', 'hackeo', 'x', 'y'] }], { rhythm: 'classic' });
     expect(run.heroes[0]!.kit).toEqual(KIT);
     expect(run.heroes[1]!.kit).toBeUndefined();
     expect(ids(heroSpec(run.heroes[0]!).spells)).toEqual(KIT);
@@ -42,7 +42,8 @@ describe('H3 · el héroe empieza con sus 4 habilidades', () => {
     expect(ids(heroSpec(old.heroes[0]).spells)).toEqual(CLASSES.arquero.base);
   });
   it('las habilidades aprendidas en la partida se suman a las 4', () => {
-    const run = newRun('H3', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: ['base'], kit: KIT }]);
+    // el kit configurable es de las clases sin rediseñar (expediciones clásicas)
+    const run = newRun('H3', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: ['base'], kit: KIT }], { rhythm: 'classic' });
     run.heroes[0]!.boons.push('t_orbita');
     expect(ids(heroSpec(run.heroes[0]!).spells)).toEqual([...KIT, 't_orbita']);
   });
@@ -89,7 +90,8 @@ describe('H3 · configuración guardada (gratis)', () => {
 
 describe('H3 · Salón de héroes', () => {
   it('el campeón guarda su configuración y la usa; los antiguos usan su kit de ruta', () => {
-    const run = newRun('H3', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: ['base'], kit: KIT }]);
+    // el kit configurable es de las clases sin rediseñar (expediciones clásicas)
+    const run = newRun('H3', 3, [{ owner: 'a', name: 'A', cls: 'esferas', routes: ['base'], kit: KIT }], { rhythm: 'classic' });
     const c = championOf(run, run.heroes[0]!);
     expect(c.kit).toEqual(KIT);
     const back = cleanChampion(JSON.parse(JSON.stringify(c)))!;

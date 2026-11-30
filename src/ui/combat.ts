@@ -11,6 +11,7 @@ import type { ClassId } from '../core/state';
 import { SPELLS } from '../core/classes/spells';
 import { MAG_MAX, SOULS_PER_ARMOR, SOUL_ARMOR, apCost, current, essenceNeed, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
 import { marksOf } from '../core/combat/marks';
+import { ASTRAL, isAstralUnit, maxOrbs, orbsOfOwner } from '../core/combat/astral';
 import { CIRCUIT, fortressBank, geoBonusReady, isCircuitUnit, maxNodes, nodesOf } from '../core/combat/circuits';
 import type { CombatState, Unit } from '../core/state';
 import { OMENS } from '../content/modes';
@@ -412,7 +413,7 @@ function resourceHtml(c: CombatState, me: Unit): string {
     const need = essenceNeed(me), full = me.essence >= need;
     out.push(`<div class="sm res ${full ? 'good' : ''}" ${tip(`Robo de esencia: cada habilidad que acierta da 1 carga. Con ${need}, la siguiente habilidad de daño te cura el 15% (verás un aura rosa).`)}>🦊 Esencia ${'●'.repeat(me.essence)}${'○'.repeat(Math.max(0, need - me.essence))}${full ? ' · ¡la próxima cura!' : ''}</div>`);
   }
-  if (me.kind === 'esferas') {
+  if (me.kind === 'esferas' && !isAstralUnit(me)) {
     const n = marksOf(c, 'sphere', me.id).length, max = me.traits?.includes('poder') ? 5 : 3;
     out.push(`<div class="sm res" ${tip('Esferas oscuras tuyas en el tablero.')}>🔮 Esferas ${n}/${max}</div>`);
   }
@@ -422,6 +423,11 @@ function resourceHtml(c: CombatState, me: Unit): string {
   if (marked.length) out.push(`<div class="sm res bad">☠ Marca de la muerte: ${marked.map((u) => `${esc(u.name.split(' ')[0]!)} guarda ${u.statuses.deathmark!.stacks} (${u.statuses.deathmark!.turns} t.)`).join(' · ')}</div>`);
   if (me.kind === 'acechador') { const n = marksOf(c, 'shadow', me.id).length; if (n) out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
   if (me.magazine !== undefined) { const full = me.magazine >= MAG_MAX; out.push(`<div class="sm res mag ${full ? 'good' : ''}" ${tip(`Cargador arcano: cada disparo suma 1 carga. Con ${MAG_MAX}, el siguiente disparo es un crítico seguro con daño elemental extra y vacía el tambor.`)}>🔫 Cargador ${'●'.repeat(me.magazine)}${'○'.repeat(Math.max(0, MAG_MAX - me.magazine))}${full ? ' · ¡próximo disparo crítico!' : ''}</div>`); }
+  // Tejedora 2.0: esferas y la que caduca antes (leído del motor)
+  if (isAstralUnit(me)) {
+    const os = orbsOfOwner(c, me.id), next = os.length ? Math.min(...os.map((m) => m.turns)) : 0, orbit = os.some((m) => m.sub === 'orbit');
+    out.push(`<div class="sm res" ${tip(`Esferas astrales: no bloquean, duran ${ASTRAL.orbTurns} turnos propios y atraviesan a los enemigos al moverse. Resonancia cinética: si una choca con otra tuya, estallan (${ASTRAL.collision} de daño en la casilla y alrededor).`)}>🔮 Esferas ${os.length}/${maxOrbs(me)}${os.length ? ` · la próxima caduca en ${next} t.` : ''}${orbit ? ' · órbita activa' : ''}</div>`);
+  }
   // Arquitecto 2.0: nodos, duración del que caduca antes, Geometría Bélica y Fortaleza (todo leído del motor)
   if (isCircuitUnit(me)) {
     const ns = nodesOf(c, me.id), geo = geoBonusReady(c, me), fort = fortressBank(me);

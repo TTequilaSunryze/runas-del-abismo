@@ -72,6 +72,13 @@ Reglas:
 | `tests/` | pruebas (`helpers.ts`: `autoplay`, `newRunClassic` para las reglas clásicas) |
 | `FASE_*.md`, `docs/` | especificaciones e informes de cada fase |
 
+## Skills del proyecto
+
+`.claude/skills/threejs-*`: skills de Three.js de [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills)
+(MIT, licencia en `.claude/skills/THREEJS_SKILLS_LICENSE`; copiadas del commit `0e18186`). Úsalas siempre que el trabajo
+toque WebGL/Three.js: escenas, modelos glTF, shaders, posprocesado, rendimiento de GPU o fondos 3D. El tablero actual es
+Canvas 2D y no depende de Three.js: no lo introduzcas sin que se pida.
+
 ## Pruebas
 
 - Los tests que dependen de las reglas clásicas usan `newRunClassic` (sin el ritmo nuevo, el equipamiento ni las runas

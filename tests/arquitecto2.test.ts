@@ -245,7 +245,7 @@ describe('habilidades avanzadas', () => {
 describe('runas exclusivas', () => {
   const withRunes = (sr: Record<string, { mod?: string; tf?: string }>) => (h: HeroSave): void => { h.skillRunes = sr; };
   it('las 9 son exclusivas del Arquitecto y de su habilidad', () => {
-    const ex = Object.values(RUNES2).filter((r) => r.category === 'exclusive');
+    const ex = Object.values(RUNES2).filter((r) => r.category === 'exclusive' && r.classes?.includes('arquitecto'));
     expect(ex).toHaveLength(9);
     for (const r of ex) {
       expect(runeProblem(r, SPELLS[r.spells![0]!], 'arquitecto')).toBeNull();
@@ -326,7 +326,7 @@ describe('evoluciones', () => {
   it('se eligen tras los jefes (sin repetir, como mucho 2) y la elección es idempotente', () => {
     const run = arqRun(), h = run.heroes[0]!;
     offerBossReward(run, h);
-    expect(h.evoOffer).toEqual(Object.keys(EVOLUTIONS));
+    expect(h.evoOffer).toEqual(Object.keys(EVOLUTIONS).filter((id) => EVOLUTIONS[id]!.cls === 'arquitecto'));
     expect(metaAction(run, 'a', { a: 'evolve', idx: 0 })).toBeNull();
     expect(h.evolutions).toEqual(['a2_nucleo']);
     expect(metaAction(run, 'a', { a: 'evolve', idx: 0 })).toMatch(/pendiente/);

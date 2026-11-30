@@ -31,6 +31,14 @@ export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
     trait: 'circuitos',
     passive: { name: 'Geometría Bélica', icon: '🔶', text: 'Al empezar tu turno sobre tu red o junto a uno de tus nodos: +4 de escudo. La primera activación de tu red en cada turno tiene +2 a su efecto principal.' },
   },
+  esferas: {
+    cls: 'esferas',
+    start: ['o2_pulso', 'o2_impulso', 'o2_colapso'],
+    learnable: ['o2_rebote', 'o2_singularidad', 'o2_intercambio', 'o2_fragmentacion', 'o2_orbita', 'o2_supernova'],
+    maxSkills: 6,
+    trait: 'astral',
+    passive: { name: 'Resonancia cinética', icon: '🔮', text: 'Si una de tus esferas choca con otra tuya, las dos se consumen y estallan: 12 de daño a los enemigos de la casilla de impacto y de las adyacentes.' },
+  },
 };
 
 /** Rediseño que usa el héroe, si lo tiene. */
