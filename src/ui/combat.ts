@@ -1,3 +1,4 @@
+import './combatHud.css';
 import { aimProblem, aimRange } from '../render/targeting';
 // Pantalla de combate: tablero, orden de iniciativa, barra de hechizos y registro.
 import { CLASSES, PLAYABLE } from '../core/classes/classes';
@@ -236,18 +237,22 @@ function installCamera(st: HTMLElement): void {
 interface LogWin { x: number; y: number; w: number; h: number; op: number; tab: 'all' | 'c' | 'g' }
 const LOGWIN_KEY = 'rda_logwin';
 const logWin: LogWin = (() => {
-  const def: LogWin = { x: -1, y: -1, w: 380, h: 250, op: 1, tab: 'all' };
+  const def: LogWin = { x: -1, y: -1, w: -1, h: -1, op: 1, tab: 'all' };
   try { const v = JSON.parse(store.get(LOGWIN_KEY) ?? 'null') as Partial<LogWin> | null; return v ? { ...def, ...v, op: Math.max(0.25, Math.min(1, Number(v.op) || def.op)) } : def; } catch { return def; }
 })();
+let logSize = { w: 0, h: 0 };
 const saveLogWin = (): void => store.set(LOGWIN_KEY, JSON.stringify(logWin));
-/** Coloca la ventana del registro (por defecto, abajo a la izquierda encima de la barra) sin dejarla fuera de la pantalla. */
+/** Coloca la ventana del registro (por defecto, a la derecha encima de la barra) sin dejarla fuera de la pantalla. */
 function placeLogWin(): void {
   const w = document.getElementById('clogwin');
   if (!w) return;
   const top = parseFloat(getComputedStyle(ui.root).getPropertyValue('--ctop')) || 48, hud = parseFloat(getComputedStyle(ui.root).getPropertyValue('--chud')) || 120;
-  const W = Math.min(logWin.w, innerWidth - 16), H = Math.min(logWin.h, innerHeight - top - hud - 16);
-  const x = logWin.x < 0 ? 8 : Math.max(0, Math.min(innerWidth - W, logWin.x));
-  const y = logWin.y < 0 ? innerHeight - hud - H - 8 : Math.max(top, Math.min(innerHeight - 40, logWin.y));
+  const rail = Math.max(224, Math.min(400, Math.round(innerWidth * .21)));
+  const W = Math.min(logWin.w > 0 ? logWin.w : rail - 16, innerWidth - 24);
+  const H = Math.min(logWin.h > 0 ? logWin.h : Math.round(innerHeight * .29), Math.max(120, innerHeight - top - hud - 32));
+  logSize = { w: W, h: H };
+  const x = logWin.x < 0 ? innerWidth - W - 14 : Math.max(0, Math.min(innerWidth - W, logWin.x));
+  const y = logWin.y < 0 ? innerHeight - hud - H - 24 : Math.max(top, Math.min(innerHeight - 40, logWin.y));
   Object.assign(w.style, { left: `${x}px`, top: `${y}px`, width: `${W}px`, height: `${H}px` });
   w.style.setProperty('--lop', String(logWin.op));
 }
@@ -267,7 +272,7 @@ function installLogWin(w: HTMLElement): void {
   });
   head.addEventListener('pointerup', () => { if (drag) { drag = null; saveLogWin(); } });
   // tamaño: el navegador lo cambia con el asa de la esquina (CSS resize); se guarda al soltar
-  new ResizeObserver(() => { if (!w.offsetWidth) return; const r = w.getBoundingClientRect(); if (Math.abs(r.width - logWin.w) > 2 || Math.abs(r.height - logWin.h) > 2) { logWin.w = Math.round(r.width); logWin.h = Math.round(r.height); saveLogWin(); } }).observe(w);
+  new ResizeObserver(() => { if (!w.offsetWidth) return; const r = w.getBoundingClientRect(); if (Math.abs(r.width - logSize.w) > 2 || Math.abs(r.height - logSize.h) > 2) { logWin.w = Math.round(r.width); logWin.h = Math.round(r.height); saveLogWin(); } }).observe(w);
   w.querySelector<HTMLInputElement>('#logop')!.addEventListener('input', (e) => { logWin.op = Number((e.target as HTMLInputElement).value) / 100; w.style.setProperty('--lop', String(logWin.op)); saveLogWin(); });
 }
 /** Cambia la pestaña del registro (todo, combate o grupo). */
@@ -297,10 +302,11 @@ export function combatScreen(events: GameEvent[]): void {
     ui.root.innerHTML = `<div id="info" class="bar cinfo hud-frame"></div>
       <div class="cgrid"><div class="stage" id="cstage"><canvas id="cv"></canvas><div id="toast" class="casttoast"></div>
         <div class="czoom"><button class="sq" data-act="zoom" data-id="-1" ${tip('Alejar (rueda del ratón)')}>−</button><button class="sq zl" data-act="zoom" data-id="0" ${tip('Encuadre normal')}><span id="zoomlbl">100%</span></button><button class="sq" data-act="zoom" data-id="1" ${tip('Acercar (rueda del ratón). Con zoom, arrastra con el botón central o con Alt + clic para mover la vista.')}>+</button></div></div>
-      <aside class="cside"><div class="cbox cturns hud-frame"><div class="cboxh">⏳ <span id="rnd" class="dim sm"></span></div><div id="init" class="timeline"></div></div>
+      <aside class="cside"><div class="cbox cturns hud-frame"><div class="cboxh hud-heading">Orden de iniciativa</div><div id="init" class="timeline"></div></div>
       ${isTraining(run) ? '<div class="cbox trainbox"><div class="cboxh">🧪 Laboratorio</div><div id="train"></div></div>' : ''}</aside>
+      <section id="enemy-intent" class="hud-frame" aria-label="Intención enemiga"></section>
       <nav class="crail"><button class="sq" id="logbtn" data-act="togglelog" ${tip('<b>Registro</b><div class="sm">Combate y novedades del grupo. Arrastra la ventana por su cabecera, cambia su tamaño desde la esquina y su opacidad con la barra.</div>')} aria-label="Registro">📜</button></nav></div>
-      <div id="clogwin" class="cwin clogbox hud-frame"><div class="cwinh"><span class="cwint">📜 Registro</span><span class="ltabs" id="ltabs"></span><span class="grow"></span><label class="lop" ${tip('Opacidad de la ventana')}>◐<input id="logop" type="range" min="25" max="100" value="${Math.round(logWin.op * 100)}"></label><button class="sq" data-act="togglelog" ${tip('Cerrar (el botón 📜 la vuelve a abrir)')}>✕</button></div><div id="log" class="clog"></div></div>
+      <div id="clogwin" class="cwin clogbox hud-frame"><div class="cwinh"><span class="cwint">${combatIcon('libro_abierto')} Registro de combate</span><span class="grow"></span><button class="sq" data-act="togglelog" ${tip('Cerrar (el botón 📜 la vuelve a abrir)')}>✕</button></div><div class="combat-log-tools"><div class="ltabs" id="ltabs"></div><label class="lop" ${tip('Opacidad de la ventana')}>◐<input id="logop" type="range" min="25" max="100" value="${Math.round(logWin.op * 100)}"></label></div><div id="log" class="clog"></div></div>
       <div id="uinspect" class="cwin uinspect hud-frame"></div>
       <div id="hud" class="dhud hud-frame"></div>`;
     ui.board?.destroy();
@@ -355,43 +361,59 @@ export function combatScreen(events: GameEvent[]): void {
     // Fase 1.1: aviso visible mientras se juega con un experimento de vida enemiga (el ritmo nuevo ya no es experimento)
     + (run.exp && run.exp.id !== 'A' ? ` · 🧪 Exp. ${run.exp.id}` : '');
   const owners = new Set(c.units.filter((u) => u.team === 'hero' && u.owner && u.hp > 0).map((u) => u.owner));
-  document.getElementById('info')!.innerHTML = `${run.arena ? '' : blessingBar(run)}<b>${kind}</b><span class="dim sm">${run.arena ? '' : `Zona ${run.zone + 1} · sala ${run.step + 1}/${run.map.length} · `}ronda ${c.round}${c.biome ? ` · ${esc(c.biome)}` : ''}</span>${goalHtml(c)}${c.round >= 30 ? `<span class="bad sm" ${tip('Muerte súbita: el Abismo consume a todos al empezar su turno (5% de la vida máxima por cada ronda desde la 30).')}>☠ El Abismo consume</span>` : c.round >= 26 ? `<span class="bad sm">☠ ronda 30: muerte súbita</span>` : ''}${c.round >= 20 ? `<span class="bad sm" ${tip('Desde la ronda 20 nadie se regenera ni recibe escudos automáticos, y los pilares dejan de curar.')}>⌛ Sin regeneración</span>` : c.round >= 16 ? `<span class="dim sm">⌛ ronda 20: fin de regeneración</span>` : ''}${(c.marks ?? []).some((m) => m.kind === 'omen') ? `<span class="bad sm" ${tip('El jefe ha marcado casillas en rojo: estallan al empezar su próximo turno. Salid de ellas (o cubríos tras un obstáculo si es una línea).')}>⚠ Ataque anunciado</span>` : ''}${omenDef ? `<span class="pill sm omen" ${tip(`<b>${omenDef.icon} ${esc(omenDef.name)}</b><div class="sm">${esc(omenDef.text)}</div>`)}>${omenDef.icon} ${esc(omenDef.name)}</span>` : ''}
+  document.getElementById('info')!.innerHTML = `<div class="combat-brand"><img src="${import.meta.env.BASE_URL}icons/runa_cristal.png" alt=""><strong>Runas del Abismo</strong></div><div class="combat-location"><strong>${esc(ZONES[run.zone]?.name ?? kind)}</strong><span class="sm">${run.arena ? '' : `Zona ${run.zone + 1} · sala ${run.step + 1}/${run.map.length} · `}ronda ${c.round}${c.biome ? ` · ${esc(c.biome)}` : ''}</span></div><div class="combat-notices">${run.arena ? '' : blessingBar(run)}<span class="combat-kind">${kind}</span>${goalHtml(c)}${c.round >= 30 ? `<span class="bad sm" ${tip('Muerte súbita: el Abismo consume a todos al empezar su turno (5% de la vida máxima por cada ronda desde la 30).')}>☠ El Abismo consume</span>` : c.round >= 26 ? `<span class="bad sm">☠ ronda 30: muerte súbita</span>` : ''}${c.round >= 20 ? `<span class="bad sm" ${tip('Desde la ronda 20 nadie se regenera ni recibe escudos automáticos, y los pilares dejan de curar.')}>⌛ Sin regeneración</span>` : c.round >= 16 ? `<span class="dim sm">⌛ ronda 20: fin de regeneración</span>` : ''}${(c.marks ?? []).some((m) => m.kind === 'omen') ? `<span class="bad sm" ${tip('El jefe ha marcado casillas en rojo: estallan al empezar su próximo turno. Salid de ellas (o cubríos tras un obstáculo si es una línea).')}>⚠ Ataque anunciado</span>` : ''}${omenDef ? `<span class="pill sm omen" ${tip(`<b>${omenDef.icon} ${esc(omenDef.name)}</b><div class="sm">${esc(omenDef.text)}</div>`)}>${omenDef.icon} ${esc(omenDef.name)}</span>` : ''}
     <span class="turn ${myTurn || c.deploy ? 'mine' : ''}">${c.deploy ? 'COLOCACIÓN' : c.over ? (c.over === 'win' ? '¡Victoria!' : 'Derrota') : myTurn ? 'TU TURNO' : cur ? `Turno de ${esc(cur.name)}` : ''}</span><span id="clock" class="dim">${left && !c.over ? `${left}s` : ''}</span>
     ${ui.notice ? `<span class="bad">${esc(ui.notice)}</span>` : ''}${!s.t.connected() ? '<span class="bad">⚠ Conexión perdida: reconectando…</span>' : !s.hostPresent() ? '<span class="bad">Anfitrión desconectado: partida en pausa</span>' : ''}
     ${c.deploy ? `<span class="sm">Elige una de las casillas de inicio azules · listos ${c.deploy.ready.length}/${owners.size}</span>${s.isHost && c.deploy.ready.length ? '<button class="mini" data-act="readyall">Empezar ya</button>' : ''}` : ''}
-    ${s.isHost && cur && !cur.ai && !myTurn && !c.over ? '<button class="mini" data-act="skip">Pasar su turno</button>' : ''}<span class="grow"></span>${sysButtons()}`;
+    ${s.isHost && cur && !cur.ai && !myTurn && !c.over ? '<button class="mini" data-act="skip">Pasar su turno</button>' : ''}</div><div class="combat-controls">${sysButtons(true)}</div>`;
   // orden de turnos: miniaturas con la apariencia actual; clic = ficha completa de la unidad
   const heroIdx = new Map(c.units.filter((u) => u.team === 'hero' && u.summoner === undefined).map((u, i) => [u.id, i]));
+  renderEnemyIntent(c, me, heroIdx, cur);
   const mineTeam = me?.team ?? 'hero';
-  document.getElementById('rnd')!.textContent = `ronda ${c.round}`;
   paintLab();
-  document.getElementById('init')!.innerHTML = c.order.map((id) => getUnit(c, id)!).filter((u) => u && u.hp > 0)
+  const timeline = document.getElementById('init')!;
+  const initiativeScroll = timeline.scrollTop;
+  const previousActive = timeline.querySelector('.tl.on')?.getAttribute('data-id');
+  timeline.innerHTML = c.order.map((id) => getUnit(c, id)!).filter((u) => u && u.hp > 0)
     .map((u) => { const tot = Math.max(u.maxHp, u.hp + u.shield); const pct = Math.max(0, Math.min(100, (u.hp / tot) * 100)); const spct = (u.shield / tot) * 100; const ally = u.team === mineTeam;
       const sts = Object.entries(u.statuses).filter(([, v]) => v) as Array<[StatusKind, { turns: number; stacks: number }]>;
       return `<div class="tl ${cur?.id === u.id ? 'on' : ''} ${ally ? 'ally' : 'foe'} ${u.id === me?.id ? 'isme' : ''} ${u.rank === 'elite' || u.ai === 'boss' ? 'big' : ''} ${inspectId === u.id ? 'insp' : ''}" data-act="uinspect" data-id="${u.id}" ${tip(`<b>${esc(u.name)}</b><div class="sm">${u.hp}/${u.maxHp} PV${u.shield ? ` · 🛡 ${u.shield}` : ''} · iniciativa ${u.initiative}</div><div class="sm"><span class="lap">${u.ap} PA</span> · <span class="lmp">${u.mp} PM</span> · armadura ${Math.floor(u.armor)}</div>${sts.map(([k, v]) => `<div class="sm">${statusGi(k)} ${esc(STATUS_NAME[k] ?? k)}${v.stacks > 1 && STATUSES[k]?.stack === 'add' ? ` ×${v.stacks}` : ''} (${v.turns} t.)</div>`).join('')}${(u.traits ?? []).map((t) => TRAIT_TEXT[t] ? `<div class="sm dim">${esc(TRAIT_TEXT[t]!)}</div>` : '').join('')}<div class="sm dim">Clic: ficha completa</div>`)}>
         <img src="${unitThumb(u, heroIdx.get(u.id) ?? 0)}" alt=""><span class="tlini" ${tip('Iniciativa: ordena la cola de turnos. La cola alterna un aliado y un enemigo, empezando por la iniciativa más alta.')}>${u.initiative}</span><i class="tlhp"><b style="width:${pct}%"></b>${u.shield ? `<s style="left:${pct}%;width:${spct}%"></s>` : ''}</i>${sts.length ? `<span class="tlst">${sts.slice(0, 4).map(([k]) => statusGi(k)).join('')}</span>` : ''}<span class="tln">${esc(u.name.split(' ')[0]!)}</span>${u.id === me?.id ? '<span class="tlme">TÚ</span>' : ''}</div>`; }).join('');
-  // barra inferior al estilo Dofus: corazón de vida, PA y PM, hechizos, objetos y botón de turno
+  timeline.scrollTop = initiativeScroll;
+  if (cur && previousActive !== String(cur.id)) {
+    const active = timeline.querySelector('.tl.on');
+    if (active) {
+      const row = active.getBoundingClientRect(), viewport = timeline.getBoundingClientRect();
+      if (row.bottom > viewport.bottom) timeline.scrollTop += row.bottom - viewport.bottom + 6;
+      else if (row.top < viewport.top) timeline.scrollTop -= viewport.top - row.top + 6;
+    }
+  }
+  // Ficha, habilidades, recursos de clase y acciones de combate.
   const deploying = !!c.deploy;
   const ready = deploying && c.deploy!.ready.includes(s.myId);
   const endBtn = deploying
-    ? `<button class="pri endturn ${ready ? 'done' : 'glow'}" data-act="deployready" ${ready || !me ? 'disabled' : ''}>${ready ? '✔ Listo' : '¡Listo!'}<small>(E)</small></button>`
-    : `<button class="pri endturn ${myTurn ? 'glow' : ''}" data-act="end" ${myTurn ? '' : 'disabled'}>${myTurn ? 'Pasar turno' : 'Esperando…'}<small>(E)</small></button>`;
+    ? `<button class="pri endturn ${ready ? 'done' : 'glow'}" data-act="deployready" ${ready || !me ? 'disabled' : ''}><span class="combat-action-glyph" aria-hidden="true">${combatIcon('espada_runica')}</span>${ready ? '✔ Listo' : '¡Listo!'}<small>(E)</small></button>`
+    : `<button class="pri endturn ${myTurn ? 'glow' : ''}" data-act="end" ${myTurn ? '' : 'disabled'}><span class="combat-action-glyph" aria-hidden="true">⚔</span>${myTurn ? 'Pasar turno' : 'Esperando…'}<small>(E)</small></button>`;
   const aimed = me && board.sel ? spellOf(me, board.sel) : undefined;
   const itemButtons = me?.spells.filter((sp) => sp.charges !== undefined).map((sp) => {
     const d = spellOf(me, sp.id)!;
     const off = !myTurn || (sp.charges ?? 0) <= 0 || me.hp <= 0;
-    return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}>${spellIcon(d, false)}<span class="cost free">0</span><span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`;
+    return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}>${spellIcon(d, false)}<span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`;
   }).join('') ?? '';
   const hud = document.getElementById('hud')!;
   hud.classList.toggle('pixel-combat-hud', !!me);
   hud.classList.toggle('metamorph-hud', !!me && isMetamorph(me));
   hud.dataset.class = me?.kind ?? '';
+  const scrollable = ['.spellbar', '.combat-resource', '.hud-items'];
+  const scrollPositions = scrollable.map((selector) => {
+    const element = hud.querySelector(selector);
+    return [element?.scrollLeft ?? 0, element?.scrollTop ?? 0] as const;
+  });
   hud.innerHTML = me
-    ? `<div class="dme pixelhero hud-inset"><span class="hud-portrait"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}></span><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}${healthPreview(c, me, board, myTurn)}<span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
-      <div class="dvital" hidden>${heartSvg(me.hp, me.maxHp, me.shield)}<div class="apmp"><span class="star" ${tip('Puntos de acción: se gastan al lanzar hechizos.')}>${starSvg(me.ap)}</span><span class="dia" ${tip('Puntos de movimiento: cada casilla cuesta 1.')}>${diaSvg(me.mp)}</span></div></div>
-      <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : specialtyPanel(c, me, board, myTurn)}
+    ? `<div class="dme pixelhero hud-inset"><span class="hud-portrait" data-act="uinspect" data-id="${me.id}"><img class="dport" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}></span><div class="dmeinfo"><b>${esc(me.name)}</b><div class="combat-class-name">${esc(CLASSES[me.kind as ClassId]?.name ?? me.name)}</div><div class="pixelhero-vitals">${healthPreview(c, me, board, myTurn)}<div class="pixelhero-points"><span class="lap" ${tip('Puntos de acción')}>${combatIcon('runa_cian')} ${me.ap} PA</span><span class="lmp" ${tip('Puntos de movimiento')}>${combatIcon('botas')} ${me.mp} PM</span><span class="lsh" ${tip('Escudo')}>${combatIcon('escudo')} ${me.shield} ESC</span></div></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
+      <div class="spellcluster">
       ${aimed && me && myTurn && !deploying ? `<div class="row sm"><span>${esc(aimed.name)}${aimed.special === 'a2move' ? (board.tactical.anchor ? ' · Elige destino' : ' · Elige un nodo propio') : ''} · ${apCost(me, aimed.id, c)} PA · ${aimed.special === 'implode' ? 'Semillas propias' : aimed.range[1] ? 'Alcance ' + aimed.range[0] + '–' + aimRange(me, mutationSpell(me, aimed)) : 'Sobre ti'}</span><button class="mini" data-act="tacticalcancel">Cancelar (Esc)</button></div>` : ''}
-      <div class="spellbar hud-inset">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = mutationSpell(me, spellOf(me, sp.id)!); const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const blocked = d.special === 'a2move' && !nodesOf(c, me.id).some((n) => !aimProblem(c, me, d, n.pos, {}));
+      <div class="spellbar" aria-label="Habilidades">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = mutationSpell(me, spellOf(me, sp.id)!); const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const blocked = d.special === 'a2move' && !nodesOf(c, me.id).some((n) => !aimProblem(c, me, d, n.pos, {}));
         const stepUnready = d.id === 'z2_nueve_caminos' && me.alchemy2?.kitsuneReady !== c.round + ':' + c.turn;
         const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0 || blocked || stepUnready;
         // Corte de Guadaña: el icono cambia de color con la carga (gris → violeta → magenta con almas)
@@ -399,10 +421,13 @@ export function combatScreen(events: GameEvent[]): void {
         const chgTip = chg >= 0 ? `<div class="sm" style="color:#d88bff">Carga ${chg}/3: +${scytheBonus(me)} de daño</div>` : '';
         return `<button class="sbtn ${board.sel === d.id ? 'on' : ''} ${sp.cd > 0 ? 'cd' : ''} ${chg >= 0 ? `chg${chg}` : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `${chgTip}${sp.cd > 0 ? `<div class="sm bad">Disponible en ${sp.cd} turno(s)</div>` : ''}${d.perTurn ? `<div class="sm ${spent ? 'bad' : 'dim'}">Usado ${sp.uses ?? 0}/${d.perTurn} este turno</div>` : ''}${sp.free ? '<div class="sm good">¡Gratis tras rematar!</div>' : ''}`))}>
           <kbd>${i + 1}</kbd>${spellIcon(d, false)}<span class="cost ${sp.free ? 'free' : ''}">${cost}</span>${d.perTurn ? `<span class="uses">${(d.perTurn - (sp.uses ?? 0))}/${d.perTurn}</span>` : ''}${sp.cd > 0 ? `<span class="cdn">${sp.cd}</span>` : ''}<small>${esc(d.name)}</small></button>`; }).join('')}
-      ${'<span class="sbtn hud-empty-slot" aria-hidden="true"></span>'.repeat(Math.max(0, 6 - me.spells.filter((sp) => sp.charges === undefined).length))}</div>
+      ${'<span class="sbtn hud-empty-slot" aria-hidden="true">◇</span>'.repeat(Math.max(0, 6 - me.spells.filter((sp) => sp.charges === undefined).length))}</div>
       </div>
-      <div class="dend hud-inset">${itemButtons ? `<div class="hud-items" aria-label="Consumibles">${itemButtons}</div>` : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="hud-ping-glyph" aria-hidden="true">📍</span><small>Señalar (G)</small></button>${endBtn}</div>`
+      <div class="combat-resource">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : specialtyPanel(c, me, board, myTurn)}
+      ${resourceModule(c, me)}</div>
+      <div class="dend">${itemButtons ? `<div class="hud-items" aria-label="Consumibles">${itemButtons}</div>` : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="combat-action-glyph" aria-hidden="true">⚑</span><small>Señalar (G)</small></button>${endBtn}</div>`
     : '<span class="dim">Estás como espectador en este combate.</span>';
+  scrollable.forEach((selector, i) => hud.querySelector(selector)?.scrollTo(...scrollPositions[i]!));
   // salas creadas: texto al entrar (cada jugador lo cierra por su cuenta)
   const introKey = c.story?.intro ? `${run.code}:${run.step}:${run.zone}:${c.story.title}` : '';
   document.getElementById('intromodal')?.remove();
@@ -429,20 +454,7 @@ export function combatScreen(events: GameEvent[]): void {
   applyView();
 }
 
-/** Corazón de vida al estilo Dofus: se vacía de arriba abajo; el escudo, como borde azul. */
-function heartSvg(hp: number, max: number, shield: number): string {
-  const pct = Math.max(0, Math.min(1, hp / max));
-  const y = 4 + (1 - pct) * 40;
-  return `<div class="heart" ${tip(`Vida ${hp}/${max}${shield ? ` · escudo ${shield}` : ''}`)}><svg viewBox="0 0 48 46"><defs><clipPath id="hclip"><path d="M24 44 C10 34 2 26 2 15 C2 7 8 2 14.5 2 C19 2 22 4.5 24 8 C26 4.5 29 2 33.5 2 C40 2 46 7 46 15 C46 26 38 34 24 44Z"/></clipPath></defs>
-    <path d="M24 44 C10 34 2 26 2 15 C2 7 8 2 14.5 2 C19 2 22 4.5 24 8 C26 4.5 29 2 33.5 2 C40 2 46 7 46 15 C46 26 38 34 24 44Z" fill="#2a0c10"/>
-    <rect clip-path="url(#hclip)" x="0" y="${y.toFixed(1)}" width="48" height="46" fill="url(#hgrad)"/><defs><linearGradient id="hgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6a"/><stop offset="1" stop-color="#a0101e"/></linearGradient></defs>
-    <path d="M24 44 C10 34 2 26 2 15 C2 7 8 2 14.5 2 C19 2 22 4.5 24 8 C26 4.5 29 2 33.5 2 C40 2 46 7 46 15 C46 26 38 34 24 44Z" fill="none" stroke="${shield ? '#7ad0ff' : '#f2d2a0'}" stroke-width="${shield ? 3 : 2}"/>
-    <ellipse cx="14" cy="12" rx="5" ry="3" fill="#fff" opacity=".25"/></svg><span class="hv"><b>${hp}</b><small>/${max}</small>${shield ? `<em>🛡${shield}</em>` : ''}</span></div>`;
-}
-const starSvg = (n: number): string => `<svg viewBox="0 0 40 40"><path d="M20 2 L25 14 L38 15 L28 24 L31 37 L20 30 L9 37 L12 24 L2 15 L15 14Z" fill="#2f7fe0" stroke="#bfe0ff" stroke-width="2" stroke-linejoin="round"/></svg><b>${n}</b><small>PA</small>`;
-const diaSvg = (n: number): string => `<svg viewBox="0 0 40 40"><path d="M20 2 L37 20 L20 38 L3 20Z" fill="#3fae4a" stroke="#d2ffc8" stroke-width="2" stroke-linejoin="round"/></svg><b>${n}</b><small>PM</small>`;
-
-/** Recursos propios de cada clase, a la vista: Esencia, Esferas, Almas, Furia y Marcas de la muerte. */
+/** Estado de los recursos de la clase, también para partidas con las reglas clásicas. */
 function resourceHtml(c: CombatState, me: Unit): string {
   const out: string[] = [];
   if (me.kind === 'esferas' && !isAstralUnit(me)) {
@@ -452,7 +464,7 @@ function resourceHtml(c: CombatState, me: Unit): string {
   if (me.fury !== undefined) out.push(`<div class="sm res fury" ${tip('Furia: +20 al golpear, +10 al recibir daño. Cada 40: +1 de daño (máx. +2); cada 20: +6% de crítico. Si pasas un turno sin atacar ni recibir daño, pierdes 20.')}>🔥 Furia <span class="fbar"><i style="width:${me.fury}%"></i></span> ${me.fury}/100 · +${furyPower(me)} daño · +${furyCrit(me)}% crít.</div>`);
   const marked = c.units.filter((u) => u.hp > 0 && u.statuses.deathmark?.from === me.id);
   if (marked.length) out.push(`<div class="sm res bad">☠ Marca de la muerte: ${marked.map((u) => `${esc(u.name.split(' ')[0]!)} guarda ${u.statuses.deathmark!.stacks} (${u.statuses.deathmark!.turns} t.)`).join(' · ')}</div>`);
-  if (me.kind === 'acechador' && !isEchoUnit(me)) { const n = marksOf(c, 'shadow', me.id).length; if (n) out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
+  if (me.kind === 'acechador' && !isEchoUnit(me)) { const n = marksOf(c, 'shadow', me.id).length; out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
   if (me.magazine !== undefined) { const full = me.magazine >= MAG_MAX; out.push(`<div class="sm res mag ${full ? 'good' : ''}" ${tip(`Cargador arcano: cada disparo suma 1 carga. Con ${MAG_MAX}, el siguiente disparo es un crítico seguro con daño elemental extra y vacía el tambor.`)}>🔫 Cargador ${'●'.repeat(me.magazine)}${'○'.repeat(Math.max(0, MAG_MAX - me.magazine))}${full ? ' · ¡próximo disparo crítico!' : ''}</div>`); }
   // Pistolero 2.0: tambor en orden (la primera se dispara antes), siguiente fusión y selección rápida de munición
   // Tejedora 2.0: esferas y la que caduca antes (leído del motor)
@@ -507,7 +519,7 @@ function healthPreview(c: CombatState, me: Unit, board: Board, myTurn: boolean):
   const max = Math.max(1, me.maxHp);
   const remaining = Math.max(0, Math.min(me.hp, me.hp - (option?.cost ?? 0)));
   const percent = (v: number): number => Math.max(0, Math.min(100, v / max * 100));
-  return `<i class="hud-health"><em style="width:${percent(remaining)}%"></em>${option ? `<span class="mutation-loss" style="left:${percent(remaining)}%;width:${percent(me.hp) - percent(remaining)}%"></span>` : ''}</i>
+  return `<div class="combat-health">${combatIcon('corazon')}<div class="hud-health"><em style="width:${percent(remaining)}%"></em>${option ? `<span class="mutation-loss" style="left:${percent(remaining)}%;width:${percent(me.hp) - percent(remaining)}%"></span>` : ''}<b>${me.hp} / ${me.maxHp} PV</b></div></div>
     ${option ? `<span class="mutation-after">Después · ${remaining}/${me.maxHp} PV</span>` : ''}`;
 }
 
@@ -588,4 +600,44 @@ function drumPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
         ${ammo.length || (slotMode && ui.ammoSlot >= 0) ? '<button class="drum-clear" type="button" data-act="ammoclear" aria-label="Borrar selección">×</button>' : ''}</div>
     </div>
   </section>`;
+}
+
+function combatIcon(id: string): string {
+  return `<img class="combat-icon" src="${import.meta.env.BASE_URL}icons/${id}.png" alt="">`;
+}
+
+/** Solo se muestran amenazas anunciadas en el estado compartido de la partida. */
+function renderEnemyIntent(c: CombatState, me: Unit | undefined, heroIdx: Map<number, number>, cur: Unit | undefined): void {
+  const panel = document.getElementById('enemy-intent')!;
+  const enemies = c.units.filter((u) => u.hp > 0 && u.team !== (me?.team ?? 'hero'));
+  const spell = (u: Unit): string | undefined => u.catacomb?.intent?.spell ?? u.forest?.intent?.spell ?? u.ash?.intent ?? u.abisal?.intent?.spell;
+  const enemy = enemies.find((u) => u.id === inspectId) ?? enemies.find((u) => spell(u)) ?? enemies.find((u) => u.id === cur?.id) ?? enemies[0];
+  const title = `<h2 class="hud-heading">${combatIcon('calavera')} Intención enemiga</h2>`;
+  if (!enemy) { panel.innerHTML = title + '<p class="dim">No quedan enemigos activos.</p>'; return; }
+  const id = spell(enemy);
+  const def = id ? SPELLS[id] : undefined;
+  const targetId = enemy.abisal?.intent?.target ?? enemy.forest?.intent?.target;
+  const target = targetId === undefined ? undefined : getUnit(c, targetId);
+  const cells = (c.marks ?? []).filter((m) => m.owner === enemy.id && (m.kind.endsWith('-intent') || m.kind === 'omen'));
+  const damage = [...new Set(cells.flatMap((m) => m.dmg === undefined ? [] : [m.dmg]))];
+  panel.innerHTML = `${title}<div class="intent-unit"><button class="hud-portrait" data-act="uinspect" data-id="${enemy.id}" aria-label="Ficha de ${esc(enemy.name)}"><img src="${unitThumb(enemy, heroIdx.get(enemy.id) ?? 0)}" alt=""></button>
+    <div><strong>${esc(enemy.name)}</strong><p class="${def ? 'bad' : 'dim'}">${def ? esc(def.name) : 'Sin ataque anunciado'}</p>${target ? `<p>Objetivo · ${esc(target.name)}</p>` : ''}${damage.length ? `<p>Daño de la marca · ${damage.join(' / ')}</p>` : ''}</div></div>
+    ${cells.length ? `<div class="intent-cells">${cells.slice(0, 8).map(() => '<i aria-hidden="true"></i>').join('')}<span>${cells.length} casillas marcadas</span></div>` : ''}`;
+}
+
+/** El panel reutiliza los contadores del motor, también para las clases clásicas. */
+function resourceModule(c: CombatState, me: Unit): string {
+  const details = resourceHtml(c, me);
+  const astral = isAstralUnit(me);
+  const circuit = isCircuitUnit(me);
+  if (circuit || astral || me.kind === 'esferas' || me.kind === 'arquitecto') {
+    const count = circuit ? nodesOf(c, me.id).length : astral ? orbsOfOwner(c, me.id).length
+      : marksOf(c, me.kind === 'esferas' ? 'sphere' : 'glyph', me.id).length;
+    const cap = circuit ? maxNodes(me) : astral ? maxOrbs(me) : me.kind === 'esferas' ? (me.traits?.includes('poder') ? 5 : 3) : 6;
+    const label = circuit ? 'Nodos' : me.kind === 'arquitecto' ? 'Glifos' : 'Esferas';
+    return `<section class="class-mechanic hud-frame combat-charges"><h2 class="hud-heading">${label}</h2>
+      <div class="combat-pips" aria-label="${count} de ${cap}">${Array.from({ length: cap }, (_, i) => `<i class="${i < count ? 'filled' : ''}" aria-hidden="true"></i>`).join('')}</div>
+      <b>${count} / ${cap} activos</b>${details}</section>`;
+  }
+  return details ? `<div class="combat-resource-details">${details}</div>` : '';
 }
