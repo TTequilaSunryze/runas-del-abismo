@@ -154,7 +154,8 @@ export interface SpellDef {
   /** Runas: daño extra contra objetivos con estos estados */
   runeBonusVs?: Array<{ kind: StatusKind; dmg: number }>;
   /** Runas: efectos de combate que ejecuta core/combat/runefx.ts (uno por tipo) */
-  runeFx?: Array<{ t: RuneTrigger; v: number; n?: number }>;
+  /** src: runa que lo da y lim: límite de activación (Sistema Rúnico 2.0) */
+  runeFx?: Array<{ t: RuneTrigger; v: number; n?: number; src?: string; lim?: { per: 'turn' | 'round' | 'combat'; n: number } }>;
   text: string;
 }
 

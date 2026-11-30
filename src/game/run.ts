@@ -11,7 +11,10 @@ import { CONSUMABLES, MAX_CONSUMABLE, patronBonus, patronOf, patronsOf } from '.
 import { BLESSINGS, BOON_MODS } from '../core/boonmods';
 import { CLASSES, MAX_LEVEL, PLAYABLE, canPickRoute } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
-import { MAX_SPELL_UPS, UPGRADES, canUpgrade } from '../core/upgrades';
+import { MAX_SPELL_UPS, UPGRADES, canUpgrade, tuned } from '../core/upgrades';
+import { RARITY2_CSS, RUNES2, cleanSkillRunes, runeEligible, type SkillRunes } from '../core/runes2';
+import { EVOLUTIONS, cleanEvolutions } from '../core/evolutions';
+import { fitsSkills, makeOffer2, rejectGold, runeAction2, type Rune2Action, type SkillView } from './runes2Loot';
 import { makeHero } from '../core/classes/factory';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, createCombat, current, endTurn, summon as engineSummon, type CombatSetup, type UnitSpec } from '../core/combat/engine';
 import { reachable } from '../core/combat/grid';
@@ -87,6 +90,13 @@ export interface HeroSave {
   runeBag?: string[];
   /** Ofertas de runas pendientes de elegir, en orden (la inicial, élites, jefes, cofres…) */
   runeOffers?: RuneOffer[];
+  /**
+   * Sistema Rúnico 2.0: runas de cada habilidad (id → ranura de modificación y de transformación). Su presencia marca
+   * al héroe como del 2.0 (en ese caso `runes` y `runeBag` quedan vacíos).
+   */
+  skillRunes?: Record<string, SkillRunes>;
+  /** Evoluciones mayores obtenidas (ids de core/evolutions.ts; sin evoluciones todavía) */
+  evolutions?: string[];
   /** reliquias personales: sistema retirado. Las partidas antiguas las migran a runas al cargar (queda vacía). */
   relics: string[];
   /** habilidades extra de bendición (ids de SPELLS) y la oferta pendiente */
@@ -195,6 +205,11 @@ export interface RunState extends RngBox {
    * guardadas antes no tienen la marca y conservan su equipo hasta terminar. Ver gearless().
    */
   noGear?: boolean;
+  /**
+   * Fase 3.0: versión del sistema rúnico. 2 = runas por habilidad (dos ranuras: Modificación y Transformación), sin
+   * sinergias de familia ni reserva. Sin ella, la expedición usa el sistema anterior (runas globales) hasta terminar.
+   */
+  runeSys?: 2;
   exp?: {
     id: 'A' | 'B' | 'C'; flatHp: number; lab?: boolean;
     /** Fase 1.2: mapa compacto (9 salas por zona con el jefe) y tiempos ágiles; independientes del multiplicador. Ver game/pace.ts */
@@ -365,7 +380,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   // Fase 1.2: el experimento se fija antes de generar el primer mapa (nunca en el reto diario).
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
-  if (rhythm) { run.rhythm = rhythm; run.noGear = true; }
+  if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; }
   if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run, !run.arena);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
@@ -376,8 +391,9 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
     // maestría: los niveles que no abren un kit dan oro inicial
     const noKit = Array.from({ length: Math.min(4, h.mastery) }, (_, i) => i + 1).filter((i) => !CLASSES[h.cls].routes[i]).length;
     h.gold = noKit * 25;
-    // runa inicial: tres comunes universales a elegir (no dependen de la clase)
-    queueOffer(h, makeOffer(runeBox(run), h, 'start'));
+    // runa inicial: tres comunes a elegir (2.0: compatibles con las habilidades del héroe; si no, universales)
+    if (run.runeSys === 2) { h.skillRunes = {}; h.evolutions = []; queueOffer(h, makeOffer2(runeBox(run), h, runeSkills(h), 'start')); }
+    else queueOffer(h, makeOffer(runeBox(run), h, 'start'));
     // Maldición persistente: a cambio de la vida, una runa más para empezar
     if (run.mods.includes('maldicion')) giveRuneOffer(run, h, 'event');
     h.hp = Math.round(heroMaxHp(h) * (run.asc >= 8 ? 0.75 : 1));
@@ -402,7 +418,27 @@ export function runeBox(run: RunState): RngBox {
  * Pone en la cola del héroe una oferta de runas de esta fuente. `rare`: true = rara o mejor, false = común o infrecuente.
  * Sustituye a las antiguas reliquias en eventos y recompensas. Devuelve la oferta (o null si no había runas que ofrecer).
  */
+/** Sistema Rúnico 2.0: ¿usa el héroe runas por habilidad? */
+export const runes2 = (h: Pick<HeroSave, 'skillRunes'>): boolean => h.skillRunes !== undefined;
+/** Habilidades permanentes del héroe que admiten runas, con sus mejoras aplicadas (base de la compatibilidad). */
+export function runeSkills(h: HeroSave): SkillView[] {
+  return heroSpec(h).spells.filter((sp) => runeEligible(SPELLS[sp.id], sp)).map((sp) => ({ id: sp.id, def: tuned(SPELLS[sp.id]!, sp) }));
+}
+/** Oferta del 2.0. Si no hay ninguna runa compatible, la recompensa no se pierde: se paga en oro. */
+function offer2(run: RunState, h: HeroSave, src: RuneSource, opts: { min?: 'rare' | 'legendary' } = {}): RuneOffer | null {
+  const o = makeOffer2(runeBox(run), h, runeSkills(h), src, { zone: run.zone, ...opts });
+  if (o.runes.length) return queueOffer(h, o);
+  h.gold += rejectGold(run.zone);
+  return null;
+}
+/** Runa garantizada de élites, jefes y del primer combate de la zona, en el sistema de la expedición. */
+function runeReward(run: RunState, h: HeroSave, src: 'elite' | 'boss' | 'final' | 'combat'): RuneOffer | null {
+  if (runes2(h)) return offer2(run, h, src, src === 'final' ? { min: 'legendary' } : src === 'boss' ? { min: 'rare' } : {});
+  return src === 'combat' || src === 'elite' ? guaranteedOffer(runeBox(run), h, 'elite', run.zone) : guaranteedOffer(runeBox(run), h, src, run.zone, bossOf(run).id);
+}
+
 export function giveRuneOffer(run: RunState, h: HeroSave, src: RuneSource = 'event', rare?: boolean): RuneOffer | null {
+  if (runes2(h)) return offer2(run, h, src, rare ? { min: 'rare' } : {});
   const offer = makeOffer(runeBox(run), h, src, { zone: run.zone, ...(rare ? { min: 3 as RuneRarity } : {}) });
   if (rare === false) offer.runes = offer.runes.map((id) => (RUNES[id]!.rarity <= 2 ? id : null)).filter((x): x is string => !!x);
   return queueOffer(h, offer.runes.length ? offer : makeOffer(runeBox(run), h, 'combat'));
@@ -426,6 +462,15 @@ export function transformRune(run: RunState, h: HeroSave): string | null {
 }
 /** Eventos rúnicos: sacrifica la última runa equipada (la pierde). Devuelve su nombre o null. */
 export function sacrificeRune(h: HeroSave): string | null {
+  // 2.0: la última runa de habilidad (primero la de modificación); la habilidad conserva la otra ranura
+  if (h.skillRunes) {
+    const sk = Object.keys(h.skillRunes).reverse().find((k) => h.skillRunes![k]?.mod || h.skillRunes![k]?.tf);
+    if (!sk) return null;
+    const sr = h.skillRunes[sk]!, slot = sr.mod ? 'mod' : 'tf', id = sr[slot]!;
+    delete sr[slot];
+    if (!sr.mod && !sr.tf) delete h.skillRunes[sk];
+    return RUNES2[id]?.name ?? id;
+  }
   const id = h.runes?.pop();
   if (!id) return null;
   const before = heroMaxHp(h);
@@ -433,7 +478,13 @@ export function sacrificeRune(h: HeroSave): string | null {
   return RUNES[id]?.name ?? id;
 }
 /** Línea del botín para una oferta de runas. */
-const runeLoot = (h: HeroSave, o: RuneOffer | null): FightReport['loot'][number] | null => o ? { owner: h.owner, icon: '✧', name: SOURCE_NAME[o.src], text: `Elige entre ${o.runes.map((id) => RUNES[id]!.name).join(', ')}`, rare: o.runes.some((id) => RUNES[id]!.rarity >= 3) } : null;
+const runeLoot = (h: HeroSave, o: RuneOffer | null): FightReport['loot'][number] | null => {
+  if (!o) return null;
+  // nombres y rareza del catálogo que corresponda (2.0 o anterior)
+  const name = (id: string): string => RUNES2[id]?.name ?? RUNES[id]?.name ?? id;
+  const rare = o.runes.some((id) => (RUNES2[id] ? RUNES2[id]!.rarity !== 'common' : (RUNES[id]?.rarity ?? 0) >= 3));
+  return { owner: h.owner, icon: '✧', name: SOURCE_NAME[o.src], text: `Elige entre ${o.runes.map(name).join(', ')}`, rare };
+};
 /** Un aliado se une al grupo hasta el final de la zona. */
 export function addAlly(run: RunState, id: string): void { if (run.allies.length < 2) run.allies.push(id); }
 
@@ -562,12 +613,13 @@ export const healOf = (run: RunState, _h: HeroSave, base: number): number => bas
 
 export const priceOf = (run: RunState, base: number): number => Math.round(base * (run.asc >= 4 ? 1.25 : 1) * (run.mods.includes('codicia') ? 2 : 1));
 
-type Build = Pick<HeroSave, 'cls' | 'name' | 'owner' | 'routes' | 'level' | 'equip'> & { kit?: string[]; boon?: Stats; ups?: Record<string, string[]>; runes?: string[]; relics?: string[]; boons?: string[]; bag2?: Record<string, number>; souls?: number; soulBank?: number };
+type Build = Pick<HeroSave, 'cls' | 'name' | 'owner' | 'routes' | 'level' | 'equip'> & { kit?: string[]; boon?: Stats; ups?: Record<string, string[]>; runes?: string[]; relics?: string[]; boons?: string[]; bag2?: Record<string, number>; souls?: number; soulBank?: number; skillRunes?: Record<string, SkillRunes>; evolutions?: string[] };
 
 /** El héroe listo para combatir: clase, nivel, equipo y mejoras. */
 export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
   const traits: string[] = [];
-  const runes = (h.runes ?? []).filter((id) => !!RUNES[id]).slice(0, RUNE_SLOTS);
+  // Sistema Rúnico 2.0: sin runas globales (ni sus estadísticas, rasgos o sinergias); van en cada habilidad
+  const runes = h.skillRunes ? [] : (h.runes ?? []).filter((id) => !!RUNES[id]).slice(0, RUNE_SLOTS);
   const rb = runeUnitBonus(runes);
   const pat = patronBonus(h.boons ?? []);
   const u = makeHero({ cls: h.cls, name: h.name, owner: h.owner, routes: h.routes, kit: h.kit, pos, level: h.level, bonus: [...Object.values(h.equip).map((i) => i.stats), h.boon, ...rb.stats, ...pat.stats] });
@@ -596,6 +648,18 @@ export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
     if (h.ups?.[sp.id]?.length) sp.ups = [...(sp.ups ?? []), ...h.ups[sp.id]!];
   }
   if (traits.length) u.traits = traits;
+  // Sistema Rúnico 2.0: runas de cada habilidad permanente, validadas (lo incompatible o inexistente no se aplica, pero
+  // tampoco se borra de la partida guardada) y evoluciones activas
+  if (h.skillRunes) {
+    u.runeSlots = {};
+    for (const sp of u.spells) {
+      if (!runeEligible(SPELLS[sp.id], sp)) continue;
+      const c = cleanSkillRunes(h.skillRunes[sp.id], tuned(SPELLS[sp.id]!, sp), h.cls);
+      if (c) u.runeSlots[sp.id] = c;
+    }
+    const evo = cleanEvolutions(h.evolutions, h.cls);
+    if (evo.length) { u.evolutions = evo; for (const id of evo) EVOLUTIONS[id]?.unit?.(u); }
+  }
   return u;
 }
 
@@ -1357,14 +1421,12 @@ export function finishFight(run: RunState): void {
     // y el jefe final garantizan su oferta; un combate normal ya no deja ninguna (la tienda tampoco las vende).
     // Ojo: la runa exclusiva del jefe solo se pasa en jefe y jefe final; un élite nunca debe ofrecerla.
     const rk = runeKindOf(run);
-    const ro = rk === 'combat' ? null
-      : rk === 'elite' ? guaranteedOffer(runeBox(run), h, 'elite', run.zone)
-      : guaranteedOffer(runeBox(run), h, rk, run.zone, bossOf(run).id);
+    const ro = rk === 'combat' ? null : runeReward(run, h, rk);
     const rl = runeLoot(h, ro);
     if (rl) { extra.push(`${h.name}: ${rl.name}`); loot.push(rl); }
     if (run.kind === 'boss' && flawless && run.flags.includes(`promesa_${run.zone}`)) { const l = runeLoot(h, giveRuneOffer(run, h, 'event', true)); if (l) { extra.push(`${h.name} (promesa): ${l.name}`); loot.push(l); } }
     // Fase 1.2 (mapa compacto): progresión temprana con las recompensas que ya existen. Una vez por zona (banderas).
-    if (early === 'rune' && rk === 'combat') { const el = runeLoot(h, guaranteedOffer(runeBox(run), h, 'elite', run.zone)); if (el) { extra.push(`${h.name}: ${el.name}`); loot.push(el); } }
+    if (early === 'rune' && rk === 'combat') { const el = runeLoot(h, runeReward(run, h, 'combat')); if (el) { extra.push(`${h.name}: ${el.name}`); loot.push(el); } }
     if (early === 'up' && !h.bossOffer) {
       const all = buildBossOffer(run, h, { size: COMPACT.upgradeChoices }), ups = all.filter((o) => o.kind === 'up');
       h.bossOffer = ups.length >= COMPACT.upgradeChoices ? ups.slice(0, COMPACT.upgradeChoices) : all;
@@ -1514,14 +1576,26 @@ export const RUNE_SHOP_PRICE: Record<number, number> = { 1: 60, 2: 90, 3: 140, 4
 export const UPGRADE_SHOP_PRICE = (zone: number): number => 70 + 20 * zone;
 /** Runas que pone a la venta el mercader en una expedición sin equipamiento. */
 export const SHOP_RUNES = 3;
+function shopRunes2(run: RunState): string[] {
+  const out: string[] = [];
+  for (let i = 0; out.length < SHOP_RUNES && i < SHOP_RUNES * Math.max(1, run.heroes.length) * 2; i++) {
+    const h = run.heroes[i % run.heroes.length]!;
+    if (!runes2(h)) continue;
+    const id = makeOffer2(runeBox(run), h, runeSkills(h), 'shop', { zone: run.zone, size: 1, exclude: out }).runes[0];
+    if (id) out.push(id);
+  }
+  return out;
+}
 /**
  * Fase 2.0: catálogo del mercader sin equipamiento: tres runas (cada una la compra un solo jugador y entra como oferta
  * de runa, con el flujo de siempre) y una mejora de habilidad (una por jugador y visita). Las runas salen del azar
  * propio de las runas, así que no cambian mapas, botín ni combates.
  */
 function gearlessShop(run: RunState): ShopSlot[] {
-  const runes = makeOffer(runeBox(run), { runes: [], runeBag: [] }, 'event', { zone: run.zone, size: SHOP_RUNES }).runes;
-  const out: ShopSlot[] = runes.map((id) => ({ rune: id, price: priceOf(run, RUNE_SHOP_PRICE[RUNES[id]!.rarity] ?? 120), sold: false }));
+  // 2.0: runas que encajan en las habilidades de alguien del grupo (una por héroe, por turnos, sin repetir)
+  const runes = run.runeSys === 2 ? shopRunes2(run) : makeOffer(runeBox(run), { runes: [], runeBag: [] }, 'event', { zone: run.zone, size: SHOP_RUNES }).runes;
+  const rar = (id: string): number => (RUNES2[id] ? RARITY2_CSS[RUNES2[id]!.rarity] : RUNES[id]!.rarity);
+  const out: ShopSlot[] = runes.map((id) => ({ rune: id, price: priceOf(run, RUNE_SHOP_PRICE[rar(id)] ?? 120), sold: false }));
   out.push({ upgrade: true, boughtBy: [], price: priceOf(run, UPGRADE_SHOP_PRICE(run.zone)), sold: false });
   return out;
 }
@@ -1563,6 +1637,8 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
   switch (a.a) {
     case 'room': return roomAction(run, h, a);
     case 'rune': {
+      // Sistema Rúnico 2.0: el anfitrión valida aquí propiedad, compatibilidad, ranura y sustitución
+      if (runes2(h)) { const err = runeAction2(h, a as unknown as Rune2Action, runeSkills(h), run.zone); if (err) return err; break; }
       const before = heroMaxHp(h);
       const err = runeAction(h, a);
       if (err) return err;
@@ -1663,7 +1739,8 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
         (slot.boughtBy ??= []).push(owner);
         break;
       }
-      if (slot.rune) { if (!queueOffer(h, { src: 'shop', runes: [slot.rune] })) return 'Esa runa ya no está'; }
+      if (slot.rune && runes2(h)) { const r = RUNES2[slot.rune]; if (!r || !fitsSkills(h, runeSkills(h), r)) return 'No encaja en ninguna de tus habilidades'; queueOffer(h, { src: 'shop', runes: [slot.rune], sys: 2 }); }
+      else if (slot.rune) { if (!RUNES[slot.rune] || !queueOffer(h, { src: 'shop', runes: [slot.rune] })) return 'Esa runa ya no está'; }
       else if (!slot.item || !receive(h, slot.item)) return 'Mochila llena';
       h.gold -= slot.price;
       slot.sold = true;

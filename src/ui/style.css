@@ -1936,47 +1936,10 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .tl:hover { border-color: var(--gold); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .tl.on { transform: none; } }
 
-
-/* Fantasía Abisal — shared presentation layer. No gameplay or layout changes. */
-:root {
- --bg:#10151d; --panel:#18232d; --panel2:#202b35; --edge:#42535d;
- --iron:#42535d; --iron-hi:#71858b; --gold:#c5a46b; --ember:#d87979;
- --txt:#ede8dd; --dim:#a8b7bd; --red:#ef8188; --grn:#9bd1a1; --blu:#8bbfff;
- --arcane:#78d9c5; --parch:linear-gradient(180deg,#202b35f5,#10151df5);
-}
-body { color:var(--txt); background-color:var(--bg); font-family:var(--body); }
-h1,h2,.stage-title { color:var(--gold); }
-h3,.lbl { color:var(--arcane); }
-.panel,.bar,.side,.detail,.member,.cbox,.dhud,.forgecol,.shophead,.shopfoot,.modal .panel {
- background:linear-gradient(160deg,#202b35f5,#10151df5);
- border-color:var(--edge); border-width:1px; border-radius:8px;
- box-shadow:inset 0 1px 0 #ffffff0b,0 4px 14px #0004;
-}
-button { border-color:var(--edge); color:var(--txt); background:linear-gradient(180deg,#293945,#18232d); border-radius:6px; }
-button:hover:not(:disabled) { border-color:var(--arcane); }
-button:focus-visible { outline:2px solid var(--arcane); outline-offset:3px; }
-button.pri,.dhud .endturn:not(:disabled),.shopfoot .advance:not(:disabled) {
- background:linear-gradient(180deg,#d9bd87,#ad8953); color:#10151d; border-color:#e0c899; text-shadow:none;
-}
-button.danger { background:#682e3a; border-color:var(--red); }
-.pick,.lootcard,.evcard,.pactcard,.wcard,.runecard {
- background:linear-gradient(155deg,#263641f5,#111923f5);
- color:var(--txt); border-color:var(--rc,var(--edge)); border-radius:10px;
-}
-.evcard { --cc:197,164,107; }
-.pactcard { --cc:161,139,213; }
-.pick.on,.chip.sel,.cell.sel { border-color:var(--gold); }
-.evcard:hover:not(:disabled),.wcard:hover:not(:disabled),.pick:hover:not(:disabled) { border-color:var(--arcane); }
-.dhud .sbtn { background:linear-gradient(180deg,#293945,#10151d); border:1px solid var(--edge); border-radius:8px; }
-.dhud .sbtn:hover:not(:disabled) { border-color:var(--arcane); }
-.dhud .sbtn .cost { color:var(--blu); }
-.sicon,.cell,.runestone { background-color:#10151d; }
-.hp { background:#10151d; border-color:var(--edge); }
-.hp i { background:#b85d65; }
-.modal { background:radial-gradient(ellipse at center,#10151dc9,#080c12ed); }
-.shud { background:linear-gradient(180deg,#10151de8,transparent); }
-.stage-title { text-shadow:0 2px 3px #000,0 0 18px #000; }
-.shopwin,.forgewin,.shrinewin,.altarwin,.restwin,.evwin { color:var(--txt); }
-.combatmode .cturns .tl { border-color:var(--edge); }
-.combatmode .cturns .tl:hover { border-color:var(--arcane); }
-@media(prefers-reduced-motion:reduce) { .evcard,.wcard,.sbtn { transition:none; } }
+/* Sistema Rúnico 2.0: Grimorio por habilidades (reutiliza .srow y .runestone) */
+.r2grim .r2row { gap: 6px; }
+.r2grim .r2row.r2ok { outline: 1px solid #7fd36a; }
+.r2grim .r2row.sel { outline: 2px solid #ffd24a; }
+.r2slot { display: inline-flex; }
+.r2slot.sel .runestone { outline: 2px solid #ffd24a; }
+.r2compare { margin-top: 6px; border: 1px solid #ffd24a55; }

@@ -40,7 +40,10 @@ export type RuneTrigger =
   | 'resonance'    // los golpes aplican `v` cargas de Resonancia rúnica
   | 'overheal'     // la curación sobrante se convierte en escudo (`v` de lo sobrante)
   | 'shieldPerHit' // cada enemigo alcanzado te da `v` de escudo
-  | 'resetOnKill'; // al rematar, la habilidad vuelve a estar disponible este turno
+  | 'resetOnKill' // al rematar, la habilidad vuelve a estar disponible este turno
+  // Sistema Rúnico 2.0
+  | 'mpOnKill'     // al rematar, +`v` PM (con límite de activación)
+  | 'shieldBreak'; // si el golpe rompe el escudo del objetivo, queda Vulnerable `v` turnos
 
 /** Transformaciones de forma completas (runas de mutación). */
 export type RuneMutation =

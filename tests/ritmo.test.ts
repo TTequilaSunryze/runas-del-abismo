@@ -110,7 +110,8 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
     const before = runes();
     winFight(run);
     expect(runes()).toEqual(before.map((n) => n + 1));
-    expect(run.heroes.every((h) => h.runeOffers!.at(-1)!.src === 'elite')).toBe(true);
+    // Fase 3.0: oferta del Sistema Rúnico 2.0 (runas por habilidad), con la fuente del combate
+    expect(run.heroes.every((h) => h.runeOffers!.at(-1)!.src === 'combat' && h.runeOffers!.at(-1)!.sys === 2)).toBe(true);
     expect(run.flags).toContain(earlyRuneFlag(0));
     expect(run.heroes.every((h) => h.bossOffer === null)).toBe(true);
     winFight(run);

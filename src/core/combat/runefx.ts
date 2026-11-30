@@ -17,7 +17,22 @@ export interface FxCtx {
   heal: (u: Unit, amount: number, ev: GameEvent[]) => number;
 }
 
-export const fxOf = (def: SpellDef, t: string): { v: number; n?: number } | undefined => def.runeFx?.find((x) => x.t === t);
+type Fx = NonNullable<SpellDef['runeFx']>[number];
+export const fxOf = (def: SpellDef, t: string): Fx | undefined => def.runeFx?.find((x) => x.t === t);
+
+/**
+ * Sistema Rúnico 2.0: límite de activación de un efecto (por turno del dueño, por ronda o por combate). Cuenta la
+ * activación si la permite. Sin límite declarado, siempre. Determinista: depende solo del estado del combate.
+ */
+export function allowFx(s: CombatState, u: Unit, fx: Fx): boolean {
+  if (!fx.lim) return true;
+  const stamp = fx.lim.per === 'turn' ? `t${s.round}:${s.turn}` : fx.lim.per === 'round' ? `r${s.round}` : 'c';
+  const k = `${fx.src ?? '?'}:${fx.t}`, uses = (u.runeUses ??= {}), cur = uses[k];
+  const n = cur && cur.at === stamp ? cur.n : 0;
+  if (n >= fx.lim.n) return false;
+  uses[k] = { at: stamp, n: n + 1 };
+  return true;
+}
 const foesOf = (s: CombatState, u: Unit): Unit[] => s.units.filter((x) => alive(x) && x.team !== u.team);
 const hasDot = (t: Unit): boolean => DOT_STATUSES.some((k) => !!t.statuses[k]);
 const hasNegative = (t: Unit): boolean => Object.keys(t.statuses).some((k) => NEGATIVE_STATUSES.has(k as StatusKind));
@@ -43,8 +58,11 @@ export function resonate(s: CombatState, u: Unit, t: Unit, ctx: FxCtx, ev: GameE
  * Efectos sobre cada objetivo alcanzado por el golpe principal (una vez por objetivo y lanzamiento).
  * `got` es el daño que llegó a la vida.
  */
-export function onRuneHit(s: CombatState, u: Unit, t: Unit, def: SpellDef, got: number, ctx: FxCtx, ev: GameEvent[]): void {
+export function onRuneHit(s: CombatState, u: Unit, t: Unit, def: SpellDef, got: number, ctx: FxCtx, ev: GameEvent[], shieldBefore = 0): void {
   if (!def.runeFx?.length || t.team === u.team) return;
+  // Ruptura (2.0): si el golpe rompe el escudo del objetivo, queda Vulnerable
+  const brk = fxOf(def, 'shieldBreak');
+  if (brk && shieldBefore > 0 && t.shield <= 0 && alive(t) && allowFx(s, u, brk)) { ctx.addStatus(t, 'vuln', brk.v, 1, ev); ev.push({ t: 'resist', unit: t.id, what: '¡Escudo roto!' }); }
   const leech = fxOf(def, 'leechDot');
   if (leech && got > 0 && hasDot(t)) ctx.heal(u, got * leech.v, ev);
   const det = fxOf(def, 'detonate');
@@ -144,7 +162,10 @@ export function afterRuneCast(s: CombatState, u: Unit, def: SpellDef, at: Pos, m
   }
   if (killed.length && alive(u)) {
     const hk = fxOf(def, 'hasteOnKill');
-    if (hk && !u.runeKillAp) { u.runeKillAp = true; u.ap += hk.v; ev.push({ t: 'drain', unit: u.id, ap: hk.v, mp: 0 }); }
+    if (hk && !u.runeKillAp && allowFx(s, u, hk)) { u.runeKillAp = true; u.ap += hk.v; ev.push({ t: 'drain', unit: u.id, ap: hk.v, mp: 0 }); }
+    // Persecución (2.0): PM al rematar, con su límite
+    const mk = fxOf(def, 'mpOnKill');
+    if (mk && allowFx(s, u, mk)) { u.mp += mk.v; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: mk.v }); }
     if (fxOf(def, 'resetOnKill') && !s.over) reset = true;
   }
   return { reset };
