@@ -1945,62 +1945,23 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .r2compare { margin-top: 6px; border: 1px solid #ffd24a55; }
 
 
-/* Fantasía Abisal / global UI pass — existing art, interactions and scene layout preserved. */
-:root {
- --bg:#10151d; --panel:#18232d; --panel2:#202b35; --edge:#42535d; --iron:#42535d; --iron-hi:#71858b;
- --gold:#c5a46b; --txt:#ede8dd; --dim:#a8b7bd; --red:#ef8188; --grn:#9bd1a1; --blu:#8bbfff;
- --arcane:#78d9c5; --parch:linear-gradient(160deg,#202b35f5,#10151df5);
- --surface:linear-gradient(155deg,#263641f5,#111923f5); --head:var(--body);
+
+/* Pixel Art UI — scoped to approved interfaces. Preserve existing layout and assets. */
+:is(.evcard,.wcard,.shophead,.shopfoot,.forgecol,.r2compare,.r2grim .r2row,.dhud) {
+ --pixel-edge:#65513d; --pixel-ink:#f0dfc0;
+ border-radius:0; color:var(--pixel-ink);
+ background-color:#25212b;
+ box-shadow:inset 0 0 0 2px #141018,0 3px 0 #141018;
 }
-body {font-family:var(--body); color:var(--txt); background-color:var(--bg);}
-h1,h2,.stage-title {color:var(--gold);letter-spacing:.025em;}
-button {background:var(--surface);color:var(--txt);border-color:var(--edge);border-radius:8px;}
-button:focus-visible {outline:2px solid var(--arcane);outline-offset:3px;}
-button:hover:not(:disabled) {border-color:var(--arcane);}
-.panel,.cbox,.dhud,.forgecol,.shophead,.shopfoot,.hero-detail,.hero-roster-wrap,.r2compare {
- background:var(--surface);border:1px solid var(--edge);border-radius:12px;box-shadow:0 6px 20px #0005,inset 0 1px 0 #ffffff0b;
-}
-.hero-stage {border:1px solid var(--gold);border-radius:14px;background:radial-gradient(ellipse at 48% 35%,#294b50,#10151d 75%);}
-.hero-stage-copy {background:linear-gradient(0deg,#10151dfa,#10151dc9,transparent);}
-.hero-stage-copy h2 {color:var(--txt);font-weight:750;}
-.hero-stage-stats span,.hero-spell,.hero-tile {background:var(--surface);border:1px solid var(--edge);border-radius:8px;color:var(--txt);}
-.hero-tile.on {border-color:var(--gold);background:linear-gradient(#36463f,#18232d);}
-.hero-passive {background:#142a30;border-color:var(--arcane);border-radius:6px;}
-.hero-passive b {color:var(--arcane);}
-.hero-roster {gap:10px;}
-.stage-title {font-weight:750;text-shadow:0 2px 6px #000,0 0 24px #000;}
-.stage .evopts,.evopts {width:min(980px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;align-items:stretch;}
-.evcard {--cc:197,164,107;--tip:0px;clip-path:none;border-radius:12px;padding:18px;gap:10px;min-height:120px;color:var(--txt);background:var(--surface);border:1px solid var(--edge);}
-.evcard::before,.evcard::after {clip-path:none;border-radius:12px;}
-.evcard::after,.evcard.on::after {background:var(--surface);}
-.evcard > b:first-child {font-weight:700;color:var(--txt);font-size:17px;}
-.evcard ul {font-size:14px;line-height:1.45;}
-.evcard:hover:not(:disabled) {transform:translateY(-2px);}
-.shrinewin .evcard {--cc:120,217,197;}
-.altarwin .evcard,.pactcard {--cc:161,139,213;}
-.restwin .evcard {--cc:155,209,161;}
-.forgewin .evcard {--cc:197,164,107;}
-.stage .advance button::after,.stage > .row:not(.roomtools) button::after,.stage .row.center button::after {background:var(--surface);}
-.stage .advance button.pri::after,.stage .row.center button.pri::after {background:linear-gradient(#d9bd87,#ad8953);}
-.stage .advance button.pri,.stage .row.center button.pri {color:#10151d;text-shadow:none;}
-.lootcard,.runecard,.wcard {background:var(--surface);border-radius:12px;color:var(--txt);}
-.wcard-art {background:radial-gradient(ellipse,#344c55,#10151d);border-radius:8px;}
-.wcard-head {font-weight:650;}
-.wcard-foot {border-color:var(--edge);}
-.wcard.wr3 {animation:none;}
-.r2grim .r2row {padding:10px;border-radius:8px;background:var(--surface);}
-.r2slot .runestone {border-radius:6px;background-color:#10151d;}
-.r2grim .r2row.r2ok {outline-color:var(--arcane);}
-.r2grim .r2row.sel,.r2slot.sel .runestone {outline-color:var(--gold);}
-.modal {background:radial-gradient(ellipse,#10151dc9,#080c12ed);}
-.shud {background:linear-gradient(#10151de8,transparent);}
-.dhud {gap:12px;padding:10px;}
-.dhud .spellbar {gap:8px;}
-.dhud .sbtn {background:var(--surface);border:1px solid var(--edge);border-radius:9px;min-height:68px;}
-.dhud .sbtn:hover:not(:disabled) {border-color:var(--arcane);}
-.dhud .sbtn .cost {color:var(--blu);font-weight:700;}
-.dhud .endturn:not(:disabled):not(.done) {background:linear-gradient(#d9bd87,#ad8953);color:#10151d;border-color:var(--gold);text-shadow:none;}
-.combatmode .cturns .tl {border-radius:8px;border-color:var(--edge);}
-.combatmode .cturns .tl:hover {border-color:var(--arcane);}
-@media(max-width:760px){.stage .evopts,.evopts{grid-template-columns:1fr;gap:8px;}.evcard{padding:12px;min-height:0;}.dhud{gap:6px;padding:6px;}.dhud .spellbar{gap:4px;}.dhud .sbtn{min-height:52px;}}
-@media(prefers-reduced-motion:reduce){.evcard,.wcard,.hero-tile,.sbtn{animation:none!important;transition:none!important;}}
+.evcard { padding:16px; }
+.evcard ul,.wstat-wide,.r2compare {font-size:16px;line-height:1.45;}
+.evcard > b:first-child,.wname {font-size:20px;line-height:1.25;}
+.wcard-art {height:112px;border-radius:0;background-color:#141018;}
+.wcard-art .ico.art {width:64px;height:64px;image-rendering:pixelated;}
+.wbuy,.evcard button,.r2compare button {min-height:44px;border-radius:0;}
+.r2grim .r2row {padding:10px;}
+.r2slot .runestone {border-radius:0;}
+.dhud .sbtn {border-radius:0;}
+.dhud .endturn {border-radius:0;}
+:is(.evcard,.wcard,.r2compare,.r2grim,.dhud) button:focus-visible {outline:2px solid #78d9c5;outline-offset:3px;}
+@media(max-width:760px){.evcard{padding:10px;}.wcard-art{height:80px;}}
