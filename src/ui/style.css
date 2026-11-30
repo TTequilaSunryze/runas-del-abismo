@@ -2139,6 +2139,51 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   .drum-wheel { width:78px; }
   .drum-slot { width:20px; height:20px; }
 }
+.pixel-combat-hud[data-class=carcelero] {
+  --hud-edge:#466c60; --hud-accent:#83bda1; --hud-glow:#c5f2d8;
+  --hud-ink:#111b1b; --hud-card:#1e322d;
+}
+.pixel-combat-hud[data-class=arquero] {
+  --hud-edge:#756749; --hud-accent:#b5bc85; --hud-glow:#f1d5a1;
+  --hud-ink:#1a1b13; --hud-card:#323522;
+}
+.pixel-combat-hud[data-class=zorro] {
+  --hud-edge:#81536b; --hud-accent:#d194b3; --hud-glow:#ffd0de;
+  --hud-ink:#201522; --hud-card:#39253c;
+}
+.pixel-combat-hud:is([data-class=carcelero],[data-class=arquero],[data-class=zorro]) :is(.pixelhero,.spellbar,.dend) {
+  background-color:var(--hud-ink); border-color:var(--hud-edge);
+}
+.pixel-combat-hud:is([data-class=carcelero],[data-class=arquero],[data-class=zorro]) :is(.pixelhero .dport,.sbtn:not(:disabled):hover,.sbtn.on) {
+  border-color:var(--hud-accent);
+}
+.pixel-combat-hud:is([data-class=carcelero],[data-class=arquero],[data-class=zorro]) .sbtn:not(.hud-empty-slot) {
+  background-color:var(--hud-card);
+}
+.pixel-combat-hud:is([data-class=carcelero],[data-class=arquero],[data-class=zorro]) .dend .endturn.glow {
+  background:var(--hud-card); border-color:var(--hud-accent); color:var(--hud-glow);
+}
+.specialty-panel {
+  display:grid; gap:4px; width:min(350px,91vw); padding:6px 8px;
+  color:#f0dfc0; background:var(--hud-ink); border-color:var(--hud-edge);
+  box-shadow:inset 0 1px var(--hud-accent),0 2px #100d12;
+}
+.specialty-panel header { display:flex; justify-content:space-between; align-items:center; gap:4px;
+  padding:0 2px 3px; border-bottom:1px solid var(--hud-edge); color:var(--hud-glow); font:700 14px var(--head); }
+.specialty-panel header span { white-space:nowrap; color:var(--hud-accent); font-size:12px; }
+.specialty-cards { display:flex; gap:4px; }
+.specialty-card { flex:1; min-width:0; display:flex; align-items:center; gap:3px; padding:3px 4px; background:var(--hud-card);
+  border:1px solid var(--hud-edge); font-size:10px; line-height:1.1; }
+.specialty-card b { color:var(--hud-glow); }
+.specialty-panel .sicon { width:24px; height:24px; min-width:24px; border:0; background:none; }
+.specialty-panel footer { display:flex; justify-content:space-between; gap:5px; min-height:20px; align-items:center; font-size:10px; }
+#archer-shot-info { display:block; line-height:13px; min-height:26px; color:var(--hud-glow); }
+.specialty-charge { display:flex; align-items:center; gap:4px; color:var(--hud-accent); }
+.specialty-charge > span { display:grid; place-items:center; width:28px; height:28px; border:1px solid var(--hud-edge); background:var(--hud-card); filter:grayscale(1) brightness(.6); }
+.specialty-charge img { image-rendering:pixelated; }
+.specialty-charge > span.is-filled { filter:none; border-color:var(--hud-accent); }
+.specialty-charge b { margin-left:3px; font:12px var(--head); }
+.specialty-charge.is-ready b { color:var(--hud-glow); }
 .metamorph-hud { --hud-edge:#825348; }
 .pixel-combat-hud .hud-health { position:relative; }
 .mutation-loss { position:absolute; height:100%; top:0; background:repeating-linear-gradient(135deg,#f18a65 0 2px,#742c35 2px 4px); }

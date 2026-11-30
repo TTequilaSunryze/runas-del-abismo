@@ -12,7 +12,7 @@ import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf } fro
 import { astralPlan } from '../core/combat/astral';
 import { drumPlan, type Bullet } from '../core/combat/drum';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
-import { alive, dist, hasLineOfSight, reachable } from '../core/combat/grid';
+import { alive, dist, hasLineOfSight, lineCells, reachable, unitAt } from '../core/combat/grid';
 import type { BoardMark, CombatState, GameEvent, MutationRegion, Pos, Unit } from '../core/state';
 import type { Session } from '../game/session';
 import { PLAYER_COLORS, drawUnit, isModel, lookKind } from './sprites';
@@ -443,6 +443,12 @@ export class Board {
   pingMode = false;
   private g: CanvasRenderingContext2D;
   private hover: Pos | null = null;
+  onHover: (at: Pos | null) => void = () => {};
+  private setHover(at: Pos | null): void {
+    if (at?.x === this.hover?.x && at?.y === this.hover?.y) return;
+    this.hover = at;
+    this.onHover(at);
+  }
   shadowPicked?: number;
   mutationPicked?: MutationRegion;
   private echoDissolves: Array<{ pos: Pos; start: number }> = [];
@@ -768,8 +774,8 @@ export class Board {
 
   constructor(private canvas: HTMLCanvasElement, private session: Session) {
     this.g = canvas.getContext('2d')!;
-    canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.hover = this.cell(e); });
-    canvas.addEventListener('mouseleave', () => { if (!this.touch) this.hover = null; });
+    canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.setHover(this.cell(e)); });
+    canvas.addEventListener('mouseleave', () => { if (!this.touch) this.setHover(null); });
     canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); this.select(null); });
     window.addEventListener('pointerdown', (e) => { this.touch = e.pointerType !== 'mouse'; });
     // editor de salas: pintar al pulsar y al arrastrar
@@ -780,9 +786,9 @@ export class Board {
       if (this.pick) return;
       const p = this.cell(e);
       // en pantallas táctiles no hay «pasar el ratón»: el primer toque enseña la previsualización y el segundo confirma
-      if (this.touch && p && !(this.hover && this.hover.x === p.x && this.hover.y === p.y) && !this.c?.deploy) { this.hover = p; return; }
+      if (this.touch && p && !(this.hover && this.hover.x === p.x && this.hover.y === p.y) && !this.c?.deploy) { this.setHover(p); return; }
       this.click(p);
-      if (this.touch) this.hover = null;
+      if (this.touch) this.setHover(null);
     });
     const loop = (): void => { this.raf = requestAnimationFrame(loop); this.draw(); };
     loop();
@@ -1855,6 +1861,12 @@ export class Board {
             if (!castProblem(c, me, SPELLS[def.id]!, p)) { g.strokeStyle = '#f2c14e'; g.lineWidth = 3; g.strokeRect(x * TILE + 4, y * TILE + 4, TILE - 8, TILE - 8); }
           }
         if (this.hover && def.cone && !castProblem(c, me, SPELLS[def.id]!, this.hover)) for (const p of coneCells(me.pos, this.hover, def.cone)) if (!c.obstacles.includes(`${p.x},${p.y}`)) fill(p, 'rgba(255,60,60,.25)');
+        if (me.kind === 'arquero' && def.line && this.hover && !castProblem(c, me, def, this.hover)) {
+          for (const p of lineCells(me.pos, this.hover)) {
+            const target = unitAt(c, p);
+            fill(p, target && target.team !== me.team ? 'rgba(241,213,161,.55)' : 'rgba(181,188,133,.33)');
+          }
+        }
         // área: alrededor de la casilla del ratón, o de ti si la habilidad es sobre ti
         const ac = def.range[1] === 0 ? me.pos : this.hover;
         if (ac && def.area) {
