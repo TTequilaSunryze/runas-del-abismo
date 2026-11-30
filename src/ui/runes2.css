@@ -78,3 +78,17 @@ body:has(.r2workbench) #archnotes { z-index: 58; }
 body:has(.r2workbench) #tip { z-index: 90; }
 body.has-menubg .runemodal .panel.r2workbench { max-width: 860px; }
 body:has(.r2workbench) #archnotes { left: auto; right: 14px; transform: none; }
+
+/* El soporte de ranura pertenece a la interfaz. El PNG solo contiene la pieza. */
+body .runestone.rune2-token {
+  background: #15121c; box-shadow: none; border: 1px solid #795532; border-image: none;
+  border-radius: 0; animation: none;
+}
+body .runestone.rune2-token.rr3 { border-color: #8657af; }
+body .runestone.rune2-token.rr5 { border-color: #d6a251; }
+.runestone.rune2-token > .rune-art { inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+body .wcard-art .runestone.rune2-token { border: 0; background: none; }
+.rune2-tip { display: flex; align-items: flex-start; gap: 7px; margin-block: 4px; }
+.rune2-tip-art { flex: 0 0 40px; width: 40px; height: 40px; }
+.inspect-spell { display: inline-grid; justify-items: center; gap: 3px; }
+.inspect-rune-slots { display: flex; gap: 3px; }

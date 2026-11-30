@@ -11,6 +11,7 @@ import { lookKind, unitPortraitUrl } from '../render/sprites';
 import { esc, tip, ui } from './ctx';
 import { statusGi } from './gameicons';
 import { spellIcon, spellTip } from './icons';
+import { combatRuneDetails, combatRuneSlots } from './runes2';
 
 /** Rasgos de los enemigos, en palabras (los ids son los del motor). */
 export const TRAIT_TEXT: Record<string, string> = {
@@ -116,7 +117,10 @@ export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
   ${alive && notes.length ? '<div class="lbl">Intenciones</div>' + notes.map((note) => '<div class="sm">' + esc(note) + '</div>').join('') : ''}
   ${alive ? turnForecast(u) : ''}
   ${(u.traits ?? []).some((t) => TRAIT_TEXT[t]) ? `<div class="lbl">Rasgos</div>${(u.traits ?? []).filter((t) => TRAIT_TEXT[t]).map((t) => `<div class="sm">· ${esc(TRAIT_TEXT[t]!)}</div>`).join('')}` : ''}
-  ${spells.length ? `<div class="lbl">Habilidades</div><div class="uspells">${spells.map((d) => `<span ${tip(spellTip(d))}>${spellIcon(d, false)}</span>`).join('')}</div>` : ''}
+  ${spells.length ? `<div class="lbl">Habilidades</div><div class="uspells">${spells.map((d) => {
+    const slots = u.runeSlots?.[d.id];
+    return `<span class="inspect-spell" ${tip(spellTip(d, slots ? combatRuneDetails(slots) : ''))}>${spellIcon(d, false)}${u.runeSlots ? `<span class="inspect-rune-slots">${combatRuneSlots(slots ?? {})}</span>` : ''}</span>`;
+  }).join('')}</div>` : ''}
   ${runes.length ? `<div class="lbl">Runas</div><div class="sm">${runes.map((id) => RUNES[id] ? `<span class="rr${RUNES[id]!.rarity}t" ${tip(`<b>${esc(RUNES[id]!.name)}</b><div class="sm">${esc(RUNES[id]!.text)}</div>`)}>${esc(RUNES[id]!.name)}</span>` : '').join(' · ')}</div>` : ''}
   ${c.round >= 30 && alive ? `<div class="sm bad">☠ Muerte súbita: el Abismo le quitará el ${5 * (c.round - 29)}% de su vida máxima al empezar su turno.</div>` : ''}`;
 }

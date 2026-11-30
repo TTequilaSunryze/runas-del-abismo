@@ -17,7 +17,7 @@ const runeArt = (r: Rune2Def): string => `<img class="rune-art" src="${import.me
 export function combatRuneSlots(slots: Partial<Record<RuneSlotKind, string>>): string {
   return (['mod', 'tf'] as const).map((k) => {
     const r = slots[k] ? RUNES2[slots[k]!] : undefined;
-    return `<i class="combat-rune-slot ${r ? RARITY2_CSS[r.rarity] : 'empty'}" aria-hidden="true">${r ? runeArt(r) : ''}</i>`;
+    return `<i class="combat-rune-slot ${r ? `rr${RARITY2_CSS[r.rarity]}` : 'empty'}" aria-hidden="true">${r ? runeArt(r) : ''}</i>`;
   }).join('');
 }
 
@@ -30,13 +30,13 @@ export function combatRuneDetails(slots: Partial<Record<RuneSlotKind, string>>):
 
 /** Ficha breve de una runa del 2.0 (tooltip). */
 export function rune2Tip(r: Rune2Def, extra = ''): string {
-  return `<b style="color:${FAMILY_COLOR[r.family]}">${esc(r.name)}</b><div class="sm dim">${FAMILY_ICON[r.family]} ${FAMILY_NAME[r.family]} · <span class="rr${RARITY2_CSS[r.rarity]}t">${RARITY2_NAME[r.rarity]}</span> · ${SLOT_NAME2[r.slot]} · ${CATEGORY_NAME[r.category]}</div><div class="sm">${esc(r.text)}</div>${extra}`;
+  return `<div class="rune2-tip"><span class="rune2-tip-art">${runeArt(r)}</span><div><b style="color:${FAMILY_COLOR[r.family]}">${esc(r.name)}</b><div class="sm dim">${FAMILY_ICON[r.family]} ${FAMILY_NAME[r.family]} · <span class="rr${RARITY2_CSS[r.rarity]}t">${RARITY2_NAME[r.rarity]}</span> · ${SLOT_NAME2[r.slot]} · ${CATEGORY_NAME[r.category]}</div><div class="sm">${esc(r.text)}</div></div></div>${extra}`;
 }
-/** Piedra rúnica del 2.0 (mismo aspecto que las del sistema anterior; el borde marca la rareza y la marca, la ranura). */
+/** Runa del 2.0 con su ilustración y un marco según la rareza. */
 export function rune2Stone(id: string | undefined, attrs = '', big = false, sel = false, slot?: RuneSlotKind): string {
   const r = id ? RUNES2[id] : undefined;
   if (!r) return `<button class="runestone empty ${big ? 'big' : ''}" ${attrs || 'disabled'} ${slot ? tip(`<b>Ranura de ${SLOT_NAME2[slot]}</b><div class="sm">${slot === 'mod' ? 'Propiedades: alcance, área, coste, estados…' : 'Comportamiento: golpes secundarios, trayectoria, estallidos…'}</div>`) : ''}><i>${slot === 'tf' ? '✦' : '+'}</i></button>`;
-  return `<button class="runestone rr${RARITY2_CSS[r.rarity]} ${big ? 'big' : ''} ${sel ? 'sel' : ''}" style="--fam:${FAMILY_COLOR[r.family]}" ${attrs} ${tip(rune2Tip(r))}>${runeArt(r)}<small>${r.slot === 'tf' ? '✦' : '◆'}</small></button>`;
+  return `<button class="runestone rune2-token rr${RARITY2_CSS[r.rarity]} ${big ? 'big' : ''} ${sel ? 'sel' : ''}" aria-label="${esc(r.name)} · ${SLOT_NAME2[r.slot]}" ${attrs} ${tip(rune2Tip(r))}>${runeArt(r)}</button>`;
 }
 
 /** Fila de una habilidad en el Grimorio: icono, nombre, PA, alcance, efecto y sus dos ranuras. */
@@ -47,7 +47,7 @@ function skillRow(h: HeroSave, unit: ReturnType<typeof heroSpec>, id: string, op
   const { traces } = resolveSkillTrace(base.def, sr, h.cls, unit.evolutions ?? []);
   const changed = traces.filter((t) => t.applied);
   const range = d.range[1] === 0 ? 'sobre ti' : `${d.range[0]}-${d.range[1]}`;
-  const detail = `${spellTip(d)}${changed.length ? `<div class="sm dim">Original: ${esc(spellSummary(base.def))}</div><ul class="sm">${changed.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.changes.join(' · '))}</li>`).join('')}</ul>` : ''}`;
+  const detail = `${spellTip(d, sr ? combatRuneDetails(sr) : '')}${changed.length ? `<div class="sm dim">Original: ${esc(spellSummary(base.def))}</div><ul class="sm">${changed.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.changes.join(' · '))}</li>`).join('')}</ul>` : ''}`;
   const pick = opts.pick;
   // durante una recompensa: solo las compatibles se resaltan y se pueden elegir
   const problem = pick ? runeProblem(pick, base.def, h.cls) : null;
