@@ -25,8 +25,18 @@ export interface EvolutionDef {
   unit?: (u: Omit<Unit, 'id'>) => void;
 }
 
-/** Registro de evoluciones (vacío en la Fase 3.0). */
-export const EVOLUTIONS: Record<string, EvolutionDef> = {};
+const E = (d: EvolutionDef): EvolutionDef => d;
+/**
+ * Registro de evoluciones. Las del Arquitecto 2.0 cambian reglas de sus circuitos; sus efectos están en
+ * core/combat/circuits.ts (hasEvo), así que aquí solo se declaran.
+ */
+export const EVOLUTIONS: Record<string, EvolutionDef> = Object.fromEntries([
+  E({ id: 'a2_nucleo', name: 'Núcleo inestable', cls: 'arquitecto', text: 'Cuando uno de tus nodos caduca o es sustituido, los nodos conectados a él estallan en cadena (6 de daño a los enemigos pegados a cada uno) y desaparecen. Cada nodo estalla una sola vez.' }),
+  E({ id: 'a2_viviente', name: 'Fortaleza viviente', cls: 'arquitecto', text: 'Al empezar tu turno, los aliados que estén sobre tu red reciben 4 de escudo.' }),
+  E({ id: 'a2_imposible', name: 'Geometría imposible', cls: 'arquitecto', text: 'Puedes mantener 5 nodos y todos ellos se conectan también en diagonal.' }),
+].map((e) => [e.id, e]));
+/** Evoluciones de una clase (en orden de catálogo). */
+export const evolutionsOf = (cls: string): EvolutionDef[] => Object.values(EVOLUTIONS).filter((e) => e.cls === cls);
 /** Evoluciones previstas por expedición completa (objetivo de diseño). */
 export const EVOLUTIONS_PER_RUN = 2;
 

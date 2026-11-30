@@ -1,11 +1,12 @@
 import { STATUSES } from '../core/statuses';
 import { FEATURES, schoolOf } from '../core/tuning';
-import { SPELLS } from '../core/classes/spells';
+import { SPELLS, type SpellDef } from '../core/classes/spells';
 // Tablero de combate: dibuja el estado y convierte clics en acciones.
 import { ZONES } from '../content/zones';
 import { animMul } from '../content/animSpeed';
 import { CRIT_FLAT, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, usableMp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
+import { circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf } from '../core/combat/circuits';
 import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
 import { alive, dist, hasLineOfSight, reachable } from '../core/combat/grid';
 import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../core/state';
@@ -434,6 +435,8 @@ export class Board {
   private painting: Pos | null = null;
   /** marcas del editor sobre el suelo: color de relleno, borde y texto */
   overlay: Array<{ x: number; y: number; fill: string; stroke?: string; text?: string }> = [];
+  /** Arquitecto 2.0: cifras previstas de la habilidad apuntada (se rehacen en cada fotograma) */
+  private netLabels: Array<{ x: number; y: number; text: string }> = [];
   /** señales tácticas (tecla G) */
   pings: Array<{ x: number; y: number; at: number; col: string; name: string }> = [];
   /**
@@ -443,6 +446,33 @@ export class Board {
   spotId: number | null = null;
   /** Casilla bajo el ratón (para la tecla G). */
   hoverCell(): Pos | null { return this.hover; }
+
+  /**
+   * Arquitecto 2.0: previsualización de una habilidad de circuito (colocar o mover un nodo, activar la red…). Todo sale de
+   * circuitPlan, el mismo cálculo que usa el motor: la interfaz no repite reglas.
+   */
+  private drawCircuitPlan(c: CombatState, me: Unit, def: SpellDef, at: Pos): void {
+    const plan = circuitPlan(c, me, def, at);
+    if (!plan) return;
+    const g = this.g, now = performance.now(), a = (0.22 + 0.1 * Math.sin(now / 200)).toFixed(3);
+    const tint = plan.mode === 'place' ? `rgba(242,193,78,${a})` : plan.targets.some((t) => t.kind === 'shield') ? `rgba(120,200,255,${a})` : `rgba(255,110,60,${a})`;
+    for (const p of plan.cells) { g.fillStyle = tint; g.fillRect(p.x * TILE + 3, p.y * TILE + 3, TILE - 6, TILE - 6); }
+    if (plan.mode === 'place') {
+      const pos = new Map<number, Pos>(nodesOf(c, me.id).map((n) => [n.id, n.pos]));
+      pos.set(c.nextId, at);
+      g.save(); g.strokeStyle = 'rgba(255,230,150,.9)'; g.lineWidth = 3; g.setLineDash([6, 5]);
+      for (const l of plan.links) { const p = pos.get(l.a), q = pos.get(l.b); if (!p || !q) continue; g.beginPath(); g.moveTo((p.x + 0.5) * TILE, (p.y + 0.5) * TILE); g.lineTo((q.x + 0.5) * TILE, (q.y + 0.5) * TILE); g.stroke(); }
+      g.restore();
+    }
+    for (const t of plan.targets) {
+      const u = c.units.find((x) => x.id === t.unit);
+      if (!u) continue;
+      const col = t.kind === 'dmg' ? '#ff6a4a' : t.kind === 'shield' ? '#7ac8ff' : '#f2c14e';
+      g.strokeStyle = col; g.lineWidth = 3; g.strokeRect(u.pos.x * TILE + 4, u.pos.y * TILE + 4, TILE - 8, TILE - 8);
+      const text = t.kind === 'dmg' ? `-${t.amount}` : t.kind === 'shield' ? `+${t.amount}🛡` : t.kind === 'pull' ? '⇢' : '✦';
+      this.netLabels.push({ x: u.pos.x, y: u.pos.y, text });
+    }
+  }
   private shown = new Map<number, Pos>();
   /** vida y escudo que aún no se han «visto» caer: la barra baja cuando la animación golpea, no antes */
   private hpPend: Array<{ id: number; t: number; d: number; sh: number }> = [];
@@ -1523,6 +1553,16 @@ export class Board {
         g.fillStyle = '#3a3a2a'; g.fillRect(cx - TILE * 0.14, cy - TILE * 0.18, TILE * 0.28, TILE * 0.36);
         g.fillStyle = '#7fe05a'; g.fillRect(cx - TILE * 0.08, cy - TILE * 0.1, TILE * 0.16, TILE * 0.2 * pulse);
         g.fillStyle = '#e0ffb0'; g.fillRect(cx - 2, cy - 2, 4, 4);
+      } else if (m.kind === 'node') {
+        // nodo del Arquitecto 2.0: rombo rúnico (ámbar; el prisma, irisado); el número es su duración en turnos propios
+        const col = m.sub === 'prism' ? '160,240,255' : '242,193,78', gy = (m.pos.y + 0.55) * TILE, r = TILE * 0.3;
+        const gl = g.createRadialGradient(cx, gy, 2, cx, gy, r * 1.4); gl.addColorStop(0, `rgba(${col},.4)`); gl.addColorStop(1, `rgba(${col},0)`);
+        g.fillStyle = gl; g.beginPath(); g.arc(cx, gy, r * 1.4, 0, 6.3); g.fill();
+        g.save(); g.translate(cx, gy); g.scale(1, 0.62); g.rotate(Math.PI / 4 + Math.sin(now / 900 + m.id) * 0.08);
+        g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 2.5; g.strokeRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+        g.lineWidth = 1.5; g.strokeRect(-r * 0.35, -r * 0.35, r * 0.7, r * 0.7);
+        if (m.sub === 'prism') { g.beginPath(); g.moveTo(-r * 0.7, -r * 0.7); g.lineTo(r * 0.7, r * 0.7); g.moveTo(r * 0.7, -r * 0.7); g.lineTo(-r * 0.7, r * 0.7); g.stroke(); }
+        g.restore();
       } else if (m.kind === 'glyph' || m.kind === 'gravglyph') {
         // glifos del Arquitecto: círculo rúnico que gira (fulminante cian, matriz magenta, gravedad violeta)
         const col = m.sub === 'matriz' ? '255,90,220' : m.kind === 'gravglyph' ? '170,110,255' : '90,210,255';
@@ -1657,6 +1697,15 @@ export class Board {
         g.beginPath(); g.moveTo((a.pos.x + 0.5) * TILE, (a.pos.y + 0.5) * TILE); g.lineTo((b.pos.x + 0.5) * TILE, (b.pos.y + 0.5) * TILE); g.stroke(); g.restore();
       }
     }
+    // Arquitecto 2.0: conductores entre nodos (las conexiones las calcula el motor: circuits.ts)
+    for (const owner of c.units.filter((x) => x.hp > 0 && isCircuitUnit(x) && nodesOf(c, x.id).length)) {
+      const mine = owner.id === me?.id, col = mine ? '242,193,78' : '200,170,110';
+      for (const p of conductorCells(c, owner)) fill(p, `rgba(${col},${(0.1 + 0.08 * pulse).toFixed(3)})`);
+      const at = new Map(nodesOf(c, owner.id).map((n) => [n.id, n.pos]));
+      g.save(); g.strokeStyle = `rgba(${col},${(0.55 + 0.3 * pulse).toFixed(3)})`; g.lineWidth = 3; g.setLineDash(mine ? [] : [6, 4]);
+      for (const l of circuitLinks(c, owner)) { const a = at.get(l.a)!, b = at.get(l.b)!; g.beginPath(); g.moveTo((a.x + 0.5) * TILE, (a.y + 0.5) * TILE); g.lineTo((b.x + 0.5) * TILE, (b.y + 0.5) * TILE); g.stroke(); }
+      g.restore();
+    }
     if (me && cur?.id === me.id && !c.over) {
       const def = this.sel ? spellOf(me, this.sel) : undefined;
       // Implosión: solo se marcan tus semillas; al pasar por encima de una, su red y todo lo que alcanzará
@@ -1688,6 +1737,8 @@ export class Board {
         if (ac && def.area) {
           for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) if ((def.square ? Math.max(Math.abs(x - ac.x), Math.abs(y - ac.y)) : dist({ x, y }, ac)) <= def.area && !(x === me.pos.x && y === me.pos.y && def.range[1] === 0)) fill({ x, y }, 'rgba(255,60,60,.2)');
         }
+        // Arquitecto 2.0: lo que hará la habilidad sobre la casilla del ratón (mismo cálculo que el motor)
+        if (this.hover && def.special?.startsWith('a2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) this.drawCircuitPlan(c, me, def, this.hover);
       } else {
         const reach = reachable(c, me.pos, usableMp(c, me));
         for (const [k, cost] of reach.cost) {
@@ -1727,10 +1778,12 @@ export class Board {
       if (o.stroke) { g.strokeStyle = o.stroke; g.lineWidth = 3; g.strokeRect(o.x * TILE + 4, o.y * TILE + 4, TILE - 8, TILE - 8); }
     }
     // los textos, de pie (sin la deformación del suelo)
-    if (this.overlay.some((o) => o.text)) {
+    const labels = [...this.overlay.filter((o) => o.text), ...this.netLabels];
+    this.netLabels = [];
+    if (labels.length) {
       this.screen();
       g.font = 'bold 20px ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = '#fff';
-      for (const o of this.overlay) {
+      for (const o of labels) {
         if (!o.text) continue;
         const q = this.iso ? this.top(c, o.x + 0.5, o.y + 0.5) : { x: (o.x + 0.5) * TILE, y: PAD + (o.y + 0.5) * TILE };
         g.strokeText(o.text, q.x, q.y); g.fillText(o.text, q.x, q.y);

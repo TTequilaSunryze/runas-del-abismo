@@ -16,7 +16,7 @@ import { championOf, dailyOf, dailyScore, gearless, lastZone, rewardHint } from 
 import { CLASS_STORY, ENDING_LOST, ENDING_WON, TUTORIAL, ZONE_STORY } from '../content/story';
 import { esc, mine, store, tip, today, ui } from './ctx';
 import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
-import { advanceBar, blessingBar, blessingOptions, boonRow, itemHtml, lootRow, mapSvg, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
+import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
 import { shopWindow } from './shopview';
 import { runeOfferRow } from './runes';
 import { CHEST_CURSE_CHANCE, HEAT, HEAT_HOT, HEAT_MAX, HEAT_OVERLOAD, HONE_COST, SCRAP_YIELD, curseOf, heatTier, pactOf, recalibratePrice } from '../content/pacts';
@@ -774,10 +774,10 @@ export function roomScreen(): void {
   }
   if (r.kind === 'blessing') {
     // Sala de los Pactos: la recompensa del jefe vencido, al empezar la zona nueva. Cada uno elige su bendición
-    const waiting = (x: HeroSave): boolean => !!(x.boonOffer || x.bossOffer);
+    const waiting = (x: HeroSave): boolean => !!(x.boonOffer || x.bossOffer || x.evoOffer?.length);
     const status = run.heroes.map((x) => `<span class="pill sm ${waiting(x) ? 'dim' : 'good'}">${waiting(x) ? '⏳' : '✔'} ${esc(x.name)}</span>`).join(' ');
     const chosen = h ? h.boons.filter((b) => BLESSINGS[b]).slice(-1)[0] : undefined;
-    const inner = `${h?.boonOffer ? `<div class="dim sm evhint">Elige una de las tres: dura toda la expedición.</div>${blessingOptions(h)}`
+    const inner = `${h?.evoOffer?.length ? evolutionRow(run) : h?.boonOffer ? `<div class="dim sm evhint">Elige una de las tres: dura toda la expedición.</div>${blessingOptions(h)}`
       : h?.bossOffer ? `<div class="dim sm evhint">Ya tienes todas las bendiciones de tu clase: elige una mejora para uno de tus hechizos.</div>${shrineOptions(h)}`
       : `<div class="evresult"><b>${h ? (chosen ? `${BLESSINGS[chosen]!.icon} ${esc(BLESSINGS[chosen]!.name)}: la llama del altar ya arde en ti.` : 'La llama del altar ya arde en ti.') : 'Estás mirando la Sala de los Pactos.'}</b></div>`}
       ${run.heroes.length > 1 ? `<div class="row">${status}</div>` : ''}${advanceBar(run, `Adentrarse en la Zona ${run.zone + 1} →`)}`;

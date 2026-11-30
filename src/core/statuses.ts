@@ -92,6 +92,7 @@ export const STATUSES: Record<StatusKind, StatusInfo> = {
   silver: S('silver', 'Balas de plata', '🔘', '#dfe6ee', 'buff', false, 'max', 1, 'Sus disparos ignoran la armadura.'),
   smoke: S('smoke', 'En el humo', '🌫️', '#a0a0a0', 'buff', false, 'max', 1, 'Esquiva los ataques a distancia.'),
   immune: S('immune', 'Inmune', '✨', '#fff3b0', 'buff', false, 'max', 1, 'No recibe estados negativos.'),
+  brace: S('brace', 'Ciudadela', '🏰', '#c9b7ff', 'buff', false, 'max', 9, 'El siguiente impacto que recibe se reduce en tantos puntos como cargas.'),
   kinetic: S('kinetic', 'Barrera cinética', '🧲', '#9ad1ff', 'buff', false, 'max', 1, 'Repele al primer agresor cuerpo a cuerpo.'),
   prism: S('prism', 'Baluarte prismático', '💠', '#a6f0ff', 'buff', false, 'max', 1, 'Devuelve el 15% del daño recibido.'),
   regen: S('regen', 'Regeneración', '🌱', '#7fd36a', 'buff', false, 'add', 5, `Recupera ${REGEN_PER} de vida por carga al empezar el turno (máx. 5).`),

@@ -15,7 +15,9 @@ export type StatusKind = 'burn' | 'poison' | 'slow' | 'stun' | 'mark' | 'empower
   // G3.2: manifestaciones que se desvanecen solas al acabarse
   | 'fading'
   // Runas: estados nuevos (ver core/statuses.ts)
-  | 'chill' | 'frozen' | 'weak' | 'corrupt' | 'doom' | 'resonance' | 'regen' | 'haste' | 'ward';
+  | 'chill' | 'frozen' | 'weak' | 'corrupt' | 'doom' | 'resonance' | 'regen' | 'haste' | 'ward'
+  // Arquitecto 2.0: Ciudadela reduce el siguiente impacto
+  | 'brace';
 export type ClassId = 'guerrero' | 'mago' | 'clerigo' | 'picaro' | 'arquero' | 'zorro' | 'esferas' | 'carcelero' | 'acechador' | 'barbaro' | 'arquitecto' | 'pistolero';
 
 export interface StatusState {
@@ -93,8 +95,15 @@ export interface Unit {
   runeSlots?: Record<string, { mod?: string; tf?: string }>;
   /** Sistema Rúnico 2.0: activaciones de efectos con límite (clave runa:efecto → periodo y veces) */
   runeUses?: Record<string, { at: string; n: number }>;
-  /** Evoluciones mayores activas (ids; ver core/evolutions.ts). Sin definiciones todavía. */
+  /** Evoluciones mayores activas (ids; ver core/evolutions.ts). */
   evolutions?: string[];
+  /** Arquitecto 2.0 (core/combat/circuits.ts): turno en que ya usó el +2 de Geometría Bélica */
+  netBonusAt?: string;
+  /** Arquitecto 2.0, Fortaleza: daño extra acumulado para su siguiente Lanza conductora */
+  fortBank?: number;
+  /** escudo de Bastión con Fortaleza que le queda y quién se lo dio */
+  bastionLeft?: number;
+  bastionBy?: number;
   ai: 'melee' | 'ranged' | 'boss' | 'pillar' | 'champ' | 'decoy' | null;
   /**
    * Rasgos especiales: puddle (al morir deja una casilla pegajosa), guard (empieza su turno con escudo),
@@ -281,6 +290,10 @@ export interface CombatState extends RngBox {
   waves?: Array<EncounterWave>;
   /** Q1: encuentro de jefe (presión, formato, objetivos) */
   encounter?: EncounterState;
+  /** Arquitecto 2.0: Sellos de inercia activos (casillas de la red sellada; se gasta con el primer enemigo que la cruza) */
+  circuitSeals?: Array<{ owner: number; team: Team; cells: string[]; dmg: number; mp: number; used: boolean }>;
+  /** Arquitecto 2.0: usos por ronda de efectos de conductor (Protectora): clave → ronda */
+  circuitUses?: Record<string, number>;
   /** salas creadas: texto al entrar y al ganar, y recompensa extra para cada héroe */
   story?: { title: string; intro?: string; outro?: string };
   reward?: { gold?: number; item?: number; relic?: number; escofinas?: number };

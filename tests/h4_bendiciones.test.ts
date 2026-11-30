@@ -10,7 +10,8 @@ import { roomStep } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } as Storage;
-const mk = (cls: HeroSave['cls'], kit?: string[], seed = 5): RunState => newRun('H4', seed, [{ owner: 'a', name: 'A', cls, routes: ['base'], kit: kit ?? SPELL_CATALOG[cls]!.starters }]);
+// bendiciones de clase: sistema de las expediciones clásicas (las clases rediseñadas usan evoluciones; ver arquitecto2)
+const mk = (cls: HeroSave['cls'], kit?: string[], seed = 5): RunState => newRun('H4', seed, [{ owner: 'a', name: 'A', cls, routes: ['base'], kit: kit ?? SPELL_CATALOG[cls]!.starters }], { rhythm: 'classic' });
 const winBoss = (run: RunState): void => {
   const h = run.heroes[0]!;
   run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(h, { x: 1, y: 1 })] }).state;

@@ -7,6 +7,7 @@ import type { ClassId, GameEvent } from '../core/state';
 import type { RunState } from '../game/run';
 import { Session } from '../game/session';
 import { dailyScore, dailyZone, loadable } from '../game/run';
+import { skillsFull } from '../core/classes/redesign';
 import { joinRoom, loadRun, submitDaily, topDaily } from '../net/transport';
 import { clearSnapshot, readSnapshot } from '../game/snapshot';
 import { descendFx, fadeTo, finishTyping, lobbyScene, placeParent, talkLines } from './settlement';
@@ -511,11 +512,21 @@ document.addEventListener('click', (e) => {
     case 'ascdown': ui.asc = Math.max(0, ui.asc - 1); publish(); render([]); break;
     case 'again': ui.log.length = 0; ui.lobbyStage = 'settlement'; ui.bldgOpen = false; ui.place = ''; ui.talk = null; s?.backToLobby(); break;
     case 'bossreward': {
-      const o = s?.run ? mine(s.run)?.bossOffer?.[Number(id)] : undefined;
+      const h = s?.run ? mine(s.run) : undefined, o = h?.bossOffer?.[Number(id)];
+      // Fase 4.0: con el máximo de habilidades, primero se elige cuál sustituir (o se cancela)
+      if (h && o?.kind === 'spell' && skillsFull(h)) { ui.swapPick = Number(id); render([]); break; }
       if (o) ui.got = gotFromBoss(o);
       s?.act({ a: 'bossreward', idx: Number(id) });
       break;
     }
+    case 'swapgo': {
+      const o = s?.run ? mine(s.run)?.bossOffer?.[ui.swapPick] : undefined;
+      if (o) { ui.got = gotFromBoss(o); s?.act({ a: 'bossreward', idx: ui.swapPick, replace: id }); }
+      ui.swapPick = -1;
+      break;
+    }
+    case 'swapcancel': ui.swapPick = -1; render([]); break;
+    case 'evolve': s?.act({ a: 'evolve', idx: Number(id) }); break;
     case 'report': ui.reportClosed = s?.run?.report?.stamp ?? -1; lastKey = ''; render([]); break;
     case 'boon': s?.act({ a: 'boon', idx: Number(id) }); break;
     case 'ready': s?.act({ a: 'ready' }); break;

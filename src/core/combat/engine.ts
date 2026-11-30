@@ -5,6 +5,7 @@ import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
+import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, type CircuitCtx } from './circuits';
 import { resolveSkill } from '../runes2';
 import { CORRUPT_HEAL, DOOM_PCT, DOT, FREEZE_AT, NEGATIVE_STATUSES, REGEN_PER, STATUSES, THERMAL_DMG, WEAK_PCT } from '../statuses';
 import { afterRuneCast, onRuneCare, onRuneHit, runEchoes, type FxCtx } from './runefx';
@@ -390,8 +391,13 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   const found = hasTrait(u, 'cimientos') && nearOwnGlyph(s, u) ? 2 : 0;
   const armor = Math.max(0, Math.floor(Math.max(0, u.armor + souls + found - (u.statuses.exposed?.stacks ?? 0)) * (1 - (opts.armorPen ?? 0))) - (opts.armorFlat ?? 0));
   let dmg = opts.pierce ? Math.max(1, Math.round(raw)) : Math.max(1, Math.round(raw) - armor);
+  // Ciudadela (Arquitecto 2.0): el siguiente impacto se reduce
+  const brace = u.statuses.brace;
+  if (brace && dmg > 0) { dmg = Math.max(0, dmg - brace.stacks); delete u.statuses.brace; ev.push({ t: 'resist', unit: u.id, what: 'Ciudadela' }); }
   const absorbed = Math.min(u.shield, dmg);
   u.shield -= absorbed;
+  // Fortaleza: lo que absorbe un escudo de Bastión potencia la siguiente Lanza de quien lo dio
+  if (absorbed > 0 && u.bastionLeft) onShieldAbsorb(s, u, absorbed);
   dmg -= absorbed;
   // Égida de Obsidiana: el primer golpe de cada ronda, a la mitad
   if (dmg > 0 && hasTrait(u, 'egida') && u.egidaRound !== s.round && source !== 'burn' && source !== 'poison' && source !== 'bleed') { u.egidaRound = s.round; dmg = Math.max(0, dmg - 6); }
@@ -626,6 +632,9 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     if (u.fury !== undefined) { if (!u.furyHot) addFury(u, -20, ev); u.furyHot = false; }
     if (u.spells.some((sp) => sp.temp)) u.spells = u.spells.filter((sp) => !sp.temp || (sp.id === 'k_farol' && marksOf(s, 'lantern').some((m) => m.team === u.team)) || (sp.id === 's_cambio' && marksOf(s, 'shadow', u.id).length > 0));
     u.shield = 0;
+    u.bastionLeft = 0;
+    // Arquitecto 2.0: caducan sus nodos y sellos, Geometría Bélica y Fortaleza viviente (orden en circuits.ts)
+    if (isCircuitUnit(u) || nodesOf(s, u.id).length || s.circuitSeals?.some((x) => x.owner === u.id)) circuitTurnStart(s, u, CCTX, ev);
     // a partir de la ronda 20 se acaban los escudos y curas automáticos: ningún combate dura para siempre
     const late = s.round >= LATE_ROUND;
     if (hasTrait(u, 'guard') && !late) {
@@ -732,6 +741,8 @@ export function move(s: CombatState, unitId: number, to: Pos): ActionResult {
     u.mp--;
     walked.push(p);
     stepBlessings(s, u, ev);
+    // Arquitecto 2.0: Sello de inercia y Protectora
+    if (s.marks?.some((m) => m.kind === 'node')) { circuitStep(s, u, p, CCTX, ev); if (!alive(u)) break; }
     if (s.traps.includes(key(p))) {
       ev.push({ t: 'trap', unit: u.id });
       hurt(s, u, TRAP_DMG, ev, 'trap', { pierce: true });
@@ -858,6 +869,26 @@ export function spellOf<T extends Pick<Unit, 'spells' | 'runes'> & Partial<Pick<
   return applyRunes(tuned(def, slot), u.runes ?? []);
 }
 
+/**
+ * Arquitecto 2.0: comprobaciones de los nodos. undefined = no es asunto de los circuitos (sigue la comprobación normal);
+ * null = se puede; texto = el motivo.
+ */
+function circuitProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos): string | null | undefined {
+  const sp = def.special;
+  if (!sp?.startsWith('a2')) return undefined;
+  if (sp === 'a2node') return nodeAt(s, at) ? 'Ya hay un nodo en esa casilla' : undefined;
+  if (sp === 'a2move') return !nodesOf(s, u.id).length ? 'No tienes nodos' : nodeAt(s, at) ? 'Ya hay un nodo en esa casilla' : undefined;
+  const own = ownNodeAt(s, u, at);
+  if (def.netMode) return own ? null : undefined;
+  if (def.needNode) {
+    if (!own) return 'Elige uno de tus nodos';
+    if (sp === 'a2swap' && unitAt(s, at)) return 'Hay alguien sobre ese nodo';
+    if (sp === 'a2prism' && own.sub === 'prism') return 'Ese nodo ya es un prisma';
+    return null;
+  }
+  return undefined;
+}
+
 /** Motivo por el que `u` no puede lanzar el hechizo sobre `at`, o null si puede. */
 export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos): string | null {
   const slot = u.spells.find((x) => x.id === base.id);
@@ -894,6 +925,9 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos): s
   if (d < def.range[0] || d > def.range[1] + extra) return 'Fuera de alcance';
   if (def.straight && d > 0 && at.x !== u.pos.x && at.y !== u.pos.y) return 'Solo en línea recta';
   if (def.los && d > 1 && !hasLineOfSight(s, u.pos, at)) return 'Sin línea de visión';
+  // Arquitecto 2.0: nodos (colocar, activar la red o habilidades que solo van sobre un nodo propio)
+  const cp = circuitProblem(s, u, def, at);
+  if (cp !== undefined) return cp;
   const t = unitAt(s, at);
   const around = def.range[1] === 0;
   if ((def.target === 'self' || around) && !same(at, u.pos)) return 'Solo sobre ti';
@@ -1091,6 +1125,20 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (def.selfMp) { u.mp += def.selfMp; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: def.selfMp }); }
   if (def.hookOnly) { delete u.hooked; u.spells = u.spells.filter((sp) => sp.id !== def.id); }
   if (def.soulShield) { const sh = Math.min(SOUL_SHIELD_CAP, def.soulShield * (u.souls ?? 0)); if (sh > 0) { u.shield += sh; ev.push({ t: 'shield', unit: u.id, amount: sh }); } }
+  // Arquitecto 2.0: circuitos (la modalidad directa de Lanza y Bastión sigue el camino normal)
+  if (def.special?.startsWith('a2')) {
+    const r = castCircuit(s, u, def, at, CCTX, ev);
+    if (r.handled) {
+      // las runas de la habilidad también actúan en las activaciones (sin volver a activar la red)
+      const foes = r.targets.filter((t) => t.team !== u.team);
+      for (const t of foes) onRuneHit(s, u, t, def, r.got.get(t.id) ?? 0, FX, ev, r.shieldBefore.get(t.id) ?? 0);
+      if (def.runeFx?.length && !s.over) {
+        const { reset } = afterRuneCast(s, u, def, at, undefined, foes, 0, r.killed, FX, ev);
+        if (reset && !slotUsed.free && alive(u)) { slotUsed.uses = 0; slotUsed.free = true; slotUsed.cd = 0; ev.push({ t: 'reset', unit: u.id, spell: def.id }); }
+      }
+      return { ok: true, events: ev };
+    }
+  }
   if (def.special && SELF_SPECIALS[def.special]) { SELF_SPECIALS[def.special]!(s, u, def, at, ev); return { ok: true, events: ev }; }
   if (def.swapShadow) {
     // intercambio con la Sombra: ignora el placaje (Sombra persistente: +2 PM)
@@ -2258,4 +2306,11 @@ const FX: FxCtx = {
   hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
   heal: (u, amount, ev) => heal(u, amount, ev),
+};
+/** Primitivas del motor para los circuitos del Arquitecto 2.0 (core/combat/circuits.ts). */
+const CCTX: CircuitCtx = {
+  hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
+  addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
+  stepToward: (s, t, to, ev) => stepToward(s, t, to, ev),
+  defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
 };
