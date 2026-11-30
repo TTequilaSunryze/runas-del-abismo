@@ -278,7 +278,14 @@ export function boonRow(run: RunState): string {
 }
 
 /** Todo lo que el jugador tiene pendiente de elegir. */
-export const pendingRows = (run: RunState): string => `${run.phase === 'map' && run.report && !run.arena && ui.reportClosed !== run.report.stamp ? '' : runeOfferRow(run, true)}${boonRow(run)}${evolutionRow(run)}${bossRow(run)}${stashRow(run)}${lootRow(run)}`;
+export const pendingRows = (run: RunState): string => {
+  const postCombat = run.phase === 'map' && !!run.report && !run.arena;
+  if (postCombat && ui.reportClosed !== run.report!.stamp) return '';
+  const rune = runeOfferRow(run, !postCombat);
+  if (!postCombat) return `${rune}${boonRow(run)}${evolutionRow(run)}${bossRow(run)}${stashRow(run)}${lootRow(run)}`;
+  const next = rune || boonRow(run) || evolutionRow(run) || bossRow(run) || stashRow(run) || lootRow(run);
+  return next ? `<div class="modal rewardstage"><div class="rewardstage-inner">${next}</div></div>` : '';
+};
 
 /** Control para cambiar de sala: el anfitrión espera a que todos estén listos; los demás pulsan «Listo». */
 export function advanceBar(run: RunState, label: string, act = 'leavenode'): string {
