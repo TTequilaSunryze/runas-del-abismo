@@ -71,6 +71,15 @@ export const SPELL_FX: Record<string, Partial<FxRecipe>> = {
   e_ritual: { travel: 'none', impact: 'ring', color: '#c39bff' },
   e_oseo: { travel: 'instant', impact: 'burst', area: true, color: '#e1d0a8' },
   e_monstruoso: { travel: 'instant', impact: 'ring', area: true, color: '#dfa777', shake: 5 },
+  // Bosque Corrompido
+  e_b_raices: { travel: 'instant', impact: 'burst', area: true, color: '#ab8154', shake: 3 },
+  e_b_asfixiante: { travel: 'instant', impact: 'ring', area: true, color: '#e3ddbf' },
+  e_b_acecho: { travel: 'instant', impact: 'slash', color: '#cb96ea', shake: 2 },
+  e_b_caceria: { travel: 'instant', impact: 'slash', color: '#f6aa6b', shake: 3 },
+  e_b_aullido: { onSelf: 'aura', color: '#ffd267' },
+  e_b_red: { travel: 'arc', impact: 'ring', color: '#e3ddbf' },
+  e_b_vinculo: { travel: 'line', impact: 'ring', color: '#b3e76a' },
+  e_b_eclosion: { onSelf: 'burst', color: '#dba16d' },
   // Arquero
   a_letal: { travel: 'beam', shake: 4, particles: 16 }, perforante: { travel: 'beam', shake: 3 }, a_abanico: { travel: 'arc', particles: 18 },
   a_ignea: { color: '#ff8a30', particles: 14 }, flecha_hielo: { color: '#8ae0ff' }, red: { travel: 'arc', impact: 'ring', color: '#c8b070' },

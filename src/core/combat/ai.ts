@@ -1,5 +1,6 @@
 // IA enemiga: apoyo a aliados, rasgos especiales (devorar, alzar muertos), acercarse y atacar.
 // El jefe tiene dos fases, invoca refuerzos y pilares que lo curan.
+import { forestPack, forestPrey, forestTurn } from './forest';
 import { SPELLS, type SpellDef } from '../classes/spells';
 import { key, type CombatState, type GameEvent, type Pos, type Unit } from '../state';
 import { announceCrypt, challengeTarget, clearCryptIntent, cryptArea, cryptLine } from './catacombs';
@@ -41,8 +42,8 @@ const SUMMON_EVERY = 3;
 
 function attackAll(s: CombatState, u: Unit, def: SpellDef, ev: GameEvent[]): boolean {
   let attacked = false;
-  const challenged = challengeTarget(s, u);
-  const priority = (h: Unit) => Number(hasTrait(h, 'taunt')) * 2 + Number(h === challenged);
+  const challenged = challengeTarget(s, u) ?? forestPrey(s, u);
+  const priority = (h: Unit) => Number(hasTrait(h, 'taunt')) * 4 + Number(h === challenged) * 2 + Number(forestPack(s, u, h));
   for (let i = 0; i < 6 && !s.over && alive(u); i++) {
     const target = s.units
       .filter((h) => h.team !== u.team && alive(h) && !castProblem(s, u, def, h.pos))
@@ -95,14 +96,14 @@ function fight(s: CombatState, u: Unit, def: SpellDef, keepAway: boolean, ev: Ga
     if (s.obstacles.includes(k)) continue;
     const [x, y] = k.split(',').map(Number) as [number, number];
     const p = { x, y };
-    if (u.catacomb && !same(u.pos, p) && !isFree(s, p)) continue;
+    if ((u.catacomb || u.forest) && !same(u.pos, p) && !isFree(s, p)) continue;
     const walk = reachable(s, p, 40, true, ghost).cost;
     let score = Infinity;
     for (const f of foes) {
       const d = walk.get(`${f.pos.x},${f.pos.y}`) ?? 99;
       const flat = dist(p, f.pos);
       const canHit = flat >= def.range[0] && flat <= def.range[1] && (!def.straight || p.x === f.pos.x || p.y === f.pos.y) && (!def.los || flat <= 1 || hasLineOfSight(s, p, f.pos));
-      const v = canHit ? (keepAway ? -flat : 0) : d + 10;
+      const v = canHit ? (keepAway ? -flat : forestPack(s, u, f) ? -1 : 0) : d + 10;
       if (v < score) score = v;
     }
     // las púas se evitan si hay alternativa
@@ -774,10 +775,15 @@ export function runAiTurn(s: CombatState, info?: BossInfo): GameEvent[] {
   if (!u || !u.ai) return ev;
   // sala de pruebas: el muñeco recupera toda su vida en su turno (daño infinito en la práctica)
   if (hasTrait(u, 'dummy')) u.hp = u.maxHp;
+  if (u.forest?.growth) {
+    const result = endTurn(s, u.id);
+    return result.ok ? result.events : ev;
+  }
   if (u.ai === 'pillar') pillarTurn(s, u, ev);
   else if (u.ai === 'boss') bossTurn(s, u, info, ev);
   else if (u.ai === 'champ') champTurn(s, u, ev);
   else if (u.catacomb) cryptTurn(s, u, ev);
+  else if (u.forest) forestTurn(s, u, ev, () => fight(s, u, SPELLS[u.spells[0]!.id]!, u.ai === 'ranged', ev));
   else {
     support(s, u, ev);
     if (hasTrait(u, 'blink')) blink(s, u, ev);

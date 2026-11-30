@@ -115,8 +115,27 @@ export interface CatacombEnemy {
   smashed?: boolean;
 }
 
+export interface ForestEnemy {
+  turns?: number;
+  intent?: { spell: string; target?: number };
+  cooldown?: number;
+  prey?: { id: number; until: number };
+  preyRound?: number;
+  howlTurn?: number;
+  linked?: { id: number; until: number };
+  bark?: boolean;
+  barkBonus?: boolean;
+  called?: boolean;
+  thorns?: { round: number; heroes: number[] };
+  growth?: { kind: 'spore' | 'nest'; at: number };
+}
+
 export interface Unit {
   catacomb?: CatacombEnemy;
+  forest?: ForestEnemy;
+  /** Queda pendiente de pasar un turno con el efecto y otro de recuperación. */
+  forestRoot?: 1 | 2;
+  forestThornStep?: boolean;
   /** El cadáver fue consumido por una mecánica de Catacumbas 2.0. */
   cryptConsumed?: boolean;
   prison2?: PrisonState;
@@ -330,6 +349,8 @@ export interface BoardMark {
   kind: string;
   pos: Pos;
   team: Team;
+  /** Origen destructible de una marca que caduca por rondas. */
+  source?: number;
   /** unidad dueña; sin dueño = caduca por rondas */
   owner?: number;
   /** turnos que le quedan */
@@ -373,6 +394,7 @@ export interface CombatState extends RngBox {
   catacombRaised?: boolean;
   /** Unidades ya dañadas por un charco durante el turno en curso. */
   catacombPoolHits?: number[];
+  forestEntryHits?: number[];
   /** marcadores en el suelo (ver BoardMark) */
   marks?: BoardMark[];
   units: Unit[];

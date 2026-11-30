@@ -3,7 +3,7 @@ import { ENEMY_SCALING } from '../core/tuning';
 import type { UnitSpec } from '../core/combat/engine';
 import type { Element, Pos } from '../core/state';
 import { ZONA1_ENEMIES } from './zona1/enemies';
-import { ZONA2_ENEMIES } from './zona2/enemies';
+import { FOREST_ENEMIES, ZONA2_ENEMIES } from './zona2/enemies';
 import { ZONA3_ENEMIES } from './zona3/enemies';
 import { ZONA4_ENEMIES } from './zona4/enemies';
 
@@ -83,6 +83,7 @@ export interface EnemyOpts {
   laterList?: boolean;
   /** La versión nueva se activa al crear encuentros propios de las Catacumbas. */
   catacombs?: boolean;
+  forest?: boolean;
 }
 
 /** Crea un enemigo, escalado por profundidad dentro de la zona (0 = primera sala) y, si es élite o jefe, por jugadores. */
@@ -107,6 +108,12 @@ export function makeEnemy(id: string, pos: Pos, depth = 0, players = 1, opts: En
     u.catacomb = { version: 1 };
     u.traits = u.traits?.filter((t) => !LEGACY_CATACOMB_TRAITS[id]?.includes(t));
     if (id === 'abominacion') u.spells[0]!.id = 'e_osario';
+  }
+  const forest = opts.forest && FOREST_ENEMIES[id];
+  if (forest) {
+    u.forest = {};
+    u.traits = undefined;
+    u.spells = forest.map((sid) => ({ id: sid, cd: 0 }));
   }
   const names: string[] = [];
   for (const a of opts.affixes ?? []) {

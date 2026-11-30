@@ -1,5 +1,6 @@
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
+import { FOREST_TERRAIN } from '../core/combat/forest';
 import { challengeTarget, cryptProtected } from '../core/combat/catacombs';
 import { SPELLS, type SpellDef } from '../core/classes/spells';
 // Tablero de combate: dibuja el estado y convierte clics en acciones.
@@ -1743,7 +1744,21 @@ export class Board {
         g.strokeStyle = 'rgba(140,210,255,.45)'; g.setLineDash([4, 4]); g.strokeRect(m.pos.x * TILE + 3, m.pos.y * TILE + 3, TILE - 6, TILE - 6); g.setLineDash([]);
       } else if (m.kind === 'smoke') {
         for (let i = 0; i < 4; i++) { const a = now / 900 + i * 1.6 + m.id; g.fillStyle = 'rgba(150,120,190,.32)'; g.beginPath(); g.arc(cx + Math.cos(a) * 9, (m.pos.y + 0.5) * TILE + Math.sin(a) * 6, TILE * 0.24, 0, 6.3); g.fill(); }
-      } else if (m.kind === 'omen' || m.kind === 'crypt-intent') {
+      } else if (FOREST_TERRAIN[m.kind]) {
+        const { color } = FOREST_TERRAIN[m.kind]!;
+        const x = m.pos.x * TILE, y = m.pos.y * TILE;
+        g.save();
+        g.fillStyle = color;
+        g.globalAlpha = 0.19 + 0.05 * Math.sin(now / 180 + m.id);
+        g.fillRect(x + 4, y + 4, TILE - 8, TILE - 8);
+        g.globalAlpha = 0.8;
+        g.strokeStyle = color;
+        g.setLineDash(m.kind === 'forest-web' ? [3, 3] : [6, 3]);
+        g.strokeRect(x + 5, y + 5, TILE - 10, TILE - 10);
+        g.restore();
+        continue;
+      } else if (m.kind === 'omen' || m.kind === 'crypt-intent' || m.kind === 'forest-intent') {
+        if (m.sub === 'e_b_acecho') continue; // El anillo acompaña al héroe marcado.
         // Ataque anunciado: las casillas amenazadas laten hasta que se resuelve.
         const ritual = m.sub === 'e_ritual';
         const X = m.pos.x * TILE, Y = m.pos.y * TILE, a = 0.22 + 0.14 * Math.sin(now / 160 + m.id);
@@ -2099,6 +2114,13 @@ export class Board {
     // figuras de pie que no son unidades (la Sombra del acechador con su lámina): van por profundidad con ellas,
     // así la Sombra que está delante de su dueño le tapa, y la de detrás queda tapada
     const challenged = new Set(c.units.filter(alive).map((u) => challengeTarget(c, u)?.id));
+    const hunted = new Set<number>();
+    for (const a of c.units.filter(alive)) {
+      const prey = a.forest?.prey;
+      if (prey && c.round < prey.until) hunted.add(prey.id);
+      const target = a.forest?.intent?.target;
+      if (target !== undefined) hunted.add(target);
+    }
     const standing = (c.marks ?? []).filter((m) => m.kind === 'shadow').sort((a, b) => depth(a.pos) - depth(b.pos));
     let si = 0;
     const flushStanding = (row: number): void => {
@@ -2142,8 +2164,8 @@ export class Board {
       const sh = g.createRadialGradient(cx, by - 1, 1, cx, by - 1, TILE * 0.36);
       sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = sh; g.beginPath(); g.ellipse(cx, by - 1, TILE * 0.36, 9, 0, 0, 6.3); g.fill();
-      if (challenged.has(u.id) || u.catacomb?.petrified || u.catacomb?.counter) {
-        g.strokeStyle = challenged.has(u.id) ? '#ffd267' : u.catacomb?.petrified ? '#b7c4ce' : '#9cb9fb';
+      if (challenged.has(u.id) || hunted.has(u.id) || u.catacomb?.petrified || u.catacomb?.counter) {
+        g.strokeStyle = hunted.has(u.id) ? '#fa9388' : challenged.has(u.id) ? '#ffd267' : u.catacomb?.petrified ? '#b7c4ce' : '#9cb9fb';
         g.lineWidth = 3; g.beginPath(); g.ellipse(cx, by - 2, TILE * 0.44, 11, 0, 0, 6.3); g.stroke();
       }
       const moving = s.x !== u.pos.x || s.y !== u.pos.y;
@@ -2476,12 +2498,16 @@ export class Board {
         }
       }
     }
-    const intents = (c.marks ?? []).filter((m) => m.kind === 'crypt-intent' && same(m.pos, h));
+    const intents = (c.marks ?? []).filter((m) => (m.kind === 'crypt-intent' || m.kind === 'forest-intent') && m.sub !== 'e_b_acecho' && same(m.pos, h));
     for (const m of intents) {
       const spell = SPELLS[m.sub ?? ''];
       if (!spell) continue;
       const damage = spell.dmg ? ` · ${spell.dmg[0]}${spell.dmg[0] === spell.dmg[1] ? '' : `–${spell.dmg[1]}`} de daño base` : '';
       L.push([`${spell.name} · próximo turno${damage}`, m.sub === 'e_ritual' ? '#dab8ff' : '#ffad98']);
+    }
+    for (const m of c.marks ?? []) {
+      const terrain = FOREST_TERRAIN[m.kind];
+      if (terrain && same(m.pos, h)) L.push([terrain.name + ' · ' + m.turns + ' r.', terrain.color]);
     }
     for (const hazard of c.catacombHazards ?? []) if (same(hazard.pos, h)) {
       const effect = hazard.kind === 'pit' ? 'Fosa funeraria · 5 de daño y −1 PM' : 'Residuo pútrido · 3 de daño al entrar';
@@ -2504,6 +2530,20 @@ export class Board {
       if (protects) L.push([`Protege a ${protects.name} · redirige el 40% del primer golpe directo`, '#9cb9fb']);
       const challenger = c.units.find((v) => alive(v) && challengeTarget(c, v) === u);
       if (challenger) L.push([`Desafío de ${challenger.name} · recibe +4 de daño de él`, '#ffd267']);
+      const growth = u.forest?.growth;
+      if (growth) {
+        const rounds = growth.at - c.round;
+        const text = growth.kind === 'spore' ? 'Hongo menor' : 'Araña menor';
+        L.push([rounds > 0 ? text + ' en ' + rounds + ' r.' : 'Eclosiona si hay espacio', '#dba16d']);
+      }
+      for (const a of c.units.filter(alive)) {
+        if (a.forest?.prey?.id === u.id && c.round < a.forest.prey.until) L.push(['Presa de la manada · prioridad y +3 de daño', '#fa9388']);
+        if (a.forest?.intent?.target === u.id) L.push(['Acecho · dos aliados adyacentes cancelan el salto', '#fa9388']);
+        if (a.forest?.linked?.id === u.id && c.round < a.forest.linked.until && dist(a.pos, u.pos) <= 4) L.push(['Vínculo de savia · +5 PV al iniciar turno', '#b3e76a']);
+      }
+      if (u.forest?.bark) L.push(['Corteza · al romperse potencia el siguiente ataque', '#dba16d']);
+      if (u.forest?.barkBonus) L.push(['Corteza rota · +3 al siguiente ataque', '#dba16d']);
+      if (u.forest && u.kind === 'zarzal') L.push(['Espinas · contraataca y cuesta 1 PM adicional alejarse', '#dba16d']);
       if (u.catacomb?.petrified) L.push(['Petrificada · recibe la mitad del daño', '#b7c4ce']);
       if (u.catacomb?.counter) L.push(['Guardia del condenado · contraataca el primer golpe cuerpo a cuerpo', '#9cb9fb']);
       if (u.catacomb?.bones) L.push([`Metamorfosis ${u.catacomb.bones}/3`, '#dab8ff']);

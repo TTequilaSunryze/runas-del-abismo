@@ -20,3 +20,12 @@ export const ZONA2_ENEMIES: Record<string, EnemyDef> = {
   raiz_madre: { id: 'raiz_madre', name: 'Raíz principal', hp: 30, armor: 2, ap: 0, mp: 0, initiative: 1, ai: 'pillar', spell: 'e_raiz', resist: { poison: 75, fire: -40 } },
   puesto_caza: { id: 'puesto_caza', name: 'Puesto de caza', hp: 24, armor: 1, ap: 0, mp: 0, initiative: 1, ai: 'pillar', spell: 'e_golpe', resist: { poison: 50, fire: -40 } },
 };
+
+/** Kits 2.0 para encuentros del Bosque. El catálogo conserva las versiones de partidas anteriores. */
+export const FOREST_ENEMIES: Record<string, string[]> = {
+  lobo: ['e_mordida'], arana: ['e_b_colmillos'], tejedora: ['e_b_telarana', 'e_b_red'],
+  chaman: ['e_espora', 'e_escudo'], ent: ['e_raiz', 'e_b_raices'], hongo: ['e_zarpazo'],
+  pantera: ['e_zarpa', 'e_b_acecho'], zarzal: ['e_espinas'], druida: ['e_espora', 'e_savia', 'e_b_vinculo'],
+  alfa: ['e_b_mordida', 'e_b_aullido', 'e_b_presa', 'e_b_caceria'],
+  reina: ['e_b_reina', 'e_b_nido', 'e_b_asfixiante', 'e_b_eclosion'],
+};

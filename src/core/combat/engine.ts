@@ -21,6 +21,7 @@ import { afterRuneCast, onRuneCare, onRuneHit, runEchoes, type FxCtx } from './r
 import { key, type BoardMark, type CombatGoal, type CombatState, type Element, type EncounterState, type EncounterWave, type GameEvent, type Pos, type StatusKind, type Unit } from '../state';
 import { encounterTurnStart, objectiveExposes, onObjectiveDown, recordHit, wardApplies, wardOf, type EncounterCtx } from './encounter';
 import { alive, dist, hasLineOfSight, isFree, lineCells, pathTo, reachable, same, unitAt } from './grid';
+import { forestDamage, forestDeath, forestExit, forestRoot, forestRound, forestTurnStart, forestWounded } from './forest';
 import { announceCrypt, clearCryptIntent, cryptArea, cryptDamageBonus, cryptProtected } from './catacombs';
 import { addMark, clearMarksOf, coneCells, dirOf, marksAt, marksOf, removeMark, tickMarks } from './marks';
 
@@ -188,7 +189,7 @@ export function interleave(units: Array<Pick<Unit, 'id' | 'team' | 'initiative'>
 }
 
 export function createCombat(setup: CombatSetup): { state: CombatState; events: GameEvent[] } {
-  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), id: i + 1 }));
+  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), ...(u.forest && { forest: { ...u.forest } }), id: i + 1 }));
   const order = interleave(units);
   const state: CombatState = {
     version: 1, rng: setup.seed >>> 0, seed0: setup.seed >>> 0, w: setup.w, h: setup.h, obstacles: [...setup.obstacles, ...(setup.braziers ?? [])].map(key), abyss: (setup.abyss ?? []).map(key), braziers: (setup.braziers ?? []).map(key), roots: (setup.roots ?? []).map(key), fire: {}, biome: setup.biome, traps: (setup.traps ?? []).map(key), puddles: (setup.puddles ?? []).map(key),
@@ -426,6 +427,10 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   if (brace && dmg > 0) { dmg = Math.max(0, dmg - brace.stacks); delete u.statuses.brace; ev.push({ t: 'resist', unit: u.id, what: 'Ciudadela' }); }
   const absorbed = Math.min(u.shield, dmg);
   u.shield -= absorbed;
+  if (absorbed && !u.shield && u.forest?.bark) {
+    delete u.forest.bark;
+    if (attacker && attacker.team !== u.team) u.forest.barkBonus = true;
+  }
   if (absorbed > 0 && u.shield === 0 && u.soulShield !== undefined) soulShieldBreak(s,u,ev);
   // Fortaleza: lo que absorbe un escudo de Bastión potencia la siguiente Lanza de quien lo dio
   if (absorbed > 0 && u.bastionLeft) onShieldAbsorb(s, u, absorbed);
@@ -504,7 +509,18 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     u.catacomb.smashed = true;
     announceCrypt(s, u, 'e_monstruoso', cryptArea(s, u.pos, 2), ev);
   }
+  if (direct && attacker.owner !== null && u.forest && u.kind === 'zarzal' &&
+      alive(attacker) && dist(opts.origin ?? attacker.pos, u.pos) === 1 && (spell?.range[1] ?? 0) <= 2) {
+    if (u.forest.thorns?.round !== s.round) u.forest.thorns = { round: s.round, heroes: [] };
+    const heroes = u.forest.thorns.heroes;
+    if (!heroes.includes(attacker.id)) {
+      heroes.push(attacker.id);
+      hurt(s, attacker, 3, ev, 'espinas del zarzal', { pierce: true, secondary: true });
+    }
+  }
+  forestWounded(s, u, ev);
   if (!alive(u)) {
+    forestDeath(s, u, ev);
     clearCryptIntent(s, u, ev);
     ev.push({ t: 'death', unit: u.id });
     if (source !== 'onda del purgatorio') prisonDeath(s,u,ev,casting ?? undefined,castOpts.soul);
@@ -567,9 +583,10 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     const maker = u.summoner === undefined ? undefined : s.units.find((x) => x.id === u.summoner && alive(x) && x.team === u.team);
     if (maker && hasTrait(u, 'wail')) { maker.apMod -= 1; ev.push({ t: 'note', text: `El lamento se quiebra: ${maker.name} pierde 1 PA en su próximo turno.` }); }
     if (maker && hasTrait(u, 'echo')) { ev.push({ t: 'note', text: `El eco vuelve a ${maker.name} y lo hiere.` }); hurt(s, maker, maker.maxHp * ECHO_BACKLASH, ev, 'eco', { pierce: true }); }
-    // las invocaciones mueren con su creador
-    for (const m of s.units.filter((x) => alive(x) && x.summoner === u.id)) {
+    // Las esporas se desprenden al morir el hongo y maduran por su cuenta.
+    for (const m of s.units.filter((x) => alive(x) && x.summoner === u.id && x.forest?.growth?.kind !== 'spore')) {
       m.hp = 0; m.shield = 0;
+      forestDeath(s, m, ev);
       ev.push({ t: 'death', unit: m.id });
       ev.push({ t: 'note', text: `${m.name} se desvanece con su invocador.` });
       clearMarksOf(s, m.id, ev);
@@ -585,6 +602,11 @@ export function strike(s: CombatState, u: Unit, raw: number, ev: GameEvent[], so
 }
 /** Ejecuta un ataque anunciado conservando la atribución normal de daño del motor. */
 export function cryptStrike(s: CombatState, u: Unit, spell: string, at: Pos, targets: Unit[], cells: Pos[], ev: GameEvent[]): void {
+  announcedStrike(s, u, spell, at, targets, cells, ev);
+}
+
+export function announcedStrike(s: CombatState, u: Unit, spell: string, at: Pos, targets: Unit[], cells: Pos[], ev: GameEvent[]): Unit[] {
+  const hit: Unit[] = [];
   const def = SPELLS[spell]!;
   ev.push({ t: 'cast', unit: u.id, spell, at, cells, element: def.element });
   const previous = casting, school = castingSchool;
@@ -594,10 +616,11 @@ export function cryptStrike(s: CombatState, u: Unit, spell: string, at: Pos, tar
     for (const target of targets) {
       if (s.over || !alive(u)) break;
       const [low, high] = def.dmg!;
-      const raw = low === high ? low : randInt(s, low, high) + dmgFlat(u, target) + cryptDamageBonus(s, u, target);
-      hurt(s, target, raw, ev, spell, { pierce: low === high, area: spell !== 'e_preparado', element: def.element });
+      const raw = low === high ? low : randInt(s, low, high) + dmgFlat(u, target) + cryptDamageBonus(s, u, target) + forestDamage(s, u, target, spell);
+      if (hurt(s, target, raw, ev, spell, { pierce: low === high, area: spell !== 'e_preparado', element: def.element }) > 0) hit.push(target);
     }
   } finally { casting = previous; castingSchool = school; }
+  return hit;
 }
 
 /** G3.1: aplica un estado desde la IA (respeta inmunidades). */
@@ -685,6 +708,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
       if (s.goal?.kind === 'survive' && s.round > s.goal.rounds) { s.over = 'win'; clearEchoes(s); ev.push({ t: 'over', result: 'win' }); return; }
       if (s.waves?.length) spawnWave(s, ev);
       tickMarks(s, undefined, ev);
+      forestRound(s, ev);
       // Q1: las oleadas anunciadas avisan una ronda antes de llegar
       for (const w of s.waves ?? []) if (w.warn && w.round === s.round + 1) announceWave(s, w, ev);
       for (const k of Object.keys(s.fire ?? {})) if (--s.fire![k]! <= 0) delete s.fire![k];
@@ -698,6 +722,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
       if (u.kind === 'gargola') u.catacomb.petrified = u.catacomb.turns % 2 === 0;
     }
     ev.push({ t: 'turn', unit: u.id, round: s.round });
+    forestTurnStart(s, u, ev);
     tickMarks(s, u.id, ev);
     // acciones temporales: la cadena dura un turno; la linterna, mientras siga en el suelo
     delete u.hooked;
@@ -858,7 +883,15 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
       u.mp = keep;
       if (u.mp <= 0) break;
     }
-    if (!retreat) u.mp--;
+    if (!retreat) {
+      const thorns = !u.forestThornStep && forestExit(s, u, u.pos, p);
+      if (u.mp <= Number(thorns)) break;
+      u.mp -= 1 + Number(thorns);
+      if (thorns) {
+        u.forestThornStep = true;
+        ev.push({ t: 'drain', unit: u.id, ap: 0, mp: -1 });
+      }
+    }
     walked.push(p);
     // El espectro paga el paso intermedio, pero solo ocupa casillas válidas.
     if (phasing && !isFree(s, p)) continue;
@@ -914,15 +947,19 @@ export function movePreview(s: CombatState, u: Unit, to: Pos): { path: Pos[]; ta
   if (!isFree(s, to) || !reach.cost.get(key(to))) return null;
   const path = pathTo(reach, u.pos, to);
   const tackled: Pos[] = [];
-  let mp = u.mp, pos = u.pos, stop = path.length;
+  let mp = u.mp, pos = u.pos, stop = path.length, thornStep = u.forestThornStep;
   for (let i = 0; i < path.length; i++) {
     const keep = Math.floor(mp * tackleKeep(dodgeOf(s, u), tacklersAt(s, u, pos)));
     if (keep < mp) { tackled.push({ ...pos }); mp = keep; if (mp <= 0) { stop = i; break; } }
     const next = path[i]!;
-    mp--;
+    const thorns = !thornStep && forestExit(s, u, pos, next);
+    if (mp <= Number(thorns)) { stop = i; break; }
+    thornStep ||= thorns;
+    mp -= 1 + Number(thorns);
     if (!phasing || isFree(s, next)) {
       pos = next;
       if (s.catacombHazards?.some((h) => h.kind === 'pit' && same(h.pos, pos))) mp--;
+      if (u.owner !== null && !u.forestRoot && (s.marks ?? []).some((m) => m.kind === 'forest-web' && m.team !== u.team && same(m.pos, pos))) mp = 0;
     }
     if (mp <= 0 && i < path.length - 1) { stop = i + 1; break; }
   }
@@ -941,10 +978,25 @@ const dodgeOf = (s: CombatState, u: Unit): number => {
   return ((u.dodge ?? 0) + (alone ? 3 : 0)) * (u.statuses.hobble ? 0.5 : 1);
 };
 
-/**
- * Al entrar en una casilla (andando, empujado o arrastrado): La caja y Cadenas vinculantes.
- * Devuelve true si debe detenerse.
- */
+/** Desplazamiento de un ataque anunciado, sujeto a los efectos de entrada. */
+export function forestAdvance(s: CombatState, u: Unit, path: Pos[], ev: GameEvent[]): boolean {
+  const walked: Pos[] = [];
+  ev.push({ t: 'move', unit: u.id, path: walked, walk: path.length > 1 });
+  for (const p of path) {
+    if (!isFree(s, p)) return false;
+    u.pos = { ...p };
+    walked.push(p);
+    if (s.traps.includes(key(p))) {
+      ev.push({ t: 'trap', unit: u.id });
+      hurt(s, u, TRAP_DMG, ev, 'trap', { pierce: true });
+      if (!alive(u) || s.over) return false;
+    }
+    if (springSnare(s, u, ev) || stepOn(s, u, ev) || !alive(u) || s.over) return false;
+  }
+  return true;
+}
+
+/** Efectos compartidos de entrada. Devuelve true si debe detenerse. */
 function stepOn(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
   intercept(s,u,TCTX,ev);
   if (!alive(u) || s.over) return true;
@@ -970,6 +1022,22 @@ function stepOn(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
     }
   }
   if (!alive(u) || s.over) return true;
+  for (const m of s.marks ?? []) {
+    if (m.team === u.team || !same(m.pos, u.pos)) continue;
+    if (m.kind !== 'forest-pool' && m.kind !== 'forest-brush') continue;
+    const hits = (s.forestEntryHits ??= []);
+    if (hits.includes(u.id)) continue;
+    hits.push(u.id);
+    const pool = m.kind === 'forest-pool';
+    hurt(s, u, 3, ev, pool ? 'charco tóxico' : 'maleza del nido', { pierce: true });
+    if (!alive(u) || s.over) return true;
+    if (pool) addStatus(u, 'poison', 1, 1, ev);
+  }
+  const web = u.owner !== null && (s.marks ?? []).find((m) => m.kind === 'forest-web' && m.team !== u.team && same(m.pos, u.pos));
+  if (web) {
+    removeMark(s, web, ev);
+    if (forestRoot(s, u, ev)) { ev.push({ t: 'snare', unit: u.id }); stop ||= current(s) === u; }
+  }
   // Red de implosión: entrar en una casilla de una conexión enemiga hace su daño (cada casilla nueva)
   netHit(s, u, ev);
   if (alive(u) && (s.roots ?? []).includes(here)) addStatus(u, 'poison', 2, 1, ev);
@@ -1561,15 +1629,21 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const pen = hasTrait(u, 'titanico') && furyBefore > 80 && melee ? 0.2 : 0;
       const pack = hasTrait(u, 'pack') ? s.units.filter((o) => o !== u && o.team === u.team && alive(o) && hasTrait(o, 'pack')).length * PACK_BONUS : 0;
       const fury = hasTrait(u, 'enrage') && u.hp < u.maxHp / 2 ? ENRAGE_POWER : 0;
-      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t)) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
+      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t) + forestDamage(s, u, t, def.id)) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
       // Lanza resonante: +4 contra enemigos sobre o junto a un glifo tuyo
       const lres = def.id === 'r_lanza' && hasTrait(u, 'lanzares') && marksOf(s, 'glyph', u.id).some((m) => dist(m.pos, t.pos) <= 1) ? 4 : 0;
       // G3.4: daño extra contra objetivos con un estado concreto (Flecha ígnea contra quemados…); G3.3: Distancia letal
       const vs = (def.bonusVs && t.statuses[def.bonusVs.kind] ? def.bonusVs.dmg : 0) + (def.runeBonusVs ?? []).reduce((n, b) => n + (t.statuses[b.kind] ? b.dmg : 0), 0);
       if (!pass && (t === main || !mainRaw)) mainRaw = raw + vs;
       const prey = hasTrait(u, 'presa') && slowed(t) ? PREY_BONUS : 0;
+      const pool = def.id === 'e_b_colmillos' && u.forest && u.summoner === undefined && !!t.statuses.poison;
       const shieldBefore = t.shield;
       const got = hurt(s, t, raw + lres + vs + prey + archerBonus(u, t), ev, def.id, { crit, element: fullMag ? 'fire' : def.element, pierce: def.pierce || (crit && opposite) || (!!def.gun && !!u.statuses.silver), armorPen: pen, armorFlat: def.armorIgnore });
+      if (pool && !pass && (got > 0 || t.shield < shieldBefore)) {
+        const existing = marksOf(s, 'forest-pool').find((m) => same(m.pos, t.pos));
+        if (existing) existing.turns = 2;
+        else addMark(s, { kind: 'forest-pool', pos: t.pos, team: u.team, turns: 2 }, ev);
+      }
       if (u.catacomb?.hunger) delete u.catacomb.hunger;
       // Runas: efectos sobre cada objetivo del golpe principal (una vez por objetivo)
       if (!pass) onRuneHit(s, u, t, def, got, FX, ev, shieldBefore);
