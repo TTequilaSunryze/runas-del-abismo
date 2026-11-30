@@ -229,6 +229,10 @@ function rigImage(file: string): HTMLImageElement | null {
 }
 // se piden al cargar el módulo, para que estén listas cuando empiece el combate
 for (const r of [...Object.values(GRID_RIGS), ORB_RIG, SEED_RIG]) rigImage(r.file);
+for (const r of Object.values(GRID_RIGS)) {
+  if (r.walkStrip) rigImage(r.walkStrip.file);
+  if (r.deathStrip) rigImage(r.deathStrip.file);
+}
 /** Lámina en rejilla de una unidad: los héroes con lámina nueva, en cualquier bando (némesis y duelos también). */
 const gridOf = (u: { kind: string; summoner?: number }): GridRig | undefined => (u.summoner === undefined ? GRID_RIGS[u.kind] : undefined);
 /** Contorno de luz: separa a los héroes oscuros del suelo de la cripta (desplazamientos en píxeles de pantalla). */
@@ -442,7 +446,7 @@ interface Ring { x: number; y: number; color: string; t0: number; dur: number; r
 /** golpes giratorios: el personaje (y su Sombra) dan una vuelta */
 const SPIN_SPELLS = ['s_tajo', 'k_despellejar', 'k_guadana', 'z_colas', 'g_remolino', 'torbellino'];
 const SPIN_MS = 420;
-interface Ghost { id: number; kind: string; team: string; idx: number; x: number; y: number; t0: number; sheet?: string; dir?: number; phase?: number }
+interface Ghost { flip?: boolean; id: number; kind: string; team: string; idx: number; x: number; y: number; t0: number; sheet?: string; dir?: number; phase?: number }
 const ELEMENT_COLOR: Record<string, string> = { fire: '#ff8a30', ice: '#8ae0ff', poison: '#7fe05a', shadow: '#b07cff', holy: '#ffe9a0' };
 const ELEMENT_NAME: Record<string, string> = { fire: 'fuego', ice: 'hielo', poison: 'veneno', shadow: 'sombra', holy: 'sagrado' };
 const LUNGE_MS = 240;
@@ -657,10 +661,16 @@ export class Board {
       else recoil = Math.sin(Math.min(1, since / RECOIL_MS) * Math.PI) * 6;
     }
     // pasos: sin fila de andar, cada casilla es un pequeño salto (antes el reposo se aceleraba y el héroe patinaba)
-    let lift = 0;
+    let lift = 0, atlas: Pick<GridRig, 'cols' | 'rows'> = rig, frameImage = img;
     if (!f && moving) {
       const wk = this.walks.get(u.id), sg = this.walkSeg.get(u.id);
-      if (rig.move && wk && now < wk.end) f = rigSpan(rig, rig.move, (now - wk.t0) / Math.max(1, wk.end - wk.t0));
+      const strip = rig.walkStrip;
+      const walkImage = strip && wk && now >= wk.t0 && now < wk.end ? rigImage(strip.file) : null;
+      if (strip && walkImage && wk) {
+        atlas = strip;
+        frameImage = walkImage;
+        f = { row: 0, col: Math.floor((now - wk.t0) / strip.ms) % strip.cols };
+      } else if (rig.move && wk && now < wk.end) f = rigSpan(rig, rig.move, (now - wk.t0) / Math.max(1, wk.end - wk.t0));
       else {
         f = rigLoop(rig, rig.idle, now, u.id * 397);
         if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * (this.iso ? ISO_W : TILE) * HOP;
@@ -680,8 +690,8 @@ export class Board {
     }
     const flip = this.gridFacesLeft(c, u, s, moving, acting);
     const rim = isAvatar(u) ? '#f18a65' : u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
-    this.gridFrame(c, img, rig.cols, rig.rows, f.row, f.col, px, py,
-      { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, lift, rim, alpha: u.statuses.invis ? 0.4 : 1, flash: this.flashing(u.id, now),
+    this.gridFrame(c, frameImage, atlas.cols, atlas.rows, f.row, f.col, px, py,
+      { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1), flash: this.flashing(u.id, now),
         glow: f.anim ? rig.glow?.[f.anim] : undefined, breath });
     const head = rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
     if (u.metamorphosis && !u.statuses.invis) {
@@ -1156,7 +1166,12 @@ export class Board {
           late = Math.max(late, walkLate);
         }
       } else if (e.t === 'death' && u && from) {
-        if (u.seed === undefined) this.ghosts.push({ id: u.id, kind: lookKind(u), team: u.team, idx: heroIdx.get(u.id) ?? 0, x: from.x, y: from.y, t0: now, sheet: sheetOf(u) ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`] ? `${u.kind}2` : u.kind) : undefined, dir: this.facing.get(u.id) ?? 0, phase: u.phase });
+        const death = gridOf(u)?.deathStrip;
+        const at = death ? contact?.at ?? u.pos : from;
+        if (death) this.ghosts = this.ghosts.filter((ghost) => ghost.id !== u.id);
+        const dir = this.facing.get(u.id) ?? 0;
+        const flip = this.iso ? dir >= 4 : this.faceLeft.get(u.id) ?? u.team !== 'hero';
+        if (u.seed === undefined) this.ghosts.push({ id: u.id, kind: lookKind(u), team: u.team, idx: heroIdx.get(u.id) ?? 0, x: at.x, y: at.y, t0: now, flip, sheet: sheetOf(u) ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`] ? `${u.kind}2` : u.kind) : undefined, dir, phase: u.phase });
       }
       if (e.t === 'damage' && e.amount > 0) { this.hurtAt.set(e.unit, now); if (!contact) this.hpPend.push({ id: e.unit, t: now, d: e.amount, sh: e.absorbed }); }
       else if (!contact && e.t === 'damage' && e.absorbed) this.hpPend.push({ id: e.unit, t: now, d: 0, sh: e.absorbed });
@@ -1424,7 +1439,12 @@ export class Board {
     // charco bajo el cuerpo (los no muertos y espectros también dejan su mancha oscura)
     g.fillStyle = 'rgba(90,8,14,.5)'; g.beginPath(); g.ellipse(cx + 2, by - 3, TILE * 0.34, 8, 0.15, 0, 6.3); g.fill();
     const gc = gridOf(u), gcImg = gc ? rigImage(gc.file) : null;
-    if (gc && gcImg) {
+    const strip = gc?.deathStrip, deathImage = strip ? rigImage(strip.file) : null;
+    if (gc && strip && deathImage) {
+      const flip = this.iso ? (this.facing.get(u.id) ?? 0) >= 4 : this.faceLeft.get(u.id) ?? u.team !== 'hero';
+      this.gridFrame(c, deathImage, strip.cols, strip.rows, 0, strip.cols - 1, u.pos.x, u.pos.y,
+        { tilePx: gc.tilePx, foot: gc.foot, flip, alpha: 0.6, gray: true });
+    } else if (gc && gcImg) {
       // héroe caído con lámina en rejilla: su último dibujo de reacción, apagado y en gris (puede levantarse)
       const a = gc.anims[gc.hurt ?? gc.idle]!;
       this.gridFrame(c, gcImg, gc.cols, gc.rows, a.row, (a.frames ?? [0, 1, 2, 3]).at(-1)!, u.pos.x, u.pos.y, { tilePx: gc.tilePx, foot: gc.foot, alpha: 0.6, gray: true });
@@ -2342,7 +2362,32 @@ export class Board {
     };
     // cadáveres: se quedan en el suelo con el último fotograma de su animación de muerte hasta que se consumen
     // (devorados, alzados, revividos o usados por una runa); se dibujan antes que los vivos de su misma diagonal
-    this.ghosts = this.ghosts.filter((d) => now - d.t0 < (d.sheet ? 1600 * animMul(d.kind, 'death', d.team === 'enemy') : isModel(d.kind) ? DEATH_MS : 600)).slice(-12);
+    this.ghosts = this.ghosts.filter((d) => now - d.t0 < (GRID_RIGS[d.kind]?.deathStrip?.ends.at(-1)
+      ?? (d.sheet ? 1600 * animMul(d.kind, 'death', d.team === 'enemy') : isModel(d.kind) ? DEATH_MS : 600))).slice(-12);
+    const falls = this.ghosts.flatMap((d) => {
+      const rig = GRID_RIGS[d.kind], strip = rig?.deathStrip;
+      const img = strip ? rigImage(strip.file) : null;
+      return rig && strip && img ? [{ d, rig, strip, img }] : [];
+    }).sort((a, b) => depth(a.d) - depth(b.d));
+    let fallIndex = 0;
+    const flushFalls = (through: number): void => {
+      while (falls[fallIndex] && depth(falls[fallIndex]!.d) <= through) {
+        const { d, rig, strip, img } = falls[fallIndex++]!;
+        const elapsed = now - d.t0;
+        const unit = c.units.find((u) => u.id === d.id);
+        if (elapsed < 0 || (unit && alive(unit))) continue;
+        const stays = !!unit && !unit.used;
+        const col = reduced && stays ? strip.cols - 1 : strip.ends.findIndex((end) => elapsed < end);
+        if (col < 0 || (reduced && !stays)) continue;
+        const lastStart = strip.ends[strip.cols - 2]!;
+        const tail = Math.max(0, (elapsed - lastStart) / (strip.ends.at(-1)! - lastStart));
+        this.gridFrame(c, img, strip.cols, strip.rows, 0, col, d.x, d.y, {
+          tilePx: rig.tilePx, foot: rig.foot, flip: d.flip,
+          alpha: reduced ? 0.6 : 1 - tail * (stays ? 0.4 : 1),
+          gray: reduced || (stays && elapsed >= lastStart),
+        });
+      }
+    };
     const isCorpse = (u: Unit): boolean => !alive(u) && !u.used && u.seed === undefined && u.ai !== 'decoy' && !this.ghosts.some((d) => d.id === u.id);
     // figuras de pie que no son unidades (la Sombra del acechador con su lámina): van por profundidad con ellas,
     // así la Sombra que está delante de su dueño le tapa, y la de detrás queda tapada
@@ -2376,7 +2421,8 @@ export class Board {
         this.runeTimeline.drawContact(g, contact, now, reduced, projectRune, this.iso ? 1 : 0.72);
       }
     };
-    const visiblyAlive = (u: Unit): boolean => alive(u) || this.runeBars.some((p) => p.id === u.id && p.damage > 0);
+    const visiblyAlive = (u: Unit): boolean => alive(u) || this.runeBars.some((p) => p.id === u.id && p.damage > 0)
+      || falls.some(({ d }) => d.id === u.id && now < d.t0);
     const figures = c.units.filter((u) => visiblyAlive(u) || isCorpse(u)).map((u) => {
       if (!visiblyAlive(u)) return { u, s: u.pos };
       // posición mostrada: se acerca suavemente a la real
@@ -2394,7 +2440,10 @@ export class Board {
         s.x = a.x + (b.x - a.x) * f; s.y = a.y + (b.y - a.y) * f;
         this.walkSeg.set(u.id, { dx: b.x - a.x, dy: b.y - a.y, dist: k });
       } else {
-        if (wk) { this.walks.delete(u.id); this.walkSeg.delete(u.id); }
+        if (wk) {
+          if (!reduced && gridOf(u)?.walkStrip) Object.assign(s, wk.path.at(-1));
+          this.walks.delete(u.id); this.walkSeg.delete(u.id);
+        }
         s.x += (u.pos.x - s.x) * (reduced ? 1 : settle); s.y += (u.pos.y - s.y) * (reduced ? 1 : settle);
         if (Math.abs(u.pos.x - s.x) < 0.02) s.x = u.pos.x;
         if (Math.abs(u.pos.y - s.y) < 0.02) s.y = u.pos.y;
@@ -2407,6 +2456,7 @@ export class Board {
       flushContacts(depth(s));
       flushProps(depth(s));
       flushStanding(depth(s));
+      flushFalls(depth(s));
       if (!visiblyAlive(u)) { this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
       this.upright(s.x, s.y);
       if (alpha !== undefined) g.globalAlpha = alpha;
@@ -2511,6 +2561,7 @@ export class Board {
     flushContacts(Infinity);
     flushProps(this.iso ? c.w + c.h : c.h);
     flushStanding(Infinity);
+    flushFalls(Infinity);
     const hoveredEcho = Number(document.querySelector<HTMLElement>('[data-act="echopick"]:hover')?.dataset.id);
     if (!c.over) for (const owner of c.units.filter(alive)) {
       for (const [i, echo] of echoesOf(owner).entries()) {
@@ -2570,6 +2621,7 @@ export class Board {
     // caídos: se desvanecen hacia arriba
 
     for (const d of this.ghosts) {
+      if (falls.some((fall) => fall.d === d)) continue;
       const gs = d.sheet && this.iso ? (d.team === 'enemy' ? SHEETS[d.sheet] : HERO_SHEETS[d.sheet]) : undefined;
       if (gs && sheetReady(gs)) {
         // hoja de animación: cae (10 fotogramas en 1 s), se queda en el suelo y se desvanece

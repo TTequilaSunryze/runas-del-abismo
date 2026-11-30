@@ -20,6 +20,12 @@ export interface GridAnim {
   hit?: number;
 }
 
+interface GridStrip {
+  file: string;
+  cols: number;
+  rows: 1;
+}
+
 export interface GridRig {
   /** archivo en public/ (sin la base) */
   file: string;
@@ -35,6 +41,10 @@ export interface GridRig {
   hurt?: string;
   /** se reproduce una vez a lo largo de cada desplazamiento (la voltereta del acechador) */
   move?: string;
+  /** Marcha cíclica que se sincroniza con el inicio del camino. */
+  walkStrip?: GridStrip & { ms: number };
+  /** Caída única, con tiempos acumulados para seleccionar el fotograma. */
+  deathStrip?: GridStrip & { ends: readonly number[] };
   /** reposo con la Furia alta (el bárbaro arde con su aura) */
   furious?: string;
   /** animaciones que brillan (el fuego del aura): se les suma una pasada en modo «lighter» con esta fuerza */
@@ -175,6 +185,8 @@ export const GRID_RIGS: Record<string, GridRig> = {
   }),
   // fila 0 reposo · 1 se arrodilla, graba el glifo y alza el muro · 2 clava el bastón y estalla · 3 gestos (y retroceso)
   arquitecto: hero('arquitecto', {
+    walkStrip: { file: 'iso/units/arquitecto_walk.png', cols: 4, rows: 1, ms: 95 },
+    deathStrip: { file: 'iso/units/arquitecto_death.png', cols: 4, rows: 1, ends: [120, 280, 480, 900] },
     anims: {
       idle: idle([0, 2, 1, 3]), glyph: { row: 1, hit: 2 }, slam: { row: 2, hit: 2 },
       gesture: { row: 3, frames: [0, 0, 2, 3], hit: 1 }, hurt: { row: 3, frames: [1, 1, 2], ms: HURT_FRAME_MS },
