@@ -203,7 +203,7 @@ function fuse(s: CombatState, u: Unit, def: SpellDef, t: Unit, opts: CastOpts, c
   // Una bala de vuelta como mucho: Tambor imposible (la elegida) o Reacción residual (la primera consumida)
   const pick = opts.ammo?.find((b) => used.includes(b)) ?? used[0]!;
   if (hasEvo(u, EVO_IMPOSIBLE) && takeTurn(s, u, 'imposible')) load(u, [pick], drumCap(u, ctx), ev);
-  else if (def.residual && takeTurn(s, u, 'residual')) load(u, [pick], drumCap(u, ctx), ev);
+  else if (def.residual && takeTurn(s, u, 'residual')) load(u, [used[0]!], drumCap(u, ctx), ev);
   // Corazón de pólvora: cada enemigo que la fusión remata estalla (las explosiones no encadenan)
   if (hasEvo(u, EVO_POLVORA)) {
     const dead = before.filter((x) => !alive(x));

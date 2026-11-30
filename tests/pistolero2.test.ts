@@ -258,6 +258,13 @@ describe('runas exclusivas', () => {
     use(c2, u2, 'p2_recarga', u2.pos, ['volt', 'fire'], 2);
     expect(drumOf(u2)).toEqual(['ice', 'ice', 'volt', 'ice']);
   });
+  it('Reacción residual devuelve la primera bala consumida aunque se elija la segunda', () => {
+    const { c, u, foes } = arena({ tweak: rs({ p2_fusion: { tf: 'r2_p_residual' } }) });
+    load(u, 'fire', 'ice');
+    use(c, u, 'p2_fusion', foes[0]!.pos, ['ice']);
+    expect(drumOf(u)).toEqual(['fire']);
+  });
+
   it('Fusión: Catalizador, Reacción residual (una vez por turno) y Trifusión (Cataclismo o fusión normal)', () => {
     const { c, u, foes } = arena({ tweak: rs({ p2_fusion: { mod: 'r2_p_catalizador', tf: 'r2_p_residual' } }) });
     foes[0]!.armor = 2;
