@@ -15,7 +15,7 @@ import { fitsSkills } from '../game/runes2Loot';
 import { rune2Stone } from './runes2';
 import { CONSUMABLES, MAX_CONSUMABLE } from '../content/boons';
 import { SPELLS } from '../core/classes/spells';
-import { RARITY_NAME, SLOT_NAME, STAT_NAME, statShown, type Item, type Rarity, type StatKey } from '../core/items/items';
+import { RARITY_NAME, SLOT_NAME, STAT_NAME, itemPassive, statShown, type Item, type Rarity, type StatKey } from '../core/items/items';
 import { esc, mine, tip } from './ctx';
 import { itemIcon, spellIcon } from './icons';
 import { advanceBar } from './panels';
@@ -149,6 +149,7 @@ function cardFoot(price: number, idx: number, h: HeroSave | undefined, st: BuySt
 /** Carta de un objeto de equipo: cabecera con categoría, ilustración, viñetas de estadística y pie con el precio. */
 function itemCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
   const it = sl.item!;
+  const passive = itemPassive(it);
   const r = it.rarity as Rarity;
   const st: BuyState = {
     sold: sl.sold,
@@ -163,7 +164,7 @@ function itemCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
     <div class="wcard-art"><span class="wart-in">${itemIcon(it)}</span></div>
     <div class="wrar">${esc(RAR_ES[r])} · ${esc(SLOT_NAME[it.slot])}</div>
     <ul class="wcard-stats">${statBullets(it)}</ul>
-    ${it.passive ? `<div class="wpassive" ${tip('<b>Pasiva</b><div class="sm">Actúa sola mientras lleves el objeto equipado: no gasta PA ni turno.</div>')}>★ ${esc(it.passive.text)}</div>` : ''}
+    ${passive ? `<div class="wpassive" ${tip('<b>Pasiva</b><div class="sm">Actúa sola mientras lleves el objeto equipado: no gasta PA ni turno.</div>')}>★ ${esc(passive.text)}</div>` : ''}
     ${h ? compareBullets(it, h) : ''}
     ${cardFoot(sl.price, idx, h, st)}
     ${sl.sold ? '<div class="wseal">Agotado</div>' : ''}

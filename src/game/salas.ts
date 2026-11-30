@@ -23,8 +23,6 @@ export interface StatMod {
   mp?: number;
   armor?: number;
   initiative?: number;
-  tackle?: number;
-  dodge?: number;
   /** % de crítico extra */
   crit?: number;
   /** escudo inicial: % de su vida */
@@ -39,8 +37,6 @@ export const STAT_KEYS: Array<{ k: keyof StatMod; name: string; min: number; max
   { k: 'mp', name: 'PM', min: -5, max: 8, step: 1 },
   { k: 'armor', name: 'Armadura', min: -5, max: 20, step: 1 },
   { k: 'initiative', name: 'Iniciativa', min: -20, max: 40, step: 1 },
-  { k: 'tackle', name: 'Placaje', min: -10, max: 20, step: 1 },
-  { k: 'dodge', name: 'Huida', min: -10, max: 20, step: 1 },
   { k: 'crit', name: 'Crítico', min: 0, max: 100, step: 5, unit: '%' },
   { k: 'shield', name: 'Escudo inicial', min: 0, max: 200, step: 10, unit: '%' },
   { k: 'range', name: 'Alcance', min: 0, max: 6, step: 1 },
@@ -182,12 +178,10 @@ export function applyMod(u: UnitSpec, e: Pick<RoomEnemy, 'mod' | 'elite' | 'goal
   if (m.mp) { u.mp = Math.max(0, u.mp + m.mp); u.maxMp = Math.max(0, u.maxMp + m.mp); }
   if (m.armor) u.armor = Math.max(0, u.armor + m.armor);
   if (m.initiative) u.initiative = Math.max(0, u.initiative + m.initiative);
-  if (m.tackle) u.tackle = Math.max(0, (u.tackle ?? 0) + m.tackle);
-  if (m.dodge) u.dodge = Math.max(0, (u.dodge ?? 0) + m.dodge);
   if (m.crit) u.crit += m.crit;
   if (m.shield) u.shield = Math.round(u.maxHp * m.shield / 100);
   if (m.range) u.statuses = { ...u.statuses, reach: { turns: 999, stacks: m.range } };
-  if (e.elite) { u.rank = 'elite'; u.tackle = (u.tackle ?? 0) + 3; }
+  if (e.elite) u.rank = 'elite';
   if (e.goal) u.goal = true;
   return u;
 }

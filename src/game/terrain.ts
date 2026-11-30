@@ -83,7 +83,7 @@ export const CORRIDOR_CHANCE = 0.2;
 
 /**
  * Genera el terreno de un combate. `corridor`: pasillo de 1-2 filas con un embudo junto a los enemigos,
- * donde el placaje y el control de zona deciden la pelea.
+ * donde el control de zona deciden la pelea.
  */
 export function genTerrain(box: RngBox, zone: number, w: number, h: number, players: number, corridor: boolean): Terrain {
   const options = BIOMES.filter((b) => b.zone === Math.min(zone, 3));

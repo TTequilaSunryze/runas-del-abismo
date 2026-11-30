@@ -181,6 +181,6 @@ export function runeArchivePanel(header: string): string {
   return `${header}<div class="row sm"><span class="dim">Runas: ${cr.found}/${cr.total} · Sinergias: ${cs.found}/${cs.total}</span><span class="grow"></span>${stFilters}</div>${filters}
   <div class="cards c3">${cards.join('') || '<div class="dim sm">Nada con este filtro.</div>'}</div>
   <div class="lbl">Sinergias de familia</div><div class="cards c3">${syns.join('')}</div>
-  <div class="lbl">Estados alterados</div><div class="chips">${(Object.keys(STATUSES) as StatusKind[]).filter((k) => k !== 'fading').map(statusChip).join('')}</div></div>`;
+  <div class="lbl">Estados alterados</div><div class="chips">${(Object.keys(STATUSES) as StatusKind[]).filter((k) => k !== 'fading' && k !== 'hobble').map(statusChip).join('')}</div></div>`;
 }
 export { SYNERGIES };

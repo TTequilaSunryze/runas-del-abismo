@@ -5,7 +5,7 @@ import { FEATURES, schoolOf } from '../core/tuning';
 import { isMuted, musicVolume } from '../audio/sfx';
 import { CLASS_PASSIVE, CLASSES, findRoute } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
-import { BAG_SIZE, PRICE, RARITY_NAME, SLOTS, SLOT_NAME, STAT_NAME, statDiff, statShown, statsText, type Item, type Slot, type StatKey } from '../core/items/items';
+import { BAG_SIZE, PRICE, RARITY_NAME, SLOTS, SLOT_NAME, STAT_NAME, itemPassive, statDiff, statShown, statsText, type Item, type Slot, type StatKey } from '../core/items/items';
 import { PATRONS, patronBonus, patronOf } from '../content/boons';
 import { BLESSINGS, BOON_MODS } from '../core/boonmods';
 import { MAX_SPELL_UPS, UPGRADES, tuned } from '../core/upgrades';
@@ -63,10 +63,11 @@ export function diffHtml(it: Item, h: HeroSave): string {
 }
 
 export function itemHtml(it: Item, withIcon = false): string {
+  const passive = itemPassive(it);
   const aff = it.affixes?.length
     ? it.affixes.filter((x) => statShown(x.stat)).map((x) => `<div class="sm affix"><span class="dim">${x.kind === 'prefix' ? 'Prefijo' : 'Sufijo'} · ${esc(x.name)}:</span> <span class="good">+${x.value} ${STAT_NAME[x.stat]}</span></div>`).join('')
     : `<div class="sm">${statsText(it.stats).split(' · ').join('<br>')}</div>`;
-  return `<div class="row">${withIcon ? `<span class="cell ${RAR[it.rarity]}" style="width:44px;height:44px">${itemIcon(it)}</span>` : ''}<div><b class="${RAR[it.rarity]}">${esc(it.name)}</b><div class="dim sm">${SLOT_NAME[it.slot]} · <span class="${RAR[it.rarity]}">${RARITY_NAME[it.rarity]}</span></div></div></div>${aff}${it.passive ? `<div class="sm ir3">★ ${esc(it.passive.text)}</div>` : ''}${it.lore ? `<i class="dim sm">${esc(it.lore)}</i>` : ''}`;
+  return `<div class="row">${withIcon ? `<span class="cell ${RAR[it.rarity]}" style="width:44px;height:44px">${itemIcon(it)}</span>` : ''}<div><b class="${RAR[it.rarity]}">${esc(it.name)}</b><div class="dim sm">${SLOT_NAME[it.slot]} · <span class="${RAR[it.rarity]}">${RARITY_NAME[it.rarity]}</span></div></div></div>${aff}${passive ? `<div class="sm ir3">★ ${esc(passive.text)}</div>` : ''}${it.lore ? `<i class="dim sm">${esc(it.lore)}</i>` : ''}`;
 }
 
 /** Casilla con el icono del objeto; al pasar el ratón muestra sus datos y la comparación. */

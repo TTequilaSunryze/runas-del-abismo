@@ -13,7 +13,7 @@ import { canRooms, canTest, isCreatorAccount } from '../game/meta';
 import type { ClassId } from '../core/state';
 import { SPELLS } from '../core/classes/spells';
 import { isAvatar, isMetamorph, MUTATIONS, mutationCount, mutationOption, mutationSpell, REGIONS } from '../core/combat/metamorphosis';
-import { castProblem, MAG_MAX, apCost, current, furyCrit, furyPower, getUnit, scytheBonus, spellOf, usableMp } from '../core/combat/engine';
+import { castProblem, MAG_MAX, apCost, current, furyCrit, furyPower, getUnit, scytheBonus, spellOf } from '../core/combat/engine';
 import { archerShotInfo, specialtyPanel } from './classCombatHud';
 import { marksOf } from '../core/combat/marks';
 import { ASTRAL, isAstralUnit, maxOrbs, orbsOfOwner } from '../core/combat/astral';
@@ -63,7 +63,6 @@ export function addLog(events: GameEvent[]): void {
     else if (e.t === 'drain' && (e.ap < 0 || e.mp < 0)) s = `<div class="lfx kctl">↳ ${n(e.unit)} pierde ${[e.ap ? `<b class="lap">${-e.ap} PA</b>` : '', e.mp ? `<b class="lmp">${-e.mp} PM</b>` : ''].filter(Boolean).join(' y ')}</div>`;
     else if (e.t === 'drain' && (e.ap > 0 || e.mp > 0)) s = `<div class="lfx">↳ ${n(e.unit)} gana ${[e.ap ? `<b class="lap">${e.ap} PA</b>` : '', e.mp ? `<b class="lmp">${e.mp} PM</b>` : ''].filter(Boolean).join(' y ')}</div>`;
     else if (e.t === 'resist') s = `<div class="lfx">↳ ${n(e.unit)}: ${esc(e.what)}</div>`;
-    else if (e.t === 'tackle') s = `<div class="lfx kctl" ${tip('Placaje: al alejarse de un enemigo pegado se pierden PM según la Huida propia y el Placaje del enemigo.')}>↳ ${n(e.unit)} queda placado y pierde <b class="lmp">${e.lost} PM</b></div>`;
     else if (e.t === 'revive') s = `<div class="lfx lheal">${n(e.unit)} vuelve a la vida</div>`;
     else if (e.t === 'stuck') s = `<div class="lfx">↳ ${n(e.unit)} queda atrapado en el charco</div>`;
     else if (e.t === 'devour') s = `<div class="lfx bad">${n(e.unit)} devora un cadáver</div>`;
@@ -292,7 +291,7 @@ export function inspectUnit(id: number | null): void { inspectId = inspectId ===
 
 /** Mis estados en la barra inferior: icono, cargas y turnos; al pasar el ratón, qué hacen y cuánto me van a quitar. */
 function myStatuses(me: Unit): string {
-  const list = Object.entries(me.statuses).filter(([, v]) => v) as Array<[StatusKind, { turns: number; stacks: number }]>;
+  const list = Object.entries(me.statuses).filter(([kind, v]) => kind !== 'hobble' && v) as Array<[StatusKind, { turns: number; stacks: number }]>;
   return list.length ? `<div class="mystl">${list.map(([k, v]) => statusChipHtml(k, v.turns, v.stacks, me)).join('')}</div>` : '';
 }
 
@@ -378,7 +377,7 @@ export function combatScreen(events: GameEvent[]): void {
   const previousActive = timeline.querySelector('.tl.on')?.getAttribute('data-id');
   timeline.innerHTML = c.order.map((id) => getUnit(c, id)!).filter((u) => u && u.hp > 0)
     .map((u) => { const tot = Math.max(u.maxHp, u.hp + u.shield); const pct = Math.max(0, Math.min(100, (u.hp / tot) * 100)); const spct = (u.shield / tot) * 100; const ally = u.team === mineTeam;
-      const sts = Object.entries(u.statuses).filter(([, v]) => v) as Array<[StatusKind, { turns: number; stacks: number }]>;
+      const sts = Object.entries(u.statuses).filter(([kind, v]) => kind !== 'hobble' && v) as Array<[StatusKind, { turns: number; stacks: number }]>;
       return `<div class="tl ${cur?.id === u.id ? 'on' : ''} ${ally ? 'ally' : 'foe'} ${u.id === me?.id ? 'isme' : ''} ${u.rank === 'elite' || u.ai === 'boss' ? 'big' : ''} ${inspectId === u.id ? 'insp' : ''}" data-act="uinspect" data-id="${u.id}" ${tip(`<b>${esc(u.name)}</b><div class="sm">${u.hp}/${u.maxHp} PV${u.shield ? ` · 🛡 ${u.shield}` : ''} · iniciativa ${u.initiative}</div><div class="sm"><span class="lap">${u.ap} PA</span> · <span class="lmp">${u.mp} PM</span> · armadura ${Math.floor(u.armor)}</div>${sts.map(([k, v]) => `<div class="sm">${statusGi(k)} ${esc(STATUS_NAME[k] ?? k)}${v.stacks > 1 && STATUSES[k]?.stack === 'add' ? ` ×${v.stacks}` : ''} (${v.turns} t.)</div>`).join('')}${(u.traits ?? []).map((t) => TRAIT_TEXT[t] ? `<div class="sm dim">${esc(TRAIT_TEXT[t]!)}</div>` : '').join('')}<div class="sm dim">Clic: ficha completa</div>`)}>
         <img src="${unitThumb(u, heroIdx.get(u.id) ?? 0)}" alt=""><span class="tlini" ${tip('Iniciativa: ordena la cola de turnos. La cola alterna un aliado y un enemigo, empezando por la iniciativa más alta.')}>${u.initiative}</span><i class="tlhp"><b style="width:${pct}%"></b>${u.shield ? `<s style="left:${pct}%;width:${spct}%"></s>` : ''}</i>${sts.length ? `<span class="tlst">${sts.slice(0, 4).map(([k]) => statusGi(k)).join('')}</span>` : ''}<span class="tln">${esc(u.name.split(' ')[0]!)}</span>${u.id === me?.id ? '<span class="tlme">TÚ</span>' : ''}</div>`; }).join('');
   timeline.scrollTop = initiativeScroll;
@@ -412,7 +411,7 @@ export function combatScreen(events: GameEvent[]): void {
     return [element?.scrollLeft ?? 0, element?.scrollTop ?? 0] as const;
   });
   hud.innerHTML = me
-    ? `<div class="dme pixelhero hud-inset"><span class="hud-portrait" data-act="uinspect" data-id="${me.id}"><img class="dport" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}></span><div class="dmeinfo"><b>${esc(me.name)}</b><div class="combat-class-name">${esc(CLASSES[me.kind as ClassId]?.name ?? me.name)}</div><div class="pixelhero-vitals">${healthPreview(c, me, board, myTurn)}<div class="pixelhero-points"><span class="lap" ${tip('Puntos de acción')}>${combatIcon('runa_cian')} ${me.ap} PA</span><span class="lmp" ${tip('Puntos de movimiento')}>${combatIcon('botas')} ${me.mp} PM</span><span class="lsh" ${tip('Escudo')}>${combatIcon('escudo')} ${me.shield} ESC</span></div></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
+    ? `<div class="dme pixelhero hud-inset"><span class="hud-portrait" data-act="uinspect" data-id="${me.id}"><img class="dport" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}></span><div class="dmeinfo"><b>${esc(me.name)}</b><div class="combat-class-name">${esc(CLASSES[me.kind as ClassId]?.name ?? me.name)}</div><div class="pixelhero-vitals">${healthPreview(c, me, board, myTurn)}<div class="pixelhero-points"><span class="lap" ${tip('Puntos de acción')}>${combatIcon('runa_cian')} ${me.ap} PA</span><span class="lmp" ${tip('Puntos de movimiento')}>${combatIcon('botas')} ${me.mp} PM</span><span class="lsh" ${tip('Escudo')}>${combatIcon('escudo')} ${me.shield} ESC</span></div></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${myStatuses(me)}</div></div>
       <div class="spellcluster">
       ${aimed && me && myTurn && !deploying ? `<div class="row sm"><span>${esc(aimed.name)}${aimed.special === 'a2move' ? (board.tactical.anchor ? ' · Elige destino' : ' · Elige un nodo propio') : ''} · ${apCost(me, aimed.id, c)} PA · ${aimed.special === 'implode' ? 'Semillas propias' : aimed.range[1] ? 'Alcance ' + aimed.range[0] + '–' + aimRange(me, mutationSpell(me, aimed)) : 'Sobre ti'}</span><button class="mini" data-act="tacticalcancel">Cancelar (Esc)</button></div>` : ''}
       <div class="spellbar" aria-label="Habilidades">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = mutationSpell(me, spellOf(me, sp.id)!); const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const blocked = d.special === 'a2move' && !nodesOf(c, me.id).some((n) => !aimProblem(c, me, d, n.pos, {}));

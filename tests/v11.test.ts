@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { BLESSINGS } from '../src/core/boonmods';
 import { SPELLS } from '../src/core/classes/spells';
 import { makeHero } from '../src/core/classes/factory';
-import { apCost, cast, createCombat, endTurn, current, move, usableMp, type UnitSpec } from '../src/core/combat/engine';
+import { apCost, cast, createCombat, endTurn, current, move, type UnitSpec } from '../src/core/combat/engine';
 import { makeEnemy } from '../src/content/enemies';
 import type { ClassId } from '../src/core/state';
 
@@ -15,8 +15,10 @@ const foe = (x: number, y: number): UnitSpec => { const e = makeEnemy('esqueleto
 const fight = (units: UnitSpec[]) => { const s = createCombat({ seed: 7, w: 12, h: 8, obstacles: [], units }).state; while (current(s)!.team !== 'hero') endTurn(s, current(s)!.id); return s; };
 
 describe('bendiciones v11', () => {
-  it('cada clase nueva tiene 10 bendiciones y cada rasgo lo usa el motor', () => {
-    for (const c of ['zorro', 'esferas', 'acechador', 'carcelero', 'barbaro']) expect(Object.values(BLESSINGS).filter((b) => b.cls === c), c).toHaveLength(10);
+  it('cada clase conserva sus bendiciones activas y sus rasgos', () => {
+    for (const [c, count] of [['zorro', 9], ['esferas', 10], ['acechador', 9], ['carcelero', 8], ['barbaro', 10]] as const) {
+      expect(Object.values(BLESSINGS).filter((b) => b.cls === c), c).toHaveLength(count);
+    }
     // H5: el Arquero ya tiene sus 10 bendiciones propias
     expect(Object.values(BLESSINGS).filter((b) => b.cls === 'arquero')).toHaveLength(10);
     for (const b of Object.values(BLESSINGS)) if (b.trait) expect(engine.includes(`'${b.trait}'`), b.id).toBe(true);
@@ -25,19 +27,6 @@ describe('bendiciones v11', () => {
     const s = fight([hero('zorro', 2, 2, ['zfuego']), foe(4, 2)]);
     expect(cast(s, s.units[0]!.id, 'z_orbe', { x: 4, y: 2 }).ok).toBe(true);
     expect(s.units[1]!.statuses.burn).toBeTruthy();
-  });
-  it('Golpe titánico y Caminante de la niebla anulan el placaje', () => {
-    const s = fight([hero('barbaro', 2, 2, ['titanico']), foe(3, 2)]);
-    const b = s.units[0]!;
-    b.fury = 50; expect(usableMp(s, b)).toBeLessThan(b.mp);
-    b.fury = 90; expect(usableMp(s, b)).toBe(b.mp);
-  });
-  it('Manto de la noche: +3 de Huida sin aliados cerca', () => {
-    const s = fight([hero('acechador', 2, 2, ['manto']), foe(3, 2)]);
-    const a = s.units[0]!; a.dodge = 0;
-    const alone = usableMp(s, a);
-    s.units[0]!.traits = [];
-    expect(alone).toBeGreaterThan(usableMp(s, a));
   });
   it('Dominio esférico: cuesta 1 PA menos junto a una esfera', () => {
     const s = fight([hero('esferas', 2, 2, ['dominio']), foe(8, 2)]);

@@ -97,11 +97,6 @@ export const SOUL_ARMOR = 0.5;
 const SOUL_SHIELD_CAP = 20;
 /** Élites y jefes: cada punto de PA/PM (o casilla de empuje) se tira dos veces y solo entra si salen las dos. */
 export const RANK_ROLL = 0.7;
-/** Placaje: proporción de PM que conservas al salir de casillas pegadas a enemigos. */
-export function tackleKeep(dodge: number, tackle: number): number {
-  return tackle <= 0 ? 1 : Math.min(1, (dodge + 2) / (2 * (tackle + 2)));
-}
-
 export const hasTrait = (u: Unit, t: string): boolean => !!u.traits?.includes(t);
 
 /** Furia del Bárbaro: +1 de daño cada 40 puntos (máx. +2) y +6% de crítico cada 20. */
@@ -139,7 +134,7 @@ export const archerBonus = (u: Unit, t: Unit): number => (isArcher(u) ? Math.max
 export const ARCHER_WIND_MAX = 5;
 /** H5: Acecho de la presa: daño extra contra enemigos frenados. */
 export const PREY_BONUS = 3;
-const slowed = (t: Unit): boolean => !!(t.statuses.slow || t.statuses.rooted || t.statuses.stun || t.statuses.hobble);
+const slowed = (t: Unit): boolean => !!(t.statuses.slow || t.statuses.rooted || t.statuses.stun);
 /** quién está lanzando el hechizo en curso (para la Marca de la muerte) */
 let casting: number | null = null;
 /** escuela del hechizo en curso: lo mágico usa el % de daño mágico del equipo y lo demás el físico */
@@ -760,7 +755,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     u.discount = 0;
     u.reaper = false;
     u.syncHit = false;
-    u.mistWalk = false; u.gravHit = false; u.twinBlades = false; u.huntUsed = false; u.bloodUsed = false; u.behindNow = false; u.firstCast = false;
+    u.gravHit = false; u.twinBlades = false; u.huntUsed = false; u.bloodUsed = false; u.behindNow = false; u.firstCast = false;
     // el señuelo dura hasta su turno
     if (u.ai === 'decoy') { u.hp = 0; ev.push({ t: 'death', unit: u.id }); continue; }
     // G3.2: las manifestaciones se desvanecen solas al agotarse (sin cadáver que alzar ni devorar)
@@ -911,13 +906,6 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
   }
   for (const p of path) {
     if (!retreat && u.mp <= 0) break;
-    // placaje: al salir de una casilla pegada a enemigos se pierden PM
-    const keep = retreat ? u.mp : Math.floor(u.mp * tackleKeep(dodgeOf(s, u), tacklersOf(s, u)));
-    if (keep < u.mp) {
-      ev.push({ t: 'tackle', unit: u.id, lost: u.mp - keep });
-      u.mp = keep;
-      if (u.mp <= 0) break;
-    }
     if (!retreat) {
       const thorns = !u.forestThornStep && forestExit(s, u, u.pos, p);
       if (u.mp <= Number(thorns)) break;
@@ -959,36 +947,14 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
   return { ok: true, events: ev };
 }
 
-/** Placaje total de los enemigos pegados a `u` (los espectros y los invisibles no se dejan placar). */
-export function tacklersOf(s: CombatState, u: Unit): number {
-  return tacklersAt(s, u, u.pos);
-}
-
-/** El placaje no le afecta: espectros, invisibles, Frenesí, Caminante de la niebla, Golpe titánico. */
-const untackleable = (u: Unit): boolean => hasTrait(u, 'ghost') || !!u.statuses.invis || !!u.statuses.frenzy || !!u.mistWalk || (hasTrait(u, 'titanico') && (u.fury ?? 0) > 80) || hasTrait(u, 'entremundos');
-/** Placaje de `o` sobre `u` (Cadenas pesadas: +2 contra ralentizados, encadenados o con la Huida reducida). */
-const tackleOf = (o: Unit, u: Unit): number => (o.tackle ?? 0) + (hasTrait(o, 'pesadas') && (u.statuses.slow || u.statuses.chained || u.statuses.hobble) ? 2 : 0);
-
-/** Placaje que sufriría `u` si estuviera en `pos`. */
-function tacklersAt(s: CombatState, u: Unit, pos: Pos): number {
-  if (untackleable(u)) return 0;
-  return s.units.filter((o) => o.team !== u.team && alive(o) && o.ai !== 'pillar' && !o.statuses.invis && o !== u && dist(o.pos, pos) === 1).reduce((a, o) => a + tackleOf(o, u), 0);
-}
-
-/**
- * Previsualización de un movimiento: el camino que seguiría `u` hasta `to`, las casillas al salir de las cuales
- * perdería PM por placaje (`tackled`) y hasta dónde llegaría de verdad (`stop`).
- */
-export function movePreview(s: CombatState, u: Unit, to: Pos): { path: Pos[]; tackled: Pos[]; stop: number; portal?: Pos } | null {
+/** Camino previsto y punto de parada por terreno. */
+export function movePreview(s: CombatState, u: Unit, to: Pos): { path: Pos[]; stop: number; portal?: Pos } | null {
   const phasing = !!u.catacomb && u.kind === 'espectro';
   const reach = reachable(s, u.pos, u.mp, phasing, hasTrait(u, 'ghost'));
   if (!isFree(s, to) || !reach.cost.get(key(to))) return null;
   const path = pathTo(reach, u.pos, to);
-  const tackled: Pos[] = [];
   let mp = u.mp, pos = u.pos, stop = path.length, thornStep = u.forestThornStep;
   for (let i = 0; i < path.length; i++) {
-    const keep = Math.floor(mp * tackleKeep(dodgeOf(s, u), tacklersAt(s, u, pos)));
-    if (keep < mp) { tackled.push({ ...pos }); mp = keep; if (mp <= 0) { stop = i; break; } }
     const next = path[i]!;
     const thorns = !thornStep && forestExit(s, u, pos, next);
     if (mp <= Number(thorns)) { stop = i; break; }
@@ -1000,23 +966,11 @@ export function movePreview(s: CombatState, u: Unit, to: Pos): { path: Pos[]; ta
       if (u.owner !== null && !u.forestRoot && (s.marks ?? []).some((m) => m.kind === 'forest-web' && m.team !== u.team && same(m.pos, pos))) mp = 0;
     }
     const portal = same(pos, next) && mp >= 0 ? abyssExit(s, next) : undefined;
-    if (portal) return { path: path.slice(0, i + 1), tackled, stop: i + 1, portal };
+    if (portal) return { path: path.slice(0, i + 1), stop: i + 1, portal };
     if (mp <= 0 && i < path.length - 1) { stop = i + 1; break; }
   }
-  return { path, tackled, stop };
+  return { path, stop };
 }
-
-/** PM con los que `u` puede moverse desde donde está, contando el placaje. */
-export function usableMp(s: CombatState, u: Unit): number {
-  return Math.floor(u.mp * tackleKeep(dodgeOf(s, u), tacklersOf(s, u)));
-}
-
-/** Huida efectiva (Tormento espectral la reduce a la mitad). */
-const dodgeOf = (s: CombatState, u: Unit): number => {
-  // Manto de la noche: sin aliados a 3 casillas, +3 de Huida
-  const alone = hasTrait(u, 'manto') && !s.units.some((o) => o !== u && alive(o) && o.team === u.team && o.ai !== 'pillar' && dist(o.pos, u.pos) <= 3);
-  return ((u.dodge ?? 0) + (alone ? 3 : 0)) * (u.statuses.hobble ? 0.5 : 1);
-};
 
 /** Desplazamiento de un ataque anunciado, sujeto a los efectos de entrada. */
 export function forestAdvance(s: CombatState, u: Unit, path: Pos[], ev: GameEvent[]): boolean {
@@ -1201,8 +1155,7 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, op
   }
   if (/^[krz]2_/.test(def.id)) return tacticalProblem(s,u,def,at,opts);
   if (def.special?.startsWith('b2')) {
-    return mutationProblem(s, u, mutationSpell(u, def), at, opts,
-      def.special !== 'b2charge' || !tacklersOf(s, u) || usableMp(s, u) > 0) ?? null;
+    return mutationProblem(s, u, mutationSpell(u, def), at, opts) ?? null;
   }
   const ep = echoProblem(s, u, def, at, opts);
   if (ep !== undefined) return ep;
@@ -1469,8 +1422,6 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     // Cuchillas gemelas: el siguiente ataque cuerpo a cuerpo de este turno hace sangrar
     if (hasTrait(u, 'gemelas')) u.twinBlades = true;
   }
-  // Caminante de la niebla: tras desplazarte, el placaje no te afecta este turno
-  if (hasTrait(u, 'niebla') && (def.teleport || def.behind || def.dash || def.retreat || def.special === 'decoy')) u.mistWalk = true;
   // Paso de medianoche: volverte invisible te cura el 5%
   if (hasTrait(u, 'medianoche') && def.buff?.kind === 'invis') heal(u, u.maxHp * 0.05, ev);
   if (def.dash) {
@@ -1535,7 +1486,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   }
   if (def.special && SELF_SPECIALS[def.special]) { SELF_SPECIALS[def.special]!(s, u, def, at, ev); return { ok: true, events: ev }; }
   if (def.swapShadow) {
-    // intercambio con la Sombra: ignora el placaje (Sombra persistente: +2 PM)
+    // intercambio con la Sombra: Sombra persistente da +2 PM
     const sh = marksOf(s, 'shadow', u.id).at(-1)!;
     if (hasTrait(u, 'persistente')) { u.mp += 2; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 2 }); }
     const from = { ...u.pos };
@@ -1755,7 +1706,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
         if (alive(t) && melee && hasTrait(t, 'reflejo') && t.reflexRound !== s.round && alive(u)) { t.reflexRound = s.round; illusion(s, t, u, ev); }
         if (!alive(t) && melee) {
           // Ejecución sigilosa: remate cuerpo a cuerpo siendo invisible o tras aparecer a su espalda
-          if (hasTrait(u, 'ejecsig') && (u.statuses.invis || u.behindNow)) { u.mp++; u.mistWalk = true; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 1 }); }
+          if (hasTrait(u, 'ejecsig') && (u.statuses.invis || u.behindNow)) { u.mp++; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 1 }); }
           // Matasangre: remate cuerpo a cuerpo con la Furia al máximo
           if (hasTrait(u, 'matasangre') && furyBefore >= FURY_MAX && !u.bloodUsed) { u.bloodUsed = true; u.ap += 2; ev.push({ t: 'drain', unit: u.id, ap: 2, mp: 0 }); }
         }
@@ -1814,8 +1765,6 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     const big = targets.find((t) => t.rank && t.team !== u.team);
     if (big) gainSoul(s, u, big.pos, ev);
   }
-  // Prisión ineludible: enganchados y aturdidos quedan con la Huida a la mitad
-  if (hasTrait(u, 'prision')) for (const t of targets) if (alive(t) && t.team !== u.team && (def.hook || t.statuses.stun)) addStatus(t, 'hobble', 1, 1, ev);
   if (def.dmg && slotUsed.charges === undefined && alive(u) && !def.noEcho) shadowEcho(s, u, def, main, targets, ev);
   // Convergencia: la Sombra golpea con todo su daño (crítico si flanquea)
   if (def.special === 'converge' && main && alive(main) && def.dmg) { hurt(s, main, randInt(s, def.dmg[0], def.dmg[1]) + dmgFlat(u, main) + (flank ? critFlat(u) : 0), ev, 'sombra', { crit: flank, element: def.element, pierce: flank && hasTrait(u, 'doblefilo') }); if (!alive(main)) huntKill(u, ev); }
@@ -2186,7 +2135,7 @@ function flamesFly(s: CombatState, u: Unit, ev: GameEvent[]): void {
   } finally { casting = prev; }
 }
 
-/** Embiste giratorio: carga en línea recta ignorando el placaje; daña a quien atraviesa y a los pegados al aterrizar. */
+/** Embiste giratorio: carga en línea recta; daña a quien atraviesa y a los pegados al aterrizar. */
 function charge(s: CombatState, u: Unit, def: SpellDef, at: Pos, ev: GameEvent[]): void {
   const [dx, dy] = dirOf(u.pos, at);
   const path: Pos[] = [];
@@ -2220,7 +2169,7 @@ const SELF_SPECIALS: Record<string, SelfSpecial> = {
     const cells = around(s, u.pos).slice(0, 3);
     for (const p of cells) addMark(s, { kind: 'flame', pos: p, team: u.team, turns: 99, owner: u.id }, ev);
   },
-  // Espejismo ilusorio: deja un señuelo y retrocede 2 casillas ignorando el placaje
+  // Espejismo ilusorio: deja un señuelo y retrocede 2 casillas
   decoy: (s, u, _d, _at, ev) => {
     const from = { ...u.pos };
     const foe = s.units.filter((x) => alive(x) && x.team !== u.team).sort((a, b) => dist(a.pos, u.pos) - dist(b.pos, u.pos))[0];
@@ -2443,8 +2392,8 @@ function turnStartBlessings(s: CombatState, u: Unit, ev: GameEvent[]): void {
   }
   // Pies ligeros (Pistolero): +1 PM en el primer turno de cada combate
   if (hasTrait(u, 'piesligeros') && s.round === 1) { u.mp++; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 1 }); }
-  // H5 · Retirada táctica: con un enemigo pegado al empezar, +1 PM y el placaje no te afecta este turno
-  if (hasTrait(u, 'retirada') && s.units.some((t) => alive(t) && t.team !== u.team && t.ai !== 'pillar' && dist(t.pos, u.pos) === 1)) { u.mp++; u.mistWalk = true; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 1 }); }
+  // H5 · Retirada táctica: +1 PM si empieza junto a un enemigo
+  if (hasTrait(u, 'retirada') && s.units.some((t) => alive(t) && t.team !== u.team && t.ai !== 'pillar' && dist(t.pos, u.pos) === 1)) { u.mp++; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 1 }); }
   // Voluntad indómita: por debajo del 25%, +1 carga de Esencia
   if (hasTrait(u, 'indomita') && u.hp < u.maxHp * 0.25) gainEssence(u, 1, ev);
   // Órbita protectora: con 2+ esferas, escudo del 10% de la vida máxima

@@ -10,7 +10,7 @@ import { newRunClassic } from './helpers';
 const box = (n: number) => ({ rng: n >>> 0 });
 
 describe('equipamiento con afijos', () => {
-  it('Common 1 afijo, Uncommon 1+1, Rare 2+1 o 1+2, Legendary 2+2', () => {
+  it('la rareza determina los afijos dentro del repertorio de la ranura', () => {
     for (let n = 1; n <= 400; n++) {
       for (const [min, want] of [[0, 0], [1, 1], [2, 2], [3, 3]] as Array<[Rarity, Rarity]>) {
         const b = box(n * 17 + min);
@@ -20,7 +20,7 @@ describe('equipamiento con afijos', () => {
         if (want === 0) expect(p + s).toBe(1);
         if (want === 1) expect([p, s]).toEqual([1, 1]);
         if (want === 2) expect([[2, 1], [1, 2]]).toContainEqual([p, s]);
-        if (want === 3) expect([p, s]).toEqual([2, 2]);
+        if (want === 3) expect([p, s]).toEqual(it.slot === 'botas' ? [2, 1] : [2, 2]);
         // un mismo prefijo/sufijo no se repite; PA y PM nunca dos veces
         expect(new Set(it.affixes!.map((a) => a.id)).size).toBe(it.affixes!.length);
         expect(it.affixes!.filter((a) => a.stat === 'ap' || a.stat === 'mp').length).toBeLessThanOrEqual(2);
@@ -89,7 +89,7 @@ describe('equipamiento con afijos', () => {
 });
 
 describe('rework de equipo v11', () => {
-  const allowed: Record<string, string[]> = { arma: ['dmg', 'crit', 'ap'], casco: ['hp', 'armor', 'tackle'], capa: ['hp', 'dodge', 'crit', 'mp'], peto: ['hp', 'armor', 'tackle', 'dodge'], anillo: ['dmg', 'crit', 'ap', 'hp'], amuleto: ['dmg', 'ap', 'hp'], botas: ['mp', 'dodge', 'hp', 'tackle'], guantes: ['crit', 'dmg', 'tackle', 'ap'] };
+  const allowed: Record<string, string[]> = { arma: ['dmg', 'crit', 'ap'], casco: ['hp', 'armor'], capa: ['hp', 'crit', 'mp'], peto: ['hp', 'armor'], anillo: ['dmg', 'crit', 'ap', 'hp'], amuleto: ['dmg', 'ap', 'hp'], botas: ['mp', 'hp'], guantes: ['crit', 'dmg', 'ap'] };
   it('cada ranura solo da sus estadísticas y el daño es del tipo de la clase', () => {
     for (let n = 1; n <= 500; n++) for (const school of ['phys', 'magic'] as const) {
       const it = genItem(box(n * 13), ZONA1_ITEMS, 1, 'elite', (n % 4) as Rarity, SLOTS[n % SLOTS.length], school);

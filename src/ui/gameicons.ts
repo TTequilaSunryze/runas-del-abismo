@@ -36,7 +36,7 @@ export const STATUS_ART: Record<string, string> = {
   // daño progresivo
   burn: 'st_quemadura', poison: 'st_veneno', bleed: 'st_sangrado',
   // control
-  stun: 'st_aturdido', slow: 'st_hielo', chill: 'st_hielo', frozen: 'st_hielo', rooted: 'st_raices', hobble: 'st_raices', charm: 'corazon',
+  stun: 'st_aturdido', slow: 'st_hielo', chill: 'st_hielo', frozen: 'st_hielo', rooted: 'st_raices', charm: 'corazon',
   chained: 'vinculo', anchor: 'sello',
   // debilitamientos
   vuln: 'st_vulnerable', exposed: 'st_vulnerable', mark: 'st_marca', weak: 'st_debilitado', corrupt: 'st_maldicion',

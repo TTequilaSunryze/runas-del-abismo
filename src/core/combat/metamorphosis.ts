@@ -5,7 +5,7 @@ import { alive, dist, inBounds, isFree, same, unitAt } from './grid';
 
 export const MUTATIONS = {
   brazos: { name: 'Brazos', form: 'Garras abisales', cost: 6, hint: 'Los golpes alcanzan detrás del objetivo.', upgrade: 'Alcance cuerpo a cuerpo de hasta 2 casillas.' },
-  piernas: { name: 'Piernas', form: 'Tendones depredadores', cost: 6, hint: '+1 PM por turno. Embestida atraviesa enemigos.', upgrade: 'La primera Embestida ignora el placaje.' },
+  piernas: { name: 'Piernas', form: 'Tendones depredadores', cost: 6, hint: '+1 PM por turno. Embestida atraviesa enemigos.', upgrade: 'Mantienes +1 PM por turno y puedes atravesar enemigos con Embestida.' },
   torso: { name: 'Torso', form: 'Coraza de espinas', cost: 6, hint: 'El primer golpe cuerpo a cuerpo de cada ronda recibe represalia.', upgrade: 'Hasta dos represalias por ronda.' },
   corazon: { name: 'Corazón', form: 'Núcleo abisal', cost: 10, hint: 'Con las cuatro regiones, activa Avatar del Abismo.', upgrade: 'En forma Avatar, recupera 2 PA una vez por combate.' },
 } as const;
@@ -141,7 +141,7 @@ export function mutationCells(s: CombatState, u: Unit, def: SpellDef, at: Pos): 
   return [];
 }
 
-export function mutationProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos, opts: MutationOpts, canCharge: boolean): string | null | undefined {
+export function mutationProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos, opts: MutationOpts): string | null | undefined {
   const sp = def.special;
   if (!sp?.startsWith('b2')) return undefined;
   if (!isMetamorph(u)) return 'Esta habilidad requiere Metamorfosis abisal';
@@ -151,9 +151,7 @@ export function mutationProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos,
   if (sp === 'b2catastrophe') return mutationCount(u) >= 2 ? null : 'Requiere dos regiones mutadas';
   if (sp === 'b2charge') {
     if (u.statuses.rooted) return 'Estás inmovilizado';
-    const plan = chargePlan(s, u, at);
-    if (!plan) return 'Embestida necesita una trayectoria válida en línea recta';
-    return same(plan.to, u.pos) || canCharge || mutationLevel(u, 'piernas') >= 2 ? null : 'El placaje impide avanzar';
+    return chargePlan(s, u, at) ? null : 'Embestida necesita una trayectoria válida en línea recta';
   }
   if (sp === 'b2leap') return !u.statuses.rooted && isFree(s, at) ? null : 'Destino inválido o inmovilizado';
   if (sp === 'b2rend' || sp === 'b2bite') {

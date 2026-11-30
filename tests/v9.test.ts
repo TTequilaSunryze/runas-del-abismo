@@ -242,11 +242,13 @@ describe('Carcelero de Almas', () => {
     expect(hb - b.hp).toBe(Math.max(1, Math.round(toA * 0.5)));
     expect(b.statuses.chained).toBeTruthy();
   });
-  it('Tormento reduce la Huida; Sacrificio del guardián desvía el 40% del daño', () => {
+  it('Tormento daña; Sacrificio del guardián desvía el 40% del daño', () => {
     const s = board([kc(['k_tormento', 'k_sacrificio']), foe({ x: 3, y: 3 }), hero('zorro', { x: 2, y: 5 })]);
     const u = me(s), e = s.units[1]!, z = s.units[2]!;
+    const hp = e.hp;
     ok(s, u, 'k_tormento', { x: 3, y: 3 });
-    expect(e.statuses.hobble).toBeTruthy();
+    expect(e.hp).toBeLessThan(hp);
+    expect(e.statuses.hobble).toBeUndefined();
     ok(s, u, 'k_sacrificio', z.pos);
     expect(z.statuses.guarded?.from).toBe(u.id);
   });

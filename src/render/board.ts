@@ -16,7 +16,7 @@ import { prisonMarked } from '../core/combat/prison';
 import type { TacticalOpts } from '../core/combat/tacticalTypes';
 import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } from '../core/combat/metamorphosis';
 import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, canProgram, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
-import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, upcomingAp, usableMp } from '../core/combat/engine';
+import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, upcomingAp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
 import { fortressBank, circuitLinks, circuitPlan, conductorCells, isCircuitUnit, nodesOf, relocationPlan, relocationStamp } from '../core/combat/circuits';
 import { astralPlan } from '../core/combat/astral';
@@ -436,7 +436,7 @@ function buildRoom(seed: number, w: number, h: number, zone = 0): RoomLook {
 /** variante fija por casilla */
 const pick = <T,>(list: T[], x: number, y: number): T => list[(((x * 73856093) ^ (y * 19349663)) >>> 0) % list.length]!;
 /** Colores y nombres de los estados: salen del catálogo único (core/statuses.ts); se conservan los colores de siempre. */
-const STATUS_COLOR: Record<string, string> = { ...Object.fromEntries(Object.values(STATUSES).map((x) => [x.kind, x.color])), burn: '#ff8a30', poison: '#7fe05a', slow: '#8ae0ff', stun: '#ffe84a', mark: '#ff5ad0', charm: '#ff9ad8', vuln: '#c9a0ff', bleed: '#e03040', hobble: '#9ad0e8', guarded: '#7fe0b0', deathmark: '#ff3a4a', verdugo: '#ff8a30', frenzy: '#ff5030', orbita: '#b07cff', chained: '#a0a8c0', rooted: '#c89a5a', anchor: '#5ac8ff', silver: '#e0e8ff', smoke: '#9a8ab8', immune: '#7ae8ff', kinetic: '#58a6ff', prism: '#c8a0ff', fading: '#b0b8d0' };
+const STATUS_COLOR: Record<string, string> = { ...Object.fromEntries(Object.values(STATUSES).map((x) => [x.kind, x.color])), burn: '#ff8a30', poison: '#7fe05a', slow: '#8ae0ff', stun: '#ffe84a', mark: '#ff5ad0', charm: '#ff9ad8', vuln: '#c9a0ff', bleed: '#e03040', guarded: '#7fe0b0', deathmark: '#ff3a4a', verdugo: '#ff8a30', frenzy: '#ff5030', orbita: '#b07cff', chained: '#a0a8c0', rooted: '#c89a5a', anchor: '#5ac8ff', silver: '#e0e8ff', smoke: '#9a8ab8', immune: '#7ae8ff', kinetic: '#58a6ff', prism: '#c8a0ff', fading: '#b0b8d0' };
 export const STATUS_NAME: Record<string, string> = Object.fromEntries(Object.values(STATUSES).map((x) => [x.kind, x.name]));
 
 interface Float { x: number; y: number; text: string; color: string; t0: number }
@@ -1190,7 +1190,6 @@ export class Board {
       else if (e.t === 'snare') float(e.unit, '¡Cepo!', '#d8b060');
       else if (e.t === 'drain') { if (e.mp) float(e.unit, `${e.mp > 0 ? '+' : ''}${e.mp} PM`, '#58a6ff'); if (e.ap) float(e.unit, `${e.ap > 0 ? '+' : ''}${e.ap} PA`, '#f2c14e'); }
       else if (e.t === 'resist') float(e.unit, e.what, '#c8c8d8');
-      else if (e.t === 'tackle') float(e.unit, `¡Placado! -${e.lost} PM`, '#58a6ff');
       else if (e.t === 'revive') float(e.unit, '¡Resucita!', '#7fe05a');
       else if (e.t === 'explode') { float(e.unit, '¡BUM!', '#ff8a30'); if (from) for (let i = 0; i < 6; i++) this.shots.push({ x0: (from.x + 0.5) * TILE, y0: (from.y + 0.5) * TILE, x1: (from.x + 0.5 + Math.cos(i * 1.05) * 1.3) * TILE, y1: (from.y + 0.5 + Math.sin(i * 1.05) * 1.3) * TILE, color: '#ff8a30', t0: now, dur: 260 }); }
       else if (e.t === 'split') float(e.unit, 'Se divide', '#c9a0ff');
@@ -2273,7 +2272,7 @@ export class Board {
         // Tejedora 2.0: recorrido, choques y daño previstos (el mismo código que el motor, sobre una copia)
         if (this.hover && def.special?.startsWith('o2') && !castProblem(c, me, SPELLS[def.id]!, this.hover)) this.drawAstralPlan(c, me, def, this.hover);
       } else {
-        const reach = reachable(c, me.pos, usableMp(c, me));
+        const reach = reachable(c, me.pos, me.mp);
         for (const [k, cost] of reach.cost) {
           if (!cost) continue;
           const [x, y] = k.split(',').map(Number) as [number, number];
@@ -2287,17 +2286,13 @@ export class Board {
           if (edge(x - 1, y)) { g.moveTo(x * TILE + 1, y * TILE + 1); g.lineTo(x * TILE + 1, (y + 1) * TILE - 1); }
           if (edge(x + 1, y)) { g.moveTo((x + 1) * TILE - 1, y * TILE + 1); g.lineTo((x + 1) * TILE - 1, (y + 1) * TILE - 1); }
           g.stroke();
-          // zona de placaje: salir de aquí costará PM (rojo translúcido)
-          if (c.units.some((o) => o.team !== me.team && o.hp > 0 && o.ai !== 'pillar' && (o.tackle ?? 0) > 0 && !o.statuses.invis && Math.abs(o.pos.x - x) + Math.abs(o.pos.y - y) === 1)) fill({ x, y }, 'rgba(220,60,50,.16)');
         }
-        // previsualización del camino: en rojo las casillas en las que el placaje te quitará PM al salir
         const pv = this.hover ? movePreview(c, me, this.hover) : null;
         if (pv) {
-          for (const t of pv.tackled) { fill(t, 'rgba(230,50,50,.45)'); g.strokeStyle = '#ff4a4a'; g.lineWidth = 2; g.strokeRect(t.x * TILE + 4, t.y * TILE + 4, TILE - 8, TILE - 8); }
           const pts = [me.pos, ...pv.path];
           for (let i = 1; i < pts.length; i++) {
             const a = pts[i - 1]!, b = pts[i]!, cut = i > pv.stop;
-            g.strokeStyle = cut ? 'rgba(255,74,74,.7)' : pv.tackled.length ? '#ff7a5a' : '#8fd0ff';
+            g.strokeStyle = cut ? 'rgba(255,74,74,.7)' : '#8fd0ff';
             g.lineWidth = 4; g.setLineDash(cut ? [6, 6] : []);
             g.beginPath(); g.moveTo(a.x * TILE + TILE / 2, a.y * TILE + TILE / 2); g.lineTo(b.x * TILE + TILE / 2, b.y * TILE + TILE / 2); g.stroke();
           }
@@ -2876,14 +2871,13 @@ export class Board {
     if (!u && !L.length) return;
     const g = this.g;
     if (u) {
-      const st = [...Object.entries(u.statuses).map(([k, v]) => `${STATUS_NAME[k]}${STATUSES[k as keyof typeof STATUSES]?.stack === 'add' && v!.stacks > 1 ? ` ×${v!.stacks}` : ''} ${v!.turns}${k === 'deathmark' || k === 'doom' ? ` (guarda ${v!.stacks})` : ''}`), ...(u.essence !== undefined ? [`Esencia ${u.essence}/${essenceNeed(u)}${u.essence >= essenceNeed(u) ? ' ¡cura!' : ''}`] : []), ...(u.souls !== undefined ? [`Almas ${u.souls} (${u.soulBank ?? 0} para gastar)`] : []), ...(u.fury !== undefined ? [`Furia ${u.fury}: +${furyPower(u)}% daño, +${furyCrit(u)}% crít.`] : [])].join(', ');
+      const st = [...Object.entries(u.statuses).filter(([k]) => k !== 'hobble').map(([k, v]) => `${STATUS_NAME[k]}${STATUSES[k as keyof typeof STATUSES]?.stack === 'add' && v!.stacks > 1 ? ` ×${v!.stacks}` : ''} ${v!.turns}${k === 'deathmark' || k === 'doom' ? ` (guarda ${v!.stacks})` : ''}`), ...(u.essence !== undefined ? [`Esencia ${u.essence}/${essenceNeed(u)}${u.essence >= essenceNeed(u) ? ' ¡cura!' : ''}`] : []), ...(u.souls !== undefined ? [`Almas ${u.souls} (${u.soulBank ?? 0} para gastar)`] : []), ...(u.fury !== undefined ? [`Furia ${u.fury}: +${furyPower(u)}% daño, +${furyCrit(u)}% crít.`] : [])].join(', ');
       const res = !FEATURES.resistances ? '' : Object.entries(u.resist ?? {}).filter(([, v]) => v).map(([k, v]) => (v! > 0 ? `Resiste ${ELEMENT_NAME[k]} ${v}%` : `Débil a ${ELEMENT_NAME[k]} ${-v!}%`)).join(' · ');
       // PA y PM: los de ahora si es su turno; si no, los que tendrá en su próximo turno (con lo que le han quitado)
       const isCur = current(c)?.id === u.id;
       const apNow = isCur ? u.ap : upcomingAp(u);
       const mpNow = isCur ? u.mp : Math.max(0, u.maxMp + u.mpMod - (u.statuses.slow?.stacks ?? 0));
       const armorNow = Math.max(0, u.armor - (u.statuses.exposed?.stacks ?? 0));
-      const tk = me && u.team !== me.team && u.ai !== 'pillar' ? ` · Placaje ${u.tackle ?? 0}` : '';
       L.push([`${u.name}  ${u.hp}/${u.maxHp} PV${u.shield ? `  escudo ${u.shield}` : ''}`, '#e8e0f5']);
       if (u.rank) L.push([`${u.rank === 'boss' ? 'Jefe' : 'Élite'}: inmune a aturdir · resiste PA/PM y empujones`, '#c9a0ff']);
       const protects = cryptProtected(c, u);
@@ -2917,7 +2911,7 @@ export class Board {
       if (u.objective) L.push([`${u.objective.role === 'required' ? 'Objetivo obligatorio' : 'Objetivo opcional'}: ${OBJECTIVE_TEXT[u.objective.mech]}`, '#ffd24a']);
       L.push([`PA ${apNow}${apNow !== u.maxAp ? `/${u.maxAp}` : ''}${isCur ? '' : ' (próx. turno)'}`, apNow < u.maxAp ? '#f2c14e' : '#9a8fb5']);
       L.push([`PM ${mpNow}${mpNow !== u.maxMp ? `/${u.maxMp}` : ''}${mpNow < u.maxMp ? ` (−${u.maxMp - mpNow})` : ''}`, mpNow < u.maxMp ? '#58a6ff' : '#9a8fb5']);
-      L.push([`Armadura ${armorNow}${armorNow !== u.armor ? ` (−${u.armor - armorNow})` : ''} · Huida ${u.dodge ?? 0}${tk}`, '#9a8fb5']);
+      L.push([`Armadura ${armorNow}${armorNow !== u.armor ? ` (−${u.armor - armorNow})` : ''}`, '#9a8fb5']);
       if (res) L.push([res, '#9a8fb5']);
       if (st) L.push([st, '#9a8fb5']);
     }

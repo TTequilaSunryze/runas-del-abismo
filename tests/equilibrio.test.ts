@@ -24,7 +24,7 @@ describe('equilibrio del creador', () => {
     expect(SPELLS.z_orbe!.text).toBe('Nuevo');
     const e = makeEnemy('esqueleto', { x: 0, y: 0 });
     expect(ENEMIES.esqueleto!.hp).toBe(99);
-    expect(e.tackle).toBe(1);
+    expect(e.tackle).toBeUndefined();
     expect(e.resist.fire).toBe(50);
     expect(ENEMIES.prior!.hp).toBe(180);
     expect(makeEnemy('prior', { x: 0, y: 0 }).power).toBe(2);

@@ -10,7 +10,7 @@
 // Todos los valores están aquí. Revertir a la Fase 1.2: que newRun no ponga la marca (ver rhythmFor).
 
 import { SPELLS } from '../core/classes/spells';
-import { castProblem, usableMp } from '../core/combat/engine';
+import { castProblem } from '../core/combat/engine';
 import type { CombatState, Unit } from '../core/state';
 import { COMPACT_MAP, OFFICIAL_MAP, type MapProfile } from './map';
 import type { RunState } from './run';
@@ -121,12 +121,12 @@ export function deployLimited(run: PaceRun | null | undefined, c: CombatState | 
  * ¿Le queda a `u` alguna acción válida? Usa los mismos validadores que el motor:
  * - cualquier habilidad que se pueda lanzar sobre alguna casilla del tablero (castProblem comprueba esperas, usos por
  *   turno, cargas de consumibles, PA —también los lanzamientos gratis—, Furia, objetivo, alcance, visión y restricciones);
- * - o moverse (PM utilizables tras el placaje).
+ * - o moverse.
  * Ante la duda responde que sí: el fin automático solo actúa cuando no hay nada que hacer.
  */
 export function hasValidAction(s: CombatState, u: Unit): boolean {
   if (s.over || s.deploy) return true;
-  if (usableMp(s, u) > 0) return true;
+  if (u.mp > 0) return true;
   for (const slot of u.spells) {
     const def = SPELLS[slot.id];
     if (!def) return true;

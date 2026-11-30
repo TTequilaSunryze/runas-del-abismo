@@ -169,10 +169,10 @@ describe('H5 · bendiciones del Arquero', () => {
     cast(s, u.id, 'flecha', s.units[2]!.pos);
     expect(u.mp).toBe(mp + 2);
   });
-  it('Retirada táctica: con un enemigo pegado al empezar, +1 PM y sin placaje', () => {
+  it('Retirada táctica: con un enemigo pegado al empezar, +1 PM', () => {
     const s = createCombat({ seed: 7, w: 12, h: 8, obstacles: [], units: [hero('arquero', 1, 3, [], ['retirada']), foe(2, 3)] }).state;
     for (let i = 0; i < 6 && current(s)!.team !== 'hero'; i++) endTurn(s, current(s)!.id);
     const u = me(s);
-    expect(u.mistWalk).toBe(true);
+    expect(u.mp).toBe(u.maxMp + 1);
   });
 });

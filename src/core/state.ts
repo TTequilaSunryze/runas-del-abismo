@@ -288,7 +288,6 @@ export interface Unit {
   reaper?: boolean;
   /** v11 bendiciones: banderas de turno o de combate */
   reflexRound?: number;
-  mistWalk?: boolean;
   symphony?: boolean;
   gravHit?: boolean;
   twinBlades?: boolean;
@@ -326,7 +325,7 @@ export interface Unit {
   hooked?: number;
   /** élites y jefes: inmunes a aturdir y resisten la pérdida de PA/PM y los empujones */
   rank?: 'elite' | 'boss';
-  /** placaje (retiene a quien se aleja) y huida (escapa del placaje) */
+  /** Campos históricos que pueden seguir presentes en snapshots antiguos. */
   tackle?: number;
   dodge?: number;
   /**
@@ -511,7 +510,6 @@ export type GameEvent =
   | { t: 'snare'; unit: number }
   | { t: 'drain'; unit: number; ap: number; mp: number }
   | { t: 'resist'; unit: number; what: string }
-  | { t: 'tackle'; unit: number; lost: number }
   | { t: 'revive'; unit: number }
   | { t: 'explode'; unit: number }
   | { t: 'split'; unit: number }

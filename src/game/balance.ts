@@ -15,7 +15,7 @@ export interface Balance {
   classes: Record<string, Record<string, number>>;
   /** hechizo → ruta del campo («ap», «range.1», «dmg.0», «status.turns», «los», «text») → valor */
   spells: Record<string, Record<string, number | boolean | string>>;
-  /** enemigo → campo («hp», «resist.fire», «tackle»…) → valor */
+  /** enemigo → campo («hp», «resist.fire»…) → valor */
   enemies: Record<string, Record<string, number>>;
   /** ajuste por grupo de enemigos: vida en % y daño plano */
   groups: Partial<Record<Group, { hp?: number; power?: number }>>;
@@ -25,9 +25,9 @@ export interface Balance {
 export const emptyBalance = (): Balance => ({ v: 1, t: 0, classes: {}, spells: {}, enemies: {}, groups: {} });
 
 /** Estadísticas que se pueden tocar de cada clase. */
-export const CLASS_STATS: Array<[string, string]> = [['hp', 'Vida'], ['armor', 'Armadura'], ['power', 'Daño'], ['crit', '% Crítico'], ['ap', 'PA'], ['mp', 'PM'], ['initiative', 'Iniciativa'], ['tackle', 'Placaje'], ['dodge', 'Huida']];
-/** De cada enemigo (las de placaje, huida, daño y crítico, si no se tocan, salen de su forma de luchar). */
-export const ENEMY_STATS: Array<[string, string]> = [['hp', 'Vida'], ['armor', 'Armadura'], ['power', 'Daño'], ['crit', '% Crítico'], ['ap', 'PA'], ['mp', 'PM'], ['initiative', 'Iniciativa'], ['tackle', 'Placaje'], ['dodge', 'Huida'],
+export const CLASS_STATS: Array<[string, string]> = [['hp', 'Vida'], ['armor', 'Armadura'], ['power', 'Daño'], ['crit', '% Crítico'], ['ap', 'PA'], ['mp', 'PM'], ['initiative', 'Iniciativa']];
+/** Estadísticas editables de cada enemigo. */
+export const ENEMY_STATS: Array<[string, string]> = [['hp', 'Vida'], ['armor', 'Armadura'], ['power', 'Daño'], ['crit', '% Crítico'], ['ap', 'PA'], ['mp', 'PM'], ['initiative', 'Iniciativa'],
   ['resist.fire', 'Resist. fuego %'], ['resist.ice', 'Resist. hielo %'], ['resist.poison', 'Resist. veneno %'], ['resist.shadow', 'Resist. sombra %'], ['resist.holy', 'Resist. sagrado %']];
 /** Interruptores de los hechizos. */
 export const SPELL_FLAGS: Array<[string, string]> = [['los', 'Necesita línea de visión'], ['straight', 'Solo en línea recta'], ['pierce', 'Ignora la armadura'], ['line', 'Golpea a toda la línea'], ['dash', 'Salta junto al objetivo']];

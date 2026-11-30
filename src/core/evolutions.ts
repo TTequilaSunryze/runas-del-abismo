@@ -55,7 +55,7 @@ export const EVOLUTIONS: Record<string, EvolutionDef> = Object.fromEntries([
   E({ id: 's2_eclipse', name: 'Eclipse perpetuo', cls: 'acechador', text: 'La primera sombra preparada que caduca en tu turno ejecuta su ataque.' }),
   // Pistolero Arcano 2.0 (efectos en core/combat/drum.ts)
   E({ id: 'p2_polvora', name: 'Corazón de pólvora', cls: 'pistolero', text: 'Cuando una fusión elimina a un enemigo, estalla: {6} de daño a los enemigos pegados (las explosiones no encadenan).' }),
-  E({ id: 'p2_fantasma', name: 'Fantasma del gatillo', cls: 'pistolero', text: 'Tras una fusión puedes desplazarte hasta 2 casillas gratis ignorando el placaje, eligiendo el destino. Una vez por turno.' }),
+  E({ id: 'p2_fantasma', name: 'Fantasma del gatillo', cls: 'pistolero', text: 'Tras una fusión puedes desplazarte hasta 2 casillas gratis, eligiendo el destino. Una vez por turno.' }),
   E({ id: 'p2_imposible', name: 'Tambor imposible', cls: 'pistolero', text: 'La primera fusión de cada turno devuelve al tambor una de las balas consumidas, la que elijas (no se suma a Reacción residual).' }),
   E({ id: 't2_orbital', name: 'Orbital', cls: 'esferas', text: 'Puedes mantener 4 esferas y, al empezar tu turno, cada esfera pegada a un enemigo le hace {4} de daño (una vez por enemigo).' }),
 ].map((e) => [e.id, e]));

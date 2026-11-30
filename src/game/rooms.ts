@@ -161,7 +161,7 @@ function heat(r: Extract<RoomState, { kind: 'forge' }>, run: RunState, n: number
   run.overload = t === 'calm' ? null : t;
 }
 
-const statLabel = (k: StatKey): string => ({ hp: 'de vida', armor: 'de armadura', powerPhys: 'de daño físico', powerMagic: 'de daño mágico', crit: '% de crítico', ap: 'PA', mp: 'PM', initiative: 'de iniciativa', tackle: 'de placaje', dodge: 'de huida' } as Record<string, string>)[k] ?? k;
+const statLabel = (k: StatKey): string => ({ hp: 'de vida', armor: 'de armadura', powerPhys: 'de daño físico', powerMagic: 'de daño mágico', crit: '% de crítico', ap: 'PA', mp: 'PM', initiative: 'de iniciativa' } as Record<string, string>)[k] ?? k;
 
 /** Objeto por referencia: «e:arma» (equipado) o «b:3» (mochila). */
 export function itemByRef(h: HeroSave, ref: string): Item | undefined {

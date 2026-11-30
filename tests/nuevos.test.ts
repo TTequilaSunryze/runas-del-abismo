@@ -15,8 +15,8 @@ const turnOf = (s: ReturnType<typeof board>, id: number) => { for (let i = 0; i 
 
 describe('Arquitecto Rúnico y Pistolero Arcano', () => {
   it('estadísticas y 10 hechizos de jefe + 10 bendiciones por clase', () => {
-    expect([CLASSES.arquitecto.hp, CLASSES.arquitecto.armor, CLASSES.arquitecto.crit, CLASSES.arquitecto.ap, CLASSES.arquitecto.mp, CLASSES.arquitecto.initiative, CLASSES.arquitecto.tackle, CLASSES.arquitecto.dodge]).toEqual([60, 1, 5, 6, 3, 9, 4, 3]);
-    expect([CLASSES.pistolero.hp, CLASSES.pistolero.armor, CLASSES.pistolero.crit, CLASSES.pistolero.ap, CLASSES.pistolero.mp, CLASSES.pistolero.initiative, CLASSES.pistolero.tackle, CLASSES.pistolero.dodge]).toEqual([60, 0, 12, 6, 4, 17, 2, 7]);
+    expect([CLASSES.arquitecto.hp, CLASSES.arquitecto.armor, CLASSES.arquitecto.crit, CLASSES.arquitecto.ap, CLASSES.arquitecto.mp, CLASSES.arquitecto.initiative]).toEqual([60, 1, 5, 6, 3, 9]);
+    expect([CLASSES.pistolero.hp, CLASSES.pistolero.armor, CLASSES.pistolero.crit, CLASSES.pistolero.ap, CLASSES.pistolero.mp, CLASSES.pistolero.initiative]).toEqual([60, 0, 12, 6, 4, 17]);
     for (const [cls, pid] of [['arquitecto', 'r_runas'], ['pistolero', 'g_polvora']] as const) {
       const list = PATRONS[pid]!.spells;
       expect(list.filter((id) => SPELLS[id]).length, cls).toBe(10);
