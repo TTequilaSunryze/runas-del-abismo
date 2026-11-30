@@ -1974,10 +1974,6 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .r2choices .runecard,.r2preview {display:flex;flex-direction:column;gap:12px;padding:20px;border:2px solid #65513d;border-radius:0;background:#25212b;box-shadow:inset 0 0 0 3px #141018;min-width:0;}
 .r2choices .runecard .rname {font-size:24px;color:var(--fam);overflow-wrap:anywhere;}
 .r2choices .runecard .sm {font-size:16px;line-height:1.45;}
-.r2art {display:grid;place-items:center;min-height:144px;background:#141018;border:2px solid #65513d;}
-.r2art .runestone.big {width:112px;height:112px;border-radius:0;opacity:1;filter:none;}
-.r2art .runestone.big i {font-size:64px;}
-.r2art img {width:96px;height:96px;object-fit:contain;image-rendering:pixelated;}
 .r2offer button:not(.runestone) {min-height:44px;border-radius:0;}
 .r2choices .runecard > button {margin-top:auto;}
 .r2previews {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
@@ -1986,7 +1982,7 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .r2stats {font-size:16px;color:#78d9c5;}
 .r2offer .r2compare {padding:16px;background:none;border:0;box-shadow:none;}
 .r2offer .r2compare > .row {margin-top:16px;justify-content:center;flex-wrap:wrap;}
-@media(max-width:640px){.r2offer{padding:12px;}.r2previews{grid-template-columns:1fr;}.r2art{min-height:96px;}.r2choices .runecard{padding:12px;}}
+@media(max-width:640px){.r2offer{padding:12px;}.r2previews{grid-template-columns:1fr;}.r2choices .runecard{padding:12px;}}
 
 /* Approved play screen only: existing scene art, no changes to navigation. */
 .playportals .fcard {width:min(360px,92vw);min-height:0;padding:14px;gap:12px;border-radius:0;border:3px solid #65513d;background:#25212b;box-shadow:0 0 0 3px #141018,inset 0 0 0 2px #c6a46b44;}
@@ -2267,9 +2263,6 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .rewardstage .lootcard,.runemodal .lootcard {min-width:0;background:#25212b;border:2px solid #65513d;padding:18px;box-shadow:inset 0 0 0 3px #141018;display:flex;flex-direction:column;gap:12px;}
 .rewardstage .lootcard button,.runemodal .lootcard button {margin-top:auto;}
 .rewardstage .lootcard h3,.rewardstage .lootcard b,.runemodal .lootcard h3 {font-family:var(--head);font-size:clamp(17px,2vw,24px);overflow-wrap:anywhere;}
-.rewardstage .r2art,.runemodal .r2art {min-height:160px;background:#141018;border:0;}
-.rewardstage .r2art .runestone.big,.runemodal .r2art .runestone.big {width:120px;height:144px;border:0;clip-path:polygon(25% 0,75% 0,75% 8%,90% 8%,90% 20%,100% 20%,100% 80%,90% 80%,90% 92%,75% 92%,75% 100%,25% 100%,25% 92%,10% 92%,10% 80%,0 80%,0 20%,10% 20%,10% 8%,25% 8%);background:linear-gradient(135deg,#82766c 0 12%,#514954 12% 25%,#34303d 25% 78%,#24212a 78%);box-shadow:none;opacity:1;}
-.rewardstage .r2art .runestone i,.runemodal .r2art .runestone i {font-size:64px;color:var(--fam);}
 .rewardstage button.pri,.runemodal button.pri,.victory button.pri,.combatmode .endturn {background:#65513d;color:#f0dfc0;border:2px solid #c6a46b;box-shadow:inset 0 -4px #3d3024;text-shadow:none;font-family:var(--head);}
 .rewardstage .r2compare {padding:0;}
 .rewardstage .rewardart .sicon {width:96px;height:96px;}
