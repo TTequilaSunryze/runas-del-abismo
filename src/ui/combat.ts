@@ -1,3 +1,4 @@
+import { aimRange } from '../render/targeting';
 // Pantalla de combate: tablero, orden de iniciativa, barra de hechizos y registro.
 import { CLASSES, PLAYABLE } from '../core/classes/classes';
 import { allRooms, gearless, isTraining, labOn, labSceneOf, labSetupOf, type LabCheat, type LabSetup } from '../game/run';
@@ -375,6 +376,7 @@ export function combatScreen(events: GameEvent[]): void {
   const endBtn = deploying
     ? `<button class="pri endturn ${ready ? 'done' : 'glow'}" data-act="deployready" ${ready || !me ? 'disabled' : ''}>${ready ? '✔ Listo' : '¡Listo!'}<small>(E)</small></button>`
     : `<button class="pri endturn ${myTurn ? 'glow' : ''}" data-act="end" ${myTurn ? '' : 'disabled'}>${myTurn ? 'Pasar turno' : 'Esperando…'}<small>(E)</small></button>`;
+  const aimed = me && board.sel ? spellOf(me, board.sel) : undefined;
   const itemButtons = me?.spells.filter((sp) => sp.charges !== undefined).map((sp) => {
     const d = spellOf(me, sp.id)!;
     const off = !myTurn || (sp.charges ?? 0) <= 0 || me.hp <= 0;
@@ -388,6 +390,7 @@ export function combatScreen(events: GameEvent[]): void {
     ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}${healthPreview(c, me, board, myTurn)}<span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
       <div class="dvital" hidden>${heartSvg(me.hp, me.maxHp, me.shield)}<div class="apmp"><span class="star" ${tip('Puntos de acción: se gastan al lanzar hechizos.')}>${starSvg(me.ap)}</span><span class="dia" ${tip('Puntos de movimiento: cada casilla cuesta 1.')}>${diaSvg(me.mp)}</span></div></div>
       <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? drumPanel(c, me, board, myTurn) : isMetamorph(me) ? metamorphPanel(c, me, board, myTurn) : specialtyPanel(c, me, board, myTurn)}
+      ${aimed && me && myTurn && !deploying ? `<div class="row sm"><span>${esc(aimed.name)} · ${apCost(me, aimed.id, c)} PA · ${aimed.special === 'implode' ? 'Semillas propias' : aimed.range[1] ? 'Alcance ' + aimed.range[0] + '–' + aimRange(me, mutationSpell(me, aimed)) : 'Sobre ti'}</span><button class="mini" data-act="tacticalcancel">Cancelar (Esc)</button></div>` : ''}
       <div class="spellbar">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = mutationSpell(me, spellOf(me, sp.id)!); const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0;
         // Corte de Guadaña: el icono cambia de color con la carga (gris → violeta → magenta con almas)
         const chg = d.special === 'scythe' ? Math.min(3, me.scytheCharge ?? 0) : -1;

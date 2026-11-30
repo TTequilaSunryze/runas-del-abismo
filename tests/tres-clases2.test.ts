@@ -9,6 +9,7 @@ import { RUNE2_LIST } from '../src/core/runes2';
 import { evolutionsOf } from '../src/core/evolutions';
 import type { ClassId, Pos } from '../src/core/state';
 import { heroSpec, newRun, type HeroSave } from '../src/game/run';
+import { aimConditions, aimProblem, aimRange } from '../src/render/targeting';
 
 const p=(x:number,y:number):Pos=>({x,y});
 const hero=(cls:ClassId,owner='a')=>({owner,name:owner,cls,routes:['base']});
@@ -43,6 +44,32 @@ describe('kits versionados',()=>{
       expect(heroSpec(run.heroes[0]!).spells.map((sp)=>sp.id)).toContain(legacy);
     });
   }
+});
+
+describe('selección táctica en el tablero', () => {
+  it('distingue enemigos sin estado, inmunes y compatibles con Transmutación', () => {
+    const { s, u, foes } = arena('zorro');
+    const def = spellOf(u, 'z2_transmutacion')!;
+    const [empty, immune, mixed] = foes;
+    immune!.statuses = { slow: { turns: 2, stacks: 1 }, immune: { turns: 1, stacks: 1 } };
+    mixed!.statuses = { ...immune!.statuses, burn: { turns: 2, stacks: 1 } };
+    const before = structuredClone(s);
+    expect(aimProblem(s, u, def, empty!.pos, {})).toBe('No tiene estados compatibles');
+    expect(aimProblem(s, u, def, immune!.pos, {})).toBe('El objetivo resiste la inmovilización');
+    expect(aimProblem(s, u, def, mixed!.pos, {})).toBeNull();
+    expect(aimConditions(s, u, def, mixed!.pos, {})).toEqual(['burn']);
+    expect(s).toEqual(before);
+  });
+
+  it('resuelve el alcance de Paso kitsune con la runa equipada', () => {
+    const { s, u } = arena('zorro', [p(6, 2)], [], (h) => {
+      h.skillRunes = { z2_paso: { mod: 'r2_z2_ligero' } };
+    });
+    const def = spellOf(u, 'z2_paso')!;
+    expect(aimRange(u, def)).toBe(4);
+    expect(aimProblem(s, u, def, p(5, 2), {})).toBeNull();
+    expect(aimProblem(s, u, def, p(5, 3), {})).toBe('Fuera de alcance');
+  });
 });
 
 describe('Prisión de condenados',()=>{

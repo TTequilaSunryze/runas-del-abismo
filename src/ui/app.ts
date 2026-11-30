@@ -715,7 +715,7 @@ document.addEventListener('keydown', (e) => {
   // G: señal táctica en la casilla bajo el ratón (la ven todos)
   // G: señal táctica en la casilla bajo el ratón (la ven todos); sin casilla debajo, activa el modo «señalar» del botón
   if (ui.screen === 'combat' && (e.key === 'g' || e.key === 'G') && (e.target as HTMLElement).tagName !== 'INPUT') { const p = ui.board?.hoverCell(); if (p && s) s.ping(p.x, p.y); else if (ui.board) { ui.board.pingMode = !ui.board.pingMode; lastKey = ''; render([]); } return; }
-  if (e.key === 'Escape' && ui.board?.sel === 'b2_sacrificio') { ui.board.select(null); return; }
+  if (ui.screen === 'combat' && e.key === 'Escape' && ui.board?.sel) { ui.board.select(null); return; }
   // Escape en combate: cancela el modo señalar y cierra la ficha de unidad
   if (ui.screen === 'combat' && e.key === 'Escape' && ui.board?.pingMode) { ui.board.pingMode = false; lastKey = ''; render([]); return; }
   if (ui.screen === 'combat' && e.key === 'Escape' && document.getElementById('uinspect')?.classList.contains('open')) { inspectUnit(null); return; }
