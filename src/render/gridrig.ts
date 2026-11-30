@@ -154,6 +154,10 @@ export const GRID_RIGS: Record<string, GridRig> = {
       ...each(['r_glifo', 'r_gravedad', 'r_cercado', 'r_matriz', 'r_ciudadela', 'r_inercia', 'r_sello'], ['glyph']),
       ...each(['r_pulsar', 'r_sobrecarga', 'r_arquitectonico'], ['slam']),
       ...each(['r_barrera', 'r_baluarte', 'r_runa', 'r_lanza'], ['gesture']),
+      // Arquitecto Rúnico 2.0
+      ...each(['a2_inscripcion', 'a2_ciudadela', 'a2_sello', 'a2_prisma', 'a2_recolocar'], ['glyph']),
+      ...each(['a2_pulso', 'a2_sobrecarga'], ['slam']),
+      ...each(['a2_lanza', 'a2_bastion', 'a2_transposicion'], ['gesture']),
     },
     dmg: ['slam'], util: ['gesture'],
   }),

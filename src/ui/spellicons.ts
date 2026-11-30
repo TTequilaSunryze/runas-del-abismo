@@ -131,6 +131,10 @@ const LOOK: Record<string, [string, string]> = {
   r_glifo: ['rune', 'arcane'], r_barrera: ['hexshield', 'storm'], r_lanza: ['pierce', 'arcane'], r_gravedad: ['vortex', 'arcane'], r_baluarte: ['hexshield', 'arcane'],
   r_pulsar: ['sun', 'arcane'], r_cercado: ['fence', 'arcane'], r_inercia: ['circle', 'storm'], r_arquitectonico: ['bolt', 'arcane'], r_sello: ['link', 'arcane'],
   r_sobrecarga: ['bash', 'arcane'], r_matriz: ['rune', 'shadow'], r_ciudadela: ['dome', 'arcane'],
+  // Arquitecto Rúnico 2.0 (mismos dibujos que sus equivalentes del kit anterior)
+  a2_inscripcion: ['rune', 'arcane'], a2_lanza: ['pierce', 'arcane'], a2_bastion: ['hexshield', 'storm'], a2_pulso: ['vortex', 'arcane'],
+  a2_sobrecarga: ['bash', 'arcane'], a2_transposicion: ['leap', 'arcane'], a2_ciudadela: ['dome', 'arcane'], a2_sello: ['link', 'arcane'],
+  a2_prisma: ['rune', 'gold'], a2_recolocar: ['circle', 'storm'],
   g_disparo: ['pistol', 'arcane'], g_rebote: ['multi', 'arcane'], g_recarga: ['bullet', 'gold'], g_abanico: ['multi', 'fire'], g_trazadora: ['crosshair', 'arcane'],
   g_rodilla: ['bullet', 'blood'], g_danza: ['whirl', 'arcane'], g_mina: ['mine', 'fire'], g_certero: ['crosshair', 'blood'], g_humo: ['cloud', 'shadow'],
   g_plata: ['bullet', 'ice'], g_gancho: ['link', 'steel'], g_tambor: ['pistol', 'fire'],
