@@ -9,7 +9,8 @@ import {
 import { STATUSES } from '../core/statuses';
 import type { StatusKind } from '../core/state';
 import { entriesOf, completion } from '../game/archive';
-import { heroSpec, type HeroSave, type RunState } from '../game/run';
+import { heroSpec, runes2, type HeroSave, type RunState } from '../game/run';
+import { grimoire, runeOfferRow2 } from './runes2';
 import { SOURCE_NAME } from '../game/runeLoot';
 import { esc, mine, tip, ui } from './ctx';
 import { spellIcon, spellTip } from './icons';
@@ -89,6 +90,8 @@ export function runeOfferRow(run: RunState, modal = false): string {
   const h = mine(run);
   const o = h?.runeOffers?.[0];
   if (!h || !o) return '';
+  // Sistema Rúnico 2.0: elección por habilidad
+  if (o.sys === 2) return runeOfferRow2(run, modal);
   const eq = h.runes ?? [], full = eq.length >= RUNE_SLOTS;
   const card = (id: string, i: number): string => {
     const r = RUNES[id]!;
@@ -108,6 +111,8 @@ export function runeOfferRow(run: RunState, modal = false): string {
 
 // ---------- pestaña de runas de la expedición ----------
 export function runesTab(h: HeroSave, canManage: boolean): string {
+  // Sistema Rúnico 2.0: el Grimorio por habilidades sustituye a las runas globales
+  if (runes2(h)) return grimoire(h);
   const eq = h.runes ?? [], bag = h.runeBag ?? [];
   const [kind, key] = ui.selRune.split(':');
   const idx = Number(key);

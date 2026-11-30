@@ -3,7 +3,7 @@ import { CURSES, HEAT_OVERLOAD, PACTS } from '../src/content/pacts';
 import { makeActMap } from '../src/game/map';
 import { chooseNode, heroMaxHp, heroSpec, upgradeChoices, leaveNode, metaAction, newRun, type RunState } from '../src/game/run';
 import { enterRoom, recalStats } from '../src/game/rooms';
-import { roomStep } from './helpers';
+import { roomStep, newRunClassic } from './helpers';
 
 const P = [{ owner: 'a', name: 'A', cls: 'barbaro' as const, routes: [] }, { owner: 'b', name: 'B', cls: 'zorro' as const, routes: [] }];
 
@@ -133,7 +133,7 @@ describe('salas especiales v14', () => {
 import { availableNodes, mapChoice } from '../src/game/run';
 describe('votación del camino', () => {
   it('gana la más votada; en empate, la del anfitrión', () => {
-    const run = roomStep(newRun('T', 4, [...P, { owner: 'c', name: 'C', cls: 'esferas' as const, routes: [] }]));
+    const run = roomStep(newRunClassic('T', 4, [...P, { owner: 'c', name: 'C', cls: 'esferas' as const, routes: [] }]));
     // primero cada uno elige su runa inicial
     for (const h of run.heroes) expect(metaAction(run, h.owner, { a: 'rune', op: 'take', idx: 0 })).toBeNull();
     const av = availableNodes(run);

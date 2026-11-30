@@ -5,6 +5,7 @@ import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
+import { resolveSkill } from '../runes2';
 import { CORRUPT_HEAL, DOOM_PCT, DOT, FREEZE_AT, NEGATIVE_STATUSES, REGEN_PER, STATUSES, THERMAL_DMG, WEAK_PCT } from '../statuses';
 import { afterRuneCast, onRuneCare, onRuneHit, runEchoes, type FxCtx } from './runefx';
 import { key, type BoardMark, type CombatGoal, type CombatState, type Element, type EncounterState, type EncounterWave, type GameEvent, type Pos, type StatusKind, type Unit } from '../state';
@@ -848,9 +849,13 @@ function springSnare(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
 }
 
 /** El hechizo tal como lo lanza `u`: con sus mejoras y su runa aplicadas. */
-export function spellOf<T extends Pick<Unit, 'spells' | 'runes'>>(u: T, id: string): SpellDef | undefined {
+export function spellOf<T extends Pick<Unit, 'spells' | 'runes'> & Partial<Pick<Unit, 'runeSlots' | 'kind' | 'evolutions'>>>(u: T, id: string): SpellDef | undefined {
   const def = SPELLS[id];
-  return def && applyRunes(tuned(def, u.spells.find((x) => x.id === id)), u.runes ?? []);
+  if (!def) return undefined;
+  const slot = u.spells.find((x) => x.id === id);
+  // Sistema Rúnico 2.0: runas por habilidad (resolución central en core/runes2.ts); si no, el sistema anterior
+  if (u.runeSlots) return resolveSkill(tuned(def, slot), slot?.charges !== undefined || slot?.temp ? undefined : u.runeSlots[id], u.kind ?? '', u.evolutions ?? []);
+  return applyRunes(tuned(def, slot), u.runes ?? []);
 }
 
 /** Motivo por el que `u` no puede lanzar el hechizo sobre `at`, o null si puede. */
@@ -1262,9 +1267,10 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const vs = (def.bonusVs && t.statuses[def.bonusVs.kind] ? def.bonusVs.dmg : 0) + (def.runeBonusVs ?? []).reduce((n, b) => n + (t.statuses[b.kind] ? b.dmg : 0), 0);
       if (!pass && (t === main || !mainRaw)) mainRaw = raw + vs;
       const prey = hasTrait(u, 'presa') && slowed(t) ? PREY_BONUS : 0;
+      const shieldBefore = t.shield;
       const got = hurt(s, t, raw + lres + vs + prey + archerBonus(u, t), ev, def.id, { crit, element: fullMag ? 'fire' : def.element, pierce: def.pierce || (crit && opposite) || (!!def.gun && !!u.statuses.silver), armorPen: pen, armorFlat: def.armorIgnore });
       // Runas: efectos sobre cada objetivo del golpe principal (una vez por objetivo)
-      if (!pass) onRuneHit(s, u, t, def, got, FX, ev);
+      if (!pass) onRuneHit(s, u, t, def, got, FX, ev, shieldBefore);
       // Munición incendiaria: el disparo con el cargador lleno quema
       if (fullMag && hasTrait(u, 'incendiaria') && alive(t) && !pass) addStatus(t, 'burn', 2, 1, ev);
       if (!pass) {

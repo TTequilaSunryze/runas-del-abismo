@@ -1935,3 +1935,11 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 /* señalar una tarjeta enciende también su casilla en el tablero (board.spotId) */
 .tl:hover { border-color: var(--gold); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .tl.on { transform: none; } }
+
+/* Sistema Rúnico 2.0: Grimorio por habilidades (reutiliza .srow y .runestone) */
+.r2grim .r2row { gap: 6px; }
+.r2grim .r2row.r2ok { outline: 1px solid #7fd36a; }
+.r2grim .r2row.sel { outline: 2px solid #ffd24a; }
+.r2slot { display: inline-flex; }
+.r2slot.sel .runestone { outline: 2px solid #ffd24a; }
+.r2compare { margin-top: 6px; border: 1px solid #ffd24a55; }

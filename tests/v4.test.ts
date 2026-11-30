@@ -86,7 +86,7 @@ describe('contenido', () => {
 const P = [{ owner: 'a', name: 'A', cls: 'guerrero' as const, routes: ['baluarte'] }];
 describe('salas, reliquias y presagios', () => {
   it('runas (antes reliquias): cambian estadísticas y rasgos', () => {
-    const run = roomStep(newRun('T', 3, P));
+    const run = roomStep(newRunClassic('T', 3, P));
     const h = run.heroes[0]!;
     h.runes = ['caparazon', 'raiz_viva'];
     const u = heroSpec(h);
@@ -155,4 +155,4 @@ describe('zona 4', () => {
   });
 });
 
-import { roomStep } from './helpers';
+import { roomStep, newRunClassic } from './helpers';

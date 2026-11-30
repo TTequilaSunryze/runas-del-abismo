@@ -122,7 +122,11 @@ function allOps(ids: readonly string[]): Src[] {
   return out;
 }
 
-/** Aplica una operación. Devuelve el texto del cambio, o null si no encaja con la habilidad. */
+/**
+ * Aplica una operación. Devuelve el texto del cambio, o null si no encaja con la habilidad.
+ * La usa también el Sistema Rúnico 2.0 (core/runes2.ts): las mismas operaciones, otra forma de equiparlas.
+ */
+export function applyRuneOp(s: SpellDef, op: RuneOp): string | null { return applyOp(s, op); }
 function applyOp(s: SpellDef, op: RuneOp): string | null {
   const dmg = isDamaging(s);
   switch (op.op) {
@@ -200,6 +204,7 @@ export const FX_TEXT: Record<string, string> = {
   leechDot: 'roba vida a los que sufren daño progresivo', healBurst: 'la curación daña a los enemigos pegados', regenOnHeal: 'da Regeneración', cleanse: 'purifica',
   reflect: 'da Baluarte prismático', flames: 'deja llamas en el suelo', hasteOnKill: '+PA al rematar', resonance: 'aplica Resonancia rúnica', overheal: 'la curación sobrante es escudo',
   shieldPerHit: 'escudo por enemigo alcanzado', resetOnKill: 'se reinicia al rematar',
+  mpOnKill: '+PM al rematar', shieldBreak: 'romper un escudo deja Vulnerable',
 };
 
 /** Habilidad transformada por las runas, con el registro de qué cambió y qué no se aplicó. */

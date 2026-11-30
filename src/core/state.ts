@@ -86,6 +86,15 @@ export interface Unit {
   runeEchoes?: Array<{ spell: string; at: Pos; pct: number }>;
   /** Runas: ya ganó el PA de Impulso temporal este turno */
   runeKillAp?: boolean;
+  /**
+   * Sistema Rúnico 2.0: runas de cada habilidad (id de habilidad → ranura de modificación y de transformación).
+   * Si existe, sustituye a `runes` (las runas globales del sistema anterior). Ver core/runes2.ts.
+   */
+  runeSlots?: Record<string, { mod?: string; tf?: string }>;
+  /** Sistema Rúnico 2.0: activaciones de efectos con límite (clave runa:efecto → periodo y veces) */
+  runeUses?: Record<string, { at: string; n: number }>;
+  /** Evoluciones mayores activas (ids; ver core/evolutions.ts). Sin definiciones todavía. */
+  evolutions?: string[];
   ai: 'melee' | 'ranged' | 'boss' | 'pillar' | 'champ' | 'decoy' | null;
   /**
    * Rasgos especiales: puddle (al morir deja una casilla pegajosa), guard (empieza su turno con escudo),
