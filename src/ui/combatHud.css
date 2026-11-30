@@ -158,9 +158,7 @@
   position: static; transform: none; width: 100%; min-width: 0; box-sizing: border-box;
   margin: 0; padding: 9px; box-shadow: none;
 }
-#app.combatmode .combat-resource :is(.drum-panel,.mutation-panel,.specialty-cards,.echo-slots) { flex-wrap: wrap; }
-#app.combatmode .combat-resource .drum-panel { display: flex; justify-content: center; }
-#app.combatmode .combat-resource .drum-copy { min-width: 0; }
+#app.combatmode .combat-resource :is(.mutation-panel,.specialty-cards,.echo-slots) { flex-wrap: wrap; }
 .combat-charges { text-align: center; }
 .combat-charges .res, .combat-resource-details { font-size: 11px; margin-top: 5px; }
 .combat-resource-details:only-child { padding: 10px; border-image: var(--hud-panel-art) 11 fill / 11px stretch; }
@@ -337,4 +335,29 @@
 #app.combatmode #hud .combat-item-list > .item { min-width: 0; }
 #app.combatmode #hud .combat-item-list[hidden] { display: none; }
 #app.combatmode #hud .spellcluster { container-type: inline-size; }
-#app.combatmode #hud .spellbar { --hud-slot: clamp(36px, calc((100cqw - 55px) / 6), 100px); }
+#app.combatmode #hud .spellbar {
+  --hud-slot: clamp(36px, calc((100cqw - 36px) / 6), 68px);
+  gap: clamp(3px, .4vw, 8px); width: max-content; max-width: 100%; margin-inline: auto; box-sizing: border-box;
+}
+#app.combatmode #hud .spellbar .sbtn:not(.hud-empty-slot) { height: calc(var(--hud-slot) + 29px); }
+#app.combatmode #hud .spellbar .sbtn > .sicon { padding: 4px; }
+#app.combatmode #hud .spellbar .sbtn small { font-size: clamp(10px, .7vw, 13px); }
+
+#app.combatmode #hud .combat-resource .drum-panel {
+  --drum-size: clamp(50px, 3.65vw, 68px);
+  display: grid; grid-template-columns: var(--drum-size) minmax(0, 1fr);
+  grid-template-areas: 'wheel header' 'wheel fusion' 'ammo ammo' 'queue queue';
+  align-items: start; gap: 3px 7px; padding: 6px 8px;
+}
+#app.combatmode #hud .drum-wheel { grid-area: wheel; width: var(--drum-size); align-self: center; }
+#app.combatmode #hud .drum-slot { width: 17px; height: 17px; font-size: 8px; gap: 0; }
+#app.combatmode #hud .drum-slot .cartridge { width: 5px; height: 6px; }
+#app.combatmode #hud .drum-console { display: contents; }
+#app.combatmode #hud .drum-console header { grid-area: header; }
+#app.combatmode #hud .drum-fusion { grid-area: fusion; line-height: 1.2; }
+#app.combatmode #hud .drum-console header strong { font-size: 12px; }
+#app.combatmode #hud .drum-console header span { font-size: 11px; }
+#app.combatmode #hud .drum-picks { grid-area: ammo; flex-wrap: wrap; gap: 2px; }
+#app.combatmode #hud .drum-ammo { font-size: 9px; padding: 2px 3px; gap: 2px; }
+#app.combatmode #hud .drum-queue { grid-area: queue; gap: 3px; min-height: 0; line-height: 1.2; }
+#app.combatmode #hud[data-class=pistolero] .combat-resource { max-height: clamp(132px, 16vh, 170px); }
