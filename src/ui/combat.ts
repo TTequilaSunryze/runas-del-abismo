@@ -369,8 +369,10 @@ export function combatScreen(events: GameEvent[]): void {
     const off = !myTurn || (sp.charges ?? 0) <= 0 || me.hp <= 0;
     return `<button class="sbtn item ${board.sel === d.id ? 'on' : ''}" data-act="spell" data-id="${d.id}" ${off ? 'disabled' : ''} ${tip(spellTip(d, `<div class="sm">Te quedan ${sp.charges}</div>`))}>${spellIcon(d, false)}<span class="cost free">0</span><span class="cdn qty">x${sp.charges}</span><small>${esc(d.name.replace('Poción de ', 'P. ').replace('Bomba de ', 'B. '))}</small></button>`;
   }).join('') ?? '';
-  document.getElementById('hud')!.innerHTML = me
-    ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}<i><em style="width:${Math.max(0, Math.min(100, me.hp / Math.max(1, me.maxHp) * 100))}%"></em></i><span class="lap">${me.ap} PA</span> · <span class="lmp">${me.mp} PM</span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
+  const hud = document.getElementById('hud')!;
+  hud.classList.toggle('acechador-hud', !!echoHud);
+  hud.innerHTML = me
+    ? `<div class="dme pixelhero"><img class="dport" data-act="uinspect" data-id="${me.id}" src="${unitThumb(me, heroIdx.get(me.id) ?? 0)}" alt="" ${tip('Tu ficha: estados, recursos y runas')}><div class="dmeinfo"><b>${esc(me.name)}</b><div class="pixelhero-vitals"><span>${me.hp}/${me.maxHp} PV</span>${me.shield ? `<span> · ${me.shield} escudo</span>` : ''}<i><em style="width:${Math.max(0, Math.min(100, me.hp / Math.max(1, me.maxHp) * 100))}%"></em></i><span class="pixelhero-points"><span class="lap">${me.ap} PA</span> <span class="lmp">${me.mp} PM</span></span></div>${(() => { const hs = run.heroes.find((x) => x.owner === me.owner); return hs ? `<div class="sm"><span class="pill">💰 ${hs.gold}</span> ${escofinas(hs)}</div>` : ''; })()}${resourceHtml(c, me)}${myStatuses(me)}${usableMp(c, me) < me.mp && myTurn ? `<div class="sm lmp" ${tip('Placaje: los enemigos pegados a ti te retienen. Al alejarte pierdes PM según tu Huida y su Placaje.')}>⛓ Placado: ${usableMp(c, me)}/${me.mp} PM útiles</div>` : ''}</div></div>
       <div class="dvital" hidden>${heartSvg(me.hp, me.maxHp, me.shield)}<div class="apmp"><span class="star" ${tip('Puntos de acción: se gastan al lanzar hechizos.')}>${starSvg(me.ap)}</span><span class="dia" ${tip('Puntos de movimiento: cada casilla cuesta 1.')}>${diaSvg(me.mp)}</span></div></div>
       <div class="spellcluster">${isEchoUnit(me) ? echoPanel(c, me, board, myTurn) : isDrumUnit(me) ? `<div class="class-mechanic">${drumPanel(c, me)}</div>` : ''}
       <div class="spellbar">${me.spells.map((sp, i) => ({ sp, i })).filter(({ sp }) => sp.charges === undefined).map(({ sp, i }) => { const d = spellOf(me, sp.id)!; const cost = apCost(me, sp.id, c); const spent = !!d.perTurn && (sp.uses ?? 0) >= d.perTurn; const off = !myTurn || me.ap < cost || sp.cd > 0 || spent || me.hp <= 0;
@@ -382,7 +384,7 @@ export function combatScreen(events: GameEvent[]): void {
       ${echoHud ? '<span class="sbtn echo-spell-empty" aria-hidden="true"></span>'.repeat(Math.max(0, 6 - me.spells.filter((sp) => sp.charges === undefined).length)) :
         itemButtons ? '<span class="itemsep"></span>' + itemButtons : ''}</div>
       </div>
-      <div class="dend">${echoHud ? itemButtons : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}>📍<small>Señalar (G)</small></button>${endBtn}</div>`
+      <div class="dend">${echoHud ? itemButtons : ''}${!deploying && left && !c.over ? `<span class="dclock ${left <= 10 ? 'bad' : ''}">⏱ ${left}s</span>` : ''}<button class="ping ${board.pingMode ? 'on' : ''}" data-act="pingmode" ${tip('<b>Señalar casilla</b><div class="sm">Haz clic en una casilla para marcarla a todo el grupo (también con la tecla G sobre la casilla).</div>')}><span class="hud-ping-glyph" aria-hidden="true">📍</span><small>Señalar (G)</small></button>${endBtn}</div>`
     : '<span class="dim">Estás como espectador en este combate.</span>';
   // salas creadas: texto al entrar (cada jugador lo cierra por su cuenta)
   const introKey = c.story?.intro ? `${run.code}:${run.step}:${run.zone}:${c.story.title}` : '';
@@ -469,16 +471,16 @@ function echoPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
   const mode = def && canProgram(def) ? (selected ? 'Programar · sombra ' + (echoes.indexOf(selected) + 1) : 'Ataque directo') : '';
   const slots = Array.from({ length: cap }, (_, i) => {
     const echo = echoes[i];
-    if (!echo) return '<span class="echo-slot echo-free">' + spellIcon(SPELLS.s2_presencia!, false) + '</span>';
+    if (!echo) return '<span class="echo-slot echo-free" aria-label="Ranura libre">' + spellIcon(SPELLS.s2_presencia!, false) + '</span>';
     const name = echo.attack ? SPELLS[echo.attack.spell]?.name : echo.decoy ? 'Señuelo' : 'Vacía';
     const detail = echo.attack ? ` · ${echo.attack.damage.join('–')} daño base` : '';
     return `<button class="raw echo-slot ${echo.attack ? 'echo-ready' : ''} ${echo.turns === 1 ? 'echo-expiring' : ''}" data-act="echopick"
       data-id="${echo.id}" aria-pressed="${echo.id === selected?.id}" ${tip(`${esc(name ?? '')}${detail} · ${echo.turns} t.`)}>
       <span>${i + 1}</span>${spellIcon(SPELLS[echo.attack?.spell ?? 's2_presencia']!, false)}<small>${echo.turns} t.</small></button>`;
   }).join('');
-  return `<section class="class-mechanic echo-panel"><strong>Ecos de oscuridad — ${echoes.length}/${cap}</strong>
+  return `<section class="class-mechanic echo-panel"><strong>Ecos de oscuridad <span>${echoes.length}/${cap}</span></strong>
     <div class="echo-slots">${slots}</div>
-    <small>${echoes.filter((echo) => echo.attack).length} ataques preparados · Hora del ocaso: ${apCost(me, 's2_ocaso', c)} PA</small>
+    <small class="echo-summary"><span>${echoes.filter((echo) => echo.attack).length} ataques preparados</span><span>Hora del ocaso · <b>${apCost(me, 's2_ocaso', c)} PA</b></span></small>
     ${mode && myTurn ? `<small class="echo-mode">${mode}</small>` : ''}</section>`;
 }
 

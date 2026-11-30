@@ -2030,6 +2030,56 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .echo-slot.echo-expiring { border-color:#c6a46b; }
 .echo-slot[aria-pressed=true], .echo-slot:hover { outline:2px solid #a18bd5; outline-offset:1px; }
 .echo-slot small { font-size:9px; white-space:nowrap; }
+.acechador-hud {
+  --hud-iron:#272130;
+  --hud-edge:#6e5945;
+  --hud-lilac:#ae95df;
+  --hud-ivory:#f0dfc0;
+}
+.combatmode .acechador-hud {
+  column-gap:10px;
+  background:repeating-linear-gradient(0deg,#19151e 0 3px,#1d1823 3px 4px);
+  border-top:3px solid var(--hud-edge);
+  box-shadow:0 -3px #0d0b10, inset 0 1px #9a7954;
+}
+.acechador-hud .pixelhero, .combatmode .acechador-hud .spellbar, .acechador-hud .dend {
+  border:1px solid var(--hud-edge);
+  background:#17131d;
+  box-shadow:inset 0 2px #3a2d3e,inset 0 -2px #0e0b11,0 2px #0d0b10;
+}
+.acechador-hud .pixelhero { padding:7px; }
+.acechador-hud .pixelhero .dport { border:1px solid #725492; background:#0d0b10; image-rendering:pixelated; }
+.acechador-hud .pixelhero .dmeinfo b { color:#f0dfc0; }
+.acechador-hud .pixelhero-vitals i { border-radius:0; height:5px; background:#2e2132; box-shadow:inset 0 1px #0d0b10; }
+.acechador-hud .pixelhero-vitals i em { border-radius:0; background:#bd5262; box-shadow:inset 0 1px #ea8b8b; }
+.acechador-hud .pixelhero-points { display:flex; gap:4px; margin-top:2px; }
+.acechador-hud .pixelhero-points span { padding:0 4px; border:1px solid #4d3b58; background:#261d30; font-weight:700; }
+.combatmode .acechador-hud .spellbar { gap:5px; padding:5px; }
+.combatmode .acechador-hud .sbtn { border:1px solid #614d64; background:#241c2c; box-shadow:inset 0 2px #362942,inset 0 -3px #120e17; }
+.combatmode .acechador-hud .sbtn:not(:disabled):hover, .combatmode .acechador-hud .sbtn.on { border-color:#bca0ee; background:#382747; }
+.acechador-hud .sbtn .sicon img { image-rendering:pixelated; }
+.acechador-hud .sbtn small { color:var(--hud-ivory); }
+.acechador-hud .sbtn kbd, .acechador-hud .sbtn .cost, .acechador-hud .sbtn .uses { border-radius:0; }
+.combatmode .acechador-hud .echo-spell-empty { border:1px dashed #5d4b68; background:#141018; box-shadow:none; }
+.acechador-hud .dend { gap:5px; padding:5px; }
+.acechador-hud .dend .ping, .acechador-hud .dend .endturn { border-radius:0; border:1px solid #97754f; background:#372a24; box-shadow:inset 0 2px #594235,inset 0 -3px #1a1215; }
+.acechador-hud .dend .ping.on, .acechador-hud .dend .endturn.glow { color:#ffe5af; border-color:#c6a46b; }
+.acechador-hud .hud-ping-glyph { display:block; font-size:0; width:16px; height:16px; background:#d8ad74; clip-path:polygon(0 0,35% 0,35% 14%,14% 14%,14% 35%,0 35%,0 0,100% 0,100% 35%,86% 35%,86% 14%,65% 14%,65% 0,100% 0,100% 100%,65% 100%,65% 86%,86% 86%,86% 65%,100% 65%,100% 100%,0 100%,0 65%,14% 65%,14% 86%,35% 86%,35% 100%,0 100%); }
+.acechador-hud .echo-panel { padding:7px 9px; width:min(318px, 82vw); border:1px solid #83669e; background:#17121e; box-shadow:inset 0 2px #392948,0 -2px #100b16,0 2px #100b16; }
+.acechador-hud .echo-panel strong { display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 2px 4px; border-bottom:1px solid #503c5d; font:700 15px var(--head); letter-spacing:.045em; }
+.acechador-hud .echo-panel strong span { color:#e3c7ff; padding:0 5px; border:1px solid #71568b; background:#291d36; }
+.acechador-hud .echo-slots { gap:6px; }
+.acechador-hud .echo-slot { width:64px; height:40px; border-color:#6c537f; background:#211829; box-shadow:inset 0 2px #33253e,inset 0 -2px #100b16; }
+.acechador-hud .echo-slot .sicon { width:25px; height:25px; }
+.acechador-hud .echo-slot.echo-ready { border-color:#a187cb; background:#39284d; }
+.acechador-hud .echo-slot.echo-expiring { border-color:#c6a46b; }
+.acechador-hud .echo-summary { display:flex; width:100%; justify-content:space-between; gap:5px; padding:0 2px; font-size:10px; }
+.acechador-hud .echo-summary b { color:#dabeef; }
+@media(max-width:760px) {
+  .combatmode .acechador-hud .spellbar { justify-content:flex-start; }
+  .acechador-hud .dend { justify-content:flex-end; }
+  .acechador-hud .echo-slot { width:56px; }
+}
 .echo-mode { position:absolute; bottom:100%; color:#f0dfc0; background:#25212b; padding:2px 8px; }
 .dhud .pixelhero {padding:8px;gap:10px;border:2px solid #65513d;background:#25212b;min-width:0;}
 .pixelhero .dport {width:64px;height:80px;object-fit:cover;image-rendering:pixelated;border:2px solid #c6a46b;border-radius:0;}

@@ -169,8 +169,15 @@ export function spellLook(d: SpellDef): [string, string] {
   return [d.range[1] > 1 ? 'arrow' : 'sword', pal];
 }
 
+const ACECHADOR_ICONS = {
+  s2_incision: 'incision', s2_presencia: 'presencia', s2_ocaso: 'ocaso',
+  s2_reflejo: 'reflejo', s2_paso: 'paso', s2_corte: 'corte',
+  s2_lluvia: 'lluvia', s2_errante: 'errante', s2_sentencia: 'sentencia',
+} as const satisfies Record<string, string>;
 const cache = new Map<string, string>();
 export function spellIconUrl(d: SpellDef): string {
+  const asset = ACECHADOR_ICONS[d.id as keyof typeof ACECHADOR_ICONS];
+  if (asset) return `${import.meta.env.BASE_URL}icons/acechador2/${asset}.png`;
   const [g, p] = spellLook(d);
   const k = `${g}:${p}`;
   let url = cache.get(k);
