@@ -431,6 +431,13 @@ document.addEventListener('click', (e) => {
     case 'resolve': s?.resolve(); break;
     case 'skip': s?.skipTurn(); break;
     case 'pick': s?.act({ a: 'pick', idx: Number(id) }); break;
+    case 'event2': {
+      const op = el.dataset.op;
+      if (op === 'choose' || op === 'vote' || op === 'pay' || op === 'pass') {
+        s?.act({ a: 'event2', instance: el.dataset.instance ?? '', op, option: id });
+      }
+      break;
+    }
     case 'vote': s?.act({ a: 'vote', idx: Number(id) }); break;
     case 'openchest': s?.act({ a: 'room', op: 'open' }); break;
     case 'restpick': s?.act({ a: 'room', op: 'rest', idx: Number(id) }); break;

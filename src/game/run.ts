@@ -6,6 +6,7 @@ import { DAILY_ASC, DAILY_POOL, OMENS, cleanMods } from '../content/modes';
 import { BASE_ZONES, ZONES, type BossDef, type ZoneDef } from '../content/zones';
 import { runAiTurn, type BossInfo } from '../core/combat/ai';
 import { RELIC_EVENTS } from '../content/relics';
+import { decideEvent, openEvent, type Event2State, type EventDecision } from './events2';
 import { COMMON_EVENTS } from '../content/commonEvents';
 import { CONSUMABLES, MAX_CONSUMABLE, patronBonus, patronOf, patronsOf } from '../content/boons';
 import { BLESSINGS, BOON_MODS } from '../core/boonmods';
@@ -151,6 +152,7 @@ export interface HeroStats {
 }
 
 export interface GroupEvent {
+  v2?: Event2State;
   id: string;
   votes: Record<string, number>;
   /** texto del desenlace; mientras no exista, se está votando */
@@ -168,7 +170,7 @@ export const NODE_HINT: Record<NodeKind, string> = {
   forge: 'Recalibra afijos, desguaza objetos en Escofinas de Eco y mejora hechizos. Cuidado con el calor: endurece el siguiente combate.',
   altar: 'Entrada de una expedición anterior.',
   combat: 'Enemigos normales. Oro y, a veces, un objeto.', elite: 'El campeón de la zona, con modificadores. Oro y objetos mejores.',
-  event: 'No se sabe qué hay. Casi siempre una decisión que se vota; a veces un combate, una jaula, la Senda de sangre o una forja.', rest: 'Cada uno elige: descansar (30% de vida) o meditar (2 Escofinas de Eco).',
+  event: 'Puede haber un encuentro con decisiones personales o de grupo, un combate, una jaula, la Senda de sangre o una forja.', rest: 'Cada uno elige: descansar (30% de vida) o meditar (2 Escofinas de Eco).',
   shop: 'El comerciante: gastad vuestro oro en objetos y pociones.', boss: 'El guardián de la zona. Dos fases. Objetos, una reliquia y una mejora o un hechizo nuevo.',
   cage: 'Un prisionero vigilado: venced a sus captores y luchará con vosotros hasta el final de la zona.',
   shrine: 'Cada uno elige una mejora para uno de sus hechizos.',
@@ -278,6 +280,8 @@ export interface RunState extends RngBox {
   offers: Record<string, Item[]>;
   /** Alijo: objetos encontrados que no cabían en la mochila (cada uno es de su dueño) */
   stash?: Item[];
+  /** Identidad persistente de las expediciones con el protocolo de Eventos 2.0. */
+  eventV?: string;
   event: GroupEvent | null;
   eventsSeen: string[];
   shop: ShopSlot[] | null;
@@ -375,7 +379,7 @@ export function dailyOf(date: string): { seed: number; mods: string[] } {
 export function newRun(code: string, seed: number, players: NewHero[], opts: RunOpts = {}): RunState {
   const daily = opts.daily ? dailyOf(opts.daily) : null;
   const run: RunState = {
-    version: 9, pactless: 1, catacombs: 1, forest: 1, ash: 1, abisal: 1, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
+    version: 9, eventV: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, pactless: 1, catacombs: 1, forest: 1, ash: 1, abisal: 1, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
     bossPick: [], abyss: !daily && !!opts.abyss, allies: [], omen: null, nextOmen: null, cage: null, ready: {}, stamp: 0,
     unlocked: [...new Set(opts.unlocked ?? [])], flags: [],
     zone: 0, zoneFight: 0, rng: (daily?.seed ?? seed) >>> 0, seed0: (daily?.seed ?? seed) >>> 0, fight: 0, step: 0, map: [], links: [], at: -1, trail: [], phase: 'map', kind: 'combat', combat: null,
@@ -1322,7 +1326,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   if (follow.length) {
     const e = follow[0]!;
     run.eventsSeen.push(e.id);
-    run.event = { id: e.id, votes: {} };
+    run.event = openEvent(run, e.id);
     run.phase = 'event';
     return [];
   }
@@ -1351,7 +1355,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
       run.flags.push(`g2z${run.zone}`);
     }
     run.eventsSeen.push(e.id);
-    run.event = { id: e.id, votes: {} };
+    run.event = openEvent(run, e.id);
     run.phase = 'event';
   } else if (node === 'shop') {
     // Fase 2.0: sin equipamiento, el mercader vende runas y una mejora de habilidad (más los consumibles de siempre)
@@ -1428,15 +1432,15 @@ export const eventDef = (run: RunState) => [...RELIC_EVENTS, ...ZONES.flatMap((z
 
 export function vote(run: RunState, owner: string, idx: number): void {
   const def = eventDef(run);
-  if (!def || !run.event || run.event.result || !run.heroes.some((h) => h.owner === owner)) return;
-  if (idx >= 0 && idx < def.options.length && optionOpen(run, def.options[idx]!)) run.event.votes[owner] = idx;
+  if (!def || !run.event || run.event.v2 || run.event.result || !run.heroes.some((h) => h.owner === owner)) return;
+  if (Number.isInteger(idx) && idx >= 0 && idx < def.options.length && optionOpen(run, def.options[idx]!)) run.event.votes[owner] = idx;
 }
 
 /** Decide por mayoría; en empate manda el voto del anfitrión (o la primera opción empatada). */
 export function resolveEvent(run: RunState, hostId: string): void {
   const ev = run.event;
   const def = eventDef(run);
-  if (!ev || !def || ev.result) return;
+  if (!ev || !def || ev.v2 || ev.result) return;
   // G4: las opciones bloqueadas no cuentan (ni pueden ganar por empate)
   const count = def.options.map((o, i) => (optionOpen(run, o) ? Object.values(ev.votes).filter((v) => v === i).length : -1));
   const max = Math.max(...count);
@@ -1745,6 +1749,7 @@ function receive(h: HeroSave, item: Item): boolean {
 export type MetaAction =
   | { a: 'pick'; idx: number }
   | { a: 'vote'; idx: number }
+  | EventDecision
   | { a: 'equip'; idx: number }
   | { a: 'unequip'; slot: Slot }
   | { a: 'give'; idx: number; to: string }
@@ -1814,8 +1819,9 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
       h.hp = Math.max(1, Math.min(heroMaxHp(h), h.hp + Math.max(0, heroMaxHp(h) - before)));
       break;
     }
+    case 'event2': return decideEvent(run, owner, a);
     case 'vote':
-      if (run.phase !== 'event') return 'No hay votación';
+      if (run.event?.v2 || run.phase !== 'event') return 'No hay votación';
       vote(run, owner, a.idx);
       break;
     case 'equip': {

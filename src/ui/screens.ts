@@ -3,6 +3,7 @@ import { REDESIGNS } from '../core/classes/redesign';
 import { CLASSES, PLAYABLE, findRoute, CLASS_PASSIVE } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
 import type { ClassId } from '../core/state';
+import { activeEvent2, costAmount, eventControls } from '../game/events2';
 import { eventDef, heroMaxHp, type HeroSave, type RunState } from '../game/run';
 import { canRooms, canTest, creatorOn, isCreatorAccount, maxAscOf, HALL_SIZE, achievementCount, listedAchievements, MASTERY_XP, ecosFor, masteryOf, masteryProgress, masteryText, meta, saveMeta, routeNeeds, settle } from '../game/meta';
 import { currentAccount } from '../net/account';
@@ -657,9 +658,52 @@ function outcomeList(hint: string): string {
   return `<ul>${parts.map((p) => `<li class="${risky.test(p) ? 'down' : 'up'}">${esc(p[0]!.toUpperCase() + p.slice(1))}</li>`).join('')}</ul>`;
 }
 
+const EVENT_MODES = { individual: 'Individual', protagonist: 'Protagonista', group: 'Grupal', mixed: 'Mixto' } as const;
+
+function event2Panel(run: RunState, active: NonNullable<ReturnType<typeof activeEvent2>>): string {
+  const { event, state, def } = active;
+  const hero = mine(run);
+  const titleOf = (id?: string) => def.options.find((o) => o.id === id)?.label ?? '';
+  const nameOf = (owner: string) => run.heroes.find((h) => h.owner === owner)?.name ?? owner;
+  const recipient = def.mode === 'individual' ? 'Cada héroe recibe el efecto de su propia decisión.' :
+    def.mode === 'protagonist' ? (state.protagonist ? `${esc(nameOf(state.protagonist))} decide y recibe el efecto.` : 'Sin protagonista disponible.') :
+    def.mode === 'group' ? 'El resultado es para el grupo.' : 'El resultado es común. Cada participante confirma su propio coste.';
+  const voting = def.mode === 'group' || def.mode === 'mixed';
+  const controls = eventControls(run, ui.myId);
+  const cards = controls.map((o) => {
+    const cost = o.cost && (o.cost.gold !== undefined ? `${o.cost.gold} de oro` :
+      hero ? `${costAmount(hero, o.cost)} de vida` : `${Math.round(o.cost.life * 100)}% de vida actual`);
+    return `<button class="raw evcard ${o.selected ? 'on' : ''} ${o.reason ? 'locked' : ''}"
+      data-act="event2" data-instance="${esc(state.instance)}" data-op="${o.op}" data-id="${esc(o.id)}" ${o.reason ? 'disabled' : ''}>
+      <b>${esc(o.label)}</b>${outcomeList(o.hint)}
+      <span class="sm">${cost ? `${o.op === 'vote' ? 'Aporte voluntario' : 'Coste personal'} · ${cost}` : 'Sin coste'}</span>
+      ${o.reason ? `<span class="dim sm">${esc(o.reason)}</span>` : ''}
+    </button>`;
+  }).join('');
+  const ledger = state.participants.filter((p) => def.mode !== 'protagonist' || p.owner === state.protagonist).map((p) => {
+    const selected = def.options.find((o) => o.id === (p.choice ?? state.winner));
+    const cost = selected && ('contribution' in selected ? selected.contribution?.cost : 'cost' in selected ? selected.cost : undefined);
+    const status = p.choice ? `${titleOf(p.choice)}. ${p.result ?? ''}` :
+      selected && 'contribution' in selected && selected.contribution ? (p.contribution === 'pay' ? 'Aportó' : p.contribution === 'pass' ? 'Declinó' : event.result ? 'Sin aporte' : 'Aporte pendiente') :
+      p.vote ? `Votó por ${titleOf(p.vote)}` : event.result ? 'Sin decisión' : 'Pendiente';
+    return `<li><b>${esc(nameOf(p.owner))}</b> · ${esc(status)}${p.paid !== undefined ? ` (−${p.paid} de ${cost?.gold !== undefined ? 'oro' : 'vida'})` : ''}</li>`;
+  }).join('');
+  return `<div class="evhint dim sm"><b>${EVENT_MODES[def.mode]}</b> · ${recipient}
+    ${voting && !state.winner && !event.result ? '<br>Gana la mayoría. En empate cuenta el voto del anfitrión si está empatado. Si no, gana la primera opción empatada.' : ''}
+    ${def.mode === 'protagonist' && !event.result ? '<br>Si el protagonista se desconecta, le sucede el siguiente héroe presente.' : ''}
+    </div>
+    ${state.winner && !event.result ? `<p class="evresult">Decisión del grupo · ${esc(titleOf(state.winner))}. Hace falta al menos un aporte.</p>` : ''}
+    ${cards ? `<div class="evopts">${cards}</div>` : ''}
+    ${ledger ? `<ul class="sm" aria-label="Participación">${ledger}</ul>` : ''}
+    ${event.result ? `<div class="evresult"><b>${esc(event.result)}</b></div>${advanceBar(run, 'Continuar →')}` :
+      ui.session!.isHost ? `<div class="row"><button data-act="resolve">${state.winner ? 'Cerrar aportes' : voting ? 'Cerrar votación' : 'Cerrar decisiones pendientes'}</button></div>` : ''}
+  `;
+}
+
 export function eventScreen(): void {
   const s = ui.session!, run = s.run!, ev = run.event!;
   const def = eventDef(run)!;
+  const active = activeEvent2(run);
   const voters = (i: number): string => run.heroes.filter((h) => ev.votes[h.owner] === i).map((h) => esc(h.name)).join(', ');
   const canVote = !!mine(run) && !ev.result;
   const art = eventArt(def.id + ' ' + def.title);
@@ -672,7 +716,7 @@ export function eventScreen(): void {
   <h2 class="stage-title">${esc(def.title)}</h2>
   <p class="stage-text">${esc(def.text)}</p>
   ${who && !ev.result ? npcSay(who.id, who.name, who.lines) : ''}
-  ${ev.result ? `<div class="evresult"><b>${esc(ev.result)}</b></div>${advanceBar(run, 'Continuar →')}` : `
+  ${active ? event2Panel(run, active) : ev.result ? `<div class="evresult"><b>${esc(ev.result)}</b></div>${advanceBar(run, 'Continuar →')}` : `
   <div class="dim sm evhint">Evento de grupo: decide la mayoría y afecta a todos. En empate decide el anfitrión.</div>
   <div class="evopts">${def.options.map((o, i) => { const open = optionOpen(run, o), need = (o as BranchOption).need; return `<button class="raw evcard ${ev.votes[ui.myId] === i ? 'on' : ''} ${open ? '' : 'locked'}" data-act="vote" data-id="${i}" ${canVote && open ? '' : 'disabled'}><b>${open ? '' : '🔒 '}${esc(o.label)}</b>${outcomeList(rewardHint(run, o.hint))}${need ? `<span class="sm ${open ? 'good' : 'dim'}">${open ? '⑂ Disponible por una decisión anterior' : esc(need)}</span>` : ''}${run.heroes.length > 1 ? `<span class="votes">${voters(i) ? `🗳️ ${voters(i)}` : 'Sin votos'}</span>` : ''}</button>`; }).join('')}</div>
   <div class="row">${s.isHost ? `<button data-act="resolve" ${Object.keys(ev.votes).length ? '' : 'disabled'}>Cerrar la votación ya</button>` : '<span class="dim sm">Votad todos para continuar.</span>'}</div>`}

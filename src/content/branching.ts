@@ -31,14 +31,14 @@ const tag = (key: string, zone: number): string => `${key}@${zone}`;
 export const hasMark = (run: Pick<RunState, 'flags'>, key: string): boolean => run.flags.some((f) => f.startsWith(`${key}@`));
 /** Zona en la que se tomó la decisión (o −1). */
 export const markZone = (run: Pick<RunState, 'flags'>, key: string): number => { const f = run.flags.find((x) => x.startsWith(`${key}@`)); return f ? Number(f.split('@')[1]) : -1; };
-const mark = (run: RunState, key: string): void => { if (!hasMark(run, key)) run.flags.push(tag(key, run.zone)); };
-const clear = (run: RunState, key: string): void => { run.flags = run.flags.filter((f) => !f.startsWith(`${key}@`)); };
+export const mark = (run: RunState, key: string): void => { if (!hasMark(run, key)) run.flags.push(tag(key, run.zone)); };
+export const clear = (run: RunState, key: string): void => { run.flags = run.flags.filter((f) => !f.startsWith(`${key}@`)); };
 /** Decisión tomada en una zona anterior y todavía sin resolver. */
 const pendingFrom = (run: RunState, key: string): boolean => { const z = markZone(run, key); return z >= 0 && z < run.zone; };
 
 /** Llave rúnica de la zona actual: abre su pasaje secreto. */
 export const keyFlag = (zone: number): string => `g4_llave_${zone}`;
-const giveKey = (run: RunState): void => { if (!run.flags.includes(keyFlag(run.zone))) run.flags.push(keyFlag(run.zone)); };
+export const giveKey = (run: RunState): void => { if (!run.flags.includes(keyFlag(run.zone))) run.flags.push(keyFlag(run.zone)); };
 /** El próximo jefe de esta zona llega con un 15% menos de vida. */
 export const weakBossFlag = (zone: number): string => `g4_jefe_debil_${zone}`;
 
