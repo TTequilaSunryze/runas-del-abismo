@@ -144,8 +144,10 @@ export const GRID_RIGS: Record<string, GridRig> = {
   }),
   // fila 0 reposo · 1 invoca la esfera · 2 la detona · 3 reacción (el escudo de arcos en el 2.º dibujo)
   esferas: hero('esferas', {
+    walkStrip: { file: 'iso/units/tejedora_walk.png', cols: 4, rows: 1, ms: 95 },
+    deathStrip: { file: 'iso/units/tejedora_death.png', cols: 4, rows: 1, ends: [120, 280, 480, 900] },
     anims: {
-      idle: idle([0, 3, 1, 3]), conjure: { row: 1, hit: 3 }, detonate: { row: 2, hit: 2 },
+      idle: idle([0, 3, 1, 3]), astral: { row: 1, frames: [0, 1, 2, 3], ms: 90 }, conjure: { row: 1, hit: 3 }, detonate: { row: 2, hit: 2 },
       hurt: { row: 3, frames: [0, 2, 3], ms: HURT_FRAME_MS }, ward: { row: 3, frames: [1, 1, 2, 3], hit: 1 },
     },
     idle: 'idle', hurt: 'hurt',
@@ -156,8 +158,8 @@ export const GRID_RIGS: Record<string, GridRig> = {
       ...each(['t_descarga', 't_voluntad', 't_singularidad', 't_implosion', 't_resonancia', 't_gravedad', 't_pozo', 't_vacio', 't_eclipse', 't_dispersion'], ['conjure', 'detonate']),
       t_orbita: ['ward'],
       // Tejedora 2.0
-      ...each(['o2_pulso', 'o2_intercambio', 'o2_orbita'], ['conjure']),
-      ...each(['o2_impulso', 'o2_colapso', 'o2_rebote', 'o2_singularidad', 'o2_fragmentacion', 'o2_supernova'], ['conjure', 'detonate']),
+      ...each(['o2_pulso', 'o2_intercambio', 'o2_orbita'], ['astral']),
+      ...each(['o2_impulso', 'o2_colapso', 'o2_rebote', 'o2_singularidad', 'o2_fragmentacion', 'o2_supernova'], ['astral']),
     },
     dmg: ['conjure', 'detonate'], util: ['conjure'],
   }),
