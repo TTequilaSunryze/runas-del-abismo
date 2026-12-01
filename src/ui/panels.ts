@@ -13,7 +13,7 @@ import { SOULS_PER_ARMOR, SOUL_ARMOR, spellOf } from '../core/combat/engine';
 import { runeOfferRow, runeStone, runesTab } from './runes';
 import { consequences, secretOpen } from '../content/branching';
 import { NODE_HINT, NODE_NAME, availableNodes, gearless, heroMaxHp, heroSpec, pendingOf, replaceRunes, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
-import { EVOLUTIONS } from '../core/evolutions';
+import { EVOLUTIONS, EVOLUTIONS_PER_RUN } from '../core/evolutions';
 import { RUNES2 } from '../core/runes2';
 import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { esc, mine, tip, ui } from './ctx';
@@ -228,13 +228,37 @@ export function swapPanel(h: HeroSave): string {
   <div class="dim sm">Las habilidades básicas no se sustituyen. Las runas compatibles pasan a la habilidad nueva; las demás se pierden.</div><div class="evopts">${rows}</div></div>`;
 }
 
-/** Fase 4.0: evolución pendiente (tras los jefes de zona). */
+// Las evoluciones reutilizan iconos de sus mecánicas cuando no tienen ilustración propia.
+const EVOLUTION_ART: Record<string, string> = {
+  a2_nucleo: 'icons/arquitecto2/sobrecarga', a2_viviente: 'icons/arquitecto2/bastion', a2_imposible: 'icons/arquitecto2/prisma',
+  t2_colisionadora: 'icons/tejedora2/colapso', t2_gravitacional: 'icons/tejedora2/singularidad', t2_orbital: 'icons/tejedora2/orbita',
+  k2_segunda: 'icons/carcelero2/vital', k2_puertas: 'icons/carcelero2/protectora', k2_rey: 'icons/carcelero2/juicio',
+  r2_horizonte_evo: 'ui/evoluciones/r2_horizonte_evo', r2_geometria: 'ui/evoluciones/r2_geometria', r2_cazador: 'ui/evoluciones/r2_cazador',
+  z2_resonante: 'icons/zorro2/transmutacion', z2_contagio: 'icons/zorro2/maldicion', z2_eclipse_evo: 'icons/zorro2/eclipse',
+  b2_hambre: 'icons/barbaro2/mandibula', b2_cazador: 'icons/barbaro2/embestida', b2_titan: 'icons/barbaro2/torso',
+  s2_muerte: 'icons/acechador2/sentencia', s2_ejercito: 'icons/acechador2/errante', s2_eclipse: 'icons/acechador2/ocaso',
+  p2_polvora: 'icons/pistolero2/fusion', p2_fantasma: 'icons/pistolero2/fantasma', p2_imposible: 'icons/pistolero2/tambor',
+};
+
+/** Evolución pendiente tras el jefe de una zona. */
 export function evolutionRow(run: RunState): string {
   const h = mine(run);
   if (!h?.evoOffer?.length) return '';
-  return `<div class="panel loot boon evolutionreward"><div class="row"><h3>🜂 Evolución de ${esc(CLASSES[h.cls].name)}: elige una</h3><span class="grow"></span><span class="dim sm">${(h.evolutions ?? []).length}/2 en la expedición</span></div>
-  <div class="dim sm">Cambia las reglas de tu clase hasta el final de la expedición. No ocupa ranuras de runa.</div>
-  <div class="evopts evolutionchoices">${h.evoOffer.map((id, i) => { const e = EVOLUTIONS[id]!; return `<button class="raw evcard" data-act="evolve" data-id="${i}"><span class="evoart" aria-hidden="true">ᛟ</span><b>${esc(e.name)}</b><ul><li class="up">${esc(e.text)}</li></ul><span class="portalcta">Evolucionar</span></button>`; }).join('')}</div></div>`;
+  const choices = h.evoOffer.map((id, i) => {
+    const e = EVOLUTIONS[id]!;
+    const src = `${import.meta.env.BASE_URL}${EVOLUTION_ART[id] ?? 'icons/runa_cristal'}.png`;
+    return `<article class="spellreward-card is-upgrade evolutioncard">
+      <header class="spellreward-heading"><img class="evoart" src="${src}" width="96" height="96" alt=""><h4>${esc(e.name)}</h4></header>
+      <div class="spellreward-divider" aria-hidden="true"></div>
+      <p class="spellreward-copy">${esc(e.text)}</p>
+      <button class="spellreward-button" data-act="evolve" data-id="${i}" aria-label="Evolucionar: ${esc(e.name)}">Evolucionar</button>
+    </article>`;
+  }).join('');
+  return `<section class="panel loot boon evolutionreward">
+    <div class="row"><h3>Evolución de ${esc(CLASSES[h.cls].name)}</h3><span class="grow"></span><span class="dim sm">${(h.evolutions ?? []).length}/${EVOLUTIONS_PER_RUN} en la expedición</span></div>
+    <p class="dim sm">Elige una evolución para el resto de la expedición. No ocupa ranuras de runa.</p>
+    <div class="evolutionchoices">${choices}</div>
+  </section>`;
 }
 
 /** Recompensa del jefe pendiente: mejora, mejora y hechizo nuevo. */
