@@ -4,6 +4,8 @@ import { DRUM_RECIPES, drawDrumShot, drumGesture, drumImpact, drumShots, drumTra
 import { paintPrisonFx, prisonAssets, prisonFxDuration, type PrisonCue } from './prisonFx';
 import { barbarianContact, isBarbarianArea, MUTATION_ATLASES } from './barbarianFx';
 
+import { archeryFx, drawArcheryFx, type ArcheryFx } from './archeryFx';
+
 type Launch = Extract<GameEvent, { t: 'cast' }>;
 type Link = RuneCastVisual['links'][number];
 interface Stroke { astral?: boolean; from: Pos; to: Pos; start: number; duration: number; lifted?: boolean; static?: boolean }
@@ -23,6 +25,7 @@ interface Action {
   released: boolean;
   strokes: Stroke[];
   shots: Shot[];
+  archery?: ArcheryFx;
   assets: FxAtlas[];
   orbs: { id: number; path: Pos[]; lift: number }[];
   births: Map<number, Cue>;
@@ -42,6 +45,9 @@ function shift(action: Action, delta: number): void {
 
 const RECIPES: Record<string, { signal: number; tail: number }> = {
   ...DRUM_RECIPES,
+  ...Object.fromEntries(['r2_perforante', 'r2_rebote', 'r2_ejecucion', 'r2_parabolica', 'r2_anclaje',
+    'r2_bifurcada', 'r2_arrastre', 'r2_horizonte', 'r2_salto', 'flecha', 'certero', 'marca_caza', 'perforante',
+    'rapido', 'andanada', 'flecha_hielo', 'salto_atras'].map((spell) => [spell, { signal: 0, tail: 150 }])),
   ...Object.fromEntries(['inicial', 'cadena', 'liberacion', 'siega', 'pacto', 'guadana', 'redencion', 'destino', 'prision', 'juicio']
     .map((spell) => ['k2_' + spell, { signal: 200, tail: 500 }])),
   ...Object.fromEntries(['desgarrar', 'embestida', 'sacrificio', 'mandibula', 'salto', 'espinas', 'rugido', 'hemorragia', 'catastrofe']
@@ -235,11 +241,11 @@ export class RuneTimeline {
     return end;
   }
 
-  enqueue(launch: Launch, events: GameEvent[], index: number, now: number, ready: number, reduced: boolean): Cue[] {
+  enqueue(launch: Launch, events: GameEvent[], index: number, now: number, ready: number, reduced: boolean, archeryPose = 800): Cue[] {
     const visual = launch.runeVisual!, recipe = RECIPES[launch.spell]!;
     const queue = this.actors.get(launch.unit) ?? [];
     const previous = queue[queue.length - 1];
-    const compact = visual.shadow ? queue.length >= 6 : visual.drum ? queue.length >= 4 : queue.length >= 2 || (previous?.end ?? 0) > now + 900;
+    const compact = visual.shadow ? queue.length >= 6 : visual.drum || visual.ballistic ? queue.length >= 4 : queue.length >= 2 || (previous?.end ?? 0) > now + 900;
     if (compact) {
       const old = queue.shift()!;
       this.compacted.push(...old.cues);
@@ -252,8 +258,8 @@ export class RuneTimeline {
       }
     }
     const queuedStart = Math.max(now, ready, queue[queue.length - 1]?.end ?? 0);
-    const start = visual.drum || visual.shadow ? queuedStart : Math.min(now + 900, queuedStart);
-    const release = start + (reduced ? 0 : recipe.signal);
+    const start = visual.drum || visual.shadow || visual.ballistic ? queuedStart : Math.min(now + 900, queuedStart);
+    const release = start + (reduced ? 0 : launch.spell === 'r2_salto' ? 160 : visual.ballistic ? archeryPose * 6 / 7 : recipe.signal);
     const traversal = visual.mode === 'network' && launch.spell !== 'a2_sobrecarga' ? network(visual.links, visual.node!, launch.at, release) : undefined;
     const strokes = traversal?.strokes ?? [];
     const from = launch.from!;
@@ -270,6 +276,11 @@ export class RuneTimeline {
     }
     const shots = visual.drum ? drumShots(launch, visual.drum) : [];
     const assets: FxAtlas[] = visual.drum ? preloadDrum(launch, shots) : [];
+    const archery = visual.ballistic ? archeryFx(launch, reduced) : undefined;
+    for (const asset of archery?.assets ?? []) {
+      assets.push(asset);
+      preloadFxAtlas(asset);
+    }
     const region = visual.mutation?.region;
     if (region) {
       const atlas = MUTATION_ATLASES[region];
@@ -294,7 +305,10 @@ export class RuneTimeline {
       const directTravel = launch.spell === 'a2_lanza' && visual.mode === 'direct' ? 120 : 0;
       const alchemy = drumImpact(launch, event, result.at, shots, result.index);
       const previousHit = 'unit' in event && event.t !== 'damage' && event.t !== 'push' ? unitImpact.get(event.unit) : undefined;
-      const time = reduced ? release : alchemy ? previousHit ?? release + alchemy.delay : (result.delay === undefined ? arrival ?? release + directTravel : release + result.delay) + (result.echo ? 100 : 0);
+      const arrowArrival = archery ? visual.ballistic?.rain ? 180 : ('unit' in event ? archery.arrivals.get(event.unit) : undefined)
+        ?? archery.arrivals.get(key(result.at)) ?? archery.legs.at(-1)?.end ?? 0 : undefined;
+      const time = reduced ? release : arrowArrival !== undefined ? release + arrowArrival + (result.delay ?? 0)
+        : alchemy ? previousHit ?? release + alchemy.delay : (result.delay === undefined ? arrival ?? release + directTravel : release + result.delay) + (result.echo ? 100 : 0);
       if (launch.spell === 'a2_lanza' && visual.mode === 'network' && event.t === 'damage' && result.from && key(result.from) !== key(result.at)) {
         strokes.push({ from: result.from, to: result.at, start: time, duration: 100, static: true });
       }
@@ -326,18 +340,22 @@ export class RuneTimeline {
         : visual.prison && event.t === 'shield' && event.amount > 0 ? 'shield'
         : visual.prison && event.t === 'heal' && event.amount > 0 ? 'heal' : undefined;
       const mutation = barbarianContact(launch, event);
-      const atlas = prison ?? mutation ?? shadow ?? astral ?? alchemy?.atlas ?? (launch.spell === 'a2_lanza' && event.t === 'damage' ? 'impact'
+      const kinetic = archery && !visual.ballistic?.rain && event.t === 'damage' &&
+        (event.source === launch.spell || event.source === 'interceptación') ? 'archerHit' : undefined;
+      const atlas = kinetic ?? prison ?? mutation ?? shadow ?? astral ?? alchemy?.atlas ?? (launch.spell === 'a2_lanza' && event.t === 'damage' ? 'impact'
         : (launch.spell === 'a2_bastion' || launch.spell === 'a2_ciudadela') && event.t === 'shield' ? 'shield'
         : event.t === 'runeContact' && event.kind === 'burst' ? 'burst' : undefined);
-      if (atlas && (!reduced || visual.drum || visual.astral || visual.shadow || visual.mutation || visual.prison)) preloadFxAtlas(atlas);
-      if (atlas && (visual.drum || visual.astral || visual.shadow || visual.mutation || visual.prison) && !assets.includes(atlas)) assets.push(atlas);
+      if (atlas && (!reduced || kinetic || visual.drum || visual.astral || visual.shadow || visual.mutation || visual.prison)) preloadFxAtlas(atlas);
+      if (atlas && (kinetic || visual.drum || visual.astral || visual.shadow || visual.mutation || visual.prison) && !assets.includes(atlas)) assets.push(atlas);
       if (event.t === 'markAdd' && event.kind === 'pulse' && !['a2_lanza', 'a2_bastion'].includes(launch.spell)) continue;
       const cue: Cue = { event, at: result.at, time, from: event.t === 'blink' || shadow === 'spectralSlash' || shadow === 'doubleSlash' || mutation === 'mutatedClaw' || prison === 'scytheSlash' ? from : result.from,
-        atlas: reduced && !visual.drum && !visual.astral && !visual.shadow && !visual.mutation && !visual.prison ? undefined : atlas,
-        travel: visual.mutation && event.t === 'blink' ? (launch.spell === 'b2_salto' ? 'leap' : 'charge') : undefined,
-        hideContact: !!visual.mutation && event.t === 'damage' && (event.source === 'sacrificio voluntario' ||
+        atlas: reduced && !kinetic && !visual.drum && !visual.astral && !visual.shadow && !visual.mutation && !visual.prison ? undefined : atlas,
+        travel: launch.spell === 'r2_salto' && event.t === 'blink' ? 'leap'
+          : visual.mutation && event.t === 'blink' ? (launch.spell === 'b2_salto' ? 'leap' : 'charge') : undefined,
+        hideContact: !!archery && !kinetic && event.t === 'damage' && (visual.ballistic?.rain || event.source === 'geometría letal')
+          || !!visual.mutation && event.t === 'damage' && (event.source === 'sacrificio voluntario' ||
           (event.source === launch.spell && (launch.spell === 'b2_salto' || launch.spell === 'b2_catastrofe'))),
-        brace: launch.spell === 'a2_ciudadela', color: prison ? '#a4dcca' : visual.astral || shadow ? '#d9b8ff' : mutation === 'heal' ? '#9de6b0' : mutation ? '#f5adad' : alchemy?.color };
+        brace: launch.spell === 'a2_ciudadela', color: kinetic ? '#e5cc8d' : prison ? '#a4dcca' : visual.astral || shadow ? '#d9b8ff' : mutation === 'heal' ? '#9de6b0' : mutation ? '#f5adad' : alchemy?.color };
       cues.push(cue);
       if (visual.shadow && event.t === 'blink') shadowJumps.push({ from, to: event.to, cue });
       if (visual.shadow && event.t === 'markMove') shadowJumps.push({ from: event.from, to: event.to, cue });
@@ -366,7 +384,7 @@ export class RuneTimeline {
     const mutationEnd = visual.mutation || visual.prison ? release + 200 : release;
     const end = reduced ? release : Math.max(shotPose, mutationEnd, directShadowAttack ? release + 300 : release, release + (visual.mode === 'place' ? 180 : launch.spell === 'a2_pulso' ? 340 : launch.spell === 'a2_transposicion' ? 200 : 120),
       cues[cues.length - 1]?.time ?? release, visual.mode === 'network' ? lastStroke : release);
-    queue.push({ launch, start, ready, release, end, started: false, released: false, strokes, shots, assets, orbs, births, shadowJumps, nextShot: 0, reduced, cues: cues.slice() });
+    queue.push({ launch, start, ready, release, end, started: false, released: false, strokes, shots, archery, assets, orbs, births, shadowJumps, nextShot: 0, reduced, cues: cues.slice() });
     this.actors.set(launch.unit, queue);
     return cues;
   }
@@ -375,11 +393,11 @@ export class RuneTimeline {
     if (event.t === 'prisonFx') for (const asset of prisonAssets(event)) preloadFxAtlas(asset);
     const mutation = event.t === 'heal' && event.mutationRegen ? 'corruptedRegeneration'
       : event.t === 'damage' && event.source === 'represalia abisal' ? 'mutatedClaw' : undefined;
-    const atlas = mutation ?? (reduced ? undefined : event.t === 'shield' ? 'shield'
+    const atlas = event.t === 'snare' && event.archerAt ? 'archerTrapTrigger' : mutation ?? (reduced ? undefined : event.t === 'shield' ? 'shield'
       : event.t === 'runeContact' && event.kind === 'burst' ? 'burst'
       : event.t === 'runeContact' && (event.kind === 'seal' || event.kind === 'astralTouch') ? 'impact' : undefined);
     if (atlas) preloadFxAtlas(atlas);
-    const cue: Cue = { event, at, time, atlas, color: mutation ? '#f5adad' : event.t === 'runeContact' && event.kind === 'astralTouch' ? '#d9b8ff' : undefined };
+    const cue: Cue = { event, at, time, atlas, color: atlas === 'archerTrapTrigger' ? '#e5cc8d' : mutation ? '#f5adad' : event.t === 'runeContact' && event.kind === 'astralTouch' ? '#d9b8ff' : undefined };
     this.steps.push(cue);
     return cue;
   }
@@ -420,7 +438,7 @@ export class RuneTimeline {
         while (action.cues[0] && action.cues[0].time <= now) due.push(action.cues.shift()!);
       }
       const remaining = queue.filter((a) => now < Math.max(a.end, a.release + RECIPES[a.launch.spell]!.tail,
-        ...a.strokes.map((s) => s.start + s.duration)) || a.cues.length);
+        a.release + (a.archery?.end ?? 0), ...a.strokes.map((s) => s.start + s.duration)) || a.cues.length);
       if (remaining.length) this.actors.set(id, remaining);
       else this.actors.delete(id);
     }
@@ -433,7 +451,7 @@ export class RuneTimeline {
         continue;
       }
       if (cue.hideContact) continue;
-      const kind = cue.event.t === 'damage' && (cue.event.amount > 0 || cue.event.absorbed > 0) ? 'hit'
+      const kind = cue.atlas === 'archerTrapTrigger' ? 'alchemy' : cue.event.t === 'damage' && (cue.event.amount > 0 || cue.event.absorbed > 0) ? 'hit'
         : cue.event.t === 'shield' && cue.event.amount > 0 ? 'shield'
         : cue.event.t === 'runeContact' && (cue.event.kind === 'burst' || cue.event.kind === 'seal' || cue.event.kind === 'fade') ? cue.event.kind
         : (cue.event.t === 'explode' && cue.event.astral) || (cue.event.t === 'runeContact' && cue.event.kind === 'astralTouch') ? 'alchemy'
@@ -447,7 +465,7 @@ export class RuneTimeline {
         const sameContact = (c: Contact): boolean => c.kind === kind && c.at.x === cue.at.x && c.at.y === cue.at.y &&
           (!(separateArea || isBarbarianArea(c.atlas)) || atlas === c.atlas);
         if (!atlas && this.contacts.some((c) => c.time === now && sameContact(c) &&
-          (c.atlas === 'spectralSlash' || c.atlas === 'doubleSlash' || c.atlas === 'scytheSlash' || c.atlas === 'abyssalImpact' || c.atlas === 'mutatedClaw'))) continue;
+          (c.atlas === 'archerHit' || c.atlas === 'spectralSlash' || c.atlas === 'doubleSlash' || c.atlas === 'scytheSlash' || c.atlas === 'abyssalImpact' || c.atlas === 'mutatedClaw'))) continue;
         this.contacts = this.contacts.filter((c) => !sameContact(c));
         this.contacts.push({ at: cue.at, time: now, kind, atlas, brace: cue.brace, color: cue.color, from: cue.from });
       }
@@ -511,6 +529,9 @@ export class RuneTimeline {
             visible++;
           }
         }
+      }
+      if (layer === 'upright' && a.archery && trace >= 0 && visible < limit) {
+        visible += drawArcheryFx(g, a.archery, trace, reduced, project, scale, limit - visible);
       }
       if (layer === 'upright' && a.launch.runeVisual?.drum) {
         const { from, at } = a.launch;
@@ -614,13 +635,16 @@ export class RuneTimeline {
 
   drawContact(g: CanvasRenderingContext2D, c: Contact, now: number, reduced: boolean, project: Project, scale: number): void {
     g.save();
-    const grounded = c.atlas === 'abyssalImpact' || isBarbarianArea(c.atlas);
-    const { x, y } = project(c.at, grounded || c.atlas === 'shadowBurst' || c.kind === 'burst' || c.atlas === 'supernova' || (c.atlas === 'shield' && !reduced) ? 4 : c.color && c.atlas ? 20 : 26);
+    const grounded = c.atlas === 'archerTrapTrigger' || c.atlas === 'abyssalImpact' || isBarbarianArea(c.atlas);
+    const trap = c.atlas === 'archerTrapTrigger';
+    const lift = trap ? 7.2 : grounded || c.atlas === 'shadowBurst' || c.kind === 'burst' || c.atlas === 'supernova'
+      || (c.atlas === 'shield' && !reduced) ? 4 : c.color && c.atlas ? 20 : 26;
+    const { x, y } = project(c.at, lift);
     const slash = c.atlas === 'spectralSlash' || c.atlas === 'doubleSlash' || c.atlas === 'mutatedClaw' || c.atlas === 'scytheSlash';
     const origin = slash && c.from ? project(c.from, 20) : undefined;
     const angle = origin ? Math.atan2(y - origin.y, x - origin.x) : 0;
     const painted = !!c.atlas && (!reduced || !!c.color) &&
-      drawFxAtlas(g, c.atlas, reduced ? fxAtlasDuration(c.atlas) / 3 : now - c.time, x, y, scale * (grounded ? 1 : c.color ? 1.16 : 1), angle);
+      drawFxAtlas(g, c.atlas, reduced ? fxAtlasDuration(c.atlas) / 3 : now - c.time, x, y, scale * (trap ? 0.64 : grounded ? 1 : c.color ? 1.16 : 1), angle);
     if (!painted || c.brace) {
       const k = reduced ? 0 : (now - c.time) / (c.kind === 'shield' ? 240 : 150);
       g.strokeStyle = c.color ?? (c.kind === 'shield' ? '#a0e9ef' : '#fff0bb'); g.globalAlpha = 1 - k * 0.65; g.lineWidth = 2.5;

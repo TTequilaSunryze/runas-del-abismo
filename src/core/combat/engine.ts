@@ -7,7 +7,7 @@ import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
 import { castTactical, tacticalProblem } from './tactical';
 import { alchemyDeath } from './alchemy';
-import { ballisticsTurn, intercept, isBallistic } from './ballistics';
+import { ballisticVisual, ballisticsTurn, intercept, isBallistic } from './ballistics';
 import { capturePrisonVisual, prisonDeath, soulMercy, soulShieldBreak } from './prison';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 import { captureMutationVisual, castMutation, isMetamorph, mutationKill, mutationLevel, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
@@ -1070,7 +1070,7 @@ function springSnare(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
   const i = (s.snares ?? []).findIndex((t) => t.k === key(u.pos) && t.team !== u.team);
   if (i < 0 || !alive(u)) return false;
   const t = s.snares!.splice(i, 1)[0]!;
-  ev.push({ t: 'snare', unit: u.id });
+  ev.push({ t: 'snare', unit: u.id, ...(t.archer ? { archerAt: { ...u.pos } } : {}) });
   hurt(s, u, t.dmg, ev, t.burn ? 'mina' : 'snare', { pierce: true, element: t.burn ? 'fire' : undefined });
   if (t.burn && alive(u)) addStatus(u, 'burn', t.burn, 1, ev);
   if (t.bleed && alive(u)) addStatus(u, 'bleed', t.bleed, 1, ev);
@@ -1321,6 +1321,9 @@ export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, o
       }
     }
     if (result.ok && launch?.t === 'cast' && launch.runeVisual?.astral) captureAstralVisual(s, launch, result.events);
+    if (result.ok && launch?.t === 'cast' && launch.runeVisual?.ballistic && !launch.spell.startsWith('r2_')) {
+      captureRuneResults(launch.runeVisual, result.events, 1, launch.at, s);
+    }
     return result;
   } finally { casting = null; castingSchool = null; castOpts = {}; }
 }
@@ -1336,6 +1339,12 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   const def = mutationSpell(u, drumDef(u, spellOf(u, spellId)!));
 
   const launch: Extract<GameEvent, { t: 'cast' }> = { t: 'cast', unit: u.id, spell: def.id, at: { ...at }, from: { ...u.pos }, element: def.element };
+  if (u.kind === 'arquero' && ['flecha', 'certero', 'marca_caza', 'perforante', 'rapido', 'andanada', 'flecha_hielo', 'salto_atras'].includes(def.id)) {
+    launch.runeVisual = ballisticVisual(def.id === 'andanada' ? [] : [{
+      points: [{ ...u.pos }, ...lineCells(u.pos, at)], deflections: [], hits: [],
+    }]);
+    if (def.id === 'andanada') launch.runeVisual.ballistic!.rain = true;
+  }
   if (def.special?.startsWith('a2')) {
     launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [],
       penetration: def.id === 'a2_lanza' && !!def.armorIgnore };
@@ -1584,7 +1593,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       }
     }
     // H5 · Cepos afilados: +6 de daño y sangrado
-    if (def.snare) (s.snares ??= []).push({ k: key(at), team: u.team, dmg: Math.round(def.snare.dmg * (1 + u.power / 100)) + (hasTrait(u, 'cepos') ? 6 : 0), ...(def.snare.burn ? { burn: def.snare.burn } : {}), ...(hasTrait(u, 'cepos') ? { bleed: 2 } : {}) });
+    if (def.snare) (s.snares ??= []).push({ k: key(at), team: u.team, dmg: Math.round(def.snare.dmg * (1 + u.power / 100)) + (hasTrait(u, 'cepos') ? 6 : 0), ...(def.snare.burn ? { burn: def.snare.burn } : {}), ...(hasTrait(u, 'cepos') ? { bleed: 2 } : {}), ...(def.id === 'cepo' || def.id === 'a_campo' ? { archer: true } : {}) });
     if (def.summon) {
       const m = def.summon, hp = Math.round(u.maxHp * m.hpPct);
       const pet = summon(s, { team: u.team, kind: m.kind, name: m.name, owner: null, pos: at, hp, maxHp: hp, shield: 0, armor: m.armor, power: u.power, crit: 5,

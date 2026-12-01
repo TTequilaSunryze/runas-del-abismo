@@ -1,8 +1,16 @@
 /** Registro compartido de láminas. Cada archivo se pide solo cuando aparece su primer uso. */
-const strip = (file: string, size = 128, x = 64, y = 96, ms = 40, frames = 6, rows = 1) =>
-  ({ file, size, x, y, ms, frames, rows });
+const strip = (file: string, size = 128, x = 64, y = 96, ms = 40, frames = 6, rows = 1, height = size) =>
+  ({ file, size, x, y, ms, frames, rows, height });
 
 const ATLAS = {
+  archerArrow: strip('arquero_arrow_projectile', 64, 32, 32, 40, 4),
+  archerPiercing: strip('arquero_piercing_arrow', 128, 64, 32, 40, 4, 1, 64),
+  archerRicochet: strip('arquero_ricochet', 64, 32, 32, 30),
+  archerFork: strip('arquero_fragmentation', 128, 64, 64),
+  archerHit: strip('arquero_kinetic_impact', 128, 64, 64),
+  archerTrap: strip('arquero_trap_idle', 96, 48, 80, 200, 4),
+  archerTrapTrigger: strip('arquero_trap_trigger', 96, 48, 80, 50),
+  archerRain: strip('arquero_arrow_rain', 192, 96, 144, 60, 8),
   prisonSouls: strip('carcelero_souls', 64, 32, 32, 200, 4, 3),
   soulCapture: strip('carcelero_soul_capture', 128, 64, 64, 60),
   soulRelease: strip('carcelero_soul_release', 128, 64, 64, 50),
@@ -71,8 +79,8 @@ export function preloadFxAtlas(kind: FxAtlas): void {
 }
 
 export function readyFxAtlas(kind: FxAtlas): boolean {
-  const { file, size, frames, rows } = ATLAS[kind], img = images.get(file)?.img;
-  return !!img?.complete && img.naturalWidth === size * frames && img.naturalHeight === size * rows;
+  const { file, size, height, frames, rows } = ATLAS[kind], img = images.get(file)?.img;
+  return !!img?.complete && img.naturalWidth === size * frames && img.naturalHeight === height * rows;
 }
 
 export function fxAtlasDuration(kind: FxAtlas): number {
@@ -82,20 +90,21 @@ export function fxAtlasDuration(kind: FxAtlas): number {
 /** Dibuja el fotograma sobre su pivote, conservando el píxel y la orientación en pantalla. */
 export function drawFxAtlas(g: CanvasRenderingContext2D, kind: FxAtlas, elapsed: number,
   cx: number, cy: number, scale: number, angle = 0, row = 0, flip = false): boolean {
-  const { file, size, frames, x, y, ms } = ATLAS[kind];
+  const { file, size, height, frames, x, y, ms } = ATLAS[kind];
   const img = images.get(file)?.img;
   if (!img || !readyFxAtlas(kind) || elapsed < 0) return false;
   const frame = Math.floor(elapsed / ms);
   if (frame >= frames && kind !== 'projectiles' && kind !== 'orbIdle' && kind !== 'astralShot' &&
-    kind !== 'prisonSouls' && kind !== 'spectralChain' && kind !== 'spectralProcession') return false;
+    kind !== 'prisonSouls' && kind !== 'spectralChain' && kind !== 'spectralProcession' &&
+    kind !== 'archerArrow' && kind !== 'archerPiercing' && kind !== 'archerTrap') return false;
   const side = Math.max(1, Math.round(size * scale));
   g.save();
   g.imageSmoothingEnabled = false;
   g.translate(Math.round(cx), Math.round(cy));
   if (angle) g.rotate(angle);
   if (flip) g.scale(-1, 1);
-  g.drawImage(img, (frame % frames) * size, row * size, size, size,
-    Math.round(-x * side / size), Math.round(-y * side / size), side, side);
+  g.drawImage(img, (frame % frames) * size, row * height, size, height,
+    Math.round(-x * side / size), Math.round(-y * side / size), side, Math.max(1, Math.round(height * side / size)));
   g.restore();
   return true;
 }
