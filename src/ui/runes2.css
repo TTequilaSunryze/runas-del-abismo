@@ -92,3 +92,102 @@ body .wcard-art .runestone.rune2-token { border: 0; background: none; }
 .rune2-tip-art { flex: 0 0 40px; width: 40px; height: 40px; }
 .inspect-spell { display: inline-grid; justify-items: center; gap: 3px; }
 .inspect-rune-slots { display: flex; gap: 3px; }
+
+/*
+ * Entrega de runas con forma fija. Antes el panel crecía o encogía según la runa elegida (más o menos destinatarias,
+ * rastros o la línea de sustitución), se recolocaba al centrarse y, con textos largos, aparecía una barra de
+ * desplazamiento que escondía «Engarzar runa». Ahora:
+ * - el panel mide siempre 860 × 780 px de diseño, sin desplazamiento propio; en pantallas más pequeñas se escala
+ *   entero (zoom por escalones), así todo conserva la misma proporción y nada se recoloca;
+ * - las tres cartas miden lo mismo y reservan sitio para el texto más largo del catálogo (unas 150 letras);
+ * - la fila de selección (con las destinatarias) y la comparación ocupan siempre su hueco, aunque vayan vacías;
+ * - las condiciones y efectos se abren por encima de su ficha, sin empujar nada.
+ */
+body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer {
+  --r2-zw: 1; --r2-zh: 1;
+  zoom: min(var(--r2-zw), var(--r2-zh));
+  display: flex; flex-direction: column; flex: none;
+  width: 860px; max-width: none; height: 780px; max-height: none; overflow: hidden; padding: 18px 23px;
+}
+/* el envoltorio del final de combate no debe sumar otro desplazamiento al del panel */
+body .rewardstage-inner:has(> .r2workbench) { width: auto; max-height: none; overflow: visible; }
+body .r2workbench > header { flex: none; padding: 0 8px 8px; }
+body .r2workbench > header h2 { font-size: 30px; }
+body .r2workbench .r2choices { flex: none; grid-auto-rows: 1fr; }
+body .r2workbench .r2choices .runecard {
+  grid-template-rows: auto auto auto auto 1fr; align-content: stretch;
+  height: 240px; overflow: hidden; gap: 4px; padding: 12px;
+}
+body .r2workbench .r2choices .runecard:active:not(:disabled) { transform: none; }
+body .r2workbench .runecard .rune-art { width: 64px; height: 64px; }
+body .r2workbench .runecard > strong { line-height: 1.2; overflow-wrap: anywhere; }
+body .r2workbench .runecard .r2-target-name { line-height: 1.25; }
+body .r2workbench .runecard > span:last-child { line-height: 1.3; overflow-wrap: anywhere; align-self: start; }
+/* una sola línea: runa elegida · habilidades a las que puede ir (si hay varias) · tipo */
+body .r2workbench .r2selection {
+  flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  height: 40px; box-sizing: border-box; margin: 8px 0 6px; padding: 6px 0; overflow: hidden; white-space: nowrap;
+}
+body .r2workbench .r2selection .r2targets { justify-content: center; flex-wrap: nowrap; gap: 5px; padding: 0; overflow: hidden; }
+body .r2workbench .r2targets button { height: 26px; min-height: 0; padding-block: 0; }
+body .r2workbench .r2stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+body .r2workbench .r2previews { flex: 1 1 0; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+body .r2workbench .r2preview { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 8px 12px; }
+body .r2workbench .r2preview p { margin: 2px 0; line-height: 1.3; }
+body .r2workbench .r2skill-title { margin: 2px 0; }
+body .r2workbench .r2skill-title .sicon { width: 30px; height: 30px; }
+/* nombre de la habilidad y sus dos ranuras en la misma línea */
+body .r2workbench .r2skill-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; }
+body .r2workbench .r2slots { margin-block: 2px; gap: 5px; }
+body .r2workbench .r2slots > span { font-size: 10.5px; gap: 3px; }
+body .r2workbench .r2slots .runestone { width: 24px; height: 24px; min-width: 0; min-height: 0; padding: 0; }
+/* los datos en dos columnas (etiqueta · valor · etiqueta · valor): la mitad de alto */
+body .r2workbench .r2stat-list { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 1px 9px; margin-bottom: 2px; }
+/* «Condiciones y efectos» cerrado va arriba a la derecha, junto al título de la ficha; abierto la cubre entera */
+body .r2workbench .r2rules { position: absolute; top: 8px; right: 12px; margin: 0; padding: 0; }
+body .r2workbench .r2rules[open] {
+  position: absolute; inset: 0; z-index: 2; margin: 0; padding: 8px 12px; overflow: auto;
+  background: #15121c; box-shadow: inset 0 0 0 1px #795532;
+}
+body .r2workbench .r2rules[open] > summary { margin-bottom: 6px; color: var(--r2-gold); }
+body .r2workbench .r2loss { flex: none; margin: 0; font-size: 12px; line-height: 1.3; }
+body .r2workbench footer { flex: none; display: flex; justify-content: center; align-items: center; gap: 18px; padding-top: 8px; }
+body .r2workbench footer .pri { min-height: 0; padding-block: 7px; }
+/* escalones de zoom: el panel (860 × 780 de diseño, más 32 de margen) siempre cabe entero; manda el menor */
+@media (max-height: 811px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .93; } }
+@media (max-height: 757px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .86; } }
+@media (max-height: 702px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .79; } }
+@media (max-height: 648px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .72; } }
+@media (max-height: 593px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .65; } }
+@media (max-height: 539px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .58; } }
+@media (max-height: 484px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .5; } }
+@media (max-width: 891px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .93; } }
+@media (max-width: 831px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .86; } }
+@media (max-width: 771px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .79; } }
+@media (max-width: 711px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .72; } }
+@media (max-width: 651px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .65; } }
+/* móvil en vertical: el mismo panel en formato estrecho (440 × 1000 de diseño) con las dos fichas apiladas */
+@media (max-width: 600px) {
+  body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: 1; --r2-zh: 1; width: 440px; height: 1000px; padding: 12px; }
+  body .r2workbench .r2choices { gap: 5px; }
+  body .r2workbench > header h2 { font-size: 26px; }
+  body .r2workbench .r2choices .runecard { height: 312px; padding: 8px 5px; }
+  body .r2workbench .runecard .rune-art { width: 56px; height: 56px; }
+  body .r2workbench .r2selection { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'name type' 'targets targets'; height: 66px; row-gap: 4px; }
+  body .r2workbench .r2selection > strong { grid-area: name; }
+  body .r2workbench .r2selection > span { grid-area: type; justify-self: end; overflow: hidden; text-overflow: ellipsis; }
+  body .r2workbench .r2selection .r2targets { grid-area: targets; }
+  body .r2workbench .r2previews { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 5px; }
+}
+@media (max-width: 471px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .9; } }
+@media (max-width: 427px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .8; } }
+@media (max-width: 383px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .72; } }
+@media (max-width: 348px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zw: .66; } }
+/* móvil: el alto manda cuando la pantalla es baja (1000 de diseño más 32 de margen) */
+@media (max-width: 600px) and (max-height: 1031px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .9; } }
+@media (max-width: 600px) and (max-height: 931px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .8; } }
+@media (max-width: 600px) and (max-height: 831px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .72; } }
+@media (max-width: 600px) and (max-height: 751px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .66; } }
+@media (max-width: 600px) and (max-height: 691px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .6; } }
+@media (max-width: 600px) and (max-height: 631px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .55; } }
+@media (max-width: 600px) and (max-height: 581px) { body :is(.rewardstage,.runemodal) .panel.r2workbench.r2offer { --r2-zh: .5; } }

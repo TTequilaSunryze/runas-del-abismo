@@ -90,9 +90,9 @@ function compare(h: HeroSave, pick: Rune2Def, spellId: string): string {
   const card = (label: string, resolved: typeof before, equipped: typeof newSlots, isResult = false): string => {
     const d = resolved.spell;
     return `<section class="r2preview ${isResult ? 'r2result' : ''}"><div class="r2eyebrow">${label}</div>
-      <div class="r2skill-title">${spellIcon(d, false)}<h3>${esc(d.name)}</h3></div>
+      <div class="r2skill-head"><div class="r2skill-title">${spellIcon(d, false)}<h3>${esc(d.name)}</h3></div>
+      <div class="r2slots">${(['mod','tf'] as const).map(k => `<span>${rune2Stone(equipped?.[k], 'tabindex="-1" disabled', false, false, k)}${SLOT_NAME2[k]}</span>`).join('')}</div></div>
       <dl class="r2stat-list">${rowsFor(d).map(([k,v]) => `<dt>${esc(k)}</dt><dd class="${isResult && beforeRows.get(k) !== v ? 'r2changed' : ''}">${esc(v)}</dd>`).join('')}</dl>
-      <div class="r2slots">${(['mod','tf'] as const).map(k => `<span>${rune2Stone(equipped?.[k], 'tabindex="-1" disabled', false, false, k)}${SLOT_NAME2[k]}</span>`).join('')}</div>
       ${resolved.traces.filter(t => t.applied).map(t => `<p class="${isResult ? 'good' : 'dim'}"><strong>${esc(t.name)}</strong> · ${esc(t.changes.join(' · '))}</p>`).join('')}
       <details class="r2rules"><summary>Condiciones y efectos</summary>${d.text ? `<p>${esc(d.text)}</p>` : ''}${spellEffects(d).map(effect => `<div>${esc(effect)}</div>`).join('')}</details></section>`;
   };
@@ -100,7 +100,11 @@ function compare(h: HeroSave, pick: Rune2Def, spellId: string): string {
     ${old ? `<p class="r2loss bad"><strong>Al sustituir se pierde ${esc(old.name)}</strong> · ${esc(old.text)}</p>` : ''}`;
 }
 
-/** Mantiene las cartas, la elección de destinatario y la comparación en la misma pantalla. */
+/**
+ * Mantiene las cartas, la elección de destinatario y la comparación en la misma pantalla. La fila de selección
+ * (runa · habilidades destinatarias · tipo) y la comparación se pintan siempre (aunque vayan vacías) para que el panel tenga la misma forma con
+ * cualquier runa elegida y no salte: el tamaño fijo lo pone runes2.css.
+ */
 export function runeOfferRow2(run: RunState, modal = false): string {
   const h = mine(run), o = h?.runeOffers?.[0];
   if (!h || !o || o.sys !== 2) return '';
@@ -126,9 +130,10 @@ export function runeOfferRow2(run: RunState, modal = false): string {
   const body = `<section class="panel loot runeoffer r2offer r2workbench ${modal ? 'wide' : ''}">
     <header><h2>El despertar de las runas</h2><p>${o.src === 'start' ? 'Selecciona la primera runa de tu expedición' : esc(SOURCE_NAME[o.src])}</p></header>
     <div class="r2choices">${cards}</div>
-    ${pick ? `<div class="r2selection"><strong>${esc(pick.name)}</strong><span>${CATEGORY_NAME[pick.category]} · ${FAMILY_NAME[pick.family]} · ${SLOT_NAME2[pick.slot]}</span></div>` : ''}
-    ${targets.length > 1 ? `<div class="r2targets" aria-label="Habilidad destinataria">${targets.map(sk => `<button data-act="r2target" data-id="${esc(sk.id)}" aria-pressed="${ui.r2target === sk.id}">${esc(sk.def.name)}</button>`).join('')}</div>` : ''}
-    ${pick && ui.r2target ? compare(h, pick, ui.r2target) : ''}
+    <div class="r2selection"><strong>${pick ? esc(pick.name) : ''}</strong>
+      <div class="r2targets" aria-label="Habilidad destinataria">${targets.length > 1 ? targets.map(sk => `<button data-act="r2target" data-id="${esc(sk.id)}" aria-pressed="${ui.r2target === sk.id}">${esc(sk.def.name)}</button>`).join('') : ''}</div>
+      <span>${pick ? `${CATEGORY_NAME[pick.category]} · ${FAMILY_NAME[pick.family]} · ${SLOT_NAME2[pick.slot]}` : ''}</span></div>
+    <div class="r2stage">${pick && ui.r2target ? compare(h, pick, ui.r2target) : ''}</div>
     <footer><button class="raw pri" data-act="r2confirm" data-id="${esc(key)}" ${pick && ui.r2target ? '' : 'disabled'}>Engarzar runa</button>
       <button class="raw r2reject" data-act="r2skip" data-id="${esc(key)}">Rechazar recompensa · +${rejectGold(run.zone)} oro</button></footer>
   </section>`;
