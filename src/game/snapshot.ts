@@ -19,10 +19,10 @@ let last = 0;
 let pending: Omit<Snapshot, 'at'> | null = null;
 
 /** Guarda la partida (como mucho una vez por segundo). */
-export function saveSnapshot(s: Omit<Snapshot, 'at'>): void {
+export function saveSnapshot(s: Omit<Snapshot, 'at'>, immediate = false): void {
   pending = s;
   const now = Date.now();
-  if (now - last < 1000) { setTimeout(flush, 1000); return; }
+  if (!immediate && now - last < 1000) { setTimeout(flush, 1000); return; }
   flush();
 }
 

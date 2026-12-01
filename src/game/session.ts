@@ -9,6 +9,7 @@ import type { TacticalOpts } from '../core/combat/tacticalTypes';
 import { isRegion } from '../core/combat/metamorphosis';
 import { cleanCastOpts } from '../core/combat/drum';
 import type { ClassId, GameEvent, Pos } from '../core/state';
+import { activeEvent2, settleEvent2 } from './events2';
 import { saveRun, type Peer, type Transport } from '../net/transport';
 import { clearSnapshot, saveSnapshot } from './snapshot';
 import { canTest, isCreatorAccount } from './meta';
@@ -90,6 +91,9 @@ export class Session {
   private visualRecovery = true;
   private lastTurnKey = '';
   private savedAt = 0;
+  private eventPresenceGrace = 0;
+  private cloudSaving = false;
+  private cloudPending?: RunState;
   private savedKey = '';
   private track = { caster: null as number | null };
   /** mi equipo de duelo, cuando el anfitrión lo pide */
@@ -167,7 +171,11 @@ export class Session {
       const m = p as { to: string; text: string };
       if (m && m.to === this.myId) this.onError(String(m.text).slice(0, 80));
     });
-    if (isHost) this.beat = every(() => this.run && this.broadcast([]), HEARTBEAT);
+    if (isHost) this.beat = every(() => {
+      if (!this.run) return;
+      this.broadcast([]);
+      if (!this.savedKey && activeEvent2(this.run) && this.t.kind === 'online') this.persistCloud(this.run);
+    }, HEARTBEAT);
     // al recuperar la conexión: el anfitrión reenvía el estado y los demás lo piden
     t.onReconnect?.(() => { if (this.isHost) { if (this.run) this.broadcast([]); } else { this.visualRecovery = true; this.visualEpoch++; this.t.send('syncreq', null); } this.t.send('here', this.mine); });
     t.on('syncreq', () => { if (this.isHost && this.run) this.broadcast([]); });
@@ -182,6 +190,7 @@ export class Session {
     this.beaconTimer = every(() => {
       this.t.send('here', this.mine);
       this.checkLobby();
+      this.checkEventPresence();
       // si el estado del anfitrión deja de llegar, se pide de nuevo
       if (!this.isHost && this.run && Date.now() - this.lastSync > HEARTBEAT * 3) { this.lastSync = Date.now(); this.t.send('syncreq', null); }
     }, BEACON);
@@ -201,6 +210,14 @@ export class Session {
     if (k === this.lobbyKey) return;
     this.lobbyKey = k;
     this.onLobby();
+    this.checkEventPresence();
+  }
+
+  private eventPresent(): string[] { return this.everyone().map((p) => p.id); }
+
+  private checkEventPresence(): void {
+    if (this.isHost && this.run && Date.now() >= this.eventPresenceGrace &&
+      settleEvent2(this.run, this.myId, this.eventPresent())) this.afterChange([]);
   }
 
   private everyone(): Peer[] {
@@ -294,6 +311,7 @@ export class Session {
   resume(run: RunState): void {
     if (!this.isHost) return;
     migrateRun(run);
+    this.eventPresenceGrace = activeEvent2(run) ? Date.now() + BEACON_TTL : 0;
     this.run = run;
     this.afterChange([]);
   }
@@ -333,7 +351,10 @@ export class Session {
     if (this.waiting().some((h) => pendingOf(run, h).length)) { if (force) this.onError('Alguien aún tiene botín o una elección pendiente'); return false; }
     const idx = mapChoice(run, this.myId);
     if (idx < 0) return false;
-    this.afterChange(chooseNode(run, idx));
+    const events = chooseNode(run, idx);
+    this.eventPresenceGrace = 0;
+    settleEvent2(run, this.myId, this.eventPresent());
+    this.afterChange(events);
     return true;
   }
 
@@ -370,7 +391,8 @@ export class Session {
   /** Cierra la votación del evento con los votos que haya. */
   resolve(): void {
     if (!this.isHost || !this.run || this.run.phase !== 'event') return;
-    resolveEvent(this.run, this.myId);
+    if (activeEvent2(this.run)) settleEvent2(this.run, this.myId, this.eventPresent(), true);
+    else resolveEvent(this.run, this.myId);
     this.afterChange([]);
   }
 
@@ -428,7 +450,13 @@ export class Session {
       const err = metaAction(run, from, a);
       if (err) return this.reject(from, err);
       if (run.phase === 'map' && this.tryMove()) return;
-      if (run.phase === 'event' && run.event && !run.event.result && run.heroes.every((h) => run.event!.votes[h.owner] !== undefined)) resolveEvent(run, this.myId);
+      const active = activeEvent2(run);
+      if (active && a.a === 'event2') {
+        const present = Date.now() < this.eventPresenceGrace ? active.state.participants.map((p) => p.owner) : [...this.eventPresent(), from];
+        settleEvent2(run, this.myId, present);
+      } else if (run.phase === 'event' && run.event && !run.event.v2 && !run.event.result && run.heroes.every((h) => Object.hasOwn(run.event!.votes, h.owner))) {
+        resolveEvent(run, this.myId);
+      }
       this.afterChange([]);
       return;
     }
@@ -460,16 +488,12 @@ export class Session {
     this.onChange(events);
     this.checkAutoEnd();
     // guardado ante desconexiones: copia local en cada cambio y copia en la nube en cada sala, ronda o cada 5 s
-    const key = `${run.zone}:${run.step}:${run.phase}:${run.combat?.round ?? 0}`;
+    const event = activeEvent2(run);
     const ended = run.phase === 'won' || run.phase === 'lost';
     if (this.isHost && !run.arena) {
       if (ended) clearSnapshot();
-      else saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run });
-      if (!ended && this.t.kind === 'online' && (key !== this.savedKey || Date.now() - this.savedAt > 5000)) {
-        this.savedKey = key;
-        this.savedAt = Date.now();
-        void saveRun(run.code, this.secret, run);
-      }
+      else saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run }, !!event);
+      if (!ended && this.t.kind === 'online') this.persistCloud(run);
     } else if (!this.isHost && !run.arena) {
       if (ended) clearSnapshot();
       else saveSnapshot({ code: run.code, host: false, local: false });
@@ -489,6 +513,31 @@ export class Session {
       // Fase 1.2: con tiempos ágiles, pausa más corta (y casi nula para los pilares que no hacen nada visible)
       const delay = paceOf(run).tempo ? aiDelayFor(run, current(c)) : AI_DELAY;
       this.aiTimer = later(() => { if (this.run?.combat === c && !c.over && current(c)?.ai) this.afterChange(runAiTurn(c, bossInfo(run))); }, delay);
+    }
+  }
+
+  private persistCloud(run: RunState): void {
+    const event = activeEvent2(run);
+    const key = `${run.zone}:${run.step}:${run.phase}:${run.combat?.round ?? 0}:${event ? JSON.stringify([event.state, event.event.result]) : ''}`;
+    if (key === this.savedKey && Date.now() - this.savedAt <= 5000) return;
+    this.savedKey = key;
+    this.savedAt = Date.now();
+    this.cloudPending = structuredClone(run);
+    void this.flushCloud();
+  }
+
+  /** La última copia espera a que termine el envío anterior. */
+  private async flushCloud(): Promise<void> {
+    if (this.cloudSaving) return;
+    this.cloudSaving = true;
+    try {
+      while (this.cloudPending) {
+        const state = this.cloudPending;
+        this.cloudPending = undefined;
+        if (!(await saveRun(state.code, this.secret, state))) this.savedKey = '';
+      }
+    } finally {
+      this.cloudSaving = false;
     }
   }
 
