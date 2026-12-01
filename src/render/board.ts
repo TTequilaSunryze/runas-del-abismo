@@ -2,6 +2,7 @@ import { playEvents } from '../audio/sfx';
 import { RuneTimeline, runeEventIndices, drawSealCell } from './runeTimeline';
 import { drawFxAtlas, fxAtlasDuration, preloadFxAtlas } from './fxAtlas';
 import { drawMutationIndicators, mutationAnchor, warmBarbarianFx } from './barbarianFx';
+import { drawPrisonChain, drawPrisonSoul, warmPrisonFx } from './prisonFx';
 import { warmDrumFx } from './drumFx';
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
@@ -559,6 +560,7 @@ export class Board {
   private warmedAstralFx = false;
   private warmedShadowFx = false;
   private warmedBarbarianFx = false;
+  private warmedPrisonFx = false;
   private shadowArtDeadline = 0;
   private readonly echoBirths = new Map<number, number>();
   private readonly listeners = new AbortController();
@@ -640,6 +642,7 @@ export class Board {
     if (!this.iso) return this.faceLeft.get(u.id) ?? u.team !== 'hero';
     const lg = this.lunge.get(u.id);
     let dir = this.facing.get(u.id);
+    if (!alive(u)) return (dir ?? 0) >= 4;
     if (acting && lg) dir = sheetDir(lg.dx, lg.dy);
     else if (moving) { const sg = this.walkSeg.get(u.id); dir = sg ? sheetDir(sg.dx, sg.dy) : sheetDir(u.pos.x - s.x, u.pos.y - s.y); }
     else if (!acting) {
@@ -704,6 +707,16 @@ export class Board {
       { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1), flash: this.flashing(u.id, now),
         glow: f.anim ? rig.glow?.[f.anim] : undefined, breath });
     const head = rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
+    const stock = u.prison2?.souls;
+    if (stock?.length && alive(u) && !u.statuses.invis) {
+      const anchor = this.rigAnchor(c, px, py), reduced = this.reducedMotion.matches;
+      const g = this.g;
+      g.save();
+      this.screen();
+      stock.forEach((soul, i) => drawPrisonSoul(g, soul, now + i * 57,
+        { x: anchor.px + (i - (stock.length - 1) / 2) * 13, y: anchor.py + 10 - lift }, 0.28, reduced));
+      g.restore();
+    }
     if (u.metamorphosis && !u.statuses.invis) {
       const anchor = this.rigAnchor(c, px, py);
       const g = this.g, reduced = this.reducedMotion.matches;
@@ -1091,6 +1104,7 @@ export class Board {
     for (const [index, e] of events.entries()) {
       if (runeIndices.has(index)) {
         if (scheduled.has(index)) continue;
+        if (e.t === 'prisonFx') track(this.runeTimeline.step(e, e.at, now0 + late, reduced));
         if (e.t === 'heal' && e.mutationRegen) track(this.runeTimeline.step(e, e.mutationRegen, now0 + late, reduced));
         if (e.t === 'damage' && e.source === 'represalia abisal' && e.at) {
           track(this.runeTimeline.step(e, e.at, now0 + late, reduced));
@@ -1822,6 +1836,10 @@ export class Board {
       this.warmedAstralFx = true;
       for (const atlas of ['orbIdle', 'orbSummon', 'orbCollision', 'astralShot', 'singularity', 'supernova', 'astralAbsorb', 'impact'] as const) preloadFxAtlas(atlas);
     }
+    if (!this.warmedPrisonFx && c.units.some((u) => u.kind === 'carcelero')) {
+      this.warmedPrisonFx = true;
+      warmPrisonFx();
+    }
     if (!this.warmedBarbarianFx && c.units.some((u) => u.kind === 'barbaro')) {
       this.warmedBarbarianFx = true;
       warmBarbarianFx();
@@ -2198,14 +2216,15 @@ export class Board {
       for (const l of circuitLinks(c, owner)) { const a = at.get(l.a)!, b = at.get(l.b)!; g.beginPath(); g.moveTo((a.x + 0.5) * TILE, (a.y + 0.5) * TILE); g.lineTo((b.x + 0.5) * TILE, (b.y + 0.5) * TILE); g.stroke(); }
       g.restore();
     }
+    const prisonBonds: { from: Pos; to: Pos }[] = [];
     for (const owner of c.units.filter(alive)) {
       for (const line of owner.ballistics2?.lines ?? []) for (const p of line.cells) fill(p,'rgba(181,188,133,.23)');
       if (owner.id===me?.id) for (const t of c.units.filter((v)=>alive(v) && prisonMarked(owner,v))) fill(t.pos,'rgba(131,189,161,.27)');
       if (owner.soulBond && c.round<=owner.soulBond.until && owner.id<owner.soulBond.other) {
         const other=c.units.find((u)=>u.id===owner.soulBond!.other && alive(u) && u.soulBond?.other===owner.id);
         if (other) {
-          g.save(); g.strokeStyle='#bda1d4'; g.lineWidth=2; g.setLineDash([5,4]); g.beginPath();
-          g.moveTo((owner.pos.x+.5)*TILE,(owner.pos.y+.5)*TILE); g.lineTo((other.pos.x+.5)*TILE,(other.pos.y+.5)*TILE); g.stroke(); g.restore();
+          for (const p of [owner.pos, other.pos]) fill(p, 'rgba(144,184,179,.20)');
+          if (!this.runeTimeline.prisonLinkPending(owner.pos, other.pos)) prisonBonds.push({ from: owner.pos, to: other.pos });
         }
       }
     }
@@ -2668,6 +2687,16 @@ export class Board {
         g.beginPath(); g.moveTo(mx - 3, my + 3); g.lineTo(mx + 3, my - 3);
         g.moveTo(mx, my + 3); g.lineTo(mx + 3, my); g.stroke();
       }
+      if ((u.soulSnare && c.round <= u.soulSnare.until) || (u.soulGuard && c.round <= u.soulGuard.until)) {
+        const mx = cx + TILE * 0.29, my = s.y * TILE + 16;
+        g.fillStyle = '#122423'; g.fillRect(mx - 6, my - 6, 12, 12);
+        g.strokeStyle = u.soulSnare ? '#9fe4bf' : '#9dd7f1'; g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(mx - 3, my - 3); g.lineTo(mx + 3, my - 3); g.lineTo(mx + 3, my + 1);
+        g.lineTo(mx, my + 4); g.lineTo(mx - 3, my + 1); g.closePath();
+        if (u.soulSnare) { g.moveTo(mx, my - 3); g.lineTo(mx, my + 4); }
+        g.stroke();
+      }
       // Condena: el daño guardado, a la vista (lo recibirá de golpe cuando se acabe)
       const doom = u.statuses.doom;
       if (doom && doom.stacks > 0) {
@@ -2804,6 +2833,16 @@ export class Board {
         // Boca del arma en la pose aimShot, respecto a los pies de la celda.
         return { x: anchor.px + (left ? -1 : 1) * 84 * scale, y: anchor.py - 145 * scale };
       }, this.iso ? 1 : 0.72, liveOrbs);
+      this.ground();
+    }
+    if (pathsLeft > 0 && prisonBonds.length) {
+      this.screen();
+      g.save();
+      g.globalAlpha = 0.55;
+      for (const { from, to } of prisonBonds.slice(0, Math.min(3, pathsLeft))) {
+        if (drawPrisonChain(g, projectRune(from, 10), projectRune(to, 10), reduced ? 68 : now, this.iso ? 0.85 : 0.66)) pathsLeft--;
+      }
+      g.restore();
       this.ground();
     }
     const arrowsVisible = Math.min(pathsLeft, liveArrows, spritesLeft);

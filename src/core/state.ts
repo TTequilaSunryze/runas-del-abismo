@@ -490,6 +490,7 @@ export interface RuneCastVisual {
     returned?: boolean;
   };
   astral?: boolean;
+  prison?: true;
   mutation?: { claws: boolean; region?: MutationRegion };
   shadow?: { id?: number; double?: boolean; teleported?: boolean; programmed?: boolean };
   penetration?: boolean;
@@ -499,7 +500,14 @@ export interface RuneCastVisual {
   results: { index: number; at: Pos; from?: Pos; node?: number; echo?: boolean; delay?: number }[];
 }
 
+export type PrisonEffect =
+  | { kind: 'capture' | 'procession' | 'echo'; soul: SoulKind }
+  | { kind: 'release'; souls: SoulKind[] }
+  | { kind: 'convert'; before: SoulKind; soul: SoulKind }
+  | { kind: 'chain' | 'condemn' | 'exorcism' | 'cleanse' };
+
 export type GameEvent =
+  | { t: 'prisonFx'; unit: number; at: Pos; from?: Pos; effect: PrisonEffect }
   | { t: 'runeContact'; kind: 'burst' | 'seal' | 'fade' | 'geometry' | 'living' | 'astralTouch'; at: Pos; results: RuneCastVisual['results']; node?: number; step?: { unit: number; index?: number } }
   | { t: 'turn'; unit: number; round: number }
   | { t: 'move'; unit: number; path: Pos[]; walk?: boolean; from?: Pos }

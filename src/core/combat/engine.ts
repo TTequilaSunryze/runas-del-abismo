@@ -8,7 +8,7 @@ import { applyRunes } from '../runes';
 import { castTactical, tacticalProblem } from './tactical';
 import { alchemyDeath } from './alchemy';
 import { ballisticsTurn, intercept, isBallistic } from './ballistics';
-import { prisonDeath, soulMercy, soulShieldBreak } from './prison';
+import { capturePrisonVisual, prisonDeath, soulMercy, soulShieldBreak } from './prison';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 import { captureMutationVisual, castMutation, isMetamorph, mutationKill, mutationLevel, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
 import { captureShadowVisual, shadowVisual, castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
@@ -1396,7 +1396,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   }
   if (/^[krz]2_/.test(def.id)) {
     if (def.dmg) delete u.statuses.invis;
+    if (def.id.startsWith('k2_')) launch.runeVisual = { mode: 'direct', cells: [], links: [], results: [], prison: true };
     castTactical(s,u,def,at,castOpts,TCTX,ev);
+    if (launch.runeVisual?.prison) capturePrisonVisual(s, launch, ev);
     if (!alive(u) && !s.over) beginNext(s,ev);
     return {ok:true,events:ev};
   }
