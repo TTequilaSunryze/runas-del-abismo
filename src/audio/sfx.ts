@@ -51,8 +51,10 @@ export function playEvents(events: GameEvent[]): void {
         tone(660, 0.065, 'triangle', 0.036, -490, d);
       } else tone(465, 0.14, 'triangle', 0.041, 320, d);
     }
+    else if (e.t === 'cast' && e.runeVisual?.mutation) tone(145, 0.18, 'triangle', 0.045, -85, d);
     else if (e.t === 'cast') tone(420, 0.2, 'triangle', 0.05, 500, d);
     else if (e.t === 'damage') e.crit ? tone(300, 0.18, 'sawtooth', 0.07, -200, d) : tone(200, 0.13, 'sawtooth', 0.06, -140, d);
+    else if (e.t === 'heal' && e.mutationRegen) { tone(160, 0.19, 'triangle', 0.04, 90, d); tone(260, 0.13, 'sine', 0.045, 90, d + 0.1); }
     else if (e.t === 'heal') { tone(520, 0.1, 'sine', 0.06, 0, d); tone(780, 0.15, 'sine', 0.06, 0, d + 0.09); }
     else if (e.t === 'shield') tone(300, 0.2, 'triangle', 0.05, 200, d);
     else if (e.t === 'death') tone(220, 0.4, 'sawtooth', 0.06, -180, d);
@@ -61,6 +63,9 @@ export function playEvents(events: GameEvent[]): void {
     else if (e.t === 'bossEnter') { tone(80, 0.8, 'sawtooth', 0.09, 160, d); tone(55, 1.1, 'square', 0.05, 110, d + 0.15); }
     else if (e.t === 'stuck' || e.t === 'devour' || e.t === 'raise') tone(150, 0.25, 'sawtooth', 0.06, 120, d);
     else if ((e.t === 'explode' || (e.t === 'runeContact' && e.kind === 'burst'))) tone(80, 0.45, 'sawtooth', 0.09, -40, d);
+    else if (e.t === 'markAdd' && (e.kind === 'mutation-wave' || e.kind === 'mutation-avatar')) {
+      tone(85, 0.25, 'triangle', 0.062, -35, d);
+    }
     else if (e.t === 'blink') tone(1200, 0.15, 'sine', 0.04, -900, d);
     else if (e.t === 'snare') tone(700, 0.1, 'square', 0.06, -500, d);
     else if (e.t === 'trap') tone(900, 0.08, 'square', 0.05, -600, d);

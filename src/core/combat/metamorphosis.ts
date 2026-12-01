@@ -1,6 +1,6 @@
 import type { SpellDef } from '../classes/spells';
 import { key, type CombatState, type GameEvent, type MetamorphosisState, type MutationRegion, type Pos, type Unit } from '../state';
-import { heroDmg } from './circuits';
+import { captureRuneResults, heroDmg } from './circuits';
 import { alive, dist, inBounds, isFree, same, unitAt } from './grid';
 
 export const MUTATIONS = {
@@ -25,7 +25,7 @@ export const META = { meleeHeal: 2, killHeal: 2, retaliate: 5, avatarShield: 4, 
 
 export interface MutationContext {
   hit: (s: CombatState, u: Unit, target: Unit, source: string, raw: number, ev: GameEvent[], armor?: number, direct?: boolean) => boolean;
-  heal: (u: Unit, amount: number, ev: GameEvent[]) => void;
+  heal: (u: Unit, amount: number, ev: GameEvent[], mutationRegen?: true) => void;
   bleed: (u: Unit, turns: number, ev: GameEvent[]) => void;
   walk: (s: CombatState, u: Unit, to: Pos, ev: GameEvent[]) => void;
   slide: (s: CombatState, u: Unit, dx: number, dy: number, ev: GameEvent[]) => void;
@@ -172,7 +172,7 @@ export function provoke(s: CombatState, u: Unit, ev: GameEvent[]): number {
 export function mutationTurnStart(u: Unit, ctx: MutationContext, ev: GameEvent[]): void {
   if (mutationLevel(u, 'piernas')) { u.mp++; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 1 }); }
   const meta = u.metamorphosis;
-  if (meta?.regen) { meta.regen--; ctx.heal(u, 2, ev); }
+  if (meta?.regen) { meta.regen--; ctx.heal(u, 2, ev, true); }
 }
 
 export function mutationSurvive(s: CombatState, u: Unit, incoming: number, ev: GameEvent[]): number {
@@ -194,7 +194,6 @@ export function mutationRetaliate(s: CombatState, u: Unit, attacker: Unit, origi
   if (meta.retaliation.count >= level) return;
   meta.retaliation.count++;
   if (isAvatar(u) && meta.retaliation.count === 1) shield(u, META.avatarShield, ev);
-  ev.push({ t: 'markAdd', kind: 'mutation-retaliate', at: { ...attacker.pos } });
   ctx.hit(s, u, attacker, 'represalia abisal', heroDmg(META.retaliate), ev);
 }
 
@@ -218,6 +217,7 @@ export function castMutation(s: CombatState, u: Unit, def: SpellDef, at: Pos, op
   if (sp === 'b2thorns') { shield(u, 8, ev); if (mutationLevel(u, 'torso')) stateOf(u).thorns = true; return; }
   if (sp === 'b2roar') {
     const n = provoke(s, u, ev);
+    if (n) ev.push({ t: 'markAdd', kind: 'mutation-wave', at: { ...u.pos } });
     if (mutationLevel(u, 'torso')) shield(u, Math.min(n * META.roarShield, META.roarCap), ev);
     return;
   }
@@ -241,6 +241,9 @@ export function castMutation(s: CombatState, u: Unit, def: SpellDef, at: Pos, op
   const direct = melee || sp === 'b2catastrophe';
   const amount = sp === 'b2leap' ? (mutationLevel(u, 'piernas') ? heroDmg(META.leapDamage) : 0)
     : sp === 'b2catastrophe' ? raw + heroDmg(META.catastropheBonus * mutationCount(u)) : raw;
+  if (sp === 'b2catastrophe' || (sp === 'b2leap' && amount > 0)) {
+    ev.push({ t: 'markAdd', kind: 'mutation-wave', at: { ...u.pos } });
+  }
   let success = false, killed = false;
   for (const t of targets) {
     if (s.over || !alive(u)) break;
@@ -269,4 +272,24 @@ export function castMutation(s: CombatState, u: Unit, def: SpellDef, at: Pos, op
       .sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos) || a.id - b.id)[0];
     if (foe) { turn.devour = true; ctx.hit(s, u, foe, 'devoradora', amount / 2, ev, def.armorIgnore); }
   }
+}
+
+/** Anclajes de presentación tomados de la resolución host, incluidos aterrizajes y empujes. */
+export function captureMutationVisual(s: CombatState, cast: Extract<GameEvent, { t: 'cast' }>,
+  events: GameEvent[], region?: MutationRegion): void {
+  const visual = cast.runeVisual!, mutation = visual.mutation!;
+  captureRuneResults(visual, events, 1, cast.at, s);
+  const hits = new Map<number, Pos>();
+  for (let i = 1; i < events.length; i++) {
+    const event = events[i]!;
+    if (event.t === 'damage' && event.at) hits.set(event.unit, event.at);
+    if (event.t === 'markAdd' && (event.kind === 'mutation' || event.kind === 'mutation-avatar')) {
+      mutation.region = region;
+      visual.results.push({ index: i, at: event.at, delay: event.kind === 'mutation-avatar' ? 100 : 0 });
+    }
+    if (event.t === 'markAdd' && event.kind === 'mutation-wave') visual.results.push({ index: i, at: event.at });
+    if (event.t === 'blink' && event.unit === cast.unit) visual.results.push({ index: i, at: event.to, from: cast.from });
+    if (event.t === 'push' && hits.has(event.unit)) visual.results.push({ index: i, at: event.to, from: hits.get(event.unit) });
+  }
+  visual.results.sort((a, b) => a.index - b.index);
 }

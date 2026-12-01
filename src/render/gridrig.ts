@@ -96,16 +96,20 @@ const idle = (frames: number[], ms = IDLE_FRAME_MS): GridAnim => ({ row: 0, fram
 export const GRID_RIGS: Record<string, GridRig> = {
   // fila 0 reposo · 1 furia (el aura de fuego en el 3.er dibujo) · 2 tajo, barrido y golpe de hielo · 3 herido
   barbaro: hero('barbaro', {
+    walkStrip: { file: 'iso/units/barbaro_walk.png', cols: 4, rows: 1, ms: 95 },
+    deathStrip: { file: 'iso/units/barbaro_death.png', cols: 4, rows: 1, ends: [120, 280, 480, 900] },
     anims: {
       idle: idle([0, 3, 2, 3]), rage: { row: 1 }, aura: { row: 1, frames: [1, 2, 3, 2] },
+      abyssalStrike: { row: 2, frames: [0, 0, 3, 3], ms: 100, hit: 2 },
+      prepareMutation: { row: 0, frames: [0, 0, 1, 0], ms: 100, hit: 2 },
       attack: { row: 2, hit: 2 }, hurt: { row: 3, frames: [0, 1, 2], ms: HURT_FRAME_MS },
     },
     idle: 'idle', hurt: 'hurt', furious: 'aura',
     // el fuego se recortó de un fondo negro y quedó apagado: una pasada aditiva le devuelve el resplandor
     glow: { rage: 0.38, aura: 0.45 },
     spells: {
-      ...each(['b2_sacrificio', 'b2_espinas', 'b2_rugido', 'b2_hemorragia'], ['rage']),
-      ...each(['b2_desgarrar', 'b2_embestida', 'b2_mandibula', 'b2_salto', 'b2_catastrofe'], ['attack']),
+      ...each(['b2_sacrificio', 'b2_espinas', 'b2_rugido', 'b2_hemorragia'], ['prepareMutation']),
+      ...each(['b2_desgarrar', 'b2_embestida', 'b2_mandibula', 'b2_salto', 'b2_catastrofe'], ['abyssalStrike']),
       ...each(['b_sed', 'b_grito', 'b_pacto', 'b_frenesi', 'b_piel', 'b_arenga', 'b_mirada'], ['rage']),
       ...each(['b_tajo', 'b_colosal', 'b_decapitar', 'b_salto', 'b_agarre', 'b_embiste', 'b_cuchillada'], ['attack']),
     },
