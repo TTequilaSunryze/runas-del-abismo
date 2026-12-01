@@ -3,6 +3,14 @@ const strip = (file: string, size = 128, x = 64, y = 96, ms = 40, frames = 6, ro
   ({ file, size, x, y, ms, frames, rows, height });
 
 const ATLAS = {
+  foxFlame: strip('zorro_spirit_flame', 64, 32, 32),
+  foxFire: strip('zorro_spectral_fire', 128, 64, 96, 50),
+  foxSpirit: strip('zorro_spirit_fox', 96, 48, 48, 60, 8),
+  foxTransmutation: strip('zorro_transmutation', 128, 64, 64, 60),
+  foxDepart: strip('zorro_illusion_depart'),
+  foxArrive: strip('zorro_illusion_arrive'),
+  foxInferno: strip('zorro_spiritual_inferno', 192, 96, 144, 60, 8),
+  foxPaths: strip('zorro_nine_paths', 192, 96, 144, 80, 8),
   archerArrow: strip('arquero_arrow_projectile', 64, 32, 32, 40, 4),
   archerPiercing: strip('arquero_piercing_arrow', 128, 64, 32, 40, 4, 1, 64),
   archerRicochet: strip('arquero_ricochet', 64, 32, 32, 30),
@@ -96,7 +104,8 @@ export function drawFxAtlas(g: CanvasRenderingContext2D, kind: FxAtlas, elapsed:
   const frame = Math.floor(elapsed / ms);
   if (frame >= frames && kind !== 'projectiles' && kind !== 'orbIdle' && kind !== 'astralShot' &&
     kind !== 'prisonSouls' && kind !== 'spectralChain' && kind !== 'spectralProcession' &&
-    kind !== 'archerArrow' && kind !== 'archerPiercing' && kind !== 'archerTrap') return false;
+    kind !== 'archerArrow' && kind !== 'archerPiercing' && kind !== 'archerTrap' &&
+    kind !== 'foxFlame' && kind !== 'foxSpirit') return false;
   const side = Math.max(1, Math.round(size * scale));
   g.save();
   g.imageSmoothingEnabled = false;

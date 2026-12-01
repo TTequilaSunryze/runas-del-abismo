@@ -6,7 +6,7 @@ import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
 import { applyRunes } from '../runes';
 import { castTactical, tacticalProblem } from './tactical';
-import { alchemyDeath } from './alchemy';
+import { alchemyDeath, foxVisual } from './alchemy';
 import { ballisticVisual, ballisticsTurn, intercept, isBallistic } from './ballistics';
 import { capturePrisonVisual, prisonDeath, soulMercy, soulShieldBreak } from './prison';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
@@ -1070,10 +1070,18 @@ function springSnare(s: CombatState, u: Unit, ev: GameEvent[]): boolean {
   const i = (s.snares ?? []).findIndex((t) => t.k === key(u.pos) && t.team !== u.team);
   if (i < 0 || !alive(u)) return false;
   const t = s.snares!.splice(i, 1)[0]!;
-  ev.push({ t: 'snare', unit: u.id, ...(t.archer ? { archerAt: { ...u.pos } } : {}) });
+  const index = ev.length;
+  const event: Extract<GameEvent, { t: 'snare' }> = { t: 'snare', unit: u.id };
+  if (t.archer) event.archerAt = { ...u.pos };
+  ev.push(event);
   hurt(s, u, t.dmg, ev, t.burn ? 'mina' : 'snare', { pierce: true, element: t.burn ? 'fire' : undefined });
   if (t.burn && alive(u)) addStatus(u, 'burn', t.burn, 1, ev);
   if (t.bleed && alive(u)) addStatus(u, 'bleed', t.bleed, 1, ev);
+  if (event.archerAt) {
+    const visual = ballisticVisual();
+    captureRuneResults(visual, ev.slice(index), 1, event.archerAt, s);
+    event.results = visual.results;
+  }
   return true;
 }
 
@@ -1324,6 +1332,13 @@ export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, o
     if (result.ok && launch?.t === 'cast' && launch.runeVisual?.ballistic && !launch.spell.startsWith('r2_')) {
       captureRuneResults(launch.runeVisual, result.events, 1, launch.at, s);
     }
+    if (result.ok && launch?.t === 'cast' && launch.runeVisual?.fox && launch.spell !== 'z2_transmutacion' && launch.spell !== 'z2_eclipse') {
+      captureRuneResults(launch.runeVisual, result.events, 1, launch.at, s);
+      for (const [index, event] of result.events.entries()) if (event.t === 'blink' && event.unit === launch.unit && launch.from) {
+        launch.runeVisual.results.push({ index, at: event.to, from: launch.from });
+        break;
+      }
+    }
     return result;
   } finally { casting = null; castingSchool = null; castOpts = {}; }
 }
@@ -1339,6 +1354,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   const def = mutationSpell(u, drumDef(u, spellOf(u, spellId)!));
 
   const launch: Extract<GameEvent, { t: 'cast' }> = { t: 'cast', unit: u.id, spell: def.id, at: { ...at }, from: { ...u.pos }, element: def.element };
+  if (def.id.startsWith('z2_') || (u.kind === 'zorro' && def.id === 'z_impulso')) launch.runeVisual = foxVisual();
   if (u.kind === 'arquero' && ['flecha', 'certero', 'marca_caza', 'perforante', 'rapido', 'andanada', 'flecha_hielo', 'salto_atras'].includes(def.id)) {
     launch.runeVisual = ballisticVisual(def.id === 'andanada' ? [] : [{
       points: [{ ...u.pos }, ...lineCells(u.pos, at)], deflections: [], hits: [],
@@ -1568,6 +1584,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const foe = s.units.filter((t) => alive(t) && t.team !== u.team && !t.statuses.invis && dist(t.pos, u.pos) <= fu.radius).sort((a, b) => dist(a.pos, u.pos) - dist(b.pos, u.pos))[0];
       if (foe) {
         const raw = randInt(s, fu.dmg[0], fu.dmg[1]) + dmgFlat(u, foe);
+        if (launch.runeVisual?.fox) launch.runeVisual.fox.push({ kind: 'flight', from: { ...u.pos }, at: { ...foe.pos } });
         hurt(s, foe, raw, ev, def.id, { element: fu.element });
         if (u.essence !== undefined && !essenceSpent) gainEssence(u, 1, ev);
         // remate: se puede volver a usar gratis este turno

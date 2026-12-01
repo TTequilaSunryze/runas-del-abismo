@@ -1,7 +1,7 @@
 import type { SpellDef } from '../classes/spells';
 import { DOT } from '../statuses';
-import type { AlchemyKind, CombatState, GameEvent, Pos, Unit } from '../state';
-import { heroDmg } from './circuits';
+import type { AlchemyKind, CombatState, GameEvent, Pos, RuneCastVisual, Unit } from '../state';
+import { captureRuneResults, heroDmg } from './circuits';
 import { alive, dist, isFree, unitAt } from './grid';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 
@@ -13,6 +13,7 @@ export const compatible = (u: Unit): AlchemyKind[] => CONDITIONS.filter((k) => (
 const INCENDIO_RADIUS = 1;
 const turnStamp = (s: CombatState): string => s.round + ':' + s.turn;
 const alchemy = (u: Unit) => u.alchemy2 ??= { count:0 };
+export const foxVisual = (): RuneCastVisual => ({ mode: 'direct', cells: [], links: [], results: [], fox: [] });
 const around = (s: CombatState, u: Unit, at: Pos, r: number): Unit[] =>
   s.units.filter((t) => alive(t) && t.team !== u.team && dist(t.pos,at) <= r).sort((a,b) => dist(a.pos,at)-dist(b.pos,at) || a.id-b.id);
 const canReceive = (u: Unit, k: AlchemyKind): boolean =>
@@ -82,7 +83,13 @@ export function alchemyDeath(s: CombatState, t: Unit, ctx: TacticalContext, ev: 
   if (!t.statuses.burn || !t.foxBurn?.spreads) return;
   const owner=s.units.find((u)=>u.id===t.foxBurn!.owner && alive(u));
   if (!owner) return;
+  const index = ev.length;
   for (const other of around(s,owner,t.pos,1)) if (!other.statuses.burn) burn(owner,other,1,false,ctx,ev);
+  if (!ev.slice(index).some((event) => event.t === 'status' && event.kind === 'burn')) return;
+  const visual = foxVisual();
+  const spread: GameEvent = { t: 'runeContact', kind: 'foxSpread', at: { ...t.pos }, results: visual.results };
+  ev.splice(index, 0, spread);
+  captureRuneResults(visual, ev.slice(index), 1, spread.at, s);
 }
 
 function resonate(s: CombatState, u: Unit, ctx: TacticalContext, ev: GameEvent[]): void {
@@ -102,6 +109,7 @@ function resonate(s: CombatState, u: Unit, ctx: TacticalContext, ev: GameEvent[]
 function transmute(s: CombatState, u: Unit, t: Unit, k: AlchemyKind, ctx: TacticalContext, ev: GameEvent[], bonus = 0, preserve = false): boolean {
   const original=t.statuses[k];
   if (!original || original.alchemyResidual || original.turns<=0 || (k==='slow' && (t.statuses.immune || t.statuses.ward))) return false;
+  const index = ev.length, at = { ...t.pos };
   const pending = burnPending(t);
   const residualBurn = preserve && k === 'burn' ? pending / original.turns : 0;
   delete t.statuses[k];
@@ -120,11 +128,23 @@ function transmute(s: CombatState, u: Unit, t: Unit, k: AlchemyKind, ctx: Tactic
     ev.push({ t: 'status', unit: t.id, kind: k, turns: 1 });
   }
   resonate(s,u,ctx,ev);
+  const launch = ev[0];
+  if (launch?.t === 'cast' && launch.runeVisual?.fox) {
+    const visual = launch.runeVisual;
+    const delay = 130 + visual.fox!.length * 115;
+    visual.fox!.push({ kind: 'transmute', at, state: k, residual: preserve && alive(t) });
+    const start = visual.results.length;
+    captureRuneResults(visual, ev, index, at, s);
+    for (const result of visual.results.slice(start)) result.delay = delay;
+  }
   return true;
 }
 
 export function castAlchemy(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: TacticalOpts, ctx: TacticalContext, ev: GameEvent[]): void {
   const t=unitAt(s,at), st=alchemy(u);
+  const launch = ev[0];
+  const visual = launch?.t === 'cast' ? launch.runeVisual : undefined;
+  const effects = visual?.fox;
   if (d.id === 'z2_transmutacion') {
     for (const condition of transmutationChoices(t!, opts)) {
       if (s.over || !alive(u) || !alive(t!)) break;
@@ -135,6 +155,7 @@ export function castAlchemy(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts:
   if (d.id === 'z2_nueve_caminos') {
     delete st.kitsuneReady;
     ctx.walk(s, u, at, ev, true);
+    effects?.push({ kind: 'paths', at: { ...u.pos } });
     return;
   }
   if (d.id==='z2_espejo') {
@@ -142,6 +163,7 @@ export function castAlchemy(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts:
     delete t!.statuses[condition];
     if (condition==='burn') delete t!.foxBurn;
     t!.shield+=6; ev.push({t:'shield',unit:t!.id,amount:6});
+    effects?.push({ kind: 'purify', at: { ...t!.pos }, state: condition });
     return;
   }
   if (d.id==='z2_maldicion') {
@@ -150,6 +172,7 @@ export function castAlchemy(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts:
       t!.statuses[k]={...original};
       delete source.statuses[k];
       if (k==='burn') { t!.foxBurn=source.foxBurn; delete source.foxBurn; }
+      effects?.push({ kind: 'transfer', from: { ...source.pos }, at: { ...t!.pos }, state: k });
     }
     return;
   }
@@ -167,7 +190,9 @@ export function castAlchemy(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts:
       if (d.id==='z2_paso') ctx.status(other,'slow',1,1,ev);
       else if (other.ai!=='boss') for (const k of compatible(other)) {
         const condition=other.statuses[k]!;
+        const before = condition.turns;
         condition.turns=Math.min(5,condition.turns+1);
+        if (condition.turns !== before) effects?.push({ kind: 'prolong', at: { ...other.pos }, state: k });
       }
     }
     return;
@@ -188,13 +213,18 @@ export function castAlchemy(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts:
   for (const [i,other] of targets.entries()) {
     if (s.over || !alive(u) || !alive(other)) break;
     ctx.hit(s,u,other,(d.dmg?.[0] ?? 0)+(bonus && i===0 ? heroDmg(u.evolutions?.includes('z2_eclipse_evo') ? 6 : 4) : 0),d.id,ev,{direct:true});
+    if (bonus && i === 0) effects?.push({ kind: 'resonance', at: { ...other.pos } });
     if (d.id==='z2_fractura') ctx.status(other,'vuln',1,1,ev);
     else {
       const applied = burn(u,other,2+(d.tacticMod ?? 0),!!d.tacticRare,ctx,ev);
       const stamp = turnStamp(s);
       if (applied && d.tacticLegend && st.spread!==stamp) {
         st.spread=stamp;
-        for (const adjacent of around(s,u,other.pos,INCENDIO_RADIUS)) if (adjacent!==other) burn(u,adjacent,2,false,ctx,ev);
+        const spread: Pos[] = [];
+        for (const adjacent of around(s,u,other.pos,INCENDIO_RADIUS)) if (adjacent!==other && burn(u,adjacent,2,false,ctx,ev)) {
+          spread.push({ ...adjacent.pos });
+        }
+        effects?.push({ kind: 'inferno', at: { ...other.pos }, spread });
       }
     }
   }

@@ -486,6 +486,14 @@ export interface BallisticRoute {
   hits: { unit: number; point: number }[];
 }
 
+export type FoxEffect =
+  | { kind: 'transmute'; at: Pos; state: AlchemyKind; residual: boolean }
+  | { kind: 'transfer'; from: Pos; at: Pos; state: AlchemyKind }
+  | { kind: 'flight'; from: Pos; at: Pos }
+  | { kind: 'purify' | 'prolong'; at: Pos; state: AlchemyKind }
+  | { kind: 'inferno'; at: Pos; spread: Pos[] }
+  | { kind: 'resonance' | 'paths'; at: Pos };
+
 export interface RuneCastVisual {
   mode: 'place' | 'direct' | 'network';
   node?: number;
@@ -499,6 +507,7 @@ export interface RuneCastVisual {
   };
   astral?: boolean;
   ballistic?: { routes: BallisticRoute[]; rain?: true; crossing?: number };
+  fox?: FoxEffect[];
   prison?: true;
   mutation?: { claws: boolean; region?: MutationRegion };
   shadow?: { id?: number; double?: boolean; teleported?: boolean; programmed?: boolean };
@@ -517,7 +526,7 @@ export type PrisonEffect =
 
 export type GameEvent =
   | { t: 'prisonFx'; unit: number; at: Pos; from?: Pos; effect: PrisonEffect }
-  | { t: 'runeContact'; kind: 'burst' | 'seal' | 'fade' | 'geometry' | 'living' | 'astralTouch'; at: Pos; results: RuneCastVisual['results']; node?: number; step?: { unit: number; index?: number } }
+  | { t: 'runeContact'; kind: 'burst' | 'seal' | 'fade' | 'geometry' | 'living' | 'astralTouch' | 'foxSpread'; at: Pos; results: RuneCastVisual['results']; node?: number; step?: { unit: number; index?: number } }
   | { t: 'turn'; unit: number; round: number }
   | { t: 'move'; unit: number; path: Pos[]; walk?: boolean; from?: Pos }
   /** echo: réplica rúnica (eco) de un lanzamiento anterior: se anima como un lanzamiento pero no cuenta como uno */
@@ -535,7 +544,7 @@ export type GameEvent =
   | { t: 'bossEnter'; unit: number }
   | { t: 'trap'; unit: number }
   | { t: 'stuck'; unit: number }
-  | { t: 'snare'; unit: number; archerAt?: Pos }
+  | { t: 'snare'; unit: number; archerAt?: Pos; results?: RuneCastVisual['results'] }
   | { t: 'drain'; unit: number; ap: number; mp: number }
   | { t: 'resist'; unit: number; what: string; shieldLost?: number }
   | { t: 'revive'; unit: number }
