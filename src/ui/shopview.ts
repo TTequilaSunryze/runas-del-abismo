@@ -17,7 +17,8 @@ import { CONSUMABLES, MAX_CONSUMABLE } from '../content/boons';
 import { SPELLS } from '../core/classes/spells';
 import { RARITY_NAME, SLOT_NAME, STAT_NAME, itemPassive, statShown, type Item, type Rarity, type StatKey } from '../core/items/items';
 import { esc, mine, tip } from './ctx';
-import { itemIcon, spellIcon } from './icons';
+import { itemIcon } from './icons';
+import { iconUrl } from './gameicons';
 import { advanceBar } from './panels';
 
 /** Clase de rareza de cada carta (0 común … 3 legendaria). Fija el color del marco y de la filigrana. */
@@ -92,7 +93,7 @@ function upgradeCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string
       <span class="wcat" ${tip('<b>Mejora de habilidad</b><div class="sm">Eliges entre dos mejoras para tus habilidades equipadas. Dura toda la expedición. Una por jugador en cada visita.</div>')}>✨</span>
       <h4 class="wname">Mejora de habilidad</h4>
     </header>
-    <div class="wcard-art"><span class="wart-in wart-emo">📜</span></div>
+    <div class="wcard-art"><img class="wshop-icon" src="${iconUrl('pergamino')}" alt=""></div>
     <div class="wrar">Servicio · una por jugador</div>
     <ul class="wcard-stats"><li class="wstat wstat-wide">Elige entre dos mejoras para tus habilidades equipadas.</li></ul>
     ${cardFoot(sl.price, idx, h, st)}
@@ -187,7 +188,7 @@ function consumableCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): str
       <span class="wcat" ${tip('<b>Consumible</b><div class="sm">Se usa en combate y se gasta. Cada jugador compra los suyos: no se agotan en la tienda.</div>')}>🧪</span>
       <h4 class="wname">${esc(cs.name)}</h4>
     </header>
-    <div class="wcard-art"><span class="wart-in">${spellIcon(d)}</span></div>
+    <div class="wcard-art"><img class="wshop-icon" src="${iconUrl(d.id)}" alt=""></div>
     <div class="wrar">Consumible · llevas <b class="${full ? 'bad' : ''}">${have}/${MAX_CONSUMABLE}</b></div>
     <ul class="wcard-stats"><li class="wstat wstat-wide">${esc(d.text)}</li></ul>
     ${cardFoot(sl.price, idx, h, st)}
@@ -206,7 +207,7 @@ function potionCard(h: HeroSave | undefined): string {
       <span class="wcat" ${tip('<b>Servicio del mercader</b><div class="sm">Se bebe aquí mismo: no ocupa sitio en la mochila.</div>')}>🍷</span>
       <h4 class="wname">Poción de vida</h4>
     </header>
-    <div class="wcard-art"><span class="wart-in wart-emo">🧪</span></div>
+    <div class="wcard-art"><img class="wshop-icon" src="${iconUrl('pocion')}" alt=""></div>
     <div class="wrar">Servicio · se bebe al instante</div>
     <ul class="wcard-stats"><li class="wstat"><span class="wstat-n">Cura</span><b class="good">${Math.round(POTION_HEAL * 100)}% de tu vida máxima</b></li>${h ? `<li class="wstat"><span class="wstat-n">Ahora</span><b class="${full ? 'good' : 'bad'}">${h.hp}/${max}</b></li>` : ''}</ul>
     <div class="wcard-foot">

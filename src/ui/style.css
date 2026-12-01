@@ -765,8 +765,6 @@ body.has-menubg button.pri:not(.pick):not(.chip):not(.hbtn):not(.raw) {
   box-shadow: inset 0 1px 0 rgba(255, 240, 200, .55), inset 0 -2px 0 rgba(60, 20, 0, .5), 0 0 0 2px #f2c14e, 0 3px 0 #1a0c02, 0 0 14px rgba(242, 160, 60, .35);
 }
 body.has-menubg button:disabled { filter: grayscale(.6) brightness(.7); }
-body.has-menubg .tabs button { background: transparent !important; box-shadow: none !important; border: 0 !important; border-bottom: 2px solid #3a3740 !important; border-radius: 0 !important; }
-body.has-menubg .tabs button.on { border-bottom-color: var(--gold) !important; color: var(--gold); background: rgba(227, 176, 75, .08) !important; }
 body.has-menubg input { background: #0b0a0e; border: 2px solid #4a4652; box-shadow: inset 0 2px 4px #000; }
 
 /* inicio */
@@ -1989,11 +1987,6 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .rewardskill button {margin-top:auto;min-height:44px;border-radius:0;}
 .rewardart {display:grid;place-items:center;min-height:110px;background:#141018;border:2px solid #65513d;}
 .rewardart img {width:88px;height:88px;object-fit:contain;image-rendering:pixelated;}
-.evolutionreward .evolutionchoices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;}
-.evolutionchoices .evcard {display:flex;flex-direction:column;gap:12px;clip-path:none;border:2px solid #a18bd5;background:#25212b;text-align:left;}
-.evolutionchoices .evcard::before,.evolutionchoices .evcard::after {display:none;}
-.evolutionchoices .evoart {display:grid;place-items:center;min-height:100px;background:#141018;color:#a18bd5;font-size:64px;border:2px solid #65513d;}
-.evolutionchoices .portalcta {margin-top:auto;width:100%;box-sizing:border-box;}
 /* Grimoire cards, excluding the compact target picker. */
 .r2grim .r2row {border:2px solid #65513d;background:#25212b;}
 .r2grim .r2row .grow > b {font-size:17px;}
@@ -2393,8 +2386,8 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   gap: 10px;
   padding: 8px;
   border: 22px solid #795532;
-  border-image: url('/ui/recompensas-hechizos/marco.png') 11 / 22px stretch;
-  background: #25202b url('/ui/recompensas-hechizos/piedra.png') 0 0 / 96px 64px repeat padding-box;
+  border-image: var(--ui-frame) 11 / 22px stretch;
+  background: #25202b var(--ui-stone) 0 0 / 96px 64px repeat padding-box;
   image-rendering: pixelated;
   color: #f0dfc0;
 }
@@ -2449,11 +2442,11 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .spellreward-compare dt { color: #d4a45e; font-weight: 700; }
 .spellreward-compare > div:last-child dt { color: #abd7ca; }
 .spellreward-compare dd, .spellreward-compare p { margin: 0; }
-.spellreward-card .spellreward-button {
+#app .spellreward-card .spellreward-button {
   margin-top: auto;
   min-height: 44px;
   border: 12px solid #795532;
-  border-image: url('/ui/recompensas-hechizos/boton-normal.png') 6 fill / 12px stretch;
+  border-image: var(--ui-button) 6 fill / 12px stretch;
   background: transparent;
   box-shadow: none;
   border-radius: 0;
@@ -2461,10 +2454,125 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   padding: 0 10px;
   font: 700 19px/1.1 var(--head);
 }
-.spellreward-card .spellreward-button:hover:not(:disabled) { border-image-source: url('/ui/recompensas-hechizos/boton-hover.png'); }
-.spellreward-card .spellreward-button:active:not(:disabled) { border-image-source: url('/ui/recompensas-hechizos/boton-pulsado.png'); }
-.spellreward-card .spellreward-button:disabled { border-image-source: url('/ui/recompensas-hechizos/boton-deshabilitado.png'); opacity: 1; }
-.spellreward-card .spellreward-button:focus-visible { outline: 2px solid #f0dfc0; outline-offset: 2px; }
+#app .spellreward-card .spellreward-button:hover:not(:disabled) { border-image-source: var(--ui-button-hover); }
+#app .spellreward-card .spellreward-button:active:not(:disabled) { border-image-source: var(--ui-button-active); }
+#app .spellreward-card .spellreward-button:disabled { border-image-source: var(--ui-button-off); opacity: 1; }
+#app .spellreward-card .spellreward-button:focus-visible { outline: 2px solid #f0dfc0; outline-offset: 2px; }
 @media (max-width: 760px) {
   .rewardstage .spellreward-grid { grid-template-columns: 1fr; }
+}
+/* UI.02 · Piedra y metal de UI.01 en las superficies y controles compartidos. */
+:root {
+  --ui-stone: url('/ui/recompensas-hechizos/piedra.png');
+  --ui-frame: url('/ui/recompensas-hechizos/marco.png');
+  --ui-button: url('/ui/recompensas-hechizos/boton-normal.png');
+  --ui-button-hover: url('/ui/recompensas-hechizos/boton-hover.png');
+  --ui-button-active: url('/ui/recompensas-hechizos/boton-pulsado.png');
+  --ui-button-off: url('/ui/recompensas-hechizos/boton-deshabilitado.png');
+}
+
+#app :is(.panel, .bar, .side, .fover-box, .hsel-card, .hsel-kit, .hsel-passive,
+  .hero-detail, .path, .shopwin, .shophead, .shopfoot, .forgecol, .evhint, .evresult,
+  .clog, .uinspect:not(.hud-frame), .cinfo:not(.hud-frame)),
+#tip {
+  border-radius: 0;
+  border-image: var(--ui-frame) 11 / 11px stretch;
+  background: #15121c;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+#app :is(.lootcard, .evcard, .fcard, .wcard, .runecard, .r2preview, .r2row,
+  .hero-tile, .bldg, .pick, .kslot, .kpick, .hero-stage, .champslot) {
+  border-radius: 0;
+  border-image: var(--ui-frame) 11 / 11px stretch;
+  background: #25202b var(--ui-stone) 0 0 / 96px 64px repeat padding-box;
+  box-shadow: none;
+  clip-path: none;
+  image-rendering: pixelated;
+}
+#app :is(.wcard, .shopwin, .evcard, .hero-stage, .panel, .side, .lootcard)::before,
+#app .evcard::after { display: none; }
+#app :is(.wcard-art, .rewardart, .sicon) {
+  background: #15121c;
+  border-radius: 0;
+}
+#app .wcard-art .wshop-icon { width: 64px; height: 64px; object-fit: contain; }
+#app .wcard-art .rune2-token { width: 72px; height: 72px; }
+#app .wcard-art .rune2-token .rune-art { width: 64px; height: 64px; }
+#app :is(.wcard-art .wart-in, .fitem:hover:not(:disabled), .fitem:focus-visible) { transform: none; }
+#app :is(.runecard[aria-pressed=true], .r2row.sel, .pick.on, .evcard.on, .hero-tile.on, .kpick.on, .bldg.on) {
+  outline: 2px solid #d4a45e;
+  outline-offset: -2px;
+}
+#app :is(button:not(.spellreward-button, .lootcard, .pick, .evcard, .fcard, .hsel-tile, .hero-tile, .bldg,
+  :where(.combatmode :is(#info, #hud, .czoom, .crail, .cwin, .cturns) button),
+  .kpick, .kslot, .runestone, .cell, .sbtn), .btnlike, .portalcta, .wbuy) {
+  --control-skin: var(--ui-button);
+  border: 2px solid transparent;
+  border-image: var(--control-skin) 6 fill / 6px stretch;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  image-rendering: pixelated;
+}
+#app :is(button:not(.spellreward-button), .btnlike):hover:not(:disabled),
+#app .fcard:hover .portalcta { --control-skin: var(--ui-button-hover); }
+#app :is(button:not(.spellreward-button), .btnlike):active:not(:disabled),
+#app .fcard:active .portalcta { --control-skin: var(--ui-button-active); }
+#app button:disabled:not(.spellreward-button) { --control-skin: var(--ui-button-off); }
+#app :is(.stage .advance, .stage > .row:not(.roomtools), .stage .row.center) button::before,
+#app :is(.stage .advance, .stage > .row:not(.roomtools), .stage .row.center) button::after { display: none; }
+#app button:focus-visible, #app .btnlike:focus-within {
+  outline: 2px solid #f0dfc0;
+  outline-offset: 2px;
+}
+#app :is(input:not([type='range'], [type='checkbox'], [type='radio']), select, textarea) {
+  border: 2px solid #795532;
+  border-radius: 0;
+  background: #15121c;
+  color: #f0dfc0;
+}
+#app :is(.runestone, .cell, .sbtn, .hsel-tile) { border-radius: 0; image-rendering: pixelated; }
+#app :is(.runestone, .sbtn) { background-image: none; background-color: #25202b; }
+#app :is(.runestone, .sbtn).on { background-color: #463143; }
+#app :is(.panel, .fover-box, .shophead) h3, #app .r2workbench > header h2 { font-family: var(--head); }
+#app :is(.wcard, .fcard, .evcard, .lootcard, .kpick):hover:not(:disabled) {
+  outline: 2px solid #a47744;
+  outline-offset: -2px;
+}
+#app :is(.hp, .ubar, .bless, .bless .bicon, .chip, .pill) { border-radius: 0; }
+#app :is(.hp, .ubar) { box-shadow: none; }
+#app :is(.hp, .ubar) i { background: #ad4b46; box-shadow: inset 0 2px #d47460; }
+#app .hp.xp i { background: #7256a5; box-shadow: inset 0 2px #a18bd5; }
+#app .hp u { background: #527fae; }
+#app .uinspect:has(.uport.hero) .ubar i { background: #55845a; box-shadow: inset 0 2px #81b788; }
+#app .bless .bicon { background: #25202b; }
+#app :is(button.on:not(.evcard, .fcard, .hsel-tile, .hero-tile, .bldg, .kpick, .kslot, .runestone, .cell, .sbtn),
+  button[aria-pressed='true']) { --control-skin: var(--ui-button-active); }
+#app .ptitle { background: none; color: #f0dfc0; }
+#app .fitem { width: 100%; font-size: clamp(20px, 2.4vw, 28px); }
+#app .fmenu { width: min(320px, 100%); gap: 6px; }
+#app .front-menu .ftitle { margin-top: clamp(52px, 12vh, 140px); }
+#app .front-menu .fmenu { margin-top: clamp(18px, 4vh, 44px); }
+
+#app .evolutionreward { padding: clamp(12px, 1.4vw, 18px); }
+#app .blesswin:has(.evolutionreward) { gap: 8px; min-height: 0; }
+.evolutionreward h3 { color: #f0dfc0; font-size: 23px; }
+.evolutionreward > p { margin: 6px 0 14px; }
+.evolutionchoices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.evolutioncard { gap: 8px; padding: 4px; text-align: left; }
+.evolutioncard .spellreward-heading { grid-template-columns: 1fr; gap: 6px; justify-items: center; text-align: center; }
+.evolutioncard .spellreward-heading h4 { display: grid; align-items: center; min-height: 2lh; font-size: 21px; }
+.evolutioncard .evoart { display: block; width: 96px; height: 96px; object-fit: contain; }
+.evolutioncard p { margin: 0 0 4px; }
+#app .spellreward-card.evolutioncard .spellreward-button { color: #c1e3d8; }
+@media (max-width: 760px) {
+  .evolutionchoices { grid-auto-flow: row; grid-template-columns: 1fr; }
+  .evolutioncard .spellreward-heading { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; }
 }
