@@ -1,6 +1,7 @@
 import { playEvents } from '../audio/sfx';
 import { RuneTimeline, runeEventIndices, drawSealCell } from './runeTimeline';
-import { drawFxAtlas, preloadFxAtlas } from './fxAtlas';
+import { drawFxAtlas, fxAtlasDuration, preloadFxAtlas } from './fxAtlas';
+import { drawMutationIndicators, mutationAnchor, warmBarbarianFx } from './barbarianFx';
 import { warmDrumFx } from './drumFx';
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
@@ -16,7 +17,7 @@ import { aimConditions, aimProblem, aimRange, firstAim, type AimOptions } from '
 import { shotPlan } from '../core/combat/ballistics';
 import { prisonMarked } from '../core/combat/prison';
 import type { TacticalOpts } from '../core/combat/tacticalTypes';
-import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } from '../core/combat/metamorphosis';
+import { chargePlan, isAvatar, mutationCells, mutationSpell } from '../core/combat/metamorphosis';
 import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, canProgram, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
 import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, upcomingAp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
@@ -557,6 +558,7 @@ export class Board {
   private warmedDrumFx = false;
   private warmedAstralFx = false;
   private warmedShadowFx = false;
+  private warmedBarbarianFx = false;
   private shadowArtDeadline = 0;
   private readonly echoBirths = new Map<number, number>();
   private readonly listeners = new AbortController();
@@ -655,7 +657,7 @@ export class Board {
    * detonar), la reacción al golpe, la voltereta al desplazarse o el reposo (con aura si arde de Furia).
    * Devuelve su alto en pantalla, para poner encima la barra de vida.
    */
-  private drawGridUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, img: HTMLImageElement, now: number, moving: boolean, heroIdx: number | undefined): number {
+  private drawGridUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, img: HTMLImageElement, now: number, moving: boolean, heroIdx: number | undefined, travelLift = 0): number {
     const ac = this.acts.get(u.id);
     let f: { row: number; col: number; anim?: string } | null = ac && now >= ac.t0 && now - ac.t0 < (ac.ms ?? Infinity) ? rigFrame(rig, rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)), now - ac.t0) : null;
     const since = now - (this.hurtAt.get(u.id) ?? -1e9);
@@ -669,7 +671,7 @@ export class Board {
       else recoil = Math.sin(Math.min(1, since / RECOIL_MS) * Math.PI) * 6;
     }
     // pasos: sin fila de andar, cada casilla es un pequeño salto (antes el reposo se aceleraba y el héroe patinaba)
-    let lift = 0, atlas: Pick<GridRig, 'cols' | 'rows'> = rig, frameImage = img;
+    let lift = travelLift, atlas: Pick<GridRig, 'cols' | 'rows'> = rig, frameImage = img;
     if (!f && moving) {
       const wk = this.walks.get(u.id), sg = this.walkSeg.get(u.id);
       const strip = rig.walkStrip;
@@ -691,7 +693,7 @@ export class Board {
     // embestida: se adelanta hacia el objetivo hasta el fotograma del golpe y vuelve a su casilla
     let px = s.x, py = s.y;
     const lg = this.lunge.get(u.id);
-    if (acting && ac && lg && ac.spell && !ac.spell.startsWith('p2_') && f.anim !== 'prepareShot' && f.anim !== 'aimShot' && f.anim !== 'recoverShot' && SPELLS[ac.spell]?.dmg) {
+    if (acting && ac && lg && ac.spell && ac.spell !== 'b2_salto' && ac.spell !== 'b2_embestida' && !ac.spell.startsWith('p2_') && f.anim !== 'prepareShot' && f.anim !== 'aimShot' && f.anim !== 'recoverShot' && SPELLS[ac.spell]?.dmg) {
       const t = rigTiming(rig, rigSequence(rig, ac.spell, true)), e = now - ac.t0;
       const k = e < t.hit ? easeOut(e / Math.max(1, t.hit)) : 1 - easeOut((e - t.hit) / Math.max(1, t.ms - t.hit));
       px += lg.dx * k * LUNGE_TILES; py += lg.dy * k * LUNGE_TILES;
@@ -703,25 +705,20 @@ export class Board {
         glow: f.anim ? rig.glow?.[f.anim] : undefined, breath });
     const head = rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
     if (u.metamorphosis && !u.statuses.invis) {
-      const a = this.rigAnchor(c, s.x, s.y);
-      const g = this.g, beat = Math.floor(now / 140) % 4;
-      g.save(); this.screen();
-      g.fillStyle = '#f18a65';
-      if (mutationLevel(u, 'brazos')) for (const sign of [-1, 1]) {
-        for (let i = 0; i < 3; i++) g.fillRect(a.px + sign * (a.tile * .2 + i * 4), a.py - head * .45 + i * 3, 3, 3);
+      const anchor = this.rigAnchor(c, px, py);
+      const g = this.g, reduced = this.reducedMotion.matches;
+      const pose = this.runeTimeline.mutationPose(u.id, now);
+      g.save();
+      this.screen();
+      if (pose) {
+        const anatomy = mutationAnchor(pose.region, f.row, f.col);
+        const scale = anchor.tile / rig.tilePx;
+        const x = anchor.px + anatomy.x * scale * (flip ? -1 : 1);
+        const y = anchor.py - lift - anatomy.y * scale;
+        drawFxAtlas(g, pose.atlas, reduced ? fxAtlasDuration(pose.atlas) / 2 : pose.elapsed,
+          x, y, scale * anatomy.scale, 0, 0, flip);
       }
-      if (mutationLevel(u, 'piernas')) for (const sign of [-1, 1]) {
-        g.fillStyle = '#b83e42';
-        g.fillRect(a.px + sign * a.tile * .14 - beat, a.py - head * .12, 5 + beat, 3);
-      }
-      if (mutationLevel(u, 'torso')) for (const sign of [-1, 1]) {
-        g.fillStyle = '#d6c4a5';
-        g.fillRect(a.px + sign * a.tile * .15, a.py - head * .66, 3, 5);
-      }
-      if (mutationLevel(u, 'corazon')) {
-        g.fillStyle = beat === 0 ? '#ffd3a6' : '#f18a65';
-        g.fillRect(a.px - 2, a.py - head * .54, 4, 4);
-      }
+      drawMutationIndicators(g, u, anchor.px, anchor.py + 10 - lift);
       g.restore();
     }
     return head;
@@ -1094,6 +1091,10 @@ export class Board {
     for (const [index, e] of events.entries()) {
       if (runeIndices.has(index)) {
         if (scheduled.has(index)) continue;
+        if (e.t === 'heal' && e.mutationRegen) track(this.runeTimeline.step(e, e.mutationRegen, now0 + late, reduced));
+        if (e.t === 'damage' && e.source === 'represalia abisal' && e.at) {
+          track(this.runeTimeline.step(e, e.at, now0 + late, reduced));
+        }
         if (e.t === 'shield' && e.step) {
           track(this.runeTimeline.step(e, e.step.at, crossingTime(e.unit, e.step.at, e.step.index), reduced));
         }
@@ -1147,7 +1148,7 @@ export class Board {
           if (this.echoDissolves.length > 8) this.echoDissolves.shift();
         }
       }
-      if (e.t === 'markAdd' && e.kind.startsWith('mutation')) {
+      if (!contact && e.t === 'markAdd' && e.kind.startsWith('mutation')) {
         this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.5) * TILE, color: '#f18a65',
           t0: now, dur: e.kind === 'mutation-avatar' ? 460 : 300, r: TILE * (e.kind === 'mutation-avatar' ? 1.3 : 0.65) });
       }
@@ -1821,6 +1822,10 @@ export class Board {
       this.warmedAstralFx = true;
       for (const atlas of ['orbIdle', 'orbSummon', 'orbCollision', 'astralShot', 'singularity', 'supernova', 'astralAbsorb', 'impact'] as const) preloadFxAtlas(atlas);
     }
+    if (!this.warmedBarbarianFx && c.units.some((u) => u.kind === 'barbaro')) {
+      this.warmedBarbarianFx = true;
+      warmBarbarianFx();
+    }
     if (!this.warmedShadowFx && c.units.some((u) => u.kind === 'acechador')) {
       this.warmedShadowFx = true;
       this.shadowArtDeadline = now + 3000;
@@ -1839,7 +1844,7 @@ export class Board {
       this.setAct(launch.unit, { t0: start, anim: animFor(spell, !!SPELLS[spell]?.dmg), ms: duration, spell });
     }, (launch) => playEvents([launch]), (cue, time) => {
       this.applyEvents([cue.event], { at: cue.at, time });
-      if (cue.event.t !== 'damage' || cue.event.amount > 0 || cue.event.absorbed > 0) playEvents([cue.event]);
+      if (!cue.travel && (cue.event.t !== 'damage' || cue.event.amount > 0 || cue.event.absorbed > 0)) playEvents([cue.event]);
     }, (launch, time) => launch.spell === 's2_presencia' && time < this.shadowArtDeadline &&
       [SHADOW_RIG.idle.file, SHADOW_RIG.summon.file].some((file) => !RIG_IMG.get(file)?.complete));
     if (this.runeBars.length) this.runeBars = this.runeBars.filter((p) => p.cue.time > now);
@@ -2483,7 +2488,7 @@ export class Board {
       const motion = reduced ? undefined : this.runeTimeline.motion(u.id, now);
       if (motion) {
         this.shown.set(u.id, { ...motion.at });
-        return { u, s: motion.at, alpha: motion.alpha };
+        return { u, s: motion.at, alpha: motion.alpha, lift: motion.lift };
       }
       const s = this.shown.get(u.id) ?? { ...u.pos };
       const wk = this.walks.get(u.id);
@@ -2564,7 +2569,7 @@ export class Board {
       }
     };
     figures.sort((a, b) => depth(a.s) - depth(b.s) || Number(visiblyAlive(a.u)) - Number(visiblyAlive(b.u)));
-    for (const { u, s, alpha } of figures) {
+    for (const { u, s, alpha, lift } of figures) {
       flushContacts(depth(s));
       flushProps(depth(s));
       flushStanding(depth(s));
@@ -2645,7 +2650,7 @@ export class Board {
       /** alto en pantalla del héroe con lámina en rejilla (0 si no tiene) */
       let gridH = 0;
       if (u.seed !== undefined) { if (!this.drawSeedSprite(c, u, s, now)) this.drawSeed(u, cx, by, now); }
-      else if (gr && grImg) gridH = this.drawGridUnit(c, u, s, gr, grImg, now, moving, heroIdx.get(u.id));
+      else if (gr && grImg) gridH = this.drawGridUnit(c, u, s, gr, grImg, now, moving, heroIdx.get(u.id), lift);
       else if (sh8 && sheetReady(sh8)) this.drawSheetUnit(c, u, s, sh8, now, moving);
       else drawUnit(g, lookKind(u), u.team, heroIdx.get(u.id) ?? 0, cx + (lg ? lg.dx * swing * TILE * 0.3 : 0), by + bob + (lg ? lg.dy * swing * TILE * 0.3 : 0), Math.round(TILE * 1.18),
         { flash: this.flashing(u.id, now), swing, flip: def0 ? left : !left, alpha: u.statuses.invis ? 0.4 : u.ai === 'decoy' ? 0.55 : 1, anim, frame, skin: look?.cls === u.kind ? look.skin : undefined });

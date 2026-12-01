@@ -3,6 +3,15 @@ const strip = (file: string, size = 128, x = 64, y = 96, ms = 40, frames = 6, ro
   ({ file, size, x, y, ms, frames, rows });
 
 const ATLAS = {
+  abyssalImpact: strip('barbaro_abyssal_impact', 128, 64, 96, 50),
+  mutatedClaw: strip('barbaro_mutated_claw', 128, 64, 64),
+  shockwave: strip('barbaro_shockwave', 192, 96, 96, 60),
+  mutationArms: strip('barbaro_mutation_arms', 96, 48, 48, 70),
+  mutationLegs: strip('barbaro_mutation_legs', 96, 48, 80, 70),
+  mutationTorso: strip('barbaro_mutation_torso', 128, 64, 64, 70),
+  mutationHeart: strip('barbaro_mutation_heart', 96, 48, 48, 80),
+  metamorphosis: strip('barbaro_metamorphosis', 192, 96, 144, 80, 8),
+  corruptedRegeneration: strip('barbaro_corrupted_regeneration', 128, 64, 96, 60),
   spectralSlash: strip('acechador_spectral_slash', 128, 64, 64, 30),
   doubleSlash: strip('acechador_double_slash', 128, 64, 64),
   shadowDepart: strip('acechador_teleport_depart'),
@@ -64,7 +73,7 @@ export function fxAtlasDuration(kind: FxAtlas): number {
 
 /** Dibuja el fotograma sobre su pivote, conservando el píxel y la orientación en pantalla. */
 export function drawFxAtlas(g: CanvasRenderingContext2D, kind: FxAtlas, elapsed: number,
-  cx: number, cy: number, scale: number, angle = 0, row = 0): boolean {
+  cx: number, cy: number, scale: number, angle = 0, row = 0, flip = false): boolean {
   const { file, size, frames, x, y, ms } = ATLAS[kind];
   const img = images.get(file)?.img;
   if (!img || !readyFxAtlas(kind) || elapsed < 0) return false;
@@ -75,6 +84,7 @@ export function drawFxAtlas(g: CanvasRenderingContext2D, kind: FxAtlas, elapsed:
   g.imageSmoothingEnabled = false;
   g.translate(Math.round(cx), Math.round(cy));
   if (angle) g.rotate(angle);
+  if (flip) g.scale(-1, 1);
   g.drawImage(img, (frame % frames) * size, row * size, size, size,
     Math.round(-x * side / size), Math.round(-y * side / size), side, side);
   g.restore();

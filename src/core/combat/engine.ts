@@ -10,7 +10,7 @@ import { alchemyDeath } from './alchemy';
 import { ballisticsTurn, intercept, isBallistic } from './ballistics';
 import { prisonDeath, soulMercy, soulShieldBreak } from './prison';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
-import { castMutation, isMetamorph, mutationKill, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
+import { captureMutationVisual, castMutation, isMetamorph, mutationKill, mutationLevel, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
 import { captureShadowVisual, shadowVisual, castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, CLASSIC_GUN_SHOTS, type CastOpts, type DrumCtx } from './drum';
 import { captureAstralVisual, astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
@@ -658,13 +658,13 @@ function splitUnit(s: CombatState, u: Unit, ev: GameEvent[]): void {
 }
 
 /** Cura a `u` (la Corrupción la reduce). Devuelve la vida recuperada de verdad. */
-export function heal(u: Unit, amount: number, ev: GameEvent[]): number {
+export function heal(u: Unit, amount: number, ev: GameEvent[], mutationRegen?: true): number {
   if (!alive(u)) return 0;
   if (u.statuses.corrupt) amount *= 1 - CORRUPT_HEAL;
   const real = Math.min(u.maxHp - u.hp, Math.round(amount));
   if (real > 0) {
     u.hp += real;
-    ev.push({ t: 'heal', unit: u.id, amount: real });
+    ev.push({ t: 'heal', unit: u.id, amount: real, ...(mutationRegen && { mutationRegen: { ...u.pos } }) });
   }
   return Math.max(0, real);
 }
@@ -1402,7 +1402,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   }
   if (def.special?.startsWith('b2')) {
     if (def.dmg || def.special === 'b2leap') delete u.statuses.invis;
+    launch.runeVisual = { mode: 'direct', cells: [], links: [], results: [], mutation: { claws: mutationLevel(u, 'brazos') > 0 } };
     castMutation(s, u, def, at, castOpts, cost, MCTX, ev);
+    captureMutationVisual(s, launch, ev, castOpts.region);
     if (!alive(u) && !s.over) beginNext(s, ev);
     return { ok: true, events: ev };
   }
@@ -2746,7 +2748,13 @@ const MCTX: MutationContext = {
       const crit = !!direct && u.crit > 0 && rand(s) * 100 < u.crit;
       const start = ev.length;
       hurt(s, t, raw + (direct ? dmgFlat(u, t) : 0) + (crit ? critFlat(u) : 0), ev, source, { crit, armorFlat: armor });
-      return ev.slice(start).some((e) => e.t === 'damage' && e.unit === t.id && e.source === source && e.amount + e.absorbed > 0);
+      let hit = false;
+      for (const e of ev.slice(start)) {
+        if (e.t !== 'damage' || e.unit !== t.id || e.source !== source || e.amount + e.absorbed <= 0) continue;
+        e.at ??= { ...t.pos };
+        hit = true;
+      }
+      return hit;
     } finally { casting = previous; castingSchool = school; }
   },
   heal,

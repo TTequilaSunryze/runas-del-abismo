@@ -490,6 +490,7 @@ export interface RuneCastVisual {
     returned?: boolean;
   };
   astral?: boolean;
+  mutation?: { claws: boolean; region?: MutationRegion };
   shadow?: { id?: number; double?: boolean; teleported?: boolean; programmed?: boolean };
   penetration?: boolean;
   empowered?: boolean;
@@ -505,7 +506,7 @@ export type GameEvent =
   /** echo: réplica rúnica (eco) de un lanzamiento anterior: se anima como un lanzamiento pero no cuenta como uno */
   | { t: 'cast'; unit: number; spell: string; at: Pos; element?: Element; echo?: boolean; cells?: Pos[]; from?: Pos; runeVisual?: RuneCastVisual }
   | { t: 'damage'; unit: number; amount: number; absorbed: number; crit: boolean; source: string; at?: Pos }
-  | { t: 'heal'; unit: number; amount: number }
+  | { t: 'heal'; unit: number; amount: number; mutationRegen?: Pos }
   | { t: 'shield'; unit: number; amount: number; step?: { at: Pos; owner: number; link: [number, number]; index?: number } }
   | { t: 'status'; unit: number; kind: StatusKind; turns: number }
   | { t: 'push'; unit: number; to: Pos; astralFrom?: Pos }
