@@ -247,7 +247,9 @@ def build(src: str, dst: str, rows: int, mode: str, lighten: bool, effect: bool,
             px[..., 3] = np.where(sub, px[..., 3], 0)
             if not effect:
                 soft_ground_shadow(px)
-            # ancla: centro de las 14 filas de abajo (pies o sombra), como hoja_ia.py; un efecto, su centro
+            # ancla: centro de las 14 filas de abajo (pies o sombra), como hoja_ia.py; un efecto, su centro.
+            # Ojo: si un arma toca el suelo (el espadón del bárbaro) entra en esas filas y desplaza el cuerpo;
+            # barbaro_grid.png se recentró después por las botas, fotograma a fotograma: no la regeneres sin revisarlo.
             low = np.nonzero(sub[-14:].any(0))[0]
             ax = sub.shape[1] / 2 if effect else (low.min() + low.max()) / 2
             cell, clipped = place(Image.fromarray(px, "RGBA"), ax, k, effect)
