@@ -3,6 +3,11 @@ const strip = (file: string, size = 128, x = 64, y = 96, ms = 40, frames = 6, ro
   ({ file, size, x, y, ms, frames, rows });
 
 const ATLAS = {
+  spectralSlash: strip('acechador_spectral_slash', 128, 64, 64, 30),
+  doubleSlash: strip('acechador_double_slash', 128, 64, 64),
+  shadowDepart: strip('acechador_teleport_depart'),
+  shadowArrive: strip('acechador_teleport_arrive'),
+  shadowBurst: strip('acechador_shadow_burst', 192, 96, 144, 50, 8),
   orbIdle: strip('tejedora_orb_idle', 96, 48, 48, 120),
   orbSummon: strip('tejedora_orb_summon', 96, 48, 48, 60),
   orbCollision: strip('tejedora_orb_collision', 128, 64, 64, 40),

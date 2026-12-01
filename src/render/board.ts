@@ -52,7 +52,7 @@ function statusIcon(k: string): HTMLImageElement | null {
 }
 import { ANIM_FRAMES, animFor, type Anim } from './models';
 import { FxLayer, fxCells, recipeFor } from './fx';
-import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, type GridRig } from './gridrig';
+import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, SHADOW_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, type GridRig } from './gridrig';
 
 const TILE = 56;
 /** margen superior: los muros y los personajes sobresalen por arriba de su casilla */
@@ -556,6 +556,9 @@ export class Board {
   private readonly runeTimeline = new RuneTimeline();
   private warmedDrumFx = false;
   private warmedAstralFx = false;
+  private warmedShadowFx = false;
+  private shadowArtDeadline = 0;
+  private readonly echoBirths = new Map<number, number>();
   private readonly listeners = new AbortController();
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private visualEpoch = 0;
@@ -729,15 +732,42 @@ export class Board {
    * Cuando su dueño golpea, la Sombra replica el mismo ataque, en negro. Devuelve false si no hay lámina
    * (entonces la dibuja la capa de marcas con el modelo de siempre).
    */
-  private drawShadowSprite(c: CombatState, m: BoardMark, now: number, echo = false): boolean {
+  private drawShadowSprite(c: CombatState, m: BoardMark, now: number, reduced: boolean, alpha = 1): boolean {
     const o = c.units.find((x) => x.id === m.owner);
     const so = o ? gridOf(o) : undefined, img = so ? rigImage(so.file) : null;
     if (!o || !so?.shadow || !img) return false;
     const ac = this.acts.get(o.id), spell = ac?.spell, dmg = !!(spell && SPELLS[spell]?.dmg);
     const f = ac && dmg && now >= ac.t0 ? rigFrame(so, rigSequence(so, spell, true), now - ac.t0) : null;
     this.gridFrame(c, img, so.cols, so.rows, f ? f.row : so.shadow.row, f ? f.col : so.shadow.col, m.pos.x, m.pos.y,
-      { tilePx: so.tilePx, foot: so.foot, flip: this.iso && [4, 5, 6, 7].includes(this.facing.get(o.id) ?? 0), scale: echo ? 0.52 : 1, alpha: echo ? 0.63 : f ? 0.9 : 0.86 + 0.08 * Math.sin(now / 240 + m.id), shade: echo ? { color: '#141018', k: 0.30 } : f ? { color: '#160a26', k: 0.66 } : undefined, rim: '#a46bff' });
+      { tilePx: so.tilePx, foot: so.foot, flip: this.iso && [4, 5, 6, 7].includes(this.facing.get(o.id) ?? 0), alpha: alpha * (f ? 0.9 : reduced ? 0.86 : 0.86 + 0.08 * Math.sin(now / 240 + m.id)), shade: f ? { color: '#160a26', k: 0.66 } : undefined, rim: '#a46bff' });
     return true;
+  }
+
+  private drawEchoBody(c: CombatState, owner: Unit, id: number, at: Pos, now: number, reduced: boolean,
+    summon?: number, pose?: ReturnType<RuneTimeline['shadowPoses']>[number], aim?: Pos, alpha = 1): void {
+    const rig = GRID_RIGS.acechador!;
+    const target = pose?.to ?? aim;
+    const to = target ? this.rigAnchor(c, target.x, target.y) : undefined;
+    const here = this.rigAnchor(c, at.x, at.y);
+    const flip = to && to.px !== here.px ? to.px < here.px
+      : this.iso ? [4, 5, 6, 7].includes(this.facing.get(owner.id) ?? 0) : this.faceLeft.get(owner.id) ?? false;
+    const options = { tilePx: rig.tilePx, foot: rig.foot, flip, alpha: 0.85 * alpha };
+    if (pose) {
+      const base = rigImage(rig.file);
+      if (base) {
+        this.gridFrame(c, base, rig.cols, rig.rows, rig.anims.attack!.row, pose.col, at.x, at.y,
+          { ...options, shade: { color: '#603d82', k: 0.62 } });
+        return;
+      }
+    }
+    const strip = summon === undefined ? SHADOW_RIG.idle : SHADOW_RIG.summon;
+    const img = rigImage(strip.file);
+    if (img) {
+      const elapsed = summon ?? (reduced ? 500 : now + id * 131);
+      this.gridFrame(c, img, strip.cols, 1, 0, Math.floor(elapsed / strip.ms) % strip.cols, at.x, at.y, options);
+    } else {
+      this.drawShadowSprite(c, { id, kind: 'shadow', owner: owner.id, pos: at, turns: 0, team: owner.team }, now, reduced);
+    }
   }
 
   /** Semilla oscura con su lámina: late en bucle y se enciende de violeta a rojo según lo que ha crecido (0 a +10). */
@@ -1009,6 +1039,7 @@ export class Board {
     this.spins.clear();
     this.lunge.clear();
     this.echoDissolves.length = 0;
+    this.echoBirths.clear();
     this.floats.length = 0;
     this.shots.length = 0;
     this.rings.length = 0;
@@ -1105,10 +1136,16 @@ export class Board {
         const sh = c.marks?.find((m) => m.kind === 'shadow' && m.owner === u.id);
         for (const p of [from, ...(sh ? [sh.pos] : [])]) this.rings.push({ x: (p.x + 0.5) * TILE, y: (p.y + 0.55) * TILE, color: e.element ? ELEMENT_COLOR[e.element] ?? '#e8e0ff' : '#e8e0ff', t0: now + (grc?.hit ?? 0), dur: SPIN_MS, r: TILE * 0.85, spin: true });
       }
-      if ((e.t === 'markAdd' || e.t === 'markGone') && e.kind.startsWith('echo-')) {
-        const color = e.kind === 'echo-overlap' ? '#c6a46b' : e.t === 'markGone' ? '#483465' : '#a18bd5';
+      if (!contact && e.t === 'markAdd' && e.kind === 'echo-shadow' && e.node !== undefined) this.echoBirths.set(e.node, now);
+      if (e.t === 'markGone' && e.kind === 'echo-shadow' && e.node !== undefined) this.echoBirths.delete(e.node);
+      if ((e.t === 'markAdd' || e.t === 'markGone') && e.kind.startsWith('echo-') && e.kind !== 'echo-overlap' &&
+          (e.t !== 'markAdd' || e.kind !== 'echo-shadow')) {
+        const color = e.t === 'markGone' ? '#483465' : '#a18bd5';
         this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.5) * TILE, color, t0: now, dur: 320, r: TILE * 0.65 });
-        if (e.t === 'markGone') this.echoDissolves.push({ pos: e.at, start: now });
+        if (e.t === 'markGone' && !reduced) {
+          this.echoDissolves.push({ pos: e.at, start: now });
+          if (this.echoDissolves.length > 8) this.echoDissolves.shift();
+        }
       }
       if (e.t === 'markAdd' && e.kind.startsWith('mutation')) {
         this.rings.push({ x: (e.at.x + 0.5) * TILE, y: (e.at.y + 0.5) * TILE, color: '#f18a65',
@@ -1784,17 +1821,27 @@ export class Board {
       this.warmedAstralFx = true;
       for (const atlas of ['orbIdle', 'orbSummon', 'orbCollision', 'astralShot', 'singularity', 'supernova', 'astralAbsorb', 'impact'] as const) preloadFxAtlas(atlas);
     }
+    if (!this.warmedShadowFx && c.units.some((u) => u.kind === 'acechador')) {
+      this.warmedShadowFx = true;
+      this.shadowArtDeadline = now + 3000;
+      for (const atlas of ['spectralSlash', 'doubleSlash', 'shadowDepart', 'shadowArrive', 'shadowBurst'] as const) preloadFxAtlas(atlas);
+      for (const strip of Object.values(SHADOW_RIG)) rigImage(strip.file);
+    }
     if (this.runeTimeline.busy) this.runeTimeline.update(now, (launch, start, duration) => {
-      if (reduced) return;
+      if (reduced || launch.runeVisual?.shadow?.id !== undefined) return;
       const dx = launch.at.x - launch.from!.x, dy = launch.at.y - launch.from!.y;
       const len = Math.hypot(dx, dy);
-      if (len && launch.spell !== 'a2_transposicion') this.lunge.set(launch.unit, { t0: start, dx: dx / len, dy: dy / len });
+      const spell = launch.runeVisual?.shadow?.programmed ? 's2_reflejo' : launch.spell;
+      if (len && !launch.runeVisual?.shadow?.teleported && spell !== 'a2_transposicion' && spell !== 's2_errante') {
+        this.lunge.set(launch.unit, { t0: start, dx: dx / len, dy: dy / len });
+      }
       if (dx || launch.runeVisual?.drum) this.faceLeft.set(launch.unit, dx < 0);
-      this.setAct(launch.unit, { t0: start, anim: animFor(launch.spell, !!SPELLS[launch.spell]?.dmg), ms: duration, spell: launch.spell });
+      this.setAct(launch.unit, { t0: start, anim: animFor(spell, !!SPELLS[spell]?.dmg), ms: duration, spell });
     }, (launch) => playEvents([launch]), (cue, time) => {
       this.applyEvents([cue.event], { at: cue.at, time });
       if (cue.event.t !== 'damage' || cue.event.amount > 0 || cue.event.absorbed > 0) playEvents([cue.event]);
-    });
+    }, (launch, time) => launch.spell === 's2_presencia' && time < this.shadowArtDeadline &&
+      [SHADOW_RIG.idle.file, SHADOW_RIG.summon.file].some((file) => !RIG_IMG.get(file)?.complete));
     if (this.runeBars.length) this.runeBars = this.runeBars.filter((p) => p.cue.time > now);
     // acercamiento suave por tiempo, no por fotograma (a 30 FPS iba a la mitad de velocidad)
     const settle = 1 - Math.exp(-Math.min(100, Math.max(0, now - this.lastDraw)) / SETTLE_MS);
@@ -2353,6 +2400,7 @@ export class Board {
     const flushProps = (row: number): void => {
       while (pi < props.length && depth(props[pi]!) <= row) {
         const p = props[pi++]!;
+        flushStanding(depth(p), false);
         // en isométrico, un muro que tapa a alguien que está justo detrás se vuelve translúcido
         g.globalAlpha = this.iso && c.units.some((u) => alive(u) && (() => { const d = p.x - u.pos.x + (p.y - u.pos.y); return d >= 1 && d <= 2 && Math.abs(p.x - p.y - (u.pos.x - u.pos.y)) <= 1; })()) ? 0.42 : 1;
         if (this.isoFloor && p.brazier && ready(CRYPT.brazier)) {
@@ -2458,21 +2506,51 @@ export class Board {
       return { u, s };
     });
     const liveOrbs = new Set<number>();
-    const standing = (c.marks ?? []).flatMap((mark) => {
-      if (mark.kind === 'shadow') return [{ mark, at: mark.pos, summon: undefined }];
+    const standing = (c.marks ?? []).flatMap<{ mark: BoardMark; at: Pos; summon?: number; alpha?: number }>((mark) => {
+      if (mark.kind === 'shadow') return [{ mark, ...this.runeTimeline.shadowMotion(mark.id, mark.pos, now, reduced), summon: undefined }];
       if (mark.kind !== 'orb') return [];
       liveOrbs.add(mark.id);
       const ownerPos = mark.sub === 'orbit' && mark.owner !== undefined ? this.shown.get(mark.owner) : undefined;
       const pose = this.runeTimeline.orbPose(mark.id, ownerPos ?? mark.pos, now, reduced);
       return pose.hidden ? [] : [{ mark, at: pose.at, summon: pose.summon }];
-    }).sort((a, b) => depth(a.at) - depth(b.at));
-    let si = 0;
-    const flushStanding = (row: number): void => {
-      while (standing[si] && depth(standing[si]!.at) <= row) {
-        const { mark, at, summon } = standing[si++]!;
+    });
+    const shadowPoses = this.runeTimeline.shadowPoses(now, reduced);
+    const acting = new Map(shadowPoses.map((pose) => [pose.id, pose]));
+    const echoes: { owner: Unit; id: number; at: Pos; summon?: number; pose?: typeof shadowPoses[number]; aim?: Pos; alpha?: number }[] = [];
+    for (const [id, t0] of this.echoBirths) if (now - t0 >= 360) this.echoBirths.delete(id);
+    for (const owner of c.units) for (const echo of echoesOf(owner)) {
+      if (acting.has(echo.id)) continue;
+      const { at, alpha } = this.runeTimeline.shadowMotion(echo.id, echo.pos, now, reduced);
+      const birth = this.runeTimeline.birthPose(echo.id, at, now, reduced);
+      const t0 = this.echoBirths.get(echo.id);
+      const offset = echo.attack?.offset;
+      if (!birth.hidden) echoes.push({
+        owner, id: echo.id, at, alpha, aim: offset && { x: at.x + offset.x, y: at.y + offset.y },
+        summon: birth.summon ?? (t0 === undefined ? undefined : reduced ? 240 : now - t0),
+      });
+    }
+    for (const pose of acting.values()) {
+      const owner = c.units.find((u) => u.id === pose.owner);
+      if (owner) echoes.push({ owner, id: pose.id, at: pose.from, pose });
+    }
+    standing.sort((a, b) => depth(a.at) - depth(b.at));
+    echoes.sort((a, b) => depth(a.at) - depth(b.at));
+    let si = 0, ei = 0;
+    const flushStanding = (row: number, inclusive = true): void => {
+      while (standing[si] || echoes[ei]) {
+        const shadowDepth = echoes[ei] ? depth(echoes[ei]!.at) : Infinity;
+        const markDepth = standing[si] ? depth(standing[si]!.at) : Infinity;
+        const nextDepth = Math.min(shadowDepth, markDepth);
+        if (nextDepth > row || (!inclusive && nextDepth === row)) break;
+        if (shadowDepth <= markDepth) {
+          const echo = echoes[ei++]!;
+          this.drawEchoBody(c, echo.owner, echo.id, echo.at, now, reduced, echo.summon, echo.pose, echo.aim, echo.alpha);
+          continue;
+        }
+        const { mark, at, summon, alpha } = standing[si++]!;
         if (mark.kind === 'shadow') {
           this.upright(at.x, at.y);
-          this.drawShadowSprite(c, mark, now);
+          this.drawShadowSprite(c, { ...mark, pos: at }, now, reduced, alpha);
           continue;
         }
         const { x, y } = projectRune(at, mark.sub === 'orbit' ? 63 : 30);
@@ -2578,6 +2656,13 @@ export class Board {
         g.fillStyle = '#1a0610'; g.fillRect(mx - 9, my - 9, 18 + String(dmk.stacks).length * 7, 16);
         g.fillStyle = '#ff3a4a'; g.font = 'bold 12px ui-monospace, monospace'; g.textAlign = 'left'; g.fillText(`☠${dmk.stacks}`, mx - 7, my + 3);
       }
+      if (u.shadowMarkedBy?.length) {
+        const mx = cx - TILE * 0.28, my = s.y * TILE + 16;
+        g.fillStyle = '#21142d'; g.fillRect(mx - 6, my - 6, 12, 12);
+        g.strokeStyle = '#dfc6ff'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(mx - 3, my + 3); g.lineTo(mx + 3, my - 3);
+        g.moveTo(mx, my + 3); g.lineTo(mx + 3, my); g.stroke();
+      }
       // Condena: el daño guardado, a la vista (lo recibirá de golpe cuando se acabe)
       const doom = u.statuses.doom;
       if (doom && doom.stacks > 0) {
@@ -2600,19 +2685,24 @@ export class Board {
     if (!c.over) for (const owner of c.units.filter(alive)) {
       for (const [i, echo] of echoesOf(owner).entries()) {
         const active = this.shadowPicked === echo.id || hoveredEcho === echo.id;
+        const { at } = this.runeTimeline.shadowMotion(echo.id, echo.pos, now, reduced);
+        if (this.runeTimeline.birthPose(echo.id, at, now, reduced).hidden) continue;
         if (active) {
           this.ground();
-          for (const p of echo.attack ? echoCells(c, echo.pos, echo.attack) : [echo.pos]) {
+          for (const p of echo.attack ? echoCells(c, at, echo.attack) : [at]) {
             g.strokeStyle = '#a18bd5';
             g.lineWidth = 3;
             g.strokeRect(p.x * TILE + 5, p.y * TILE + 5, TILE - 10, TILE - 10);
           }
         }
-        this.upright(echo.pos.x, echo.pos.y);
-        this.drawShadowSprite(c, { id: echo.id, kind: 'shadow', owner: owner.id, pos: echo.pos, turns: echo.turns, team: owner.team }, now, true);
-        const anchor = this.rigAnchor(c, echo.pos.x, echo.pos.y);
+        const anchor = this.rigAnchor(c, at.x, at.y);
         g.save(); this.screen();
         g.fillStyle = '#141018'; g.fillRect(anchor.px - 15, anchor.py - 13, 30, 12);
+        if (echo.decoy) {
+          g.strokeStyle = '#c9aff5'; g.lineWidth = 1;
+          g.beginPath(); g.moveTo(anchor.px + 5, anchor.py - 7); g.lineTo(anchor.px + 9, anchor.py - 11);
+          g.lineTo(anchor.px + 13, anchor.py - 7); g.lineTo(anchor.px + 9, anchor.py - 3); g.closePath(); g.stroke();
+        }
         g.fillStyle = echo.turns === 1 ? '#c6a46b' : '#f0dfc0';
         g.font = 'bold 10px monospace';
         g.fillText((i + 1) + '·' + echo.turns, anchor.px - 13, anchor.py - 4);

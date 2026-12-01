@@ -11,7 +11,7 @@ import { ballisticsTurn, intercept, isBallistic } from './ballistics';
 import { prisonDeath, soulMercy, soulShieldBreak } from './prison';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 import { castMutation, isMetamorph, mutationKill, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
-import { castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
+import { captureShadowVisual, shadowVisual, castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, CLASSIC_GUN_SHOTS, type CastOpts, type DrumCtx } from './drum';
 import { captureAstralVisual, astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
 import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, moveNodeTo, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, relocationStamp, captureRuneResults, type CircuitCtx } from './circuits';
@@ -1420,7 +1420,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   }
   if (def.furyCost) addFury(u, -def.furyCost, ev);
   if (def.special?.startsWith('s2')) {
+    launch.runeVisual = shadowVisual();
     castEcho(s, u, def, at, castOpts, ECTX, ev);
+    captureShadowVisual(s, launch, ev, 0, !!def.echoDouble);
     return { ok: true, events: ev };
   }
   // golpe a un brasero (sin enemigo en la casilla): solo lo rompe
@@ -1505,14 +1507,16 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (def.special && SELF_SPECIALS[def.special]) { SELF_SPECIALS[def.special]!(s, u, def, at, ev); return { ok: true, events: ev }; }
   if (def.swapShadow) {
     // intercambio con la Sombra: Sombra persistente da +2 PM
+    launch.runeVisual = shadowVisual();
     const sh = marksOf(s, 'shadow', u.id).at(-1)!;
     if (hasTrait(u, 'persistente')) { u.mp += 2; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 2 }); }
     const from = { ...u.pos };
     u.pos = { ...sh.pos };
     sh.pos = from;
-    ev.push({ t: 'blink', unit: u.id, to: { ...u.pos } }, { t: 'markMove', kind: 'shadow', from: { ...u.pos }, to: { ...from } });
+    ev.push({ t: 'blink', unit: u.id, to: { ...u.pos } }, { t: 'markMove', kind: 'shadow', from: { ...u.pos }, to: { ...from }, node: sh.id });
     springSnare(s, u, ev);
     abyssStep(s, u, ev);
+    captureShadowVisual(s, launch, ev, 0, false);
     if (!alive(u) && !s.over) beginNext(s, ev);
     return { ok: true, events: ev };
   }
@@ -2768,7 +2772,12 @@ const ECTX: ShadowContext = {
     const raw = isBonus ? bonus : randInt(s, attack.damage[0], attack.damage[1]) + dmgFlat(u, t, bonus) + (crit ? critFlat(u) : 0);
     const start = ev.length;
     hurt(s, t, raw, ev, attack.spell, { element: 'shadow', origin, crit, armorFlat: isBonus ? undefined : attack.armorIgnore });
-    const hit = ev.slice(start).some((e) => e.t === 'damage' && e.unit === t.id && e.source === attack.spell);
+    let hit = false;
+    for (const e of ev.slice(start)) {
+      if (e.t !== 'damage' || e.unit !== t.id || e.source !== attack.spell) continue;
+      e.at ??= { ...t.pos };
+      hit = true;
+    }
     if (hit && attack.bleed && alive(t)) addStatus(t, 'bleed', attack.bleed, 1, ev);
     return hit ? 1 : 0;
   },

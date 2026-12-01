@@ -1,6 +1,6 @@
 import type { SpellDef } from '../classes/spells';
-import { key, type CombatState, type GameEvent, type Pos, type ShadowAttack, type ShadowEcho, type Unit } from '../state';
-import { heroDmg } from './circuits';
+import { key, type CombatState, type GameEvent, type Pos, type RuneCastVisual, type ShadowAttack, type ShadowEcho, type Unit } from '../state';
+import { captureRuneResults, heroDmg } from './circuits';
 import { alive, dist, hasLineOfSight, inBounds, isFree, lineCells, same, unitAt } from './grid';
 
 export interface ShadowOpts { shadowId?: number }
@@ -69,12 +69,12 @@ function create(s: CombatState, u: Unit, at: Pos, def: SpellDef | undefined, ev:
   const list = u.shadowEchoes ??= [];
   if (list.length >= echoCapacity(def)) {
     const oldest = list.shift()!;
-    ev.push({ t: 'markGone', kind: 'echo-shadow', at: { ...oldest.pos } });
+    ev.push({ t: 'markGone', kind: 'echo-shadow', at: { ...oldest.pos }, node: oldest.id });
   }
   list.push({ id: s.nextId++, pos: { ...at }, turns: 3 + (def?.echoDuration ?? 0),
     ...(def?.echoDecoy && !u.shadowCreated ? { decoy: true } : {}) });
   u.shadowCreated = true;
-  ev.push({ t: 'markAdd', kind: 'echo-shadow', at: { ...at } });
+  ev.push({ t: 'markAdd', kind: 'echo-shadow', at: { ...at }, node: list.at(-1)!.id });
 }
 
 function strike(s: CombatState, u: Unit, origin: Pos, cells: Pos[], attack: ShadowAttack, stored: boolean, ctx: ShadowContext, ev: GameEvent[]): Unit[] {
@@ -94,11 +94,20 @@ function strike(s: CombatState, u: Unit, origin: Pos, cells: Pos[], attack: Shad
 function activate(s: CombatState, u: Unit, prepared: ShadowEcho[], def: SpellDef | undefined, ctx: ShadowContext, ev: GameEvent[]): void {
   const hits = new Map<Unit, number>();
   let killed = false;
+  let lastCast: Extract<GameEvent, { t: 'cast' }> | undefined;
+  let lastIndex = 0;
   for (const [i, echo] of prepared.entries()) {
     if (s.over || !alive(u)) break;
     const attack = echo.attack!;
-    ev.push({ t: 'markAdd', kind: 'echo-release', at: { ...echo.pos } });
-    ev.push({ t: 'cast', unit: u.id, spell: attack.spell, at: { x: echo.pos.x + attack.offset.x, y: echo.pos.y + attack.offset.y }, element: 'shadow' });
+    const index = ev.length;
+    const cast: Extract<GameEvent, { t: 'cast' }> = {
+      t: 'cast', unit: u.id, spell: attack.spell, from: { ...echo.pos },
+      at: { x: echo.pos.x + attack.offset.x, y: echo.pos.y + attack.offset.y }, element: 'shadow',
+      runeVisual: shadowVisual(echo.id),
+    };
+    ev.push(cast);
+    lastCast = cast;
+    lastIndex = index;
     const targets = strike(s, u, echo.pos, echoCells(s, echo.pos, attack), attack, true, ctx, ev);
     for (const target of targets) {
       killed ||= !alive(target);
@@ -111,12 +120,14 @@ function activate(s: CombatState, u: Unit, prepared: ShadowEcho[], def: SpellDef
         killed ||= !alive(target);
       }
     }
-    if (!targets.length && def?.echoEternal) continue;
-    if (i === 0 && def?.echoResidual) delete echo.attack;
-    else {
-      u.shadowEchoes = echoesOf(u).filter((x) => x.id !== echo.id);
-      ev.push({ t: 'markGone', kind: 'echo-shadow', at: { ...echo.pos } });
+    if (targets.length || !def?.echoEternal) {
+      if (i === 0 && def?.echoResidual) delete echo.attack;
+      else {
+        u.shadowEchoes = echoesOf(u).filter((x) => x.id !== echo.id);
+        ev.push({ t: 'markGone', kind: 'echo-shadow', at: { ...echo.pos }, node: echo.id });
+      }
     }
+    captureShadowVisual(s, cast, ev, index, attack.double);
   }
   const stamp = s.round + ':' + s.turn;
   if (u.shadowTurn?.stamp !== stamp) u.shadowTurn = { stamp };
@@ -124,7 +135,11 @@ function activate(s: CombatState, u: Unit, prepared: ShadowEcho[], def: SpellDef
   let ap = 0;
   if (hits.size && !u.shadowTurn.ambush) { u.shadowTurn.ambush = true; mp++; }
   if (killed && u.evolutions?.includes('s2_muerte') && !u.shadowTurn.execution) { u.shadowTurn.execution = true; ap = 2; }
-  if (mp || ap) { u.mp += mp; u.ap += ap; ev.push({ t: 'drain', unit: u.id, ap, mp }); }
+  if (mp || ap) {
+    u.mp += mp; u.ap += ap;
+    lastCast?.runeVisual?.results.push({ index: ev.length - lastIndex, at: { ...u.pos } });
+    ev.push({ t: 'drain', unit: u.id, ap, mp });
+  }
   if (s.over) clearEchoes(s);
 }
 
@@ -135,12 +150,22 @@ export function castEcho(s: CombatState, u: Unit, def: SpellDef, at: Pos, opts: 
     case 's2create': create(s, u, at, def, ev); return;
     case 's2activate': activate(s, u, list.filter((e) => e.attack), def, ctx, ev); return;
     case 's2step': ctx.walk(s, u, at, ev); return;
-    case 's2move': selected!.pos = { ...at }; return;
-    case 's2decoy': list.find((e) => same(e.pos, at))!.decoy = true; return;
+    case 's2move': {
+      const echo = selected!;
+      ev.push({ t: 'markMove', kind: 'echo-shadow', from: { ...echo.pos }, to: { ...at }, node: echo.id });
+      echo.pos = { ...at };
+      return;
+    }
+    case 's2decoy': {
+      const echo = list.find((e) => same(e.pos, at))!;
+      echo.decoy = true;
+      ev.push({ t: 'markAdd', kind: 'echo-decoy', at: { ...echo.pos }, node: echo.id });
+      return;
+    }
   }
   if (selected && canProgram(def)) {
     selected.attack = makeAttack(def, selected.pos, at);
-    ev.push({ t: 'markAdd', kind: 'echo-program', at: { ...selected.pos } });
+    ev.push({ t: 'markAdd', kind: 'echo-program', at: { ...selected.pos }, node: selected.id });
     ev.push({ t: 'note', text: 'La sombra prepara un ataque.' });
     return;
   }
@@ -158,7 +183,7 @@ export function echoTurnStart(s: CombatState, u: Unit, ctx: ShadowContext, ev: G
   const expiring = list.find((e) => e.turns <= 0 && e.attack);
   if (expiring && u.evolutions?.includes('s2_eclipse')) activate(s, u, [expiring], undefined, ctx, ev);
   if (s.over) return;
-  for (const e of echoesOf(u)) if (e.turns <= 0) ev.push({ t: 'markGone', kind: 'echo-shadow', at: { ...e.pos } });
+  for (const e of echoesOf(u)) if (e.turns <= 0) ev.push({ t: 'markGone', kind: 'echo-shadow', at: { ...e.pos }, node: e.id });
   u.shadowEchoes = echoesOf(u).filter((e) => e.turns > 0);
   if (!s.over && alive(u) && !u.shadowEchoes.length && u.evolutions?.includes('s2_ejercito')) {
     const at = adjacent(u.pos).find((p) => isFree(s, p));
@@ -180,4 +205,39 @@ export function echoPreview(s: CombatState, u: Unit, def: SpellDef, at: Pos, opt
   if (!def.dmg) return [];
   const origin = canProgram(def) && selected ? selected.pos : u.pos;
   return [echoCells(s, origin, makeAttack(def, origin, at))];
+}
+
+export function shadowVisual(id?: number): RuneCastVisual {
+  return { mode: 'direct', cells: [], links: [], results: [], shadow: { id } };
+}
+
+/** Los índices son relativos a cada gesto, incluso si Ocaso o Eclipse emiten varios en la misma tanda. */
+export function captureShadowVisual(s: CombatState, cast: Extract<GameEvent, { t: 'cast' }>,
+  events: GameEvent[], index: number, double: boolean): void {
+  const visual = cast.runeVisual!;
+  const end = events.findIndex((e, i) => i > index && e.t === 'cast');
+  const batch = end < 0 ? events : events.slice(0, end);
+  captureRuneResults(visual, batch, index + 1, cast.at, s);
+  const hits = new Set(visual.results.flatMap((r) => {
+    const event = events[r.index];
+    return event?.t === 'damage' && event.source === cast.spell && event.amount + event.absorbed > 0 ? [event.unit] : [];
+  }));
+  visual.shadow!.double = double && hits.size >= 2;
+  for (let i = index + 1; i < batch.length; i++) {
+    const e = events[i]!;
+    if (e.t === 'markAdd' && e.kind.startsWith('echo-')) {
+      if (e.kind === 'echo-program') visual.shadow!.programmed = true;
+      visual.results.push({ index: i, at: e.at, node: e.node });
+    }
+    if (e.t === 'markGone' && e.kind === 'echo-shadow') visual.results.push({ index: i, at: e.at, node: e.node, delay: visual.shadow!.id === e.node ? 120 : 0 });
+    if (e.t === 'markMove' && (e.kind === 'echo-shadow' || e.kind === 'shadow')) visual.results.push({ index: i, at: e.to, from: e.from, node: e.node, delay: 160 });
+    if (e.t === 'blink' && e.unit === cast.unit) {
+      visual.shadow!.teleported = true;
+      visual.results.push({ index: i, at: e.to, delay: 160 });
+    }
+  }
+  for (const result of visual.results) {
+    if (visual.shadow!.teleported) result.delay = 160;
+    result.index -= index;
+  }
 }

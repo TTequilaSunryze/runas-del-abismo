@@ -490,6 +490,7 @@ export interface RuneCastVisual {
     returned?: boolean;
   };
   astral?: boolean;
+  shadow?: { id?: number; double?: boolean; teleported?: boolean; programmed?: boolean };
   penetration?: boolean;
   empowered?: boolean;
   cells: Pos[];
