@@ -489,6 +489,7 @@ export interface RuneCastVisual {
     powder?: Pos[];
     returned?: boolean;
   };
+  astral?: boolean;
   penetration?: boolean;
   empowered?: boolean;
   cells: Pos[];
@@ -497,7 +498,7 @@ export interface RuneCastVisual {
 }
 
 export type GameEvent =
-  | { t: 'runeContact'; kind: 'burst' | 'seal' | 'fade' | 'geometry' | 'living'; at: Pos; results: RuneCastVisual['results']; node?: number; step?: { unit: number; index?: number } }
+  | { t: 'runeContact'; kind: 'burst' | 'seal' | 'fade' | 'geometry' | 'living' | 'astralTouch'; at: Pos; results: RuneCastVisual['results']; node?: number; step?: { unit: number; index?: number } }
   | { t: 'turn'; unit: number; round: number }
   | { t: 'move'; unit: number; path: Pos[]; walk?: boolean; from?: Pos }
   /** echo: réplica rúnica (eco) de un lanzamiento anterior: se anima como un lanzamiento pero no cuenta como uno */
@@ -506,7 +507,7 @@ export type GameEvent =
   | { t: 'heal'; unit: number; amount: number }
   | { t: 'shield'; unit: number; amount: number; step?: { at: Pos; owner: number; link: [number, number]; index?: number } }
   | { t: 'status'; unit: number; kind: StatusKind; turns: number }
-  | { t: 'push'; unit: number; to: Pos }
+  | { t: 'push'; unit: number; to: Pos; astralFrom?: Pos }
   | { t: 'skip'; unit: number; reason: StatusKind }
   | { t: 'death'; unit: number }
   | { t: 'summon'; unit: number }
@@ -519,7 +520,7 @@ export type GameEvent =
   | { t: 'drain'; unit: number; ap: number; mp: number }
   | { t: 'resist'; unit: number; what: string; shieldLost?: number }
   | { t: 'revive'; unit: number }
-  | { t: 'explode'; unit: number }
+  | { t: 'explode'; unit: number; astral?: { at: Pos; kind: 'collision' | 'nova'; delay: number; end: number } }
   | { t: 'split'; unit: number }
   | { t: 'blink'; unit: number; to: Pos }
   | { t: 'devour'; unit: number; corpse: number }
@@ -534,7 +535,7 @@ export type GameEvent =
   | { t: 'caged'; unit: number }
   | { t: 'markAdd'; kind: string; at: Pos; node?: number }
   | { t: 'markGone'; kind: string; at: Pos; node?: number; reason?: 'expire' | 'replace' | 'destroy' }
-  | { t: 'markMove'; kind: string; from: Pos; to: Pos; node?: number }
+  | { t: 'markMove'; kind: string; from: Pos; to: Pos; node?: number; path?: Pos[] }
   | { t: 'note'; text: string }
   | { t: 'over'; result: 'win' | 'lose' };
 

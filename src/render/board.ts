@@ -1,5 +1,6 @@
 import { playEvents } from '../audio/sfx';
 import { RuneTimeline, runeEventIndices, drawSealCell } from './runeTimeline';
+import { drawFxAtlas, preloadFxAtlas } from './fxAtlas';
 import { warmDrumFx } from './drumFx';
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
@@ -554,6 +555,7 @@ export class Board {
   /** vida y escudo que aún no se han «visto» caer: la barra baja cuando la animación golpea, no antes */
   private readonly runeTimeline = new RuneTimeline();
   private warmedDrumFx = false;
+  private warmedAstralFx = false;
   private readonly listeners = new AbortController();
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private visualEpoch = 0;
@@ -1197,7 +1199,7 @@ export class Board {
       else if (e.t === 'drain') { if (e.mp) float(e.unit, `${e.mp > 0 ? '+' : ''}${e.mp} PM`, '#58a6ff'); if (e.ap) float(e.unit, `${e.ap > 0 ? '+' : ''}${e.ap} PA`, '#f2c14e'); }
       else if (e.t === 'resist') float(e.unit, e.what, '#c8c8d8');
       else if (e.t === 'revive') float(e.unit, '¡Resucita!', '#7fe05a');
-      else if (e.t === 'explode') { float(e.unit, '¡BUM!', '#ff8a30'); if (from) for (let i = 0; i < 6; i++) this.shots.push({ x0: (from.x + 0.5) * TILE, y0: (from.y + 0.5) * TILE, x1: (from.x + 0.5 + Math.cos(i * 1.05) * 1.3) * TILE, y1: (from.y + 0.5 + Math.sin(i * 1.05) * 1.3) * TILE, color: '#ff8a30', t0: now, dur: 260 }); }
+      else if (e.t === 'explode' && !e.astral) { float(e.unit, '¡BUM!', '#ff8a30'); if (from) for (let i = 0; i < 6; i++) this.shots.push({ x0: (from.x + 0.5) * TILE, y0: (from.y + 0.5) * TILE, x1: (from.x + 0.5 + Math.cos(i * 1.05) * 1.3) * TILE, y1: (from.y + 0.5 + Math.sin(i * 1.05) * 1.3) * TILE, color: '#ff8a30', t0: now, dur: 260 }); }
       else if (e.t === 'split') float(e.unit, 'Se divide', '#c9a0ff');
       else if (e.t === 'blink') {
         this.shown.set(e.unit, { ...e.to });
@@ -1778,6 +1780,10 @@ export class Board {
       this.warmedDrumFx = true;
       warmDrumFx();
     }
+    if (!this.warmedAstralFx && c.units.some((u) => u.kind === 'esferas')) {
+      this.warmedAstralFx = true;
+      for (const atlas of ['orbIdle', 'orbSummon', 'orbCollision', 'astralShot', 'singularity', 'supernova', 'astralAbsorb', 'impact'] as const) preloadFxAtlas(atlas);
+    }
     if (this.runeTimeline.busy) this.runeTimeline.update(now, (launch, start, duration) => {
       if (reduced) return;
       const dx = launch.at.x - launch.from!.x, dy = launch.at.y - launch.from!.y;
@@ -1849,19 +1855,19 @@ export class Board {
     }
     // marcadores en el suelo (esferas oscuras…); los que flotan o están de pie no se deforman
     for (const mark of c.marks ?? []) {
+      if (mark.kind === 'orb') continue;
       const origin = mark.kind === 'node' && !reduced && this.runeTimeline.busy ? this.runeTimeline.relocationOrigin(mark.id, now) : undefined;
       const m = origin ? { ...mark, pos: origin } : mark;
       if (['sphere', 'orb', 'shadow', 'flame', 'soul', 'lantern'].includes(m.kind)) this.upright(m.pos.x, m.pos.y); else this.ground();
       const cx = (m.pos.x + 0.5) * TILE, cy = (m.pos.y + 0.45) * TILE, pulse = 1 + Math.sin(performance.now() / 260 + m.id) * 0.06;
-      // las esferas astrales de la Tejedora 2.0 usan la misma lámina (la de órbita, más alta: va sobre ella)
-      const orbImg = m.kind === 'sphere' || m.kind === 'orb' ? rigImage(ORB_RIG.file) : null;
+      const orbImg = m.kind === 'sphere' ? rigImage(ORB_RIG.file) : null;
       if (orbImg) {
         // Esfera oscura: su lámina de 4 fotogramas en bucle, flotando sobre la casilla. Va en esta capa:
         // encima del suelo y de las marcas tácticas, debajo de los personajes.
         const tile = this.iso ? ISO_W : TILE;
         this.gridFrame(c, orbImg, ORB_RIG.cols, ORB_RIG.rows, 0, Math.floor((now + m.id * 131) / FRAME_MS) % ORB_RIG.cols, m.pos.x, m.pos.y,
           { tilePx: ART_TILE, foot: [0.5, 0.5], lift: tile * ((m.sub === 'orbit' ? 0.9 : 0.36) + 0.03 * Math.sin(now / 300 + m.id)), alpha: 0.95 });
-      } else if (m.kind === 'sphere' || m.kind === 'orb') {
+      } else if (m.kind === 'sphere') {
         // sin la lámina cargada: la esfera dibujada por código de siempre
         const fy = cy + Math.sin(now / 300 + m.id) * 3;
         const gl = g.createRadialGradient(cx, fy, 2, cx, fy, TILE * 0.42 * pulse);
@@ -2404,11 +2410,6 @@ export class Board {
       const target = a.forest?.intent?.target;
       if (target !== undefined) hunted.add(target);
     }
-    const standing = (c.marks ?? []).filter((m) => m.kind === 'shadow').sort((a, b) => depth(a.pos) - depth(b.pos));
-    let si = 0;
-    const flushStanding = (row: number): void => {
-      while (si < standing.length && depth(standing[si]!.pos) <= row) { const m = standing[si++]!; this.upright(m.pos.x, m.pos.y); this.drawShadowSprite(c, m, now); }
-    };
     const projectRune = (p: Pos, lift: number, offset = 0): Pos => {
       const [sx, sy] = this.shake;
       if (!this.iso) return { x: (p.x + 0.5) * TILE + sx + offset, y: (p.y + 1) * TILE + PAD + sy - lift };
@@ -2456,6 +2457,34 @@ export class Board {
       this.shown.set(u.id, s);
       return { u, s };
     });
+    const liveOrbs = new Set<number>();
+    const standing = (c.marks ?? []).flatMap((mark) => {
+      if (mark.kind === 'shadow') return [{ mark, at: mark.pos, summon: undefined }];
+      if (mark.kind !== 'orb') return [];
+      liveOrbs.add(mark.id);
+      const ownerPos = mark.sub === 'orbit' && mark.owner !== undefined ? this.shown.get(mark.owner) : undefined;
+      const pose = this.runeTimeline.orbPose(mark.id, ownerPos ?? mark.pos, now, reduced);
+      return pose.hidden ? [] : [{ mark, at: pose.at, summon: pose.summon }];
+    }).sort((a, b) => depth(a.at) - depth(b.at));
+    let si = 0;
+    const flushStanding = (row: number): void => {
+      while (standing[si] && depth(standing[si]!.at) <= row) {
+        const { mark, at, summon } = standing[si++]!;
+        if (mark.kind === 'shadow') {
+          this.upright(at.x, at.y);
+          this.drawShadowSprite(c, mark, now);
+          continue;
+        }
+        const { x, y } = projectRune(at, mark.sub === 'orbit' ? 63 : 30);
+        const scale = this.iso ? 0.72 : 0.57;
+        this.screen();
+        if (summon !== undefined && drawFxAtlas(g, 'orbSummon', summon, x, y, scale)) continue;
+        if (drawFxAtlas(g, 'orbIdle', reduced ? 240 : now + mark.id * 131, x, y, scale)) continue;
+        const old = rigImage(ORB_RIG.file);
+        if (old) this.gridFrame(c, old, ORB_RIG.cols, ORB_RIG.rows, 0, 0, at.x, at.y,
+          { tilePx: ART_TILE, foot: [0.5, 0.5], lift: mark.sub === 'orbit' ? 80 : 40 });
+      }
+    };
     figures.sort((a, b) => depth(a.s) - depth(b.s) || Number(visiblyAlive(a.u)) - Number(visiblyAlive(b.u)));
     for (const { u, s, alpha } of figures) {
       flushContacts(depth(s));
@@ -2679,7 +2708,7 @@ export class Board {
         const left = this.iso ? sheetDir(dx, dy) >= 4 : dx < 0;
         // Boca del arma en la pose aimShot, respecto a los pies de la celda.
         return { x: anchor.px + (left ? -1 : 1) * 84 * scale, y: anchor.py - 145 * scale };
-      }, this.iso ? 1 : 0.72);
+      }, this.iso ? 1 : 0.72, liveOrbs);
       this.ground();
     }
     const arrowsVisible = Math.min(pathsLeft, liveArrows, spritesLeft);

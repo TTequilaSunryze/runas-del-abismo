@@ -13,7 +13,7 @@ import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 import { castMutation, isMetamorph, mutationKill, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
 import { castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, CLASSIC_GUN_SHOTS, type CastOpts, type DrumCtx } from './drum';
-import { astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
+import { captureAstralVisual, astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
 import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, moveNodeTo, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, relocationStamp, captureRuneResults, type CircuitCtx } from './circuits';
 import { resolveSkill } from '../runes2';
 import { CORRUPT_HEAL, DOOM_PCT, DOT, FREEZE_AT, NEGATIVE_STATUSES, REGEN_PER, STATUSES, THERMAL_DMG, WEAK_PCT } from '../statuses';
@@ -1320,6 +1320,7 @@ export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, o
         launch.runeVisual.results.push({ index, at: event.to, from: launch.from });
       }
     }
+    if (result.ok && launch?.t === 'cast' && launch.runeVisual?.astral) captureAstralVisual(s, launch, result.events);
     return result;
   } finally { casting = null; castingSchool = null; castOpts = {}; }
 }
@@ -1339,6 +1340,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [],
       penetration: def.id === 'a2_lanza' && !!def.armorIgnore };
   }
+  if (def.special?.startsWith('o2')) launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [], astral: true };
   const classicGun = u.kind === 'pistolero' && (def.id === 'g_recarga' || CLASSIC_GUN_SHOTS.some((id) => id === def.id));
   if (def.special?.startsWith('p2') || classicGun) {
     launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [], drum: classicGun && def.element === 'fire' ? { bullet: 'fire' } : {},
@@ -1688,7 +1690,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const prey = hasTrait(u, 'presa') && slowed(t) ? PREY_BONUS : 0;
       const pool = def.id === 'e_b_colmillos' && u.forest && u.summoner === undefined && !!t.statuses.poison;
       const shieldBefore = t.shield;
-      const impactIndex = ev.length, impactAt = launch.runeVisual && !launch.runeVisual.drum && { ...t.pos };
+      const impactIndex = ev.length, impactAt = launch.runeVisual && !launch.runeVisual.drum && !launch.runeVisual.astral && { ...t.pos };
       const got = hurt(s, t, raw + lres + vs + prey + archerBonus(u, t), ev, def.id, { crit, element: fullMag ? 'fire' : def.element, pierce: def.pierce || (crit && opposite) || (!!def.gun && !!u.statuses.silver), armorPen: pen, armorFlat: def.armorIgnore });
       if (pool && !pass && (got > 0 || t.shield < shieldBefore)) {
         const existing = marksOf(s, 'forest-pool').find((m) => same(m.pos, t.pos));
@@ -1745,7 +1747,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       t.shield += sh;
       const index = ev.length;
       ev.push({ t: 'shield', unit: t.id, amount: sh });
-      if (launch.runeVisual && !launch.runeVisual.drum) captureRuneResults(launch.runeVisual, ev, index, { ...t.pos }, s);
+      if (launch.runeVisual && !launch.runeVisual.drum && !launch.runeVisual.astral) captureRuneResults(launch.runeVisual, ev, index, { ...t.pos }, s);
     }
     if ((def.heal || def.healPct || def.shield) && t.team === u.team && !cared.has(t.id)) { cared.add(t.id); onRuneCare(s, u, t, def, healed, over, FX, ev); }
     applyStatuses(s, u, t, def, ev);

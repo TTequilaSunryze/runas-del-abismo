@@ -20,7 +20,7 @@
  * sin azar: la interfaz y la IA ven lo mismo que hará el motor.
  */
 import type { SpellDef } from '../classes/spells';
-import { heroDmg } from './circuits';
+import { captureRuneResults, heroDmg } from './circuits';
 import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../state';
 import { key } from '../state';
 import { alive, isFree, same } from './grid';
@@ -102,7 +102,7 @@ export function spawnOrb(s: CombatState, u: Unit, at: Pos, turns: number, ev: Ga
   for (let i = 0; i <= mine.length - maxOrbs(u); i++) removeMark(s, mine[i]!, ev);
   const m: BoardMark = { id: s.nextId++, kind: ORB, pos: { ...at }, team: u.team, turns, owner: u.id, ...(sub ? { sub } : {}) };
   (s.marks ??= []).push(m);
-  ev.push({ t: 'markAdd', kind: ORB, at: { ...at } });
+  ev.push({ t: 'markAdd', kind: ORB, at: { ...at }, node: m.id });
   return m;
 }
 
@@ -110,9 +110,10 @@ export function spawnOrb(s: CombatState, u: Unit, at: Pos, turns: number, ev: Ga
 type Blasts = Map<number, number>;
 
 /** Explosión de esfera (colisión, Supernova…): enemigos de la casilla y de las adyacentes. */
-function blast(s: CombatState, u: Unit, at: Pos, dmg: number, ctx: AstralCtx, ev: GameEvent[], hits: Blasts): void {
+function blast(s: CombatState, u: Unit, at: Pos, dmg: number, ctx: AstralCtx, ev: GameEvent[], hits: Blasts, kind: 'collision' | 'nova', delay = 0): void {
   const collider = hasEvo(u, EVO_COLISION);
-  ev.push({ t: 'explode', unit: u.id });
+  const visual = { at: { ...at }, kind, delay, end: 0 };
+  ev.push({ t: 'explode', unit: u.id, astral: visual });
   ev.push({ t: 'markAdd', kind: 'pulse', at: { ...at } });
   for (const t of foesNear(s, u, at, ASTRAL.collisionRadius)) {
     const n = hits.get(t.id) ?? 0;
@@ -122,17 +123,18 @@ function blast(s: CombatState, u: Unit, at: Pos, dmg: number, ctx: AstralCtx, ev
     // Colisionadora: la onda aparta una casilla (los élites y jefes no se mueven)
     if (collider && alive(t) && !t.rank && !same(t.pos, at)) {
       const p = { x: t.pos.x + Math.sign(t.pos.x - at.x), y: t.pos.y + Math.sign(t.pos.y - at.y) };
-      if (isFree(s, p)) { t.pos = p; ev.push({ t: 'push', unit: t.id, to: { ...p } }); }
+      if (isFree(s, p)) { const astralFrom = { ...t.pos }; t.pos = p; ev.push({ t: 'push', unit: t.id, to: { ...p }, astralFrom }); }
     }
   }
+  visual.end = ev.length;
 }
 
 /** Dos esferas chocan en `at`: se consumen las dos y estalla la Resonancia cinética. */
-function collide(s: CombatState, u: Unit, a: BoardMark, b: BoardMark, at: Pos, ctx: AstralCtx, ev: GameEvent[], hits: Blasts): void {
+function collide(s: CombatState, u: Unit, a: BoardMark, b: BoardMark, at: Pos, ctx: AstralCtx, ev: GameEvent[], hits: Blasts, delay = 0): void {
   removeMark(s, a, ev);
   removeMark(s, b, ev);
   ev.push({ t: 'note', text: 'Resonancia cinética: dos esferas chocan.' });
-  blast(s, u, at, ASTRAL.collision, ctx, ev, hits);
+  blast(s, u, at, ASTRAL.collision, ctx, ev, hits, 'collision', delay);
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -164,15 +166,15 @@ function travel(s: CombatState, u: Unit, m: BoardMark, dir: Pos, steps: number, 
     const other = ownOrbAt(s, u, n);
     if (other && other !== m) {
       out.path.push(n); out.end = n; out.collided = true;
-      ev.push({ t: 'markMove', kind: ORB, from, to: { ...n } });
-      collide(s, u, m, other, n, ctx, ev, hits);
+      ev.push({ t: 'markMove', kind: ORB, from, to: { ...n }, node: m.id, path: out.path });
+      collide(s, u, m, other, n, ctx, ev, hits, out.path.length * 52);
       return out;
     }
     m.pos = n;
     out.path.push(n); out.end = n;
     for (const t of s.units.filter((x) => foesOf(u)(x) && same(x.pos, n) && !out.hit.includes(x))) { out.hit.push(t); if (pass > 0) ctx.hurt(s, t, heroDmg(pass), ev, 'impulso'); }
   }
-  if (!same(from, m.pos)) ev.push({ t: 'markMove', kind: ORB, from, to: { ...m.pos } });
+  if (out.path.length) ev.push({ t: 'markMove', kind: ORB, from, to: { ...m.pos }, node: m.id, path: out.path });
   return out;
 }
 
@@ -199,7 +201,14 @@ function pull(s: CombatState, u: Unit, at: Pos, radius: number, steps: number, w
   for (const t of foes) {
     if (t.rank) { ev.push({ t: 'resist', unit: t.id, what: 'Resiste la atracción' }); continue; }
     const p0 = { ...t.pos };
-    for (let i = 0; i < steps; i++) ctx.stepToward(s, t, at, ev);
+    for (let i = 0; i < steps; i++) {
+      const from = { ...t.pos }, start = ev.length;
+      ctx.stepToward(s, t, at, ev);
+      for (let j = start; j < ev.length; j++) {
+        const step = ev[j];
+        if (step?.t === 'push' && step.unit === t.id) { step.astralFrom = from; break; }
+      }
+    }
     if (!same(p0, t.pos)) moved.push(t);
   }
   if (what.orbs) for (const m of orbsOfOwner(s, u.id).filter((o) => !same(o.pos, at) && cheb(o.pos, at) <= radius).sort((a, b) => cheb(b.pos, at) - cheb(a.pos, at) || a.id - b.id)) {
@@ -269,7 +278,7 @@ export function castAstral(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx:
     if (def.keepOrb) pull(s, u, center, 3, 1, { foes: false, orbs: true }, ctx, ev, hits);
     else removeMark(s, orb, ev);
     // Supernova (runa): estallan también las esferas propias a 2 casillas
-    if (def.chainBlast) for (const o of orbsOfOwner(s, u.id).filter((x) => cheb(x.pos, center) <= 2)) { const p = { ...o.pos }; removeMark(s, o, ev); blast(s, u, p, ASTRAL.collision, ctx, ev, hits); }
+    if (def.chainBlast) for (const o of orbsOfOwner(s, u.id).filter((x) => cheb(x.pos, center) <= 2)) { const p = { ...o.pos }; removeMark(s, o, ev); blast(s, u, p, ASTRAL.collision, ctx, ev, hits, 'nova'); }
   } else if (sp === 'o2well') {
     pull(s, u, at, ASTRAL.wellRadius, pullSteps(u), { foes: true, orbs: true }, ctx, ev, hits);
     for (const t of foesNear(s, u, at, 1)) { ctx.hurt(s, t, heroDmg(ASTRAL.wellDmg), ev, 'singularidad'); res.targets.push(t); }
@@ -279,7 +288,7 @@ export function castAstral(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx:
     ev.push({ t: 'blink', unit: u.id, to: { ...u.pos } });
     // la esfera ocupa el sitio de la Tejedora (si allí estaba su órbita, chocan)
     const there = (s.marks ?? []).find((m) => m.kind === ORB && m.owner === u.id && m !== orb && same(m.pos, from));
-    ev.push({ t: 'markMove', kind: ORB, from: { ...orb.pos }, to: from });
+    ev.push({ t: 'markMove', kind: ORB, from: { ...orb.pos }, to: from, node: orb.id });
     orb.pos = from;
     if (there) collide(s, u, orb, there, from, ctx, ev, hits);
     // la órbita que llevaba encima sigue con ella
@@ -299,10 +308,10 @@ export function castAstral(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx:
     // la esfera más cercana pasa a orbitar (si no hay ninguna, se crea): va sobre la Tejedora y renueva su duración
     const m = [...orbsOfOwner(s, u.id)].sort((a, b) => cheb(a.pos, u.pos) - cheb(b.pos, u.pos) || a.id - b.id)[0] ?? spawnOrb(s, u, u.pos, ASTRAL.orbTurns, ev);
     for (const o of orbsOfOwner(s, u.id)) if (o !== m && o.sub === 'orbit') delete o.sub;
-    if (!same(m.pos, u.pos)) ev.push({ t: 'markMove', kind: ORB, from: { ...m.pos }, to: { ...u.pos } });
+    if (!same(m.pos, u.pos)) ev.push({ t: 'markMove', kind: ORB, from: { ...m.pos }, to: { ...u.pos }, node: m.id });
     m.pos = { ...u.pos }; m.sub = 'orbit'; m.turns = Math.max(m.turns, ASTRAL.orbTurns);
   } else if (sp === 'o2nova') {
-    for (const o of [...orbsOfOwner(s, u.id)]) { if (s.over) break; const p = { ...o.pos }; removeMark(s, o, ev); blast(s, u, p, ASTRAL.collision, ctx, ev, hits); }
+    for (const o of [...orbsOfOwner(s, u.id)]) { if (s.over) break; const p = { ...o.pos }; removeMark(s, o, ev); blast(s, u, p, ASTRAL.collision, ctx, ev, hits, 'nova'); }
   }
   res.targets = [...new Set([...res.targets, ...before.filter((x) => hits.has(x.id))])].sort((a, b) => a.id - b.id);
   res.killed = before.filter((x) => !alive(x));
@@ -332,14 +341,22 @@ export function astralProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos): 
 export function astralTurnStart(s: CombatState, u: Unit, ctx: AstralCtx, ev: GameEvent[]): void {
   for (const m of orbsOfOwner(s, u.id)) if (--m.turns <= 0) removeMark(s, m, ev);
   if (!alive(u) || !isAstralUnit(u)) return;
+  const touch = (m: BoardMark, t: Unit, raw: number, source: string): void => {
+    const index = ev.length;
+    const visual: NonNullable<Extract<GameEvent, { t: 'cast' }>['runeVisual']> = { mode: 'direct', cells: [m.pos], links: [], results: [] };
+    ev.push({ t: 'runeContact', kind: 'astralTouch', at: { ...m.pos }, results: visual.results });
+    ctx.hurt(s, t, raw, ev, source);
+    captureRuneResults(visual, ev, index + 1, m.pos, s);
+    for (const result of visual.results) result.index -= index;
+  };
   const orbit = orbsOfOwner(s, u.id).find((m) => m.sub === 'orbit');
   if (orbit) {
     orbit.pos = { ...u.pos };
-    for (const t of foesNear(s, u, u.pos, 1)) if (!s.over) ctx.hurt(s, t, heroDmg(ASTRAL.orbitDmg), ev, 'orbita');
+    for (const t of foesNear(s, u, u.pos, 1)) if (!s.over) touch(orbit, t, heroDmg(ASTRAL.orbitDmg), 'orbita');
   }
   if (hasEvo(u, EVO_ORBITAL)) {
     const done = new Set<number>();
-    for (const m of orbsOfOwner(s, u.id)) for (const t of foesNear(s, u, m.pos, 1)) if (!done.has(t.id) && !s.over) { done.add(t.id); ctx.hurt(s, t, heroDmg(ASTRAL.orbitalTouch), ev, 'orbital'); }
+    for (const m of orbsOfOwner(s, u.id)) for (const t of foesNear(s, u, m.pos, 1)) if (!done.has(t.id) && !s.over) { done.add(t.id); touch(m, t, heroDmg(ASTRAL.orbitalTouch), 'orbital'); }
   }
 }
 
@@ -385,10 +402,57 @@ export function astralPlan(s: CombatState, u: Unit, def: SpellDef, at: Pos): Ast
     pulseSpawn(c, me, def, at, ev);
   } else castAstral(c, me, def, at, ctx, ev);
   for (const e of ev) {
-    if (e.t === 'markMove' && e.kind === ORB) plan.path.push(e.to);
+    if (e.t === 'markMove' && e.kind === ORB) plan.path.push(...(e.path ?? [e.to]));
     if (e.t === 'markAdd' && e.kind === 'pulse') plan.blasts.push(e.at);
   }
   plan.spawns = orbsOfOwner(c, me.id).filter((m) => !orbsBefore.has(m.id)).map((m) => m.pos);
   plan.targets = [...[...dealt].map(([unit, amount]) => ({ unit, amount, kind: 'dmg' as const })), ...[...moved].filter((id) => !dealt.has(id)).map((unit) => ({ unit, amount: 0, kind: 'move' as const }))];
   return plan;
+}
+
+/** Ancla el calendario visual a los desplazamientos y receptores que se resolvieron. */
+export function captureAstralVisual(s: CombatState, launch: Extract<GameEvent, { t: 'cast' }>, ev: GameEvent[]): void {
+  const visual = launch.runeVisual!;
+  const spell = launch.spell;
+  const pulse = spell === 'o2_pulso', shards = spell === 'o2_fragmentacion';
+  const base = pulse || shards ? 170 : 0;
+  captureRuneResults(visual, ev, 1, launch.at, s);
+  const routes = ev.filter((e): e is Extract<GameEvent, { t: 'markMove' }> => e.t === 'markMove' && e.kind === ORB);
+  const travel = Math.max(0, ...routes.map((e) => (e.path?.length ?? 0) * 52));
+  for (const result of visual.results) {
+    const event = ev[result.index];
+    result.delay = base;
+    if (event?.t === 'damage' && (event.source === 'refraccion' || event.source === 'fragmentacion')) {
+      result.from = event.source === 'refraccion' ? routes.at(-1)?.to ?? launch.at : launch.at;
+      result.delay = event.source === 'refraccion' ? travel + 170 : base;
+    }
+    const route = routes.find((r) => r.path?.some((p) => same(p, result.at)));
+    if (event?.t === 'damage' && event.source === 'impulso' && route?.path) {
+      result.delay = 52 * (route.path.findIndex((p) => same(p, result.at)) + 1);
+    }
+  }
+  for (const [index, e] of ev.entries()) {
+    if (e.t === 'markAdd' && (e.kind === ORB || e.kind === 'pulse')) visual.results.push({ index, at: e.at, node: e.node, delay: base });
+    if (e.t === 'markMove' && e.kind === ORB) visual.results.push({ index, at: e.to, from: e.from, node: e.node });
+    if (e.t === 'push' && e.astralFrom) visual.results.push({ index, at: e.to, from: e.astralFrom });
+    if (e.t === 'blink' && e.unit === launch.unit) visual.results.push({ index, at: e.to, delay: 0 });
+    if (e.t !== 'explode' || !e.astral) continue;
+    const { at, delay, end } = e.astral;
+    visual.results.push({ index, at, delay });
+    for (const result of visual.results) if (result.index > index && result.index < end) result.delay = delay;
+  }
+  // Caída, estados y reacciones ligados al impacto del mismo receptor.
+  const timings = new Map<number, number>(), moved = new Map<number, number>();
+  visual.results.sort((a, b) => a.index - b.index);
+  for (const result of visual.results) {
+    const e = ev[result.index];
+    if (e?.t === 'push') {
+      result.delay = Math.max(result.delay ?? 0, moved.get(e.unit) ?? 0);
+      moved.set(e.unit, result.delay + 140);
+    } else if (e?.t === 'damage') {
+      result.delay = Math.max(result.delay ?? 0, moved.get(e.unit) ?? 0);
+      timings.set(e.unit, result.delay);
+    }
+    else if (e && 'unit' in e && e.t !== 'blink' && e.t !== 'explode') result.delay = timings.get(e.unit) ?? result.delay;
+  }
 }

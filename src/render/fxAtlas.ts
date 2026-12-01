@@ -3,6 +3,13 @@ const strip = (file: string, size = 128, x = 64, y = 96, ms = 40, frames = 6, ro
   ({ file, size, x, y, ms, frames, rows });
 
 const ATLAS = {
+  orbIdle: strip('tejedora_orb_idle', 96, 48, 48, 120),
+  orbSummon: strip('tejedora_orb_summon', 96, 48, 48, 60),
+  orbCollision: strip('tejedora_orb_collision', 128, 64, 64, 40),
+  astralShot: strip('tejedora_astral_projectile', 64, 32, 32, 43, 4),
+  singularity: strip('tejedora_singularity', 128, 64, 96, 60, 8),
+  supernova: strip('tejedora_supernova', 192, 96, 144, 60, 8),
+  astralAbsorb: strip('tejedora_astral_absorb', 96, 48, 48, 50),
   impact: strip('arquitecto_impact', 64, 32, 32, 40, 5),
   shield: strip('arquitecto_shield', 96, 48, 80, 60, 4),
   burst: strip('arquitecto_burst'),
@@ -57,7 +64,7 @@ export function drawFxAtlas(g: CanvasRenderingContext2D, kind: FxAtlas, elapsed:
   const img = images.get(file)?.img;
   if (!img || !readyFxAtlas(kind) || elapsed < 0) return false;
   const frame = Math.floor(elapsed / ms);
-  if (kind !== 'projectiles' && frame >= frames) return false;
+  if (kind !== 'projectiles' && kind !== 'orbIdle' && kind !== 'astralShot' && frame >= frames) return false;
   const side = Math.max(1, Math.round(size * scale));
   g.save();
   g.imageSmoothingEnabled = false;

@@ -56,6 +56,7 @@ export function addLog(events: GameEvent[]): void {
     else if (e.t === 'death') s = `<div class="ldeath">✝ ${n(e.unit)} cae</div>`;
     else if (e.t === 'summon') s = `<div class="lfx bad">✦ Aparece ${n(e.unit)}</div>`;
     else if (e.t === 'trap') s = `<div class="lfx">↳ ${n(e.unit)} pisa unas púas</div>`;
+    else if (e.t === 'explode' && e.astral) s = `<div class="lfx bad">${e.astral.kind === 'nova' ? '✦ Estallido astral' : '✦ Resonancia cinética'}</div>`;
     else if (e.t === 'explode') s = `<div class="lfx bad">💥 ${n(e.unit)} explota</div>`;
     else if (e.t === 'split') s = `<div class="lfx bad">${n(e.unit)} se divide</div>`;
     else if (e.t === 'blink') s = `<div class="lfx bad">${n(e.unit)} aparece de las sombras</div>`;
