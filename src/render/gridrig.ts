@@ -175,18 +175,16 @@ export const GRID_RIGS: Record<string, GridRig> = {
       hurt: { row: 3, frames: [2, 2, 3], ms: HURT_FRAME_MS } },
     idle: 'idle', hurt: 'hurt',
     spells: {
-      ...each(['g_disparo', 'g_rebote', 'g_rodilla', 'g_abanico', 'g_bengala', 'g_gancho', 'g_danza'], ['shoot']),
+      ...each(['g_gancho', 'g_danza'], ['shoot']),
       // Pistolero 2.0
-      ...each(['p2_disparo', 'p2_ultima'], ['prepareShot', 'aimShot', 'recoverShot']),
+      ...each(['p2_disparo', 'p2_ultima', 'g_disparo', 'g_rebote', 'g_rodilla', 'g_trazadora', 'g_abanico', 'g_certero', 'g_tambor', 'g_bengala'], ['prepareShot', 'aimShot', 'recoverShot']),
       ...each(['p2_fusion', 'p2_ruptura'], ['primeShot', 'aimShot', 'recoverShot']),
       ...each(['p2_recarga', 'p2_camara', 'p2_giro', 'p2_inicial'], ['reloadHands']),
       p2_reaccion: ['arcane'],
       ...each(['p2_paso', 'p2_fantasma'], ['roll']),
-      // apuntar antes de disparar
-      ...each(['g_certero', 'g_tambor', 'g_trazadora'], ['arcane', 'shoot']),
       ...each(['g_plata', 'g_mina', 'g_humo', 'g_muralla', 'g_estandarte'], ['arcane']),
       // cuerpo a cuerpo de las mejoras: rueda hasta el objetivo y dispara a quemarropa
-      ...each(['g_recarga', 'g_remolino'], ['roll']),
+      g_recarga: ['reloadHands'], g_remolino: ['roll'],
       g_carniceria: ['shoot'],
       g_carga: ['roll', 'shoot'],
     },

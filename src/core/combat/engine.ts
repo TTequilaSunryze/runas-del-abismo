@@ -12,7 +12,7 @@ import { prisonDeath, soulMercy, soulShieldBreak } from './prison';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 import { castMutation, isMetamorph, mutationKill, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
 import { castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
-import { castDrum, drumAfterHit, drumDef, drumProblem, type CastOpts, type DrumCtx } from './drum';
+import { castDrum, drumAfterHit, drumDef, drumProblem, CLASSIC_GUN_SHOTS, type CastOpts, type DrumCtx } from './drum';
 import { astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
 import { castCircuit, circuitStep, circuitTurnStart, isCircuitUnit, moveNodeTo, nodeAt, nodesOf, onShieldAbsorb, ownNodeAt, relocationStamp, captureRuneResults, type CircuitCtx } from './circuits';
 import { resolveSkill } from '../runes2';
@@ -1339,8 +1339,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [],
       penetration: def.id === 'a2_lanza' && !!def.armorIgnore };
   }
-  if (def.special?.startsWith('p2')) {
-    launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [], drum: {},
+  const classicGun = u.kind === 'pistolero' && (def.id === 'g_recarga' || CLASSIC_GUN_SHOTS.some((id) => id === def.id));
+  if (def.special?.startsWith('p2') || classicGun) {
+    launch.runeVisual = { mode: 'direct', cells: [{ ...at }], links: [], results: [], drum: classicGun && def.element === 'fire' ? { bullet: 'fire' } : {},
       penetration: !!def.armorIgnore || !!def.catalyst };
   }
   const ev: GameEvent[] = [launch];

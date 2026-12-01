@@ -23,6 +23,8 @@ import type { CombatState, GameEvent, Pos, StatusKind, Unit } from '../state';
 import { key } from '../state';
 import { alive, isFree, reachable, same } from './grid';
 
+/** El kit clásico comparte los efectos de disparo sin adquirir un tambor elemental. */
+export const CLASSIC_GUN_SHOTS = ['g_disparo', 'g_rebote', 'g_rodilla', 'g_trazadora', 'g_certero', 'g_tambor', 'g_bengala', 'g_abanico'] as const;
 export type Bullet = 'fire' | 'ice' | 'volt';
 export const BULLETS: readonly Bullet[] = ['fire', 'ice', 'volt'];
 export const isBullet = (x: unknown): x is Bullet => x === 'fire' || x === 'ice' || x === 'volt';
