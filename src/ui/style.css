@@ -2376,3 +2376,95 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 @media (prefers-reduced-motion: reduce) {
   .prison-soul-art { animation:none; background-position-x:33.3333%; }
 }
+
+/* UI.01 · Piezas de Pixelorama del modal de recompensas de hechizos. */
+.rewardstage .panel.spellreward-panel {
+  background: #15121c;
+  border-color: #795532;
+  color: #f0dfc0;
+}
+.spellreward-panel > .row h3 { color: #f0dfc0; font-size: 24px; }
+.spellreward-panel > .dim { color: #d3c3b4; margin: 4px 0 16px; }
+.rewardstage .spellreward-grid { align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr)); }
+.spellreward-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  border: 22px solid #795532;
+  border-image: url('/ui/recompensas-hechizos/marco.png') 11 / 22px stretch;
+  background: #25202b url('/ui/recompensas-hechizos/piedra.png') 0 0 / 96px 64px repeat padding-box;
+  image-rendering: pixelated;
+  color: #f0dfc0;
+}
+.spellreward-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.spellreward-heading .sicon {
+  width: 100px;
+  height: 100px;
+  border: 2px solid #795532;
+  border-radius: 0;
+  background: #15121c;
+}
+.spellreward-heading .sicon img { width: 96px; height: 96px; object-fit: contain; }
+.spellreward-heading h4 { margin: 3px 0 0; font: 700 24px/1.05 var(--head); overflow-wrap: anywhere; }
+.spellreward-type { margin: 0; color: #d4a45e; font-weight: 700; font-size: 13px; }
+.spellreward-card.is-upgrade .spellreward-type { color: #abd7ca; }
+.spellreward-divider {
+  height: 10px;
+  display: flex;
+  align-items: center;
+  background: url('/ui/recompensas-hechizos/separador.png') center / 42px 10px no-repeat;
+}
+.spellreward-divider::before, .spellreward-divider::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: #795532;
+}
+.spellreward-divider::before { margin-right: 21px; }
+.spellreward-divider::after { margin-left: 21px; }
+.spellreward-copy { font-size: 15px; line-height: 1.4; }
+.spellreward-copy p { margin: 0; }
+.spellreward-copy strong { display: block; margin-bottom: 4px; }
+.spellreward-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; }
+.spellreward-copy .spellreward-stats { margin-top: 10px; }
+.spellreward-stats > span { display: inline-flex; align-items: center; gap: 4px; }
+.spellreward-pa::before, .spellreward-range::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: center / 24px 24px no-repeat;
+}
+.spellreward-pa::before { background-image: url('/ui/recompensas-hechizos/badge-pa.png'); }
+.spellreward-range::before { background-image: url('/ui/recompensas-hechizos/badge-alcance.png'); }
+.spellreward-compare { display: grid; gap: 4px; margin: 0; font-size: 13px; }
+.spellreward-compare > div { background: #15121c; border-left: 2px solid #795532; padding: 5px 8px; }
+.spellreward-compare > div:last-child { border-color: #abd7ca; }
+.spellreward-compare dt { color: #d4a45e; font-weight: 700; }
+.spellreward-compare > div:last-child dt { color: #abd7ca; }
+.spellreward-compare dd, .spellreward-compare p { margin: 0; }
+.spellreward-card .spellreward-button {
+  margin-top: auto;
+  min-height: 44px;
+  border: 12px solid #795532;
+  border-image: url('/ui/recompensas-hechizos/boton-normal.png') 6 fill / 12px stretch;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  color: #f0dfc0;
+  padding: 0 10px;
+  font: 700 19px/1.1 var(--head);
+}
+.spellreward-card .spellreward-button:hover:not(:disabled) { border-image-source: url('/ui/recompensas-hechizos/boton-hover.png'); }
+.spellreward-card .spellreward-button:active:not(:disabled) { border-image-source: url('/ui/recompensas-hechizos/boton-pulsado.png'); }
+.spellreward-card .spellreward-button:disabled { border-image-source: url('/ui/recompensas-hechizos/boton-deshabilitado.png'); opacity: 1; }
+.spellreward-card .spellreward-button:focus-visible { outline: 2px solid #f0dfc0; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .rewardstage .spellreward-grid { grid-template-columns: 1fr; }
+}
