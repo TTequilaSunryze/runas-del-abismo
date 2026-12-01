@@ -18,7 +18,7 @@ import { aimConditions, aimProblem, aimRange, firstAim, type AimOptions } from '
 import { shotPlan } from '../core/combat/ballistics';
 import { prisonMarked } from '../core/combat/prison';
 import type { TacticalOpts } from '../core/combat/tacticalTypes';
-import { chargePlan, isAvatar, mutationCells, mutationSpell } from '../core/combat/metamorphosis';
+import { chargePlan, isAvatar, mutationCells, mutationLevel, mutationSpell } from '../core/combat/metamorphosis';
 import { ECHO_MARK_DAMAGE, ECHO_MULTI_DAMAGE, canProgram, echoCells, echoesOf, echoPreview } from '../core/combat/shadowEchoes';
 import { cast, castProblem, current, essenceNeed, furyCrit, furyPower, implodePreview, movePreview, seedLinks, spellOf, upcomingAp } from '../core/combat/engine';
 import { coneCells } from '../core/combat/marks';
@@ -237,6 +237,24 @@ for (const r of Object.values(GRID_RIGS)) {
   if (r.walkStrip) rigImage(r.walkStrip.file);
   if (r.deathStrip) rigImage(r.deathStrip.file);
 }
+const BARBARIAN_MUTATION_LAYERS = [
+  ['piernas', 'iso/units/barbaro_legs_l1_front_grid.png'],
+  ['corazon', 'iso/units/barbaro_heart_l1_front_grid.png'],
+  ['brazos', 'iso/units/barbaro_arms_l1_front_grid.png'],
+] as const;
+const BARBARIAN_AVATAR = {
+  grid: 'iso/units/barbaro_avatar_grid.png',
+  walk: 'iso/units/barbaro_avatar_walk.png',
+  death: 'iso/units/barbaro_avatar_death.png',
+};
+for (const [, file] of BARBARIAN_MUTATION_LAYERS) rigImage(file);
+for (const file of Object.values(BARBARIAN_AVATAR)) rigImage(file);
+
+/** Las celdas dibujadas corresponden a reposo, Sacrificio, ataque abisal y daño. */
+function hasBarbarianMutationPose(row: number, col: number): boolean {
+  return row === 0 || (row === 2 && (col === 0 || col === 3)) || (row === 3 && col < 3);
+}
+
 /** Lámina en rejilla de una unidad: los héroes con lámina nueva, en cualquier bando (némesis y duelos también). */
 const gridOf = (u: { kind: string; summoner?: number }): GridRig | undefined => (u.summoner === undefined ? GRID_RIGS[u.kind] : undefined);
 /** Contorno de luz: separa a los héroes oscuros del suelo de la cripta (desplazamientos en píxeles de pantalla). */
@@ -450,7 +468,7 @@ interface Ring { x: number; y: number; color: string; t0: number; dur: number; r
 /** golpes giratorios: el personaje (y su Sombra) dan una vuelta */
 const SPIN_SPELLS = ['s_tajo', 'k_despellejar', 'k_guadana', 'z_colas', 'g_remolino', 'torbellino'];
 const SPIN_MS = 420;
-interface Ghost { flip?: boolean; id: number; kind: string; team: string; idx: number; x: number; y: number; t0: number; sheet?: string; dir?: number; phase?: number }
+interface Ghost { flip?: boolean; id: number; kind: string; team: string; idx: number; x: number; y: number; t0: number; sheet?: string; dir?: number; phase?: number; barbarianAvatar?: boolean }
 const ELEMENT_COLOR: Record<string, string> = { fire: '#ff8a30', ice: '#8ae0ff', poison: '#7fe05a', shadow: '#b07cff', holy: '#ffe9a0' };
 const ELEMENT_NAME: Record<string, string> = { fire: 'fuego', ice: 'hielo', poison: 'veneno', shadow: 'sombra', holy: 'sagrado' };
 const LUNGE_MS = 240;
@@ -616,7 +634,7 @@ export class Board {
    * Conserva la transformación de quien llama.
    */
   private gridFrame(c: CombatState, img: HTMLImageElement, cols: number, rows: number, row: number, col: number, x: number, y: number,
-    o: { tilePx: number; foot: readonly [number, number]; flip?: boolean; alpha?: number; dx?: number; lift?: number; rim?: string; tint?: string; flash?: boolean; gray?: boolean; scale?: number; glow?: number; shade?: { color: string; k: number }; breath?: number }): void {
+    o: { tilePx: number; foot: readonly [number, number]; flip?: boolean; alpha?: number; dx?: number; lift?: number; rim?: string; tint?: string; flash?: boolean; gray?: boolean; scale?: number; glow?: number; shade?: { color: string; k: number }; breath?: number; layers?: readonly HTMLImageElement[] }): void {
     const { w, h } = frameSize(img, cols, rows);
     const a = this.rigAnchor(c, x, y), k = (a.tile / o.tilePx) * (o.scale ?? 1), g = this.g;
     // respiración: estira el dibujo en vertical desde los pies (los pies no se mueven del suelo)
@@ -631,9 +649,15 @@ export class Board {
     if (o.rim) { const sil = silhouette(img, o.rim); g.globalAlpha = alpha * 0.6; for (const [ox, oy] of RIM) g.drawImage(sil, sx, sy, w, h, dx + ox, dy + oy, dw, dh); }
     g.globalAlpha = alpha;
     g.drawImage(o.tint ? silhouette(img, o.tint) : img, sx, sy, w, h, dx, dy, dw, dh);
+    for (const layer of o.layers ?? []) g.drawImage(layer, sx, sy, w, h, dx, dy, dw, dh);
     // oscurecido conservando el detalle: la silueta de color encima, a medias (sin ctx.filter, que Safari no tiene)
     if (o.shade) { g.globalAlpha = alpha * o.shade.k; g.drawImage(silhouette(img, o.shade.color), sx, sy, w, h, dx, dy, dw, dh); g.globalAlpha = alpha; }
-    if (o.flash || o.glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = alpha * (o.flash ? 0.55 : o.glow!); g.drawImage(img, sx, sy, w, h, dx, dy, dw, dh); }
+    if (o.flash || o.glow) {
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = alpha * (o.flash ? 0.55 : o.glow!);
+      g.drawImage(img, sx, sy, w, h, dx, dy, dw, dh);
+      for (const layer of o.layers ?? []) g.drawImage(layer, sx, sy, w, h, dx, dy, dw, dh);
+    }
     g.restore();
   }
 
@@ -702,10 +726,27 @@ export class Board {
       px += lg.dx * k * LUNGE_TILES; py += lg.dy * k * LUNGE_TILES;
     }
     const flip = this.gridFacesLeft(c, u, s, moving, acting);
-    const rim = isAvatar(u) ? '#f18a65' : u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
+    const avatar = isAvatar(u);
+    let layers: HTMLImageElement[] | undefined;
+    if (u.kind === 'barbaro' && u.metamorphosis) {
+      const avatarImage = avatar ? rigImage(atlas === rig ? BARBARIAN_AVATAR.grid : BARBARIAN_AVATAR.walk) : null;
+      if (avatarImage) {
+        frameImage = avatarImage;
+        if (atlas === rig && !hasBarbarianMutationPose(f.row, f.col)) {
+          // Reutiliza una pose demoníaca registrada para las celdas clásicas sin arte propio.
+          f = f.row === 2 ? { row: 2, col: f.col === 1 ? 0 : 3 } : { row: 0, col: f.col };
+        }
+      } else if (atlas === rig && hasBarbarianMutationPose(f.row, f.col)) {
+        layers = BARBARIAN_MUTATION_LAYERS.flatMap(([region, file]) => {
+          const image = mutationLevel(u, region) > 0 ? rigImage(file) : null;
+          return image ? [image] : [];
+        });
+      }
+    }
+    const rim = avatar ? '#f18a65' : u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
     this.gridFrame(c, frameImage, atlas.cols, atlas.rows, f.row, f.col, px, py,
       { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1), flash: this.flashing(u.id, now),
-        glow: f.anim ? rig.glow?.[f.anim] : undefined, breath });
+        glow: f.anim ? rig.glow?.[f.anim] : undefined, breath, layers });
     const head = rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
     const stock = u.prison2?.souls;
     if (stock?.length && alive(u) && !u.statuses.invis) {
@@ -1248,7 +1289,7 @@ export class Board {
         if (death) this.ghosts = this.ghosts.filter((ghost) => ghost.id !== u.id);
         const dir = this.facing.get(u.id) ?? 0;
         const flip = this.iso ? dir >= 4 : this.faceLeft.get(u.id) ?? u.team !== 'hero';
-        if (u.seed === undefined) this.ghosts.push({ id: u.id, kind: lookKind(u), team: u.team, idx: heroIdx.get(u.id) ?? 0, x: at.x, y: at.y, t0: now, flip, sheet: sheetOf(u) ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`] ? `${u.kind}2` : u.kind) : undefined, dir, phase: u.phase });
+        if (u.seed === undefined) this.ghosts.push({ id: u.id, kind: lookKind(u), team: u.team, idx: heroIdx.get(u.id) ?? 0, x: at.x, y: at.y, t0: now, flip, sheet: sheetOf(u) ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`] ? `${u.kind}2` : u.kind) : undefined, dir, phase: u.phase, barbarianAvatar: u.kind === 'barbaro' && isAvatar(u) });
       }
       if (e.t === 'damage' && e.amount > 0) { this.hurtAt.set(e.unit, now); if (!contact) this.hpPend.push({ id: e.unit, t: now, d: e.amount, sh: e.absorbed }); }
       else if (!contact && e.t === 'damage' && e.absorbed) this.hpPend.push({ id: e.unit, t: now, d: 0, sh: e.absorbed });
@@ -1515,7 +1556,9 @@ export class Board {
     // charco bajo el cuerpo (los no muertos y espectros también dejan su mancha oscura)
     g.fillStyle = 'rgba(90,8,14,.5)'; g.beginPath(); g.ellipse(cx + 2, by - 3, TILE * 0.34, 8, 0.15, 0, 6.3); g.fill();
     const gc = gridOf(u), gcImg = gc ? rigImage(gc.file) : null;
-    const strip = gc?.deathStrip, deathImage = strip ? rigImage(strip.file) : null;
+    const strip = gc?.deathStrip;
+    const avatarDeath = u.kind === 'barbaro' && isAvatar(u) ? rigImage(BARBARIAN_AVATAR.death) : null;
+    const deathImage = strip ? avatarDeath ?? rigImage(strip.file) : null;
     if (gc && strip && deathImage) {
       const flip = this.iso ? (this.facing.get(u.id) ?? 0) >= 4 : this.faceLeft.get(u.id) ?? u.team !== 'hero';
       this.gridFrame(c, deathImage, strip.cols, strip.rows, 0, strip.cols - 1, u.pos.x, u.pos.y,
@@ -2481,7 +2524,8 @@ export class Board {
       ?? (d.sheet ? 1600 * animMul(d.kind, 'death', d.team === 'enemy') : isModel(d.kind) ? DEATH_MS : 600))).slice(-12);
     const falls = this.ghosts.flatMap((d) => {
       const rig = GRID_RIGS[d.kind], strip = rig?.deathStrip;
-      const img = strip ? rigImage(strip.file) : null;
+      const avatarDeath = d.barbarianAvatar ? rigImage(BARBARIAN_AVATAR.death) : null;
+      const img = strip ? avatarDeath ?? rigImage(strip.file) : null;
       return rig && strip && img ? [{ d, rig, strip, img }] : [];
     }).sort((a, b) => depth(a.d) - depth(b.d));
     let fallIndex = 0;

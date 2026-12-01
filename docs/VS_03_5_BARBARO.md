@@ -53,6 +53,12 @@ Las láminas de activación son efectos independientes sobre el cuerpo. Sus lín
 
 Para cada región se necesita PNG RGBA de **1408 × 832**, 4 × 4 celdas de **352 × 208**, mismo registro por fotograma que `barbaro_grid.png`. La fila 0 es reposo y Sacrificio, la 1 corresponde a poses clásicas, la 2 es ataque y la 3 es herido. Conservar pivote **X176 Y197.6** y orientación canónica con la espada a la izquierda. Entregar las extensiones y oclusiones de marcha y muerte en tiras separadas de **1408 × 208**, 4 celdas, registradas con `barbaro_walk.png` y `barbaro_death.png`. El nivel II puede añadirse con un acento regional transparente que use el mismo registro. Para un Avatar con rig propio usar esas mismas dimensiones, pivotes, orden y atlas de locomoción. Cada región se compone de forma independiente.
 
+### Integración D.03.1.A
+
+El tablero compone las capas frontales de Brazos, Piernas y Corazón para ambas intensidades en las nueve poses de reposo, Sacrificio, ataque abisal y daño. La marcha y la caída de las mutaciones parciales conservan la lámina original. Los niveles siguen indicados en el HUD.
+
+Con las cuatro regiones activadas, el tablero usa el Avatar demoníaco en poses de combate, marcha, caída y cadáver. Las secuencias clásicas reutilizan poses demoníacas de reposo o ataque cuando su celda carece de arte. El Torso conserva su indicador y su efecto de activación hasta completar el Avatar. Los editables y las comparativas están en [D.03.1.A](arte/D.03.1.A).
+
 ## Validación
 
 El flujo Continuar y el HUD del juego permitieron reproducir los once PNG en Chromium. Las trazas verificaron rectángulos de origen, tamaño de destino, posición, secuencia corporal y sonidos de impacto. La comparación visual usa dos snapshots equivalentes con cero y con tres regiones activadas. Después de activar Brazos en una expedición y recargar la página, el indicador se recuperó desde el guardado. La prueba concurrente dibujó la onda y Supernova en la misma casilla, una vez por cada efecto y cuadro. Se conserva el último fotograma del cadáver y se usa un fotograma fijo para los efectos en movimiento reducido.
