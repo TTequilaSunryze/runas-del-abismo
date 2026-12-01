@@ -1,4 +1,4 @@
-import { BULLETS, BULLET_INFO, type Bullet } from '../core/combat/drum';
+import { BULLETS, BULLET_INFO, CLASSIC_GUN_SHOTS, type Bullet } from '../core/combat/drum';
 import { key, type GameEvent, type Pos, type RuneCastVisual } from '../core/state';
 import { drawFxAtlas, preloadFxAtlas, type FxAtlas } from './fxAtlas';
 
@@ -18,6 +18,9 @@ export const DRUM_RECIPES: Record<string, { signal: number; tail: number }> = {
   p2_paso: { signal: 0, tail: 200 },
   p2_fantasma: { signal: 0, tail: 200 },
 };
+for (const spell of CLASSIC_GUN_SHOTS) DRUM_RECIPES[spell] = { signal: 140, tail: 560 };
+DRUM_RECIPES.g_recarga = { signal: 170, tail: 348 };
+
 const VOLLEY_STEP = 65;
 export const bulletAtlas = (bullet?: Bullet): FxAtlas => bullet === 'volt' ? 'lightning' : bullet ?? 'heavy';
 
@@ -33,14 +36,14 @@ const REACTION_ATLAS: Record<string, FxAtlas> = {
 
 export function drumShots(launch: Launch, drum: DrumVisual): Shot[] {
   if (launch.spell === 'p2_ultima') return (drum.volley ?? []).map((shot, order) => ({ ...shot, delay: order * VOLLEY_STEP }));
-  if (launch.spell === 'p2_disparo' || launch.spell === 'p2_ruptura' || drum.reaction) {
+  if (launch.spell === 'p2_disparo' || launch.spell === 'p2_ruptura' || drum.reaction || CLASSIC_GUN_SHOTS.some((id) => id === launch.spell)) {
     return [{ delay: 0, index: 0, bullet: drum.bullet }];
   }
   return [];
 }
 
 export function drumTravel(from: Pos, to: Pos): number {
-  return Math.min(205, 95 + Math.hypot(to.x - from.x, to.y - from.y) * 22);
+  return Math.min(315, 175 + Math.hypot(to.x - from.x, to.y - from.y) * 24);
 }
 
 export function drumImpact(launch: Launch, event: GameEvent, at: Pos, shots: Shot[], index: number) {
@@ -76,6 +79,7 @@ export function drumImpact(launch: Launch, event: GameEvent, at: Pos, shots: Sho
 export function drumGesture(launch: Launch): { atlas: FxAtlas; color: string } | undefined {
   switch (launch.spell) {
     case 'p2_inicial':
+    case 'g_recarga':
     case 'p2_recarga':
     case 'p2_giro': return { atlas: 'reload', color: '#f5cb6b' };
     case 'p2_camara': return { atlas: 'buff', color: BULLET_INFO.fire.color };
@@ -84,13 +88,21 @@ export function drumGesture(launch: Launch): { atlas: FxAtlas; color: string } |
   }
 }
 
-export function preloadDrum(launch: Launch, shots: Shot[]): void {
-  if (shots.length) preloadFxAtlas('muzzle');
-  if (shots.some((shot) => shot.bullet)) preloadFxAtlas('projectiles');
+export function preloadDrum(launch: Launch, shots: Shot[]): FxAtlas[] {
+  const assets: FxAtlas[] = shots.length ? ['muzzle', 'projectiles'] : [];
   const gesture = drumGesture(launch);
-  if (gesture) preloadFxAtlas(gesture.atlas);
-  if (launch.runeVisual?.drum?.returned) preloadFxAtlas('reload');
-  if (launch.runeVisual?.drum?.powder?.length) preloadFxAtlas('heavy');
+  if (gesture) assets.push(gesture.atlas);
+  if (launch.runeVisual?.drum?.returned) assets.push('reload');
+  if (launch.runeVisual?.drum?.powder?.length) assets.push('heavy');
+  for (const asset of assets) preloadFxAtlas(asset);
+  return assets;
+}
+
+/** Carga anticipada al entrar en un combate con Pistolero, antes del primer lanzamiento. */
+export function warmDrumFx(): void {
+  for (const atlas of ['muzzle', 'projectiles', 'reload', 'heavy', 'buff', 'abyss', ...Object.values(REACTION_ATLAS)] as const) {
+    preloadFxAtlas(atlas);
+  }
 }
 
 export function drawDrumShot(g: CanvasRenderingContext2D, shot: Shot, elapsed: number, flight: number,
@@ -99,12 +111,16 @@ export function drawDrumShot(g: CanvasRenderingContext2D, shot: Shot, elapsed: n
   const k = Math.min(1, elapsed / flight), x = from.x + k * dx, y = from.y + k * dy;
   const color = shot.bullet ? BULLET_INFO[shot.bullet].color : '#eed7ff';
   g.save();
-  if (elapsed < 150 && !drawFxAtlas(g, 'muzzle', elapsed, from.x, from.y, scale * 0.85, angle)) {
+  if (elapsed < 210 && !drawFxAtlas(g, 'muzzle', elapsed, from.x, from.y, scale, angle)) {
     const radius = 3 + 10 * Math.max(0, 1 - elapsed / 90);
     g.strokeStyle = '#ffdb91'; g.lineWidth = 2;
     g.beginPath(); g.arc(from.x, from.y, radius, angle - 0.65, angle + 0.65); g.stroke();
   }
-  if (elapsed < flight && !(shot.bullet && drawFxAtlas(g, 'projectiles', elapsed, x, y, scale * 0.85, angle, BULLETS.indexOf(shot.bullet)))) {
+  if (!shot.bullet) g.filter = 'grayscale(1)';
+  const painted = elapsed < flight && drawFxAtlas(g, 'projectiles', elapsed, x, y,
+    scale * 1.24, angle, shot.bullet ? BULLETS.indexOf(shot.bullet) : 0);
+  g.filter = 'none';
+  if (!painted && elapsed < flight) {
     g.strokeStyle = color; g.lineWidth = 2.5;
     g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(angle) * 13, y - Math.sin(angle) * 13); g.stroke();
   }

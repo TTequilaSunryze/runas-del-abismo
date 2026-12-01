@@ -1,5 +1,6 @@
 import { playEvents } from '../audio/sfx';
 import { RuneTimeline, runeEventIndices, drawSealCell } from './runeTimeline';
+import { warmDrumFx } from './drumFx';
 import { STATUSES } from '../core/statuses';
 import { FEATURES } from '../core/tuning';
 import { ABYSS_FRACTURE, ABYSS_INTENT, ABYSS_PORTAL, ABYSS_SINGULARITY, ABYSS_WATCH, abyssIntentCells, abyssUnitNotes } from '../core/combat/abyss';
@@ -552,6 +553,7 @@ export class Board {
   private lastDraw = performance.now();
   /** vida y escudo que aún no se han «visto» caer: la barra baja cuando la animación golpea, no antes */
   private readonly runeTimeline = new RuneTimeline();
+  private warmedDrumFx = false;
   private readonly listeners = new AbortController();
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private visualEpoch = 0;
@@ -684,7 +686,7 @@ export class Board {
     // embestida: se adelanta hacia el objetivo hasta el fotograma del golpe y vuelve a su casilla
     let px = s.x, py = s.y;
     const lg = this.lunge.get(u.id);
-    if (acting && ac && lg && ac.spell && !ac.spell.startsWith('p2_') && SPELLS[ac.spell]?.dmg) {
+    if (acting && ac && lg && ac.spell && !ac.spell.startsWith('p2_') && f.anim !== 'prepareShot' && f.anim !== 'aimShot' && f.anim !== 'recoverShot' && SPELLS[ac.spell]?.dmg) {
       const t = rigTiming(rig, rigSequence(rig, ac.spell, true)), e = now - ac.t0;
       const k = e < t.hit ? easeOut(e / Math.max(1, t.hit)) : 1 - easeOut((e - t.hit) / Math.max(1, t.ms - t.hit));
       px += lg.dx * k * LUNGE_TILES; py += lg.dy * k * LUNGE_TILES;
@@ -1772,6 +1774,10 @@ export class Board {
     const now = performance.now();
     this.syncVisualEpoch();
     const reduced = this.reducedMotion.matches;
+    if (!this.warmedDrumFx && c.units.some((u) => u.kind === 'pistolero')) {
+      this.warmedDrumFx = true;
+      warmDrumFx();
+    }
     if (this.runeTimeline.busy) this.runeTimeline.update(now, (launch, start, duration) => {
       if (reduced) return;
       const dx = launch.at.x - launch.from!.x, dy = launch.at.y - launch.from!.y;

@@ -6,7 +6,7 @@ const ATLAS = {
   impact: strip('arquitecto_impact', 64, 32, 32, 40, 5),
   shield: strip('arquitecto_shield', 96, 48, 80, 60, 4),
   burst: strip('arquitecto_burst'),
-  muzzle: strip('pistolero_muzzle', 64, 16, 32, 25),
+  muzzle: strip('pistolero_muzzle', 64, 16, 32, 35),
   projectiles: strip('pistolero_projectiles', 64, 32, 32, 48, 4, 3),
   reload: strip('pistolero_reload', 96, 48, 48, 58),
   thermal: strip('pistolero_fusion_fire_ice'),
@@ -25,18 +25,24 @@ const ATLAS = {
 } as const;
 
 export type FxAtlas = keyof typeof ATLAS;
-const images = new Map<string, HTMLImageElement>();
+const images = new Map<string, { img: HTMLImageElement; deadline: number }>();
+
+/** Una respuesta lenta deja esperar a la presentación. Una descarga fallida o caducada permite el respaldo. */
+export function pendingFxAtlas(kind: FxAtlas, now: number): boolean {
+  const request = images.get(ATLAS[kind].file);
+  return !!request && !request.img.complete && now < request.deadline;
+}
 
 export function preloadFxAtlas(kind: FxAtlas): void {
   const { file } = ATLAS[kind];
   if (images.has(file) || typeof Image === 'undefined') return;
   const img = new Image();
-  images.set(file, img);
+  images.set(file, { img, deadline: performance.now() + 3000 });
   img.src = `${import.meta.env.BASE_URL}iso/fx/${file}.png`;
 }
 
 export function readyFxAtlas(kind: FxAtlas): boolean {
-  const { file, size, frames, rows } = ATLAS[kind], img = images.get(file);
+  const { file, size, frames, rows } = ATLAS[kind], img = images.get(file)?.img;
   return !!img?.complete && img.naturalWidth === size * frames && img.naturalHeight === size * rows;
 }
 
@@ -48,7 +54,7 @@ export function fxAtlasDuration(kind: FxAtlas): number {
 export function drawFxAtlas(g: CanvasRenderingContext2D, kind: FxAtlas, elapsed: number,
   cx: number, cy: number, scale: number, angle = 0, row = 0): boolean {
   const { file, size, frames, x, y, ms } = ATLAS[kind];
-  const img = images.get(file);
+  const img = images.get(file)?.img;
   if (!img || !readyFxAtlas(kind) || elapsed < 0) return false;
   const frame = Math.floor(elapsed / ms);
   if (kind !== 'projectiles' && frame >= frames) return false;
