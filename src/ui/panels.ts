@@ -4,7 +4,7 @@ import { modDef } from '../content/modes';
 import { FEATURES, schoolOf } from '../core/tuning';
 import { isMuted, musicVolume } from '../audio/sfx';
 import { CLASS_PASSIVE, CLASSES, findRoute } from '../core/classes/classes';
-import { SPELLS } from '../core/classes/spells';
+import { SPELLS, type SpellDef } from '../core/classes/spells';
 import { BAG_SIZE, PRICE, RARITY_NAME, SLOTS, SLOT_NAME, STAT_NAME, itemPassive, statDiff, statShown, statsText, type Item, type Slot, type StatKey } from '../core/items/items';
 import { PATRONS, patronBonus, patronOf } from '../content/boons';
 import { BLESSINGS, BOON_MODS } from '../core/boonmods';
@@ -142,19 +142,46 @@ export function sideRail(run: RunState): string {
   return `<nav class="siderail">${items.map(([id, icon, name]) => `<button class="sq ${ui.sideOpen && (h ? ui.tab : 'grupo') === id ? 'on' : ''}" data-act="sidetab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'} ${tip(`<b>${name}</b>`)} aria-label="${name}">${icon}</button>`).join('')}</nav>`;
 }
 
+/** Carta del piloto de recompensas tras el combate. */
+function spellRewardCard(d: SpellDef, i: number, upgrade?: { name: string; text: string; now: SpellDef; level: number }): string {
+  const name = esc(d.name), action = upgrade ? 'Mejorar' : 'Aprender';
+  const stats = (spell: SpellDef) => `<div class="spellreward-stats">
+    <span class="spellreward-pa">${spell.ap} PA</span>
+    <span class="spellreward-range">${esc(rangeText(spell))}</span>
+    ${spell.perTurn ? `<span>${spell.perTurn} por turno</span>` : ''}
+    ${spell.cd ? `<span>Espera ${spell.cd + 1}</span>` : ''}
+  </div>`;
+  return `<article class="spellreward-card${upgrade ? ' is-upgrade' : ''}" ${tip(spellTip(d))}>
+    <header class="spellreward-heading">
+      ${spellIcon(d, false)}
+      <div><p class="spellreward-type">${upgrade ? 'Mejora de hechizo' : 'Hechizo nuevo'}</p><h4>${name}</h4></div>
+    </header>
+    <div class="spellreward-divider" aria-hidden="true"></div>
+    ${upgrade ? `
+      <div class="spellreward-copy"><strong>${esc(upgrade.name)}</strong><p>${esc(upgrade.text)}</p></div>
+      <dl class="spellreward-compare">
+        <div><dt>Antes · Nv. ${upgrade.level}</dt><dd>${stats(upgrade.now)}<p>${esc(spellSummary(upgrade.now))}</p></dd></div>
+        <div><dt>Después · Nv. ${upgrade.level + 1}/${MAX_SPELL_UPS + 1}</dt><dd>${stats(d)}<p>${esc(spellSummary(d))}</p></dd></div>
+      </dl>` : `<div class="spellreward-copy"><p>${esc(d.text)}</p>${stats(d)}</div>`}
+    <button class="spellreward-button" data-act="bossreward" data-id="${i}" aria-label="${action} ${name}">${action}</button>
+  </article>`;
+}
+
 /** Carta de una opción de la recompensa del jefe. */
-function bossCard(h: HeroSave, o: BossOption, i: number): string {
+function bossCard(h: HeroSave, o: BossOption, i: number, pilot: boolean): string {
   const n = i + 1;
   if (o.kind === 'gold') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">💰</span><div><b>Oro</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recibes ${o.amount} de oro.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
   if (o.kind === 'heal') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">❤️</span><div><b>Curación</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recuperas el 50% de tu vida máxima.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
   if (o.kind === 'spell') {
     const d = SPELLS[o.id]!;
+    if (pilot) return spellRewardCard(d, i);
     return `<div class="lootcard rewardskill r3" ${tip(spellTip(d))}><div class="rewardart">${spellIcon(d)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Hechizo nuevo de ${esc(CLASSES[h.cls].name)}</div></div></div><div class="sm">${esc(d.text)}</div><div class="dim sm">${d.ap} PA · ${rangeText(d)}${d.perTurn ? ` · ${d.perTurn} por turno` : ''}${d.cd ? ` · espera ${d.cd + 1}` : ''}</div><button class="pri" data-act="bossreward" data-id="${i}">Aprender</button></div>`;
   }
   const d = SPELLS[o.spell]!, g = UPGRADES[o.up], m = BOON_MODS[o.up];
   const have = [...h.boons.filter((b) => BOON_MODS[b]?.target === o.spell), ...(h.ups[o.spell] ?? [])];
   const now = tuned(d, { ups: have }), next = tuned(d, { ups: [...have, o.up] });
   const lvl = upCount(h, o.spell);
+  if (pilot) return spellRewardCard(next, i, { name: (g ?? m)?.name ?? o.up, text: (g ?? m)?.text ?? '', now, level: lvl + 1 });
   return `<div class="lootcard rewardskill r2"><div class="rewardart">${spellIcon(next)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Mejora: ${g?.icon ?? '✨'} ${esc((g ?? m)?.name ?? o.up)}</div></div></div><div class="sm">${esc((g ?? m)?.text ?? '')}</div><div class="dim sm">Ahora: ${now.ap} PA · ${esc(spellSummary(now))}</div><div class="good sm">Después: ${next.ap} PA · ${esc(spellSummary(next))}</div><div class="dim sm">Nivel del hechizo: ${lvl + 1} → ${lvl + 2} de ${MAX_SPELL_UPS + 1}</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
 }
 
@@ -211,15 +238,16 @@ export function evolutionRow(run: RunState): string {
 }
 
 /** Recompensa del jefe pendiente: mejora, mejora y hechizo nuevo. */
-export function bossRow(run: RunState): string {
+export function bossRow(run: RunState, modal = false): string {
   const h = mine(run);
   if (!h?.bossOffer) return '';
   if (ui.swapPick >= 0 && swapPanel(h)) return swapPanel(h);
   // H4: el Santuario y la recompensa de jefe sin bendiciones disponibles ofrecen mejoras de hechizo
   const shrine = run.room?.kind === 'shrine', spells = h.bossOffer.some((o) => o.kind === 'spell');
-  return `<div class="panel loot boon"><div class="row"><h3>${shrine ? '✨ Santuario: mejora un hechizo' : spells ? '👑 Recompensa: elige una' : '🔧 Mejora de hechizo: elige una'}</h3><span class="grow"></span></div>
-  <div class="dim sm">${spells ? `Hechizos nuevos de ${esc(CLASSES[h.cls].name)}.` : 'Mejora para una de tus habilidades equipadas: dura toda la expedición.'}</div>
-  <div class="cards c${Math.min(4, h.bossOffer.length)}">${h.bossOffer.map((o, i) => bossCard(h, o, i)).join('')}</div></div>`;
+  const pilot = modal && !shrine && h.bossOffer.some((o) => o.kind === 'spell' || o.kind === 'up');
+  return `<div class="panel loot boon${pilot ? ' spellreward-panel' : ''}"><div class="row"><h3>${pilot ? 'Recompensa de hechizos' : shrine ? '✨ Santuario: mejora un hechizo' : spells ? '👑 Recompensa: elige una' : '🔧 Mejora de hechizo: elige una'}</h3><span class="grow"></span></div>
+  <div class="dim sm">${pilot && spells && h.bossOffer.some((o) => o.kind === 'up') ? `Aprende o mejora un hechizo de ${esc(CLASSES[h.cls].name)}.` : spells ? `Hechizos nuevos de ${esc(CLASSES[h.cls].name)}.` : 'Mejora para una de tus habilidades equipadas: dura toda la expedición.'}</div>
+  <div class="cards c${Math.min(4, h.bossOffer.length)}${pilot ? ' spellreward-grid' : ''}">${h.bossOffer.map((o, i) => bossCard(h, o, i, pilot)).join('')}</div></div>`;
 }
 
 /** Modal de victoria: botín en iconos con tooltip, recompensa del jefe, resumen y «Continuar». */
@@ -284,7 +312,7 @@ export const pendingRows = (run: RunState): string => {
   if (postCombat && ui.reportClosed !== run.report!.stamp) return '';
   const rune = runeOfferRow(run, !postCombat);
   if (!postCombat) return `${rune}${boonRow(run)}${evolutionRow(run)}${bossRow(run)}${stashRow(run)}${lootRow(run)}`;
-  const next = rune || boonRow(run) || evolutionRow(run) || bossRow(run) || stashRow(run) || lootRow(run);
+  const next = rune || boonRow(run) || evolutionRow(run) || bossRow(run, true) || stashRow(run) || lootRow(run);
   return next ? `<div class="modal rewardstage"><div class="rewardstage-inner">${next}</div></div>` : '';
 };
 
