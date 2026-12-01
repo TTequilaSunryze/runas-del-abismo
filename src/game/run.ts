@@ -158,7 +158,7 @@ export interface GroupEvent {
 }
 
 export type NodeKind = 'combat' | 'elite' | 'event' | 'rest' | 'shop' | 'boss' | 'cage' | 'shrine' | 'treasure' | 'forge' | 'altar' | 'sangre' | 'vault';
-export const NODE_NAME: Record<NodeKind, string> = { forge: '⚒️ Forja', altar: '🕯️ Altar de Pactos', combat: '⚔️ Enemigo', elite: '☠️ Élite', event: '❓ Desconocido', rest: '🔥 Descanso', shop: '💰 Comerciante', boss: '👑 Jefe', cage: '⛓️ Jaula', shrine: '✨ Santuario', treasure: '🎁 Tesoro', sangre: '🩸 Senda de sangre', vault: '🗝️ Pasaje secreto' };
+export const NODE_NAME: Record<NodeKind, string> = { forge: '⚒️ Forja', altar: '🕯️ Altar histórico', combat: '⚔️ Enemigo', elite: '☠️ Élite', event: '❓ Desconocido', rest: '🔥 Descanso', shop: '💰 Comerciante', boss: '👑 Jefe', cage: '⛓️ Jaula', shrine: '✨ Santuario', treasure: '🎁 Tesoro', sangre: '🩸 Senda de sangre', vault: '🗝️ Pasaje secreto' };
 /** G4: Senda de sangre. */
 export const SANGRE_HP = 0.25, SANGRE_POWER = 2;
 /** G4: el sello de la Fuente quita este % de vida al jefe de la zona. */
@@ -166,7 +166,7 @@ export const WEAK_BOSS = 0.15;
 export const NODE_HINT: Record<NodeKind, string> = {
   treasure: 'Un tesoro para el grupo: un cofre (botín para todos… o una maldición) o un santuario donde cada uno mejora un hechizo.',
   forge: 'Recalibra afijos, desguaza objetos en Escofinas de Eco y mejora hechizos. Cuidado con el calor: endurece el siguiente combate.',
-  altar: 'Aquí empieza la partida: el grupo sella un Pacto Mayor.',
+  altar: 'Entrada de una expedición anterior.',
   combat: 'Enemigos normales. Oro y, a veces, un objeto.', elite: 'El campeón de la zona, con modificadores. Oro y objetos mejores.',
   event: 'No se sabe qué hay. Casi siempre una decisión que se vota; a veces un combate, una jaula, la Senda de sangre o una forja.', rest: 'Cada uno elige: descansar (30% de vida) o meditar (2 Escofinas de Eco).',
   shop: 'El comerciante: gastad vuestro oro en objetos y pociones.', boss: 'El guardián de la zona. Dos fases. Objetos, una reliquia y una mejora o un hechizo nuevo.',
@@ -262,7 +262,9 @@ export interface RunState extends RngBox {
   mapVotes?: Record<string, number>;
   /** sala especial en curso (altar, forja, cofre o descanso) */
   room?: RoomState | null;
-  /** Pacto Mayor sellado en el altar */
+  /** Marca de las expediciones sin altar. Ausente en snapshots históricos. */
+  pactless?: 1;
+  /** Pacto Mayor histórico. Sus bonos de héroe ya están en boon. */
   pact?: string | null;
   /** maldiciones de cofre que duran varios combates */
   hexes?: Array<{ id: string; fights: number }>;
@@ -335,10 +337,8 @@ export function availableNodes(run: Pick<RunState, 'map' | 'links' | 'at' | 'ste
   return ok.length ? ok : row.map((_, i) => i).filter(open);
 }
 
-function setMap(run: RunState, altar = false): void {
+function setMap(run: RunState): void {
   const m = makeMap(run, run.mods);
-  // la partida empieza siempre en el Altar de Pactos, del que sale el resto del mapa
-  if (altar) { m.layers = [['altar'], ...m.layers]; m.links = [[m.layers[1]!.map((_, i) => i)], ...m.links]; }
   run.map = m.layers; run.links = m.links; run.at = -1; run.trail = [];
 }
 
@@ -352,8 +352,6 @@ export interface RunOpts {
   mods?: string[];
   /** incluir la zona 4 */
   abyss?: boolean;
-  /** primera partida del anfitrión: el altar está apagado */
-  firstRun?: boolean;
   /** Fase 1.2: experimento fijado para toda la expedición (se ignora en el reto diario) */
   exp?: RunState['exp'];
   /** Fase 1.3: 'classic' crea la expedición con el ritmo anterior (pruebas y simulaciones de comparación) */
@@ -377,7 +375,7 @@ export function dailyOf(date: string): { seed: number; mods: string[] } {
 export function newRun(code: string, seed: number, players: NewHero[], opts: RunOpts = {}): RunState {
   const daily = opts.daily ? dailyOf(opts.daily) : null;
   const run: RunState = {
-    version: 9, catacombs: 1, forest: 1, ash: 1, abisal: 1, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
+    version: 9, pactless: 1, catacombs: 1, forest: 1, ash: 1, abisal: 1, code, asc: daily ? DAILY_ASC : Math.max(0, Math.min(10, opts.asc ?? 0)), daily: opts.daily ?? null, mods: daily?.mods ?? cleanMods(opts.mods ?? []),
     bossPick: [], abyss: !daily && !!opts.abyss, allies: [], omen: null, nextOmen: null, cage: null, ready: {}, stamp: 0,
     unlocked: [...new Set(opts.unlocked ?? [])], flags: [],
     zone: 0, zoneFight: 0, rng: (daily?.seed ?? seed) >>> 0, seed0: (daily?.seed ?? seed) >>> 0, fight: 0, step: 0, map: [], links: [], at: -1, trail: [], phase: 'map', kind: 'combat', combat: null,
@@ -395,7 +393,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
   if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; }
   if (opts.exp && !daily) run.exp = { ...opts.exp };
-  setMap(run, !run.arena);
+  setMap(run);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
   for (const h of run.heroes) {
     const base = heroMaxHp(h);
@@ -416,8 +414,6 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
     if (run.mods.includes('maldicion')) giveRuneOffer(run, h, 'event');
     h.hp = Math.round(heroMaxHp(h) * (run.asc >= 8 ? 0.75 : 1));
   }
-  // se empieza dentro del Altar (en la primera partida del jugador, apagado)
-  if (run.map[0]?.[0] === 'altar') { run.at = 0; run.trail = [0]; enterRoom(run, 'altar', !!opts.firstRun); }
   return run;
 }
 
@@ -1286,7 +1282,7 @@ export function resolveNode(run: RunState, node: NodeKind): NodeKind {
 /** El anfitrión elige uno de los nodos de la sala actual. */
 export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const shown = run.map[run.step]?.[idx];
-  if (run.phase !== 'map' || !shown || !availableNodes(run).includes(idx)) return [];
+  if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx)) return [];
   const node = resolveNode(run, shown);
   run.at = idx;
   run.trail[run.step] = idx;
@@ -1375,8 +1371,6 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     for (const h of run.heroes) if (redesignOf(h) && !h.bossOffer && learnablePool(h).length && rand(runeBox(run)) < TREASURE_SKILL_CHANCE) h.bossOffer = skillOffer(run, h);
   } else if (node === 'forge') {
     enterRoom(run, 'forge');
-  } else if (node === 'altar') {
-    enterRoom(run, 'altar');
   } else if (node === 'shrine') {
     // H4: el Santuario mejora uno de tus hechizos (las bendiciones de clase pasan a ser la recompensa de los jefes)
     for (const h of run.heroes) h.bossOffer ??= buildBossOffer(run, h, { size: shrineSize(run, h) });
@@ -1404,16 +1398,16 @@ export function leaveNode(run: RunState): void {
   if (run.phase === 'room') {
     if (!roomDone(run)) return;
     const r = run.room!;
-    // Sala de los Pactos: no es una sala del mapa (no cuenta como paso); después, la reliquia de grupo si la hay
+    // Sala de recompensas: no es una sala del mapa (no cuenta como paso); después, la reliquia de grupo si la hay
     if (r.kind === 'blessing') {
       run.room = null;
       run.phase = 'map';
-      run.note = 'Las llamas del altar se apagan: la bendición ya es vuestra.';
+      run.note = 'El grupo recoge las recompensas del guardián.';
       if (r.relic && RELIC_EVENTS.some((e) => e.id === r.relic)) { run.event = { id: r.relic, votes: {} }; run.phase = 'event'; }
       return;
     }
     run.note = r.kind === 'forge' ? (run.overload === 'overload' ? '¡El crisol se desborda! El próximo combate será una Sobrecarga de fuego.' : run.overload === 'hot' ? 'El crisol arde: el próximo combate será Ardiente.' : 'Dejáis la forja con el metal aún tibio.')
-      : r.kind === 'shrine' ? 'La luz del santuario se apaga tras vosotros.' : r.kind === 'rest' ? r.lines.join(' ') : r.kind === 'chest' ? (r.cursed ? 'El cofre maldito queda atrás.' : 'Repartís el botín del cofre.') : (r.kind === 'altar' ? r.result ?? '' : '');
+      : r.kind === 'shrine' ? 'La luz del santuario se apaga tras vosotros.' : r.kind === 'rest' ? r.lines.join(' ') : r.kind === 'chest' ? (r.cursed ? 'El cofre maldito queda atrás.' : 'Repartís el botín del cofre.') : (r.kind === 'altar' ? r.result ?? 'El grupo deja atrás el altar.' : '');
     run.room = null;
     run.step++;
     run.phase = 'map';
@@ -1464,6 +1458,11 @@ export function loadable(run: RunState | null): run is RunState {
 /** Migra en el sitio una partida guardada a las runas (idempotente: volver a llamarla no cambia nada). */
 export function migrateRun(run: RunState): boolean {
   let changed = false;
+  // Se conservan la fila histórica y sus enlaces para no mover el rastro ni alterar el azar.
+  if (run.phase === 'room' && run.room?.kind === 'altar') {
+    leaveNode(run);
+    changed = true;
+  }
   for (const h of run.heroes) { const hp = heroMaxHp(h); if (migrateRunes(h)) { changed = true; h.hp = Math.max(1, Math.min(heroMaxHp(h), h.hp + Math.max(0, heroMaxHp(h) - hp))); } }
   // Fase 4.0: versión de clase y evoluciones pendientes (sin borrar progreso: solo se descarta lo que no existe)
   for (const h of run.heroes) {
@@ -1544,7 +1543,7 @@ export function finishFight(run: RunState): void {
     // Fase 2.0: sin equipamiento, el botín de objetos se cobra en oro
     if (gearless(run)) { const g = dropGold(run, dropKindOf(run)); if (g) { h.gold += g; loot.push({ owner: h.owner, icon: '💰', name: `+${g} de oro`, text: 'Botín del combate' }); } }
     else dropLoot(run, h, dropKindOf(run), (found[h.owner] ??= []));
-    // la bendición del jefe ya no se elige aquí: se recibe al empezar la zona siguiente, en la Sala de los Pactos (advanceZone)
+    // la bendición del jefe ya no se elige aquí: se recibe al empezar la zona siguiente, en la Sala de recompensas (advanceZone)
     const max = heroMaxHp(h);
     // no hay curación gratis tras un combate: solo tras vencer al jefe (o en hogueras, eventos y habilidades).
     // Los caídos se levantan con el 30% de la vida para poder seguir jugando.
@@ -1623,7 +1622,7 @@ export function advanceZone(run: RunState): void {
       for (const h of run.heroes) { if (h.gold >= 100) h.gold -= 100; else { h.gold = 0; h.boon.hp = (h.boon.hp ?? 0) - 15; clampHp(h); } }
       run.note += ' El prestamista de huesos cobra su deuda.';
     }
-    // la recompensa del jefe vencido: cada uno elige su bendición de clase en la Sala de los Pactos, al empezar la zona
+    // la recompensa del jefe vencido: cada uno elige su bendición de clase en la Sala de recompensas, al empezar la zona
     // (si ya no le queda ninguna, una mejora de hechizo). La reliquia de grupo se vota al salir de la sala.
     const relic = RELIC_EVENTS[run.zone - 1];
     for (const h of run.heroes) if (!h.boonOffer && !h.bossOffer && !h.evoOffer?.length) offerBossReward(run, h);

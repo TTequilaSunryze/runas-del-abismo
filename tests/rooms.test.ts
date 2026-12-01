@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CURSES, HEAT_OVERLOAD, PACTS } from '../src/content/pacts';
 import { makeActMap } from '../src/game/map';
-import { chooseNode, heroMaxHp, heroSpec, upgradeChoices, leaveNode, metaAction, newRun, type RunState } from '../src/game/run';
+import { availableNodes, chooseNode, heroSpec, migrateRun, upgradeChoices, leaveNode, metaAction, newRun, type RunState } from '../src/game/run';
 import { enterRoom, recalStats } from '../src/game/rooms';
 import { roomStep, newRunClassic } from './helpers';
 
@@ -35,36 +35,35 @@ describe('salas especiales v14', () => {
     expect(seen.chest).toBeGreaterThan(20);
     expect(seen.shrine).toBeGreaterThan(20);
   });
-  it('la partida empieza en el altar: 2 pactos a votar (apagado en la primera partida)', () => {
-    const run = newRun('T', 4, P);
-    expect(run.phase).toBe('room');
-    expect(run.map[0]).toEqual(['altar']);
-    expect(run.room?.kind === 'altar' && run.room.pacts.length).toBe(2);
-    leaveNode(run);
-    expect(run.phase).toBe('room');
-    metaAction(run, 'a', { a: 'room', op: 'pact', idx: 1 });
-    metaAction(run, 'b', { a: 'room', op: 'pact', idx: 1 });
-    expect(run.pact).toBeTruthy();
-    leaveNode(run);
-    expect(run.phase).toBe('map');
-    expect(run.step).toBe(1);
-    const first = newRun('T', 4, P, { firstRun: true });
-    expect(first.room?.kind === 'altar' && first.room.pacts.length).toBe(0);
-    leaveNode(first);
-    expect(first.phase).toBe('map');
-    expect(first.pact ?? null).toBeNull();
+  it('las expediciones nuevas empiezan en el mapa, también en clásico y diario', () => {
+    for (const opts of [{}, { rhythm: 'classic' as const }, { daily: '2026-11-30' }, { daily: '2026-12-01' }]) {
+      const run = newRun('T', 4, P, opts);
+      expect(run).toMatchObject({ phase: 'map', step: 0, at: -1, trail: [], pactless: 1 });
+      expect(run.map.flat()).not.toContain('altar');
+      expect(availableNodes(run)).toEqual(run.map[0]!.map((_, i) => i));
+      expect(run.pact).toBeUndefined();
+    }
   });
-  it('pacto de sangre: +3 de daño y menos vida máxima', () => {
-    const run = newRun('T', 4, P);
-    const h = run.heroes[0]!;
-    const hp0 = heroMaxHp(h);
-    const r = run.room!;
-    if (r.kind === 'altar') r.pacts = ['sangre', 'hierro'];
-    metaAction(run, 'a', { a: 'room', op: 'pact', idx: 0 });
-    metaAction(run, 'b', { a: 'room', op: 'pact', idx: 0 });
-    expect(run.pact).toBe('sangre');
-    expect(h.boon.power).toBe(3);
-    expect(heroMaxHp(h)).toBeLessThan(hp0);
+  it('reanuda altares históricos sin volver a tirar el mapa ni aplicar bonos', () => {
+    for (const pact of [undefined, 'sangre']) {
+      const run = newRun('T', 4, P);
+      delete run.pactless;
+      const exits = availableNodes(run);
+      run.map.unshift(['altar']);
+      run.links.unshift([exits]);
+      run.at = 0;
+      run.trail = [0];
+      run.phase = 'room';
+      run.room = { kind: 'altar', pacts: ['sangre', 'hierro'], votes: { a: 0 } };
+      run.pact = pact;
+      if (pact) run.heroes[0]!.boon.power = 3;
+      const { rng, heroes, links } = structuredClone(run);
+      expect(migrateRun(run)).toBe(true);
+      expect(run).toMatchObject({ phase: 'map', step: 1, room: null, rng, links, pact });
+      expect(run.heroes).toEqual(heroes);
+      expect(availableNodes(run)).toEqual(exits);
+      expect(migrateRun(run)).toBe(false);
+    }
   });
   it('forja: recalibrar, desguazar, templar y el calor endurece el siguiente combate', () => {
     const run = roomStep(newRun('T', 4, P));
@@ -130,7 +129,7 @@ describe('salas especiales v14', () => {
   });
 });
 
-import { availableNodes, mapChoice } from '../src/game/run';
+import { mapChoice } from '../src/game/run';
 describe('votación del camino', () => {
   it('gana la más votada; en empate, la del anfitrión', () => {
     const run = roomStep(newRunClassic('T', 4, [...P, { owner: 'c', name: 'C', cls: 'esferas' as const, routes: [] }]));

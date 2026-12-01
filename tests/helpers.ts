@@ -61,11 +61,10 @@ import { leaveNode, metaAction, newRun, type RunState } from '../src/game/run';
  * dependen de mapas concretos por semilla o de reglas del ritmo anterior; el nuevo ritmo se prueba en ritmo.test.ts.
  */
 export const newRunClassic = (...[code, seed, players, opts]: Parameters<typeof newRun>): RunState => newRun(code, seed, players, { ...(opts ?? {}), rhythm: 'classic' });
-/** Resuelve una sala especial como lo haría un grupo de bots (pacto 0, abrir cofre, descansar, salir de la forja). */
+/** Resuelve una sala especial como lo haría un grupo de bots (abrir cofre, descansar, salir de la forja). */
 export function roomStep(run: RunState): RunState {
   if (run.phase !== 'room' || !run.room) return run;
   const r = run.room;
-  if (r.kind === 'altar' && !r.result) for (const h of run.heroes) metaAction(run, h.owner, { a: 'room', op: 'pact', idx: 0 });
   if (r.kind === 'chest') metaAction(run, run.heroes[0]!.owner, { a: 'room', op: 'open' });
   if (r.kind === 'rest') for (const h of run.heroes) metaAction(run, h.owner, { a: 'room', op: 'rest', idx: 0 });
   leaveNode(run);

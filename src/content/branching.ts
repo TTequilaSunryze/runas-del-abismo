@@ -127,7 +127,7 @@ export const BRANCH_EVENTS: BranchEventDef[] = [
       { label: 'Pagar con oro', hint: 'Quien tenga 60 de oro lo paga y conserva el daño; quien no, lo pierde.', apply: (run) => { each(run, (h) => { if (h.gold >= 60) h.gold -= 60; else boon(h, 'power', -1); }); clear(run, 'g4_fuente_bebida'); return 'La voz cuenta las monedas una a una.'; } },
     ],
   },
-  // ---------------- El Heraldo del Jefe (pacto) ----------------
+  // ---------------- El Heraldo del Jefe (trato) ----------------
   {
     id: 'g4_heraldo', starter: true, zones: [1, 2], title: 'El Heraldo del Guardián',
     text: 'Un emisario del guardián de la zona os ofrece un trato: conocimiento a cambio de que su señor os reciba en plena forma.',

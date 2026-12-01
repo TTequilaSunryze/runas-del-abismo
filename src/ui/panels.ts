@@ -244,7 +244,7 @@ export function victoryModal(run: RunState): string {
 
 /**
  * Opciones de una bendición pendiente con el estilo de las elecciones de sala (barras con extremos en punta, una encima de
- * otra, como el Descanso): icono, nombre, qué hace y qué cambia. Se usan en la Sala de los Pactos y en los eventos.
+ * otra, como el Descanso): icono, nombre, qué hace y qué cambia. Se usan en la Sala de recompensas y en los eventos.
  */
 export function blessingOptions(h: HeroSave): string {
   if (!h.boonOffer) return '';
@@ -267,7 +267,7 @@ export function blessingOptions(h: HeroSave): string {
   }).join('')}</div>`;
 }
 
-/** Bendición pendiente (fuera de la Sala de los Pactos, p. ej. tras un evento): las mismas opciones de sala. */
+/** Bendición pendiente (fuera de la Sala de recompensas, p. ej. tras un evento): las mismas opciones de sala. */
 export function boonRow(run: RunState): string {
   const h = mine(run);
   if (!h?.boonOffer) return '';

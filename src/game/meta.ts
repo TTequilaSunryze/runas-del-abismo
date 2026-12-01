@@ -4,6 +4,7 @@ import { CLASSES } from '../core/classes/classes';
 import { MAX_ASC, modEcos } from '../content/modes';
 import type { ClassId } from '../core/state';
 import { ACT_ROOMS } from './map';
+import { mapProfileOf } from './pace';
 import type { Champion, HeroSave, RunState } from './run';
 import { mergeArchive, normalizeArchive, type Archive } from './archiveData';
 import { mergeContracts, normalizeContracts, type ContractBook } from './contractsData';
@@ -259,17 +260,13 @@ export function openRoutes(cls: ClassId, level = masteryOf(cls)): string[] {
   return CLASSES[cls].routes.filter((_r, i) => i <= level).map((r) => r.id);
 }
 export const routeNeeds = (cls: ClassId, route: string): number => Math.max(0, CLASSES[cls].routes.findIndex((r) => r.id === route));
-/**
- * Salas realmente superadas en la partida. `step` es la capa actual del mapa de la zona (sube al cerrar una sala,
- * y vuelve a 0 al cambiar de zona), y `trail` se reinicia con cada mapa, así que las zonas ya completadas se
- * suman por su tamaño fijo: ACT_ROOMS + 1 capas (la última es el jefe) y, en la primera zona, el Altar de Pactos
- * delante (salvo en la arena). Cada capa cuenta una sola vez: el jefe y el altar son capas como las demás.
- */
 /** Las zonas tenían 11 salas (10 + jefe) y ahora tienen 8: cada sala vale 11/8 para que una zona completa dé los mismos
  * ecos y la misma experiencia de maestría que antes. */
 export const ROOM_SCALE = 11 / (ACT_ROOMS + 1);
 export function roomsCleared(run: RunState): number {
-  const perZone = ACT_ROOMS + 1, first = perZone + (run.arena ? 0 : 1);
+  // Los guardados anteriores conservan la contabilidad con la que empezaron.
+  const perZone = (run.pactless ? mapProfileOf(run).rooms : ACT_ROOMS) + 1;
+  const first = perZone + (!run.pactless && !run.arena ? 1 : 0);
   const before = run.zone <= 0 ? 0 : first + (run.zone - 1) * perZone;
   const here = Math.max(0, Math.min(run.step, run.map.length || run.step));
   return before + here;

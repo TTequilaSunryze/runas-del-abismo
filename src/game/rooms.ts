@@ -1,27 +1,26 @@
-// Salas especiales con ventana propia: Altar de Pactos, Forja, Cofre (sala del botín) y Descanso.
-import { CURSES, CHEST_CURSE_CHANCE, HEAT, HEAT_MAX, HONE_COST, PACTS, REST_TEXT, SCRAP_YIELD, curseOf, heatTier, pactOf, recalibratePrice } from '../content/pacts';
+// Salas especiales con ventana propia: Forja, Cofre, Descanso, Santuario y recompensa de jefe.
+import { CURSES, CHEST_CURSE_CHANCE, HEAT, HEAT_MAX, HONE_COST, REST_TEXT, SCRAP_YIELD, curseOf, heatTier, recalibratePrice } from '../content/pacts';
 import { SPELLS } from '../core/classes/spells';
 import { AFFIX_NAMES, SLOT_POOL, rollAffix, type Item, type StatKey } from '../core/items/items';
-import { pick, rand, shuffle } from '../core/rng';
+import { pick, rand } from '../core/rng';
 import { schoolOf } from '../core/tuning';
 import { UPGRADES } from '../core/upgrades';
-import { giveReward, healOf, heroMaxHp, heroSpec, upgradeChoices, zoneOf, type HeroSave, type RunState } from './run';
+import { giveReward, healOf, heroMaxHp, upgradeChoices, zoneOf, type HeroSave, type RunState } from './run';
 
 export type RoomState =
+  // Solo para leer snapshots anteriores a la retirada del altar.
   | { kind: 'altar'; pacts: string[]; votes: Record<string, number>; result?: string }
   | { kind: 'forge'; heat: number; log: string[] }
   | { kind: 'chest'; opened: boolean; cursed?: string | null; lines?: string[] }
   | { kind: 'rest'; zone: number; picks: Record<string, number>; lines: string[] }
   | { kind: 'shrine'; zone: number }
   /**
-   * Sala de los Pactos (inicio de cada zona tras vencer a su jefe): cada héroe elige aquí su bendición de clase.
+   * Recompensa del jefe anterior (inicio de la zona siguiente): cada héroe elige aquí su bendición de clase.
    * `relic`: votación de reliquia de grupo que espera a que se salga de la sala.
    */
   | { kind: 'blessing'; zone: number; relic?: string };
 
 export type RoomOp =
-  | { op: 'pact'; idx: number }
-  | { op: 'seal' }
   | { op: 'open' }
   | { op: 'rest'; idx: number }
   | { op: 'recal'; ref: string; affix: number; stat: StatKey }
@@ -29,9 +28,8 @@ export type RoomOp =
   | { op: 'hone'; spell: string; up: string };
 
 /** Entra en una sala especial (cambia la fase a «room»). */
-export function enterRoom(run: RunState, kind: RoomState['kind'], firstRun = false): void {
-  if (kind === 'altar') run.room = { kind, pacts: firstRun ? [] : shuffle(run, PACTS.map((p) => p.id)).slice(0, 2), votes: {} };
-  else if (kind === 'forge') run.room = { kind, heat: 0, log: [] };
+export function enterRoom(run: RunState, kind: Exclude<RoomState['kind'], 'altar'>): void {
+  if (kind === 'forge') run.room = { kind, heat: 0, log: [] };
   else if (kind === 'chest') run.room = { kind, opened: false };
   else if (kind === 'shrine') {
     run.room = { kind, zone: run.zone };
@@ -40,7 +38,6 @@ export function enterRoom(run: RunState, kind: RoomState['kind'], firstRun = fal
   }
   else if (kind === 'blessing') run.room = { kind, zone: run.zone };
   else run.room = { kind: 'rest', zone: run.zone, picks: {}, lines: [] };
-  if (run.room.kind === 'altar' && !run.room.pacts.length) run.room.result = 'El altar está frío. Aún no conocéis los nombres de los Pactos: volved cuando hayáis bajado una vez al Abismo.';
   run.phase = 'room';
 }
 
@@ -48,7 +45,6 @@ export function enterRoom(run: RunState, kind: RoomState['kind'], firstRun = fal
 export function roomDone(run: RunState): boolean {
   const r = run.room;
   if (!r) return true;
-  if (r.kind === 'altar') return !!r.result;
   if (r.kind === 'chest') return r.opened;
   return true;
 }
@@ -71,17 +67,6 @@ export function roomAction(run: RunState, h: HeroSave, a: RoomOp): string | null
   const r = run.room;
   if (run.phase !== 'room' || !r) return 'No estáis en una sala especial';
   switch (a.op) {
-    case 'pact': {
-      if (r.kind !== 'altar' || r.result) return 'El pacto ya está sellado';
-      if (!(a.idx >= 0 && a.idx < r.pacts.length)) return 'Pacto no válido';
-      r.votes[h.owner] = a.idx;
-      if (run.heroes.every((x) => r.votes[x.owner] !== undefined)) sealPact(run, run.heroes[0]!.owner);
-      return null;
-    }
-    case 'seal':
-      if (r.kind !== 'altar' || r.result || !Object.keys(r.votes).length) return 'Nada que sellar';
-      sealPact(run, h.owner);
-      return null;
     case 'open':
       if (r.kind !== 'chest' || r.opened) return 'El cofre ya está abierto';
       openChest(run);
@@ -146,7 +131,7 @@ export function roomAction(run: RunState, h: HeroSave, a: RoomOp): string | null
       return null;
     }
   }
-  return null;
+  return 'Acción de sala no válida';
 }
 
 /** Curación de la hoguera (0 con el Pacto de la Magia Desatada). */
@@ -176,38 +161,6 @@ export function recalStats(h: Pick<HeroSave, 'cls'>, it: Item): StatKey[] {
   const dmg: StatKey = schoolOf(h.cls) === 'magic' ? 'powerMagic' : 'powerPhys';
   const pool = SLOT_POOL[it.slot].map((k) => (k === 'dmg' ? dmg : k)).filter((k) => it.rarity >= 2 || (k !== 'ap' && k !== 'mp'));
   return [...new Set<StatKey>([dmg, 'initiative', ...pool])];
-}
-
-function sealPact(run: RunState, hostId: string): void {
-  const r = run.room;
-  if (r?.kind !== 'altar' || r.result) return;
-  const count = r.pacts.map((_, i) => Object.values(r.votes).filter((v) => v === i).length);
-  const max = Math.max(...count);
-  const tied = count.map((c, i) => (c === max ? i : -1)).filter((i) => i >= 0);
-  const hv = r.votes[hostId];
-  const win = tied.length > 1 && hv !== undefined && tied.includes(hv) ? hv : tied.length > 1 ? pick(run, tied) : tied[0]!;
-  const p = pactOf(r.pacts[win])!;
-  run.pact = p.id;
-  for (const h of run.heroes) applyPact(run, h);
-  r.result = `Sellado: ${p.icon} ${p.name}. ${p.boon}. A cambio: ${p.bane.charAt(0).toLowerCase()}${p.bane.slice(1)}.`;
-}
-
-/** Efectos del pacto al sellarlo. */
-export function applyPact(run: RunState, h: HeroSave): void {
-  const p = pactOf(run.pact);
-  if (!p) return;
-  const before = heroMaxHp(h);
-  const st = p.stats ?? {};
-  for (const [k, v] of Object.entries(st)) {
-    if (k === 'hpPct') continue;
-    const key = k as StatKey;
-    h.boon[key] = (h.boon[key] ?? 0) + (v as number);
-  }
-  if (st.hpPct) h.boon.hp = (h.boon.hp ?? 0) + Math.round(heroSpec(h).maxHp * st.hpPct);
-  if (p.id === 'ayuno') h.bag2 = {};
-  if (p.id === 'ecos') h.escofinas = (h.escofinas ?? 0) + 3;
-  const after = heroMaxHp(h);
-  h.hp = Math.max(1, Math.min(after, h.hp + (after - before)));
 }
 
 function openChest(run: RunState): void {

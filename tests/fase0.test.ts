@@ -33,19 +33,19 @@ describe('Fase 0 · reto diario', () => {
 
 describe('Fase 0 · salas recorridas, ecos y maestría', () => {
   beforeEach(() => { meta().ecos = 0; });
-  it('cuenta capas reales: la primera zona incluye el Altar; las demás, ACT_ROOMS + 1', () => {
+  it('cuenta capas reales: cada zona clásica suma ACT_ROOMS + 1', () => {
     const per = ACT_ROOMS + 1;
     expect(roomsCleared(at(mk(), 0, 0))).toBe(0);
     expect(roomsCleared(at(mk(), 0, 4))).toBe(4);
-    expect(roomsCleared(at(mk(), 1, 0))).toBe(per + 1);
-    expect(roomsCleared(at(mk(), 1, 5))).toBe(per + 1 + 5);
-    expect(roomsCleared(at(mk(), 2, 0))).toBe(2 * per + 1);
+    expect(roomsCleared(at(mk(), 1, 0))).toBe(per);
+    expect(roomsCleared(at(mk(), 1, 5))).toBe(per + 5);
+    expect(roomsCleared(at(mk(), 2, 0))).toBe(2 * per);
     const w = at(mk(), 2, per, 'won');
-    expect(roomsCleared(w)).toBe(3 * per + 1);
+    expect(roomsCleared(w)).toBe(3 * per);
   });
-  it('sin Altar (arena) la primera zona no suma esa capa', () => {
-    const r = at(mk(), 1, 0); r.arena = { a: 'x', b: null, nameA: 'A', nameB: 'B' };
-    expect(roomsCleared(r)).toBe(ACT_ROOMS + 1);
+  it('los guardados históricos conservan su capa de altar', () => {
+    const r = at(mk(), 1, 0); delete r.pactless;
+    expect(roomsCleared(r)).toBe(ACT_ROOMS + 2);
   });
   it('step nunca cuenta más que las capas del mapa', () => {
     const r = at(mk(), 0, 999);
@@ -54,12 +54,10 @@ describe('Fase 0 · salas recorridas, ecos y maestría', () => {
   it('ecos: derrota en 1, 2 y 3 zonas y victoria, con jefes y ascensión sin cambios', () => {
     const per = ACT_ROOMS + 1, S = ROOM_SCALE;
     expect(ecosFor(at(mk(), 0, 4))).toBe(Math.round(4 * S * 4));
-    expect(ecosFor(at(mk(), 1, 5, 'lost', ['boss_0']))).toBe(Math.round((per + 1 + 5) * S * 4 + 25));
-    expect(ecosFor(at(mk(), 2, 3, 'lost', ['boss_0', 'boss_1']))).toBe(Math.round((2 * per + 1 + 3) * S * 4 + 50));
+    expect(ecosFor(at(mk(), 1, 5, 'lost', ['boss_0']))).toBe(Math.round((per + 5) * S * 4 + 25));
+    expect(ecosFor(at(mk(), 2, 3, 'lost', ['boss_0', 'boss_1']))).toBe(Math.round((2 * per + 3) * S * 4 + 50));
     const win = ecosFor(at(mk(), 2, per, 'won', ['boss_0', 'boss_1', 'boss_2']));
-    expect(win).toBe(Math.round((3 * per + 1) * S * 4 + 75 + 60));
-    // con zonas más cortas, una victoria sigue dando lo mismo que antes (271)
-    expect(Math.abs(win - 271)).toBeLessThanOrEqual(3);
+    expect(win).toBe(Math.round((3 * per) * S * 4 + 75 + 60));
     const asc = at(mk(), 0, 4); asc.asc = 5;
     expect(ecosFor(asc)).toBe(Math.round(4 * S * 4 * 2));
     const daily = at(mk(), 0, 4); daily.daily = '2026-11-21';
@@ -68,7 +66,7 @@ describe('Fase 0 · salas recorridas, ecos y maestría', () => {
   it('experiencia de maestría con la misma base de salas', () => {
     const per = ACT_ROOMS + 1, S = ROOM_SCALE;
     expect(masteryXpFor(at(mk(), 0, 4))).toBe(Math.round(4 * S * 5));
-    expect(masteryXpFor(at(mk(), 2, per, 'won', ['boss_0', 'boss_1', 'boss_2']))).toBe(Math.round((3 * per + 1) * S * 5 + 75 + 50));
+    expect(masteryXpFor(at(mk(), 2, per, 'won', ['boss_0', 'boss_1', 'boss_2']))).toBe(Math.round((3 * per) * S * 5 + 75 + 50));
   });
   it('perder antes de terminar la sala no cuenta esa sala dos veces', () => {
     const a = at(mk(), 0, 3), b = at(mk(), 0, 3);

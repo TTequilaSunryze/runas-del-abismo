@@ -169,7 +169,7 @@ export function forgeScene(heat: number): string {
 }
 
 // ---------------------------------------------------------------------------
-// Altar de Pactos
+// Cámara del Cristal (ilustración del Archivo)
 // ---------------------------------------------------------------------------
 const ALTAR = [
   '..kkkkkkkkkkkkkkkkkkkkkk..',

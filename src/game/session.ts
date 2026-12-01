@@ -11,7 +11,7 @@ import { cleanCastOpts } from '../core/combat/drum';
 import type { ClassId, GameEvent, Pos } from '../core/state';
 import { saveRun, type Peer, type Transport } from '../net/transport';
 import { clearSnapshot, saveSnapshot } from './snapshot';
-import { canTest, isCreatorAccount, meta } from './meta';
+import { canTest, isCreatorAccount } from './meta';
 import { appliedBalanceInfo } from '../net/balance';
 import { applyRunExperiment, restoreOfficialScaling } from './telemetry';
 import { TelemetryHub, newRunExperiment } from './telemetryStore';
@@ -19,7 +19,7 @@ import { TEMPO, aiDelayFor, deployLimited, hasValidAction, paceOf, rewardDelayFo
 import { cancel, every, later, type Timer } from '../net/clock';
 import { pendingOf, waitingFor, type HeroSave } from './run';
 import { mapChoice } from './run';
-import { bossInfo, chooseNode, recordEvents, finishFight, isTraining, labAction, labOn, labTick, leaveNode, metaAction, newArena, newRun, newTraining, resolveEvent, type LabScene, type LabSetup, type MetaAction, type RunState } from './run';
+import { bossInfo, chooseNode, recordEvents, finishFight, isTraining, labAction, labOn, labTick, leaveNode, metaAction, migrateRun, newArena, newRun, newTraining, resolveEvent, type LabScene, type LabSetup, type MetaAction, type RunState } from './run';
 
 export type Action = { a: 'soulmercy'; enabled: boolean } | { a: 'move'; to: Pos } | ({ a: 'cast'; spell: string; at: Pos; ammo?: string[]; slot?: number; shadowId?: number; region?: import('../core/state').MutationRegion } & TacticalOpts) | { a: 'end' } | { a: 'deploy'; to: Pos } | { a: 'deployready'; force?: boolean } | MetaAction;
 
@@ -260,7 +260,7 @@ export class Session {
     const host = all.find((p) => p.id === this.myId);
     this.run = newRun(this.code, (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0,
       players.map((p) => ({ owner: p.id, name: p.name, cls: p.cls, routes: p.routes, kit: p.kit, mastery: p.mastery })),
-      { firstRun: meta().stats.runs === 0, asc: host?.asc ?? 0, daily: host?.daily ?? null, unlocked: players.flatMap((p) => p.unlocked), nemesis: all.map((p) => p.nem).filter(Boolean), mods: host?.mods ?? [], abyss: host?.abyss ?? false,
+      { asc: host?.asc ?? 0, daily: host?.daily ?? null, unlocked: players.flatMap((p) => p.unlocked), nemesis: all.map((p) => p.nem).filter(Boolean), mods: host?.mods ?? [], abyss: host?.abyss ?? false,
         // Fases 1.1 y 1.2: experimentos (vida A/B/C, mapa compacto, tiempos ágiles). Solo el creador como anfitrión;
         // quedan fijos para toda la expedición. Sin elegir nada (o fuera de esos casos), la expedición es la oficial.
         exp: newRunExperiment({ creator: isCreatorAccount(), host: this.isHost }, { daily: host?.daily ?? null }) });
@@ -293,6 +293,7 @@ export class Session {
 
   resume(run: RunState): void {
     if (!this.isHost) return;
+    migrateRun(run);
     this.run = run;
     this.afterChange([]);
   }
@@ -424,7 +425,6 @@ export class Session {
       return;
     }
     if (a.a !== 'move' && a.a !== 'cast' && a.a !== 'end') {
-      if (a.a === 'room' && a.op === 'seal' && !(from === this.myId && this.isHost)) return this.reject(from, 'Solo el anfitrión puede cerrar la votación');
       const err = metaAction(run, from, a);
       if (err) return this.reject(from, err);
       if (run.phase === 'map' && this.tryMove()) return;

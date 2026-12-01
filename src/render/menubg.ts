@@ -109,7 +109,7 @@ const SCENES: Record<MenuScene, SceneDef> = {
     fogA: 0.04,
     fit: 'contain',
   },
-  // el Altar de los Pactos: círculo rúnico en una caverna, un cristal flotante y menhires que se lanzan rayos
+  // la Cámara del Cristal: círculo rúnico en una caverna, un cristal flotante y menhires que se lanzan rayos
   altar: {
     img: 'bg/altar.jpg',
     fires: [],

@@ -63,9 +63,8 @@ describe('mapas', () => {
     const run = newRun('M', 3, two);
     expect(run.rhythm).toBe(RHYTHM);
     expect(paceOf(run)).toEqual({ map: true, tempo: true });
-    // Altar de Pactos + 9 salas
-    expect(run.map).toHaveLength(10);
-    expect(run.map[0]).toEqual(['altar']);
+    expect(run.map).toHaveLength(9);
+    expect(run.map.flat()).not.toContain('altar');
     const saved = JSON.parse(JSON.stringify(run)) as RunState;
     expect(loadable(saved)).toBe(true);
     saved.zoneClear = true;
@@ -73,8 +72,8 @@ describe('mapas', () => {
     expect(saved.zone).toBe(1);
     expect(saved.map).toHaveLength(9);
     expect(mapOk({ layers: saved.map, links: saved.links }, COMPACT_MAP)).toBe(true);
-    // el ritmo clásico sigue con 15 (+ altar)
-    expect(newRunClassic('M', 3, two).map).toHaveLength(OFFICIAL_MAP.rooms + 2);
+    // El ritmo clásico conserva sus 15 salas.
+    expect(newRunClassic('M', 3, two).map).toHaveLength(OFFICIAL_MAP.rooms + 1);
   });
 });
 
@@ -181,7 +180,7 @@ describe('configuraciones independientes y compatibilidad', () => {
     const before = newRun('D', 1, two, { daily: '2026-11-30' }), after = newRun('D', 1, two, { daily: DAILY_RHYTHM_FROM });
     expect(before.rhythm).toBeUndefined();
     expect(paceOf(before)).toEqual({ map: false, tempo: false });
-    expect(before.map).toHaveLength(OFFICIAL_MAP.rooms + 2);
+    expect(before.map).toHaveLength(OFFICIAL_MAP.rooms + 1);
     // mismo reto, mismo mapa que antes de esta versión
     expect(JSON.stringify(before.map)).toBe(JSON.stringify(newRunClassic('D', 1, two, { daily: '2026-11-30' }).map));
     expect(after.rhythm).toBe(RHYTHM);
@@ -348,7 +347,7 @@ describe('cooperativo: despliegue, sincronización y reanudación', () => {
     host.resume(JSON.parse(JSON.stringify(run)) as RunState);
     expect(paceOf(host.run)).toEqual({ map: true, tempo: true });
     expect(host.run!.exp!.id).toBe('B');
-    expect(host.run!.map).toHaveLength(10);
+    expect(host.run!.map).toHaveLength(9);
     expect(cli.run!.map).toEqual(host.run!.map);
   });
 

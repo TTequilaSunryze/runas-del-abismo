@@ -174,12 +174,11 @@ function showArchiveNotices(list: ArchiveNotice[]): void {
 /** Clase para la que se equipan aspectos en la tienda: la del filtro o la elegida para jugar. */
 const shopClass = (): ClassId => ((PLAYABLE as string[]).includes(ui.shopCls) ? ui.shopCls : ui.me.cls) as ClassId;
 
-/** Fondo de las pantallas de la partida: el Altar, la Forja del Abismo, el Santuario y el Descanso tienen ilustración propia; el resto, la sala. */
+/** Fondo de las pantallas de la partida: la Forja del Abismo, el Santuario y el Descanso tienen ilustración propia; el resto, la sala. */
 function runScene(run: RunS, want: string): MenuScene {
-  if (want === 'room' && run.room?.kind === 'altar') return 'altar';
   if (want === 'room' && run.room?.kind === 'forge') return 'abyssforge';
   if (want === 'room' && run.room?.kind === 'shrine') return 'shrine';
-  if (want === 'room' && run.room?.kind === 'blessing') return 'altar';
+  if (want === 'room' && run.room?.kind === 'blessing') return 'shrine';
   if (want === 'room' && run.room?.kind === 'rest') return 'rest';
   if (want === 'event' && eventDef(run)?.scene) return eventDef(run)!.scene!;
   return 'game';
@@ -433,8 +432,6 @@ document.addEventListener('click', (e) => {
     case 'skip': s?.skipTurn(); break;
     case 'pick': s?.act({ a: 'pick', idx: Number(id) }); break;
     case 'vote': s?.act({ a: 'vote', idx: Number(id) }); break;
-    case 'pact': s?.act({ a: 'room', op: 'pact', idx: Number(id) }); break;
-    case 'seal': s?.act({ a: 'room', op: 'seal' }); break;
     case 'openchest': s?.act({ a: 'room', op: 'open' }); break;
     case 'restpick': s?.act({ a: 'room', op: 'rest', idx: Number(id) }); break;
     case 'fsel': ui.forgeRef = ui.forgeRef === id ? '' : String(id); ui.forgeAffix = -1; render([]); break;
