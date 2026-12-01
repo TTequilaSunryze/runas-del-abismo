@@ -369,6 +369,7 @@ export interface Snare {
   k: string;
   team: Team;
   dmg: number;
+  archer?: true;
   /** turnos de quemadura que deja (Mina de proximidad) */
   burn?: number;
   /** H5: turnos de sangrado que deja (Cepos afilados del Arquero) */
@@ -478,6 +479,13 @@ export interface EncounterWave {
 export type CombatGoal = { kind: 'survive'; rounds: number } | { kind: 'targets' };
 
 /** Lo que pasó al ejecutar una acción; el render lo anima y la red lo reenvía. */
+export interface BallisticRoute {
+  points: Pos[];
+  deflections: number[];
+  fork?: number;
+  hits: { unit: number; point: number }[];
+}
+
 export interface RuneCastVisual {
   mode: 'place' | 'direct' | 'network';
   node?: number;
@@ -490,6 +498,7 @@ export interface RuneCastVisual {
     returned?: boolean;
   };
   astral?: boolean;
+  ballistic?: { routes: BallisticRoute[]; rain?: true; crossing?: number };
   prison?: true;
   mutation?: { claws: boolean; region?: MutationRegion };
   shadow?: { id?: number; double?: boolean; teleported?: boolean; programmed?: boolean };
@@ -526,7 +535,7 @@ export type GameEvent =
   | { t: 'bossEnter'; unit: number }
   | { t: 'trap'; unit: number }
   | { t: 'stuck'; unit: number }
-  | { t: 'snare'; unit: number }
+  | { t: 'snare'; unit: number; archerAt?: Pos }
   | { t: 'drain'; unit: number; ap: number; mp: number }
   | { t: 'resist'; unit: number; what: string; shieldLost?: number }
   | { t: 'revive'; unit: number }
