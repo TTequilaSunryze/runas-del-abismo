@@ -129,16 +129,19 @@ export const GRID_RIGS: Record<string, GridRig> = {
   }),
   // fila 0 reposo · 1 se deshace en humo y queda su Sombra · 2 dagas · 3 voltereta (al moverse)
   acechador: hero('acechador', {
+    walkStrip: { file: 'iso/units/acechador_walk.png', cols: 4, rows: 1, ms: 95 },
+    deathStrip: { file: 'iso/units/acechador_death.png', cols: 4, rows: 1, ends: [120, 280, 480, 900] },
     // al recibir un golpe se agacha (el aterrizaje del 4.º dibujo de la voltereta)
-    anims: { idle: idle([0, 2, 1, 3]), shadow: { row: 1, hit: 2 }, attack: { row: 2, hit: 1 }, leap: { row: 3, hit: 2 }, hurt: { row: 3, frames: [3, 3, 0], ms: HURT_FRAME_MS } },
+    anims: { idle: idle([0, 2, 1, 3]), shadow: { row: 1, hit: 2 }, attack: { row: 2, hit: 1 },
+      spectral: { row: 2, hit: 1, ms: 136 }, prepareEcho: { row: 1, hit: 1, ms: 136 }, leap: { row: 3, hit: 2 }, hurt: { row: 3, frames: [3, 3, 0], ms: HURT_FRAME_MS } },
     idle: 'idle', hurt: 'hurt', move: 'leap', shadow: { row: 1, col: 2 },
     spells: {
       ...each(['s_sombra', 's_velo', 's_paso', 's_marca', 's_cosecha', 's_bruma', 's_cambio', 's_ocaso'], ['shadow']),
       ...each(['s_shuriken', 's_tajo', 's_danza', 's_hoja', 's_ejecucion', 's_kunai', 's_convergencia'], ['attack']),
       s_garrote: ['leap', 'attack'],
-      ...each(['s2_incision', 's2_corte', 's2_lluvia', 's2_sentencia'], ['attack']),
-      ...each(['s2_presencia', 's2_reflejo', 's2_ocaso'], ['shadow']),
-      ...each(['s2_paso', 's2_errante'], ['leap', 'shadow']),
+      ...each(['s2_incision', 's2_corte', 's2_lluvia', 's2_sentencia'], ['spectral']),
+      ...each(['s2_presencia', 's2_reflejo', 's2_ocaso'], ['prepareEcho']),
+      ...each(['s2_paso', 's2_errante'], ['shadow']),
     },
     dmg: ['attack'], util: ['shadow'],
   }),
@@ -215,6 +218,10 @@ export const GRID_RIGS: Record<string, GridRig> = {
 };
 
 /** Esfera oscura: una fila de 4 en bucle. Semilla oscura: reposo, detonación y el rayo que las une. */
+export const SHADOW_RIG = {
+  idle: { file: 'iso/units/acechador_shadow_idle.png', cols: 4, ms: 250 },
+  summon: { file: 'iso/units/acechador_shadow_summon.png', cols: 6, ms: 60 },
+} as const;
 export const ORB_RIG = { file: 'iso/units/orbe_grid.png', cols: 4, rows: 1 } as const;
 export const SEED_RIG = { file: 'iso/units/semilla_grid.png', cols: 4, rows: 3, idleRow: 0, blastRow: 1, beamRow: 2 } as const;
 /** ms por fotograma de la detonación de la Semilla y del parpadeo del rayo */
