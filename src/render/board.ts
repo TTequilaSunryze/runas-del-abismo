@@ -1078,10 +1078,14 @@ export class Board {
     const reduced = this.reducedMotion.matches;
     let burstOrder = 0;
     const scheduled = new Set<number>();
+    const stagedHits = new Map<string, number>();
     let movingCast: { unit: number; ready: number } | undefined;
     const track = (cue: ReturnType<RuneTimeline['step']>): void => {
       const result = cue.event;
-      if (result.t === 'damage') this.runeBars.push({ id: result.unit, cue, damage: result.amount, shield: result.absorbed });
+      if (result.t === 'damage') {
+        this.runeBars.push({ id: result.unit, cue, damage: result.amount, shield: result.absorbed });
+        stagedHits.set(key(cue.at), cue.time);
+      }
       else if (result.t === 'heal') this.runeBars.push({ id: result.unit, cue, damage: -result.amount, shield: 0 });
       else if (result.t === 'shield') this.runeBars.push({ id: result.unit, cue, damage: 0, shield: -result.amount });
       else if (result.t === 'resist' && result.shieldLost) this.runeBars.push({ id: result.unit, cue, damage: 0, shield: result.shieldLost });
@@ -1112,25 +1116,34 @@ export class Board {
         if (e.t === 'shield' && e.step) {
           track(this.runeTimeline.step(e, e.step.at, crossingTime(e.unit, e.step.at, e.step.index), reduced));
         }
-        if (e.t === 'runeContact') {
-          const time = e.step ? crossingTime(e.step.unit, e.at, e.step.index)
+        if (e.t === 'runeContact' || (e.t === 'snare' && e.archerAt)) {
+          const at = e.t === 'snare' ? e.archerAt! : e.at;
+          const time = e.t === 'snare' ? Math.max(now0 + late, crossingTime(e.unit, at))
+            : e.kind === 'foxSpread' ? stagedHits.get(key(at)) ?? now0 + late
+            : e.step ? crossingTime(e.step.unit, at, e.step.index)
             : now0 + (e.kind === 'burst' && !reduced ? Math.min(140, burstOrder++ * 35) : 0);
-          track(this.runeTimeline.step(e, e.at, time, reduced));
-          for (const result of e.results) {
+          track(this.runeTimeline.step(e, at, time, reduced));
+          for (const result of e.results ?? []) {
             const target = index + result.index;
             const event = events[target];
             if (!event || scheduled.has(target)) continue;
             scheduled.add(target);
-            track(this.runeTimeline.step(event, result.at, time, reduced));
+            const atlas = e.t === 'runeContact' && e.kind === 'foxSpread' && event.t === 'status' && event.kind === 'burn' ? 'foxFire' : undefined;
+            const cue = this.runeTimeline.step(event, result.at, time, reduced, atlas);
+            if (e.t === 'snare' && event.t === 'damage') cue.hideContact = true;
+            track(cue);
           }
         }
         if (e.t === 'cast' && e.runeVisual && e.from) {
-          if (e.spell === 'p2_paso' || e.spell === 'p2_fantasma') movingCast = { unit: e.unit, ready: this.runeTimeline.cursor(e.unit) };
+          if (e.spell === 'p2_paso' || e.spell === 'p2_fantasma' || e.spell === 'z2_nueve_caminos') {
+            movingCast = { unit: e.unit, ready: this.runeTimeline.cursor(e.unit) };
+          }
           const crossing = e.runeVisual.ballistic?.crossing;
           const ready = Math.max(crossing === undefined ? now0 + walkLate : crossingTime(crossing, e.at), this.walks.get(e.unit)?.end ?? now0);
           const archer = e.runeVisual.ballistic ? c.units.find((unit) => unit.id === e.unit) : undefined;
-          const archeryPose = archer ? (HERO_SHEETS.arquero!.actMs ?? 800) * animMul(archer.kind, 'attack', archer.team === 'enemy') : undefined;
-          const cues = this.runeTimeline.enqueue(e, events, index, now0, ready, reduced, archeryPose);
+          const bodyPose = archer ? (HERO_SHEETS.arquero!.actMs ?? 800) * animMul(archer.kind, 'attack', archer.team === 'enemy')
+            : e.runeVisual.fox ? (HERO_SHEETS.zorro!.actMs ?? 750) * animMul('zorro', 'attack', false) : undefined;
+          const cues = this.runeTimeline.enqueue(e, events, index, now0, ready, reduced, bodyPose);
           for (const result of e.runeVisual.results) scheduled.add(index + result.index);
           for (const cue of cues) track(cue);
         }
@@ -1251,10 +1264,7 @@ export class Board {
       else if (e.t === 'soul') float(e.unit, e.armor ? 'Alma +1 armadura' : 'Alma', '#9ad0e8');
       else if (e.t === 'trap') float(e.unit, '¡Púas!', '#ff8a30');
       else if (e.t === 'stuck') float(e.unit, '¡Atrapado!', '#7fe05a');
-      else if (e.t === 'snare') {
-        if (!contact && e.archerAt) track(this.runeTimeline.step(e, e.archerAt, Math.max(now, crossingTime(e.unit, e.archerAt)), reduced));
-        else float(e.unit, '¡Cepo!', '#d8b060');
-      }
+      else if (e.t === 'snare') float(e.unit, '¡Cepo!', '#d8b060');
       else if (e.t === 'drain') { if (e.mp) float(e.unit, `${e.mp > 0 ? '+' : ''}${e.mp} PM`, '#58a6ff'); if (e.ap) float(e.unit, `${e.ap > 0 ? '+' : ''}${e.ap} PA`, '#f2c14e'); }
       else if (e.t === 'resist') float(e.unit, e.what, '#c8c8d8');
       else if (e.t === 'revive') float(e.unit, '¡Resucita!', '#7fe05a');
@@ -1858,21 +1868,22 @@ export class Board {
       for (const strip of Object.values(SHADOW_RIG)) rigImage(strip.file);
     }
     if (this.runeTimeline.busy) this.runeTimeline.update(now, (launch, start, duration) => {
-      if (reduced || launch.runeVisual?.shadow?.id !== undefined) return;
+      if (reduced || launch.spell === 'z2_nueve_caminos' || launch.runeVisual?.shadow?.id !== undefined) return;
       const arrow = launch.runeVisual?.ballistic?.routes[0];
       const aim = (arrow?.deflections.length ? arrow.points[arrow.deflections[0]!] : arrow?.points.at(-1)) ?? launch.at;
       const dx = aim.x - launch.from!.x, dy = aim.y - launch.from!.y;
       const len = Math.hypot(dx, dy);
       const spell = launch.runeVisual?.shadow?.programmed ? 's2_reflejo' : launch.spell;
-      if (len && !launch.runeVisual?.ballistic && !launch.runeVisual?.shadow?.teleported && spell !== 'a2_transposicion' && spell !== 's2_errante') {
+      if (len && !launch.runeVisual?.ballistic && !launch.runeVisual?.fox && !launch.runeVisual?.shadow?.teleported && spell !== 'a2_transposicion' && spell !== 's2_errante') {
         this.lunge.set(launch.unit, { t0: start, dx: dx / len, dy: dy / len });
       }
       if (dx || launch.runeVisual?.drum) this.faceLeft.set(launch.unit, dx < 0);
-      if (launch.runeVisual?.ballistic) this.facing.set(launch.unit, sheetDir(dx, dy));
+      if (len && (launch.runeVisual?.ballistic || launch.runeVisual?.fox)) this.facing.set(launch.unit, sheetDir(dx, dy));
       const archer = launch.runeVisual?.ballistic ? c.units.find((unit) => unit.id === launch.unit) : undefined;
       const shot = archer && spell !== 'r2_salto';
       this.setAct(launch.unit, { t0: start, anim: shot ? 'attack' : animFor(spell, !!SPELLS[spell]?.dmg),
-        ms: shot ? (HERO_SHEETS.arquero!.actMs ?? 800) * animMul(archer.kind, 'attack', archer.team === 'enemy') : duration, spell });
+        ms: shot ? (HERO_SHEETS.arquero!.actMs ?? 800) * animMul(archer.kind, 'attack', archer.team === 'enemy')
+          : launch.runeVisual?.fox ? (HERO_SHEETS.zorro!.actMs ?? 750) * animMul('zorro', 'attack', false) : duration, spell });
     }, (launch) => playEvents([launch]), (cue, time) => {
       this.applyEvents([cue.event], { at: cue.at, time });
       if (!cue.travel && (cue.event.t !== 'damage' || cue.event.amount > 0 || cue.event.absorbed > 0)) playEvents([cue.event]);

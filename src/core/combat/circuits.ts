@@ -388,7 +388,7 @@ export function captureRuneResults(visual: RuneCastVisual, ev: GameEvent[], inde
   const owned = new Set<number>();
   for (let i = index; i < ev.length; i++) {
     const event = ev[i]!;
-    if (event.t === 'runeContact') for (const result of event.results) owned.add(i + result.index);
+    if (event.t === 'runeContact' || event.t === 'snare') for (const result of event.results ?? []) owned.add(i + result.index);
   }
   for (let i = index; i < ev.length; i++) {
     const e = ev[i]!;
