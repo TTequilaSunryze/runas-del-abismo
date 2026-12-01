@@ -37,6 +37,8 @@ Base auditada: `021653d4939011150097207d801a60996f671c95`. Lectura estática del
 - **Forja.** `roomAction`: recalibra afijo compatible por `30+20*forgeUses`, calor +15; desguaza mochila por 1/2/3/5 Escofinas, calor +10; templa mejora elegible por 3 Escofinas, calor +20. Calor común por visita, techo 120; ≥40 próximo combate ardiente e inmune a quemadura; ≥80 además daño adyacente y +20% vida enemiga. `finishFight` consume sobrecarga. En `noGear` se pierde la fuente ordinaria de equipo para recalibrar/desguazar; quedan meditación, pacto y premios específicos. Una visita puede quedar vacía si no se ahorró. Distinguir `forge`, evento `forja`, `sp_forja` y escena del asentamiento.
 - **Santuario y cofre.** Santuario usa `buildBossOffer`, normalmente hasta 3 elecciones; `agrietado` reduce plazas de mejoras (puede rellenar según lógica de oferta) y cura 20% al entrar. Cofre abierto una vez: 70% `giveReward(elite,1)` + `15+10*z` por héroe; 30% maldición equiprobable y sin premio ordinario: `mimico` −20% vida máxima como daño no letal, `avaro` −25% oro redondeado abajo, `grilletes` −1 PM dos combates, `oxido` −2 daño dos, `guardianes` emboscada, `eclipse` próximo presagio de regeneración. Al entrar en cofre se intenta además `skillOffer` al 35% por héroe rediseñado elegible, incluso si después hay maldición.
 
+**Brecha de eventos rúnicos.** `c_forja_runas` llama a `transformRune`, que solo mira `h.runes` clásico: la opción de reforjar no transforma ninguna runa de habilidad de una partida 2.0 nueva. Fundir y `c_altar_familias` sí pasan por `sacrificeRune`: toma la última habilidad con runa según orden de claves y elige `mod` antes que `tf`; puede conservar la otra. `giveRuneOffer(..., false)` en 2.0 no fuerza común. Costes de algunos eventos se aplican antes de comprobar si hay candidatas; revisar políticas de compensación y textos.
+
 ## 3. Economía por zona
 
 Escenario reproducible, sin simulación: compacto, ascensión 0, sin modificadores, pacto ni presagios económicos; 3 normales, 1 élite y 1 jefe (orden normal, normal, élite, normal, jefe), 1 descanso, 1 tesoro visible, 1 evento y 1 tienda. Excluye gastos, decisiones y recompensas del evento, rechazos, oro inicial y oro alternativo del santuario. Conversión de botín mediante esperanza de `rarityWeights` ponderada por 15/30/55/100, probabilidad 0,75/0,85/0,95/0,95 normal por zona, un intento seguro de élite y dos de jefe. Cofre: 50% de conversión ×70% de éxito, sin valorar el porcentaje perdido por `avaro` ni el oro condicional por inventario lleno. Redondeo a una décima.
@@ -133,7 +135,7 @@ Aprobación pendiente: alcance exacto de retirada del Altar y duración del lega
 
 ## Apéndice — Catálogo de eventos
 
-62 eventos canónicos. `healPct` suma el porcentaje de vida máxima redondeado arriba con tope; `losePct` resta el porcentaje de vida actual redondeado arriba con mínimo 1. El host elige por mayoría; en empate gana el voto del host si está entre las opciones empatadas, o la primera opción permitida. `resolveEvent` registra `result`, llama una sola vez a `apply` y acota la vida. El host puede resolver con votos parciales, incluso sin votos para eventos ordinarios. Los eventos zonales, comunes y arranques G4 evitan IDs ya vistos hasta agotar candidatos; los especiales se seleccionan con probabilidad 35% condicionada a elegibilidad, pesos de `specialWeight` y máximo uno por zona; G4 encadena por banderas. Individual significa elección propia (como descanso), grupal una resolución compartida, mixta votación compartida con aplicación selectiva, billeteras condicionadas o una elección posterior por héroe. Las opciones de abajo mantienen el orden de índice real. Los efectos incluyen el cuerpo de la función para distinguir sus reglas del texto mostrado.
+62 eventos canónicos. `healPct` suma el porcentaje de vida máxima redondeado arriba con tope; `losePct` resta el porcentaje de vida actual redondeado arriba con mínimo 1. El host elige por mayoría; en empate gana el voto del host si está entre las opciones empatadas, o la primera opción permitida. `resolveEvent` registra `result`, llama una sola vez a `apply` y acota la vida. El host puede resolver con votos parciales, incluso sin votos para eventos ordinarios. Los eventos zonales, comunes y arranques G4 evitan IDs ya vistos hasta agotar candidatos; los especiales se seleccionan con probabilidad 35% condicionada a elegibilidad, pesos de `specialWeight` y máximo uno por zona; G4 encadena por banderas. Individual significa elección propia (como descanso), grupal una resolución compartida, mixta votación compartida con aplicación selectiva, billeteras condicionadas o una elección posterior por héroe. Un coste unánime de todo o nada cuenta como grupal si el resto del efecto es común; una entrega limitada por el inventario personal cuenta como mixta. Las opciones de abajo mantienen el orden de índice real. Los efectos incluyen el cuerpo de la función para distinguir sus reglas del texto mostrado.
 
 
 ### Zona 1 (7)
@@ -199,12 +201,12 @@ Aprobación pendiente: alcance exacto de retirada del Altar y duración del lega
 - 0. **Saquearlo**. Cada uno gana una runa común; el próximo combate tiene presagio de Ciénaga. Efecto: `for (const h of run.heroes) giveRuneOffer(run, h, 'event', false); run.nextOmen = 'pantano';`.
 - 1. **Quemarlo**. Todos: +1 de daño. Efecto: `for (const h of run.heroes) { boon(h, 'resPoison', 15); boon(h, 'power', 1); }`.
 
-#### `espiritu` — El Espíritu del Ciervo (mixto)
+#### `espiritu` — El Espíritu del Ciervo (grupal)
 
 - 0. **Seguirlo**. En el combate contra el jefe de esta zona, el espíritu lucha a vuestro lado. Efecto: `run.flags.push(\`espiritu_${run.zone}\`);`.
 - 1. **Cazarlo**. Cada uno gana 50 de oro, pero todos pierden 5% de crítico (mala suerte). Efecto: `for (const h of run.heroes) { h.gold += 50; boon(h, 'crit', -5); }`.
 
-#### `semillas` — Las Semillas Susurrantes (grupal)
+#### `semillas` — Las Semillas Susurrantes (mixto)
 
 - 0. **La semilla del fuego**. Todos ganan un objeto Uncommon o mejor. Efecto: `for (const h of run.heroes) giveReward(run, h, 'combat', 1);`.
 - 1. **La semilla del veneno**. Todos ganan un objeto. Efecto: `for (const h of run.heroes) giveReward(run, h);`.
@@ -224,7 +226,7 @@ Aprobación pendiente: alcance exacto de retirada del Altar y duración del lega
 - 0. **Templar las armas**. Todos: +2 de daño. El calor cuesta el 20% de la vida actual. Efecto: `for (const h of run.heroes) { boon(h, 'power', 2); losePct(h, 0.2); }`.
 - 1. **Reforzar las armaduras**. Todos: +2 de armadura. Efecto: `for (const h of run.heroes) { boon(h, 'armor', 2); boon(h, 'resFire', 15); }`.
 
-#### `superviviente` — El Último Superviviente (grupal)
+#### `superviviente` — El Último Superviviente (mixto)
 
 - 0. **Darle provisiones**. Cada uno paga 20 de oro (si lo tiene). Todos se curan por completo con su ungüento. Efecto: `for (const h of run.heroes) { h.gold = Math.max(0, h.gold - 20); healPct(h, 1); }`.
 - 1. **Aceptar el cofre**. Cada uno gana 50 de oro. Efecto: `for (const h of run.heroes) h.gold += 50;`.
@@ -249,7 +251,7 @@ Aprobación pendiente: alcance exacto de retirada del Altar y duración del lega
 - 0. **Cruzar corriendo**. Todos pierden el 20% de la vida actual, pero ganan +6 de iniciativa. Efecto: `for (const h of run.heroes) { losePct(h, 0.2); boon(h, 'initiative', 6); }`.
 - 1. **Buscar otro camino**. El próximo combate es una emboscada (más enemigos, mejor botín). Efecto: `run.ambush = true;`.
 
-#### `trono_ceniza` — El Trono de Ceniza (grupal)
+#### `trono_ceniza` — El Trono de Ceniza (mixto)
 
 - 0. **Sentarse**. Cada uno gana un objeto Rare o mejor, pero todos pierden -10 de vida máxima. Efecto: `for (const h of run.heroes) { boon(h, 'hp', -10); giveReward(run, h, 'combat', 2); }`.
 - 1. **Saquear sus joyas**. Cada uno gana 60 de oro. Efecto: `for (const h of run.heroes) h.gold += 60;`.
@@ -273,7 +275,7 @@ Aprobación pendiente: alcance exacto de retirada del Altar y duración del lega
 - 0. **Liberarlo**. Un aliado lucha con vosotros hasta el final de la zona. Efecto: `addAlly(run, 'caido');`.
 - 1. **Tomar sus pertenencias**. Cada uno gana 70 de oro. Efecto: `for (const h of run.heroes) h.gold += 70;`.
 
-#### `hambre` — El Hambre (grupal)
+#### `hambre` — El Hambre (mixto)
 
 - 0. **Alimentarla**. Cada uno pierde 30 de oro (si tiene) y gana +20 de vida máxima. Efecto: `for (const h of run.heroes) { h.gold = Math.max(0, h.gold - 30); boon(h, 'hp', 20); h.hp += 20; }`.
 - 1. **Huir**. El próximo combate es una emboscada (más enemigos, mejor botín). Efecto: `run.ambush = true;`.
@@ -312,17 +314,17 @@ Aprobación pendiente: alcance exacto de retirada del Altar y duración del lega
 - 0. **Escuchar al eco**. Cada uno gana 2 Escofinas de Eco Efecto: `for (const h of run.heroes) h.escofinas = (h.escofinas ?? 0) + 2;`.
 - 1. **Arrancar su arma**. Cada uno: pierde el 10% de su vida actual. Gana un objeto Uncommon o mejor Efecto: `const t = itemNames(run, (h) => { losePct(h, 0.1); return giveReward(run, h, 'combat', 1); });`.
 
-#### `c_ojos_gema` — La Estatua de Ojos de Gema (mixto)
+#### `c_ojos_gema` — La Estatua de Ojos de Gema (grupal)
 
 - 0. **Arrancar las gemas**. Cada uno: +120 de oro, pero el próximo combate llega con un presagio Efecto: `for (const h of run.heroes) h.gold += 120; run.nextOmen = pick(run, OMENS).id;`.
 - 1. **Dejar una ofrenda**. Todos: +8 de vida máxima y recuperan un 10% de vida Efecto: `for (const h of run.heroes) { boon(h, 'hp', 8); h.hp += 8; healPct(h, 0.1); }`.
 
-#### `c_explorador` — El Explorador Perdido (grupal)
+#### `c_explorador` — El Explorador Perdido (mixto)
 
 - 0. **Registrar su mochila**. Cada uno: +40 de oro y una Bomba de humo para el combate Efecto: `for (const h of run.heroes) { h.gold += 40; addConsumable(h, 'c_humo'); }`.
 - 1. **Darle sepultura**. Todos recuperan un 15% de vida y ganan +2 de iniciativa Efecto: `for (const h of run.heroes) { healPct(h, 0.15); boon(h, 'initiative', 2); }`.
 
-#### `c_hongos` — Los Hongos de Luz (grupal)
+#### `c_hongos` — Los Hongos de Luz (mixto)
 
 - 0. **Comérselos**. Todos: a la suerte. Puede curar un 40% de vida o costar un 15% Efecto: `const ok = rand(run) < 0.6; for (const h of run.heroes) (ok ? healPct(h, 0.4) : losePct(h, 0.15));`.
 - 1. **Recoger esporas**. Cada uno gana una Bomba de fuego para el combate Efecto: `for (const h of run.heroes) addConsumable(h, 'c_fuego');`.
@@ -332,12 +334,12 @@ Aprobación pendiente: alcance exacto de retirada del Altar y duración del lega
 - 0. **Romper las cadenas**. Cada uno: pierde el 20% de su vida actual. Gana un objeto Rare o mejor Efecto: `const t = itemNames(run, (h) => { losePct(h, 0.2); return giveReward(run, h, 'elite', 2); });`.
 - 1. **Forzar la cerradura**. Cada uno gana un objeto aleatorio Efecto: `const t = itemNames(run, (h) => giveReward(run, h, 'combat'));`.
 
-#### `c_grieta` — La Grieta que Susurra (mixto)
+#### `c_grieta` — La Grieta que Susurra (grupal)
 
 - 0. **Asomarse**. Todos: +5% de crítico, pero pierden el 10% de su vida actual Efecto: `for (const h of run.heroes) { boon(h, 'crit', 5); losePct(h, 0.1); }`.
 - 1. **Sellarla con piedras**. Todos: +1 de armadura Efecto: `for (const h of run.heroes) boon(h, 'armor', 1);`.
 
-#### `c_campamento` — El Campamento Abandonado (mixto)
+#### `c_campamento` — El Campamento Abandonado (grupal)
 
 - 0. **Descansar un rato**. Todos recuperan un 25% de vida Efecto: `for (const h of run.heroes) healPct(h, 0.25);`.
 - 1. **Saquear el campamento**. Cada uno: +70 de oro Efecto: `for (const h of run.heroes) h.gold += 70;`.
@@ -366,7 +368,7 @@ Selección: `special` `'especial'`.
 - 1. **Venderle vida**. Todos: −10 de vida máxima hasta el final y +150 de oro. Efecto: `each(run, (h) => { boon(h, 'hp', -10); h.gold += 150; });`.
 - 2. **Seguir el camino**. No ocurre nada.
 
-#### `sp_altar` — El Altar Olvidado (mixto)
+#### `sp_altar` — El Altar Olvidado (grupal)
 
 Selección: `special` `'especial'`.
 
@@ -389,7 +391,7 @@ Selección: `zones` `[1, 2, 3]`, `special` `'raro'`.
 - 1. **Guiarle hacia la salida**. Todos recuperan un 25% de vida y ganan 40 de oro. Efecto: `each(run, (h) => { healPct(h, 0.25); h.gold += 40; });`.
 - 2. **Apartarse**. No ocurre nada.
 
-#### `sp_eco` — Eco de una Expedición Perdida (mixto)
+#### `sp_eco` — Eco de una Expedición Perdida (grupal)
 
 Selección: `zones` `[0, 1, 2]`, `special` `'raro'`.
 
@@ -404,7 +406,7 @@ Selección: `zones` `[1, 2, 3]`, `special` `'especial'`.
 - 1. **Templar con oro**. Quien tenga 100 de oro paga 100 y recibe un objeto raro o mejor. Efecto: `let n = 0; each(run, (h) => { if (h.gold >= 100) { h.gold -= 100; giveReward(run, h, 'elite', 1); n++; } });`.
 - 2. **No tocarla**. No ocurre nada.
 
-#### `sp_destinos` — El Santuario de Dos Destinos (mixto)
+#### `sp_destinos` — El Santuario de Dos Destinos (grupal)
 
 Selección: `special` `'especial'`.
 
@@ -418,7 +420,7 @@ Selección: `special` `'raro'`.
 - 0. **Arrancar el estandarte**. El próximo combate es una emboscada (+2 enemigos). Si lo ganáis, cada uno recibe una runa rara. Efecto: `run.ambush = true; if (!run.flags.includes('g2_desafio')) run.flags.push('g2_desafio');`.
 - 1. **Dejarlo en pie**. No ocurre nada.
 
-#### `sp_anomalia` — Anomalía Rúnica (mixto)
+#### `sp_anomalia` — Anomalía Rúnica (grupal)
 
 Selección: `special` `'especial'`.
 
