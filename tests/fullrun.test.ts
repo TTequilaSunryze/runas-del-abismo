@@ -27,7 +27,6 @@ function playRun(run: RunState, step: (ev: GameEvent[]) => void): number {
     }
     if (run.phase === 'room') {
       const r = run.room!;
-      if (r.kind === 'altar' && !r.result) for (const h of run.heroes) metaAction(run, h.owner, { a: 'room', op: 'pact', idx: 0 });
       if (r.kind === 'chest') metaAction(run, run.heroes[0]!.owner, { a: 'room', op: 'open' });
       if (r.kind === 'rest') for (const h of run.heroes) metaAction(run, h.owner, { a: 'room', op: 'rest', idx: 0 });
       step([]); leaveNode(run); step([]);
@@ -64,7 +63,7 @@ describe('Fase E · expedición completa hasta el jefe del Abismo (2 jugadores)'
   });
 
   it('recorre las 4 zonas, registra el Archivo de cada uno sin alterar la partida y conserva el progreso antiguo', () => {
-    const run = newRun('FULL', 21, P, { abyss: true });
+    const run = newRun('FULL', 21, P, { abyss: true, asc: 1 });
     expect(lastZone(run)).toBe(3);
     let mutated = 0;
     const n = playRun(run, (ev) => {
@@ -86,8 +85,8 @@ describe('Fase E · expedición completa hasta el jefe del Abismo (2 jugadores)'
       expect(chronicleState(m, 'stories', `clase_${id === 'a' ? 'arquero' : 'zorro'}`)).toBe('completed');
       expect(Object.keys(m.archive!.bestiary).length).toBeGreaterThan(10);
       expect(Object.values(m.archive!.bestiary).every((e) => e.lv >= 2)).toBe(true);
-      expect(m.archive!.atlas.pacts[run.pact!]).toBeTruthy();
-      // prueba de clase: ganada con pacto
+      expect(m.archive!.atlas.pacts).toEqual({});
+      // prueba de clase: ganada en Ascensión
       expect(specialRows(m).find((r) => r.def.id === `class_${id === 'a' ? 'arquero' : 'zorro'}`)!.completed).toBe(true);
       expect(archiveTotal().pct).toBeGreaterThan(0);
     });

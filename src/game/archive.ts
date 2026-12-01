@@ -181,7 +181,7 @@ export function recordArchive(run: RunState | null, myId: string, events: readon
       atlas('events', run.event.id, 'unlocked', `${id}:${run.zone}:${run.step}`);
       if (run.event.result) { atlas('events', run.event.id, 'explored', `${id}:${run.zone}:${run.step}`); contract({ t: 'atlas', cat: 'events', key: `${id}:ev:${run.zone}:${run.step}` }); }
     }
-    if (run.phase === 'won') { changed = registerSpecial(m, { t: 'won', cls: me.cls, pact: run.pact ?? null }) || changed; chron('stories', 'final_victoria', 1, id); chron('stories', `clase_${me.cls}`, 2, `${id}:won`); }
+    if (run.phase === 'won') { changed = registerSpecial(m, { t: 'won', cls: me.cls, pact: run.pact ?? null, asc: run.asc }) || changed; chron('stories', 'final_victoria', 1, id); chron('stories', `clase_${me.cls}`, 2, `${id}:won`); }
     if (run.phase === 'lost') chron('stories', 'final_derrota', 1, id);
     if (run.flags.includes('lore_eco')) chron('stories', 'eco_perdido', 1, id);
 
@@ -242,7 +242,7 @@ export function recordArchive(run: RunState | null, myId: string, events: readon
           atlas('zones', `z${snap.zone + 1}`, 'explored', `${id}:${snap.zone}`);
           contract({ t: 'atlas', cat: 'zones', key: `${id}:boss:${snap.zone}` });
           const boss = ZONES[snap.zone]?.bosses[run.bossPick[snap.zone] ?? 0]?.id;
-          if (boss) changed = registerSpecial(m, { t: 'boss', boss, downs: a.cur.down ?? 0, rounds: snap.round, pact: run.pact ?? null }) || changed;
+          if (boss) changed = registerSpecial(m, { t: 'boss', boss, downs: a.cur.down ?? 0, rounds: snap.round, pact: run.pact ?? null, asc: run.asc }) || changed;
           chron('stories', `zona_${snap.zone + 1}`, 2, `${id}:${snap.zone}:boss`);
           if (run.pact) atlas('pacts', run.pact, 'explored', `${id}:${snap.zone}`);
         }

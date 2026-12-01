@@ -10,10 +10,11 @@ import { emptyContracts, type SpecialRecord, type SpecialType } from './contract
 import { FRAMES, TITLES, emptyCosmetics, frameDef, titleName } from './cosmetics';
 import type { Meta } from './meta';
 
-export type BossCondition = 'flawless' | 'fast' | 'pact';
+export type BossCondition = 'flawless' | 'fast' | 'ascension';
+const TRIAL_ASCENSION = 1;
 /** Rondas máximas para el desafío «rápido» de jefe (a validar con partidas reales). */
 export const BOSS_FAST_ROUNDS = 8;
-export const CONDITION_TEXT: Record<BossCondition, string> = { flawless: 'sin que caiga ningún héroe', fast: `en ${BOSS_FAST_ROUNDS} rondas o menos`, pact: 'con un pacto activo' };
+export const CONDITION_TEXT: Record<BossCondition, string> = { flawless: 'sin que caiga ningún héroe', fast: `en ${BOSS_FAST_ROUNDS} rondas o menos`, ascension: `en Ascensión ${TRIAL_ASCENSION} o superior` };
 
 export interface SpecialReward { kind: 'title' | 'frame'; id: string }
 export interface SpecialDef {
@@ -31,16 +32,16 @@ export const SPECIAL_TYPE_NAME: Record<SpecialType, string> = { boss_challenge: 
 // ---------- catálogo (derivado del contenido: jefes de cada zona, clases jugables, catálogos del Archivo) ----------
 const BOSS_PLAN: Array<[BossCondition, SpecialReward]> = [
   ['flawless', { kind: 'frame', id: 'hueso' }], ['fast', { kind: 'title', id: 'veloz' }],
-  ['pact', { kind: 'frame', id: 'raiz' }], ['flawless', { kind: 'title', id: 'intocable' }],
-  ['fast', { kind: 'frame', id: 'ceniza' }], ['pact', { kind: 'title', id: 'pactista' }],
-  ['flawless', { kind: 'frame', id: 'abisal' }], ['pact', { kind: 'title', id: 'cazajefes' }],
+  ['ascension', { kind: 'frame', id: 'raiz' }], ['flawless', { kind: 'title', id: 'intocable' }],
+  ['fast', { kind: 'frame', id: 'ceniza' }], ['ascension', { kind: 'title', id: 'pactista' }],
+  ['flawless', { kind: 'frame', id: 'abisal' }], ['ascension', { kind: 'title', id: 'cazajefes' }],
 ];
 const bossChallenges: SpecialDef[] = ZONES.flatMap((z) => z.bosses.map((b) => b.id)).slice(0, BOSS_PLAN.length).map((boss, i) => {
   const [condition, reward] = BOSS_PLAN[i]!, name = ENEMIES[boss]?.name ?? boss;
-  return { id: `boss_${boss}`, type: 'boss_challenge', title: `${name}, ${condition === 'fast' ? 'a contrarreloj' : condition === 'pact' ? 'bajo pacto' : 'sin bajas'}`, description: `Derrota a ${name} ${CONDITION_TEXT[condition]}.`, requiredCount: 1, reward, boss, condition };
+  return { id: `boss_${boss}`, type: 'boss_challenge', title: `${name}, ${condition === 'fast' ? 'a contrarreloj' : condition === 'ascension' ? 'en ascensión' : 'sin bajas'}`, description: `Derrota a ${name} ${CONDITION_TEXT[condition]}.`, requiredCount: 1, reward, boss, condition };
 });
 const classTrials: SpecialDef[] = PLAYABLE.filter((c) => TITLES.some((t) => t.id === `leyenda_${c}`)).map((c) => ({
-  id: `class_${c}`, type: 'class_mastery', title: `Prueba: ${CLASSES[c].name}`, description: `Gana una expedición completa con ${CLASSES[c].name} y un pacto activo.`, requiredCount: 1, reward: { kind: 'title', id: `leyenda_${c}` }, cls: c,
+  id: `class_${c}`, type: 'class_mastery', title: `Prueba: ${CLASSES[c].name}`, description: `Gana una expedición completa con ${CLASSES[c].name} en Ascensión ${TRIAL_ASCENSION} o superior.`, requiredCount: 1, reward: { kind: 'title', id: `leyenda_${c}` }, cls: c,
 }));
 const collections = (): SpecialDef[] => [
   { id: 'col_bestiary', type: 'collection_milestone', title: 'Bestiario completo', description: 'Descubre todas las criaturas del Bestiario.', requiredCount: completion('bestiary').total, reward: { kind: 'title', id: 'bestiario' } },
@@ -75,12 +76,17 @@ function advance(meta: Pick<Meta, 'contracts'>, def: SpecialDef, value: number):
 
 /** Acontecimientos que validan desafíos: un jefe derrotado (con sus condiciones) o una expedición ganada. */
 export type SpecialEvent =
-  | { t: 'boss'; boss: string; downs: number; rounds: number; pact: string | null }
-  | { t: 'won'; cls: string; pact: string | null };
+  | { t: 'boss'; boss: string; downs: number; rounds: number; pact: string | null; asc?: number }
+  | { t: 'won'; cls: string; pact: string | null; asc?: number };
+
+/** Los pactos ya sellados también conservan su crédito en los contratos históricos. */
+function trialMet(e: SpecialEvent): boolean {
+  return (e.asc ?? 0) >= TRIAL_ASCENSION || PACTS.some((p) => p.id === e.pact);
+}
 
 /** Comprueba si un jefe derrotado cumple su condición. */
 export function bossConditionMet(c: BossCondition, e: Extract<SpecialEvent, { t: 'boss' }>): boolean {
-  return c === 'flawless' ? e.downs === 0 : c === 'fast' ? e.rounds <= BOSS_FAST_ROUNDS : !!e.pact && PACTS.some((p) => p.id === e.pact);
+  return c === 'flawless' ? e.downs === 0 : c === 'fast' ? e.rounds <= BOSS_FAST_ROUNDS : trialMet(e);
 }
 
 /** Registra un acontecimiento de desafío. Idempotente: un especial completado no cambia. */
@@ -88,7 +94,7 @@ export function registerSpecial(meta: Pick<Meta, 'contracts'>, e: SpecialEvent):
   let changed = false;
   for (const d of SPECIALS()) {
     if (e.t === 'boss' && d.type === 'boss_challenge' && d.boss === e.boss && bossConditionMet(d.condition!, e)) changed = advance(meta, d, 1) || changed;
-    if (e.t === 'won' && d.type === 'class_mastery' && d.cls === e.cls && !!e.pact && PACTS.some((p) => p.id === e.pact)) changed = advance(meta, d, 1) || changed;
+    if (e.t === 'won' && d.type === 'class_mastery' && d.cls === e.cls && trialMet(e)) changed = advance(meta, d, 1) || changed;
   }
   return changed;
 }

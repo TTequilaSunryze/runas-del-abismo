@@ -44,8 +44,8 @@ describe('Fase D · validación de desafíos', () => {
     expect(meta().contracts!.special![d.id]).toEqual({ progress: 1, completed: true, claimed: false });
     expect(registerSpecial(meta(), { t: 'boss', boss: boss0, downs: 0, rounds: 30, pact: null })).toBe(false);
   });
-  it('condiciones rápida y de pacto', () => {
-    const fast = SPECIALS().find((s) => s.condition === 'fast')!, pact = SPECIALS().find((s) => s.condition === 'pact')!;
+  it('condiciones rápida, de ascensión y crédito histórico', () => {
+    const fast = SPECIALS().find((s) => s.condition === 'fast')!, pact = SPECIALS().find((s) => s.condition === 'ascension')!;
     registerSpecial(meta(), { t: 'boss', boss: fast.boss!, downs: 2, rounds: BOSS_FAST_ROUNDS + 1, pact: null });
     expect(meta().contracts!.special?.[fast.id]?.completed ?? false).toBe(false);
     registerSpecial(meta(), { t: 'boss', boss: fast.boss!, downs: 2, rounds: BOSS_FAST_ROUNDS, pact: null });

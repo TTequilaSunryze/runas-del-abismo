@@ -1,4 +1,4 @@
-// Pactos Mayores: una regla que cambia toda la mazmorra. Se vota en el Altar al empezar la partida.
+// Catálogo histórico de Pactos Mayores y reglas compartidas de salas.
 import type { Stats } from '../core/items/items';
 
 export interface PactDef {

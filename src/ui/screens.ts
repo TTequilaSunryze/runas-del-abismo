@@ -20,7 +20,7 @@ import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
 import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
 import { shopWindow } from './shopview';
 import { runeOfferRow } from './runes';
-import { CHEST_CURSE_CHANCE, HEAT, HEAT_HOT, HEAT_MAX, HEAT_OVERLOAD, HONE_COST, SCRAP_YIELD, curseOf, heatTier, pactOf, recalibratePrice } from '../content/pacts';
+import { CHEST_CURSE_CHANCE, HEAT, HEAT_HOT, HEAT_MAX, HEAT_OVERLOAD, HONE_COST, SCRAP_YIELD, curseOf, heatTier, recalibratePrice } from '../content/pacts';
 import { REST_OPTIONS, itemByRef, recalStats, restHeal, restText } from '../game/rooms';
 import { altarScene, chestScene, forgeScene, restScene, shrineScene } from './scenes';
 import { refugeScene } from './refuge';
@@ -193,7 +193,7 @@ function archiveExtra(): string {
     const body = secretLocked ? `<div class="sm dim">${esc(r.hint ?? 'Un secreto por descubrir.')}</div>` : st === 'locked' ? '<div class="sm">Aún no la has descubierto.</div>' : `<div class="sm">${esc(r.text)}</div>`;
     return `<div class="lootcard ${st === 'completed' ? 'r3' : st === 'discovered' ? 'r1' : 'off'}" data-act="arcopen" data-id="${sub}:${r.id}"><div class="row"><div class="grow"><b>${shown ? esc(r.name) : '???'}</b><div class="pill sm">${st === 'locked' ? '🔒 ' : ''}${CHRONICLE_STATE_NAME[st]}</div></div></div>${r.cat === 'milestones' || r.goal > 1 ? mbar(e?.progress ?? 0, r.goal) : ''}${open || st === 'locked' || r.cat !== 'stories' ? body : ''}</div>`;
   });
-  return `${archiveHeader(atlas ? 'El mapa de lo que has encontrado: zonas, eventos, pactos y presagios.' : 'Historias que se desvelan al jugar, secretos de combate y hitos de tu colección.')}<div class="row sm">${subTabs}</div><div class="cards c3">${cards.join('')}</div></div>`;
+  return `${archiveHeader(atlas ? 'El mapa de lo que has encontrado: zonas, eventos, presagios y registros históricos.' : 'Historias que se desvelan al jugar, secretos de combate y hitos de tu colección.')}<div class="row sm">${subTabs}</div><div class="cards c3">${cards.join('')}</div></div>`;
 }
 
 /** Archivo del Abismo: Bestiario, Grimorio y Reliquias con filtros, progreso y fichas (lo no descubierto sale bloqueado). */
@@ -258,7 +258,7 @@ function settlementPanel(): string {
       <h3>Entre una expedición y la siguiente</h3>
       <div class="cards c2">
         <div><b>⚒️ La Forja</b><p class="sm dim">Los herreros trabajan con materiales recuperados. Sus servicios se encuentran en las salas de expedición.</p></div>
-        <div><b>🕯️ El Santuario</b><p class="sm dim">Un lugar de recogimiento levantado junto a la entrada. Sus altares y bendiciones aparecen durante las expediciones.</p></div>
+        <div><b>🕯️ El Santuario</b><p class="sm dim">Un lugar de recogimiento levantado junto a la entrada. En las expediciones, los santuarios ofrecen mejoras para tus hechizos.</p></div>
       </div>
       <div class="row"><button data-act="htab" data-id="salon">Visitar el Salón de héroes</button><button data-act="htab" data-id="jugar">Preparar una expedición</button></div>
     </div>`;
@@ -613,7 +613,7 @@ export function mapScreen(): void {
   ${run.allies.length ? `<div class="panel sm">🤝 Os acompañan: ${run.allies.map((a) => `<b>${esc(ALLIES[a]?.name ?? a)}</b>`).join(', ')} <span class="dim">(hasta el final de la zona)</span></div>` : ''}
   ${run.nextOmen ? `<div class="panel sm">Próximo combate: ${OMENS.find((o) => o.id === run.nextOmen)?.icon} <b>${esc(OMENS.find((o) => o.id === run.nextOmen)?.name ?? '')}</b></div>` : ''}
   ${blessingBar(run)}
-  ${run.zoneClear ? `<div class="panel note zoneclear"><h3>👑 Zona ${run.zone + 1} superada</h3><div class="sm">Elegid primero la runa del jefe. Al descender, la Sala de los Pactos os espera con vuestra bendición.</div>${advanceBar(run, `Descender a la Zona ${run.zone + 2} →`)}</div>` : ''}
+  ${run.zoneClear ? `<div class="panel note zoneclear"><h3>👑 Zona ${run.zone + 1} superada</h3><div class="sm">Elegid primero la runa del jefe. Al descender, podréis elegir vuestra recompensa del jefe.</div>${advanceBar(run, `Descender a la Zona ${run.zone + 2} →`)}</div>` : ''}
   <div class="lbl">Zona ${run.zone + 1}/${lastZone(run) + 1} · Sala ${run.step + 1} de ${run.map.length} · ${run.heroes.length > 1 ? 'votad a dónde queréis ir: cuando votéis todos, el grupo va a la más votada (en empate, la del anfitrión)' : 'pulsa en el mapa a dónde vas'}</div>
   ${mapSvg(run, true)}
   ${run.heroes.length > 1 ? voteRow(run) : ''}
@@ -711,7 +711,7 @@ export function endScreen(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Salas especiales (v14): Altar, Forja, Cofre y Descanso
+// Salas especiales de la expedición
 // ---------------------------------------------------------------------------
 /**
  * Sala como escenario: el fondo ilustrado (o la escena dibujada, si la sala no tiene ilustración propia) manda; título y texto
@@ -740,16 +740,7 @@ export function roomScreen(): void {
   const s = ui.session!, run = s.run!, r = run.room!;
   const h = mine(run);
   if (r.kind === 'altar') {
-    const pacts = r.pacts.map((id) => pactOf(id)!).filter(Boolean);
-    const voters = (i: number): string => run.heroes.filter((x) => r.votes[x.owner] === i).map((x) => esc(x.name)).join(', ');
-    const chosen = pactOf(run.pact);
-    const inner = r.result
-      ? `<div class="evresult">${chosen ? `<div class="pactseal">${chosen.icon}</div>` : ''}<b>${esc(r.result)}</b></div>${chosen ? `<div class="evopts one"><div class="raw evcard on"><b>${chosen.icon} ${esc(chosen.name)}</b><ul><li class="up">${esc(chosen.boon)}</li><li class="down">${esc(chosen.bane)}</li></ul><span class="votes">Dura toda la partida</span></div></div>` : ''}${advanceBar(run, 'Descender a la mazmorra →')}`
-      : `<div class="dim sm evhint">Pacto Mayor: decide la mayoría y cambia las reglas de toda la partida. En empate decide el anfitrión.</div>
-      <div class="evopts">${pacts.map((p, i) => `<button class="raw evcard pactcard ${r.votes[ui.myId] === i ? 'on' : ''}" data-act="pact" data-id="${i}" ${h ? '' : 'disabled'}><b>${p.icon} ${esc(p.name)}</b><ul><li class="up">${esc(p.boon)}</li><li class="down">${esc(p.bane)}</li></ul>${run.heroes.length > 1 ? `<span class="votes">${voters(i) ? `🗳️ ${voters(i)}` : 'Sin votos'}</span>` : ''}</button>`).join('')}</div>
-      <div class="row">${s.isHost ? `<button data-act="seal" ${Object.keys(r.votes).length ? '' : 'disabled'}>Sellar el pacto ya</button>` : '<span class="dim sm">Votad todos para sellarlo.</span>'}</div>`;
-    frame(run, roomWin('', 'El Altar de los Pactos',
-      pacts.length ? 'Antes de bajar, la piedra exige un precio. Dos pactos arden sobre el altar: elegid uno y la mazmorra entera obedecerá sus reglas.' : '', inner, 'altarwin') + pendingRows(run));
+    frame(run, roomWin('', 'Entrada histórica', '', advanceBar(run, 'Ir al mapa →'), 'restwin') + pendingRows(run));
     return;
   }
   if (r.kind === 'chest') {
@@ -775,15 +766,15 @@ export function roomScreen(): void {
     return;
   }
   if (r.kind === 'blessing') {
-    // Sala de los Pactos: la recompensa del jefe vencido, al empezar la zona nueva. Cada uno elige su bendición
+    // Sala de recompensas: la recompensa del jefe vencido, al empezar la zona nueva. Cada uno elige su bendición
     const waiting = (x: HeroSave): boolean => !!(x.boonOffer || x.bossOffer || x.evoOffer?.length);
     const status = run.heroes.map((x) => `<span class="pill sm ${waiting(x) ? 'dim' : 'good'}">${waiting(x) ? '⏳' : '✔'} ${esc(x.name)}</span>`).join(' ');
     const chosen = h ? h.boons.filter((b) => BLESSINGS[b]).slice(-1)[0] : undefined;
     const inner = `${h?.evoOffer?.length ? evolutionRow(run) : h?.boonOffer ? `<div class="dim sm evhint">Elige una de las tres: dura toda la expedición.</div>${blessingOptions(h)}`
-      : h?.bossOffer ? `<div class="dim sm evhint">Ya tienes todas las bendiciones de tu clase: elige una mejora para uno de tus hechizos.</div>${shrineOptions(h)}`
-      : `<div class="evresult"><b>${h ? (chosen ? `${BLESSINGS[chosen]!.icon} ${esc(BLESSINGS[chosen]!.name)}: la llama del altar ya arde en ti.` : 'La llama del altar ya arde en ti.') : 'Estás mirando la Sala de los Pactos.'}</b></div>`}
+      : h?.bossOffer ? `<div class="dim sm evhint">Elige una recompensa para tu héroe.</div>${shrineOptions(h)}`
+      : `<div class="evresult"><b>${h ? (chosen ? `${BLESSINGS[chosen]!.icon} ${esc(BLESSINGS[chosen]!.name)} ya forma parte de tu expedición.` : 'Ya has elegido tu recompensa.') : 'Estás mirando la Sala de recompensas.'}</b></div>`}
       ${run.heroes.length > 1 ? `<div class="row">${status}</div>` : ''}${advanceBar(run, `Adentrarse en la Zona ${run.zone + 1} →`)}`;
-    frame(run, roomWin('', 'La Sala de los Pactos', `El guardián de la zona anterior ha caído. Antes de seguir bajando, el altar os ofrece su fuego: cada uno elige la bendición que le acompañará en ${esc(zoneOf(run).name)}.`, inner, 'restwin blesswin') + roomExtras(run));
+    frame(run, roomWin('', 'La Sala de recompensas', `El guardián de la zona anterior ha caído. Cada héroe elige su recompensa antes de adentrarse en ${esc(zoneOf(run).name)}.`, inner, 'restwin blesswin') + roomExtras(run));
     return;
   }
   if (r.kind === 'rest') {

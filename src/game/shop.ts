@@ -121,7 +121,7 @@ function build(): ShopItem[] {
   for (const [id, name, rarity, price, req] of themes) out.push(it({ id: `theme_${id}`, name: `Tema: ${name}`, desc: 'Colores y fondo del Archivo. No cambia lo que se muestra.', cat: 'theme', rarity, price, cls: null, ref: id, art: 'css', ...(req ? { req } : {}) }));
   const cards: Array<[string, string, Rarity, number | null, Req?]> = [['hueso', 'Fichas de hueso', 'uncommon', 150], ['oro', 'Fichas doradas', 'rare', 420], ['bestia', 'Fichas del bestiólogo', 'rare', null, { k: 'chronicle', cat: 'milestones', id: 'bestiary_50', state: 'completed' }]];
   for (const [id, name, rarity, price, req] of cards) out.push(it({ id: `card_${id}`, name, desc: 'Borde de las fichas del Archivo.', cat: 'card', rarity, price, cls: null, ref: id, art: 'css', ...(req ? { req } : {}) }));
-  const bgs: Array<[string, string, number]> = [['altar', 'El Altar de los Pactos', 150], ['forja', 'La Forja', 150], ['cofre', 'El cofre', 200], ['descanso', 'La hoguera', 200], ['santuario', 'El santuario', 250]];
+  const bgs: Array<[string, string, number]> = [['altar', 'La Cámara del Cristal', 150], ['forja', 'La Forja', 150], ['cofre', 'El cofre', 200], ['descanso', 'La hoguera', 200], ['santuario', 'El santuario', 250]];
   for (const [id, name, price] of bgs) out.push(it({ id: `bg_${id}`, name: `Ilustración: ${name}`, desc: 'Ilustración del juego en la cabecera del Archivo.', cat: 'bg', rarity: 'uncommon', price, cls: null, ref: id, art: 'scene' }));
 
   // kits visuales: las dos variantes de la clase, el Halo de escarcha y las Espadas cruzadas, con descuento

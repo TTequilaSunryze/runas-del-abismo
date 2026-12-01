@@ -26,11 +26,11 @@ export const ATLAS: Record<AtlasCat, AtlasRef[]> = {
   omens: OMENS.map((o) => ({ id: o.id, cat: 'omens', name: o.name, icon: o.icon, text: o.text })),
   mods: DAILY_MODS.map((m) => ({ id: m.id, cat: 'mods', name: m.name, icon: ['', '🟢', '🟡', '🔴'][m.tier ?? 2]!, text: m.text })),
 };
-export const ATLAS_NAME: Record<AtlasCat, string> = { zones: 'Zonas', events: 'Eventos', pacts: 'Pactos', omens: 'Presagios', mods: 'Modificadores' };
+export const ATLAS_NAME: Record<AtlasCat, string> = { zones: 'Zonas', events: 'Eventos', pacts: 'Pactos históricos', omens: 'Presagios', mods: 'Modificadores' };
 export const ATLAS_STATE_NAME: Record<AtlasState, string> = { unlocked: 'Desbloqueado', explored: 'Explorado', mastered: 'Dominado' };
 /** Qué significa «completar» una entrada, por categoría (para mostrarlo en las fichas). */
 export const ATLAS_DONE_TEXT: Record<AtlasCat, string> = {
-  zones: 'derrotar a su jefe', events: 'resolver el evento', pacts: 'derrotar a un jefe con el pacto activo', omens: 'ganar un combate bajo el presagio', mods: 'ganar una expedición con el modificador activo',
+  zones: 'derrotar a su jefe', events: 'resolver el evento', pacts: 'derrotar a un jefe con el pacto ya sellado en una expedición histórica', omens: 'ganar un combate bajo el presagio', mods: 'ganar una expedición con el modificador activo',
 };
 
 export type ChronicleRef = { id: string; cat: ChronicleCat; name: string; text: string; goal: number; hint?: string };
