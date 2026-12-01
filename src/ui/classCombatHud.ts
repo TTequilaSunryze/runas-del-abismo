@@ -1,3 +1,4 @@
+import { PRISON_SOUL_FILE, soulRow } from '../render/prisonFx';
 import { aimConditions } from '../render/targeting';
 import { ALCHEMY_NAMES, alchemyEffect, compatible, isAlchemist } from '../core/combat/alchemy';
 import { isBallistic, shotPlan, shotRange } from '../core/combat/ballistics';
@@ -9,7 +10,7 @@ import { apCost, castProblem, essenceNeed, scytheBonus, SOUL_ARMOR, SOULS_PER_AR
 import { alive, dist, lineCells, unitAt } from '../core/combat/grid';
 import { marksOf } from '../core/combat/marks';
 import { SPELLS } from '../core/classes/spells';
-import type { CombatState, Pos, Unit } from '../core/state';
+import type { CombatState, Pos, SoulKind, Unit } from '../core/state';
 import { esc, tip } from './ctx';
 import { spellIcon } from './icons';
 
@@ -67,11 +68,16 @@ function prisonHud(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
   const choice = board.tactical.soul;
   const def = board.sel ? spellOf(me,board.sel) : undefined;
   const canPick = myTurn && !!def && ['k2_inicial','k2_liberacion','k2_prision','k2_cadena','k2_siega'].includes(def.id);
-  const art = (kind: string) => `<img width="26" height="26" src="${import.meta.env.BASE_URL}icons/carcelero2/${kind}.png" alt="">`;
+  const art = (kind: SoulKind) => `<span class="prison-soul-art" data-soul="${kind}" aria-hidden="true"
+    style="--soul-row:${soulRow(kind)*50}%;--soul-file:url('${import.meta.env.BASE_URL}${PRISON_SOUL_FILE}')"></span>`;
+  const slots = Array.from({ length: PRISON_CAP }, (_, i) => {
+    const soul = stock[i];
+    return `<span class="prison-stock-slot" role="listitem" aria-label="Ranura ${i+1}: ${soul ?? 'vacía'}"${soul ? ` data-kind="${soul}"` : ''}>${soul ? art(soul) : ''}</span>`;
+  }).join('');
   const picked = SOULS.map((kind) => {
     const usable = canPick && (def!.id === 'k2_inicial' || def!.id === 'k2_cadena' || def!.id === 'k2_siega' || stock.includes(kind));
     const n=stock.filter((s)=>s===kind).length;
-    return `<button class="tactical-card" type="button" data-act="soulpick" data-id="${kind}" aria-pressed="${choice===kind}" ${usable?'':'disabled'}>${art(kind)}<span>${kind} · ${n}</span></button>`;
+    return `<button class="tactical-card prison-choice" type="button" data-act="soulpick" data-id="${kind}" aria-pressed="${choice===kind}" ${usable?'':'disabled'}>${art(kind)}<span>${kind}</span><small>${n} en prisión</small></button>`;
   }).join('');
   const convert = myTurn && def?.id==='k2_liberacion' && def.tacticRare && choice && stock.includes(choice)
     ? `<div class="tactical-buttons">Convertir en ${SOULS.filter((s)=>s!==choice).map((kind)=>`<button data-act="soulconvert" data-id="${kind}">${kind}</button>`).join('')}</div>` : '';
@@ -83,7 +89,8 @@ function prisonHud(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
   const summary = def?.id==='k2_juicio' ? `Juicio · ${stock.filter((x)=>x==='vital').length*JUDGMENT.vital} curación · ${stock.filter((x)=>x==='atormentada').length*heroDmg(JUDGMENT.atormentada)} daño base · ${stock.filter((x)=>x==='protectora').length*JUDGMENT.protectora} escudo`
     : def?.id==='k2_liberacion' && choice ? (choice==='vital'?'Curación '+(SOUL_EFFECTS.vital+(def.tacticMod??0)):choice==='protectora'?'Escudo '+(SOUL_EFFECTS.protectora+(def.tacticMod??0)):'Daño base '+heroDmg(SOUL_EFFECTS.atormentada+(def.tacticMod??0)))
     : initial?'Usa Alma inicial para elegir tu primera alma':def?.id==='k2_destino'?(board.tactical.anchor?'Elige el segundo enemigo':'Elige el primer enemigo'):'Selecciona un alma o apunta a un enemigo';
-  return panel('Prisión de condenados',stock.length+'/'+PRISON_CAP,`<div class="specialty-cards">${picked}</div>
+  return panel('Prisión de condenados',stock.length+'/'+PRISON_CAP,`<div class="prison-stock" role="list" aria-label="Almas en orden de almacenamiento">${slots}</div>
+    <div class="specialty-cards">${picked}</div>
     <footer><span id="tactical-extraction">${extraction || summary}</span>${me.evolutions?.includes('k2_rey')?`<span>Onda ${me.prison2?.consumed??0}/3</span>`:''}${mercy}</footer>${convert}`);
 }
 

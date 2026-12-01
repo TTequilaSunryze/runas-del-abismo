@@ -3,6 +3,14 @@ const strip = (file: string, size = 128, x = 64, y = 96, ms = 40, frames = 6, ro
   ({ file, size, x, y, ms, frames, rows });
 
 const ATLAS = {
+  prisonSouls: strip('carcelero_souls', 64, 32, 32, 200, 4, 3),
+  soulCapture: strip('carcelero_soul_capture', 128, 64, 64, 60),
+  soulRelease: strip('carcelero_soul_release', 128, 64, 64, 50),
+  spectralChain: strip('carcelero_spectral_chain', 64, 32, 32, 68, 4),
+  scytheSlash: strip('carcelero_scythe_slash', 128, 64, 64, 50),
+  spiritualCondemnation: strip('carcelero_spiritual_condemnation', 128, 64, 96, 70),
+  exorcism: strip('carcelero_exorcism', 192, 96, 144, 60, 8),
+  spectralProcession: strip('carcelero_spectral_procession', 128, 64, 64, 34, 8),
   abyssalImpact: strip('barbaro_abyssal_impact', 128, 64, 96, 50),
   mutatedClaw: strip('barbaro_mutated_claw', 128, 64, 64),
   shockwave: strip('barbaro_shockwave', 192, 96, 96, 60),
@@ -78,7 +86,8 @@ export function drawFxAtlas(g: CanvasRenderingContext2D, kind: FxAtlas, elapsed:
   const img = images.get(file)?.img;
   if (!img || !readyFxAtlas(kind) || elapsed < 0) return false;
   const frame = Math.floor(elapsed / ms);
-  if (kind !== 'projectiles' && kind !== 'orbIdle' && kind !== 'astralShot' && frame >= frames) return false;
+  if (frame >= frames && kind !== 'projectiles' && kind !== 'orbIdle' && kind !== 'astralShot' &&
+    kind !== 'prisonSouls' && kind !== 'spectralChain' && kind !== 'spectralProcession') return false;
   const side = Math.max(1, Math.round(size * scale));
   g.save();
   g.imageSmoothingEnabled = false;

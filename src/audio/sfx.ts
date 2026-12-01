@@ -58,6 +58,9 @@ export function playEvents(events: GameEvent[]): void {
     else if (e.t === 'heal') { tone(520, 0.1, 'sine', 0.06, 0, d); tone(780, 0.15, 'sine', 0.06, 0, d + 0.09); }
     else if (e.t === 'shield') tone(300, 0.2, 'triangle', 0.05, 200, d);
     else if (e.t === 'death') tone(220, 0.4, 'sawtooth', 0.06, -180, d);
+    else if (e.t === 'prisonFx' && (e.effect.kind === 'capture' || e.effect.kind === 'release' || e.effect.kind === 'convert')) {
+      tone(280, 0.18, 'triangle', 0.035, e.effect.kind === 'capture' ? -140 : 190, d);
+    }
     else if (e.t === 'move') tone(100, 0.05, 'square', 0.025, -30, d);
     else if (e.t === 'summon' || e.t === 'phase') tone(110, 0.5, 'sawtooth', 0.07, 220, d);
     else if (e.t === 'bossEnter') { tone(80, 0.8, 'sawtooth', 0.09, 160, d); tone(55, 1.1, 'square', 0.05, 110, d + 0.15); }

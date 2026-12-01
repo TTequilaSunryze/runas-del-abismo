@@ -117,15 +117,20 @@ export const GRID_RIGS: Record<string, GridRig> = {
   }),
   // fila 0 reposo · 1 guadaña (amago, barrido espectral) · 2 lanza la cadena y tira · 3 magia de almas. Sin herido.
   carcelero: hero('carcelero', {
-    anims: { idle: idle([0, 3], 420), scythe: { row: 1, hit: 2 }, chain: { row: 2, hit: 1 }, souls: { row: 3, hit: 2 } },
+    walkStrip: { file: 'iso/units/carcelero_walk.png', cols: 4, rows: 1, ms: 95 },
+    deathStrip: { file: 'iso/units/carcelero_death.png', cols: 4, rows: 1, ends: [120, 280, 480, 900] },
+    anims: { idle: idle([0, 3], 420), scythe: { row: 1, hit: 2 }, chain: { row: 2, hit: 1 }, souls: { row: 3, hit: 2 },
+      prisonStrike: { row: 1, ms: 100, hit: 2 }, prisonChain: { row: 2, ms: 100, hit: 2 },
+      prisonRelease: { row: 3, ms: 100, hit: 2 } },
     idle: 'idle',
     spells: {
       ...each(['k_guadana', 'k_despellejar'], ['scythe']),
       // el tormento espectral es el barrido de guadaña del 3.er dibujo, no un hechizo de almas
       k_tormento: ['scythe'],
       // recorrer la cadena: la lanza y tira de ella
-      ...each(['k2_cadena','k2_destino','k2_prision'], ['chain']),
-      ...each(['k2_siega','k2_guadana'], ['scythe']),
+      ...each(['k2_cadena','k2_destino','k2_prision'], ['prisonChain']),
+      ...each(['k2_siega','k2_guadana'], ['prisonStrike']),
+      ...each(['k2_inicial','k2_liberacion','k2_pacto','k2_redencion','k2_juicio'], ['prisonRelease']),
       ...each(['k_sentencia', 'k_grilletes', 'k_vinculo', 'k_azote', 'k_siega', 'k_viaje'], ['chain']),
       ...each(['k_linterna', 'k_atraccion', 'k_caja', 'k_explosion', 'k_sacrificio', 'k_condena', 'k_alma', 'k_farol', 'k_cosecha', 'k_huesos'], ['souls']),
     },

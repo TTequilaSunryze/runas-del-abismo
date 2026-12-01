@@ -1,6 +1,6 @@
 import { SPELLS, type SpellDef } from '../classes/spells';
-import { type CombatState, type GameEvent, type Pos, type SoulKind, type Unit } from '../state';
-import { heroDmg } from './circuits';
+import { type CombatState, type GameEvent, type Pos, type PrisonEffect, type SoulKind, type Unit } from '../state';
+import { captureRuneResults, heroDmg } from './circuits';
 import { alive, dist, same, unitAt } from './grid';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 
@@ -19,12 +19,17 @@ export function canExtract(s: CombatState, u: Unit, t: Unit): boolean {
   return t.summoner === undefined && t.ai !== 'pillar' && (last === undefined || (t.ai === 'boss' && s.round - last >= 2));
 }
 
+function show(ev: GameEvent[], u: Unit, at: Pos, effect: PrisonEffect, from?: Pos): void {
+  ev.push({ t: 'prisonFx', unit: u.id, at: { ...at }, from: from && { ...from }, effect });
+}
+
 function capture(s: CombatState, u: Unit, t: Unit, kind: SoulKind, ev: GameEvent[]): boolean {
   const p = prisonOf(u);
   if (p.souls.length >= PRISON_CAP || !canExtract(s,u,t)) return false;
   p.souls.push(kind);
   p.marks = p.marks.filter((id) => id !== t.id);
   p.extracted[t.id] = s.round;
+  show(ev, u, t.pos, { kind: 'capture', soul: kind }, u.pos);
   ev.push({ t:'note', text: u.name + ' captura un alma ' + kind + '.' });
   return true;
 }
@@ -96,21 +101,39 @@ const cleansable = ['burn','poison','bleed','slow','vuln','stun','rooted','weak'
 export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: TacticalOpts, ctx: TacticalContext, ev: GameEvent[]): void {
   const p = prisonOf(u), target = unitAt(s,at);
   const stock = p.souls;
-  if (d.id === 'k2_inicial') { p.initial = true; stock.push(opts.soul!); return; }
+  if (d.id === 'k2_inicial') {
+    p.initial = true;
+    stock.push(opts.soul!);
+    show(ev, u, u.pos, { kind: 'capture', soul: opts.soul! });
+    return;
+  }
   if (d.id === 'k2_cadena' || d.id === 'k2_siega') {
     const t = target!, marked = prisonMarked(u,t), chain = d.id === 'k2_cadena', first = !p.firstChain;
-    if (chain) p.firstChain = true;
+    if (chain) {
+      p.firstChain = true;
+      show(ev, u, t.pos, { kind: 'chain' }, u.pos);
+    }
     const available = canExtract(s,u,t);
     if (available && (marked || (chain && d.tacticLegend && first))) {
-      if (capture(s,u,t,t.ai === 'boss' && opts.soul ? opts.soul : soulKind(t),ev) && !chain && d.tacticLegend) {
-        for (const ally of s.units.filter((a) => alive(a) && a.team === u.team && a !== u && dist(a.pos,u.pos) === 1)) shield(ally,4,ev,u);
+      const soul = t.ai === 'boss' && opts.soul ? opts.soul : soulKind(t);
+      if (capture(s, u, t, soul, ev)) {
+        if (chain && d.tacticLegend && first && !marked) show(ev, u, t.pos, { kind: 'exorcism' });
+        if (!chain && d.tacticLegend) for (const ally of s.units.filter((a) => alive(a) && a.team === u.team && a !== u && dist(a.pos,u.pos) === 1)) {
+          show(ev, u, ally.pos, { kind: 'procession', soul }, u.pos);
+          shield(ally,4,ev,u);
+        }
       }
     } else if (chain && available) {
       p.marks.push(t.id);
+      show(ev, u, t.pos, { kind: 'condemn' });
       if (d.tacticRare) {
         const other = s.units.filter((a) => a !== t && alive(a) && a.team !== u.team && canExtract(s,u,a) && !prisonMarked(u,a) && dist(t.pos,a.pos) <= 2)
           .sort((a,b) => dist(t.pos,a.pos)-dist(t.pos,b.pos) || a.id-b.id)[0];
-        if (other) p.marks.push(other.id);
+        if (other) {
+          p.marks.push(other.id);
+          show(ev, u, other.pos, { kind: 'chain' }, t.pos);
+          show(ev, u, other.pos, { kind: 'condemn' });
+        }
       }
     }
     ctx.hit(s,u,t,(d.dmg?.[0] ?? 0) + (!chain && marked && d.tacticRare ? heroDmg(4) : 0),d.id,ev,{direct:true});
@@ -120,16 +143,22 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
     const other = unitAt(s,opts.anchor!)!, until=s.round+1;
     target!.soulBond = { owner:u.id,other:other.id,until };
     other.soulBond = { owner:u.id,other:target!.id,until };
+    show(ev, u, target!.pos, { kind: 'chain' }, other.pos);
+    show(ev, u, target!.pos, { kind: 'condemn' });
+    show(ev, u, other.pos, { kind: 'condemn' });
     return;
   }
   if (d.id === 'k2_liberacion' && opts.convert) {
     stock[stock.indexOf(opts.soul!)] = opts.convert;
     p.converted = s.round + ':' + s.turn;
+    show(ev, u, u.pos, { kind: 'convert', before: opts.soul!, soul: opts.convert });
     return;
   }
   const picked = fixedSoul(d.id) ?? opts.soul ?? stock[0]!;
   const spent = d.id==='k2_juicio' ? [...stock] : [picked];
   for (const kind of spent) stock.splice(stock.indexOf(kind),1);
+  show(ev, u, u.pos, { kind: 'release', souls: spent },
+    d.id === 'k2_liberacion' || d.id === 'k2_pacto' || d.id === 'k2_prision' ? target?.pos : undefined);
   if (d.id === 'k2_liberacion') {
     const effect = (t: Unit, scale: number): void => {
       const n = Math.round((SOUL_EFFECTS[picked] + (d.tacticMod ?? 0)) * scale);
@@ -143,10 +172,21 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
         && (picked === 'atormentada' ? v.team !== u.team : v.team === u.team);
       const selected = opts.twin && unitAt(s,opts.twin);
       const other = selected && compatible(selected) ? selected : s.units.find(compatible);
-      if (other) effect(other,.5);
+      if (other) {
+        const start = ev.length, recipient = { ...other.pos };
+        effect(other,.5);
+        if (ev.slice(start).some((e) => 'unit' in e && e.unit === other.id && (e.t === 'heal' ||
+          e.t === 'shield' || (e.t === 'damage' && e.amount + e.absorbed > 0)))) {
+          show(ev, u, recipient, { kind: 'echo', soul: picked }, at);
+        }
+      }
     }
   } else if (d.id === 'k2_pacto') target!.soulGuard = { owner:u.id,until:s.round+1 };
-  else if (d.id === 'k2_prision') target!.soulSnare = { until:s.round+1 };
+  else if (d.id === 'k2_prision') {
+    target!.soulSnare = { until:s.round+1 };
+    show(ev, u, target!.pos, { kind: 'chain' }, u.pos);
+    show(ev, u, target!.pos, { kind: 'condemn' });
+  }
   else {
     const cells = prisonCells(s,u,d,at);
     const targets = s.units.filter((t) => alive(t) && cells.some((cell)=>same(t.pos,cell)));
@@ -155,7 +195,10 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
       if (d.id === 'k2_redencion' && t.team === u.team) {
         ctx.heal(t,8,ev);
         const status = cleansable.find((k) => t.statuses[k]);
-        if (status) delete t.statuses[status];
+        if (status) {
+          delete t.statuses[status];
+          show(ev, u, t.pos, { kind: 'cleanse' });
+        }
       }
       if (d.id === 'k2_guadana' && t.team !== u.team) ctx.hit(s,u,t,d.dmg?.[0] ?? 0,d.id,ev,{direct:true});
       if (d.id === 'k2_juicio') {
@@ -175,6 +218,7 @@ export function soulMercy(s: CombatState, u: Unit, damage: number, ctx: Tactical
   if (!owner?.evolutions?.includes('k2_segunda') || !p || p.mercyDisabled || p.mercyUsed || !p.souls.includes('vital')) return damage;
   p.mercyUsed = true;
   p.souls.splice(p.souls.indexOf('vital'),1);
+  show(ev, owner, owner.pos, { kind: 'release', souls: ['vital'] }, u.pos);
   registerConsumption(s,owner,1,ctx,ev);
   if (u.hp < 10) ctx.heal(u,10-u.hp,ev);
   ev.push({t:'resist',unit:u.id,what:'Pacto de segunda vida'});
@@ -190,4 +234,19 @@ export function soulShieldBreak(s: CombatState, u: Unit, ev: GameEvent[]): void 
   if ((p.doorCount ?? 0) >= 2) return;
   const ally = s.units.find((t) => alive(t) && t.team === u.team && t !== u && dist(u.pos,t.pos) <= 2);
   if (ally) { p.doorCount=(p.doorCount ?? 0)+1; shield(ally,4,ev); }
+}
+
+/** Los números, estados y efectos de una acción comparten su instante de confirmación. */
+export function capturePrisonVisual(s: CombatState, cast: Extract<GameEvent, { t: 'cast' }>, events: GameEvent[]): void {
+  const visual = cast.runeVisual!;
+  captureRuneResults(visual, events, 1, cast.at, s);
+  for (let i = 1; i < events.length; i++) {
+    const event = events[i]!;
+    if (event.t !== 'prisonFx') continue;
+    const kind = event.effect.kind;
+    const delay = kind === 'procession' || (kind === 'release' && event.from) ? -100
+      : kind === 'chain' || kind === 'echo' ? -90 : 0;
+    visual.results.push({ index: i, at: event.at, from: event.from, delay });
+  }
+  visual.results.sort((a, b) => a.index - b.index);
 }
