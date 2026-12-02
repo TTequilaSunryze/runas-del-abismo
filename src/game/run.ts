@@ -99,6 +99,7 @@ export interface HeroSave {
   runeBag?: string[];
   /** Ofertas de runas pendientes de elegir, en orden (la inicial, élites, jefes, cofres…) */
   runeOffers?: RuneOffer[];
+  /** Información comprada antes de ART.UI.00, conservada para los guardados antiguos. */
   merchantIntel?: string[];
   /**
    * Sistema Rúnico 2.0: runas de cada habilidad (id → ranura de modificación y de transformación). Su presencia marca

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLAYABLE } from '../src/core/classes/classes';
 import { MAX_CONSUMABLE } from '../src/content/boons';
 import { RUNES2 } from '../src/core/runes2';
-import { merchantFog, merchantIntel, merchantSockets, type MerchantPurchase, type MerchantProduct } from '../src/game/merchant';
+import { merchantSockets, type MerchantPurchase, type MerchantProduct } from '../src/game/merchant';
 import { chooseNode, heroMaxHp, leaveNode, metaAction, migrateRun, newRun, type HeroSave, type RunState } from '../src/game/run';
 
 function fixture(classes: HeroSave['cls'][] = ['arquero', 'zorro']) {
@@ -93,30 +93,29 @@ describe('VS.03.9.4A · Mercader Errante', () => {
     expect(host.gold).toBe(820);
   });
 
-  it('aplica servicios reales y solo revela caminos nuevos al comprador', () => {
-    const run = fixture(), [h, other] = run.heroes as [HeroSave, HeroSave];
+  it('aplica servicios reales y rechaza el cobro de información de visitas antiguas', () => {
+    const run = fixture(), h = run.heroes[0]!;
     const heal = purchase(run, h, 'heal');
     expect(metaAction(run, h.owner, heal)).toMatch(/Vida/);
     h.hp = 1;
     expect(metaAction(run, h.owner, heal)).toBeNull();
     expect(h.hp).toBe(1 + Math.ceil(heroMaxHp(h) * 0.3));
-    const intel = purchase(run, h, 'intel');
-    run.map[2] = ['event', 'event'];
-    run.map[3] = ['event', 'event'];
-    expect(metaAction(run, h.owner, intel)).toMatch(/Sin salas/);
-    expect(h.gold).toBe(975);
-    run.map[3]![0] = 'elite';
-    expect(merchantIntel(run, h)).toEqual([{ row: 3, col: 0, kind: 'elite' }]);
-    expect(metaAction(run, h.owner, intel)).toBeNull();
-    expect(merchantFog(run, h, 3, 0)).toBe(false);
-    expect(merchantFog(run, other, 3, 0)).toBe(true);
+    const offers = run.merchant!.offers[h.owner]!;
+    expect(offers.some(({ product }) => product.kind === 'intel')).toBe(false);
+    offers.push({ product: { kind: 'intel' }, price: 25, left: 1 });
+    const copy: RunState = JSON.parse(JSON.stringify(run));
+    migrateRun(copy);
+    const intel = purchase(copy, h, 'intel');
+    expect(metaAction(copy, h.owner, intel)).toMatch(/mapa/);
+    expect(copy.heroes[0]!.gold).toBe(975);
+    expect(copy.merchant!.offers[h.owner]![intel.index]!.left).toBe(1);
     const ups = JSON.stringify([h.boons, h.ups]);
     expect(metaAction(run, h.owner, purchase(run, h, 'upgrade'))).toBeNull();
     expect(JSON.stringify([h.boons, h.ups])).not.toBe(ups);
     const learned = [...h.boons];
     expect(metaAction(run, h.owner, purchase(run, h, 'learn'))).toBeNull();
     expect(h.boons.length).toBe(learned.length + 1);
-    expect(h.gold).toBe(780);
+    expect(h.gold).toBe(805);
   });
 
   it('mantiene el catálogo legado para diarios, guardados anteriores y otras zonas', () => {

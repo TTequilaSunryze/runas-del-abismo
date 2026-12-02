@@ -42,7 +42,7 @@ export const DAILY_MODS: DailyMod[] = [
   { id: 'jefes', name: 'Tiranos', text: 'Los jefes tienen un 30% más de vida.' },
   { id: 'pobreza', name: 'Pobreza', text: 'Ganáis la mitad de oro.' },
   // Fase G1: modificadores de expedición
-  { id: 'oscuridad', name: 'Oscuridad profunda', text: 'En el mapa solo se ve qué hay en las 2 capas siguientes; el resto queda en sombra.', tier: 1, ecos: 0.1 },
+  { id: 'oscuridad', name: 'Oscuridad profunda', text: 'Aumenta la probabilidad de encontrar el Eco de una Expedición Perdida cuando este evento puede aparecer.', tier: 1, ecos: 0.1 },
   { id: 'ecos_inestables', name: 'Ecos inestables', text: 'Los combates normales dan un 30% menos de oro; élites y jefes, un 50% más.', tier: 1, ecos: 0.05, excl: ['codicia', 'pobreza'] },
   { id: 'agrietado', name: 'Santuario agrietado', text: 'Los santuarios ofrecen una bendición menos, pero curan un 20% de la vida al entrar.', tier: 1, ecos: 0.1 },
   { id: 'niebla', name: 'Niebla arcana', text: 'En los combates con presagio, los enemigos tienen +20% de vida.', tier: 1, ecos: 0.1 },
