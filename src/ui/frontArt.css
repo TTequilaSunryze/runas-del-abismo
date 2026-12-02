@@ -300,8 +300,6 @@ body:has(.front-art) #tip {
   padding: 8px 16px;
 }
 #app .hsel .lroom { font-size: 18px; }
-#app .hsel .lp img { border-radius: 0; }
-#app .hsel .lp small { font-size: 14px; }
 
 #app .hsel .hsel-card {
   position: relative;
@@ -380,6 +378,8 @@ body:has(.front-art) #tip {
 }
 #app .hsel .hsel-controls { display: flex; align-items: stretch; gap: 8px; }
 #app .hsel .hsel-controls > button { min-width: 180px; }
+/* Pixelify Sans funde la f y la i del rótulo en un glifo difícil de leer a este tamaño. */
+#app .hsel button[data-act='herook'] { font-variant-ligatures: no-common-ligatures; }
 #app .hsel .hsel-diff {
   position: static;
   width: auto;
@@ -469,3 +469,91 @@ body:has(.front-art) #tip {
 #app .hsel .fover { background: #08060cc9; backdrop-filter: none; }
 #app .hsel .fover-box { border-image: var(--ui-frame) 11 / 22px stretch; padding: 20px; }
 #app .hsel .modchip.sel { --control-skin: url('/ui/art-ui-02-1/secundario-selected.png'); }
+
+/* ART.UI.05 · Acceso y presencia en la sala cooperativa. */
+#app .front-multi.front-art :is(.fhead, .multi-panel) { width: min(760px, 100%); }
+#app .front-multi .multi-name { margin: 0; }
+#app .front-multi .multi-name input { max-width: 320px; }
+#app .front-multi .multi-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+#app .front-multi .multi-actions .panel { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: 8px; }
+#app .front-multi .multi-actions :is(h3, p) { margin: 0; }
+#app .front-multi input:not([type='range']) { font: inherit; border-radius: 0; background: #15121c; color: #f0dfc0; }
+#app .front-multi .codein { width: 104px; text-align: center; }
+#app .room-connecting { justify-content: center; }
+#app .front-art .fmsg {
+  position: static;
+  margin: 62px 0 0;
+  border: 2px solid transparent;
+  border-image: url('/ui/art-ui-02-1/marco-dialogo.png') 11 / 22px stretch;
+  padding: 12px 20px;
+}
+#app .front-art .fmsg + .fhead { margin-top: 12px; }
+
+#app .hsel .lplayers:has(.room-roster) {
+  display: grid;
+  max-width: min(1040px, calc(100% - 60px));
+  padding: 0;
+  background: none;
+  border-image: none;
+}
+.room-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+.room-code { color: #f3c680; font-size: 24px; letter-spacing: 3px; user-select: text; }
+.room-roster ul { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 0; margin: 8px 0 0; list-style: none; }
+.room-roster ul:empty { margin: 0; }
+.room-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 216px;
+  padding: 4px 8px;
+  background: #25202b;
+  border-image: url('/ui/art-ui-02-1/carta-comun.png') 11 / 12px stretch;
+}
+.room-portrait {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 48px;
+  border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / 10px stretch;
+  background: #15121c;
+}
+.room-portrait img { display: block; image-rendering: pixelated; }
+.room-player b { display: block; }
+.room-player small { display: block; font-size: 15px; color: #e2d3bb; }
+.room-player b small { display: inline; }
+.room-player .room-ready { color: #f3c680; }
+.room-reserve { opacity: .7; }
+.room-warning { margin: 6px 0 0; color: #ffb59c; }
+#app .room-hud {
+  padding: 10px 16px;
+  background: #15121c url('/ui/art-ui-02-1/obsidiana.png') 0 0 / 64px 64px repeat;
+  border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 0 0 12px stretch;
+}
+#app .room-hud .pill { border-radius: 0; background: #25202b; }
+.coop-settlement :is(.slbl, .sgate .shint) {
+  --head: 'Pixelify Portada', monospace;
+  font: 600 16px/1.26 var(--head);
+  color: #f0dfc0;
+  background: #15121c;
+  border: 2px solid transparent;
+  border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 12px stretch;
+  border-radius: 0;
+  padding: 6px 12px;
+}
+.coop-settlement .slbl small { font-size: 15px; }
+#app .settle-roster {
+  position: absolute;
+  z-index: 4;
+  top: 94px;
+  left: 16px;
+  width: 256px;
+  padding: 0;
+}
+#app .settle-roster .room-player { width: 100%; }
+#app .room-gate { padding: 0; }
+#app .room-gate .sgate-btn { font: 700 22px/1.16 var(--head); }
+#app .room-gate small { font: 600 16px/1.25 var(--body); }
+#app .room-gate button[aria-pressed='true']:not(:is(:active, :hover)) {
+  --control-skin: url('/ui/art-ui-02-1/principal-selected.png');
+}

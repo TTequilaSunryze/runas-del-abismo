@@ -105,7 +105,8 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
   ui.place = '';
   ui.talk = null;
   ui.inspect = '';
-  ui.root.innerHTML = `<div class="home"><p>Conectando a la sala ${code}…</p></div>`;
+  ui.root.innerHTML = local ? `<div class="home"><p>Conectando a la sala ${esc(code)}…</p></div>`
+    : `<div class="front front-art room-connecting"><p class="panel" role="status">Conectando a la sala <b class="room-code">${esc(code)}</b>…</p></div>`;
   let secret = '';
   if (isHost) {
     const old = JSON.parse(store.get('rda_host') ?? 'null') as { code: string; secret: string } | null;

@@ -15,6 +15,8 @@ import { esc, tip, ui } from './ctx';
 import { volumeControl } from './panels';
 import { duckMusic } from '../audio/sfx';
 import { metaPanel } from './screens';
+import { frontArt, frontVolume } from './frontArt';
+import { roomRoster } from './lobbyArt';
 
 const BASE = (): string => import.meta.env.BASE_URL;
 /** Ruta absoluta (las variables CSS con url() se resolverían respecto a la hoja de estilos). */
@@ -49,17 +51,17 @@ function gateAct(): { act: string; disabled: boolean; label: string; sub: string
   const ready = players.slice(0, 4).filter((p) => p.routes.length > 0 && (p.host || p.ready));
   const total = Math.min(4, players.length);
   if (s.isHost) return { act: 'start', disabled: !ready.length, label: 'Descender al Abismo', sub: total > 1 ? `Listos ${ready.length}/${total}` : '' };
-  return { act: 'lready', disabled: false, label: ui.lobbyReady ? '✔ Listo (deshacer)' : 'Estoy listo', sub: 'El anfitrión abre la Puerta' };
+  return { act: 'lready', disabled: false, label: ui.lobbyReady ? 'Listo (deshacer)' : 'Estoy listo', sub: 'El anfitrión abre la Puerta' };
 }
 
 function hud(title: string, kicker: string, back: string, backTip: string): string {
   const s = ui.session!, m = meta();
-  return `<header class="shud"><button class="raw fback" data-act="${back}" ${tip(backTip)}>↩</button>
+  const online = s.t.kind === 'online';
+  return `<header class="shud ${online ? 'front-art room-hud' : ''}"><button class="raw fback" data-act="${back}" aria-label="${esc(backTip)}" ${tip(backTip)}>${online ? `<img src="${frontArt}art-ui-02/flecha-izquierda.png" width="32" height="32" alt="">` : '↩'}</button>
     <div class="shud-title"><span class="hero-kicker">${kicker}</span><h1>${title}</h1></div><span class="grow"></span>
     ${ui.notice ? `<span class="bad sm">${esc(ui.notice)}</span>` : ''}
     ${s.isHost && ui.saved ? `<button data-act="doresume">Reanudar guardada (zona ${ui.saved.zone + 1}, sala ${ui.saved.step + 1})</button>` : ''}
-    ${s.t.kind === 'online' ? `<span class="pill">Sala ${esc(s.code)} · ${s.lobby().length}/4</span>` : ''}
-    <span class="pill">${m.ecos} ✨</span>${volumeControl()}<button data-act="home">Salir</button></header>`;
+    <span class="pill">${m.ecos} ${online ? 'Ecos' : '✨'}</span>${online ? frontVolume() : volumeControl()}<button data-act="home">Salir</button></header>`;
 }
 
 /** Caja que reproduce el encuadre «cover» del fondo: lo que se coloca dentro en % cae sobre la imagen. */
@@ -67,7 +69,7 @@ const coverBox = (ar: number, inner: string, cls: string): string => `<div class
 
 function panorama(): string {
   const s = ui.session!;
-  const lbl = (p: Spot): string => `<div class="slbl ${p.locked ? 'locked' : ''}" data-lbl="${p.id}" style="left:${(p.at[0] / 1376) * 100}%;top:${(p.at[1] / 768) * 100}%;--tx:${p.at[0] < 170 ? '-12%' : p.at[0] > 1200 ? '-88%' : '-50%'}"><b>${p.locked ? '🔒 ' : ''}${esc(p.name)}</b><small>${p.locked ? 'Próximamente' : esc(p.hint ?? '')}</small></div>`;
+  const lbl = (p: Spot): string => `<div class="slbl ${p.locked ? 'locked' : ''}" data-lbl="${p.id}" style="left:${(p.at[0] / 1376) * 100}%;top:${(p.at[1] / 768) * 100}%;--tx:${p.at[0] < 170 ? '-12%' : p.at[0] > 1200 ? '-88%' : '-50%'}"><b>${p.locked && s.t.kind === 'local' ? '🔒 ' : ''}${esc(p.name)}</b><small>${p.locked ? 'Próximamente' : esc(p.hint ?? '')}</small></div>`;
   const spot = (p: Spot): string => {
     const act = p.locked ? '' : `data-act="${p.act}" data-id="${p.arg}"`;
     return `<polygon class="spot ${p.locked ? 'locked' : ''} ${p.id === 'puerta' ? 'abyss' : ''}" data-spot="${p.id}" points="${p.poly}" ${act}><title>${esc(p.name)}</title></polygon>`;
@@ -152,7 +154,9 @@ function placeView(id: Place): string {
     <style>${hover}{opacity:1;transform:translate(var(--tx,-50%),-4px)}${hoverLit ? `${hoverLit}{opacity:1}` : ''}</style>
     ${hud(p.title, p.parent ? PLACES[p.parent].title.toUpperCase() : 'EL ASENTAMIENTO', 'placeexit', p.parent ? `Volver a ${PLACES[p.parent].title}` : 'Volver al Asentamiento')}
     ${id === 'puerta' ? (warmIntro(), '') : ''}
-    ${id === 'puerta' ? '<div class="sgate"><span class="dim sm shint">Para descender al Abismo, haz clic en el portón</span></div>' : ''}`;
+    ${id === 'puerta' ? (ui.session!.t.kind === 'online'
+      ? `<div class="sgate front-art room-gate"><button class="pri sgate-btn" data-act="${g.act}" ${g.disabled ? 'disabled' : ''} ${g.act === 'lready' ? `aria-pressed="${ui.lobbyReady}"` : ''}>${esc(g.label)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</button></div>`
+      : '<div class="sgate"><span class="dim sm shint">Para descender al Abismo, haz clic en el portón</span></div>') : ''}`;
 }
 
 function talkCtx(): TalkCtx {
@@ -233,12 +237,16 @@ export function fadeTo(fn: () => void): void {
 }
 
 export function settlementScreen(): void {
-  ui.root.innerHTML = `<div class="settle2">${ui.place ? placeView(ui.place) : panorama()}
+  const s = ui.session!;
+  const gateFocused = document.activeElement?.matches('.room-gate button:focus-visible');
+  ui.root.innerHTML = `<div class="settle2${s.t.kind === 'online' ? ' coop-settlement' : ''}">${ui.place ? placeView(ui.place) : panorama()}
+    ${s.t.kind === 'online' && (!ui.place || ui.place === 'puerta') ? `<aside class="settle-roster front-art">${roomRoster(s)}</aside>` : ''}
     ${ui.talk ? talkOverlay() : ''}
     ${ui.dossier ? dossierView() : ''}
     ${ui.inspect ? (isHallView(ui.inspect) ? hallView(talkCtx()) : inspectView()) : ''}
     ${ui.bldgOpen ? `<div class="fover"><div class="fover-box wide"><div class="row"><span class="grow"></span><button data-act="bldgclose">Volver al Asentamiento</button></div>${metaPanel()}</div></div>` : ''}
   </div>`;
+  if (gateFocused) ui.root.querySelector<HTMLButtonElement>('.room-gate button')?.focus({ preventScroll: true });
   if (ui.talk) startTyping();
 }
 

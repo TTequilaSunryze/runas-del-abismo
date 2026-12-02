@@ -42,6 +42,7 @@ import { ATLAS, ATLAS_DONE_TEXT, ATLAS_NAME, ATLAS_STATE_NAME, CHRONICLES, CHRON
 import { BLESSINGS } from '../core/boonmods';
 import { unitPortraitUrl } from '../render/sprites';
 import { frontVolume, frontArt } from './frontArt';
+import { roomRoster } from './lobbyArt';
 import { setCombatBg, setMenuScene } from '../render/menubg';
 import { branchDef, optionOpen, type BranchOption } from '../content/branching';
 import { NODE_NAME, heroSpec, upCount, upgradeChoices, zoneOf } from '../game/run';
@@ -382,7 +383,7 @@ export function homeScreen(msg: string): void {
   setCombatBg(null);
   document.body.classList.toggle('menu-dim', ui.front !== 'menu');
   const m = meta(), acct = currentAccount(), saved = savedGame();
-  const refined = ui.front === 'menu' || ui.front === 'settings' || ui.front === 'account' || ui.front === 'play';
+  const refined = ui.front === 'menu' || ui.front === 'settings' || ui.front === 'account' || ui.front === 'play' || ui.front === 'multi';
   const active = document.activeElement?.closest<HTMLElement>('.front-art [data-act]');
   const focusKey = active?.dataset.act;
   const previous = active?.closest('.front')?.getAttribute('data-front');
@@ -411,11 +412,13 @@ export function homeScreen(msg: string): void {
     </div>`;
   } else if (ui.front === 'multi') {
     const fr = currentAccount() ? friendsStatus().filter((f) => f.online && f.room) : [];
-    body = `<div class="fhead">${backBtn()}<h2>Multijugador</h2></div>
-    <div class="fpanel">
-      <div class="panel"><label>Tu nombre <input id="name" maxlength="14" value="${esc(ui.me.name)}"></label></div>
-      <div class="panel playbox"><h3>Crear sala</h3><p class="dim sm">Serás el anfitrión. Comparte el código de 4 letras.</p><button class="pri" data-act="create">Crear sala</button></div>
-      <div class="panel playbox"><h3>Unirse</h3><p class="dim sm">Con el código que te pase el anfitrión.</p><div class="row center"><input id="code" maxlength="4" placeholder="ABCD" class="codein"><button class="pri" data-act="join">Unirse</button></div></div>
+    body = `<div class="fhead">${backBtn('menu', true)}<h2>Multijugador</h2></div>
+    <div class="fpanel multi-panel">
+      <div class="panel form multi-name"><label for="name">Tu nombre</label><input id="name" maxlength="14" value="${esc(ui.me.name)}"></div>
+      <div class="multi-actions">
+        <section class="panel"><h3>Crear sala</h3><p class="dim">Serás el anfitrión. Comparte el código de 4 letras.</p><button class="pri" data-act="create">Crear sala</button></section>
+        <section class="panel"><h3>Unirse a una sala</h3><label for="code">Código del anfitrión</label><div class="row"><input id="code" maxlength="4" placeholder="ABCD" class="codein"><button class="pri" data-act="join">Unirse</button></div></section>
+      </div>
       ${fr.length ? `<div class="panel"><h3>Amigos jugando</h3>${fr.map((f) => `<div class="row"><b>${esc(f.name)}</b><span class="dim sm">sala ${esc(f.room)}</span><span class="grow"></span><button class="mini pri" data-act="joinfriend" data-id="${esc(f.room)}">Unirme</button></div>`).join('')}</div>` : ''}
     </div>`;
   } else if (ui.front === 'settings') {
@@ -437,8 +440,8 @@ export function homeScreen(msg: string): void {
     return;
   }
   if (focusKey === 'front' && previous !== ui.front) {
-    if (ui.front === 'account' || ui.front === 'settings' || ui.front === 'play') ui.root.querySelector<HTMLElement>('.front-art .fback')?.focus();
-    if (ui.front === 'menu' && (previous === 'account' || previous === 'settings' || previous === 'play')) {
+    if (refined && ui.front !== 'menu') ui.root.querySelector<HTMLElement>('.front-art .fback')?.focus();
+    if (ui.front === 'menu' && previous && ['account', 'settings', 'play', 'multi'].includes(previous)) {
       ui.root.querySelector<HTMLElement>(`.fmenu [data-id="${previous}"]`)?.focus();
     }
   }
@@ -500,13 +503,12 @@ function heroTileState(_id: ClassId): '' | 'locked' | 'new' {
   return '';
 }
 
-/** Jugadores de la sala, arriba a la izquierda (como en Slay the Spire II). */
+/** Sala y acciones sociales durante la selección de héroe. */
 function lobbyPlayers(): string {
-  const s = ui.session!, players = s.lobby();
+  const s = ui.session!;
   const friends = currentAccount() && s.t.kind === 'online' ? friendsStatus().filter((f) => f.online && f.room !== s.code) : [];
   return `<div class="lplayers">
-    <div class="lroom">${s.t.kind === 'local' ? 'Un jugador' : `Sala <b class="code">${esc(s.code)}</b>`}${!s.t.connected() ? ' <b class="bad">Reconectando…</b>' : ''}</div>
-    ${s.t.kind === 'local' ? '' : players.map((p, i) => `<div class="lp ${i > 3 ? 'off' : ''}"><img src="${unitPortraitUrl(p.cls, 'hero', 0, p.look.skin)}" alt=""><span><b class="p${i % 4}">${esc(p.name)}${p.id === ui.myId ? ' <i class="dim">(tú)</i>' : ''}</b><small>${esc(CLASSES[p.cls]?.name ?? '?')} · ${p.host ? 'anfitrión' : p.ready ? 'listo' : 'eligiendo…'}</small></span></div>`).join('')}
+    ${s.t.kind === 'local' ? '<div class="lroom">Un jugador</div>' : roomRoster(s)}
     ${friends.length ? `<div class="row">${friends.map((f) => `<button class="mini" data-act="invite" data-id="${esc(f.name)}">Invitar a ${esc(f.name)}</button>`).join('')}</div>` : ''}
     ${ui.notice ? `<div class="bad sm">${esc(ui.notice)}</div>` : ''}
   </div>`;

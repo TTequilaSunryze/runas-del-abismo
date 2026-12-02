@@ -1,0 +1,18 @@
+{
+  "fase": "ART.UI.05",
+  "biblioteca": "../ART.UI.02.1/manifiesto.json",
+  "reutilizados": {
+    "estructuras": ["marco-secundario", "marco-dialogo", "obsidiana", "carta-comun"],
+    "controles": ["principal", "secundario", "flecha-izquierda", "casilla-on", "casilla-off"],
+    "jugadores": ["retrato-normal", "retratos de clase y aspecto del juego"],
+    "entornos": ["cueva rúnica", "escenas y retratos de ART.UI.04", "Asentamiento", "Puerta del Refugio"],
+    "tipografia": "Pixelify Sans local"
+  },
+  "adaptacionesEnPantalla": [
+    "Secciones de creación y unión con los campos de ART.UI.03",
+    "Fichas de presencia con carta común, marco de retrato y retrato de clase y aspecto",
+    "Cabecera del Asentamiento, portón y avisos con los marcos y placas existentes",
+    "Ligadura común desactivada únicamente en el botón de confirmación de héroe"
+  ],
+  "nuevos": []
+}
