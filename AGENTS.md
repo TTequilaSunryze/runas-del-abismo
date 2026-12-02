@@ -81,6 +81,11 @@ concretar su aplicación, pero deben respetar su alcance y sus criterios de vali
 
 ## Skills del proyecto
 
+- [`rda-pixelorama-art`](.agents/skills/rda-pixelorama-art/SKILL.md): skill de Codex de uso obligatorio antes de producir,
+  adaptar, retocar o revisar arte en Pixelorama (PNG/PXO). Invocación explícita: `$rda-pixelorama-art`. Exige referencias
+  visuales aprobadas, refinamiento y galería previa con aprobación del director antes de integrar recursos nuevos.
+  Complementa ART.001; no sustituye sus requisitos ni autoriza iniciar una fase visual.
+
 `.claude/skills/threejs-*`: skills de Three.js de [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills)
 (MIT, licencia en `.claude/skills/THREEJS_SKILLS_LICENSE`; copiadas del commit `0e18186`). Úsalas siempre que el trabajo
 toque WebGL/Three.js: escenas, modelos glTF, shaders, posprocesado, rendimiento de GPU o fondos 3D. El tablero actual es
