@@ -1,0 +1,220 @@
+@font-face {
+  font-family: 'Pixelify Portada';
+  src: url('/ui/art-ui-02-1/fonts/PixelifySans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* ART.UI.02.1. Cortes del manifiesto a escala de dos píxeles. */
+#app .front-art {
+  --head: 'Pixelify Portada', monospace;
+  --body: var(--head);
+  --ui-button: url('/ui/art-ui-02-1/secundario-normal.png');
+  --ui-button-hover: url('/ui/art-ui-02-1/secundario-hover.png');
+  --ui-button-active: url('/ui/art-ui-02-1/secundario-pressed.png');
+  --ui-button-off: url('/ui/art-ui-02-1/secundario-disabled.png');
+  font: 600 18px/1.26 var(--body);
+  color: #f0dfc0;
+  padding-inline: 5.625vw;
+}
+
+#app .front-art .pri {
+  --ui-button: url('/ui/art-ui-02-1/principal-normal.png');
+  --ui-button-hover: url('/ui/art-ui-02-1/principal-hover.png');
+  --ui-button-active: url('/ui/art-ui-02-1/principal-pressed.png');
+  --ui-button-off: url('/ui/art-ui-02-1/principal-disabled.png');
+}
+
+#app .front-art .danger {
+  --ui-button: url('/ui/art-ui-02-1/peligro-normal.png');
+  --ui-button-hover: url('/ui/art-ui-02-1/peligro-hover.png');
+  --ui-button-active: url('/ui/art-ui-02-1/peligro-pressed.png');
+  --ui-button-off: url('/ui/art-ui-02-1/peligro-disabled.png');
+}
+
+#app .front-art button {
+  /* Seis píxeles en los remates y tres en las bandas del bisel, como en la composición aprobada. */
+  border-image: var(--control-skin) 3 6 fill / 6px 12px repeat stretch;
+  min-height: 34px;
+  padding: 6px 16px;
+  font: 700 18px/1.16 var(--head);
+  color: #f0dfc0;
+  text-shadow: 0 2px #15121c;
+  transition: none;
+  filter: none;
+}
+
+#app .front-art button[data-confirming]:not(:is(:active, :hover)) {
+  --control-skin: url('/ui/art-ui-02-1/peligro-selected.png');
+}
+
+#app .front-art button[data-act='mute'][aria-pressed='true']:not(:is(:active, :hover)) {
+  --control-skin: url('/ui/art-ui-02-1/secundario-selected.png');
+}
+
+#app .front-art button:disabled { color: #b7ad9e; }
+
+#app .front-art :is(button, input):focus-visible {
+  outline: 2px solid #f0dfc0;
+  outline-offset: 3px;
+}
+
+#app .front-art .fstack {
+  align-self: flex-start;
+  display: grid;
+  justify-items: center;
+  width: 368px;
+  margin-top: max(86px, calc(16.6667vh - 3vh));
+}
+
+#app .front-art .flogo { margin: 0; }
+#app .front-art .flogo img { display: block; image-rendering: pixelated; }
+#app .front-art .fmenu { width: 296px; gap: 4px; margin-top: 28px; }
+@media (min-height: 900px) {
+  #app .front-art.front-menu:not(:has([data-act='abandon'])) .fmenu { gap: 14px; }
+}
+
+#app .front-art .fitem {
+  min-height: 48px;
+  white-space: normal;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+#app .front-art .fprofile {
+  left: 5.625vw;
+  top: 12px;
+  gap: 12px;
+  max-width: 430px;
+  border-image: none;
+  padding: 0 8px 0 0;
+  background: transparent;
+}
+
+#app .front-art .fprofile:hover { background: #15121c; }
+#app .front-art .fprofile .fportrait {
+  flex: 0 0 auto;
+  display: grid;
+  width: 48px;
+  height: 64px;
+  place-items: center;
+  background: url('/ui/art-ui-02/retrato-normal.png') center / 48px 64px no-repeat;
+  image-rendering: pixelated;
+}
+#app .front-art .fportrait img {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  object-fit: contain;
+}
+#app .front-art .fprofile b { font-size: 20px; overflow-wrap: anywhere; }
+#app .front-art .fprofile small { font-size: 16px; text-shadow: 0 2px #15121c; }
+#app .front-art .fvol { top: 20px; right: 5.625vw; }
+#app .front-art .fmsg {
+  position: absolute;
+  top: 80px;
+  margin: 0;
+  padding: 4px 8px;
+  background: #15121c;
+}
+#app .front-art .fhead { width: min(560px, 100%); margin-top: 62px; }
+#app .front-art .fhead h2 { font-size: 34px; margin: 0; }
+#app .front-art .fback { height: 44px; padding: 4px; display: grid; place-items: center; }
+#app .front-art .fback img { image-rendering: pixelated; }
+#app .front-art .fpanel { gap: 10px; padding-top: 12px; }
+#app .front-art .panel {
+  border: 2px solid transparent;
+  border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 22px stretch;
+  background: #15121c url('/ui/art-ui-02-1/obsidiana.png') 0 0 / 64px 64px repeat;
+  background-clip: padding-box;
+  padding: 16px 20px;
+  overflow-wrap: anywhere;
+}
+#app .front-art .panel h3 { margin: 0 0 8px; font-size: 24px; text-shadow: 0 2px #15121c; }
+#app .front-art :is(.dim, .sm) { color: #e2d3bb; font-size: 17px; }
+#app .front-art .form { max-width: none; margin-block: 12px; gap: 8px; }
+#app .front-art .form label { display: block; }
+#app .front-art .form input {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 6px 8px;
+  font: inherit;
+  box-shadow: none;
+}
+
+#app .front-art .pixel-volume { gap: 10px; }
+#app .front-art .pixel-volume button { min-width: 92px; }
+#app .front-art .pixel-volume input {
+  appearance: none;
+  display: block;
+  width: 120px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.pixel-volume input::-webkit-slider-runnable-track {
+  height: 8px;
+  background: #705661;
+  border-block: 2px solid #25202b;
+}
+.pixel-volume input::-moz-range-track {
+  height: 4px;
+  background: #705661;
+  border-block: 2px solid #25202b;
+}
+.pixel-volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 16px;
+  margin-top: -6px;
+  border: 2px solid #795532;
+  background: #d4a45e;
+  box-shadow: inset 0 2px #f0dfc0;
+}
+.pixel-volume input::-moz-range-thumb {
+  width: 8px;
+  height: 12px;
+  border: 2px solid #795532;
+  border-radius: 0;
+  background: #d4a45e;
+  box-shadow: inset 0 2px #f0dfc0;
+}
+#app .front-art .pixel-volume input:disabled { opacity: .48; cursor: default; }
+
+body.menu-dim:has(.front-art) #menubg { filter: brightness(.58); transform: none; }
+body.menu-dim:has(.front-art)::before { background: none; }
+
+
+body:has(.front-art) #menubg { border: 0; border-radius: 0; }
+body:has(.front-art) #build {
+  font: 600 12px 'Pixelify Portada', monospace !important;
+  color: #e2d3bb;
+  opacity: 1 !important;
+  background: #15121c;
+  padding-inline: 4px;
+}
+body:has(.front-art) #tip {
+  font: 600 16px 'Pixelify Portada', monospace;
+  border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 11px stretch;
+  padding: 8px 12px;
+}
+#app .front-art.modal {
+  background: #08050ecc;
+  backdrop-filter: none;
+}
+#app .front-art input[type='checkbox'] {
+  appearance: none;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 0;
+  background: url('/ui/art-ui-02/casilla-off.png') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+#app .front-art input[type='checkbox']:checked { background-image: url('/ui/art-ui-02/casilla-on.png'); }

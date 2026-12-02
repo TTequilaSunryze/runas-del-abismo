@@ -708,7 +708,10 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('input', (e) => {
   const el = e.target as HTMLInputElement;
-  if (el.id === 'vol') setMusicVolume(Number(el.value) / 100);
+  if (el.id === 'vol' || el.hasAttribute('data-volume')) {
+    setMusicVolume(Number(el.value) / 100);
+    document.querySelectorAll<HTMLInputElement>('input[data-volume]').forEach((input) => { input.value = el.value; });
+  }
 });
 
 document.addEventListener('change', (e) => {

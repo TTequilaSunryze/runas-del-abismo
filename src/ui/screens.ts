@@ -41,6 +41,7 @@ import { ATLAS_CATS, CHRONICLE_CATS, MAX_LV, MASTERED_AT, type AtlasCat, type Ch
 import { ATLAS, ATLAS_DONE_TEXT, ATLAS_NAME, ATLAS_STATE_NAME, CHRONICLES, CHRONICLE_NAME, CHRONICLE_STATE_NAME, atlasEntry, atlasProgress, chronicleEntry, chronicleProgress } from '../game/atlas';
 import { BLESSINGS } from '../core/boonmods';
 import { unitPortraitUrl } from '../render/sprites';
+import { frontVolume, frontArt } from './frontArt';
 import { setCombatBg, setMenuScene } from '../render/menubg';
 import { branchDef, optionOpen, type BranchOption } from '../content/branching';
 import { NODE_NAME, heroSpec, upCount, upgradeChoices, zoneOf } from '../game/run';
@@ -321,15 +322,7 @@ export function metaPanel(): string {
     <div class="row"><input id="friend" maxlength="14" placeholder="Nombre de cuenta"><button class="pri" data-act="addfriend">Añadir</button></div>${ui.friendMsg ? `<div class="pill sm">${esc(ui.friendMsg)}</div>` : ''}
     ${list.length ? list.map((f) => `<div class="row"><span class="dot ${f.online ? 'on' : ''}"></span><b>${esc(f.name)}</b><span class="dim sm">${f.online ? (f.room ? `en la sala ${esc(f.room)}` : 'en línea') : 'desconectado'}</span><span class="grow"></span>${f.online && f.room ? `<button class="mini pri" data-act="joinfriend" data-id="${esc(f.room)}">Unirme</button>` : ''}<button class="mini" data-act="delfriend" data-id="${esc(f.name)}">Quitar</button></div>`).join('') : '<div class="dim">Todavía no tienes amigos añadidos.</div>'}</div>`;
   }
-  if (ui.homeTab === 'cuenta') {
-    const a = currentAccount();
-    return `<div class="panel"><h3>Cuenta</h3>${ui.acctMsg ? `<div class="pill sm">${esc(ui.acctMsg)}</div>` : ''}
-    ${a ? `<p>Has entrado como <b>${esc(a.name)}</b> <span class="dim sm">(${esc(a.email)})</span>.</p><div class="dim sm">Tu progreso (ecos, mejoras, maestrías, logros y Salón) se guarda en la cuenta y te sigue a cualquier dispositivo. Tus amigos pueden retar a tu equipo buscando “${esc(a.name)}”.</div><p><button data-act="logout" ${ui.busy ? 'disabled' : ''}>Cerrar sesión</button></p>`
-      : `<div class="dim sm">Opcional. Sin cuenta, tu progreso vive solo en este navegador. Con cuenta se guarda en la nube; al entrar por primera vez se une con lo que ya tengas aquí.</div>
-      <div class="form"><label>Email <input id="acemail" type="email" autocomplete="email" value="${esc(ui.acEmail)}"></label><label>Contraseña <input id="acpass" type="password" autocomplete="current-password" minlength="6"></label>
-      <label>Nombre de cuenta <span class="dim sm">(solo al crearla; así te encuentran tus amigos)</span> <input id="acname" maxlength="14" value="${esc(ui.acName || ui.me.name.replace(/[^A-Za-z0-9_ñÑáéíóúÁÉÍÓÚ-]/g, ''))}"></label></div>
-      <div class="row"><button class="pri" data-act="login" ${ui.busy ? 'disabled' : ''}>Entrar</button><button data-act="signup" ${ui.busy ? 'disabled' : ''}>Crear cuenta</button></div>`}</div>`;
-  }
+  if (ui.homeTab === 'cuenta') return accountPanel();
   if (ui.homeTab === 'diario') {
     const day = today(), d = dailyOf(day);
     const rows = Array.isArray(ui.board2) ? ui.board2 : [];
@@ -339,6 +332,16 @@ export function metaPanel(): string {
     ${ui.board2 === 'cargando' ? '<div class="dim">Cargando…</div>' : ui.board2 === 'error' ? '<div class="bad sm">No se pudo cargar la clasificación.</div>' : rows.length ? `<div class="rank">${rows.map((r, i) => `<div class="row"><b>${i + 1}.</b><span class="grow">${esc(r.names)} <span class="dim sm">(${r.players}J)</span></span><span class="${r.won ? 'good' : 'dim'} sm">${r.won ? 'Victoria' : `Zona ${r.zone}`}</span><b class="pill">${r.score}</b></div>`).join('')}</div>` : '<div class="dim sm">Nadie ha jugado todavía hoy. ¡Sé el primero!</div>'}</div>`;
   }
   return '';
+}
+
+function accountPanel(front = false): string {
+  const a = currentAccount();
+  return `<div class="panel">${front ? '' : '<h3>Cuenta</h3>'}${ui.acctMsg ? `<div class="pill sm" role="status" tabindex="-1">${esc(ui.acctMsg)}</div>` : ''}
+  ${a ? `<p>Has entrado como <b>${esc(a.name)}</b> <span class="dim sm">(${esc(a.email)})</span>.</p><div class="dim sm">Tu progreso (ecos, mejoras, maestrías, logros y Salón) se guarda en la cuenta y te sigue a cualquier dispositivo. Tus amigos pueden retar a tu equipo buscando “${esc(a.name)}”.</div><p><button data-act="logout" ${ui.busy ? 'disabled' : ''}>Cerrar sesión</button></p>`
+    : `<div class="dim sm">Opcional. Sin cuenta, tu progreso vive solo en este navegador. Con cuenta se guarda en la nube; al entrar por primera vez se une con lo que ya tengas aquí.</div>
+    <div class="form"><label>Email <input id="acemail" type="email" autocomplete="email" value="${esc(ui.acEmail)}"></label><label>Contraseña <input id="acpass" type="password" autocomplete="current-password" minlength="6"></label>
+    <label>Nombre de cuenta <span class="dim sm">(solo al crearla; así te encuentran tus amigos)</span> <input id="acname" maxlength="14" value="${esc(ui.acName || ui.me.name.replace(/[^A-Za-z0-9_ñÑáéíóúÁÉÍÓÚ-]/g, ''))}"></label></div>
+    <div class="row"><button class="pri" data-act="login" ${ui.busy ? 'disabled' : ''}>Entrar</button><button data-act="signup" ${ui.busy ? 'disabled' : ''}>Crear cuenta</button></div>`}</div>`;
 }
 
 /** Ficha de un héroe guardado. */
@@ -361,12 +364,15 @@ function savedGame(): { act: string; text: string } | null {
 }
 
 /** Perfil arriba a la izquierda: abre la cuenta. */
-function frontProfile(): string {
-  const m = meta(), acct = currentAccount(), em = emblemOf(m), title = m.cosmetics?.title ? titleName(m.cosmetics.title) : '';
-  return `<button class="raw fprofile" data-act="front" data-id="account"><img src="${unitPortraitUrl(ui.me.cls, 'hero', 0, currentLook(m, ui.me.cls).skin)}" alt=""><span><b>${em ? `${em} ` : ''}${esc(acct?.name ?? ui.me.name)}</b><small>${title ? esc(title) : acct ? 'Haz clic para cambiar de cuenta' : 'Sin cuenta · haz clic para entrar'}</small></span></button>`;
+function frontProfile(refined: boolean): string {
+  const m = meta(), acct = currentAccount(), title = m.cosmetics?.title ? titleName(m.cosmetics.title) : '';
+  const emblemId = m.cosmetics?.eq?.emblem;
+  const emblem = refined && emblemId ? shopItem(emblemId)?.name : emblemOf(m);
+  const portrait = `<img src="${unitPortraitUrl(ui.me.cls, 'hero', 0, currentLook(m, ui.me.cls).skin)}" alt="">`;
+  return `<button class="raw fprofile" data-act="front" data-id="account">${refined ? `<span class="fportrait">${portrait}</span>` : portrait}<span><b>${emblem && !refined ? `${emblem} ` : ''}${esc(acct?.name ?? ui.me.name)}${refined && emblem ? ` · ${esc(emblem)}` : ''}</b><small>${title ? esc(title) : acct ? 'Haz clic para cambiar de cuenta' : 'Sin cuenta · haz clic para entrar'}</small></span></button>`;
 }
 
-const backBtn = (to = 'menu'): string => `<button class="raw fback" data-act="front" data-id="${to}" aria-label="Volver">↩</button>`;
+const backBtn = (to = 'menu', refined = false): string => `<button class="raw fback" data-act="front" data-id="${to}" aria-label="Volver">${refined ? `<img src="${frontArt}art-ui-02/flecha-izquierda.png" width="32" height="32" alt="">` : '↩'}</button>`;
 
 /** Portada: menú principal estilo Slay the Spire II sobre la cueva rúnica; el resto de pantallas, con el fondo oscurecido. */
 export function homeScreen(msg: string): void {
@@ -376,17 +382,22 @@ export function homeScreen(msg: string): void {
   setCombatBg(null);
   document.body.classList.toggle('menu-dim', ui.front !== 'menu');
   const m = meta(), acct = currentAccount(), saved = savedGame();
+  const refined = ui.front === 'menu' || ui.front === 'settings' || ui.front === 'account';
+  const active = document.activeElement?.closest<HTMLElement>('.front-art [data-act]');
+  const focusKey = active?.dataset.act;
+  const previous = active?.closest('.front')?.getAttribute('data-front');
+  const focusRegion = active?.closest('.fvol') ? '.fvol ' : '.fpanel ';
   let body = '';
   if (ui.front === 'menu') {
-    body = `<div class="ftitle"><h1 class="ptitle">RUNAS DEL ABISMO</h1><p class="sub">RPG táctico por turnos · cooperativo de 1 a 4 jugadores</p></div>
-    <nav class="fmenu">
-      ${saved ? `<button class="raw fitem" data-act="${saved.act}" ${tip(esc(saved.text))}>Continuar</button>` : ''}
-      <button class="raw fitem" data-act="front" data-id="play">Jugar</button>
-      ${saved ? `<button class="raw fitem ${ui.abandonArmed ? 'warn' : ''}" data-act="abandon">${ui.abandonArmed ? '¿Seguro? Pulsa otra vez' : 'Abandonar partida'}</button>` : ''}
+    body = `<div class="fstack"><h1 class="flogo"><img src="${frontArt}art-ui-02-1/logotipo.png" width="368" height="178" alt="Runas del Abismo"></h1>
+    <nav class="fmenu" aria-label="Menú principal">
+      ${saved ? `<button class="raw fitem pri" data-act="${saved.act}" ${tip(esc(saved.text))}>Continuar</button>` : ''}
+      <button class="raw fitem ${saved ? '' : 'pri'}" data-act="front" data-id="play">Jugar</button>
+      ${saved ? `<button class="raw fitem danger" data-act="abandon" ${ui.abandonArmed ? 'data-confirming' : ''}>${ui.abandonArmed ? '¿Seguro? Pulsa otra vez' : 'Abandonar partida'}</button>` : ''}
       <button class="raw fitem" data-act="front" data-id="multi">Multijugador</button>
       <button class="raw fitem" data-act="front" data-id="settings">Ajustes</button>
       <button class="raw fitem" data-act="front" data-id="account">${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</button>
-    </nav>`;
+    </nav></div>`;
   } else if (ui.front === 'play') {
     const d = dailyOf(today());
     body = `<div class="fhead">${backBtn()}<h2>Jugar</h2></div>
@@ -408,29 +419,42 @@ export function homeScreen(msg: string): void {
       ${fr.length ? `<div class="panel"><h3>Amigos jugando</h3>${fr.map((f) => `<div class="row"><b>${esc(f.name)}</b><span class="dim sm">sala ${esc(f.room)}</span><span class="grow"></span><button class="mini pri" data-act="joinfriend" data-id="${esc(f.room)}">Unirme</button></div>`).join('')}</div>` : ''}
     </div>`;
   } else if (ui.front === 'settings') {
-    body = `<div class="fhead">${backBtn()}<h2>Ajustes</h2></div>
+    body = `<div class="fhead">${backBtn('menu', true)}<h2>Ajustes</h2></div>
     <div class="fpanel">
-      <div class="panel"><h3>Sonido</h3><div class="row">${volumeControl()}<span class="dim sm">Música y efectos</span></div></div>
+      <div class="panel"><h3>Sonido</h3><div class="row">${frontVolume()}<span class="dim sm">Música y efectos</span></div></div>
       <div class="panel"><h3>Ayuda</h3><div class="row"><button data-act="tuto">Ver el tutorial otra vez</button></div></div>
       ${creatorBox(m)}
     </div>`;
   } else {
-    const prev = ui.homeTab;
-    ui.homeTab = 'cuenta';
-    const panel = metaPanel();
-    ui.homeTab = prev;
-    body = `<div class="fhead">${backBtn()}<h2>${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</h2></div>
-    <div class="fpanel">${panel}${acct ? '<div class="panel dim sm">Para cambiar de cuenta, cierra la sesión y entra con otra. Para salir del juego, cierra esta pestaña: tu progreso ya está guardado.</div>' : ''}</div>`;
+    body = `<div class="fhead">${backBtn('menu', true)}<h2>${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</h2></div>
+    <div class="fpanel">${accountPanel(true)}${acct ? '<div class="panel dim sm">Para cambiar de cuenta, cierra la sesión y entra con otra. Para salir del juego, cierra esta pestaña: tu progreso ya está guardado.</div>' : ''}</div>`;
   }
-  ui.root.innerHTML = `<div class="front front-${ui.front}">${frontProfile()}<div class="fvol">${volumeControl()}</div>
-    ${msg ? `<p class="bad fmsg">${esc(msg)}</p>` : ''}${body}</div>${tutorialHtml()}`;
+  const tutorial = tutorialHtml(refined);
+  ui.root.innerHTML = `<div data-front="${ui.front}" class="front front-${ui.front}${refined ? ' front-art' : ''}" ${refined && tutorial ? 'inert' : ''}>${frontProfile(refined)}<div class="fvol">${refined ? frontVolume() : volumeControl()}</div>
+    ${msg ? `<p class="bad fmsg" role="status">${esc(msg)}</p>` : ''}${body}</div>${tutorial}`;
+  if (refined && tutorial) {
+    ui.root.querySelector<HTMLElement>('.modal [data-act="tutonext"]')?.focus();
+    return;
+  }
+  if (focusKey === 'front' && previous !== ui.front) {
+    if (ui.front === 'account' || ui.front === 'settings') ui.root.querySelector<HTMLElement>('.front-art .fback')?.focus();
+    if (ui.front === 'menu' && (previous === 'account' || previous === 'settings')) {
+      ui.root.querySelector<HTMLElement>(`.fmenu [data-id="${previous}"]`)?.focus();
+    }
+  }
+  if (active?.closest('.modal') && !tutorial) ui.root.querySelector<HTMLElement>('[data-act="tuto"]')?.focus();
+  if (['login', 'signup', 'logout'].includes(focusKey ?? '')) ui.root.querySelector<HTMLElement>('.front-account .fpanel [role="status"]')?.focus();
+  // El render sustituye el DOM al pulsar estos controles. Devuelve el foco al control resultante.
+  if (focusKey === 'mute') ui.root.querySelector<HTMLElement>(`.front-art ${focusRegion}[data-act="mute"]`)?.focus();
+  if (focusKey === 'abandon') (ui.root.querySelector<HTMLElement>('.front-menu [data-act="abandon"]')
+    ?? ui.root.querySelector<HTMLElement>('.front-menu [data-id="play"]'))?.focus();
 }
 
-export function tutorialHtml(): string {
+export function tutorialHtml(refined = false): string {
   if (meta().seenTutorial || ui.tutorial < 0) return '';
   const st = TUTORIAL[ui.tutorial];
   if (!st) return '';
-  return `<div class="modal"><div class="panel"><div class="dim sm">Tutorial ${ui.tutorial + 1}/${TUTORIAL.length}</div><h2>${esc(st.title)}</h2><p>${esc(st.text)}</p>
+  return `<div class="modal${refined ? ' front-art' : ''}" role="dialog" aria-modal="true" aria-labelledby="front-tutorial-title"><div class="panel"><div class="dim sm">Tutorial ${ui.tutorial + 1}/${TUTORIAL.length}</div><h2 id="front-tutorial-title">${esc(st.title)}</h2><p>${esc(st.text)}</p>
   <div class="row"><button class="mini" data-act="tutoskip">Saltar</button><span class="grow"></span><button class="pri" data-act="tutonext">${ui.tutorial + 1 >= TUTORIAL.length ? '¡A jugar!' : 'Siguiente →'}</button></div></div></div>`;
 }
 
@@ -562,18 +586,18 @@ export function lobbyScreen(): void {
 function creatorBox(m: ReturnType<typeof meta>): string {
   if (!canTest()) return '';
   const on = creatorOn(m), boss = isCreatorAccount();
-  return `<div class="panel orn playbox creatorbox"><h3>${boss ? '🛠️ Creador' : '🧪 Tester'}</h3>
+  return `<div class="panel orn playbox creatorbox"><h3>${boss ? 'Creador' : 'Tester'}</h3>
     ${boss ? '' : '<p class="dim sm">El creador te ha dado acceso de pruebas. Lo que hagas aquí no cuenta para tu progreso.</p>'}
     <label class="row center sm"><input type="checkbox" data-act="creator" ${on ? 'checked' : ''}> Todo desbloqueado</label>
     <p class="dim sm">${on ? 'Activo: tienda, habilidades, ascensiones, El Abismo y maestría 5. Tu progreso real no cambia.' : 'Desactivado: ves tu progreso real.'}</p>
-    <div class="lbl">🧪 Laboratorio</div><p class="dim sm">Todas las habilidades de la clase. Invoca enemigos y jefes, carga tus salas, controla a la IA y usa trucos.</p>
+    <div class="lbl">Laboratorio</div><p class="dim sm">Todas las habilidades de la clase. Invoca enemigos y jefes, carga tus salas, controla a la IA y usa trucos.</p>
     <div class="row center" style="flex-wrap:wrap;gap:4px">${PLAYABLE.map((c) => `<button class="mini" data-act="trainstart" data-id="${c}">${esc(CLASSES[c].name)}</button>`).join('')}</div>
-    <div class="lbl">📊 Telemetría</div><p class="dim sm">${boss ? 'Ritmo y equilibrio de los combates; experimentos de vida enemiga (A/B/C) y exportación.' : 'Exporta tu perspectiva de los combates para enviársela al creador.'}</p>
-    <div class="row center"><button class="mini" data-act="telemetry">📊 Telemetría</button></div>
-    ${canRooms() ? `<div class="lbl">🛠️ Salas</div><p class="dim sm">${boss ? 'Crea salas: forma, calderos y terreno, enemigos con sus ajustes, oleadas, casillas de inicio y objetivo.' : 'Crea y prueba salas. No puedes publicarlas: expórtalas y pásaselas al creador.'}</p>
-    <div class="row center"><button class="pri" data-act="editor">🛠️ Editor de salas</button></div>` : ''}
-    ${boss ? `<div class="lbl">⚖️ Equilibrio</div><p class="dim sm">Sube o baja cualquier estadística de las clases, cada número de cada habilidad y de cada enemigo, para todos.</p>
-    <div class="row center"><button class="pri" data-act="balance">⚖️ Equilibrio</button></div>
+    <div class="lbl">Telemetría</div><p class="dim sm">${boss ? 'Ritmo y equilibrio de los combates; experimentos de vida enemiga (A/B/C) y exportación.' : 'Exporta tu perspectiva de los combates para enviársela al creador.'}</p>
+    <div class="row center"><button class="mini" data-act="telemetry">Telemetría</button></div>
+    ${canRooms() ? `<div class="lbl">Salas</div><p class="dim sm">${boss ? 'Crea salas: forma, calderos y terreno, enemigos con sus ajustes, oleadas, casillas de inicio y objetivo.' : 'Crea y prueba salas. No puedes publicarlas: expórtalas y pásaselas al creador.'}</p>
+    <div class="row center"><button class="pri" data-act="editor">Editor de salas</button></div>` : ''}
+    ${boss ? `<div class="lbl">Equilibrio</div><p class="dim sm">Sube o baja cualquier estadística de las clases, cada número de cada habilidad y de cada enemigo, para todos.</p>
+    <div class="row center"><button class="pri" data-act="balance">Equilibrio</button></div>
     ${testersBox(m)}` : ''}</div>`;
 }
 
