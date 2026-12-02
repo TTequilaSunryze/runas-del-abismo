@@ -1,0 +1,22 @@
+{
+  "fase": "ART.UI.04",
+  "lote": "D",
+  "biblioteca": "../ART.UI.02.1/manifiesto.json",
+  "nuevos": [],
+  "montajes": [
+    {
+      "pantalla": "Expedición",
+      "maestros": ["marco-secundario", "carta-panoramica", "obsidiana", "secundario", "flecha-izquierda"],
+      "ilustraciones": ["public/bg/puerta.jpg", "public/bg/altar.jpg"],
+      "adaptacion": "Cartas de dos columnas con escenarios enmarcados. Marcos con cortes de 11 px a 2×."
+    },
+    {
+      "pantalla": "Héroes",
+      "maestros": ["carta-heroe", "carta-comun", "marco-secundario", "retrato-normal", "retrato-seleccionado", "obsidiana", "principal", "secundario", "flecha-izquierda"],
+      "ilustraciones": ["public/heroes/<clase>.jpg", "public/heroes/<clase>_retrato.jpg"],
+      "iconos": ["corazon", "armadura", "espada", "estallido", "runa_azul", "botas", "reloj"],
+      "adaptacion": "Cortes del borde sin relleno sobre retratos de 96 × 128 px. Los iconos de habilidades provienen de spellIcon."
+    }
+  ],
+  "tipografia": "public/ui/art-ui-02-1/fonts/PixelifySans.ttf"
+}

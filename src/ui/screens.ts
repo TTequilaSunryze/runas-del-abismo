@@ -5,7 +5,7 @@ import { SPELLS } from '../core/classes/spells';
 import type { ClassId } from '../core/state';
 import { activeEvent2, costAmount, costUnit, eventControls } from '../game/events2';
 import { eventDef, heroMaxHp, initialRunePending, type HeroSave, type RunState } from '../game/run';
-import { canRooms, canTest, creatorOn, isCreatorAccount, maxAscOf, HALL_SIZE, achievementCount, listedAchievements, MASTERY_XP, ecosFor, masteryOf, masteryProgress, masteryText, meta, saveMeta, routeNeeds, settle } from '../game/meta';
+import { canRooms, canTest, creatorOn, isCreatorAccount, maxAscOf, HALL_SIZE, achievementCount, listedAchievements, MASTERY_XP, ecosFor, masteryProgress, masteryText, meta, saveMeta, routeNeeds, settle } from '../game/meta';
 import { currentAccount } from '../net/account';
 import { friendsStatus } from '../net/social';
 import type { Champion } from '../game/run';
@@ -382,7 +382,7 @@ export function homeScreen(msg: string): void {
   setCombatBg(null);
   document.body.classList.toggle('menu-dim', ui.front !== 'menu');
   const m = meta(), acct = currentAccount(), saved = savedGame();
-  const refined = ui.front === 'menu' || ui.front === 'settings' || ui.front === 'account';
+  const refined = ui.front === 'menu' || ui.front === 'settings' || ui.front === 'account' || ui.front === 'play';
   const active = document.activeElement?.closest<HTMLElement>('.front-art [data-act]');
   const focusKey = active?.dataset.act;
   const previous = active?.closest('.front')?.getAttribute('data-front');
@@ -400,14 +400,14 @@ export function homeScreen(msg: string): void {
     </nav></div>`;
   } else if (ui.front === 'play') {
     const d = dailyOf(today());
-    body = `<div class="fhead">${backBtn()}<h2>Jugar</h2></div>
+    body = `<div class="fhead">${backBtn('menu', true)}<h2>Elegir expedición</h2></div>
     <div class="fcards playportals">
       <button class="raw fcard" data-act="abyssgo"><span class="portalart expedition" aria-hidden="true"></span><span class="fkick">EXPEDICIÓN</span><b>Adentrarse en el Abismo</b>
         <p>Prepara a tu héroe y desciende hasta los guardianes del Abismo.</p>
-        <small>${maxAscOf() > 0 ? `Ascensión desbloqueada: ${maxAscOf()}` : 'Gana una expedición para desbloquear la ascensión'}</small><span class="portalcta">Iniciar expedición →</span></button>
+        <small>${maxAscOf() > 0 ? `Ascensión desbloqueada: ${maxAscOf()}` : 'Gana una expedición para desbloquear la ascensión'}</small><span class="portalcta">Iniciar expedición</span></button>
       <button class="raw fcard daily" data-act="dailygo"><span class="portalart challenge" aria-hidden="true"></span><span class="fkick">RETO DEL DÍA · ${today()}</span><b>Reto del día</b>
         <p>Semilla compartida · Ascensión 3. Compite en la clasificación diaria.</p>
-        <small>${d.mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)?.name ?? id)).join(' · ')}</small><span class="portalcta">Aceptar desafío →</span></button>
+        <small>${d.mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)?.name ?? id)).join(' · ')}</small><span class="portalcta">Aceptar desafío</span></button>
     </div>`;
   } else if (ui.front === 'multi') {
     const fr = currentAccount() ? friendsStatus().filter((f) => f.online && f.room) : [];
@@ -437,8 +437,8 @@ export function homeScreen(msg: string): void {
     return;
   }
   if (focusKey === 'front' && previous !== ui.front) {
-    if (ui.front === 'account' || ui.front === 'settings') ui.root.querySelector<HTMLElement>('.front-art .fback')?.focus();
-    if (ui.front === 'menu' && (previous === 'account' || previous === 'settings')) {
+    if (ui.front === 'account' || ui.front === 'settings' || ui.front === 'play') ui.root.querySelector<HTMLElement>('.front-art .fback')?.focus();
+    if (ui.front === 'menu' && (previous === 'account' || previous === 'settings' || previous === 'play')) {
       ui.root.querySelector<HTMLElement>(`.fmenu [data-id="${previous}"]`)?.focus();
     }
   }
@@ -473,11 +473,9 @@ function modTip(id: string, why: string | null): string {
 function modsSummary(list: readonly string[], host: boolean): string {
   if (!list.length) return host ? '<div class="dim sm">Sin modificadores: expedición normal.</div>' : '';
   const bonus = Math.round(list.reduce((n, id) => n + modEcos(id), 0) * 100);
-  return `<div class="modsum"><b>⚠ Activos:</b> ${list.map((id) => `<span class="chip r2" ${tip(modTip(id, null))}>${esc(modDef(id)?.name ?? id)}</span>`).join(' ')} <span class="good">+${bonus}% de ecos</span>${host ? ' <button class="mini" data-act="modsclear">Quitar todos</button>' : ''}</div>`;
+  return `<div class="modsum"><b>Activos:</b> ${list.map((id) => `<span class="chip r2" ${tip(modTip(id, null))}>${esc(modDef(id)?.name ?? id)}</span>`).join(' ')} <span class="good">+${bonus}% de ecos</span>${host ? ' <button class="mini" data-act="modsclear">Quitar todos</button>' : ''}</div>`;
 }
 
-/** Color de ambiente de cada héroe en la selección (tiñe el fondo; no es una ilustración). */
-const HERO_TINT: Record<string, string> = { zorro: '#d9702a', esferas: '#4f6fe0', acechador: '#7a3aa0', carcelero: '#2fa08a', barbaro: '#c0412a', arquitecto: '#8a8fa6', pistolero: '#b0803a', arquero: '#4f9a4a', guerrero: '#b0432f', mago: '#3f5fd0', clerigo: '#d8b24a', picaro: '#4a8a5a' };
 /**
  * Arte de selección de cada clase jugable (rutas relativas a public/):
  * - ilustración 16:9 a pantalla completa: heroes/<clase>.jpg
@@ -507,9 +505,9 @@ function lobbyPlayers(): string {
   const s = ui.session!, players = s.lobby();
   const friends = currentAccount() && s.t.kind === 'online' ? friendsStatus().filter((f) => f.online && f.room !== s.code) : [];
   return `<div class="lplayers">
-    <div class="lroom">${s.t.kind === 'local' ? 'Un jugador' : `Sala <b class="code">${esc(s.code)}</b>`}${!s.t.connected() ? ' <b class="bad">⚠ reconectando…</b>' : ''}</div>
-    ${s.t.kind === 'local' ? '' : players.map((p, i) => `<div class="lp ${i > 3 ? 'off' : ''}"><img src="${unitPortraitUrl(p.cls, 'hero', 0, p.look.skin)}" alt=""><span><b class="p${i % 4}">${esc(p.name)}${p.host ? ' 👑' : ''}${p.id === ui.myId ? ' <i class="dim">(tú)</i>' : ''}</b><small>${esc(CLASSES[p.cls]?.name ?? '?')} · ${p.host ? 'anfitrión' : p.ready ? '✔ listo' : 'eligiendo…'}</small></span></div>`).join('')}
-    ${friends.length ? `<div class="row">${friends.map((f) => `<button class="mini" data-act="invite" data-id="${esc(f.name)}">✉ Invitar a ${esc(f.name)}</button>`).join('')}</div>` : ''}
+    <div class="lroom">${s.t.kind === 'local' ? 'Un jugador' : `Sala <b class="code">${esc(s.code)}</b>`}${!s.t.connected() ? ' <b class="bad">Reconectando…</b>' : ''}</div>
+    ${s.t.kind === 'local' ? '' : players.map((p, i) => `<div class="lp ${i > 3 ? 'off' : ''}"><img src="${unitPortraitUrl(p.cls, 'hero', 0, p.look.skin)}" alt=""><span><b class="p${i % 4}">${esc(p.name)}${p.id === ui.myId ? ' <i class="dim">(tú)</i>' : ''}</b><small>${esc(CLASSES[p.cls]?.name ?? '?')} · ${p.host ? 'anfitrión' : p.ready ? 'listo' : 'eligiendo…'}</small></span></div>`).join('')}
+    ${friends.length ? `<div class="row">${friends.map((f) => `<button class="mini" data-act="invite" data-id="${esc(f.name)}">Invitar a ${esc(f.name)}</button>`).join('')}</div>` : ''}
     ${ui.notice ? `<div class="bad sm">${esc(ui.notice)}</div>` : ''}
   </div>`;
 }
@@ -525,19 +523,19 @@ function difficultyCard(): string {
   return `<div class="hsel-diff">
     <span class="hsel-asc">${asc}</span>
     <div class="grow"><b>${ui.daily ? `Reto del día · ${today()}` : asc ? `Ascensión ${asc}` : 'Expedición normal'}</b>
-      <div class="sm">${ui.daily ? dailyOf(today()).mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)!.name)).join(' + ') : esc(ASCENSION[asc] ?? '')}${!ui.daily && maxAscOf() < 1 ? ' · Gana una partida para desbloquear la ascensión 1.' : ''}</div></div>
-    ${ui.daily ? '' : `<button class="mini" data-act="ascdown" ${asc <= 0 ? 'disabled' : ''}>−</button><button class="mini" data-act="ascup" ${asc >= maxAscOf() ? 'disabled' : ''}>+</button><button class="mini" data-act="overlay" data-id="mods">Modificadores${ui.mods.length ? ` (${ui.mods.length})` : ''}</button>`}
+      <div class="sm">${ui.daily ? dailyOf(today()).mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)!.name)).join(' + ') : esc(ASCENSION[asc] ?? '')}${!ui.daily && maxAscOf() < 1 ? '<span class="hsel-requirement">Bloqueada · Gana una partida para desbloquear la ascensión 1.</span>' : ''}</div></div>
+    ${ui.daily ? '' : `<button class="mini" aria-label="Bajar ascensión" data-act="ascdown" ${asc <= 0 ? 'disabled' : ''}>−</button><button class="mini" aria-label="Subir ascensión" data-act="ascup" ${asc >= maxAscOf() ? 'disabled' : ''}>+</button><button class="mini" data-act="overlay" data-id="mods">Modificadores${ui.mods.length ? ` (${ui.mods.length})` : ''}</button>`}
     ${s.t.kind === 'online' ? `<label class="sm"><input type="checkbox" data-act="dailytoggle" ${ui.daily ? 'checked' : ''}> Reto del día</label>` : ''}
   </div>`;
 }
 
-/** Capa con el fondo oscurecido y desenfocado: habilidades del héroe o modificadores. */
+/** Capa con el fondo oscurecido: habilidades del héroe o modificadores. */
 function lobbyOverlay(): string {
   if (ui.overlay === 'kit') return `<div class="fover"><div class="fover-box"><div class="row"><h2>Habilidades · ${esc(CLASSES[ui.me.cls].name)}</h2><span class="grow"></span><button class="pri" data-act="overlay" data-id="">Listo</button></div>${kitPanel(ui.me.cls)}</div></div>`;
   if (ui.overlay === 'mods') return `<div class="fover"><div class="fover-box"><div class="row"><h2>Modificadores de expedición</h2><span class="grow"></span><button class="pri" data-act="overlay" data-id="">Listo</button></div>
     <div class="dim sm">Opcionales, hasta ${MAX_MODS}. Más riesgo, más ecos.</div>
     <div class="chips">${DAILY_MODS.map((m) => { const on = ui.mods.includes(m.id), why = on ? null : ui.mods.length >= MAX_MODS ? `Ya tienes ${MAX_MODS} activos` : modConflict(m.id, ui.mods);
-      return `<button class="chip modchip t${m.tier ?? 2} ${on ? 'r2 sel' : ''}" data-act="mod" data-id="${m.id}" ${why ? 'disabled' : ''} ${tip(modTip(m.id, why))}>${on ? '✔ ' : ''}${esc(m.name)} <span class="risk">${'●'.repeat(m.tier ?? 2)}</span></button>`; }).join('')}</div>
+      return `<button class="chip modchip t${m.tier ?? 2} ${on ? 'r2 sel' : ''}" data-act="mod" data-id="${m.id}" aria-pressed="${on}" ${why ? 'disabled' : ''} ${tip(modTip(m.id, why))}>${esc(m.name)}${on ? ' · Activo' : ''} <span class="risk">${'●'.repeat(m.tier ?? 2)}</span></button>`; }).join('')}</div>
     ${modsSummary(ui.mods, true)}</div></div>`;
   return '';
 }
@@ -551,30 +549,53 @@ function heroSelectScreen(): void {
   const passive = redesign?.passive ?? CLASS_PASSIVE[me.cls];
   const players = s.lobby();
   preloadHeroArt();
-  // fundido cruzado: la ilustración anterior queda debajo mientras entra la nueva
-  const fresh = ui.picked?.cls === me.cls && ui.picked.from !== me.cls;
-  const prevArt = fresh && ui.picked?.from ? HERO_ART[ui.picked.from as ClassId] : undefined;
-  ui.root.innerHTML = `<div class="hsel" style="--tint:${HERO_TINT[me.cls] ?? '#8a6a4a'}">
-    <div class="hsel-bg ${fresh ? 'fresh' : ''} ${art ? 'has-art' : ''}">${prevArt ? `<img class="hsel-art prev" src="${artUrl(prevArt)}" alt="">` : ''}${art ? `<img class="hsel-art cur" src="${artUrl(art)}" alt="${esc(cls.name)}">` : `<span class="hsel-sprite" style="background-image:url(${unitPortraitUrl(me.cls, 'hero', 0, currentLook(m, me.cls).skin)})"></span>`}</div>
-    ${lobbyPlayers()}
-    <div class="hsel-card">
-      <span class="hero-kicker">MAESTRÍA ${masteryOf(me.cls)}/5</span>
-      <h1>${esc(cls.name)}</h1>
-      <div class="hsel-stats"><span class="hp">❤ ${cls.hp}/${cls.hp}</span><span>🛡 ${cls.armor}</span><span>⚔ ${cls.power}</span><span>✦ ${cls.crit}%</span><span>PA ${cls.ap}</span><span>PM ${cls.mp}</span><span>INI ${cls.initiative}</span></div>
+  const active = ui.root.querySelector<HTMLElement>('.hsel :focus');
+  const stats = [
+    ['Vida', 'corazon', `${cls.hp}/${cls.hp}`], ['Armadura', 'armadura', cls.armor],
+    ['Poder', 'espada', cls.power], ['Crítico', 'estallido', `${cls.crit}%`],
+    ['PA', 'runa_azul', cls.ap], ['PM', 'botas', cls.mp], ['Iniciativa', 'reloj', cls.initiative],
+  ] as const;
+  const inert = ui.overlay ? 'inert' : '';
+  ui.root.innerHTML = `<div class="hsel front-art">
+    <div class="hsel-bg ${art ? 'has-art' : ''}">${art ? `<img class="hsel-art" src="${artUrl(art)}" alt="">` : `<span class="hsel-sprite" style="background-image:url(${unitPortraitUrl(me.cls, 'hero', 0, currentLook(m, me.cls).skin)})"></span>`}</div>
+    <header class="hsel-header" ${inert}>
+      <button class="raw fback" data-act="home" aria-label="Volver al menú"><img src="${frontArt}art-ui-02/flecha-izquierda.png" width="32" height="32" alt=""></button>
+      ${lobbyPlayers()}
+    </header>
+    <section class="hsel-card" aria-labelledby="hsel-name" ${inert}>
+      <h1 id="hsel-name">${esc(cls.name)}</h1>
+      <dl class="hsel-stats">${stats.map(([label, icon, value]) => `<div><dt><img src="${artUrl(`icons/${icon}.png`)}" alt="">${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
       <p>${esc(CLASS_STORY[me.cls] ?? 'Un superviviente que ha aprendido a desafiar al Abismo.')}</p>
-      ${passive ? `<div class="hsel-passive"><b>${passive.icon} ${esc(passive.name)}</b><span>${esc(passive.text)}</span></div>` : ''}
-      <div class="hsel-kit">${kit.map((id) => SPELLS[id] ? `<span ${tip(spellTip(SPELLS[id]!))}>${spellIcon(SPELLS[id]!, false)}</span>` : '').join('')}
+      ${passive ? `<div class="hsel-passive"><b>Pasiva · ${esc(passive.name)}</b><span>${esc(passive.text)}</span></div>` : ''}
+      <div class="hsel-kit">${kit.map((id) => {
+        const spell = SPELLS[id];
+        return spell ? `<span class="hsel-spell" data-spell="${esc(id)}" tabindex="0" ${tip(spellTip(spell))}>${spellIcon(spell, false)}<span>${esc(spell.name)}</span></span>` : '';
+      }).join('')}
         ${redesign ? '' : '<button class="mini" data-act="overlay" data-id="kit">Cambiar habilidades</button>'}</div>
       ${masteryBar(me.cls)}
+    </section>
+    <div class="hsel-footer" ${inert}>
+      <div class="hsel-roster" role="group" aria-label="Héroes">${PLAYABLE.map((id) => {
+        const mates = players.filter((p) => p.id !== ui.myId && p.cls === id);
+        const name = CLASSES[id].name, state = heroTileState(id), por = HERO_PORTRAIT[id], on = id === me.cls;
+        return `<button class="raw hsel-tile ${on ? 'on' : ''} ${state}" data-act="cls" data-id="${id}" ${state === 'locked' ? 'disabled' : ''} aria-pressed="${on}" aria-label="${esc(name)}${state === 'locked' ? ' · Bloqueado' : ''}"><img src="${por ? artUrl(por) : unitPortraitUrl(id, 'hero', 0)}" alt="" draggable="false"><b class="hframe-name">${esc(name)}</b>${state === 'locked' ? '<em class="hsel-locked">Bloqueado</em>' : state === 'new' ? '<em class="hframe-new">Nuevo</em>' : ''}${mates.length ? `<i>${mates.length}</i>` : ''}</button>`;
+      }).join('')}</div>
+      <div class="hsel-controls">${difficultyCard()}<button class="pri" data-act="herook">Confirmar héroe</button></div>
     </div>
-    ${difficultyCard()}
-    <div class="hsel-roster" role="radiogroup" aria-label="Héroes">${PLAYABLE.map((id) => { const mates = players.filter((p) => p.id !== ui.myId && p.cls === id);
-      const name = CLASSES[id].name, state = heroTileState(id), por = HERO_PORTRAIT[id], on = id === me.cls;
-      return `<button class="raw hsel-tile hframe ${on ? 'on' : ''} ${state}" data-act="cls" data-id="${id}" style="--tint:${HERO_TINT[id] ?? '#8a6a4a'}" ${state === 'locked' ? 'disabled' : ''} ${tip(esc(state === 'locked' ? `${name} · bloqueado` : name))} role="radio" aria-checked="${on}" aria-label="Seleccionar ${esc(name)}">${por ? `<img src="${artUrl(por)}" alt="" draggable="false">` : `<span style="background-image:url(${unitPortraitUrl(id, 'hero', 0)})"></span>`}<b class="hframe-name">${esc(name.split(' ')[0]!)}</b>${state === 'new' ? '<em class="hframe-new">NUEVO</em>' : ''}${mates.length ? `<i>${mates.length}</i>` : ''}</button>`; }).join('')}</div>
-    <button class="raw hsel-back" data-act="home" ${tip('Volver al menú')}>↩</button>
-    <button class="raw hsel-ok" data-act="herook" ${tip('Elegir este héroe e ir al Asentamiento')}>✔</button>
     ${lobbyOverlay()}
   </div>`;
+  // El render renueva el DOM tras una selección o al cambiar la dificultad.
+  const buttons = [...ui.root.querySelectorAll<HTMLButtonElement>('.hsel button[data-act]')];
+  const replacement = buttons.find((b) => !b.disabled && b.dataset.act === active?.dataset.act && b.dataset.id === active?.dataset.id);
+  if (active?.dataset.spell) {
+    const spell = [...ui.root.querySelectorAll<HTMLElement>('.hsel-spell')].find((el) => el.dataset.spell === active.dataset.spell);
+    spell?.focus({ preventScroll: true });
+  } else if (ui.overlay && !active?.closest('.fover')) buttons.find((b) => b.dataset.act === 'overlay' && b.dataset.id === '')?.focus();
+  else if (!ui.overlay && active?.closest('.fover')) {
+    const trigger = active.closest('.fover')?.querySelector('.modchip') ? 'mods' : 'kit';
+    buttons.find((b) => b.dataset.act === 'overlay' && b.dataset.id === trigger)?.focus();
+  } else if (active) (replacement ?? buttons.find((b) => b.dataset.act === 'herook'))?.focus({ preventScroll: true });
+  else if (!ui.overlay) ui.root.querySelector<HTMLElement>('.hsel-tile.on')?.focus({ preventScroll: true });
 }
 
 export function lobbyScreen(): void {

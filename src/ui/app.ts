@@ -786,13 +786,21 @@ document.addEventListener('touchend', () => clearTimeout(pressTimer), { passive:
 document.addEventListener('click', (e) => { if (pressed) { pressed = false; e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('contextmenu', (e) => { if (Date.now() - lastTouch < 1000 && (e.target as HTMLElement).closest('[data-tip]')) e.preventDefault(); });
 document.addEventListener('scroll', () => hideTip(), { passive: true, capture: true });
+document.addEventListener('focusin', (e) => {
+  const spell = (e.target as HTMLElement).closest<HTMLElement>('.hsel-spell[data-tip]');
+  if (spell) showTip(spell);
+});
+document.addEventListener('focusout', (e) => {
+  if ((e.target as HTMLElement).closest('.hsel-spell')) hideTip();
+});
 document.addEventListener('mouseover', (e) => {
   // barra de turnos → tablero: al señalar una tarjeta, su casilla se enciende con un anillo
   const card = (e.target as HTMLElement).closest<HTMLElement>('.tl[data-id]');
   const spot = card ? Number(card.dataset.id) : null;
   if (ui.board && ui.board.spotId !== spot) ui.board.spotId = Number.isFinite(spot) ? spot : null;
   if (Date.now() - lastTouch < 1000) return;
-  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]')
+    ?? document.activeElement?.closest<HTMLElement>('.hsel-spell[data-tip]');
   if (!el) { hideTip(); return; }
   showTip(el);
 });

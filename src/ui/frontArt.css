@@ -218,3 +218,254 @@ body:has(.front-art) #tip {
   image-rendering: pixelated;
 }
 #app .front-art input[type='checkbox']:checked { background-image: url('/ui/art-ui-02/casilla-on.png'); }
+/* ART.UI.04 · Selectores de expedición y héroe. */
+#app .front-play.front-art .fhead,
+#app .front-play .playportals { width: min(1120px, 100%); }
+
+#app .front-play .playportals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: clamp(18px, 4vh, 42px) 0 auto;
+  padding: 0 0 22px;
+  gap: 24px;
+}
+
+#app .front-play .playportals .fcard {
+  width: 100%;
+  gap: 10px;
+  padding: 16px 18px 18px;
+  border: 0;
+  border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 22px stretch;
+  background: #15121c url('/ui/art-ui-02-1/obsidiana.png') 0 0 / 64px 64px repeat;
+  font: inherit;
+  transform: none;
+  transition: none;
+  filter: none;
+}
+
+#app .front-play .portalart {
+  height: clamp(200px, 32vh, 324px);
+  border: 0;
+  border-image: url('/ui/art-ui-02-1/carta-panoramica.png') 11 / 22px stretch;
+}
+
+#app .front-play .fcard b { font-size: 30px; }
+#app .front-play .fkick { font-size: 15px; }
+#app .front-play .fcard :is(p, small) { font-size: 18px; }
+#app .front-play .fcard .portalcta {
+  border-image: var(--control-skin) 3 6 fill / 6px 12px repeat stretch;
+  color: #f0dfc0;
+  background: transparent;
+  font: 700 18px/1.16 var(--head);
+  padding: 8px 18px;
+  align-self: start;
+}
+#app .front-play .fcard:not(:is(:hover, :active)) .portalcta { --control-skin: var(--ui-button); }
+#app .front-play .fcard:focus-visible { outline-offset: 4px; }
+
+#app .hsel.front-art {
+  --tile-w: 96px;
+  --ui-frame: url('/ui/art-ui-02-1/marco-secundario.png');
+  --ui-stone: url('/ui/art-ui-02-1/obsidiana.png');
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 16px max(28px, calc((100% - 1540px) / 2));
+  overflow: auto;
+  scrollbar-color: #795532 #15121c;
+}
+
+#app .hsel .hsel-bg { background: #15121c; }
+#app .hsel .hsel-bg::after { display: none; }
+#app .hsel .hsel-art { object-position: center; image-rendering: pixelated; }
+#app .hsel .hsel-sprite { filter: none; }
+
+#app .hsel .hsel-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+#app .hsel .lplayers {
+  position: static;
+  max-width: min(700px, 75%);
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: #15121c;
+  border-image: var(--ui-frame) 11 / 22px stretch;
+  padding: 8px 16px;
+}
+#app .hsel .lroom { font-size: 18px; }
+#app .hsel .lp img { border-radius: 0; }
+#app .hsel .lp small { font-size: 14px; }
+
+#app .hsel .hsel-card {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  align-self: center;
+  width: min(610px, 48vw);
+  max-height: 100%;
+  overflow: auto;
+  padding: 16px 20px;
+  gap: 8px;
+  border-image: url('/ui/art-ui-02-1/carta-heroe.png') 11 / 22px stretch;
+  background: #15121c var(--ui-stone) 0 0 / 64px 64px repeat;
+  backdrop-filter: none;
+}
+
+#app .hsel .hsel-card h1 {
+  font: 700 clamp(32px, 3.2vw, 52px)/1 var(--head);
+  color: #f0dfc0;
+  text-shadow: 0 2px #15121c;
+}
+
+#app .hsel .hsel-card p,
+#app .hsel .hsel-passive span { font-size: 17px; line-height: 1.18; }
+#app .hsel .hsel-passive b { font-size: 19px; color: #d4a45e; }
+#app .hsel .hsel-passive { padding: 0; border-image: none; background: none; }
+
+#app .hsel .hsel-stats {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+}
+
+#app .hsel .hsel-stats > div { background: #15121c; padding: 4px 0; text-align: center; }
+#app .hsel .hsel-stats dt { font-size: 14px; }
+#app .hsel .hsel-stats dd { margin: 0; font-size: 18px; color: #f0dfc0; }
+#app .hsel .hsel-stats img { display: block; width: 22px; height: 22px; margin: auto; image-rendering: pixelated; }
+
+#app .hsel .hsel-kit {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  border: 0;
+  background: none;
+}
+
+#app .hsel .hsel-spell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-image: url('/ui/art-ui-02-1/carta-comun.png') 11 / 10px stretch;
+  background: #15121c;
+  font-size: 15px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+#app .hsel .hsel-spell .sicon { flex: 0 0 28px; width: 28px; height: 28px; }
+#app .hsel .hsel-spell:focus-visible { outline: 2px solid #f0dfc0; outline-offset: 1px; }
+#app .hsel .hsel-kit > button { grid-column: 1 / -1; justify-self: start; }
+
+#app .hsel .mbar { border-radius: 0; background: #15121c; border-color: #795532; }
+#app .hsel .mbar i { border-radius: 0; background: #795532; }
+#app .hsel .mbar b { font: 700 15px/1.2 var(--head); }
+#app .hsel .mnext { font-size: 15px; }
+
+#app .hsel .hsel-footer {
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  display: grid;
+  gap: 10px;
+  width: max-content;
+  max-width: 100%;
+}
+#app .hsel .hsel-controls { display: flex; align-items: stretch; gap: 8px; }
+#app .hsel .hsel-controls > button { min-width: 180px; }
+#app .hsel .hsel-diff {
+  position: static;
+  width: auto;
+  transform: none;
+  flex: 1;
+  padding: 8px 12px;
+  margin: 0;
+  gap: 6px;
+  border: 0;
+  border-image: var(--ui-frame) 11 / 22px stretch;
+  background: #15121c var(--ui-stone) 0 0 / 64px 64px repeat;
+  backdrop-filter: none;
+  border-radius: 0;
+}
+#app .hsel .hsel-asc {
+  flex: 0 0 36px;
+  height: 36px;
+  background: #15121c;
+  color: #f0dfc0;
+  border-image: url('/ui/art-ui-02-1/carta-comun.png') 11 / 10px stretch;
+  border-radius: 0;
+  font-size: 22px;
+}
+#app .hsel .hsel-diff .sm {
+  white-space: normal;
+  max-width: none;
+  overflow: visible;
+  font-size: 15px;
+}
+#app .hsel .hsel-requirement { display: block; color: #ead1a2; }
+#app .hsel .hsel-controls button { white-space: nowrap; }
+#app .hsel .hsel-diff button { padding-inline: 10px; }
+#app .hsel .hsel-diff button:disabled { opacity: 1; cursor: default; }
+
+#app .hsel .hsel-roster {
+  position: static;
+  transform: none;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, var(--tile-w));
+  gap: 8px;
+}
+
+#app .hsel .hsel-tile {
+  padding: 0;
+  width: var(--tile-w);
+  min-height: 0;
+  border: 0;
+  background: #15121c;
+  box-shadow: none;
+  transform: none;
+  transition: none;
+  filter: none;
+}
+#app .hsel .hsel-tile img { filter: none; image-rendering: pixelated; }
+#app .hsel .hsel-tile.locked img { filter: grayscale(1) brightness(.6); }
+#app .hsel .hsel-tile::before {
+  background: none;
+  border: 0;
+  border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / 22px stretch;
+  box-shadow: none;
+  transition: none;
+}
+#app .hsel .hsel-tile.on::before {
+  border-image-source: url('/ui/art-ui-02/retrato-seleccionado.png');
+}
+#app .hsel .hsel-tile.locked::after { content: none; }
+#app .hsel .hsel-tile:hover:not(:disabled) { outline: 2px solid #d4a45e; outline-offset: 1px; }
+#app .hsel .hsel-tile:focus-visible { outline: 2px solid #f0dfc0; outline-offset: 2px; }
+#app .hsel .hframe-name {
+  background: #15121c;
+  color: #f0dfc0;
+  inset: auto 5px 5px;
+  padding: 3px 1px;
+  white-space: normal;
+  font: 700 13px/1 var(--head);
+  letter-spacing: 0;
+  text-shadow: none;
+}
+#app .hsel .hsel-tile.on .hframe-name { background: #795532; color: #fff0d4; }
+#app .hsel .hsel-tile i { background: #15121c; border-radius: 0; }
+#app .hsel .hsel-locked { position: absolute; z-index: 3; inset: 44% 4px auto; background: #15121c; font-size: 13px; font-style: normal; }
+
+#app .hsel .fover { background: #08060cc9; backdrop-filter: none; }
+#app .hsel .fover-box { border-image: var(--ui-frame) 11 / 22px stretch; padding: 20px; }
+#app .hsel .modchip.sel { --control-skin: url('/ui/art-ui-02-1/secundario-selected.png'); }
