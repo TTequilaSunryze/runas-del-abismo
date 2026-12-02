@@ -114,7 +114,7 @@ export function merchantWindow(run: RunState): string {
   }).join('') : '';
   const tabs = Object.entries(TABS).map(([id, label]) => `<button type="button" class="${id === tab ? 'on' : ''}" aria-pressed="${id === tab}" data-act="merchanttab" data-id="${id}">${label}</button>`).join('');
   return `<section class="merchant" aria-label="El Mercader Errante">
-    <div class="merchant-scene" style="--merchant-room:url('${base}bg/mercader.jpg');--merchant-idle:url('${base}npc/mercader_idle.png')">
+    <div class="merchant-scene" style="--merchant-idle:url('${base}npc/mercader_idle.png')">
       <img class="merchant-static" src="${base}npc/mercader.png" alt="">
       <div class="merchant-idle" role="img" aria-label="El mercader junto a su puesto"></div>
       <header class="merchant-title">

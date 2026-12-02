@@ -2580,10 +2580,10 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 /* El puesto y los controles usan el arte raster existente de UI.01/UI.02. */
 #app .merchant {
   display: grid;
-  grid-template-columns: minmax(210px, 2fr) minmax(0, 3fr);
-  border: 12px solid transparent;
-  border-image: var(--ui-frame) 11 / 11px stretch;
-  background: #15121c;
+  grid-template-columns: minmax(230px, 280px) minmax(0, 690px);
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
   image-rendering: pixelated;
 }
 .merchant-scene {
@@ -2591,7 +2591,9 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   grid-template-rows: minmax(290px, 1fr) auto;
   align-items: center;
   justify-items: center;
-  background: #1a1317 var(--merchant-room) center / cover no-repeat;
+  border: 11px solid transparent;
+  border-image: var(--ui-frame) 11 / 11px stretch;
+  background: #211b24 var(--ui-stone) 0 0 / 96px 64px repeat padding-box;
   min-width: 0;
   overflow: hidden;
 }
