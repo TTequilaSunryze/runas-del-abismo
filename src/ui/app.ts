@@ -695,7 +695,10 @@ document.addEventListener('click', (e) => {
       pickSpell(id); break;
     case 'togglelog': ui.logOpen = !ui.logOpen; store.set('rda_logopen', ui.logOpen ? '1' : '0'); render([]); break;
     case 'logtab': logTab(id); break;
-    case 'uinspect': inspectUnit(id === '' ? null : Number(id)); break;
+    case 'uinspect':
+      inspectUnit(id === '' ? null : Number(id));
+      if (e.detail === 0 && el.closest('#init')) document.querySelector<HTMLElement>(`#init [data-id="${CSS.escape(id)}"]`)?.focus();
+      break;
     case 'pingmode': if (ui.board) { ui.board.pingMode = !ui.board.pingMode; lastKey = ''; render([]); } break;
     case 'zoom': zoomBoard(Number(id)); break;
     case 'mute': toggleMute(); if (ui.screen === 'home' || ui.screen === 'lobby') homeScreen(''); else { lastKey = ''; render([]); } break;
@@ -742,6 +745,8 @@ document.addEventListener('keydown', (e) => {
   // fase de colocación: E = «¡Listo!»
   if (ui.screen === 'combat' && s?.run?.combat?.deploy && (e.target as HTMLElement).tagName !== 'INPUT' && (e.key === 'e' || e.key === 'E')) { if (!s.run.combat.deploy.ready.includes(s.myId)) s.act({ a: 'deployready' }); return; }
   if (ui.screen !== 'combat' || !s?.isMyTurn() || (e.target as HTMLElement).tagName === 'INPUT') return;
+  // Espacio activa un control enfocado como dicta su semántica; no finaliza el turno a la vez.
+  if (e.key === ' ' && (e.target as HTMLElement).closest('button')) return;
   const u = s.myUnit();
   const n = Number(e.key);
   if (u && n >= 1 && n <= u.spells.length) {

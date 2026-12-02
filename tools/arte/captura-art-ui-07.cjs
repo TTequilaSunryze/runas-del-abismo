@@ -15,6 +15,7 @@ fs.mkdirSync(dir, {recursive:true});
           const {ui} = await import('/src/ui/ctx.ts');
           const {Session} = await import('/src/game/session.ts');
           const {joinRoom} = await import('/src/net/transport.ts');
+          const {addLog} = await import('/src/ui/combat.ts');
           const game = await import('/src/game/run.ts');
           const {RUNES2,placeProblem} = await import('/src/core/runes2.ts');
           const {offerKey2} = await import('/src/game/runes2Loot.ts');
@@ -25,7 +26,7 @@ fs.mkdirSync(dir, {recursive:true});
           game.chooseNode(run,game.availableNodes(run)[0]);
           if(!run.combat) throw Error('Combate no generado');
           const session=new Session(await joinRoom(run.code,ui.myId,true),ui.myId,run.code,true,'visual');
-          ui.session=session; session.run=run; session.onChange=()=>ui.rerender(); ui.rerender();
+          ui.session=session; session.run=run; session.onChange=(events)=>{addLog(events);ui.rerender();}; ui.rerender();
         },cls);
         await page.locator('#hud[data-class="'+cls+'"]').waitFor();
         const intro=page.locator('[data-act=introok]'); if(await intro.count()) await intro.click();
@@ -50,10 +51,21 @@ fs.mkdirSync(dir, {recursive:true});
           }
         }
         if(cls==='arquitecto') {
-          await page.locator('#init .tl').last().click();
+          await page.locator('#init .tl').last().focus();
+          await page.keyboard.press('Enter');
+          await page.locator('#uinspect.open').waitFor();
           await page.screenshot({path:`${dir}/inspeccion-${width}.png`});
           await page.keyboard.press('Escape');
+          await page.locator('#uinspect').waitFor({state:'hidden'});
+          const spell=page.locator('.spellbar button:not(:disabled)').first();
+          if(await spell.count()) { await spell.hover(); await page.locator('#tip').waitFor({state:'visible'}); await page.screenshot({path:`${dir}/tooltip-${width}.png`}); }
+          await page.mouse.move(640, 200);
+          const end=page.locator('[data-act=end]');
+          if(await end.count() && await end.isEnabled()) { await end.click(); await page.waitForTimeout(1000); }
           if(!await page.locator('#clogwin').evaluate(el=>el.classList.contains('open'))) await page.locator('#logbtn').click();
+          await page.locator('#clogwin #ltabs button[data-id=c]').click();
+          await page.mouse.move(640, 200);
+          await page.waitForTimeout(500);
           await page.screenshot({path:`${dir}/registro-${width}.png`});
         }
         console.log(width,cls,metrics);

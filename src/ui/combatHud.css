@@ -505,3 +505,38 @@ body:has(#app.combatmode) #tip { font-family: 'Pixelify Portada', monospace; fon
   }
   #app.combatmode #hud:is([data-class=acechador],[data-class=carcelero],[data-class=barbaro],[data-class=pistolero],[data-class=arquero]) .combat-resource { max-height:144px; }
 }
+
+/* ART.UI.07.3 · Inspección, registro y ayuda contextual. */
+body:has(#app.combatmode) #tip {
+  border-image: url('/ui/art-ui-02-1/marco-dialogo.png') 11 / 11px repeat;
+  background:#15121c; color:#f0dfc0; padding:12px; box-shadow:none;
+  font-size:14px; line-height:1.25; max-width:360px; image-rendering:pixelated;
+}
+body:has(#app.combatmode) #tip :is(b,.sm) { font-family:inherit; }
+#app.combatmode #uinspect { padding:13px 15px; gap:7px; scrollbar-color:#795532 #15121c; }
+#app.combatmode #uinspect .uport { border-image:url('/ui/art-ui-02/retrato-normal.png') 11 / 7px stretch; border-radius:0; width:64px; height:64px; }
+#app.combatmode #uinspect .ustats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+#app.combatmode #uinspect .ustats span { background:#25202b; border:1px solid #795532; padding:3px 4px; }
+#app.combatmode #uinspect .ustats .gi { width:16px; height:16px; }
+#app.combatmode #uinspect .ubar { height:20px; border-radius:0; border:1px solid #795532; }
+#app.combatmode #uinspect .ubar b { font-size:13px; line-height:18px; }
+#app.combatmode #uinspect :is(.ust,.fcast) { background:#25202b; border-radius:0; }
+#app.combatmode #uinspect .lbl { color:#d4a45e; font-weight:700; border-bottom:1px solid #795532; padding-block:4px; }
+#app.combatmode #uinspect .inspect-spell .sicon { border-image:url('/ui/art-ui-02-1/cuadrado-normal.png') 7 fill / 6px stretch; border-radius:0; }
+#app.combatmode #clogwin { scrollbar-color:#795532 #15121c; }
+#app.combatmode #clogwin #log { border-image:url('/ui/art-ui-02-1/marco-secundario.png') 11 / 9px stretch; padding:9px; }
+#app.combatmode #clogwin #log > div { background:#15121c; border-radius:0; line-height:1.25; }
+#app.combatmode #clogwin #log > div::before { content:none; }
+#app.combatmode #clogwin #log .lturn { background:#25202b; color:#d4a45e; }
+#app.combatmode #clogwin #ltabs button { min-height:24px; padding:3px 7px; font-size:12px; }
+#app.combatmode #clogwin #ltabs button.on { color:#f0dfc0; }
+#app.combatmode #clogwin .lop input { appearance:none; padding:0; border:0; background:#795532; height:5px; }
+#app.combatmode #clogwin .lop input::-webkit-slider-thumb { appearance:none; width:10px; height:14px; border:1px solid #795532; background:#d4a45e; box-shadow:inset 2px 2px #f0dfc0; }
+#app.combatmode :is(.stline,.casttoast) { border-radius:0; box-shadow:none; }
+#app.combatmode .casttoast { border-image:url('/ui/art-ui-02-1/marco-secundario.png') 11 / 11px repeat; background:#15121c; }
+#app.combatmode #init button.tl { border-image:url('/ui/art-ui-02/retrato-normal.png') 11 / 11px stretch; background:#25202b; }
+#app.combatmode #init button.tl.on { border-image-source:url('/ui/art-ui-02/retrato-seleccionado.png'); }
+#app.combatmode #init button.tl:focus-visible { outline:2px solid #f0dfc0; outline-offset:1px; }
+#app.combatmode #info { min-height:clamp(48px,5.4vh,60px); }
+#app.combatmode .combat-location strong { font-size:clamp(15px,1.1vw,22px); }
+#app.combatmode #clogwin #ltabs button { min-width:0; }

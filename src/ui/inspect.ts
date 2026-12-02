@@ -9,7 +9,7 @@ import { unitThumbUrl } from '../render/board';
 import { lookOf } from '../render/looks';
 import { lookKind, unitPortraitUrl } from '../render/sprites';
 import { esc, tip, ui } from './ctx';
-import { statusGi } from './gameicons';
+import { gi, statusGi } from './gameicons';
 import { spellIcon, spellTip } from './icons';
 import { combatRuneDetails, combatRuneSlots } from './runes2';
 
@@ -110,7 +110,7 @@ export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
   const runes = hero?.runes ?? [];
   return `<div class="uhead"><img class="uport ${u.team}" src="${unitThumb(u, heroIdx)}" alt=""><div class="grow"><b class="uname ${u.team === 'hero' ? 'lh' : 'le'}">${esc(u.name)}</b><div class="dim sm">${kind}${alive ? '' : ' · <span class="bad">caído</span>'}</div></div><button class="sq" data-act="uinspect" data-id="" ${tip('Cerrar')}>✕</button></div>
   <div class="ubar"><i style="width:${pct}%"></i>${u.shield ? `<s style="left:${pct}%;width:${spct}%"></s>` : ''}<b>${u.hp}/${u.maxHp}${u.shield ? ` · 🛡 ${u.shield}` : ''}</b></div>
-  <div class="ustats sm"><span class="lap" ${tip('Puntos de acción')}>${u.ap} PA</span><span class="lmp" ${tip('Puntos de movimiento')}>${u.mp} PM</span><span ${tip('Armadura: resta daño a cada golpe')}>🛡 ${Math.max(0, Math.floor(u.armor) - (u.statuses.exposed?.stacks ?? 0))}</span><span ${tip('Iniciativa: orden en la ronda')}>⚡ ${u.initiative}</span></div>
+  <div class="ustats sm"><span class="lap" ${tip('Puntos de acción')}>${gi('hud_art_pa')} ${u.ap} PA</span><span class="lmp" ${tip('Puntos de movimiento')}>${gi('hud_art_pm')} ${u.mp} PM</span><span ${tip('Armadura: resta daño a cada golpe')}>${gi('hud_art_escudo')} ${Math.max(0, Math.floor(u.armor) - (u.statuses.exposed?.stacks ?? 0))} armadura</span><span ${tip('Iniciativa: orden en la ronda')}>${gi('hud_art_reloj')} ${u.initiative} iniciativa</span></div>
   ${res.length ? `<div class="sm">${res.join(' · ')}</div>` : ''}
   <div class="lbl">Estados <span class="dim">${sts.length}</span></div>
   ${sts.length ? `<div class="ustlist">${sts.map(([k, v]) => `<div class="ust" style="--st:${STATUSES[k]?.color ?? '#ccc'}">${statusGi(k, STATUSES[k]?.icon ?? '•', 'big')}<div><b>${esc(STATUSES[k]?.name ?? k)}</b>${v.stacks > 1 && STATUSES[k]?.stack === 'add' ? ` <i>×${v.stacks}</i>` : ''} <span class="dim sm">· ${v.turns} turno${v.turns === 1 ? '' : 's'}</span><div class="sm">${esc(STATUSES[k]?.text ?? '')}</div>${alive ? `<div class="sm">${statusNow(u, k)}</div>` : ''}</div></div>`).join('')}</div>` : '<div class="dim sm">Sin estados.</div>'}
