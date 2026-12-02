@@ -1,3 +1,5 @@
+import type { NodeKind } from '../game/run';
+
 // Iconos del juego (public/icons, recortados de los atlas de arte): sustituyen a los emojis de la interfaz.
 // Un único mapa emoji → icono y un observador que los cambia en cualquier pantalla, tooltip o ventana que se dibuje.
 // Los iconos de los hechizos de los héroes son imágenes propias (spellicons) y no pasan por aquí.
@@ -23,7 +25,7 @@ export const EMOJI_ICON: Record<string, string> = {
 };
 
 /** Icono de cada tipo de sala del mapa. */
-export const NODE_ART: Record<string, string> = {
+export const NODE_ART: Record<NodeKind, string> = {
   combat: 'nodo_enemigo', elite: 'nodo_elite', boss: 'nodo_jefe', event: 'desconocido', rest: 'nodo_descanso', shop: 'nodo_comerciante',
   treasure: 'nodo_tesoro', shrine: 'santuario', forge: 'forja', altar: 'altar', cage: 'nodo_jaula', sangre: 'sangre', vault: 'nodo_sello',
 };

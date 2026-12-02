@@ -3,13 +3,16 @@ import { catacombEvents } from '../content/zona1/redesignedEvents';
 import { learnedOf, learnablePool, skillsFull } from '../core/classes/redesign';
 import { placeProblem, RARITY2_CSS, RUNES2 } from '../core/runes2';
 import { seedFrom, shuffle } from '../core/rng';
-import { availableNodes, applyLearnedSpell, applySpellUpgrade, buildBossOffer, heroMaxHp, heroSpec, POTION_HEAL, POTION_PRICE, priceOf, RUNE_SHOP_PRICE, runeSkills, SHOP_RUNES, rewardUpgradeChoices, UPGRADE_SHOP_PRICE, type BossOption, type HeroSave, type NodeKind, type RunState } from './run';
+import { applyLearnedSpell, applySpellUpgrade, buildBossOffer, heroMaxHp, heroSpec, POTION_HEAL, POTION_PRICE, priceOf, RUNE_SHOP_PRICE, runeSkills, SHOP_RUNES, rewardUpgradeChoices, UPGRADE_SHOP_PRICE, type BossOption, type HeroSave, type RunState } from './run';
 import { makeOffer2, socketRune2 } from './runes2Loot';
 
 export type MerchantProduct =
   | { kind: 'rune' | 'provision' | 'learn'; id: string }
   | { kind: 'upgrade'; option: Extract<BossOption, { kind: 'up' }> }
-  | { kind: 'heal' | 'intel' };
+  | { kind: 'heal' }
+  | { kind: 'intel' }; // Visitas guardadas antes de ART.UI.00.
+
+const INTEL_RETIRED = 'El mapa ya muestra estas salas';
 
 export interface MerchantOffer {
   product: MerchantProduct;
@@ -32,23 +35,6 @@ export type MerchantPurchase = {
 };
 
 export const usesMerchant = (run: RunState): boolean => run.merchantV === 1 && catacombEvents(run);
-export const merchantNodeKey = (row: number, col: number): string => [row, col].join('.');
-export const merchantFog = (run: RunState, h: HeroSave | undefined, row: number, col: number): boolean =>
-  usesMerchant(run) && row > run.step && row < run.map.length - 1 && !h?.merchantIntel?.includes(merchantNodeKey(row, col));
-
-/** Salas conectadas a la ruta del grupo hasta dos filas por delante. */
-export function merchantIntel(run: RunState, h: HeroSave): Array<{ row: number; col: number; kind: NodeKind }> {
-  let from = [run.at];
-  const found: Array<{ row: number; col: number; kind: NodeKind }> = [];
-  for (let row = run.step + 1; row <= run.step + 2 && row < run.map.length - 1; row++) {
-    from = [...new Set(from.flatMap((at) => availableNodes({ ...run, at, step: row })))];
-    for (const col of from) {
-      const kind = run.map[row]?.[col];
-      if (kind && kind !== 'event' && merchantFog(run, h, row, col)) found.push({ row, col, kind });
-    }
-  }
-  return found;
-}
 
 export function openMerchant(run: RunState): MerchantVisit {
   const nonce = [run.eventV, run.zone, run.step, run.stamp].join('.');
@@ -72,7 +58,6 @@ export function openMerchant(run: RunState): MerchantVisit {
     if (upgrade) add({ kind: 'upgrade', option: upgrade }, UPGRADE_SHOP_PRICE(run.zone));
     const spell = shuffle(box, learnablePool(h))[0];
     if (spell) add({ kind: 'learn', id: spell }, 100);
-    add({ kind: 'intel' }, 25);
     return [h.owner, list] as const;
   });
   return { nonce, offers: Object.fromEntries(offers) };
@@ -108,7 +93,7 @@ export function merchantProblem(run: RunState, h: HeroSave, offer: MerchantOffer
         && rewardUpgradeChoices(h, spell).includes(up) ? null : 'Mejora no disponible';
     }
     case 'learn': return learnablePool(h).includes(p.id) ? null : 'Habilidad no disponible';
-    case 'intel': return merchantIntel(run, h).length ? null : 'Sin salas nuevas';
+    case 'intel': return INTEL_RETIRED;
   }
 }
 
@@ -118,9 +103,10 @@ export function buyMerchant(run: RunState, h: HeroSave, a: MerchantPurchase): st
   const offer = Number.isSafeInteger(a.index) && visit.offers[h.owner]?.[a.index];
   // El stock esperado es el nonce de la unidad. Un reenvío jamás compra la siguiente unidad.
   if (!offer || a.left !== offer.left) return 'La oferta ha cambiado';
+  const p = offer.product;
+  if (p.kind === 'intel') return INTEL_RETIRED;
   const reason = merchantProblem(run, h, offer);
   if (reason) return reason;
-  const p = offer.product;
   switch (p.kind) {
     case 'rune': {
       const socket = merchantSockets(h, p.id).find(({ spell }) => spell === a.target);
@@ -141,7 +127,6 @@ export function buyMerchant(run: RunState, h: HeroSave, a: MerchantPurchase): st
       applyLearnedSpell(h, p.id, a.replace);
       break;
     }
-    case 'intel': (h.merchantIntel ??= []).push(...merchantIntel(run, h).map(({ row, col }) => merchantNodeKey(row, col))); break;
   }
   h.gold -= offer.price;
   offer.left--;

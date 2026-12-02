@@ -4,8 +4,8 @@ import { SPELLS } from '../core/classes/spells';
 import { BOON_MODS } from '../core/boonmods';
 import { RARITY2_CSS, RARITY2_NAME, RUNES2, SLOT_NAME2 } from '../core/runes2';
 import { UPGRADES } from '../core/upgrades';
-import { merchantIntel, merchantNodeKey, merchantProblem, merchantSockets, type MerchantOffer, type MerchantPurchase } from '../game/merchant';
-import { heroMaxHp, NODE_NAME, POTION_HEAL, replaceRunes, type HeroSave, type RunState } from '../game/run';
+import { merchantProblem, merchantSockets, type MerchantOffer, type MerchantPurchase } from '../game/merchant';
+import { heroMaxHp, POTION_HEAL, replaceRunes, type HeroSave, type RunState } from '../game/run';
 import { esc, mine } from './ctx';
 import { iconUrl } from './gameicons';
 import { advanceBar } from './panels';
@@ -31,7 +31,7 @@ function purchaseButton(action: MerchantPurchase, label: string): string {
   return `<button class="pri" data-act="merchantbuy" data-id="${esc(JSON.stringify(action))}">${esc(label)}</button>`;
 }
 
-function card(run: RunState, h: HeroSave, offer: MerchantOffer, index: number): { card: string; choices: string } {
+function card(run: RunState, h: HeroSave, offer: MerchantOffer & { product: Exclude<MerchantOffer['product'], { kind: 'intel' }> }, index: number): { card: string; choices: string } {
   const product = offer.product;
   const action: MerchantPurchase = { a: 'merchantbuy', nonce: run.merchant!.nonce, index, left: offer.left };
   const problem = merchantProblem(run, h, offer);
@@ -80,20 +80,6 @@ function card(run: RunState, h: HeroSave, offer: MerchantOffer, index: number): 
         return purchaseButton({ ...action, replace }, `Sustituir ${SPELLS[replace]!.name}${warning}`);
       }).join('');
       break;
-    case 'intel':
-      title = 'Información de exploración';
-      art = icon('mapa_rollo');
-      body = 'Revela tipos de salas conectadas hasta dos filas por delante.';
-      if (!offer.left) {
-        const known = run.map.flatMap((row, i) => row.flatMap((kind, j) =>
-          i > run.step && h.merchantIntel?.includes(merchantNodeKey(i, j))
-            ? [`Sala ${i + 1}, ruta ${j + 1} · ${NODE_NAME[kind].replace(/^\S+\s/, '')}`] : []));
-        if (known.length) body = known.join(' · ');
-      } else {
-        const count = merchantIntel(run, h).length;
-        body += ` Salas nuevas ${count}.`;
-      }
-      break;
   }
   const pick = product.kind === 'rune' || product.kind === 'learn' && skillsFull(h);
   const selected = !!choices;
@@ -126,8 +112,10 @@ export function merchantWindow(run: RunState): string {
   stock = offers.map((offer) => offer.left);
   if (purchase === expanded && purchase !== -1) expanded = -1;
   const cards = h ? offers.flatMap((offer, index) => {
-    const kind = offer.product.kind;
-    return (kind === 'rune' || kind === 'provision' ? kind : 'service') === tab ? [card(run, h, offer, index)] : [];
+    const product = offer.product;
+    if (product.kind === 'intel') return [];
+    const kind = product.kind;
+    return (kind === 'rune' || kind === 'provision' ? kind : 'service') === tab ? [card(run, h, { ...offer, product }, index)] : [];
   }) : [];
   const tabs = Object.entries(TABS).map(([id, label]) => `<button type="button" class="${id === tab ? 'on' : ''}" aria-pressed="${id === tab}" data-act="merchanttab" data-id="${id}">${label}</button>`).join('');
   return `<section class="merchant" aria-label="El Mercader Errante">
