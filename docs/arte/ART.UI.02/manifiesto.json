@@ -1,0 +1,1036 @@
+[
+  {
+    "id": "piedra",
+    "lote": "A",
+    "png": "public/ui/recompensas-hechizos/piedra.png",
+    "pxo": "docs/arte/UI.01/piedra.pxo",
+    "ancho": 48,
+    "alto": 32,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": null,
+    "repetir": true,
+    "origen": "Reutilizado de UI.01",
+    "montaje": null
+  },
+  {
+    "id": "separador-horizontal",
+    "lote": "A",
+    "png": "public/ui/recompensas-hechizos/separador.png",
+    "pxo": "docs/arte/UI.01/separador.pxo",
+    "ancho": 21,
+    "alto": 5,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": null,
+    "repetir": false,
+    "origen": "Reutilizado de UI.01",
+    "montaje": null
+  },
+  {
+    "id": "marco-gotico",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/marco-gotico.png",
+    "pxo": "docs/arte/ART.UI.02/marco-gotico.pxo",
+    "ancho": 48,
+    "alto": 48,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 15,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": null
+  },
+  {
+    "id": "marco-secundario",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/marco-secundario.png",
+    "pxo": "docs/arte/ART.UI.02/marco-secundario.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": null
+  },
+  {
+    "id": "marco-dialogo",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/marco-dialogo.png",
+    "pxo": "docs/arte/ART.UI.02/marco-dialogo.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": null
+  },
+  {
+    "id": "retrato-normal",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/retrato-normal.png",
+    "pxo": "docs/arte/ART.UI.02/retrato-normal.pxo",
+    "ancho": 48,
+    "alto": 64,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": "normal",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": null
+  },
+  {
+    "id": "retrato-seleccionado",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/retrato-seleccionado.png",
+    "pxo": "docs/arte/ART.UI.02/retrato-seleccionado.pxo",
+    "ancho": 48,
+    "alto": 64,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": "selected",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": null
+  },
+  {
+    "id": "obsidiana",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/obsidiana.png",
+    "pxo": "docs/arte/ART.UI.02/obsidiana.pxo",
+    "ancho": 32,
+    "alto": 32,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": null,
+    "repetir": true,
+    "origen": "Nuevo, textura de grupos de píxeles",
+    "montaje": null
+  },
+  {
+    "id": "pergamino",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/pergamino.png",
+    "pxo": "docs/arte/ART.UI.02/pergamino.pxo",
+    "ancho": 32,
+    "alto": 32,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": null,
+    "repetir": true,
+    "origen": "Nuevo, textura de grupos de píxeles",
+    "montaje": null
+  },
+  {
+    "id": "separador-vertical",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/separador-vertical.png",
+    "pxo": "docs/arte/ART.UI.02/separador-vertical.pxo",
+    "ancho": 5,
+    "alto": 21,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/separador, giro ortogonal",
+    "montaje": null
+  },
+  {
+    "id": "cabecera-pequena",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/cabecera-pequena.png",
+    "pxo": "docs/arte/ART.UI.02/cabecera-pequena.pxo",
+    "ancho": 96,
+    "alto": 32,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": null,
+    "repetir": false,
+    "origen": "Nuevo, placa ornamental compartida",
+    "montaje": null
+  },
+  {
+    "id": "cabecera-grande",
+    "lote": "A",
+    "png": "public/ui/art-ui-02/cabecera-grande.png",
+    "pxo": "docs/arte/ART.UI.02/cabecera-grande.pxo",
+    "ancho": 256,
+    "alto": 32,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": null,
+    "repetir": false,
+    "origen": "Nuevo, placa ornamental compartida",
+    "montaje": null
+  },
+  {
+    "id": "principal-normal",
+    "lote": "B",
+    "png": "public/ui/recompensas-hechizos/boton-normal.png",
+    "pxo": "docs/arte/UI.01/boton-normal.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "normal",
+    "repetir": false,
+    "origen": "Reutilizado de UI.01",
+    "montaje": null
+  },
+  {
+    "id": "principal-hover",
+    "lote": "B",
+    "png": "public/ui/recompensas-hechizos/boton-hover.png",
+    "pxo": "docs/arte/UI.01/boton-hover.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "hover",
+    "repetir": false,
+    "origen": "Reutilizado de UI.01",
+    "montaje": null
+  },
+  {
+    "id": "principal-pressed",
+    "lote": "B",
+    "png": "public/ui/recompensas-hechizos/boton-pulsado.png",
+    "pxo": "docs/arte/UI.01/boton-pulsado.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "pressed",
+    "repetir": false,
+    "origen": "Reutilizado de UI.01",
+    "montaje": null
+  },
+  {
+    "id": "principal-disabled",
+    "lote": "B",
+    "png": "public/ui/recompensas-hechizos/boton-deshabilitado.png",
+    "pxo": "docs/arte/UI.01/boton-deshabilitado.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "disabled",
+    "repetir": false,
+    "origen": "Reutilizado de UI.01",
+    "montaje": null
+  },
+  {
+    "id": "principal-selected",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/principal-selected.png",
+    "pxo": "docs/arte/ART.UI.02/principal-selected.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "selected",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "secundario-normal",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/secundario-normal.png",
+    "pxo": "docs/arte/ART.UI.02/secundario-normal.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "normal",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-normal",
+    "montaje": null
+  },
+  {
+    "id": "secundario-hover",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/secundario-hover.png",
+    "pxo": "docs/arte/ART.UI.02/secundario-hover.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "hover",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "secundario-pressed",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/secundario-pressed.png",
+    "pxo": "docs/arte/ART.UI.02/secundario-pressed.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "pressed",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-pulsado",
+    "montaje": null
+  },
+  {
+    "id": "secundario-selected",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/secundario-selected.png",
+    "pxo": "docs/arte/ART.UI.02/secundario-selected.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "selected",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "secundario-disabled",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/secundario-disabled.png",
+    "pxo": "docs/arte/ART.UI.02/secundario-disabled.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "disabled",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-deshabilitado",
+    "montaje": null
+  },
+  {
+    "id": "peligro-normal",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/peligro-normal.png",
+    "pxo": "docs/arte/ART.UI.02/peligro-normal.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "normal",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-normal",
+    "montaje": null
+  },
+  {
+    "id": "peligro-hover",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/peligro-hover.png",
+    "pxo": "docs/arte/ART.UI.02/peligro-hover.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "hover",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "peligro-pressed",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/peligro-pressed.png",
+    "pxo": "docs/arte/ART.UI.02/peligro-pressed.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "pressed",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-pulsado",
+    "montaje": null
+  },
+  {
+    "id": "peligro-selected",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/peligro-selected.png",
+    "pxo": "docs/arte/ART.UI.02/peligro-selected.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "selected",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "peligro-disabled",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/peligro-disabled.png",
+    "pxo": "docs/arte/ART.UI.02/peligro-disabled.pxo",
+    "ancho": 21,
+    "alto": 13,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "disabled",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-deshabilitado",
+    "montaje": null
+  },
+  {
+    "id": "cuadrado-normal",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/cuadrado-normal.png",
+    "pxo": "docs/arte/ART.UI.02/cuadrado-normal.pxo",
+    "ancho": 24,
+    "alto": 24,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "normal",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-normal",
+    "montaje": null
+  },
+  {
+    "id": "cuadrado-hover",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/cuadrado-hover.png",
+    "pxo": "docs/arte/ART.UI.02/cuadrado-hover.pxo",
+    "ancho": 24,
+    "alto": 24,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "hover",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "cuadrado-pressed",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/cuadrado-pressed.png",
+    "pxo": "docs/arte/ART.UI.02/cuadrado-pressed.pxo",
+    "ancho": 24,
+    "alto": 24,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "pressed",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-pulsado",
+    "montaje": null
+  },
+  {
+    "id": "cuadrado-selected",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/cuadrado-selected.png",
+    "pxo": "docs/arte/ART.UI.02/cuadrado-selected.pxo",
+    "ancho": 24,
+    "alto": 24,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "selected",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "cuadrado-disabled",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/cuadrado-disabled.png",
+    "pxo": "docs/arte/ART.UI.02/cuadrado-disabled.pxo",
+    "ancho": 24,
+    "alto": 24,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "disabled",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-deshabilitado",
+    "montaje": null
+  },
+  {
+    "id": "pestana-normal",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/pestana-normal.png",
+    "pxo": "docs/arte/ART.UI.02/pestana-normal.pxo",
+    "ancho": 32,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "normal",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-normal",
+    "montaje": null
+  },
+  {
+    "id": "pestana-hover",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/pestana-hover.png",
+    "pxo": "docs/arte/ART.UI.02/pestana-hover.pxo",
+    "ancho": 32,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "hover",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "pestana-pressed",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/pestana-pressed.png",
+    "pxo": "docs/arte/ART.UI.02/pestana-pressed.pxo",
+    "ancho": 32,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "pressed",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-pulsado",
+    "montaje": null
+  },
+  {
+    "id": "pestana-selected",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/pestana-selected.png",
+    "pxo": "docs/arte/ART.UI.02/pestana-selected.pxo",
+    "ancho": 32,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "selected",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-hover",
+    "montaje": null
+  },
+  {
+    "id": "pestana-disabled",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/pestana-disabled.png",
+    "pxo": "docs/arte/ART.UI.02/pestana-disabled.pxo",
+    "ancho": 32,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 6,
+    "estado": "disabled",
+    "repetir": false,
+    "origen": "Adaptado de UI.01/boton-deshabilitado",
+    "montaje": null
+  },
+  {
+    "id": "flecha-arriba",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/flecha-arriba.png",
+    "pxo": "docs/arte/ART.UI.02/flecha-arriba.pxo",
+    "ancho": 16,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "arriba",
+    "repetir": false,
+    "origen": "Nuevo, máster flecha arriba y giros ortogonales",
+    "montaje": null
+  },
+  {
+    "id": "flecha-izquierda",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/flecha-izquierda.png",
+    "pxo": "docs/arte/ART.UI.02/flecha-izquierda.pxo",
+    "ancho": 16,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "izquierda",
+    "repetir": false,
+    "origen": "Nuevo, máster flecha arriba y giros ortogonales",
+    "montaje": null
+  },
+  {
+    "id": "flecha-abajo",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/flecha-abajo.png",
+    "pxo": "docs/arte/ART.UI.02/flecha-abajo.pxo",
+    "ancho": 16,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "abajo",
+    "repetir": false,
+    "origen": "Nuevo, máster flecha arriba y giros ortogonales",
+    "montaje": null
+  },
+  {
+    "id": "flecha-derecha",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/flecha-derecha.png",
+    "pxo": "docs/arte/ART.UI.02/flecha-derecha.pxo",
+    "ancho": 16,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "derecha",
+    "repetir": false,
+    "origen": "Nuevo, máster flecha arriba y giros ortogonales",
+    "montaje": null
+  },
+  {
+    "id": "casilla-off",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/casilla-off.png",
+    "pxo": "docs/arte/ART.UI.02/casilla-off.pxo",
+    "ancho": 12,
+    "alto": 12,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "off",
+    "repetir": false,
+    "origen": "Nuevo, caja reutilizada entre estados",
+    "montaje": null
+  },
+  {
+    "id": "casilla-on",
+    "lote": "B",
+    "png": "public/ui/art-ui-02/casilla-on.png",
+    "pxo": "docs/arte/ART.UI.02/casilla-on.pxo",
+    "ancho": 12,
+    "alto": 12,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "on",
+    "repetir": false,
+    "origen": "Nuevo, caja reutilizada entre estados",
+    "montaje": null
+  },
+  {
+    "id": "carta-estandar",
+    "lote": "C",
+    "png": "public/ui/recompensas-hechizos/marco.png",
+    "pxo": "docs/arte/UI.01/marco.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Reutilizado de UI.01",
+    "montaje": {
+      "formato": [
+        80,
+        112
+      ],
+      "ventana": [
+        48,
+        48
+      ],
+      "fondo": "piedra"
+    }
+  },
+  {
+    "id": "carta-comun",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/carta-comun.png",
+    "pxo": "docs/arte/ART.UI.02/carta-comun.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": {
+      "formato": [
+        80,
+        112
+      ],
+      "ventana": [
+        48,
+        48
+      ],
+      "fondo": "piedra"
+    }
+  },
+  {
+    "id": "carta-rara",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/carta-rara.png",
+    "pxo": "docs/arte/ART.UI.02/carta-rara.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": {
+      "formato": [
+        80,
+        112
+      ],
+      "ventana": [
+        48,
+        48
+      ],
+      "fondo": "obsidiana"
+    }
+  },
+  {
+    "id": "carta-legendaria",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/carta-legendaria.png",
+    "pxo": "docs/arte/ART.UI.02/carta-legendaria.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": {
+      "formato": [
+        80,
+        112
+      ],
+      "ventana": [
+        48,
+        48
+      ],
+      "fondo": "obsidiana"
+    }
+  },
+  {
+    "id": "carta-evolucion",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/carta-evolucion.png",
+    "pxo": "docs/arte/ART.UI.02/carta-evolucion.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": {
+      "formato": [
+        96,
+        128
+      ],
+      "ventana": [
+        48,
+        48
+      ],
+      "fondo": "obsidiana"
+    }
+  },
+  {
+    "id": "carta-narrativa",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/carta-narrativa.png",
+    "pxo": "docs/arte/ART.UI.02/carta-narrativa.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": {
+      "formato": [
+        112,
+        128
+      ],
+      "ventana": [
+        64,
+        48
+      ],
+      "fondo": "pergamino"
+    }
+  },
+  {
+    "id": "carta-heroe",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/carta-heroe.png",
+    "pxo": "docs/arte/ART.UI.02/carta-heroe.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": {
+      "formato": [
+        80,
+        112
+      ],
+      "ventana": [
+        48,
+        64
+      ],
+      "fondo": "piedra"
+    }
+  },
+  {
+    "id": "carta-panoramica",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/carta-panoramica.png",
+    "pxo": "docs/arte/ART.UI.02/carta-panoramica.pxo",
+    "ancho": 33,
+    "alto": 33,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": 11,
+    "estado": null,
+    "repetir": false,
+    "origen": "Adaptado de UI.01/marco",
+    "montaje": {
+      "formato": [
+        160,
+        90
+      ],
+      "ventana": [
+        128,
+        56
+      ],
+      "fondo": "obsidiana"
+    }
+  },
+  {
+    "id": "sello-vendido",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/sello-vendido.png",
+    "pxo": "docs/arte/ART.UI.02/sello-vendido.pxo",
+    "ancho": 32,
+    "alto": 16,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "vendido",
+    "repetir": false,
+    "origen": "Nuevo, sello compartido",
+    "montaje": null
+  },
+  {
+    "id": "sello-bloqueado",
+    "lote": "C",
+    "png": "public/ui/art-ui-02/sello-bloqueado.png",
+    "pxo": "docs/arte/ART.UI.02/sello-bloqueado.pxo",
+    "ancho": 24,
+    "alto": 24,
+    "escala": 2,
+    "anclaje": [
+      0,
+      0
+    ],
+    "cortes": null,
+    "estado": "bloqueado",
+    "repetir": false,
+    "origen": "Nuevo, sello compartido",
+    "montaje": null
+  }
+]
