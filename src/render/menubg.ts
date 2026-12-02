@@ -1,7 +1,7 @@
 // Fondo de los menús: una ilustración (public/bg) con una capa animada encima en pixel art
 // (luz de antorchas que parpadea, ascuas, chispas rúnicas y niebla). Solo decoración.
 
-export type MenuScene = 'home' | 'game' | 'settle' | 'tavern' | 'archive' | 'gate' | 'post' | 'hall' | 'altar' | 'abyssforge' | 'forge' | 'shrine' | 'rest';
+export type MenuScene = 'home' | 'game' | 'settle' | 'tavern' | 'archive' | 'gate' | 'post' | 'hall' | 'altar' | 'abyssforge' | 'forge' | 'shrine' | 'rest' | 'merchant';
 /** La capa animada mide 1/4 de la ilustración (1376×768): sus coordenadas son las de la imagen / 4. */
 const W = 344, H = 192, FPS = 20;
 
@@ -160,6 +160,13 @@ const SCENES: Record<MenuScene, SceneDef> = {
     smoke: [{ x: 172, y: 118 }],
     fog: '110,100,120',
     fogA: 0.05,
+  },
+  merchant: {
+    img: 'bg/mercader.jpg',
+    fires: [],
+    glows: [],
+    fog: '150,100,60',
+    fogA: 0,
   },
   game: {
     img: 'bg/sala.jpg',

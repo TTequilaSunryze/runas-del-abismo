@@ -43,6 +43,8 @@ El anfitrión genera las ofertas una vez al entrar con un azar independiente del
 
 Los recursos existentes cubren la pantalla. Las únicas imágenes nuevas son las capturas de evidencia y quedan fuera de los recursos del juego.
 
+La revisión de escritorio usa el interior de la tienda como fondo de pantalla completa. El sprite animado queda dentro de su propio marco y el catálogo deja visible el escenario entre los paneles. Al volver al mapa se recupera su fondo habitual.
+
 ## Validación
 
 - Base verificada en [Actions](https://github.com/TTequilaSunryze/runas-del-abismo/actions/runs/46887253180). GitHub Pages registró un despliegue correcto de VS.03.9.3 desde la revisión `6666916`.

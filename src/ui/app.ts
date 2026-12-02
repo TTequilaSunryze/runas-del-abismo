@@ -177,6 +177,7 @@ const shopClass = (): ClassId => ((PLAYABLE as string[]).includes(ui.shopCls) ? 
 
 /** Fondo de las pantallas de la partida: la Forja del Abismo, el Santuario y el Descanso tienen ilustración propia; el resto, la sala. */
 function runScene(run: RunS, want: string): MenuScene {
+  if (want === 'shop' && run.merchant) return 'merchant';
   if (want === 'room' && run.room?.kind === 'forge') return 'abyssforge';
   if (want === 'room' && run.room?.kind === 'shrine') return 'shrine';
   if (want === 'room' && run.room?.kind === 'blessing') return 'shrine';
