@@ -395,7 +395,7 @@ export function combatScreen(events: GameEvent[]): void {
   const ready = deploying && c.deploy!.ready.includes(s.myId);
   const endBtn = deploying
     ? `<button class="pri endturn ${ready ? 'done' : 'glow'}" data-act="deployready" ${ready || !me ? 'disabled' : ''}><span class="combat-action-glyph" aria-hidden="true">${combatIcon('espada_runica')}</span>${ready ? '✔ Listo' : '¡Listo!'}<small>(E)</small></button>`
-    : `<button class="pri endturn ${myTurn ? 'glow' : ''}" data-act="end" ${myTurn ? '' : 'disabled'}><span class="combat-action-glyph" aria-hidden="true">⚔</span>${myTurn ? 'Pasar turno' : 'Esperando…'}<small>(E)</small></button>`;
+    : `<button class="pri endturn ${myTurn ? 'glow' : ''}" data-act="end" ${myTurn ? '' : 'disabled'}><span class="combat-action-glyph" aria-hidden="true">${combatIcon('espada_runica')}</span>${myTurn ? 'Pasar turno' : 'Esperando…'}<small>(E)</small></button>`;
   const aimed = me && board.sel ? spellOf(me, board.sel) : undefined;
   const itemButtons = me?.spells.filter((sp) => (sp.charges ?? 0) > 0).map((sp) => {
     const d = spellOf(me, sp.id)!;
@@ -606,7 +606,12 @@ function drumPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
 }
 
 function combatIcon(id: string): string {
-  return `<img class="combat-icon" src="${import.meta.env.BASE_URL}icons/${id}.png" alt="">`;
+  const art: Record<string, string> = {
+    corazon: 'hud_art_vida', runa_cian: 'hud_art_pa', botas: 'hud_art_pm', escudo: 'hud_art_escudo',
+    hud_bolsa: 'hud_art_bolsa', hud_senal: 'hud_art_senal', libro_abierto: 'hud_art_libro',
+    espada_runica: 'mapa_combat', calavera: 'mapa_boss',
+  };
+  return `<img class="combat-icon" src="${import.meta.env.BASE_URL}icons/${art[id] ?? id}.png" alt="">`;
 }
 
 /** Solo se muestran amenazas anunciadas en el estado compartido de la partida. */

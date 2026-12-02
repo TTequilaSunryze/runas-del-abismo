@@ -122,22 +122,25 @@ NAMES = ['combat','elite','boss','event','rest','shop','treasure','shrine','forg
 
 
 def make(kind, pixelorama):
-    layers = icon(kind)
-    composite = Image.new('RGBA', SIZE)
+    name = f'mapa_{kind}'
+    export_project(icon(kind), HERE / f'{name}.pxo', OUT / f'{name}.png', pixelorama)
+
+
+def export_project(layers, pxo, png, pixelorama):
+    size = layers[0].size
+    composite = Image.new('RGBA', size)
     for layer in layers: composite.alpha_composite(layer)
-    info = dict(pixelorama_version='1.2.4-stable', pxo_version=8, size_x=32, size_y=32,
+    info = dict(pixelorama_version='1.2.4-stable', pxo_version=8, size_x=size[0], size_y=size[1],
                 layers=[dict(name=n, locked=False, visible=True, type=0, opacity=1) for n in ('Silueta','Material','Luz')],
                 frames=[dict(duration=1,cels=[dict(opacity=1) for _ in layers])])
-    name = f'mapa_{kind}'
-    pxo, png = HERE / f'{name}.pxo', OUT / f'{name}.png'
     with ZipFile(pxo, 'w', ZIP_DEFLATED) as z:
         z.writestr('data.json', json.dumps(info))
         for i, layer in enumerate(layers, 1): z.writestr(f'image_data/frames/1/layer_{i}',layer.tobytes())
         z.writestr('image_data/final_images/1',composite.tobytes())
     subprocess.run([pixelorama,'--headless','--quit','--','--size','--framecount','--export','-o',str(png),str(pxo)],check=True,capture_output=True,timeout=60)
     with Image.open(png) as result:
-        assert result.size == SIZE and result.convert('RGBA').tobytes() == composite.tobytes(), kind
-    print(f'{name}: PXO de 3 capas, PNG Pixelorama cotejado', flush=True)
+        assert result.size == size and result.convert('RGBA').tobytes() == composite.tobytes(), pxo
+    print(f'{pxo.stem}: PXO de 3 capas, PNG Pixelorama cotejado', flush=True)
 
 
 if __name__ == '__main__':

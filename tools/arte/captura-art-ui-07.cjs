@@ -8,7 +8,7 @@ fs.mkdirSync(dir, {recursive:true});
   const browser = await chromium.launch({headless:true});
   try {
     for (const [width,height] of [[1280,720],[1920,1080]]) {
-      for (const cls of ['zorro','esferas','acechador','carcelero','barbaro','arquitecto','pistolero','arquero']) {
+      for (const cls of (process.env.ART_HUD_CLASSES || 'zorro,esferas,acechador,carcelero,barbaro,arquitecto,pistolero,arquero').split(',')) {
         const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
         await page.goto('http://localhost:5175/?local&p=art07');
         await page.evaluate(async cls => {
@@ -41,10 +41,16 @@ fs.mkdirSync(dir, {recursive:true});
         assert(metrics.board.w>0&&metrics.board.h>0&&metrics.images>0);
         await page.screenshot({path:`${dir}/${cls}-${width}.png`});
         if(cls==='arquitecto') {
+          const ready=page.locator('[data-act=deployready]');
+          if(await ready.count() && await ready.isEnabled()) {
+            await ready.click();
+            await page.locator('[data-act=end]').waitFor();
+            await page.screenshot({path:`${dir}/turno-${width}.png`});
+          }
           await page.locator('#init .tl').last().click();
           await page.screenshot({path:`${dir}/inspeccion-${width}.png`});
           await page.keyboard.press('Escape');
-          await page.locator('#logbtn').click();
+          if(!await page.locator('#clogwin').evaluate(el=>el.classList.contains('open'))) await page.locator('#logbtn').click();
           await page.screenshot({path:`${dir}/registro-${width}.png`});
         }
         console.log(width,cls,metrics);

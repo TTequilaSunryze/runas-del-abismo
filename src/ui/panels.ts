@@ -21,6 +21,7 @@ import { paceOf } from '../game/pace';
 import { itemIcon, spellIcon, spellTip } from './icons';
 import { NODE_ART, iconUrl } from './gameicons';
 import { rangeText, spellSummary } from './spellicons';
+import { frontVolume } from './frontArt';
 
 const RAR = ['ir0', 'ir1', 'ir2', 'ir3'];
 
@@ -31,6 +32,11 @@ export function volumeControl(): string {
 
 export function sysButtons(inCombat = ui.screen === 'combat'): string {
   const s = ui.session;
+  if (inCombat) {
+    const control = (act: string, icon: string, label: string, pressed?: boolean) =>
+      `<button class="sq${pressed === true ? ' on' : pressed === false ? ' off' : ''}" data-act="${act}" aria-label="${label}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${tip(label)}><img class="combat-icon" src="${iconUrl(icon)}" alt=""></button>`;
+    return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${control('isoview', 'hud_art_ojo', 'Vista isométrica o plana (I)', !!ui.board?.iso)}${s?.run && !s.run.arena && !initialRunePending(s.run).length ? control('map', 'hud_art_mapa', 'Mapa del acto (M)') : ''}${s?.run && !s.run.arena ? control('stats', 'hud_art_libro', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger">${s?.isHost && s.t.kind === 'online' ? '¿Seguro? Termina para todos' : '¿Seguro? Pulsa otra vez'}</button>` : control('leave', 'hud_art_salir', 'Abandonar la expedición')}`;
+  }
   const warn = s?.isHost && s.t.kind === 'online' ? '¿Seguro? Termina para todos' : '¿Seguro? Pulsa otra vez';
   return `${inCombat && paceOf(ui.session?.run).tempo ? `<button class="sq ${ui.session?.autoEnd ? 'on' : 'off'}" data-act="autoend" ${tip('Fin de turno automático: termina tu turno a los 1,2 s si no te queda ninguna acción (prueba de tiempos ágiles)')}>⏭️</button>` : ''}${inCombat ? `<button class="sq ${ui.hpBars ? '' : 'off'}" data-act="bars" ${tip('Mostrar u ocultar las barras de vida (V)')}>❤️</button><button class="sq ${ui.board?.iso ? 'on' : ''}" data-act="isoview" ${tip('Vista isométrica o plana (I)')}>🔷</button>` : ''}${ui.session?.run && !ui.session.run.arena && !initialRunePending(ui.session.run).length ? `<button class="sq" data-act="map" ${tip('Mapa del acto (M)')}>🗺️</button>` : ''}${ui.session?.run && !ui.session.run.arena ? `<button class="sq" data-act="stats" ${tip('Ficha del personaje: estadísticas totales (S)')}>📊</button>` : ''}${volumeControl()}<button data-act="leave" class="${ui.leaveArmed ? 'danger' : 'sq'}" ${ui.leaveArmed ? '' : tip('Abandonar la expedición')}>${ui.leaveArmed ? warn : '🚪'}</button>`;
 }
