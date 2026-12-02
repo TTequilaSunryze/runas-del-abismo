@@ -467,8 +467,8 @@ function resourceHtml(c: CombatState, me: Unit): string {
   if (me.fury !== undefined) out.push(`<div class="sm res fury" ${tip('Furia: +20 al golpear, +10 al recibir daño. Cada 40: +1 de daño (máx. +2); cada 20: +6% de crítico. Si pasas un turno sin atacar ni recibir daño, pierdes 20.')}>🔥 Furia <span class="fbar"><i style="width:${me.fury}%"></i></span> ${me.fury}/100 · +${furyPower(me)} daño · +${furyCrit(me)}% crít.</div>`);
   const marked = c.units.filter((u) => u.hp > 0 && u.statuses.deathmark?.from === me.id);
   if (marked.length) out.push(`<div class="sm res bad">☠ Marca de la muerte: ${marked.map((u) => `${esc(u.name.split(' ')[0]!)} guarda ${u.statuses.deathmark!.stacks} (${u.statuses.deathmark!.turns} t.)`).join(' · ')}</div>`);
-  if (me.kind === 'acechador' && !isEchoUnit(me)) { const n = marksOf(c, 'shadow', me.id).length; out.push(`<div class="sm res">👤 Sombras ${n}</div>`); }
-  if (me.magazine !== undefined) { const full = me.magazine >= MAG_MAX; out.push(`<div class="sm res mag ${full ? 'good' : ''}" ${tip(`Cargador arcano: cada disparo suma 1 carga. Con ${MAG_MAX}, el siguiente disparo es un crítico seguro con daño elemental extra y vacía el tambor.`)}>🔫 Cargador ${'●'.repeat(me.magazine)}${'○'.repeat(Math.max(0, MAG_MAX - me.magazine))}${full ? ' · ¡próximo disparo crítico!' : ''}</div>`); }
+  if (me.kind === 'acechador' && !isEchoUnit(me)) { const n = marksOf(c, 'shadow', me.id).length; out.push(`<div class="sm res">Sombras ${n}</div>`); }
+  if (me.magazine !== undefined) { const full = me.magazine >= MAG_MAX; out.push(`<div class="sm res mag ${full ? 'good' : ''}" ${tip(`Cargador arcano: cada disparo suma 1 carga. Con ${MAG_MAX}, el siguiente disparo es un crítico seguro con daño elemental extra y vacía el tambor.`)}>Cargador ${'●'.repeat(me.magazine)}${'○'.repeat(Math.max(0, MAG_MAX - me.magazine))}${full ? ' · ¡próximo disparo crítico!' : ''}</div>`); }
   // Pistolero 2.0: tambor en orden (la primera se dispara antes), siguiente fusión y selección rápida de munición
   // Tejedora 2.0: esferas y la que caduca antes (leído del motor)
   if (isAstralUnit(me)) {
@@ -479,7 +479,7 @@ function resourceHtml(c: CombatState, me: Unit): string {
   if (isCircuitUnit(me)) {
     const ns = nodesOf(c, me.id), geo = geoBonusReady(c, me), fort = fortressBank(me);
     const next = ns.length ? Math.min(...ns.map((m) => m.turns)) : 0;
-    out.push(`<div class="sm res ${geo ? 'good' : ''}" ${tip(`Circuito: tus nodos alineados (a ${CIRCUIT.linkMax} casillas o menos, sin obstáculos entre ellos) se conectan. Lanza conductora y Bastión sobre un nodo propio activan toda su red. Geometría Bélica: al empezar tu turno sobre tu red o junto a un nodo, +${CIRCUIT.geoShield} de escudo; la primera activación de red de cada turno, +${CIRCUIT.geoBonus}.`)}>🔶 Nodos ${ns.length}/${maxNodes(me)}${ns.length ? ` · el próximo caduca en ${next} t.` : ''} · Geometría ${geo ? 'lista' : 'usada'}${fort ? ` · Fortaleza +${fort}` : ''}</div>`);
+    out.push(`<div class="sm res ${geo ? 'good' : ''}" ${tip(`Circuito: tus nodos alineados (a ${CIRCUIT.linkMax} casillas o menos, sin obstáculos entre ellos) se conectan. Lanza conductora y Bastión sobre un nodo propio activan toda su red. Geometría Bélica: al empezar tu turno sobre tu red o junto a un nodo, +${CIRCUIT.geoShield} de escudo; la primera activación de red de cada turno, +${CIRCUIT.geoBonus}.`)}>Nodos ${ns.length}/${maxNodes(me)}${ns.length ? ` · el próximo caduca en ${next} t.` : ''} · Geometría ${geo ? 'lista' : 'usada'}${fort ? ` · Fortaleza +${fort}` : ''}</div>`);
   } else if (me.kind === 'arquitecto') { const n = marksOf(c, 'glyph', me.id).length; out.push(`<div class="sm res ${me.glyphBonus ? 'good' : ''}" ${tip('Geometría Bélica: al empezar tu turno sobre o junto a un glifo tuyo, ganas 4 de escudo y tu siguiente hechizo de daño hace +2.')}>🔷 Glifos ${n}/6${me.glyphBonus ? ` · +${me.glyphBonus} al próximo daño` : ''}</div>`); }
   return out.join('');
 }

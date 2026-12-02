@@ -103,13 +103,13 @@ export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
   const spells = u.spells.filter((sp) => sp.charges === undefined && !sp.temp).map((sp) => spellOf(u, sp.id)).filter((d): d is NonNullable<typeof d> => !!d);
   const res: string[] = [];
   if (u.fury !== undefined) res.push(`🔥 Furia ${u.fury}/100 (+${furyPower(u)} daño, +${furyCrit(u)}% crít.)`);
-  if (u.essence !== undefined) res.push(`🦊 Esencia ${u.essence}/${essenceNeed(u)}`);
+  if (u.essence !== undefined) res.push(`Esencia ${u.essence}/${essenceNeed(u)}`);
   if (u.souls !== undefined) res.push(`💀 ${u.souls} almas (${u.soulBank ?? 0} para gastar)`);
-  if (u.magazine !== undefined) res.push(`🔫 Cargador ${u.magazine}`);
+  if (u.magazine !== undefined) res.push(`Cargador ${u.magazine}`);
   const hero = u.team === 'hero' && u.summoner === undefined ? run?.heroes.find((h) => h.owner === u.owner) : undefined;
   const runes = hero?.runes ?? [];
   return `<div class="uhead"><img class="uport ${u.team}" src="${unitThumb(u, heroIdx)}" alt=""><div class="grow"><b class="uname ${u.team === 'hero' ? 'lh' : 'le'}">${esc(u.name)}</b><div class="dim sm">${kind}${alive ? '' : ' · <span class="bad">caído</span>'}</div></div><button class="sq" data-act="uinspect" data-id="" ${tip('Cerrar')}>✕</button></div>
-  <div class="ubar"><i style="width:${pct}%"></i>${u.shield ? `<s style="left:${pct}%;width:${spct}%"></s>` : ''}<b>${u.hp}/${u.maxHp}${u.shield ? ` · 🛡 ${u.shield}` : ''}</b></div>
+  <div class="ubar"><i style="width:${pct}%"></i>${u.shield ? `<s style="left:${pct}%;width:${spct}%"></s>` : ''}<b>${u.hp}/${u.maxHp}${u.shield ? ` · ${gi('hud_art_escudo')} ${u.shield}` : ''}</b></div>
   <div class="ustats sm"><span class="lap" ${tip('Puntos de acción')}>${gi('hud_art_pa')} ${u.ap} PA</span><span class="lmp" ${tip('Puntos de movimiento')}>${gi('hud_art_pm')} ${u.mp} PM</span><span ${tip('Armadura: resta daño a cada golpe')}>${gi('hud_art_escudo')} ${Math.max(0, Math.floor(u.armor) - (u.statuses.exposed?.stacks ?? 0))} armadura</span><span ${tip('Iniciativa: orden en la ronda')}>${gi('hud_art_reloj')} ${u.initiative} iniciativa</span></div>
   ${res.length ? `<div class="sm">${res.join(' · ')}</div>` : ''}
   <div class="lbl">Estados <span class="dim">${sts.length}</span></div>
