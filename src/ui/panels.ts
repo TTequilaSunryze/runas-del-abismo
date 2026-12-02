@@ -47,8 +47,9 @@ export const escofinas = (h: HeroSave): string => `<span class="pill esc" ${tip(
 export function topBar(run: RunState): string {
   const h = mine(run);
   if (run.arena) return `<div class="bar"><span class="zone">🏟️ Duelo: ${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}</span><span class="grow"></span>${sysButtons()}</div>`;
-  return `<div class="bar"><b class="code-s">${esc(run.code)}</b><span class="zone">Zona ${run.zone + 1} · ${esc(zoneOf(run).name)}</span>
-  ${h ? `<span class="pill">💰 ${h.gold}</span>${escofinas(h)}${hpBar(h.hp, heroMaxHp(h))}` : '<span class="dim">Espectador</span>'}
+  const merchant = run.phase === 'shop' && !!run.merchant;
+  return `<div class="bar">${!merchant || ui.session!.t.kind === 'online' ? `<b class="code-s">${esc(run.code)}</b>` : ''}<span class="zone">Zona ${run.zone + 1} · ${esc(zoneOf(run).name)}</span>
+  ${h ? `${merchant ? '' : `<span class="pill">💰 ${h.gold}</span>`}${escofinas(h)}${hpBar(h.hp, heroMaxHp(h))}` : '<span class="dim">Espectador</span>'}
   ${ui.notice ? `<span class="bad">${esc(ui.notice)}</span>` : ''}${!ui.session!.t.connected() ? '<span class="bad">⚠ Conexión perdida: reconectando…</span>' : !ui.session!.hostPresent() ? '<span class="bad">Anfitrión desconectado</span>' : ''}<span class="grow"></span>${sysButtons()}</div>`;
 }
 

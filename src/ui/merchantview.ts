@@ -2,19 +2,19 @@ import { CONSUMABLES, MAX_CONSUMABLE } from '../content/boons';
 import { learnedOf, skillsFull } from '../core/classes/redesign';
 import { SPELLS } from '../core/classes/spells';
 import { BOON_MODS } from '../core/boonmods';
-import { RARITY2_NAME, RUNES2, SLOT_NAME2 } from '../core/runes2';
+import { RARITY2_CSS, RARITY2_NAME, RUNES2, SLOT_NAME2 } from '../core/runes2';
 import { UPGRADES } from '../core/upgrades';
 import { merchantIntel, merchantNodeKey, merchantProblem, merchantSockets, type MerchantOffer, type MerchantPurchase } from '../game/merchant';
 import { heroMaxHp, NODE_NAME, POTION_HEAL, replaceRunes, type HeroSave, type RunState } from '../game/run';
 import { esc, mine } from './ctx';
 import { iconUrl } from './gameicons';
 import { advanceBar } from './panels';
-import { rune2Stone } from './runes2';
 
 const TABS = { rune: 'Runas', provision: 'Provisiones', service: 'Servicios' } as const;
 let tab: keyof typeof TABS = 'rune';
 let visit = '';
 let expanded = -1;
+let stock: number[] = [];
 
 export function merchantTab(id: string): void {
   if (Object.hasOwn(TABS, id)) {
@@ -31,18 +31,21 @@ function purchaseButton(action: MerchantPurchase, label: string): string {
   return `<button class="pri" data-act="merchantbuy" data-id="${esc(JSON.stringify(action))}">${esc(label)}</button>`;
 }
 
-function card(run: RunState, h: HeroSave, offer: MerchantOffer, index: number): string {
+function card(run: RunState, h: HeroSave, offer: MerchantOffer, index: number): { card: string; choices: string } {
   const product = offer.product;
   const action: MerchantPurchase = { a: 'merchantbuy', nonce: run.merchant!.nonce, index, left: offer.left };
   const problem = merchantProblem(run, h, offer);
   const icon = (id: string): string => `<img class="merchant-icon" src="${iconUrl(id)}" alt="">`;
-  let title = '', body = '', art = '', choices = '';
+  let title = '', body = '', art = '', choices = '', rarity = 0;
+  let type: string = product.kind === 'provision' ? 'Consumible' : 'Servicio';
   switch (product.kind) {
     case 'rune': {
       const r = RUNES2[product.id]!;
       title = r.name;
-      art = rune2Stone(r.id, 'tabindex="-1"', true);
-      body = `${RARITY2_NAME[r.rarity]} · ${SLOT_NAME2[r.slot]} — ${r.text}`;
+      art = `<img class="merchant-rune" src="${import.meta.env.BASE_URL}icons/runes2/${r.id}.png" alt="">`;
+      rarity = RARITY2_CSS[r.rarity];
+      type = `${RARITY2_NAME[r.rarity]} · ${SLOT_NAME2[r.slot]}`;
+      body = r.text;
       if (expanded === index && !problem) choices = merchantSockets(h, r.id).map(({ spell, replace }) =>
         purchaseButton({ ...action, target: spell, replace }, replace
           ? `${SPELLS[spell]!.name} · sustituir ${RUNES2[replace]?.name ?? replace}`
@@ -93,40 +96,55 @@ function card(run: RunState, h: HeroSave, offer: MerchantOffer, index: number): 
       break;
   }
   const pick = product.kind === 'rune' || product.kind === 'learn' && skillsFull(h);
-  const control = problem ? `<button disabled>${esc(problem)}</button>`
+  const selected = !!choices;
+  const sold = !offer.left && product.kind === 'rune';
+  const control = sold ? '<span class="merchant-sold">Vendido</span>'
+    : problem ? `<button disabled>${esc(problem)}</button>`
     : pick ? `<button class="pri" data-act="merchantexpand" data-id="${index}" aria-expanded="${expanded === index}">${expanded === index ? 'Cancelar' : 'Elegir destino'}</button>`
       : purchaseButton(action, 'Comprar');
-  return `<article class="wcard merchant-card">
-    <div class="merchant-card-head">${art}<div><h3>${esc(title)}</h3><span class="sm">Existencias ${offer.left}</span></div></div>
-    <p>${esc(body)}</p><div class="merchant-price">${icon('oro')}<b>${offer.price} oro</b>${control}</div>
-    ${choices ? `<div class="merchant-choices">${choices}</div>` : ''}
-  </article>`;
+  return {
+    card: `<article class="merchant-card${selected ? ' selected' : ''}" data-rarity="${rarity}">
+      <div class="merchant-art">${art}</div>
+      <div class="merchant-card-head"><h3>${esc(title)}</h3><span>${esc(type)}</span></div>
+      <p>${esc(body)}</p>
+      <div class="merchant-price">${icon('oro')}<b>${offer.price} oro</b>${product.kind === 'provision' ? `<small>Existencias ${offer.left}</small>` : ''}</div>
+      ${control}
+    </article>`,
+    choices: choices ? `<section class="merchant-choices" aria-label="Destino de ${esc(title)}"><strong>${esc(title)}</strong>${choices}</section>` : '',
+  };
 }
 
 export function merchantWindow(run: RunState): string {
   const inv = run.merchant!;
   const h = mine(run);
-  if (visit !== inv.nonce) { visit = inv.nonce; tab = 'rune'; expanded = -1; }
+  const key = JSON.stringify([run.code, inv.nonce, h?.owner]);
+  if (visit !== key) { visit = key; tab = 'rune'; expanded = -1; stock = []; }
   const base = import.meta.env.BASE_URL;
-  const cards = h ? (inv.offers[h.owner] ?? []).map((offer, index) => {
+  const offers = h ? inv.offers[h.owner] ?? [] : [];
+  // El stock confirmado por el anfitrión activa el gesto visual de compra.
+  const purchase = offers.findIndex((offer, index) => stock[index] > offer.left);
+  stock = offers.map((offer) => offer.left);
+  if (purchase === expanded && purchase !== -1) expanded = -1;
+  const cards = h ? offers.flatMap((offer, index) => {
     const kind = offer.product.kind;
-    return (kind === 'rune' || kind === 'provision' ? kind : 'service') === tab ? card(run, h, offer, index) : '';
-  }).join('') : '';
+    return (kind === 'rune' || kind === 'provision' ? kind : 'service') === tab ? [card(run, h, offer, index)] : [];
+  }) : [];
   const tabs = Object.entries(TABS).map(([id, label]) => `<button type="button" class="${id === tab ? 'on' : ''}" aria-pressed="${id === tab}" data-act="merchanttab" data-id="${id}">${label}</button>`).join('');
   return `<section class="merchant" aria-label="El Mercader Errante">
     <div class="merchant-scene" style="--merchant-idle:url('${base}npc/mercader_idle.png')">
-      <img class="merchant-static" src="${base}npc/mercader.png" alt="">
+      <img class="merchant-static" src="${base}npc/mercader.png" alt="El mercader junto a su puesto">
       <div class="merchant-idle" role="img" aria-label="El mercader junto a su puesto"></div>
       <header class="merchant-title">
-        <img src="${base}npc/mercader_retrato.jpg" alt="">
-        <div><h2>El Mercader Errante</h2><p>«Mirad despacio. El Abismo no devuelve el cambio.»</p></div>
+        <h2>Mercader Errante</h2>
+        <p>${purchase >= 0 ? '«Que te sirva ahí abajo.»' : '«Mirad despacio. El Abismo no devuelve el cambio.»'}</p>
       </header>
     </div>
     <div class="merchant-counter">
       <div class="merchant-toolbar"><nav aria-label="Categorías de la tienda">${tabs}</nav>
-        ${h ? `<strong class="merchant-gold"><img src="${iconUrl('oro')}" alt="">${h.gold} oro</strong>` : ''}</div>
-      <div class="merchant-cards">${cards || `<p>${h ? 'Sin ofertas en esta categoría.' : 'Estás observando la visita.'}</p>`}</div>
-      <footer>${advanceBar(run, 'Salir de la tienda →')}</footer>
+        ${h ? `<strong class="merchant-gold${purchase >= 0 ? ' paid' : ''}"><img src="${iconUrl('oro')}" alt="">${h.gold} oro</strong>` : ''}</div>
+      <div class="merchant-cards" style="--merchant-columns:${tab === 'rune' ? 3 : 4}">${cards.map((entry) => entry.card).join('') || `<p>${h ? 'Sin ofertas en esta categoría.' : 'Estás observando la visita.'}</p>`}</div>
+      ${cards.find((entry) => entry.choices)?.choices ?? ''}
+      <footer>${advanceBar(run, 'Salir de la tienda')}</footer>
     </div>
   </section>`;
 }
