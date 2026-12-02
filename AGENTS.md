@@ -59,6 +59,13 @@ cualquier cambio visible en el juego. Rige en todo el repositorio y exige que el
 la interfaz y su tipografía, sea pixel art de fantasía oscura gótica. Las instrucciones anidadas pueden
 concretar su aplicación, pero deben respetar su alcance y sus criterios de validación.
 
+**Producción basada en imágenes originales aprobadas:** en todas las fases artísticas, aplica la
+[directiva permanente de producción](.agents/skills/rda-pixelorama-art/SKILL.md#2-producción-basada-en-imágenes-originales-aprobadas).
+Reutiliza primero los recursos aprobados y adapta los originales proporcionados por el director con Pixelorama.
+Si faltan originales para una ilustración compleja, solicítalos con especificaciones y prompts en inglés y espera su entrega;
+no los crees desde cero sin autorización expresa. Solo se permiten elementos técnicos simples de creación directa bajo ART.001.
+Presenta comparativas y obtén aprobación explícita del director antes de integrar.
+
 ## Mapa del código
 
 | Ruta | Contenido |
