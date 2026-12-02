@@ -32,6 +32,7 @@ import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, z
 import { CORRIDOR_CHANCE, genTerrain } from './terrain';
 import { cleanRoom, roomSetup, type RoomDef } from './salas';
 import BUILTIN_ROOMS from '../content/salas.json';
+import { buyMerchant, openMerchant, usesMerchant, type MerchantPurchase, type MerchantVisit } from './merchant';
 import type { ClassId, CombatState, EncounterWave, GameEvent, Pos } from '../core/state';
 import { enterRoom, roomAction, roomDone, roomPending, type RoomOp, type RoomState } from './rooms';
 import { pactEnemyHp, pactEnemyPower } from '../content/pacts';
@@ -98,6 +99,7 @@ export interface HeroSave {
   runeBag?: string[];
   /** Ofertas de runas pendientes de elegir, en orden (la inicial, élites, jefes, cofres…) */
   runeOffers?: RuneOffer[];
+  merchantIntel?: string[];
   /**
    * Sistema Rúnico 2.0: runas de cada habilidad (id → ranura de modificación y de transformación). Su presencia marca
    * al héroe como del 2.0 (en ese caso `runes` y `runeBag` quedan vacíos).
@@ -299,6 +301,8 @@ export interface RunState extends RngBox {
   event: GroupEvent | null;
   eventsSeen: string[];
   shop: ShopSlot[] | null;
+  merchantV?: 1;
+  merchant?: MerchantVisit;
   /** la próxima sala de combate es una emboscada: más enemigos y mejor botín */
   ambush: boolean;
   /** lo último que pasó, para mostrarlo en el mapa */
@@ -427,7 +431,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
   if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; run.initialRuneGate = true; }
-  if (rhythm && !daily) run.catacombEventV = 1;
+  if (rhythm && !daily) { run.catacombEventV = 1; run.merchantV = 1; }
   if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
@@ -643,13 +647,37 @@ export function replaceRunes(h: HeroSave, from: string, to: string): { kept: str
   return { kept, lost, runes: out };
 }
 
+/** Mejoras elegibles en las recompensas y en el comercio. */
+export function rewardUpgradeChoices(h: HeroSave, id: string): string[] {
+  return upCount(h, id) >= MAX_SPELL_UPS ? [] : [...upgradeChoices(h, id), ...Object.keys(BOON_MODS).filter((m) => BOON_MODS[m]!.target === id && !h.boons.includes(m) && !(h.ups[id] ?? []).includes(m))];
+}
+
+export function applySpellUpgrade(h: HeroSave, spell: string, up: string): void {
+  if (BOON_MODS[up]) h.boons.push(up);
+  else (h.ups[spell] ??= []).push(up);
+}
+
+export function applyLearnedSpell(h: HeroSave, id: string, replace?: string): void {
+  if (!skillsFull(h) || !replace) {
+    h.boons.push(id);
+    return;
+  }
+  const moved = replaceRunes(h, replace, id);
+  h.boons = h.boons.map((b) => (b === replace ? id : b));
+  if (h.skillRunes) {
+    delete h.skillRunes[replace];
+    if (moved.runes.mod || moved.runes.tf) h.skillRunes[id] = moved.runes;
+  }
+  delete h.ups[replace];
+}
+
 /**
  * Recompensa del jefe, siempre en este orden: 1) mejora de un hechizo que tienes, 2) mejora de otro hechizo que tienes,
  * 3) hechizo nuevo del pool de tu clase. Si no hay mejoras posibles se sustituyen por hechizos nuevos, oro o curación.
  */
 export function buildBossOffer(run: RunState, h: HeroSave, opts: { spells?: boolean; size?: number } = {}): BossOption[] {
   const spells = heroSpec(h).spells.filter((sp) => sp.charges === undefined).map((sp) => sp.id);
-  const choices = (id: string): string[] => upCount(h, id) >= MAX_SPELL_UPS ? [] : [...upgradeChoices(h, id), ...Object.keys(BOON_MODS).filter((m) => BOON_MODS[m]!.target === id && !h.boons.includes(m) && !(h.ups[id] ?? []).includes(m))];
+  const choices = (id: string): string[] => rewardUpgradeChoices(h, id);
   // el jefe ofrece hasta 3 opciones. Si ya no quedan hechizos, mejoras de los que tienes;
   // y si tampoco, oro o curación hasta las 3 de base:
   // si no hay un hechizo o una mejora distintos que ofrecer, la oferta se queda en 3 (así no hay duplicados ni relleno).
@@ -1411,7 +1439,13 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     run.event = openEvent(run, e.id);
     run.phase = 'event';
   } else if (node === 'shop') {
-    // Fase 2.0: sin equipamiento, el mercader vende runas y una mejora de habilidad (más los consumibles de siempre)
+    if (usesMerchant(run)) {
+      run.shop = null;
+      run.merchant = openMerchant(run);
+      run.phase = 'shop';
+      return [];
+    }
+    // Catálogo histórico para partidas y zonas anteriores.
     run.shop = gearless(run) ? gearlessShop(run) : Array.from({ length: SHOP_ITEMS }, (): ShopSlot => {
       const item = genLoot(run, 'shop', 0, pick(run, run.heroes));
       return { item, price: priceOf(run, PRICE[item.rarity]), sold: false };
@@ -1472,10 +1506,11 @@ export function leaveNode(run: RunState): void {
   }
   if (run.phase === 'shop' || (run.phase === 'event' && run.event?.result)) {
     // el «Listo» dado en la tienda o el evento vale también para el mapa que sigue
-    run.note = run.phase === 'event' ? (run.event?.result ?? '') : 'Dejáis atrás al mercader de reliquias.';
+    run.note = run.phase === 'event' ? (run.event?.result ?? '') : run.merchant ? 'Dejáis atrás al Mercader Errante.' : 'Dejáis atrás al mercader de reliquias.';
     const relic = !!run.event?.id.startsWith('reliquia_');
     const interlude = run.event?.interlude;
     run.shop = null;
+    delete run.merchant;
     run.event = null;
     if (!relic && !interlude) run.step++;
     run.phase = 'map';
@@ -1821,6 +1856,7 @@ export type MetaAction =
   | { a: 'stash'; idx: number; op: 'equip' | 'bag' | 'split' }
   | { a: 'drop'; idx: number }
   | { a: 'buy'; idx: number }
+  | MerchantPurchase
   | { a: 'potion' }
   | { a: 'bossreward'; idx: number; replace?: string }
   | { a: 'evolve'; idx: number }
@@ -1935,6 +1971,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
       h.gold += Math.floor(PRICE[item.rarity] / 2);
       break;
     }
+    case 'merchantbuy': return buyMerchant(run, h, a);
     case 'buy': {
       const slot = run.shop?.[a.idx];
       if (run.phase !== 'shop' || !slot || slot.sold) return 'Ya no está a la venta';
@@ -1963,18 +2000,15 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
       const o = h.bossOffer?.[a.idx];
       if (!o) return 'No tienes recompensa del jefe pendiente';
       if (o.kind === 'up') {
-        if (BOON_MODS[o.up]) h.boons.push(o.up); else (h.ups[o.spell] ??= []).push(o.up);
+        applySpellUpgrade(h, o.spell, o.up);
       } else if (o.kind === 'spell' && redesignOf(h)) {
         // Fase 4.0: aprender una habilidad avanzada; con el máximo, sustituyendo una aprendida (todo o nada)
         if (!learnablePool(h).includes(o.id)) return 'Ya conoces esa habilidad';
         if (skillsFull(h)) {
           if (!a.replace) return 'Tienes el máximo de habilidades: elige cuál sustituir';
           if (!learnedOf(h).includes(a.replace)) return 'Solo se pueden sustituir las habilidades aprendidas';
-          const moved = replaceRunes(h, a.replace, o.id);
-          h.boons = h.boons.map((b) => (b === a.replace ? o.id : b));
-          if (h.skillRunes) { delete h.skillRunes[a.replace]; if (moved.runes.mod || moved.runes.tf) h.skillRunes[o.id] = moved.runes; }
-          delete h.ups[a.replace];
-        } else h.boons.push(o.id);
+        }
+        applyLearnedSpell(h, o.id, a.replace);
       } else if (o.kind === 'spell') { if (!h.boons.includes(o.id)) h.boons.push(o.id); }
       else if (o.kind === 'gold') h.gold += o.amount;
       else h.hp = Math.min(heroMaxHp(h), h.hp + Math.ceil(heroMaxHp(h) * 0.5));
@@ -2018,6 +2052,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
       break;
     }
     case 'potion': {
+      if (run.merchant) return 'Usa los servicios del Mercader Errante';
       const cost = priceOf(run, POTION_PRICE);
       if (run.phase !== 'shop') return 'Solo en la tienda';
       if (run.pact === 'desatada') return 'El Pacto de la Magia Desatada no deja curarse entre combates';

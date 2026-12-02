@@ -101,13 +101,20 @@ export function runeAction2(h: Rune2Holder, a: Rune2Action, skills: readonly Ski
     return null;
   }
   const id = offer.runes[a.idx], r = id ? RUNES2[id] : undefined;
-  if (!r) return 'Opción no válida';
-  const sk = skills.find((x) => x.id === a.spell);
-  if (!sk) return 'No tienes esa habilidad';
-  const sr = (h.skillRunes ??= {});
-  const err = placeProblem(r, sk.def, h.cls, sr[sk.id], !!a.replace);
+  const err = socketRune2(h, r, a.spell, skills, a.replace === true);
   if (err) return err;
-  sr[sk.id] = { ...(sr[sk.id] ?? {}), [r.slot]: r.id };
   h.runeOffers!.shift();
+  return null;
+}
+
+/** Valida y aplica el engarce sin crear ni consumir recompensas. */
+export function socketRune2(h: Rune2Holder, r: Rune2Def | undefined, spell: string, skills: readonly SkillView[], replace: boolean): string | null {
+  if (!r) return 'Opción no válida';
+  const sk = skills.find((x) => x.id === spell);
+  if (!sk) return 'No tienes esa habilidad';
+  const err = placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id], replace);
+  if (err) return err;
+  const sr = (h.skillRunes ??= {});
+  sr[sk.id] = { ...(sr[sk.id] ?? {}), [r.slot]: r.id };
   return null;
 }
