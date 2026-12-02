@@ -2576,3 +2576,94 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   .evolutionchoices { grid-auto-flow: row; grid-template-columns: 1fr; }
   .evolutioncard .spellreward-heading { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; }
 }
+
+/* El puesto y los controles usan el arte raster existente de UI.01/UI.02. */
+#app .merchant {
+  display: grid;
+  grid-template-columns: minmax(210px, 2fr) minmax(0, 3fr);
+  border: 12px solid transparent;
+  border-image: var(--ui-frame) 11 / 11px stretch;
+  background: #15121c;
+  image-rendering: pixelated;
+}
+.merchant-scene {
+  display: grid;
+  grid-template-rows: minmax(290px, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  background: #1a1317 var(--merchant-room) center / cover no-repeat;
+  min-width: 0;
+  overflow: hidden;
+}
+.merchant-idle {
+  width: 184px;
+  height: 300px;
+  background-image: var(--merchant-idle);
+  background-repeat: no-repeat;
+  background-size: 2048px 1144px;
+  background-position: -180px 0;
+  filter: brightness(1.35) drop-shadow(2px 3px 1px #0f0b0c);
+  animation: merchant-idle 2s steps(4, end) infinite;
+}
+@keyframes merchant-idle { to { background-position: -2228px 0; } }
+.merchant-static { display: none; width: auto; height: 280px; object-fit: contain; }
+.merchant-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  width: 100%;
+  border-image: var(--ui-frame) 11 / 11px stretch;
+  background: #15121c;
+}
+.merchant-title img { width: 48px; height: 48px; object-fit: cover; }
+.merchant-title h2, .merchant-title p, .merchant-card h3 { margin: 0; }
+.merchant-title h2 { font-size: 1.12rem; }
+.merchant-title p { font-size: .85rem; }
+.merchant-counter { padding: 0 8px; min-width: 0; }
+.merchant-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  background: #15121c var(--ui-stone) 0 0 / 96px 64px repeat;
+  padding: 6px;
+}
+.merchant-toolbar nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.merchant-toolbar button, .merchant-card button { min-height: 44px; }
+.merchant-toolbar button.on { color: #ffe3a1; outline: 1px solid #d4a45e; outline-offset: -4px; }
+.merchant-gold, .merchant-price { display: flex; align-items: center; gap: 6px; color: #ffd780; }
+.merchant-gold img, .merchant-price img { width: 24px; height: 24px; }
+.merchant-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 6px; margin-block: 6px; }
+#app .merchant-card {
+  min-width: 0;
+  min-height: 0;
+  gap: 6px;
+  padding: 11px;
+}
+#app .merchant-card:hover { transform: none; }
+.merchant-card-head { display: flex; align-items: center; gap: 6px; }
+.merchant-card-head .merchant-icon, .merchant-card-head .rune2-token { width: 44px; height: 44px; flex: none; }
+.merchant-card-head .rune-art { width: 40px; height: 40px; }
+.merchant-card h3 { font-size: 1rem; line-height: 1.2; }
+.merchant-card p { margin: 0; line-height: 1.35; }
+.merchant-price { flex-wrap: wrap; margin-top: auto; }
+.merchant-price button { margin-inline-start: auto; }
+.merchant-choices { display: grid; gap: 4px; }
+.merchant-choices button { white-space: normal; }
+@media (max-width: 760px) {
+  #app .merchant { grid-template-columns: minmax(0, 1fr); }
+  .merchant-scene { grid-template-rows: 150px auto; }
+  .merchant-idle { transform: scale(.5); }
+  .merchant-static { height: 144px; }
+  .merchant-toolbar nav { display: grid; grid-template-columns: repeat(3, auto); width: 100%; }
+  .merchant-toolbar button { padding-inline: 5px; font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .merchant-idle { display: none; }
+  .merchant-static { display: block; }
+}

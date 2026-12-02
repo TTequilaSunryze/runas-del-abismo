@@ -50,6 +50,7 @@ import { setMusicVolume, setZoneMusic } from '../audio/sfx';
 import { gotFromBoss, gotModal, itemHtml, mapModal, statsModal, victoryModal } from './panels';
 import { installIcons } from './gameicons';
 import { installDragDrop } from './dragdrop';
+import { merchantExpand, merchantTab } from './merchantview';
 import { endScreen, eventScreen, homeScreen, lobbyScreen, mapScreen, residentModal, roomScreen, shopScreen } from './screens';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -478,6 +479,9 @@ document.addEventListener('click', (e) => {
     case 'give': s?.act({ a: 'give', idx: Number(id), to: el.dataset.to ?? '' }); ui.selItem = ''; break;
     case 'sell': s?.act({ a: 'sell', idx: Number(id) }); ui.selItem = ''; sfx.coin(); break;
     case 'drop': s?.act({ a: 'drop', idx: Number(id) }); ui.selItem = ''; break;
+    case 'merchanttab': merchantTab(id); shopScreen(); break;
+    case 'merchantexpand': merchantExpand(Number(id)); shopScreen(); break;
+    case 'merchantbuy': s?.act(JSON.parse(id)); break;
     case 'buy': s?.act({ a: 'buy', idx: Number(id) }); sfx.coin(); break;
     case 'potion': s?.act({ a: 'potion' }); break;
     case 'arccat': ui.arcCat = id as typeof ui.arcCat; ui.arcOpen = ''; ui.arcSub = ''; ui.arcF2 = ''; homeScreen(''); break;

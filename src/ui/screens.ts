@@ -19,6 +19,7 @@ import { CLASS_STORY, ENDING_LOST, ENDING_WON, TUTORIAL, ZONE_STORY } from '../c
 import { esc, mine, store, tip, today, ui } from './ctx';
 import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
 import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
+import { merchantWindow } from './merchantview';
 import { shopWindow } from './shopview';
 import { runeOfferRow } from './runes';
 import { CHEST_CURSE_CHANCE, HEAT, HEAT_HOT, HEAT_MAX, HEAT_OVERLOAD, HONE_COST, SCRAP_YIELD, curseOf, heatTier, recalibratePrice } from '../content/pacts';
@@ -642,7 +643,7 @@ function voteRow(run: RunState): string {
 export function shopScreen(): void {
   const s = ui.session!, run = s.run!;
   // La ventana vive en ui/shopview.ts: cabecera del mercader, expositor de cartas y pie de acciones.
-  frame(run, `${shopWindow(run)}${pendingRows(run)}`, true);
+  frame(run, `${run.merchant ? merchantWindow(run) : shopWindow(run)}${pendingRows(run)}`, !run.merchant);
 }
 
 /** Ilustración del evento: icono y color de luz según de qué trate. */

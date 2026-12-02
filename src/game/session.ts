@@ -388,8 +388,9 @@ export class Session {
   leaveNode(): void {
     if (!this.isHost || !this.run) return;
     if (this.blocked()) return;
+    const merchant = !!this.run.merchant;
     leaveNode(this.run);
-    this.afterChange([]);
+    this.afterChange([], merchant);
   }
 
   /** Cierra la votación del evento con los votos que haya. */
@@ -479,13 +480,16 @@ export class Session {
     this.afterChange(r.events);
   }
 
-  private afterChange(events: GameEvent[]): void {
+  private afterChange(events: GameEvent[], saveNow = false): void {
     const run = this.run!;
     // Fase 1.1: el multiplicador de vida de los enemigos lo marca la partida (oficial si no tiene experimento)
     applyRunExperiment(run);
     if (this.isHost) recordEvents(run, events, this.track);
     this.telemetry.onState(run, events);
     if (this.isHost && isTraining(run)) labTick(run);
+    // Guarda el inventario y los pagos juntos antes de confirmar el cambio a los clientes.
+    const immediate = this.isHost && !run.arena && (saveNow || !!run.merchant);
+    if (immediate) saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run }, true);
     this.syncRevision++;
     this.broadcast(events);
     this.noteTurn();
@@ -496,7 +500,7 @@ export class Session {
     const ended = run.phase === 'won' || run.phase === 'lost';
     if (this.isHost && !run.arena) {
       if (ended) clearSnapshot();
-      else saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run }, !!event);
+      else if (!immediate) saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run }, !!event);
       if (!ended && this.t.kind === 'online') this.persistCloud(run);
     } else if (!this.isHost && !run.arena) {
       if (ended) clearSnapshot();
@@ -522,7 +526,9 @@ export class Session {
 
   private persistCloud(run: RunState): void {
     const event = activeEvent2(run);
-    const key = `${run.zone}:${run.step}:${run.phase}:${run.combat?.round ?? 0}:${event ? JSON.stringify([event.state, event.event.result]) : ''}`;
+    const visit = run.merchant;
+    const stock = visit ? JSON.stringify([visit.nonce, Object.values(visit.offers).map((offers) => offers.map((offer) => offer.left))]) : '';
+    const key = `${run.zone}:${run.step}:${run.phase}:${run.combat?.round ?? 0}:${event ? JSON.stringify([event.state, event.event.result]) : ''}:${stock}`;
     if (key === this.savedKey && Date.now() - this.savedAt <= 5000) return;
     this.savedKey = key;
     this.savedAt = Date.now();
