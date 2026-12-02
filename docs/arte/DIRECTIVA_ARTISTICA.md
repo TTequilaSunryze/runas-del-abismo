@@ -1,0 +1,31 @@
+# ART.001 · Directiva artística permanente
+
+## Alcance obligatorio
+
+Todo lo que el jugador ve en Runas del Abismo debe ser **pixel art de fantasía oscura gótica**. Esto incluye la interfaz completa, tipografía y números dinámicos, cartas, botones, pestañas, barras de desplazamiento, paneles, menús, HUD, mapas, NPC, personajes, escenarios, VFX, iluminación y transiciones. La exigencia abarca todos los estados visibles, incluidos carga, error, foco, selección y controles deshabilitados. Las ilustraciones pixel art dentro de una interfaz con estética web convencional no cumplen ART.001.
+
+HTML, CSS, SVG y Canvas son tecnologías permitidas si el resultado visible cumple la directiva. Conserva la semántica y las capacidades de interacción de los controles. Aplica ART.001 en todo el repositorio a cambios visuales futuros y a correcciones graduales autorizadas.
+
+## Criterios de arte e interfaz
+
+- Usa siluetas y contornos definidos por píxeles, detalles en grupos de píxeles y rampas discretas de color para materiales, luz y efectos. La paleta base es `#15121C`, `#25202B`, `#795532`, `#D4A45E` y `#F0DFC0`. Usa colores adicionales de los recursos existentes cuando ayuden a comunicar una función y mantengan la coherencia del conjunto.
+- Alinea los recursos a la cuadrícula de píxeles, conserva sus proporciones y usa escalas enteras coherentes y muestreo por vecino más cercano. Mantén nítidos los bordes, los glifos y los números en ambas resoluciones objetivo.
+- Usa tipografía pixel art legible en títulos, descripciones, controles y cifras. Comprueba acentos, signos y números representativos, contraste, foco visible, navegación por teclado donde corresponda y señales de estado que sigan siendo comprensibles sin distinguir colores.
+- Quedan prohibidos la apariencia web convencional, las fuentes convencionales visibles que rompan la estética, los emojis y los iconos vectoriales genéricos visibles, los botones nativos sin arte, los redondeos modernos, los gradientes suaves de CSS como sustituto del arte, el desenfoque y el efecto cristal, la interpolación suavizada, las escalas incoherentes y los recursos provisionales como acabado definitivo.
+- Toma como referencias de dirección artística Blasphemous, Children of Morta, Dead Cells y Sea of Stars. Estudia su tratamiento del píxel, la lectura de siluetas y la composición sin copiar sus recursos ni sus diseños.
+
+## Producción de recursos
+
+Reutiliza primero los recursos del juego y las bibliotecas [UI.01](UI.01/LEEME.md) y [UI.02](UI.02/LEEME.md). Pixelorama es la herramienta principal para crear y editar recursos de interfaz. Por cada recurso nuevo de interfaz, conserva el proyecto `.pxo` genuino, editable y verificable en Pixelorama, junto con su PNG exportado en la ruta que carga el juego. Si un bloqueo técnico impide cumplir la directiva, documenta qué falta y deja la parte afectada pendiente. No la sustituyas por un acabado genérico.
+
+## Validación de cada tarea visual
+
+1. Diseña y valida exclusivamente para escritorio a **1280 × 720** y **1920 × 1080**. Móvil queda fuera del alcance.
+2. Abre el juego y captura la pantalla real en ambas resoluciones. Recorre los estados afectados y comprueba que cargan los recursos, que la escala y la cuadrícula son coherentes, que textos y controles se leen y que ningún elemento visible tiene un acabado genérico.
+3. Entrega las capturas y registra cualquier limitación pendiente. Ejecuta el build exigido por el repositorio como comprobación técnica. Un build correcto no equivale a aprobación visual, que corresponde al usuario tras revisar la evidencia.
+
+## Deuda visual registrada
+
+La [captura existente de Runas del Mercader Errante a 1280 × 720](../evidencia/VS_03_9_4A_1/runas-1280.png) muestra tipografía convencional en las descripciones y en «Elegir destino». Los paneles y sus bloques interiores aún conservan apariencia de interfaz web. Queda registrado para una corrección futura autorizada.
+
+La incorporación de ART.001 es documental. Las futuras correcciones artísticas preservarán las mecánicas, el catálogo de 90 runas, los héroes, las evoluciones y la economía. La forja y cualquier nueva corrección visual requieren aprobación previa del usuario para iniciarse.

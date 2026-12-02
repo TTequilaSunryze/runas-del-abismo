@@ -52,6 +52,13 @@ Reglas:
 - **Interfaz**: DOM modular de fantasía oscura (hierro forjado, pergaminos, tooltips, tarjetas). La interfaz lee los datos
   del motor y no repite sus reglas.
 
+## Directiva artística obligatoria ART.001
+
+Lee y aplica la [directiva ART.001](docs/arte/DIRECTIVA_ARTISTICA.md) antes de diseñar, implementar o revisar
+cualquier cambio visible en el juego. Rige en todo el repositorio y exige que el resultado completo, incluida
+la interfaz y su tipografía, sea pixel art de fantasía oscura gótica. Las instrucciones anidadas pueden
+concretar su aplicación, pero deben respetar su alcance y sus criterios de validación.
+
 ## Mapa del código
 
 | Ruta | Contenido |
