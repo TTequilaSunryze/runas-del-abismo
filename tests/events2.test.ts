@@ -10,6 +10,7 @@ import type { Peer, Transport } from '../src/net/transport';
 function setup(id: string, owners = ['h']): RunState {
   const run = newRun('EVENTS', 19, owners.map((owner) => ({ owner, name: owner,
     cls: owner === 'c' ? 'clerigo' : 'arquero', routes: ['base'] })));
+  delete run.catacombEventV; // Simula un guardado anterior a VS.03.9.3.
   run.event = openEvent(run, id);
   run.phase = 'event';
   return run;

@@ -5,7 +5,7 @@ import { FAMILY_COLOR, FAMILY_ICON, FAMILY_NAME } from '../core/runeCatalog';
 import {
   CATEGORY_NAME, RARITY2_CSS, RARITY2_NAME, RUNES2, SLOT_NAME2, placeProblem, resolveSkillTrace, runeProblem, type Rune2Def, type RuneSlotKind,
 } from '../core/runes2';
-import { heroSpec, runeSkills, type HeroSave, type RunState } from '../game/run';
+import { heroSpec, initialRunePending, runeSkills, type HeroSave, type RunState } from '../game/run';
 import { SOURCE_NAME } from '../game/runeLoot';
 import { offerKey2, rejectGold } from '../game/runes2Loot';
 import { esc, mine, tip, ui } from './ctx';
@@ -135,7 +135,7 @@ export function runeOfferRow2(run: RunState, modal = false): string {
       <span>${pick ? `${CATEGORY_NAME[pick.category]} · ${FAMILY_NAME[pick.family]} · ${SLOT_NAME2[pick.slot]}` : ''}</span></div>
     <div class="r2stage">${pick && ui.r2target ? compare(h, pick, ui.r2target) : ''}</div>
     <footer><button class="raw pri" data-act="r2confirm" data-id="${esc(key)}" ${pick && ui.r2target ? '' : 'disabled'}>Engarzar runa</button>
-      <button class="raw r2reject" data-act="r2skip" data-id="${esc(key)}">Rechazar recompensa · +${rejectGold(run.zone)} oro</button></footer>
+      ${initialRunePending(run).includes(h) ? '' : `<button class="raw r2reject" data-act="r2skip" data-id="${esc(key)}">Rechazar recompensa · +${rejectGold(run.zone)} oro</button>`}</footer>
   </section>`;
   return modal ? `<div class="modal runemodal">${body}</div>` : body;
 }

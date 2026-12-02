@@ -12,7 +12,7 @@ import { MAX_SPELL_UPS, UPGRADES, tuned } from '../core/upgrades';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, spellOf } from '../core/combat/engine';
 import { runeOfferRow, runeStone, runesTab } from './runes';
 import { consequences, secretOpen } from '../content/branching';
-import { NODE_HINT, NODE_NAME, availableNodes, gearless, heroMaxHp, heroSpec, pendingOf, replaceRunes, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { NODE_HINT, NODE_NAME, availableNodes, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
 import { EVOLUTIONS, EVOLUTIONS_PER_RUN } from '../core/evolutions';
 import { RUNES2 } from '../core/runes2';
 import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
@@ -32,7 +32,7 @@ export function volumeControl(): string {
 export function sysButtons(inCombat = ui.screen === 'combat'): string {
   const s = ui.session;
   const warn = s?.isHost && s.t.kind === 'online' ? '¿Seguro? Termina para todos' : '¿Seguro? Pulsa otra vez';
-  return `${inCombat && paceOf(ui.session?.run).tempo ? `<button class="sq ${ui.session?.autoEnd ? 'on' : 'off'}" data-act="autoend" ${tip('Fin de turno automático: termina tu turno a los 1,2 s si no te queda ninguna acción (prueba de tiempos ágiles)')}>⏭️</button>` : ''}${inCombat ? `<button class="sq ${ui.hpBars ? '' : 'off'}" data-act="bars" ${tip('Mostrar u ocultar las barras de vida (V)')}>❤️</button><button class="sq ${ui.board?.iso ? 'on' : ''}" data-act="isoview" ${tip('Vista isométrica o plana (I)')}>🔷</button>` : ''}${ui.session?.run && !ui.session.run.arena ? `<button class="sq" data-act="map" ${tip('Mapa del acto (M)')}>🗺️</button>` : ''}${ui.session?.run && !ui.session.run.arena ? `<button class="sq" data-act="stats" ${tip('Ficha del personaje: estadísticas totales (S)')}>📊</button>` : ''}${volumeControl()}<button data-act="leave" class="${ui.leaveArmed ? 'danger' : 'sq'}" ${ui.leaveArmed ? '' : tip('Abandonar la expedición')}>${ui.leaveArmed ? warn : '🚪'}</button>`;
+  return `${inCombat && paceOf(ui.session?.run).tempo ? `<button class="sq ${ui.session?.autoEnd ? 'on' : 'off'}" data-act="autoend" ${tip('Fin de turno automático: termina tu turno a los 1,2 s si no te queda ninguna acción (prueba de tiempos ágiles)')}>⏭️</button>` : ''}${inCombat ? `<button class="sq ${ui.hpBars ? '' : 'off'}" data-act="bars" ${tip('Mostrar u ocultar las barras de vida (V)')}>❤️</button><button class="sq ${ui.board?.iso ? 'on' : ''}" data-act="isoview" ${tip('Vista isométrica o plana (I)')}>🔷</button>` : ''}${ui.session?.run && !ui.session.run.arena && !initialRunePending(ui.session.run).length ? `<button class="sq" data-act="map" ${tip('Mapa del acto (M)')}>🗺️</button>` : ''}${ui.session?.run && !ui.session.run.arena ? `<button class="sq" data-act="stats" ${tip('Ficha del personaje: estadísticas totales (S)')}>📊</button>` : ''}${volumeControl()}<button data-act="leave" class="${ui.leaveArmed ? 'danger' : 'sq'}" ${ui.leaveArmed ? '' : tip('Abandonar la expedición')}>${ui.leaveArmed ? warn : '🚪'}</button>`;
 }
 
 export function hpBar(hp: number, max: number, shield = 0): string {

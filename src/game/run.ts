@@ -6,6 +6,10 @@ import { DAILY_ASC, DAILY_POOL, OMENS, cleanMods } from '../content/modes';
 import { BASE_ZONES, ZONES, type BossDef, type ZoneDef } from '../content/zones';
 import { runAiTurn, type BossInfo } from '../core/combat/ai';
 import { RELIC_EVENTS } from '../content/relics';
+import {
+  CATACOMB_STARTERS, catacombEventDisplay, catacombEvents, nextCatacombEvent, settleCatacombDebts,
+  type CatacombAlly, type CatacombTactic,
+} from '../content/zona1/redesignedEvents';
 import { decideEvent, openEvent, type Event2State, type EventDecision } from './events2';
 import { COMMON_EVENTS } from '../content/commonEvents';
 import { CONSUMABLES, MAX_CONSUMABLE, patronBonus, patronOf, patronsOf } from '../content/boons';
@@ -23,7 +27,7 @@ import { reachable } from '../core/combat/grid';
 import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits';
 import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, itemPassive, rollRarity, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
-import { makeActMap, type ActMap } from './map';
+import { COMPACT_MAP, makeActMap, type ActMap, type MapProfile } from './map';
 import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, zoneDepth } from './pace';
 import { CORRIDOR_CHANCE, genTerrain } from './terrain';
 import { cleanRoom, roomSetup, type RoomDef } from './salas';
@@ -64,6 +68,8 @@ export interface FightReport {
 }
 
 export interface HeroSave {
+  catacombTactic?: CatacombTactic;
+  catacombDebt?: number;
   owner: string;
   name: string;
   cls: ClassId;
@@ -152,6 +158,7 @@ export interface HeroStats {
 }
 
 export interface GroupEvent {
+  interlude?: true;
   v2?: Event2State;
   id: string;
   votes: Record<string, number>;
@@ -282,6 +289,13 @@ export interface RunState extends RngBox {
   stash?: Item[];
   /** Identidad persistente de las expediciones con el protocolo de Eventos 2.0. */
   eventV?: string;
+  /** Las expediciones nuevas del Sistema Rúnico 2.0 esperan a todos los héroes antes del mapa. */
+  initialRuneGate?: true;
+  /** VS.03.9.3 se activa únicamente al crear una expedición compatible. */
+  catacombEventV?: 1;
+  catacombFollow?: string[];
+  catacombAlly?: CatacombAlly;
+  catacombBossShield?: number;
   event: GroupEvent | null;
   eventsSeen: string[];
   shop: ShopSlot[] | null;
@@ -324,11 +338,28 @@ export const POTION_HEAL = 0.3;
 /** Objetos de equipo que el mercader pone a la venta en cada visita (las runas ya no se venden). */
 export const SHOP_ITEMS = 6;
 
+const CATACOMB_MAP: MapProfile = {
+  ...COMPACT_MAP,
+  openingFights: 2,
+  plan: ['combat', 'combat', 'event', 'elite', 'treasure', 'shop', 'combat'],
+  rhythmFallback: ['combat', 'combat', 'event', 'elite', 'shop', 'treasure', 'combat'],
+  fallback: [
+    ['combat', 'combat', 'combat'], ['combat', 'combat', 'combat'], ['event', 'event', 'event'],
+    ['elite', 'elite', 'elite'], ['shop', 'shop', 'shop'], ['treasure', 'treasure', 'treasure'],
+    ['combat', 'event', 'combat'], ['rest', 'rest', 'rest'], ['boss'],
+  ],
+};
+
 function makeMap(run: RunState, mods: string[] = []): ActMap {
   // Fase 1.2: el perfil (oficial o compacto) lo marca la partida
-  const m = makeActMap(run, mapProfileOf(run));
+  const m = makeActMap(run, catacombEvents(run) ? CATACOMB_MAP : mapProfileOf(run));
   if (mods.includes('sin_descanso')) m.layers = m.layers.map((n) => n.map((k) => (k === 'rest' ? 'combat' : k)));
   return m;
+}
+
+export function initialRunePending(run: RunState): HeroSave[] {
+  if (!run.initialRuneGate || run.arena || run.phase !== 'map' || run.zone !== 0 || run.step !== 0 || run.fight !== 0) return [];
+  return run.heroes.filter((h) => h.runeOffers?.[0]?.src === 'start');
 }
 
 /** Nodos de la sala actual a los que se puede ir desde el último elegido (índices en `map[step]`). */
@@ -395,7 +426,8 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   // Fase 1.2: el experimento se fija antes de generar el primer mapa (nunca en el reto diario).
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
-  if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; }
+  if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; run.initialRuneGate = true; }
+  if (rhythm && !daily) run.catacombEventV = 1;
   if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
@@ -885,10 +917,18 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
     if (run.pact === 'ceniza') addTrait('ignite');
     if (run.hexes?.some((x) => x.id === 'grilletes')) { u.mp = Math.max(1, u.mp - 1); u.maxMp = Math.max(1, u.maxMp - 1); }
     if (run.hexes?.some((x) => x.id === 'oxido')) u.power -= 2;
+    if (catacombEvents(run)) {
+      const prep = s.catacombTactic;
+      u.shield = (u.shield ?? 0) + (prep?.shield ?? 0) + (run.kind === 'boss' ? run.catacombBossShield ?? 0 : 0);
+      u.initiative += prep?.initiative ?? 0;
+      u.mp += prep?.mp ?? 0;
+      u.maxMp += prep?.mp ?? 0;
+    }
     return u;
   });
   // aliados (jaulas, eventos y el espíritu del ciervo en el jefe): no cuentan para ganar ni perder
-  const allyIds = [...run.allies, ...(run.kind === 'boss' && run.flags.includes(`espiritu_${run.zone}`) ? ['ciervo'] : [])];
+  const temporary = catacombEvents(run) && run.catacombAlly && run.allies.length < 2 ? [run.catacombAlly] : [];
+  const allyIds = [...run.allies, ...temporary, ...(run.kind === 'boss' && run.flags.includes(`espiritu_${run.zone}`) ? ['ciervo'] : [])];
   const allies = allyIds.map((id, i) => {
     const a = makeEnemy(id, { x: 0, y: Math.min(h - 1, i * 2 + 1) }, run.zone * 3 + zoneDepth(run, 4), 1);
     a.team = 'hero';
@@ -1286,8 +1326,20 @@ export function resolveNode(run: RunState, node: NodeKind): NodeKind {
 /** El anfitrión elige uno de los nodos de la sala actual. */
 export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const shown = run.map[run.step]?.[idx];
-  if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx)) return [];
-  const node = resolveNode(run, shown);
+  if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx) || initialRunePending(run).length) return [];
+  const followId = nextCatacombEvent(run);
+  if (followId) {
+    run.catacombFollow!.shift();
+    run.eventsSeen.push(followId);
+    run.event = { ...openEvent(run, followId), interlude: true };
+    run.mapVotes = {};
+    run.phase = 'event';
+    run.stamp++;
+    return [];
+  }
+  const unseenCatacomb = catacombEvents(run) ? CATACOMB_STARTERS.filter((id) => !run.eventsSeen.includes(id)) : [];
+  const firstCatacomb = shown === 'event' && unseenCatacomb.length === CATACOMB_STARTERS.length && catacombEvents(run);
+  const node = firstCatacomb ? 'event' : resolveNode(run, shown);
   run.at = idx;
   run.trail[run.step] = idx;
   run.mapVotes = {};
@@ -1332,7 +1384,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   }
   // salas de evento creadas: un combate con su historia y su recompensa
   // como mucho una por zona y nunca con más del 30%: el «?» debe ser casi siempre un evento
-  const evRoom = node === 'event' && !run.flags.includes(`evroom_z${run.zone}`) ? pickCustomRoom(run, 'event', CUSTOM_EVENT_ROOM_CAP) : null;
+  const evRoom = !firstCatacomb && node === 'event' && !run.flags.includes(`evroom_z${run.zone}`) ? pickCustomRoom(run, 'event', CUSTOM_EVENT_ROOM_CAP) : null;
   if (evRoom) {
     run.flags.push(`evroom_z${run.zone}`);
     run.kind = 'combat';
@@ -1343,12 +1395,13 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     return events;
   }
   if (node === 'event') {
-    const all = [...zoneOf(run).events, ...(run.arena ? [] : [...COMMON_EVENTS, ...branchStarters(run)])];
+    const zonal = catacombEvents(run) ? unseenCatacomb.map((id) => ({ id })) : zoneOf(run).events;
+    const all = [...zonal, ...(run.arena ? [] : [...COMMON_EVENTS, ...branchStarters(run)])];
     const options = all.filter((e) => !run.eventsSeen.includes(e.id));
     // Fase G2: a veces la sala esconde un evento especial (como mucho uno por zona y sin repetir en la expedición)
     const sp = run.arena || run.flags.includes(`g2z${run.zone}`) ? [] : specialCandidates(run);
-    let e: { id: string } = pick(run, options.length ? options : all);
-    if (sp.length && rand(run) < SPECIAL_CHANCE) {
+    let e: { id: string } = pick(run, firstCatacomb ? zonal : options.length ? options : all);
+    if (!firstCatacomb && sp.length && rand(run) < SPECIAL_CHANCE) {
       const total = sp.reduce((n, x) => n + specialWeight(run, x), 0);
       let r = rand(run) * total;
       e = sp.find((x) => (r -= specialWeight(run, x)) < 0) ?? sp[0]!;
@@ -1421,14 +1474,15 @@ export function leaveNode(run: RunState): void {
     // el «Listo» dado en la tienda o el evento vale también para el mapa que sigue
     run.note = run.phase === 'event' ? (run.event?.result ?? '') : 'Dejáis atrás al mercader de reliquias.';
     const relic = !!run.event?.id.startsWith('reliquia_');
+    const interlude = run.event?.interlude;
     run.shop = null;
     run.event = null;
-    if (!relic) run.step++;
+    if (!relic && !interlude) run.step++;
     run.phase = 'map';
   }
 }
 
-export const eventDef = (run: RunState) => [...RELIC_EVENTS, ...ZONES.flatMap((z) => z.events), ...COMMON_EVENTS, ...SPECIAL_EVENTS, ...BRANCH_EVENTS].find((e) => e.id === run.event?.id);
+export const eventDef = (run: RunState) => (catacombEvents(run) && run.event?.v2 ? catacombEventDisplay(run.event.id) : undefined) ?? [...RELIC_EVENTS, ...ZONES.flatMap((z) => z.events), ...COMMON_EVENTS, ...SPECIAL_EVENTS, ...BRANCH_EVENTS].find((e) => e.id === run.event?.id);
 
 export function vote(run: RunState, owner: string, idx: number): void {
   const def = eventDef(run);
@@ -1590,6 +1644,16 @@ export function finishFight(run: RunState): void {
   run.stamp++;
   run.note = `Victoria: cada uno gana ${gold} de oro.${extra.length ? ` También: ${extra.join(' · ')}.` : ''}`;
   run.report = { stamp: run.stamp, kind: run.kind, turns: c.round, gold, loot, ...(c.story?.outro ? { outro: c.story.outro, title: c.story.title } : {}), items: Object.entries(found).flatMap(([owner, list]) => list.map((item) => ({ owner, item }))), damage: run.heroes.map((h) => ({ owner: h.owner, name: h.name, dmg: Math.max(0, h.stats.dmg - (run.dmg0?.[h.owner] ?? h.stats.dmg)) })) };
+  let debtNote = '';
+  if (catacombEvents(run)) {
+    for (const h of run.heroes) delete h.catacombTactic;
+    delete run.catacombAlly;
+    if (run.kind === 'boss') {
+      delete run.catacombBossShield;
+      const debts = settleCatacombDebts(run);
+      if (debts.length) debtNote = ` ${debts.join(' · ')}.`;
+    }
+  }
   run.omen = null;
   run.ambush = false;
   run.fight++;
@@ -1602,7 +1666,7 @@ export function finishFight(run: RunState): void {
     if (run.zone >= lastZone(run)) { run.phase = 'won'; run.note = won; if (run.abyss) run.flags.push('abyss_won'); return; }
     // primero las recompensas del jefe (bendición y runa); el descenso a la zona siguiente lo hace advanceZone
     run.zoneClear = true;
-    run.note = `${won} Elegid vuestras recompensas y descended a la siguiente zona cuando estéis listos.`;
+    run.note = `${won}${debtNote} Elegid vuestras recompensas y descended a la siguiente zona cuando estéis listos.`;
   }
 }
 
@@ -1779,7 +1843,13 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     case 'room': return roomAction(run, h, a);
     case 'rune': {
       // Sistema Rúnico 2.0: el anfitrión valida aquí propiedad, compatibilidad, ranura y sustitución
-      if (runes2(h)) { const err = runeAction2(h, a as unknown as Rune2Action, runeSkills(h), run.zone); if (err) return err; break; }
+      if (runes2(h)) {
+        const action = a as unknown as Rune2Action;
+        if (initialRunePending(run).includes(h) && (action.op !== 'apply' || !action.offer)) return 'Engarza tu runa inicial para continuar';
+        const err = runeAction2(h, action, runeSkills(h), run.zone);
+        if (err) return err;
+        break;
+      }
       const before = heroMaxHp(h);
       const err = runeAction(h, a);
       if (err) return err;
@@ -1932,6 +2002,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     }
     case 'mapvote': {
       if (run.phase !== 'map') return 'Ahora no se elige camino';
+      if (initialRunePending(run).length) return 'El grupo aún tiene runas iniciales que elegir';
       if (!availableNodes(run).includes(a.idx)) return 'No se puede ir ahí';
       const p = pendingOf(run, h);
       if (p.length) return `Antes elige: ${p.join(', ')}`;

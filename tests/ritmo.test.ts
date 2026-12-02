@@ -185,7 +185,7 @@ describe('configuraciones independientes y compatibilidad', () => {
     expect(JSON.stringify(before.map)).toBe(JSON.stringify(newRunClassic('D', 1, two, { daily: '2026-11-30' }).map));
     expect(after.rhythm).toBe(RHYTHM);
     expect(paceOf(after)).toEqual({ map: true, tempo: true });
-    expect(after.map).toHaveLength(COMPACT_MAP.rooms + 2);
+    expect(after.map).toHaveLength(COMPACT_MAP.rooms + 1);
   });
 
   it('una expedición guardada antes de la Fase 1.3 termina con su ritmo original y no se regenera su mapa', () => {
@@ -359,7 +359,7 @@ describe('cooperativo: despliegue, sincronización y reanudación', () => {
     host.startRun();
     expect(host.run!.heroes).toHaveLength(1);
     expect(host.run!.rhythm).toBe(RHYTHM);
-    expect(host.run!.map).toHaveLength(COMPACT_MAP.rooms + 2);
+    expect(host.run!.map).toHaveLength(COMPACT_MAP.rooms + 1);
     expect(host.run!.exp).toBeUndefined();
     host.backToLobby();
   });
@@ -372,7 +372,7 @@ describe('cooperativo: despliegue, sincronización y reanudación', () => {
     expect(cli.run!.rhythm).toBe(RHYTHM);
     expect(paceOf(cli.run)).toEqual({ map: true, tempo: true });
     expect(cli.run!.map).toEqual(host.run!.map);
-    expect(cli.run!.map).toHaveLength(COMPACT_MAP.rooms + 2);
+    expect(cli.run!.map).toHaveLength(COMPACT_MAP.rooms + 1);
   });
 
   it('fin de turno automático: solo con la preferencia activa y sin ninguna acción válida', () => {

@@ -1,3 +1,5 @@
+import { CONSUMABLES } from '../content/boons';
+import { CATACOMB_EVENTS, catacombEvents } from '../content/zona1/redesignedEvents';
 import { clear, giveKey, hasMark, mark } from '../content/branching';
 import { EVENT_PILOTS, type Event2Def, type EventCost, type PersonalEffect, type SharedOption } from '../content/eventPilots';
 import { boon, healPct } from '../content/zona1/events';
@@ -21,9 +23,14 @@ export interface Event2State {
 
 export type EventDecision = { a: 'event2'; instance: string; op: 'choose' | 'vote' | 'pay' | 'pass'; option: string };
 
+function definition(run: RunState, id: string): Event2Def | undefined {
+  if (catacombEvents(run) && Object.hasOwn(CATACOMB_EVENTS, id)) return CATACOMB_EVENTS[id];
+  return Object.hasOwn(EVENT_PILOTS, id) ? EVENT_PILOTS[id] : undefined;
+}
+
 export function openEvent(run: RunState, id: string): GroupEvent {
   const event: GroupEvent = { id, votes: {} };
-  const def = run.eventV && !run.arena && Object.hasOwn(EVENT_PILOTS, id) ? EVENT_PILOTS[id] : undefined;
+  const def = run.eventV && !run.arena ? definition(run, id) : undefined;
   if (!def) return event;
   const participants = run.heroes.filter((h) => h.hp > 0)
     .sort((a, b) => b.hp - a.hp || (a.owner < b.owner ? -1 : Number(a.owner > b.owner)))
@@ -35,22 +42,29 @@ export function openEvent(run: RunState, id: string): GroupEvent {
 
 export function activeEvent2(run: RunState): { event: GroupEvent; state: Event2State; def: Event2Def } | undefined {
   const event = run.event;
-  const def = event && Object.hasOwn(EVENT_PILOTS, event.id) ? EVENT_PILOTS[event.id] : undefined;
+  const def = event && definition(run, event.id);
   if (run.phase === 'event' && event?.v2 && def) return { event, state: event.v2, def };
 }
 
 function sharedProblem(run: RunState, option: SharedOption): string | undefined {
   const rule = option.requires;
   if (rule && !hasMark(run, rule.mark) && !run.flags.includes(rule.orFlag)) return rule.need;
+  return option.problem?.(run);
 }
 
 export function costAmount(hero: HeroSave, cost: EventCost): number {
-  return cost.gold ?? Math.ceil(hero.hp * cost.life);
+  return cost.life !== undefined ? Math.ceil(hero.hp * cost.life) : cost.gold ?? 1;
+}
+
+export function costUnit(cost?: EventCost): string {
+  if (cost?.item) return CONSUMABLES[cost.item]!.name.toLowerCase();
+  return cost?.gold !== undefined ? 'oro' : 'vida';
 }
 
 function costProblem(hero: HeroSave, cost?: EventCost): string | undefined {
   if (!cost) return;
   const amount = costAmount(hero, cost);
+  if (cost.item && !hero.bag2[cost.item]) return 'No tienes este consumible';
   if (cost.gold !== undefined && hero.gold < amount) return 'Oro insuficiente';
   if (cost.life !== undefined && hero.hp <= amount) return 'Vida insuficiente';
 }
@@ -58,6 +72,7 @@ function costProblem(hero: HeroSave, cost?: EventCost): string | undefined {
 function pay(hero: HeroSave, cost: EventCost): number {
   const amount = costAmount(hero, cost);
   if (cost.gold !== undefined) hero.gold -= amount;
+  else if (cost.item) hero.bag2[cost.item] = (hero.bag2[cost.item] ?? 0) - amount;
   else hero.hp -= amount;
   return amount;
 }
@@ -94,17 +109,18 @@ export function eventControls(run: RunState, owner: string) {
     return def.options.map((option) => ({
       ...option, op: 'choose' as const, reason: unavailable || (def.mode === 'protagonist' && state.protagonist !== owner ? 'Decide el protagonista' :
         p?.choice ? 'Ya elegiste' : hero && option.classes && !option.classes.ids.includes(hero.cls) ? option.classes.need :
-        hero && costProblem(hero, option.cost)), selected: p?.choice === option.id,
+        hero && (option.problem?.(run, hero) || costProblem(hero, option.cost))), selected: p?.choice === option.id,
     }));
   }
   const options: readonly SharedOption[] = def.options;
   if (state.winner) {
     const option = options.find((x) => x.id === state.winner);
     if (!option?.contribution) return [];
-    const { cost, label } = option.contribution;
+    const { cost, label, single } = option.contribution;
     const reason = unavailable || (p?.contribution ? 'Ya respondiste' : undefined);
+    const funded = single && state.participants.some((x) => x.contribution === 'pay');
     return [
-      { id: option.id, label, hint: 'Solo tú pagas este coste.', op: 'pay' as const, cost, reason: reason || (hero && costProblem(hero, cost)), selected: p?.contribution === 'pay' },
+      { id: option.id, label, hint: 'Solo tú pagas este coste.', op: 'pay' as const, cost, reason: reason || (funded ? 'Ya se cubrió el aporte' : undefined) || sharedProblem(run, option) || (hero && costProblem(hero, cost)), selected: p?.contribution === 'pay' },
       { id: option.id, label: 'No participar', hint: 'Conservas tus recursos.', op: 'pass' as const, cost: undefined, reason, selected: p?.contribution === 'pass' },
     ];
   }
@@ -132,7 +148,7 @@ export function decideEvent(run: RunState, owner: string, action: EventDecision)
     if (control.cost) participant.paid = pay(hero, control.cost);
     for (const effect of control.effects ?? []) applyPersonal(hero, effect);
     participant.choice = control.id;
-    participant.result = control.result;
+    participant.result = control.apply?.(run, hero) ?? control.result;
   }
   return null;
 }
@@ -151,8 +167,8 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
   if (def.mode === 'protagonist') {
     const lead = state.participants.find((p) => p.owner === state.protagonist);
     if (lead?.result) return finish(lead.result);
-    if (lead && present.includes(lead.owner)) return force ? finish('El juicio termina sin sentencia.') : false;
-    if (!waiting.length) return finish('El juicio termina sin sentencia.');
+    if (lead && present.includes(lead.owner)) return force ? finish('El encuentro termina sin decisión.') : false;
+    if (!waiting.length) return finish('El encuentro termina sin decisión.');
     state.protagonist = waiting[0]!.owner;
     return true;
   }
@@ -170,9 +186,10 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
   const option = options.find((o) => o.id === state.winner);
   if (!option) return finish('La opción elegida ya no está disponible.');
   if (option.contribution) {
-    if (!force && waiting.some((p) => !p.contribution)) return false;
-    if (!state.participants.some((p) => p.contribution === 'pay')) return finish('Nadie aceptó el coste. El trato queda sin efecto.');
+    const paid = state.participants.some((p) => p.contribution === 'pay');
+    if (!force && !(option.contribution.single && paid) && waiting.some((p) => !p.contribution)) return false;
+    if (!paid) return finish('Nadie aceptó el coste. El trato queda sin efecto.');
   }
   applyShared(run, option);
-  return finish(`${option.label}. ${option.result}`);
+  return finish(`${option.label}. ${option.apply?.(run) ?? option.result}`);
 }

@@ -62,7 +62,7 @@ describe('mapa ramificado (14 salas + jefe)', () => {
     expect(makeActMap(box(77))).toEqual(makeActMap(box(77)));
   });
   it('en la partida solo se puede ir por las aristas del mapa', () => {
-    const run = roomStep(newRun('T', 5, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }]));
+    const run = roomStep(newRun('T', 5, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }], { rhythm: 'classic' }));
     expect(availableNodes(run)).toEqual(run.map[run.step]!.map((_, i) => i));
     const i = run.map[run.step]!.indexOf('combat');
     chooseNode(run, i >= 0 ? i : 0);
