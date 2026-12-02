@@ -12,13 +12,13 @@ import { MAX_SPELL_UPS, UPGRADES, tuned } from '../core/upgrades';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, spellOf } from '../core/combat/engine';
 import { runeOfferRow, runeStone, runesTab } from './runes';
 import { consequences, secretOpen } from '../content/branching';
-import { NODE_HINT, NODE_NAME, availableNodes, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
 import { EVOLUTIONS, EVOLUTIONS_PER_RUN } from '../core/evolutions';
 import { RUNES2 } from '../core/runes2';
 import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { esc, mine, tip, ui } from './ctx';
 import { paceOf } from '../game/pace';
-import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
+import { itemIcon, spellIcon, spellTip } from './icons';
 import { NODE_ART, iconUrl } from './gameicons';
 import { rangeText, spellSummary } from './spellicons';
 
@@ -419,7 +419,7 @@ export function statsModal(run: RunState): string {
 }
 const TRAIT_LABEL: Record<string, string> = { venom: 'Tus venenos aplican 1 carga más', ignite: 'Todo tu daño quema', execute: 'Tus críticos hacen el doble', mender: 'Curas y escudos +30%', guard: 'Empiezas cada turno con escudo', thorns: 'Devuelves el 30% del daño cuerpo a cuerpo', regen: 'Te regeneras cada turno', enrage: '+40% de daño con poca vida' };
 
-/** Dibujo del mapa: capas de abajo (inicio) a arriba (jefe). Con `pick`, los nodos disponibles se pulsan para ir a ellos. */
+/** Mapa de lectura izquierda → derecha; la geometría y los estados proceden del grafo de la expedición. */
 export function mapSvg(run: RunState, pick = false): string {
   // de izquierda (inicio) a derecha (jefe)
   const L = run.map.length, colW = 78, H = 300, W = L * colW;
@@ -428,46 +428,49 @@ export function mapSvg(run: RunState, pick = false): string {
   const here = (l: number, i: number): boolean => run.trail[l] === i && l < run.step;
   const current = (l: number, i: number): boolean => run.phase !== 'map' && l === run.step && run.trail[l] === i;
   const me = mine(run);
-  const canPick = pick && !!me && !(me && pendingOf(run, me).length);
+  const pending = me ? pendingOf(run, me) : [];
+  const canPick = pick && !!me && !pending.length;
   const PCOL = ['#e8607a', '#5a9cf0', '#5fcf70', '#e8bd40'];
   const votesAt = (i: number): Array<{ name: string; col: string; mine: boolean }> => run.heroes.map((h, k) => ({ h, k })).filter(({ h }) => run.mapVotes?.[h.owner] === i).map(({ h, k }) => ({ name: h.name, col: PCOL[k % 4]!, mine: h.owner === ui.myId }));
   const lines = run.links.map((rows, l) => rows.map((to, i) => to.map((j) => {
     const [x1, y1] = pos(l, i), [x2, y2] = pos(l + 1, j);
-    const walked = run.trail[l] === i && (run.trail[l + 1] === j && l + 1 < run.step || (l + 1 === run.step && avail.includes(j)));
+    const walked = run.trail[l] === i && (here(l + 1, j) || current(l + 1, j));
+    const next = run.trail[l] === i && l + 1 === run.step && avail.includes(j);
     const toSealed = run.map[l + 1]![j] === 'vault' && !secretOpen(run);
-    if (toSealed && !walked) return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4a3622" stroke-width="2" stroke-dasharray="3 5" opacity=".55"/>`;
-    return walked ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd36a" stroke-width="4" filter="url(#mglow)"/>`
-      : `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4a3622" stroke-width="3" stroke-linecap="round" opacity=".75"/>`;
+    const cls = walked ? 'walked' : next ? 'next' : toSealed ? 'sealed' : 'future';
+    return `<line class="route-under" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="route ${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   }).join('')).join('')).join('');
   const nodes = run.map.map((row, l) => row.map((k, i) => {
     const [x, y] = pos(l, i);
-    const can = l === run.step && avail.includes(i), done = here(l, i) || current(l, i);
+    const can = l === run.step && avail.includes(i);
     // G4: pasaje secreto sellado
-    const sealed = k === 'vault' && !secretOpen(run);
-    const stroke = can ? '#ffcf5a' : done ? '#7fe07a' : '#7a6a52';
-    const click = pick && can ? `data-act="node" data-id="${i}" style="cursor:${canPick ? 'pointer' : 'not-allowed'}"` : '';
-    const label = can ? `<text x="${x}" y="${y + 37}" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2410" class="mlabel">${esc(NODE_NAME[k].replace(/^\S+\s/, ''))}</text>` : '';
+    const sealed = k === 'vault' && !here(l, i) && !current(l, i) && !secretOpen(run);
     const vs = can ? votesAt(i) : [];
-    const voteMarks = vs.map((v, n) => `<g><circle cx="${x - 18 + n * 12}" cy="${y - 24}" r="7" fill="${v.col}" stroke="#000" stroke-width="2"/><text x="${x - 18 + n * 12}" y="${y - 20.5}" text-anchor="middle" font-size="9" font-weight="bold" fill="#000" pointer-events="none">${esc(v.name.charAt(0).toUpperCase())}</text></g>`).join('');
-    const ring = vs.length ? `<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="${vs.find((v) => v.mine)?.col ?? vs[0]!.col}" stroke-width="2" stroke-dasharray="4 3" class="voting"/>` : '';
-    const tipHtml = `<b>${esc(NODE_NAME[k])}</b><div class="sm">${esc(NODE_HINT[k] ?? '')}</div>${k === 'vault' ? `<div class="sm ${sealed ? 'bad' : 'good'}">${sealed ? '🔒 Sellado: aún no podéis entrar.' : '🔓 Abierto: podéis tomar este camino.'}</div>` : ''}${vs.length ? `<div class="sm">Quieren ir: ${vs.map((v) => `<b style="color:${v.col}">${esc(v.name)}</b>`).join(', ')}</div>` : ''}${can && pick ? '<div class="sm good">Haz clic para votar este camino</div>' : ''}`;
-    return `<g ${click} ${tip(tipHtml)} opacity="${l < run.step && !done ? 0.35 : 1}">${ring}${can ? `<circle cx="${x}" cy="${y}" r="27" fill="#ff9a3a" opacity=".35" class="mpulse"/>` : ''}<circle cx="${x}" cy="${y}" r="${can ? 23 : 19}" fill="${can ? '#3b2a18' : '#24201c'}" stroke="${stroke}" stroke-width="${can || done ? 3 : 2}"${sealed ? ' stroke-dasharray="4 3"' : ''}${can || done ? ' filter="url(#mglow)"' : ''}/><circle cx="${x}" cy="${y}" r="${can ? 18 : 15}" fill="none" stroke="#000" stroke-opacity=".45"/><image href="${iconUrl(NODE_ART[k])}" x="${x - (can ? 16 : 13)}" y="${y - (can ? 16 : 13)}" width="${can ? 32 : 26}" height="${can ? 32 : 26}" pointer-events="none"/>${label}${voteMarks}</g>`;
+    const selected = vs.some((v) => v.mine);
+    const state = current(l, i) ? 'current' : here(l, i) ? 'visited' : selected ? 'selected' : can ? 'available' : sealed ? 'sealed' : 'future';
+    const status = MAP_STATES[state];
+    const revealed = current(l, i) && k === 'event' && run.phase === 'event' && !run.event?.interlude ? eventDef(run)?.title : undefined;
+    const name = revealed ? `Evento: ${revealed}` : NODE_NAME[k].replace(/^\S+\s/, '');
+    const action = pick && can && canPick ? `data-act="node" data-id="${i}"` : '';
+    const voteMarks = vs.map((v) => `<span style="color:${v.col}">${esc(v.name.charAt(0).toUpperCase())}</span>`).join('');
+    const tipHtml = `<b>${esc(name)}</b><div class="sm">${status} · Sala ${l + 1}</div>${!revealed ? `<div class="sm">${esc(NODE_HINT[k] ?? '')}</div>` : ''}${sealed ? '<div class="sm bad">Sellado: aún no podéis entrar.</div>' : ''}${can && pick && pending.length ? `<div class="sm bad">Antes elige: ${esc(pending.join(', '))}</div>` : ''}${vs.length ? `<div class="sm">Quieren ir: ${vs.map((v) => `<b style="color:${v.col}">${esc(v.name)}</b>`).join(', ')}</div>` : ''}`;
+    return `<button type="button" class="map-room ${state}" style="left:${x / W * 100}%;top:${y / H * 100}%" ${action} ${action ? `aria-pressed="${selected}"` : 'aria-disabled="true"'} ${current(l, i) ? 'aria-current="location"' : ''} aria-label="Sala ${l + 1}: ${esc(name)}, ${status}" ${tip(tipHtml)}><img src="${iconUrl(NODE_ART[k])}" alt=""/><span class="map-state">${status}</span>${vs.length ? `<span class="map-voters">${voteMarks}</span>` : ''}</button>`;
   }).join('')).join('');
-  const grid = Array.from({ length: Math.ceil(W / 40) }, (_, i) => `<line x1="${i * 40}" y1="0" x2="${i * 40}" y2="${H}"/>`).join('') + Array.from({ length: Math.ceil(H / 40) }, (_, i) => `<line x1="0" y1="${i * 40}" x2="${W}" y2="${i * 40}"/>`).join('');
-  const defs = '<defs><filter id="mglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-  return `<div class="mapscroll parchment"><svg class="actmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${defs}<g class="mgrid">${grid}</g>${lines}${nodes}</svg></div>`;
+  const stages = run.map.map((_, l) => `<span>${l + 1}</span>`).join('');
+  return `<section class="expedition-map zone-${run.zone}"><header class="map-heading"><h2>${esc(zoneOf(run).name)}</h2><span>Entrada · Sala ${Math.min(run.step + 1, L)} de ${L} · Jefe</span></header><div class="map-scroll"><div class="map-stages" style="--rooms:${L}">${stages}</div><div class="map-board" style="--rooms:${L}"><svg aria-hidden="true" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${lines}</svg>${nodes}</div></div>${mapLegend(run)}</section>`;
 }
 
-/** Leyenda del mapa: ? Desconocido, Comerciante, Tesoro, Descanso, Enemigo y Élite (y el jefe al final). */
-const mapLegend = (): string => (['event', 'shop', 'treasure', 'rest', 'combat', 'elite', 'boss'] as const).map((k) => `<span class="chip">${NODE_ICON[k]} ${esc(NODE_NAME[k].replace(/^\S+\s/, ''))}</span>`).join('');
+const MAP_STATES = { current: 'Actual', visited: 'Visitado', selected: 'Votado', available: 'Acceso', sealed: 'Sellado', future: 'Sin paso' } as const;
+/** Solo los tipos presentes en el acto, incluidos los históricos de partidas antiguas. */
+const mapLegend = (run: RunState): string => `<footer class="map-legend">${[...new Set(run.map.flat())].map((k) => `<span><img src="${iconUrl(NODE_ART[k])}" alt=""/>${k === 'event' ? 'Evento desconocido' : esc(NODE_NAME[k].replace(/^\S+\s/, ''))}</span>`).join('')}</footer>`;
 
 /** Mapa del acto como cartel (para consultarlo desde cualquier pantalla). */
 export function mapModal(run: RunState): string {
   const L = run.map.length;
-  return `<div class="modal" id="mapmodal"><div class="panel wide">
-  <div class="row"><h2>🗺️ Mapa · Zona ${run.zone + 1}</h2><span class="dim sm">Sala ${Math.min(run.step + 1, L)} de ${L}</span><span class="grow"></span><button class="mini" data-act="map">Cerrar ✕</button></div>
+  return `<div class="modal" id="mapmodal"><div class="panel wide map-modal-art">
+  <div class="row"><h2>Mapa de expedición · Zona ${run.zone + 1}</h2><span class="dim sm">Sala ${Math.min(run.step + 1, L)} de ${L}</span><span class="grow"></span><button class="mini" data-act="map">Cerrar ✕</button></div>
   ${mapSvg(run)}
-  <div class="dim sm">Dorado: caminos disponibles · Verde: ruta recorrida. Pasa el ratón por una sala para ver qué es. El jefe está a la derecha.</div></div></div>`;
+  <div class="dim sm">Consulta el tipo y el estado de cada sala. Los eventos desconocidos se revelan al entrar.</div></div></div>`;
 }
 
 export { mapLegend };

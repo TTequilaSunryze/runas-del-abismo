@@ -17,7 +17,8 @@ import { runeArchivePanel } from './runes';
 import { championOf, dailyOf, dailyScore, gearless, lastZone, rewardHint } from '../game/run';
 import { CLASS_STORY, ENDING_LOST, ENDING_WON, TUTORIAL, ZONE_STORY } from '../content/story';
 import { esc, mine, store, tip, today, ui } from './ctx';
-import { NODE_ICON, itemIcon, spellIcon, spellTip } from './icons';
+import { itemIcon, spellIcon, spellTip } from './icons';
+import { gi, NODE_ART } from './gameicons';
 import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
 import { merchantWindow } from './merchantview';
 import { shopWindow } from './shopview';
@@ -665,12 +666,13 @@ export function mapScreen(): void {
     return;
   }
   const pending = Object.keys(run.offers).length;
-  frame(run, `${run.step === 0 && ZONE_STORY[run.zone] ? `<div class="panel note story"><i>${esc(ZONE_STORY[run.zone]!)}</i></div>` : ''}${run.note ? `<div class="panel note">${esc(run.note)}</div>` : ''}
+  const story = run.step === 0 ? ZONE_STORY[run.zone] : '';
+  frame(run, `${story || run.note ? `<div class="panel note map-story">${story ? `<i>${esc(story)}</i>` : ''}${story && run.note ? '<br>' : ''}${run.note ? esc(run.note) : ''}</div>` : ''}
   ${run.allies.length ? `<div class="panel sm">🤝 Os acompañan: ${run.allies.map((a) => `<b>${esc(ALLIES[a]?.name ?? a)}</b>`).join(', ')} <span class="dim">(hasta el final de la zona)</span></div>` : ''}
   ${run.nextOmen ? `<div class="panel sm">Próximo combate: ${OMENS.find((o) => o.id === run.nextOmen)?.icon} <b>${esc(OMENS.find((o) => o.id === run.nextOmen)?.name ?? '')}</b></div>` : ''}
   ${blessingBar(run)}
   ${run.zoneClear ? `<div class="panel note zoneclear"><h3>👑 Zona ${run.zone + 1} superada</h3><div class="sm">Elegid primero la runa del jefe. Al descender, podréis elegir vuestra recompensa del jefe.</div>${advanceBar(run, `Descender a la Zona ${run.zone + 2} →`)}</div>` : ''}
-  <div class="lbl">Zona ${run.zone + 1}/${lastZone(run) + 1} · Sala ${run.step + 1} de ${run.map.length} · ${run.heroes.length > 1 ? 'votad a dónde queréis ir: cuando votéis todos, el grupo va a la más votada (en empate, la del anfitrión)' : 'pulsa en el mapa a dónde vas'}</div>
+  <div class="map-instruction">Zona ${run.zone + 1}/${lastZone(run) + 1} · ${run.heroes.length > 1 ? 'Votad vuestro destino. Decide la mayoría cuando todos voten; en empate, el anfitrión.' : 'Elige una sala disponible para avanzar.'}</div>
   ${mapSvg(run, true)}
   ${run.heroes.length > 1 ? voteRow(run) : ''}
   ${s.isHost && pending ? `<div class="dim sm">${pending} jugador${pending > 1 ? 'es' : ''} aún eligiendo botín: los caminos se desbloquean cuando todos estén listos.</div>` : ''}
@@ -682,9 +684,9 @@ function voteRow(run: RunState): string {
   const s = ui.session!;
   const PCLS = ['p0', 'p1', 'p2', 'p3'];
   const row = run.map[run.step] ?? [];
-  const chips = run.heroes.map((h, k) => { const v = run.mapVotes?.[h.owner]; return `<span class="pill sm ${PCLS[k % 4]}">${esc(h.name)}: ${v === undefined ? '<span class="dim">pensando…</span>' : `${NODE_ICON[row[v]!]} ${esc(NODE_NAME[row[v]!].replace(/^\S+\s/, ''))}`}</span>`; }).join(' ');
+  const chips = run.heroes.map((h, k) => { const v = run.mapVotes?.[h.owner]; return `<span class="pill sm ${PCLS[k % 4]}">${esc(h.name)}: ${v === undefined || !row[v] ? '<span class="dim">pensando…</span>' : `${gi(NODE_ART[row[v]!])} ${esc(NODE_NAME[row[v]!].replace(/^\S+\s/, ''))}`}</span>`; }).join(' ');
   const any = Object.keys(run.mapVotes ?? {}).length > 0;
-  return `<div class="row advance votes">🗳️ ${chips}<span class="grow"></span>${s.isHost ? `<button class="pri" data-act="mapgo" ${any ? '' : 'disabled'}>Ir ya a la más votada</button>` : ''}</div>`;
+  return `<div class="row advance votes map-vote-row"><b>Votos</b> ${chips}<span class="grow"></span>${s.isHost ? `<button class="pri" data-act="mapgo" ${any ? '' : 'disabled'}>Ir ya a la más votada</button>` : ''}</div>`;
 }
 
 export function shopScreen(): void {

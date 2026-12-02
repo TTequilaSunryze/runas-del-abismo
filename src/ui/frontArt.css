@@ -5,6 +5,83 @@
   font-display: swap;
 }
 
+/* ART.UI.06 — cartas de navegación sobre las texturas originales de cada zona. */
+#app .expedition-map, #app .map-modal-art {
+  font-family: 'Pixelify Portada', monospace;
+  color: #f0dfc0;
+  font-variant-ligatures: none;
+}
+#app:has(> .cols .expedition-map) :is(.bar, .cols), #app:has(.expedition-map) ~ #tip,
+body:has(.expedition-map) #tip {
+  --head: 'Pixelify Portada', monospace;
+  --body: var(--head);
+  font-family: var(--head);
+  font-variant-ligatures: none;
+}
+#app .map-instruction { color: #f0dfc0; font: 600 16px/1.2 'Pixelify Portada', monospace; }
+#app .map-story { font-size: 15px; line-height: 1.3; padding-block: 6px; }
+#app .map-vote-row { margin: 0; border: 0; border-radius: 0; background: #15121c; padding: 3px 8px; border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 11px stretch; }
+#app .map-vote-row .pill { font-size: 16px; }
+#app .expedition-map {
+  padding: 8px;
+  border: 15px solid transparent;
+  border-image: url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 30px repeat;
+  background: #15121c;
+  --map-ground: url('/iso/crypt/floor_flag.png');
+  --map-tint: #25202b;
+  --map-detail-left: url('/iso/crypt/bone_pile.png');
+  --map-detail-right: url('/iso/crypt/rubble.png');
+}
+#app .expedition-map.zone-1 { --map-ground: url('/iso/forest/ground.png'); --map-tint: #202c20; --map-detail-left: url('/iso/forest/o_tree35.png'); --map-detail-right: url('/iso/forest/o_tree51.png'); }
+#app .expedition-map.zone-2 { --map-ground: url('/iso/ash/ground.png'); --map-tint: #35231e; --map-detail-left: url('/iso/ash/prop_anvil.png'); --map-detail-right: url('/iso/ash/crack0.png'); }
+#app .expedition-map.zone-3 { --map-ground: url('/ui/art-ui-02-1/obsidiana.png'); --map-tint: #211629; --map-detail-left: url('/icons/obelisco.png'); --map-detail-right: url('/icons/vacio.png'); }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 0 8px; border-bottom: 2px solid #795532; }
+#app .map-heading h2 { font: 700 24px/1.1 'Pixelify Portada', monospace; color: #d4a45e; }
+.map-heading span { font-size: 15px; color: #f0dfc0; }
+.map-scroll { overflow-x: auto; scrollbar-color: #795532 #15121c; }
+.map-stages { display: grid; grid-template-columns: repeat(var(--rooms), minmax(0, 1fr)); min-width: calc(var(--rooms) * 64px); text-align: center; padding: 8px 0; color: #d4a45e; font-size: 16px; }
+.map-board { position: relative; min-width: calc(var(--rooms) * 64px); height: clamp(310px, 43vh, 470px); isolation: isolate; background: var(--map-tint); border-block: 2px solid #795532; }
+.map-board::before { content: ''; position: absolute; inset: 0; background: var(--map-ground) repeat; opacity: .24; image-rendering: pixelated; z-index: -1; }
+.map-board::after { content: ''; position: absolute; inset: 0; background: var(--map-detail-left) 2% 2% no-repeat, var(--map-detail-right) 98% 98% no-repeat; opacity: .32; image-rendering: pixelated; pointer-events: none; z-index: -1; }
+.map-board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; shape-rendering: crispEdges; }
+.map-board line { vector-effect: non-scaling-stroke; }
+.map-board .route-under { stroke: #15121c; stroke-width: 7; }
+.map-board .route { stroke-width: 3; }
+.map-board .route.future { stroke: #8d7963; }
+.map-board .route.sealed { stroke: #a17886; stroke-dasharray: 4 5; }
+.map-board .route.walked { stroke: #83b98a; stroke-width: 4; }
+.map-board .route.next { stroke: #e8bb6f; stroke-width: 4; stroke-dasharray: 9 3; }
+#app .expedition-map button.map-room {
+  position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; align-content: center;
+  width: 64px; height: 60px; padding: 3px 0; gap: 0; border: 2px solid #795532; border-radius: 0;
+  border-image: url('/ui/art-ui-02-1/cuadrado-normal.png') 7 fill / 14px repeat stretch;
+  background: #25202b; box-shadow: 0 2px #15121c; color: #e0caba; font: 600 12px/1 'Pixelify Portada', monospace;
+  filter: none; transition: none; cursor: default;
+}
+#app .expedition-map button.map-room img { display: block; width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+#app .expedition-map button.map-room[data-act] { cursor: pointer; }
+#app .expedition-map button.map-room.available { border-image-source: url('/ui/art-ui-02-1/cuadrado-hover.png'); color: #ffda8c; }
+#app .expedition-map button.map-room.selected { border-image-source: url('/ui/art-ui-02-1/cuadrado-selected.png'); outline: 2px solid #d4a45e; color: #ffe3a2; }
+#app .expedition-map button.map-room.visited { border-image-source: url('/ui/art-ui-02-1/cuadrado-pressed.png'); color: #ace5ab; }
+#app .expedition-map button.map-room.current { border-image-source: url('/ui/art-ui-02-1/cuadrado-selected.png'); outline: 2px solid #ace5ab; color: #ace5ab; }
+#app .expedition-map button.map-room.sealed { border-image-source: url('/ui/art-ui-02-1/cuadrado-disabled.png'); color: #e6a3ac; }
+#app .expedition-map button.map-room.future img { opacity: .78; }
+#app .expedition-map button.map-room:focus-visible { z-index: 3; outline: 2px solid #fff2ca; outline-offset: 3px; }
+#app .expedition-map button.map-room[data-act]:hover { border-image-source: url('/ui/art-ui-02-1/cuadrado-hover.png'); outline: 2px solid #d4a45e; }
+.map-state { white-space: nowrap; }
+.map-voters { position: absolute; top: -13px; display: flex; gap: 2px; }
+.map-voters span { background: #15121c; border: 1px solid currentColor; padding: 1px 3px; font-size: 12px; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 10px; font-size: 15px; }
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.map-legend img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+#app #mapmodal { backdrop-filter: none; background: #0b0810d9; }
+#app #mapmodal .map-modal-art { border-radius: 0; background: #15121c; }
+@media (min-width: 1600px) and (min-height: 900px) {
+  #app .expedition-map button.map-room { width: 88px; height: 84px; font-size: 14px; }
+  #app .expedition-map button.map-room img { width: 64px; height: 64px; }
+  .map-legend { font-size: 17px; }
+}
+
 /* ART.UI.02.1. Cortes del manifiesto a escala de dos píxeles. */
 #app .front-art {
   --head: 'Pixelify Portada', monospace;

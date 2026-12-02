@@ -788,11 +788,11 @@ document.addEventListener('click', (e) => { if (pressed) { pressed = false; e.st
 document.addEventListener('contextmenu', (e) => { if (Date.now() - lastTouch < 1000 && (e.target as HTMLElement).closest('[data-tip]')) e.preventDefault(); });
 document.addEventListener('scroll', () => hideTip(), { passive: true, capture: true });
 document.addEventListener('focusin', (e) => {
-  const spell = (e.target as HTMLElement).closest<HTMLElement>('.hsel-spell[data-tip]');
-  if (spell) showTip(spell);
+  const control = (e.target as HTMLElement).closest<HTMLElement>(':is(.hsel-spell, .map-room)[data-tip]');
+  if (control) showTip(control);
 });
 document.addEventListener('focusout', (e) => {
-  if ((e.target as HTMLElement).closest('.hsel-spell')) hideTip();
+  if ((e.target as HTMLElement).closest('.hsel-spell, .map-room')) hideTip();
 });
 document.addEventListener('mouseover', (e) => {
   // barra de turnos → tablero: al señalar una tarjeta, su casilla se enciende con un anillo

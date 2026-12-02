@@ -1,0 +1,38 @@
+{
+  "fase": "ART.UI.06",
+  "biblioteca": "../ART.UI.02.1/manifiesto.json",
+  "reutilizados": {
+    "estructuras": ["marco-gotico", "marco-secundario", "obsidiana"],
+    "controles": ["cuadrado-normal", "cuadrado-hover", "cuadrado-selected", "cuadrado-pressed", "cuadrado-disabled"],
+    "tipografia": "Pixelify Sans local (ART.UI.02.1)",
+    "salas": {
+      "combat": "public/icons/nodo_enemigo.png",
+      "elite": "public/icons/nodo_elite.png",
+      "event": "public/icons/desconocido.png",
+      "rest": "public/icons/nodo_descanso.png",
+      "shop": "public/icons/nodo_comerciante.png",
+      "boss": "public/icons/nodo_jefe.png",
+      "cage": "public/icons/nodo_jaula.png",
+      "shrine": "public/icons/santuario.png",
+      "treasure": "public/icons/nodo_tesoro.png",
+      "forge": "public/icons/forja.png",
+      "altar": "public/icons/altar.png",
+      "sangre": "public/icons/sangre.png",
+      "vault": "public/icons/nodo_sello.png"
+    },
+    "entornos": {
+      "catacumbas": ["public/iso/crypt/floor_flag.png", "public/iso/crypt/bone_pile.png", "public/iso/crypt/rubble.png"],
+      "bosque": ["public/iso/forest/ground.png", "public/iso/forest/o_tree35.png", "public/iso/forest/o_tree51.png"],
+      "ceniza": ["public/iso/ash/ground.png", "public/iso/ash/prop_anvil.png", "public/iso/ash/crack0.png"],
+      "abismo": ["public/ui/art-ui-02-1/obsidiana.png", "public/icons/obelisco.png", "public/icons/vacio.png"]
+    }
+  },
+  "adaptacionesEnPantalla": [
+    "Montaje del grafo por capas con el marco maestro, iconos en tarjetas y relieve de los caminos sin desenfoques",
+    "Cableado visual sólido para recorrido, discontinuo dorado para acceso inmediato, discontinuo oscuro para pasaje sellado",
+    "Placas y texto de estado, votos por héroe y leyenda de todos los tipos presentes",
+    "Fondo temático con las texturas y detalles existentes; iconos de sala 32px a 1280 y 64px a 1920",
+    "Misma composición en la pantalla de elección y el cartel de consulta; tipografía local, foco de teclado y tooltip"
+  ],
+  "nuevos": []
+}
