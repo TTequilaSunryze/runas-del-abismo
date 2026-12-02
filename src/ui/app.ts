@@ -7,7 +7,7 @@ import type { Slot } from '../core/items/items';
 import type { ClassId, GameEvent } from '../core/state';
 import type { RunState } from '../game/run';
 import { Session } from '../game/session';
-import { dailyScore, dailyZone, loadable } from '../game/run';
+import { dailyScore, dailyZone, initialRunePending, loadable } from '../game/run';
 import { skillsFull } from '../core/classes/redesign';
 import { joinRoom, loadRun, submitDaily, topDaily } from '../net/transport';
 import { clearSnapshot, readSnapshot } from '../game/snapshot';
@@ -233,7 +233,7 @@ function render(events: GameEvent[]): void {
   document.getElementById('victorymodal')?.remove();
   if (run && run.phase === 'map' && run.report && !run.arena && ui.reportClosed !== run.report.stamp) ui.root.insertAdjacentHTML('beforeend', victoryModal(run));
   document.getElementById('mapmodal')?.remove();
-  if (ui.mapOpen && run && !run.arena) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
+  if (ui.mapOpen && run && !run.arena && !initialRunePending(run).length) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {
     const k = `${run.code}:${run.daily}:${run.zone}:${run.step}:${run.phase}`;
     if (k !== submitted) { submitted = k; void submitDaily({ day: run.daily, code: run.code, names: run.heroes.map((h) => h.name).join(', ').slice(0, 60), players: run.heroes.length, score: dailyScore(run), won: run.phase === 'won', zone: dailyZone(run) }); }
@@ -589,7 +589,7 @@ document.addEventListener('click', (e) => {
     case 'bars': ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); break;
     case 'side': ui.sideOpen = !ui.sideOpen; lastKey = ''; render([]); break;
     case 'sidetab': if (ui.sideOpen && ui.tab === id) ui.sideOpen = false; else { ui.tab = id as typeof ui.tab; ui.sideOpen = true; } lastKey = ''; render([]); break;
-    case 'map': ui.mapOpen = !ui.mapOpen; lastKey = ''; render([]); break;
+    case 'map': if (s?.run && initialRunePending(s.run).length) break; ui.mapOpen = !ui.mapOpen; lastKey = ''; render([]); break;
     case 'stats': ui.statsOpen = !ui.statsOpen; lastKey = ''; render([]); break;
     case 'mod': ui.mods = ui.mods.includes(id) ? ui.mods.filter((x) => x !== id) : ui.mods.length < MAX_MODS && !modConflict(id, ui.mods) ? [...ui.mods, id] : ui.mods; publish(); render([]); break;
     case 'modsclear': ui.mods = []; publish(); render([]); break;
@@ -719,7 +719,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const s = ui.session;
-  if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && (e.key === 'm' || e.key === 'M' || (e.key === 'Escape' && ui.mapOpen))) { ui.mapOpen = e.key === 'Escape' ? false : !ui.mapOpen; lastKey = ''; render([]); return; }
+  if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && !initialRunePending(s.run).length && (e.key === 'm' || e.key === 'M' || (e.key === 'Escape' && ui.mapOpen))) { ui.mapOpen = e.key === 'Escape' ? false : !ui.mapOpen; lastKey = ''; render([]); return; }
   if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && (e.key === 's' || e.key === 'S' || (e.key === 'Escape' && ui.statsOpen))) { ui.statsOpen = e.key === 'Escape' ? false : !ui.statsOpen; lastKey = ''; render([]); return; }
   if (ui.screen === 'combat' && (e.target as HTMLElement).tagName !== 'INPUT' && (e.key === 'i' || e.key === 'I') && ui.board) { ui.board.setIso(!ui.board.iso); lastKey = ''; render([]); return; }
   if (ui.screen === 'combat' && (e.target as HTMLElement).tagName !== 'INPUT' && (e.key === 'v' || e.key === 'V')) { ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); return; }

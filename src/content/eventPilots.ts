@@ -1,3 +1,4 @@
+import type { RunState, HeroSave } from '../game/run';
 import type { ClassId } from '../core/state';
 import type { StatKey } from '../core/items/items';
 
@@ -6,7 +7,9 @@ export type PersonalEffect = { kind: 'heal'; fraction: number } | { kind: 'gold'
 export type GroupEffect = { kind: 'ambush' | 'secret' }
   | { kind: 'mark' | 'clear'; key: string }
   | { kind: 'party'; effect: PersonalEffect };
-export type EventCost = { gold: number; life?: never } | { life: number; gold?: never };
+export type EventCost = { gold: number; life?: never; item?: never }
+  | { life: number; gold?: never; item?: never }
+  | { item: string; gold?: never; life?: never };
 
 interface Option {
   id: string;
@@ -19,12 +22,16 @@ export interface PersonalOption extends Option {
   classes?: { ids: readonly ClassId[]; need: string };
   cost?: EventCost;
   effects?: readonly PersonalEffect[];
+  problem?: (run: RunState, hero: HeroSave) => string | undefined;
+  apply?: (run: RunState, hero: HeroSave) => string | void;
 }
 
 export interface SharedOption extends Option {
   requires?: { mark: string; orFlag: string; need: string };
   effects?: readonly GroupEffect[];
-  contribution?: { label: string; cost: EventCost };
+  contribution?: { label: string; cost: EventCost; single?: true };
+  problem?: (run: RunState) => string | undefined;
+  apply?: (run: RunState) => string | void;
 }
 
 type OptionsByMode = { individual: PersonalOption; protagonist: PersonalOption; group: Omit<SharedOption, 'contribution'>; mixed: SharedOption };

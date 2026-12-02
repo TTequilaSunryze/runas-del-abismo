@@ -18,7 +18,7 @@ import { applyRunExperiment, restoreOfficialScaling } from './telemetry';
 import { TelemetryHub, newRunExperiment } from './telemetryStore';
 import { TEMPO, aiDelayFor, deployLimited, hasValidAction, paceOf, rewardDelayFor } from './pace';
 import { cancel, every, later, type Timer } from '../net/clock';
-import { pendingOf, waitingFor, type HeroSave } from './run';
+import { initialRunePending, pendingOf, waitingFor, type HeroSave } from './run';
 import { mapChoice } from './run';
 import { bossInfo, chooseNode, recordEvents, finishFight, isTraining, labAction, labOn, labTick, leaveNode, metaAction, migrateRun, newArena, newRun, newTraining, resolveEvent, type LabScene, type LabSetup, type MetaAction, type RunState } from './run';
 
@@ -344,6 +344,10 @@ export class Session {
   private tryMove(force = false): boolean {
     const run = this.run;
     if (!this.isHost || !run || run.phase !== 'map') return false;
+    if (initialRunePending(run).length) {
+      if (force) this.onError('El grupo aún tiene runas iniciales que elegir');
+      return false;
+    }
     const present = [this.myId, ...this.lobby().map((p) => p.id)];
     const heroes = run.heroes.filter((h) => present.includes(h.owner));
     const all = heroes.every((h) => run.mapVotes?.[h.owner] !== undefined);

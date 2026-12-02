@@ -7,8 +7,8 @@ import { apCost, cast, castProblem, createCombat, spellOf } from '../src/core/co
 import { makeEnemy } from '../src/content/enemies';
 import { RUNE2_LIST, RUNES2, placeProblem, resolveSkill, runeProblem, spellTags, type Rune2Def } from '../src/core/runes2';
 import type { CombatState, ClassId, Unit } from '../src/core/state';
-import { heroSpec, loadable, metaAction, newRun, runeSkills, runes2, giveReward, type HeroSave, type RunState } from '../src/game/run';
-import { makeOffer2, rejectGold } from '../src/game/runes2Loot';
+import { availableNodes, chooseNode, heroSpec, initialRunePending, loadable, metaAction, newRun, runeSkills, runes2, giveReward, type HeroSave, type RunState } from '../src/game/run';
+import { makeOffer2, offerKey2, rejectGold } from '../src/game/runes2Loot';
 import { Session } from '../src/game/session';
 import type { Peer, Transport } from '../src/net/transport';
 import { newRunClassic } from './helpers';
@@ -223,6 +223,7 @@ describe('recompensas', () => {
 
   it('rechazar da oro y consume la oferta; cancelar (no enviar nada) no consume nada', () => {
     const run = newRun('S', 6, [P('arquero')]), h = run.heroes[0]!;
+    offer(h, ['r2_presteza']);
     const n = h.runeOffers!.length, g = h.gold;
     expect(metaAction(run, h.owner, { a: 'rune', op: 'skip' })).toBeNull();
     expect(h.runeOffers!.length).toBe(n - 1);
@@ -284,6 +285,36 @@ describe('persistencia, compatibilidad y cooperativo', () => {
   });
 });
 
+function openingChoice(h: HeroSave) {
+  const opening = h.runeOffers![0]!;
+  const spell = runeSkills(h).find((sk) => !placeProblem(R(opening.runes[0]!), sk.def, h.cls, undefined))!.id;
+  return { a: 'rune', op: 'apply', idx: 0, spell, offer: offerKey2(opening, h.runeOffers!.length) } as const;
+}
+
+it('la apertura en solitario ofrece runas comunes compatibles y bloquea el combate hasta engarzar una', () => {
+  for (const cls of PLAYABLE) {
+    const run = newRun('OPEN', 17, [P(cls)]);
+    const hero = run.heroes[0]!;
+    expect(hero.runeOffers).toHaveLength(1);
+    expect(hero.runeOffers![0]).toMatchObject({ src: 'start', sys: 2 });
+    expect(hero.runeOffers![0]!.runes).toHaveLength(3);
+    for (const id of hero.runeOffers![0]!.runes) {
+      expect(R(id).rarity).toBe('common');
+      expect(runeSkills(hero).some((sk) => !placeProblem(R(id), sk.def, hero.cls, undefined))).toBe(true);
+    }
+    const node = availableNodes(run)[0]!;
+    chooseNode(run, node);
+    expect(run.combat).toBeNull();
+    expect(metaAction(run, hero.owner, { a: 'rune', op: 'skip' })).toBeTruthy();
+    const action = openingChoice(hero);
+    expect(metaAction(run, hero.owner, action)).toBeNull();
+    expect(metaAction(run, hero.owner, action)).toBeTruthy();
+    expect(initialRunePending(run)).toEqual([]);
+    chooseNode(run, node);
+    expect(run.phase).toBe('combat');
+  }
+});
+
 // ---------- cooperativo real: anfitrión y cliente sobre un transporte en memoria ----------
 class MemBus { list: MemT[] = []; }
 class MemT implements Transport {
@@ -304,6 +335,31 @@ describe('cooperativo', () => {
   let host: Session, cli: Session;
   beforeEach(() => { vi.useFakeTimers(); const bus = new MemBus(); host = new Session(new MemT('h', bus), 'h', 'ROOM', true, 's'); cli = new Session(new MemT('c', bus), 'c', 'ROOM', false, 's'); });
   afterEach(() => { host.leave(); cli.leave(); vi.useRealTimers(); });
+
+  it('la apertura cooperativa espera a cada héroe y conserva su elección al reanudar', () => {
+    host.resume(newRun('ROOM', 17, [P('zorro', 'h'), P('arquero', 'c')]));
+    const opening = host.run!;
+    const hostChoice = openingChoice(opening.heroes[0]!);
+    const guestChoice = openingChoice(cli.run!.heroes[1]!);
+    expect(hostChoice.offer).not.toBe(guestChoice.offer);
+    cli.act(hostChoice);
+    expect(initialRunePending(host.run!)).toHaveLength(2);
+    host.act(hostChoice);
+    host.goNow();
+    cli.choose(availableNodes(opening)[0]!);
+    expect(host.run!.mapVotes).toBeUndefined();
+    expect(host.run!.combat).toBeNull();
+    host.resume(JSON.parse(JSON.stringify(host.run)) as RunState);
+    expect(initialRunePending(cli.run!).map((h) => h.owner)).toEqual(['c']);
+    cli.act(guestChoice);
+    cli.act(guestChoice);
+    expect(initialRunePending(host.run!)).toEqual([]);
+    expect(host.run!.heroes.map((h) => h.runeOffers!.length)).toEqual([0, 0]);
+    const node = availableNodes(host.run!)[0]!;
+    host.choose(node);
+    cli.choose(node);
+    expect(cli.run!.phase).toBe('combat');
+  });
 
   it('el anfitrión valida la elección del cliente y todos ven la habilidad modificada', () => {
     const run = newRun('ROOM', 11, [P('zorro', 'h'), P('arquero', 'c')]);

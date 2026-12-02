@@ -3,8 +3,8 @@ import { REDESIGNS } from '../core/classes/redesign';
 import { CLASSES, PLAYABLE, findRoute, CLASS_PASSIVE } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
 import type { ClassId } from '../core/state';
-import { activeEvent2, costAmount, eventControls } from '../game/events2';
-import { eventDef, heroMaxHp, type HeroSave, type RunState } from '../game/run';
+import { activeEvent2, costAmount, costUnit, eventControls } from '../game/events2';
+import { eventDef, heroMaxHp, initialRunePending, type HeroSave, type RunState } from '../game/run';
 import { canRooms, canTest, creatorOn, isCreatorAccount, maxAscOf, HALL_SIZE, achievementCount, listedAchievements, MASTERY_XP, ecosFor, masteryOf, masteryProgress, masteryText, meta, saveMeta, routeNeeds, settle } from '../game/meta';
 import { currentAccount } from '../net/account';
 import { friendsStatus } from '../net/social';
@@ -609,6 +609,13 @@ function frame(run: RunState, main: string, selling = false): void {
 
 export function mapScreen(): void {
   const s = ui.session!, run = s.run!;
+  const opening = initialRunePending(run);
+  if (opening.length) {
+    const offer = opening.some((h) => h.owner === ui.myId) ? runeOfferRow(run) : '';
+    ui.root.innerHTML = `${topBar(run)}<div class="cols"><section class="main">${offer ||
+      `<div class="panel note">Falta elegir la runa inicial de ${opening.map((h) => esc(h.name)).join(', ')}.</div>`}</section></div>`;
+    return;
+  }
   const pending = Object.keys(run.offers).length;
   frame(run, `${run.step === 0 && ZONE_STORY[run.zone] ? `<div class="panel note story"><i>${esc(ZONE_STORY[run.zone]!)}</i></div>` : ''}${run.note ? `<div class="panel note">${esc(run.note)}</div>` : ''}
   ${run.allies.length ? `<div class="panel sm">🤝 Os acompañan: ${run.allies.map((a) => `<b>${esc(ALLIES[a]?.name ?? a)}</b>`).join(', ')} <span class="dim">(hasta el final de la zona)</span></div>` : ''}
@@ -671,7 +678,7 @@ function event2Panel(run: RunState, active: NonNullable<ReturnType<typeof active
   const voting = def.mode === 'group' || def.mode === 'mixed';
   const controls = eventControls(run, ui.myId);
   const cards = controls.map((o) => {
-    const cost = o.cost && (o.cost.gold !== undefined ? `${o.cost.gold} de oro` :
+    const cost = o.cost && (o.cost.life === undefined ? `${o.cost.gold ?? 1} de ${costUnit(o.cost)}` :
       hero ? `${costAmount(hero, o.cost)} de vida` : `${Math.round(o.cost.life * 100)}% de vida actual`);
     return `<button class="raw evcard ${o.selected ? 'on' : ''} ${o.reason ? 'locked' : ''}"
       data-act="event2" data-instance="${esc(state.instance)}" data-op="${o.op}" data-id="${esc(o.id)}" ${o.reason ? 'disabled' : ''}>
@@ -686,7 +693,7 @@ function event2Panel(run: RunState, active: NonNullable<ReturnType<typeof active
     const status = p.choice ? `${titleOf(p.choice)}. ${p.result ?? ''}` :
       selected && 'contribution' in selected && selected.contribution ? (p.contribution === 'pay' ? 'Aportó' : p.contribution === 'pass' ? 'Declinó' : event.result ? 'Sin aporte' : 'Aporte pendiente') :
       p.vote ? `Votó por ${titleOf(p.vote)}` : event.result ? 'Sin decisión' : 'Pendiente';
-    return `<li><b>${esc(nameOf(p.owner))}</b> · ${esc(status)}${p.paid !== undefined ? ` (−${p.paid} de ${cost?.gold !== undefined ? 'oro' : 'vida'})` : ''}</li>`;
+    return `<li><b>${esc(nameOf(p.owner))}</b> · ${esc(status)}${p.paid !== undefined ? ` (−${p.paid} de ${costUnit(cost)})` : ''}</li>`;
   }).join('');
   return `<div class="evhint dim sm"><b>${EVENT_MODES[def.mode]}</b> · ${recipient}
     ${voting && !state.winner && !event.result ? '<br>Gana la mayoría. En empate cuenta el voto del anfitrión si está empatado. Si no, gana la primera opción empatada.' : ''}

@@ -146,6 +146,8 @@ export interface MapProfile {
   id: 'official' | 'compact';
   /** salas jugables antes del jefe */
   rooms: number;
+  /** Combates normales fijos antes de la exploración. */
+  openingFights?: number;
   /** sala principal de cada fila salvo el descanso previo al jefe (rooms − 1 entradas) */
   plan: readonly MapKind[];
   rules: PathRules;
@@ -187,6 +189,7 @@ export const COMPACT_MAP: MapProfile = {
 /** La fila justo antes del jefe es siempre de descanso. */
 const restRow = (p: MapProfile = OFFICIAL_MAP): number => p.rooms - 1;
 function allowed(k: MapKind, l: number, p: MapProfile = OFFICIAL_MAP): boolean {
+  if (l < (p.openingFights ?? 0)) return k === 'combat';
   if (l === 0) return k === 'combat' || k === 'event';
   if (k === 'elite') return l >= 3;
   if (k === 'rest') return l >= 5 && l <= restRow(p) - 2;
@@ -195,7 +198,8 @@ function allowed(k: MapKind, l: number, p: MapProfile = OFFICIAL_MAP): boolean {
 }
 function rhythm(box: RngBox, prof: MapProfile): MapKind[] {
   for (let t = 0; t < 500; t++) {
-    const p = shuffleBox(box, prof.plan);
+    const opening = prof.openingFights ?? 0;
+    const p = [...prof.plan.slice(0, opening), ...shuffleBox(box, prof.plan.slice(opening))];
     if (!p.every((k, l) => allowed(k, l, prof))) continue;
     if (p.some((k, l) => l > 0 && k === 'elite' && p[l - 1] === 'elite')) continue;
     // nunca 3 filas de combate seguidas
