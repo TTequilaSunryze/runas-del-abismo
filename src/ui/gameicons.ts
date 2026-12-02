@@ -26,8 +26,8 @@ export const EMOJI_ICON: Record<string, string> = {
 
 /** Icono de cada tipo de sala del mapa. */
 export const NODE_ART: Record<NodeKind, string> = {
-  combat: 'nodo_enemigo', elite: 'nodo_elite', boss: 'nodo_jefe', event: 'desconocido', rest: 'nodo_descanso', shop: 'nodo_comerciante',
-  treasure: 'nodo_tesoro', shrine: 'santuario', forge: 'forja', altar: 'altar', cage: 'nodo_jaula', sangre: 'sangre', vault: 'nodo_sello',
+  combat: 'mapa_combat', elite: 'mapa_elite', boss: 'mapa_boss', event: 'mapa_event', rest: 'mapa_rest', shop: 'mapa_shop',
+  treasure: 'mapa_treasure', shrine: 'mapa_shrine', forge: 'mapa_forge', altar: 'mapa_altar', cage: 'mapa_cage', sangre: 'mapa_sangre', vault: 'mapa_vault',
 };
 
 /**

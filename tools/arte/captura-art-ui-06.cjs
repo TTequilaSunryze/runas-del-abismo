@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const dir = 'docs/evidencia/ART.UI.06';
+const dir = process.env.ART_MAP_EVIDENCE || 'docs/evidencia/ART.UI.06';
 fs.mkdirSync(dir, { recursive: true });
 (async () => {
   const browser = await chromium.launch({ headless: true });

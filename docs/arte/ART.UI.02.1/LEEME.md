@@ -32,6 +32,8 @@ El menú muestra los controles de la portada actual, incluidos perfil y volumen.
 
 ## Fuentes y comprobación
 
+La ampliación [ART.UI.06.1 · Iconografía del mapa](../ART.UI.06.1/LEEME.md) incorpora trece símbolos reutilizables con sus proyectos PXO y PNG de producción.
+
 El [manifiesto](manifiesto.json) registra 55 piezas con PNG, PXO, dimensiones, cortes, estados, procedencia y recetas de montaje. Se adaptaron 36 fuentes de la biblioteca anterior y se crearon dos para el logotipo y el pedestal. Los otros 17 recursos se reutilizan por referencia. Las adaptaciones conservan la estructura editable de Pixelorama v8 y las capas Material, Relieve y Detalle. Los PNG se exportaron con Pixelorama 1.2.4 y se cotejaron píxel a píxel con el fotograma compuesto de los PXO.
 
 Desde la raíz, con Python y Pillow disponibles, se puede reexportar y comprobar la biblioteca con Pixelorama 1.2.4. Las reexportaciones van a un directorio temporal.
