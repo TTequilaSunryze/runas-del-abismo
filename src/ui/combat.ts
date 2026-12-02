@@ -14,7 +14,7 @@ import type { ClassId } from '../core/state';
 import { SPELLS } from '../core/classes/spells';
 import { isAvatar, isMetamorph, MUTATIONS, mutationCount, mutationOption, mutationSpell, REGIONS } from '../core/combat/metamorphosis';
 import { castProblem, MAG_MAX, apCost, current, furyCrit, furyPower, getUnit, scytheBonus, spellOf } from '../core/combat/engine';
-import { archerShotInfo, specialtyPanel } from './classCombatHud';
+import { archerShotInfo, resourcePips, specialtyPanel } from './classCombatHud';
 import { marksOf } from '../core/combat/marks';
 import { ASTRAL, isAstralUnit, maxOrbs, orbsOfOwner } from '../core/combat/astral';
 import { canProgram, echoCapacity, echoesOf, isEchoUnit } from '../core/combat/shadowEchoes';
@@ -586,7 +586,7 @@ function drumPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): str
     const next = board.sel === 'p2_ultima' ? !!b
       : board.sel === 'p2_fusion' ? i < (nf?.bullets.length ?? 0) : i === 0 && !!b && board.sel !== 'p2_reaccion';
     const label = `${i + 1}. ${b ? BULLET_INFO[b].name : 'Vacía'}${next ? ' · próxima en salir' : ''}`;
-    return `<button class="drum-slot ${next ? 'drum-next' : ''}" style="${pos}" type="button" data-act="ammoslot"
+    return `<button class="drum-slot ${next ? 'drum-next' : ''}" style="${pos}" type="button" data-act="ammoslot" data-loaded="${!!b}"
       data-id="${i}" aria-label="${label}" ${tip(label)} aria-pressed="${slotMode && ui.ammoSlot === i}"
       ${slotMode && b ? '' : 'disabled'}><span>${i + 1}</span>${b ? mark(b) : '<i class="cartridge-empty"></i>'}</button>`;
   }).join('');
@@ -644,7 +644,7 @@ function resourceModule(c: CombatState, me: Unit): string {
     const cap = circuit ? maxNodes(me) : astral ? maxOrbs(me) : me.kind === 'esferas' ? (me.traits?.includes('poder') ? 5 : 3) : 6;
     const label = circuit ? 'Nodos' : me.kind === 'arquitecto' ? 'Glifos' : 'Esferas';
     return `<section class="class-mechanic hud-frame combat-charges"><h2 class="hud-heading">${label}</h2>
-      <div class="combat-pips" aria-label="${count} de ${cap}">${Array.from({ length: cap }, (_, i) => `<i class="${i < count ? 'filled' : ''}" aria-hidden="true"></i>`).join('')}</div>
+      ${resourcePips(count, cap)}
       <b>${count} / ${cap} activos</b>${details}</section>`;
   }
   return details ? `<div class="combat-resource-details">${details}</div>` : '';

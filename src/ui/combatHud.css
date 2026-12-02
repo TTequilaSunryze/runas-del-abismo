@@ -465,3 +465,43 @@ body:has(#app.combatmode) #tip { font-family: 'Pixelify Portada', monospace; fon
 #app.combatmode #hud .dend .endturn:not(:disabled) { background:none; box-shadow:none; filter:none; }
 #app.combatmode #hud .combat-aux .ping { border-image:url('/ui/art-ui-02-1/cuadrado-normal.png') 7 fill / 7px stretch; }
 #app.combatmode #hud .combat-aux .ping.on { border-image-source:url('/ui/art-ui-02-1/cuadrado-selected.png'); }
+
+/* ART.UI.07.2 · Las ranuras y contadores de clase comparten el material, no la mecánica. */
+#app.combatmode #hud .combat-resource .class-mechanic { padding:7px; }
+#app.combatmode #hud .combat-resource :is(.specialty-panel header,.mutation-panel header,.drum-console header,.echo-panel > strong) {
+  gap:4px; padding:0 1px 3px; border-bottom:1px solid #795532; overflow-wrap:anywhere; font-size:clamp(12px,.9vw,16px);
+}
+#app.combatmode #hud .combat-resource :is(.specialty-panel header span,.mutation-panel header span,.echo-panel > strong span,.drum-console header span) {
+  flex:none; color:#f0dfc0; font-size:12px; background:#25202b; padding:1px 3px; border:1px solid #795532;
+}
+#app.combatmode #hud .combat-resource .combat-pips { margin:5px 0; gap:4px; }
+#app.combatmode #hud .combat-resource :is(.specialty-card,.tactical-alchemy,.specialty-panel footer,.combat-resource-details,.combat-charges .res) { font-size:11px; line-height:1.15; }
+#app.combatmode #hud .combat-resource .specialty-cards { gap:3px; }
+#app.combatmode #hud .combat-resource .specialty-card { min-width:68px; padding:4px; }
+#app.combatmode #hud .combat-resource .prison-stock { gap:2px; margin:2px 0; }
+#app.combatmode #hud .combat-resource .prison-choice { font-size:10px; white-space:normal; overflow-wrap:anywhere; }
+#app.combatmode #hud .combat-resource .prison-choice small { white-space:normal; }
+#app.combatmode #hud .combat-resource .drum-slot[data-loaded=true]:disabled:not(.drum-next) { border-image-source:url('/ui/art-ui-02-1/cuadrado-normal.png'); opacity:1; }
+#app.combatmode #hud .combat-resource .drum-slot[data-loaded=false] { border-image-source:url('/ui/art-ui-02-1/cuadrado-disabled.png'); }
+#app.combatmode #hud .combat-resource .drum-slot.drum-next { border-image-source:url('/ui/art-ui-02-1/cuadrado-selected.png'); opacity:1; }
+#app.combatmode #hud .combat-resource .mutation-panel.is-avatar { background:#442334; }
+#app.combatmode #hud .combat-resource .mutation-slot.is-upgraded { outline:2px solid #d4a45e; outline-offset:-2px; }
+#app.combatmode #hud .combat-resource .mutation-slot small { font-size:10px; }
+#app.combatmode #hud .combat-resource .echo-slot.echo-free .sicon img { opacity:.35; }
+#app.combatmode #hud .combat-resource:focus-within { outline:1px solid #d4a45e; outline-offset:-1px; }
+#app.combatmode #hud .combat-resource .echo-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+#app.combatmode #hud .combat-resource .echo-slot { width:100%; min-width:0; height:30px; grid-template-columns:8px 18px 14px; gap:1px; }
+#app.combatmode #hud .combat-resource .echo-slot.echo-free { grid-template-columns:18px; }
+#app.combatmode #hud .combat-resource .echo-slot .sicon { width:18px; height:18px; }
+#app.combatmode #hud .combat-resource .echo-summary { margin-top:3px; font-size:11px; }
+#app.combatmode #hud .combat-resource .prison-stock-slot { width:24px; height:24px; }
+#app.combatmode #hud .combat-resource .prison-stock-slot .prison-soul-art { width:22px; height:22px; }
+#app.combatmode #hud .combat-resource .prison-choice { min-height:36px; }
+#app.combatmode #hud .combat-resource .prison-choice .prison-soul-art { width:16px; height:16px; }
+#app.combatmode #hud .combat-resource { scrollbar-color:#795532 #15121c; }
+@media (min-width:851px) and (max-width:1450px) {
+  #app.combatmode #hud:is([data-class=acechador],[data-class=carcelero],[data-class=pistolero],[data-class=arquero],[data-class=zorro]) {
+    grid-template-columns:minmax(185px,24fr) minmax(0,51fr) minmax(224px,25fr) max-content max-content;
+  }
+  #app.combatmode #hud:is([data-class=acechador],[data-class=carcelero],[data-class=barbaro],[data-class=pistolero],[data-class=arquero]) .combat-resource { max-height:144px; }
+}

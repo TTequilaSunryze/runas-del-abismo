@@ -35,18 +35,21 @@ fs.mkdirSync(dir, {recursive:true});
           const images=[...document.querySelectorAll('#hud img,#init img,#enemy-intent img')];
           await Promise.all(images.map(i=>i.decode()));
           const box=(s)=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
-          return {hud:box('#hud'),board:box('#cv'),resource:box('.combat-resource'),images:images.length};
+          const resource=document.querySelector('.combat-resource');
+          return {hud:box('#hud'),board:box('#cv'),resource:box('.combat-resource'),resourceScroll:resource.scrollHeight-resource.clientHeight,images:images.length};
         });
         assert(metrics.hud.y>=0&&metrics.hud.y+metrics.hud.h<=height+1);
         assert(metrics.board.w>0&&metrics.board.h>0&&metrics.images>0);
         await page.screenshot({path:`${dir}/${cls}-${width}.png`});
-        if(cls==='arquitecto') {
+        if(cls==='arquitecto'||process.env.ART_HUD_TURNS==='1') {
           const ready=page.locator('[data-act=deployready]');
           if(await ready.count() && await ready.isEnabled()) {
             await ready.click();
             await page.locator('[data-act=end]').waitFor();
-            await page.screenshot({path:`${dir}/turno-${width}.png`});
+            await page.screenshot({path:`${dir}/${process.env.ART_HUD_TURNS==='1'?cls+'-':''}turno-${width}.png`});
           }
+        }
+        if(cls==='arquitecto') {
           await page.locator('#init .tl').last().click();
           await page.screenshot({path:`${dir}/inspeccion-${width}.png`});
           await page.keyboard.press('Escape');
