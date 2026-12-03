@@ -1,5 +1,22 @@
 # ART.UI.08.2.1 · Refinamiento visual y jerarquía de cartas
 
+## Cierre aprobado · 03/12/2026
+
+El director aprueba expresamente el refinamiento de las 72 cartas de los ocho héroes y autoriza el cierre definitivo de ART.UI.08.1, 08.2 y 08.2.1. Se recuperaron los commits originales `f197dd3`, `a543817`, `7bf583d` y `0d1ec53`, sin rehacer ilustraciones ni archivos de propuesta.
+
+Se integra el componente maestro en el modal productivo de recompensas de hechizos tras combate de las clases rediseñadas. Los datos efectivos se obtienen mediante `tuned` y `resolveSkillTrace`; los botones conservan la acción `bossreward` y el índice original, pasando por `Session.act` y la validación del anfitrión. Las opciones de oro y curación, la sustitución de habilidades, el Santuario, los formatos históricos y las demás familias conservan sus interfaces y reglas. No se toca el motor, guardados, metaprogresión, HUD, mapa, cooperación ni ilustraciones. No se inicia ART.UI.08.3.
+
+Estándar maestro: títulos centrados y destacados, ilustraciones protagonistas (48×48 a 3×), estadísticas en placas, descripciones completas y legibles, mejoras y engarces gráficos, y botón principal dorado. Reutiliza exclusivamente los recursos aprobados.
+
+| Evidencia de cierre | 1280×720 | 1920×1080 |
+|---|---|---|
+| Modal productivo, sin sustitución DOM | [PNG](../evidencia/ART.UI.08.CIERRE/juego-integrado-1280.png) | [PNG](../evidencia/ART.UI.08.CIERRE/juego-integrado-1920.png) |
+| Presión de textos largos (muestras, no oferta real) | [PNG](../evidencia/ART.UI.08.CIERRE/juego-textos-largos-1280.png) | [PNG](../evidencia/ART.UI.08.CIERRE/juego-textos-largos-1920.png) |
+
+Validación focalizada real de Chromium: 72 iconos únicos, costes y descripción originales, estados y teclado, ambas resoluciones sin scroll global del modal, botones completos y alineados. La oferta generada por el motor no cambia al renderizar; una activación por Enter concede exactamente una mejora y consume la oferta en la sesión desechable del anfitrión. La regresión de 08.1 comprobó ocho variantes, seis estados y 90 imágenes en ambas resoluciones. Build correcto; no se ejecutó la suite completa. Las capturas históricas permanecen intactas.
+
+## Propuesta histórica
+
 **Estado:** propuesta revisada, pendiente de aprobación artística. Se parte de ART.UI.08.2 (`7bf583d`), cuya implementación técnica fue aceptada pero cuya presentación fue rechazada por parecer una ficha informativa. No se integra ni publica la propuesta ni se inicia ART.UI.08.3.
 
 ## Decisiones de diseño

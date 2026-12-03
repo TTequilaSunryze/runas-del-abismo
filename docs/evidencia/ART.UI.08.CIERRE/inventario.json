@@ -1,0 +1,722 @@
+[
+  {
+    "id": "a2_inscripcion",
+    "name": "Inscripción rúnica",
+    "role": "Básico",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/inscripcion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "a2_lanza",
+    "name": "Lanza conductora",
+    "role": "Básico",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/lanza.png",
+    "cardSize": 144
+  },
+  {
+    "id": "a2_bastion",
+    "name": "Bastión rúnico",
+    "role": "Básico",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/bastion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "a2_pulso",
+    "name": "Pulso gravitatorio",
+    "role": "Avanzado",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/pulso.png",
+    "cardSize": 144
+  },
+  {
+    "id": "a2_sobrecarga",
+    "name": "Sobrecarga",
+    "role": "Avanzado",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/sobrecarga.png",
+    "cardSize": 144
+  },
+  {
+    "id": "a2_transposicion",
+    "name": "Transposición rúnica",
+    "role": "Avanzado",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/transposicion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "a2_ciudadela",
+    "name": "Ciudadela",
+    "role": "Avanzado",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/ciudadela.png",
+    "cardSize": 144
+  },
+  {
+    "id": "a2_sello",
+    "name": "Sello de inercia",
+    "role": "Avanzado",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/sello.png",
+    "cardSize": 144
+  },
+  {
+    "id": "a2_prisma",
+    "name": "Prisma rúnico",
+    "role": "Avanzado",
+    "cls": "Arquitecto Rúnico",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquitecto2/prisma.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_pulso",
+    "name": "Pulso astral",
+    "role": "Básico",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/pulso.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_impulso",
+    "name": "Impulso cinético",
+    "role": "Básico",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/impulso.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_colapso",
+    "name": "Colapso gravitatorio",
+    "role": "Básico",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/colapso.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_rebote",
+    "name": "Rebote astral",
+    "role": "Avanzado",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/rebote.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_singularidad",
+    "name": "Singularidad",
+    "role": "Avanzado",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/singularidad.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_intercambio",
+    "name": "Intercambio dimensional",
+    "role": "Avanzado",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/intercambio.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_fragmentacion",
+    "name": "Fragmentación",
+    "role": "Avanzado",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/fragmentacion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_orbita",
+    "name": "Órbita letal",
+    "role": "Avanzado",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/orbita.png",
+    "cardSize": 144
+  },
+  {
+    "id": "o2_supernova",
+    "name": "Supernova",
+    "role": "Avanzado",
+    "cls": "Tejedora de Esferas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/tejedora2/supernova.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_cadena",
+    "name": "Cadena del condenado",
+    "role": "Básico",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/cadena.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_liberacion",
+    "name": "Liberación espiritual",
+    "role": "Básico",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/liberacion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_siega",
+    "name": "Siega espiritual",
+    "role": "Básico",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/siega.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_pacto",
+    "name": "Pacto del guardián",
+    "role": "Avanzado",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/pacto.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_guadana",
+    "name": "Guadaña de los condenados",
+    "role": "Avanzado",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/guadana.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_redencion",
+    "name": "Redención espiritual",
+    "role": "Avanzado",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/redencion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_destino",
+    "name": "Cadenas del destino",
+    "role": "Avanzado",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/destino.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_prision",
+    "name": "Prisión eterna",
+    "role": "Avanzado",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/prision.png",
+    "cardSize": 144
+  },
+  {
+    "id": "k2_juicio",
+    "name": "Juicio del purgatorio",
+    "role": "Avanzado",
+    "cls": "Carcelero de Almas",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/carcelero2/juicio.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_perforante",
+    "name": "Flecha perforante",
+    "role": "Básico",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/perforante.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_rebote",
+    "name": "Flecha de rebote",
+    "role": "Básico",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/rebote.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_ejecucion",
+    "name": "Línea de ejecución",
+    "role": "Básico",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/ejecucion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_parabolica",
+    "name": "Flecha parabólica",
+    "role": "Avanzado",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/parabolica.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_anclaje",
+    "name": "Flecha de anclaje",
+    "role": "Avanzado",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/anclaje.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_salto",
+    "name": "Salto del cazador",
+    "role": "Avanzado",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/salto.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_bifurcada",
+    "name": "Flecha bifurcada",
+    "role": "Avanzado",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/bifurcada.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_arrastre",
+    "name": "Flecha de arrastre",
+    "role": "Avanzado",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/arrastre.png",
+    "cardSize": 144
+  },
+  {
+    "id": "r2_horizonte",
+    "name": "Horizonte partido",
+    "role": "Avanzado",
+    "cls": "Arquero",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/arquero2/horizonte.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_llama",
+    "name": "Llama espiritual",
+    "role": "Básico",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/llama.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_transmutacion",
+    "name": "Transmutación espiritual",
+    "role": "Básico",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/transmutacion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_paso",
+    "name": "Paso kitsune",
+    "role": "Básico",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/paso.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_espejo",
+    "name": "Espejo espiritual",
+    "role": "Avanzado",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/espejo.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_maldicion",
+    "name": "Maldición errante",
+    "role": "Avanzado",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/maldicion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_fuego",
+    "name": "Fuego ilusorio",
+    "role": "Avanzado",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/fuego.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_fractura",
+    "name": "Fractura espiritual",
+    "role": "Avanzado",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/fractura.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_danza",
+    "name": "Danza de los espíritus",
+    "role": "Avanzado",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/danza.png",
+    "cardSize": 144
+  },
+  {
+    "id": "z2_eclipse",
+    "name": "Eclipse espiritual",
+    "role": "Avanzado",
+    "cls": "Hechicera Zorro",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/zorro2/eclipse.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_desgarrar",
+    "name": "Desgarrar",
+    "role": "Básico",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/desgarrar.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_embestida",
+    "name": "Embestida",
+    "role": "Básico",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/embestida.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_sacrificio",
+    "name": "Sacrificio",
+    "role": "Básico",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/sacrificio.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_mandibula",
+    "name": "Mandíbula voraz",
+    "role": "Avanzado",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/mandibula.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_salto",
+    "name": "Salto depredador",
+    "role": "Avanzado",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/salto.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_espinas",
+    "name": "Espinas de sangre",
+    "role": "Avanzado",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/espinas.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_rugido",
+    "name": "Rugido abisal",
+    "role": "Avanzado",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/rugido.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_hemorragia",
+    "name": "Hemorragia voluntaria",
+    "role": "Avanzado",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/hemorragia.png",
+    "cardSize": 144
+  },
+  {
+    "id": "b2_catastrofe",
+    "name": "Catástrofe corporal",
+    "role": "Avanzado",
+    "cls": "Bárbaro Desatado",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/barbaro2/catastrofe.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_incision",
+    "name": "Incisión umbría",
+    "role": "Básico",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/incision.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_presencia",
+    "name": "Presencia ilusoria",
+    "role": "Básico",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/presencia.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_ocaso",
+    "name": "Hora del ocaso",
+    "role": "Básico",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/ocaso.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_reflejo",
+    "name": "Falso reflejo",
+    "role": "Avanzado",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/reflejo.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_paso",
+    "name": "Paso entre tinieblas",
+    "role": "Avanzado",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/paso.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_corte",
+    "name": "Corte del verdugo",
+    "role": "Avanzado",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/corte.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_lluvia",
+    "name": "Lluvia espectral",
+    "role": "Avanzado",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/lluvia.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_errante",
+    "name": "Sombra errante",
+    "role": "Avanzado",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/errante.png",
+    "cardSize": 144
+  },
+  {
+    "id": "s2_sentencia",
+    "name": "Sentencia nocturna",
+    "role": "Avanzado",
+    "cls": "Acechador de Sombras",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/acechador2/sentencia.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_disparo",
+    "name": "Disparo arcano",
+    "role": "Básico",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/disparo.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_recarga",
+    "name": "Recarga alquímica",
+    "role": "Básico",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/recarga.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_fusion",
+    "name": "Fusión balística",
+    "role": "Básico",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/fusion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_camara",
+    "name": "Cámara ardiente",
+    "role": "Avanzado",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/camara.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_giro",
+    "name": "Giro de tambor",
+    "role": "Avanzado",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/giro.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_paso",
+    "name": "Paso de pólvora",
+    "role": "Avanzado",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/paso.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_ruptura",
+    "name": "Disparo de ruptura",
+    "role": "Avanzado",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/ruptura.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_reaccion",
+    "name": "Reacción alquímica",
+    "role": "Avanzado",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/reaccion.png",
+    "cardSize": 144
+  },
+  {
+    "id": "p2_ultima",
+    "name": "Última palabra",
+    "role": "Avanzado",
+    "cls": "Pistolero Arcano",
+    "native": 48,
+    "rendered": 48,
+    "png": "public/icons/pistolero2/ultima.png",
+    "cardSize": 144
+  }
+]

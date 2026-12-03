@@ -47,7 +47,7 @@ import { addFriend, invite, removeFriend, setRoom, socialHandlers } from '../net
 import { championOf } from '../game/run';
 import { MAX_ASC, MAX_MODS, modConflict } from '../content/modes';
 import { setMusicVolume, setZoneMusic } from '../audio/sfx';
-import { gotFromBoss, gotModal, itemHtml, mapModal, statsModal, victoryModal } from './panels';
+import { gotFromBoss, gotModal, itemHtml, mapModal, mountSpellRewards, statsModal, victoryModal } from './panels';
 import { installIcons } from './gameicons';
 import { installDragDrop } from './dragdrop';
 import { merchantExpand, merchantTab } from './merchantview';
@@ -235,6 +235,7 @@ function render(events: GameEvent[]): void {
   if (ui.got) ui.root.insertAdjacentHTML('beforeend', gotModal(ui.got));
   document.getElementById('victorymodal')?.remove();
   if (run && run.phase === 'map' && run.report && !run.arena && ui.reportClosed !== run.report.stamp) ui.root.insertAdjacentHTML('beforeend', victoryModal(run));
+  if (run) mountSpellRewards(run);
   document.getElementById('mapmodal')?.remove();
   if (ui.mapOpen && run && !run.arena && !initialRunePending(run).length) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {

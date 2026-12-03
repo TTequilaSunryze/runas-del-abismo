@@ -14,13 +14,15 @@ import { runeOfferRow, runeStone, runesTab } from './runes';
 import { consequences, secretOpen } from '../content/branching';
 import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
 import { EVOLUTIONS, EVOLUTIONS_PER_RUN } from '../core/evolutions';
-import { RUNES2 } from '../core/runes2';
+import { RUNES2, resolveSkillTrace } from '../core/runes2';
 import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { esc, mine, tip, ui } from './ctx';
 import { paceOf } from '../game/pace';
 import { itemIcon, spellIcon, spellTip } from './icons';
 import { NODE_ART, iconUrl } from './gameicons';
-import { rangeText, spellSummary } from './spellicons';
+import { rangeText, spellRows, spellSummary } from './spellicons';
+import { masterCard } from './masterCard';
+import { spellMasterData } from './spellMasterCard';
 import { frontVolume } from './frontArt';
 
 const RAR = ['ir0', 'ir1', 'ir2', 'ir3'];
@@ -179,6 +181,7 @@ function bossCard(h: HeroSave, o: BossOption, i: number, pilot: boolean): string
   const n = i + 1;
   if (o.kind === 'gold') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">💰</span><div><b>Oro</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recibes ${o.amount} de oro.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
   if (o.kind === 'heal') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">❤️</span><div><b>Curación</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recuperas el 50% de tu vida máxima.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
+  if (pilot && redesignOf(h)) return `<div data-master-spell-option="${i}"></div>`;
   if (o.kind === 'spell') {
     const d = SPELLS[o.id]!;
     if (pilot) return spellRewardCard(d, i);
@@ -190,6 +193,39 @@ function bossCard(h: HeroSave, o: BossOption, i: number, pilot: boolean): string
   const lvl = upCount(h, o.spell);
   if (pilot) return spellRewardCard(next, i, { name: (g ?? m)?.name ?? o.up, text: (g ?? m)?.text ?? '', now, level: lvl + 1 });
   return `<div class="lootcard rewardskill r2"><div class="rewardart">${spellIcon(next)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Mejora: ${g?.icon ?? '✨'} ${esc((g ?? m)?.name ?? o.up)}</div></div></div><div class="sm">${esc((g ?? m)?.text ?? '')}</div><div class="dim sm">Ahora: ${now.ap} PA · ${esc(spellSummary(now))}</div><div class="good sm">Después: ${next.ap} PA · ${esc(spellSummary(next))}</div><div class="dim sm">Nivel del hechizo: ${lvl + 1} → ${lvl + 2} de ${MAX_SPELL_UPS + 1}</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
+}
+
+/** Monta las cartas aprobadas conservando la acción delegada de la recompensa. */
+export function mountSpellRewards(run: RunState): void {
+  const h = mine(run);
+  if (!h?.bossOffer) return;
+  for (const placeholder of ui.root.querySelectorAll<HTMLElement>('[data-master-spell-option]')) {
+    const i = Number(placeholder.dataset.masterSpellOption), o = h.bossOffer[i];
+    if (!o || (o.kind !== 'spell' && o.kind !== 'up')) continue;
+    const d = SPELLS[o.kind === 'spell' ? o.id : o.spell]!;
+    const have = [...h.boons.filter(b => BOON_MODS[b]?.target === d.id), ...(h.ups[d.id] ?? [])];
+    const sockets = h.skillRunes?.[d.id] ?? {};
+    const before = resolveSkillTrace(tuned(d, { ups: have }), sockets, h.cls, h.evolutions ?? []).spell;
+    const resolved = resolveSkillTrace(o.kind === 'up' ? tuned(d, { ups: [...have, o.up] }) : d, sockets, h.cls, h.evolutions ?? []);
+    const notes: string[] = [];
+    if (o.kind === 'up') {
+      const upgrade = UPGRADES[o.up] ?? BOON_MODS[o.up];
+      const old = new Map(spellRows(before));
+      const changes = spellRows(resolved.spell).filter(([key, value]) => old.has(key) && old.get(key) !== value)
+        .map(([key, value]) => `${key} ${old.get(key)} → ${value}`);
+      notes.push(`${upgrade?.name ?? o.up}: ${changes.length ? changes.join(' · ') : upgrade?.text ?? ''}`);
+    }
+    for (const trace of resolved.traces) if (trace.changes.length) notes.push(`${trace.name}: ${trace.changes.join(' · ')}`);
+    const data = spellMasterData(resolved.spell, {
+      role: o.kind === 'up' ? 'Mejora' : 'Avanzado', upgrades: o.kind === 'up' ? upCount(h, d.id) + 1 : 0,
+      sockets, notes, descriptionLabel: o.kind === 'up' || resolved.traces.length ? 'Descripción base' : undefined,
+      density: 'compact', actionLabel: o.kind === 'up' ? 'Mejorar' : 'Aprender',
+    });
+    const card = masterCard(data, 'normal', () => {});
+    const button = card.element.querySelector<HTMLButtonElement>('.mc-action')!;
+    button.dataset.act = 'bossreward'; button.dataset.id = String(i);
+    placeholder.replaceWith(card.element);
+  }
 }
 
 /**

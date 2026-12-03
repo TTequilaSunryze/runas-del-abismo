@@ -1,5 +1,7 @@
 # ART.UI.08.2 · Cartas e iconos de hechizos
 
+**Cierre 03/12/2026:** inventario y adaptador aprobados junto al refinamiento definitivo de [ART.UI.08.2.1](ART_UI_08_2_1_REFINAMIENTO_HECHIZOS.md). Las condiciones de propuesta que siguen describen la revisión histórica, no el estado de cierre.
+
 **Estado:** propuesta funcional para la aprobación visual del director. Base: diseño maestro de ART.UI.08.1 aprobado y registrado en `a543817`. Rama `feature/art-ui-08-2`; no se han reemplazado pantallas productivas ni iniciado ART.UI.08.3.
 
 ## Alcance e inventario

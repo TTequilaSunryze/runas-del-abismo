@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const out = process.env.ART_SPELL_EVIDENCE || 'docs/evidencia/ART.UI.08.2.1';
+const out = process.env.ART_SPELL_EVIDENCE || 'docs/evidencia/ART.UI.08.CIERRE';
 const origin = process.env.ART_SPELL_URL || 'http://127.0.0.1:5181';
 fs.mkdirSync(out, { recursive: true });
 const classes = ['arquitecto','esferas','carcelero','arquero','zorro','barbaro','acechador','pistolero'];
@@ -103,8 +103,7 @@ async function inspectCards(page) {
       assert.deepEqual(await page.evaluate(() => [localStorage.length,sessionStorage.length]),[0,0]);
       await page.close();
 
-      // Pantalla del juego actual: misma semilla, oferta generada por el motor. Se sustituye
-      // solamente el DOM del modal en este navegador desechable, no los archivos productivos.
+      // Pantalla productiva: misma semilla, oferta generada por el motor.
       const game = await browser.newPage({ viewport:{width,height},deviceScaleFactor:1 });
       await game.goto(origin+'/?local&p=art082');
       await game.evaluate(async () => {
@@ -123,55 +122,30 @@ async function inspectCards(page) {
         run.report = {stamp:1,kind:'combat',turns:1,gold:0,damage:[],items:[],loot:[]};
         ui.reportClosed = run.report.stamp;
         const session = new Session(await joinRoom(run.code,ui.myId,true),ui.myId,run.code,true,'visual');
-        ui.session=session; session.run=run; ui.rerender();
+        ui.session=session; session.run=run;
+        const snapshot=JSON.stringify(run); ui.rerender();
+        if (JSON.stringify(run)!==snapshot) throw Error('El render modificó la expedición');
       });
-      await game.locator('.spellreward-grid .spellreward-card').first().waitFor();
+      await game.locator('.spellreward-grid .master-card').first().waitFor();
       await imagesReady(game);
-      await game.screenshot({path:`${out}/juego-actual-${width}.png`});
       const result = await game.evaluate(async () => {
         const { ui } = await import('/src/ui/ctx.ts');
-        const { SPELLS } = await import('/src/core/classes/spells.ts');
-        const { tuned, UPGRADES } = await import('/src/core/upgrades.ts');
-        const { BOON_MODS } = await import('/src/core/boonmods.ts');
-        const { resolveSkillTrace } = await import('/src/core/runes2.ts');
-        const { spellRows } = await import('/src/ui/spellicons.ts');
-        const { upCount } = await import('/src/game/run.ts');
-        const { spellMasterData } = await import('/src/ui/spellMasterCard.ts');
-        const { masterCard } = await import('/src/ui/masterCard.ts');
         const run = ui.session.run, h=run.heroes[0], snapshot=JSON.stringify(run);
         const grid=document.querySelector('.spellreward-grid');
-        const original=[...grid.children];
         for (const [i,o] of h.bossOffer.entries()) {
           if (o.kind !== 'spell' && o.kind !== 'up') continue;
-          const d=SPELLS[o.kind === 'spell'?o.id:o.spell];
-          const have=[...h.boons.filter(b=>BOON_MODS[b]?.target===d.id),...(h.ups[d.id]??[])];
-          const sockets=h.skillRunes?.[d.id]??{};
-          const before=resolveSkillTrace(tuned(d,{ups:have}),sockets,h.cls,h.evolutions??[]).spell;
-          const resolved=resolveSkillTrace(o.kind==='up'?tuned(d,{ups:[...have,o.up]}):d,sockets,h.cls,h.evolutions??[]);
-          const after=resolved.spell;
-          const notes=[];
-          if (o.kind==='up') {
-            const upgrade=UPGRADES[o.up]??BOON_MODS[o.up];
-            const oldRows=new Map(spellRows(before));
-            const changes=spellRows(after).filter(([key,value])=>oldRows.has(key)&&oldRows.get(key)!==value).map(([key,value])=>`${key} ${oldRows.get(key)} → ${value}`);
-            notes.push(`${upgrade.name}: ${changes.length?changes.join(' · '):upgrade.text}`);
-          }
-          for (const t of resolved.traces) if(t.changes.length) notes.push(`${t.name}: ${t.changes.join(' · ')}`);
-          const data=spellMasterData(after,{role:o.kind==='up'?'Mejora':'Avanzado',upgrades:o.kind==='up'?upCount(h,d.id)+1:0,sockets,notes,
-            descriptionLabel:o.kind==='up'||resolved.traces.length?'Descripción base':undefined,density:'compact',actionLabel:o.kind==='up'?'Mejorar':'Aprender'});
-          const preview=masterCard(data,'normal',()=>preview.setState('selected'));
-          original[i].replaceWith(preview.element);
+          const card=grid.children[i];
+          if (card.dataset.cardId !== (o.kind==='spell'?o.id:o.spell) || !card.querySelector(`[data-act="bossreward"][data-id="${i}"]`)) throw Error('Carta productiva incorrecta');
         }
-        grid.classList.add('art082-preview');
         return { count:grid.querySelectorAll('.master-card').length, unchanged:JSON.stringify(run)===snapshot, offers:h.bossOffer.map(o=>o.kind) };
       });
       assert.equal(result.count,3); assert(result.unchanged);
       await imagesReady(game);
-      await game.screenshot({path:`${out}/juego-propuesta-${width}.png`});
+      await game.screenshot({path:`${out}/juego-integrado-${width}.png`});
       const overflow = await game.locator('.rewardstage-inner').evaluate(el => el.scrollHeight > el.clientHeight + 1);
-      const buttons = await game.locator('.art082-preview .mc-action').evaluateAll(els=>els.map(e=>{ const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom}; }));
+      const buttons = await game.locator('.spellreward-grid .mc-action').evaluateAll(els=>els.map(e=>{ const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom}; }));
       assert(buttons.every(b=>b.top>=0&&b.bottom<=height&&Math.abs(b.top-buttons[0].top)<2),'Botones alineados y visibles');
-      assert.equal(await game.locator('.art082-preview .mc-copy').evaluateAll(els=>els.every(e=>e.scrollHeight<=e.clientHeight+1)),true,'Oferta del Arquero: textos y notas completos sin scroll');
+      assert.equal(await game.locator('.spellreward-grid .mc-copy').evaluateAll(els=>els.every(e=>e.scrollHeight<=e.clientHeight+1)),true,'Oferta del Arquero: textos y notas completos sin scroll');
       if (overflow) {
         await game.locator('.rewardstage-inner').evaluate(el=>el.scrollTop=el.scrollHeight);
         await game.screenshot({path:`${out}/juego-propuesta-pie-${width}.png`});
@@ -184,7 +158,8 @@ async function inspectCards(page) {
         const {SPELLS}=await import('/src/core/classes/spells.ts');
         const {spellMasterData}=await import('/src/ui/spellMasterCard.ts');
         const {masterCard}=await import('/src/ui/masterCard.ts');
-        const grid=document.querySelector('.art082-preview');
+        const grid=document.querySelector('.spellreward-grid');
+        grid.classList.add('art082-preview');
         const demonstrations=Object.values(REDESIGNS).flatMap(c=>[...c.start,...c.learnable].map(id=>({c,d:SPELLS[id]}))).sort((a,b)=>b.d.text.length-a.d.text.length).slice(0,3);
         grid.replaceChildren();
         document.querySelector('.spellreward-panel > .row h3').textContent='Prueba de textos extensos';
@@ -206,6 +181,22 @@ async function inspectCards(page) {
         assert(await copy.evaluate(el=>el.scrollTop>0),'Texto extenso: desplazamiento por teclado');
       }
       if(scrollable.length) await game.screenshot({path:`${out}/juego-textos-largos-final-${width}.png`});
+      // Reponer la oferta real tras las muestras y activar una mejora por teclado.
+      const expected = await game.evaluate(async()=>{
+        const {ui}=await import('/src/ui/ctx.ts');
+        const {upCount}=await import('/src/game/run.ts');
+        const h=ui.session.run.heroes[0], idx=h.bossOffer.findIndex(o=>o.kind==='up'), o=h.bossOffer[idx];
+        ui.rerender();
+        return {idx, spell:o.spell, count:upCount(h,o.spell)+1};
+      });
+      await game.locator(`.master-card .mc-action[data-act=bossreward][data-id="${expected.idx}"]`).focus();
+      await game.keyboard.press('Enter');
+      assert(await game.evaluate(async ({spell,count})=>{
+        const {ui}=await import('/src/ui/ctx.ts');
+        const {upCount}=await import('/src/game/run.ts');
+        const h=ui.session.run.heroes[0];
+        return !h.bossOffer && upCount(h,spell)===count;
+      },expected),'La acción delegada aplica exactamente una mejora por el anfitrión');
       await game.close();
       console.log(`${width}×${height}: 72 iconos únicos a 1×/3×, 72 cartas, comparación efectiva, navegación y modal real ${result.offers.join('/')} OK. Scroll del modal: ${overflow}`);
     }
