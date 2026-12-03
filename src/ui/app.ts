@@ -31,7 +31,7 @@ import { esc, mine, params, randomText, store, today, ui } from './ctx';
 import { BAG_SIZE, PRICE } from '../core/items/items';
 import { archive, drainArchiveNotices, recordArchive, type ArchiveNotice } from '../game/archive';
 import { openTelemetry } from './telemetry';
-import { rune2Target } from './runes2';
+import { rune2Target, mountRuneRewards } from './runes2';
 import { AUTO_END_KEY, TEMPO } from '../game/pace';
 import { grantUnlocks, kitFor, resetKit, setKitSlot } from '../game/shop';
 import { claimContractReward } from '../game/contracts';
@@ -235,7 +235,7 @@ function render(events: GameEvent[]): void {
   if (ui.got) ui.root.insertAdjacentHTML('beforeend', gotModal(ui.got));
   document.getElementById('victorymodal')?.remove();
   if (run && run.phase === 'map' && run.report && !run.arena && ui.reportClosed !== run.report.stamp) ui.root.insertAdjacentHTML('beforeend', victoryModal(run));
-  if (run) mountSpellRewards(run);
+  if (run) { mountSpellRewards(run); mountRuneRewards(run); }
   document.getElementById('mapmodal')?.remove();
   if (ui.mapOpen && run && !run.arena && !initialRunePending(run).length) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {
@@ -455,10 +455,22 @@ document.addEventListener('click', (e) => {
     case 'selrune': ui.selRune = ui.selRune === id ? '' : id; lastKey = ''; render([]); break;
     case 'runef': { const [k, v] = id.split(':') as ['fam' | 'rar' | 'kind', string]; ui.runeF = { ...ui.runeF, [k]: ui.runeF[k] === v ? '' : v }; homeScreen(''); break; }
     // Elegir una carta o una habilidad actualiza la vista. Solo Engarzar consume la oferta.
-    case 'r2pick': ui.r2pick = Number(id); ui.r2target = ''; lastKey = ''; render([]); break;
+    case 'r2pick': {
+      ui.r2pick = Number(id); ui.r2target = ''; lastKey = ''; render([]);
+      ui.root.querySelector<HTMLButtonElement>('.r2artengrave .r2targets button[aria-pressed=true]')?.focus({ preventScroll: true });
+      break;
+    }
+    case 'r2back': {
+      const previous = ui.r2pick;
+      ui.r2pick = -1; ui.r2target = ''; lastKey = ''; render([]);
+      ui.root.querySelector<HTMLButtonElement>(`.r2artchoose [data-act=r2pick][data-id="${previous}"]`)?.focus({ preventScroll: true });
+      break;
+    }
     case 'r2target': {
       if (s?.run && rune2Target(s.run, id)) ui.r2target = id;
-      lastKey = ''; render([]); break;
+      lastKey = ''; render([]);
+      ui.root.querySelector<HTMLButtonElement>('.r2artengrave .r2targets button[aria-pressed=true]')?.focus({ preventScroll: true });
+      break;
     }
     case 'r2confirm':
       if (ui.r2pick >= 0 && ui.r2target && id === ui.r2key) s?.act({ a: 'rune', op: 'apply', idx: ui.r2pick, spell: ui.r2target, replace: true, offer: id });

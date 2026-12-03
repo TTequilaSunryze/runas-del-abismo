@@ -1,0 +1,58 @@
+/* ART.UI.08.3 — misma anatomía de carta, arte a 2× y compatibilidad real al pie. */
+.master-card[data-rune-presentation] {
+  padding:22px; gap:5px; font-size:17px; min-height:0;
+  --accent:#c6b7b2; --rune-line:#6b666f;
+}
+.master-card[data-rune-presentation][data-variant=rune-rare] { --accent:#83e3d8; --rune-line:#428d8c; }
+.master-card[data-rune-presentation][data-variant=rune-legendary] { --accent:#ffe4a0; --rune-line:#d4a45e; }
+.master-card[data-rune-presentation] .mc-heading { min-height:60px; gap:2px; align-content:center; }
+.master-card[data-rune-presentation] .mc-category { text-transform:uppercase; font-weight:700; font-size:17px; color:var(--accent); }
+.master-card[data-rune-presentation] .mc-name { font:700 27px/1.1 RdaCardPixel,monospace; color:#f0dfc0; text-align:center; text-wrap:balance; margin:0; }
+.master-card[data-rune-presentation] .mc-art {
+  height:256px; min-height:256px; flex:none; position:relative; isolation:isolate;
+  background:#100d15; border: 0 solid transparent;
+  border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 11px stretch;
+}
+.master-card[data-rune-presentation] .mc-illustration { position:relative; z-index:1; width:256px; height:256px; image-rendering:pixelated; }
+.master-card[data-rune-presentation] .mc-pedestal { display:none; }
+.master-card[data-rune-presentation] .mc-mark { z-index:3; }
+.master-card[data-rune-presentation] .mc-rune-slot {
+  margin:0; color:var(--accent); background:#100d15; border:1px solid var(--rune-line);
+  text-align:center; padding:3px; font:700 16px/1.05 RdaCardPixel,monospace;
+}
+.master-card[data-rune-presentation] .mc-body { display:flex; flex:1; gap:5px; min-height:0; padding:0; }
+.master-card[data-rune-presentation] .mc-body::before { display:none; }
+.master-card[data-rune-presentation] .mc-copy { display:flex; flex:1; padding:5px 0; align-items:center; justify-content:center; }
+.master-card[data-rune-presentation] .mc-description { font-size:17px; line-height:1.26; text-align:left; margin:0; }
+.master-card[data-rune-presentation] .mc-description-short { text-align:center; }
+.mc-rune-value { color:var(--accent); font-weight:700; }
+.mc-rune-compat { border-top:1px solid var(--rune-line); padding-top:5px; text-align:center; flex:none; display:grid; gap:3px; }
+.mc-rune-compat :is(p,strong,small) { margin:0; }
+.mc-rune-compat-label { color:var(--accent); font-size:14px; font-weight:700; }
+.mc-rune-requirements { font-size:14px; line-height:1.2; color:#c9b8a4; }
+.mc-rune-destination { display:grid; grid-template-columns:48px minmax(0,max-content); grid-template-rows:auto auto; align-items:center; justify-content:center; text-align:left; gap:0 7px; padding:3px 6px; background:#100d15; }
+.mc-rune-spell { width:48px; height:48px; object-fit:contain; image-rendering:pixelated; }
+.mc-rune-destination .mc-rune-spell { grid-row:1/3; }
+.mc-rune-spell-name { font-size:17px; align-self:end; line-height:1.1; }
+.mc-rune-class { font-size:13px; color:#c9b8a4; align-self:start; }
+.mc-rune-count { font-size:13px; color:#c9b8a4; line-height:1.1; }
+.mc-rune-targets { display:flex; gap:3px; flex-wrap:wrap; justify-content:center; }
+.mc-rune-target { width:52px; flex:none; display:flex; flex-direction:column; align-items:center; gap:1px; background:#100d15; padding:2px; }
+.mc-rune-target .mc-rune-spell { width:24px; height:24px; }
+.mc-rune-target-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.mc-rune-target-status { font-size:11px; color:var(--accent); white-space:nowrap; }
+.mc-rune-targets:has(> .mc-rune-target:only-child) .mc-rune-target { width:auto; flex-direction:row; gap:5px; padding:2px 6px; }
+.mc-rune-targets:has(> .mc-rune-target:only-child) .mc-rune-target-name { position:static; width:auto; height:auto; clip-path:none; font-size:13px; }
+.master-card[data-rune-presentation] .mc-copy:focus-visible { outline:2px dashed var(--accent); outline-offset:1px; }
+.master-card[data-rune-presentation] .mc-footer { display:grid; padding:0; gap:3px; justify-items:stretch; }
+.master-card[data-rune-presentation] :is(.mc-state,.mc-state-reason) { font-size:13px; }
+:is(.master-card[data-rune-presentation],#app .master-card[data-rune-presentation]) .mc-action {
+  min-height:43px; border:12px solid transparent; border-image:url('/ui/art-ui-02-1/principal-normal.png') 6 fill / 12px stretch;
+  background:transparent; color:#ffe4b2; font:700 19px/1.1 RdaCardPixel,monospace; padding:2px 8px; box-shadow:none;
+}
+:is(.master-card[data-rune-presentation],#app .master-card[data-rune-presentation]) .mc-action:hover:not([aria-disabled=true]) { border-image-source:url('/ui/art-ui-02-1/principal-hover.png'); }
+:is(.master-card[data-rune-presentation],#app .master-card[data-rune-presentation]) .mc-action[aria-pressed=true] { border-image-source:url('/ui/art-ui-02-1/principal-selected.png'); }
+:is(.master-card[data-rune-presentation],#app .master-card[data-rune-presentation]) .mc-action[aria-disabled=true] { border-image-source:url('/ui/art-ui-02-1/principal-disabled.png'); color:#c5b8a9; }
+.master-card[data-rune-presentation][data-state=selected] { outline:2px solid var(--accent); }
+.master-card[data-rune-presentation][data-state=normal]:hover { outline:2px solid var(--accent); }
+.master-card[data-rune-presentation][data-state=locked] .mc-art { opacity:.82; }

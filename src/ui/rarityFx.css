@@ -1,0 +1,60 @@
+/* Luz discreta, sin desenfoques ni partículas suavizadas. Se anima solo el ornamento. */
+[data-fx-rarity=rare] { --fx-light:#83e3d8; --fx-alt:#a18bd5; --fx-dark:#24505a; --fx-duration:500ms; --fx-opacity:.76; }
+[data-fx-rarity=legendary] { --fx-light:#ffe4a0; --fx-alt:#e5a94f; --fx-dark:#795532; --fx-duration:900ms; --fx-opacity:1; }
+[data-fx-rarity=common] { --fx-duration:200ms; }
+[data-fx-rarity] .rarity-fx { position:absolute; inset:0; overflow:hidden; pointer-events:none; isolation:isolate; }
+[data-fx-rarity] .rarity-aura {
+  position:absolute; inset:8px; border:2px solid var(--fx-dark);
+  clip-path:polygon(0 16px,16px 16px,16px 0,calc(100% - 16px) 0,calc(100% - 16px) 16px,100% 16px,100% calc(100% - 16px),calc(100% - 16px) calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,16px calc(100% - 16px),0 calc(100% - 16px));
+  box-shadow:inset 0 0 0 2px var(--fx-dark); animation:rarityPulse 4.8s ease-in-out infinite;
+}
+[data-fx-rarity=legendary] .rarity-aura { border-color:var(--fx-light); box-shadow:inset 0 0 0 3px var(--fx-dark); animation-duration:3.9s; }
+[data-fx-rarity] .rarity-aura::before {
+  content:''; position:absolute; inset:6px;
+  border:2px solid var(--fx-dark);
+  clip-path:polygon(0 0,25% 0,25% 2px,2px 2px,2px 25%,0 25%,0 75%,2px 75%,2px calc(100% - 2px),25% calc(100% - 2px),25% 100%,75% 100%,75% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 75%,100% 75%,100% 25%,calc(100% - 2px) 25%,calc(100% - 2px) 2px,75% 2px,75% 0);
+}
+[data-fx-rarity=legendary] .rarity-aura::before { border-color:#e5a94f; inset:8px; }
+.rarity-pixel {
+  position:absolute; left:var(--x); top:var(--y); width:var(--size); height:var(--size); background:var(--fx-light);
+  box-shadow:2px 2px var(--fx-dark); opacity:0;
+  animation:rarityDrift var(--period) var(--delay) steps(24,end) infinite;
+}
+.rarity-pixel.rarity-alt { background:var(--fx-alt); }
+.rarity-ornaments { position:absolute; inset:7px; pointer-events:none; z-index:2; }
+.rarity-ornaments i {
+  position:absolute; width:4px; height:4px; background:var(--fx-light);
+  box-shadow:-4px 0 var(--fx-dark),4px 0 var(--fx-dark),0 -4px var(--fx-dark),0 4px var(--fx-dark);
+  opacity:.25; animation:rarityGlint 5s ease-in-out infinite;
+}
+.rarity-ornaments i:nth-child(1) { top:0; left:0; }
+.rarity-ornaments i:nth-child(2) { top:0; right:0; animation-delay:1.2s; }
+.rarity-ornaments i:nth-child(3) { bottom:0; left:0; animation-delay:2.4s; }
+.rarity-ornaments i:nth-child(4) { bottom:0; right:0; animation-delay:3.6s; }
+[data-fx-rarity]:is(:hover,[data-state=selected]) .rarity-fx { filter:none; --fx-opacity:1; }
+[data-fx-rarity]:is(:hover,[data-state=selected]) .rarity-aura { border-color:var(--fx-light); }
+[data-fx-rarity=legendary]:is(:hover,[data-state=selected]) .rarity-aura { box-shadow:inset 0 0 0 4px #d4a45e; }
+[data-fx-rarity=legendary]:is(:hover,[data-state=selected]) .rarity-pixel { background:#fff4c7; }
+[data-fx-reveal=true] .mc-art::after {
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:1;
+  border:4px solid var(--fx-light,#c6b7b2); opacity:0; animation:rarityReveal var(--fx-duration) steps(12,end) both;
+}
+[data-fx-rarity=common][data-fx-reveal=true] .mc-art::after { animation-name:rarityCommonReveal; }
+[data-fx-rarity=legendary][data-fx-reveal=true] .mc-art::after { box-shadow:inset 0 0 0 4px #795532; }
+@keyframes rarityDrift {
+  0%,100% { transform:translateY(12px); opacity:0; }
+  20%,65% { opacity:var(--fx-opacity); }
+  90% { transform:translateY(-56px); opacity:0; }
+}
+@keyframes rarityPulse { 0%,100% { opacity:.28; } 50% { opacity:var(--fx-opacity); } }
+@keyframes rarityGlint { 0%,70%,100% { opacity:.2; } 85% { opacity:var(--fx-opacity); } }
+@keyframes rarityReveal { 0% { opacity:0; clip-path:inset(48%); } 25% { opacity:1; } 70% { clip-path:inset(0); opacity:.65; } 100% { opacity:0; } }
+@keyframes rarityCommonReveal { 0% { opacity:.65; } 100% { opacity:0; } }
+[data-fx-rarity]:not([data-fx-visible=true]) :is(.rarity-pixel,.rarity-aura,.rarity-ornaments i),
+:root[data-fx-paused] :is(.rarity-pixel,.rarity-aura,.rarity-ornaments i),
+[data-fx-reveal=true]:not([data-fx-visible=true]) .mc-art::after,
+:root[data-fx-paused] [data-fx-reveal=true] .mc-art::after { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce) {
+  [data-fx-rarity] :is(.rarity-pixel,.rarity-aura,.rarity-ornaments i),[data-fx-reveal=true] .mc-art::after { animation:none!important; }
+  [data-fx-rarity] .rarity-pixel { opacity:0; }
+}

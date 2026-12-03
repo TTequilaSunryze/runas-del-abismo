@@ -11,6 +11,8 @@ import { offerKey2, rejectGold } from '../game/runes2Loot';
 import { esc, mine, tip, ui } from './ctx';
 import { spellIcon, spellTip } from './icons';
 import { spellEffects, spellRows, spellSummary } from './spellicons';
+import { runeMasterCard } from './runeMasterCard';
+import './runeRewardArt.css';
 
 const runeArt = (r: Rune2Def): string => `<img class="rune-art" src="${import.meta.env.BASE_URL}icons/runes2/${r.id}.png" alt="">`;
 
@@ -100,44 +102,60 @@ function compare(h: HeroSave, pick: Rune2Def, spellId: string): string {
     ${old ? `<p class="r2loss bad"><strong>Al sustituir se pierde ${esc(old.name)}</strong> · ${esc(old.text)}</p>` : ''}`;
 }
 
-/**
- * Mantiene las cartas, la elección de destinatario y la comparación en la misma pantalla. La fila de selección
- * (runa · habilidades destinatarias · tipo) y la comparación se pintan siempre (aunque vayan vacías) para que el panel tenga la misma forma con
- * cualquier runa elegida y no salte: el tamaño fijo lo pone runes2.css.
- */
+let visibleOffer = '';
+let revealedOffer = '';
+
+/** Dos pasos visuales, una sola oferta: elegir y comparar antes de enviar el engarce. */
 export function runeOfferRow2(run: RunState, modal = false): string {
   const h = mine(run), o = h?.runeOffers?.[0];
   if (!h || !o || o.sys !== 2) return '';
   const key = offerKey2(o, h.runeOffers!.length);
   const skills = runeSkills(h);
   const compatible = (r: Rune2Def) => skills.filter(sk => !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id], true));
-  if (ui.r2key !== key) {
+  const identity = [run.code, h.owner, key].join('|');
+  if (visibleOffer !== identity) {
+    visibleOffer = identity;
     ui.r2key = key;
-    ui.r2pick = o.runes.findIndex(id => RUNES2[id] && compatible(RUNES2[id]!).length > 0);
+    ui.r2pick = -1;
     ui.r2target = '';
   }
   const pick = RUNES2[o.runes[ui.r2pick] ?? ''];
   const targets = pick ? compatible(pick) : [];
+  if (pick && !targets.length) { ui.r2pick = -1; ui.r2target = ''; }
   if (!targets.some(sk => sk.id === ui.r2target)) ui.r2target = targets[0]?.id ?? '';
-  const cards = o.runes.map((id, i) => {
-    const r = RUNES2[id];
-    if (!r) return '';
-    const matching = compatible(r);
-    return `<button class="raw lootcard runecard rr${RARITY2_CSS[r.rarity]}" data-act="r2pick" data-id="${i}" aria-pressed="${ui.r2pick === i}" ${matching.length ? '' : 'disabled'}>
-      <span class="r2eyebrow">${RARITY2_NAME[r.rarity]}</span>${runeArt(r)}<strong>${esc(r.name)}</strong>
-      <span class="r2-target-name">${matching.length === 1 ? esc(matching[0]!.def.name) : matching.length ? `${matching.length} habilidades compatibles` : 'Sin habilidades compatibles'}</span><span>${esc(r.text)}</span></button>`;
-  }).join('');
-  const body = `<section class="panel loot runeoffer r2offer r2workbench ${modal ? 'wide' : ''}">
-    <header><h2>El despertar de las runas</h2><p>${o.src === 'start' ? 'Selecciona la primera runa de tu expedición' : esc(SOURCE_NAME[o.src])}</p></header>
-    <div class="r2choices">${cards}</div>
-    <div class="r2selection"><strong>${pick ? esc(pick.name) : ''}</strong>
-      <div class="r2targets" aria-label="Habilidad destinataria">${targets.length > 1 ? targets.map(sk => `<button data-act="r2target" data-id="${esc(sk.id)}" aria-pressed="${ui.r2target === sk.id}">${esc(sk.def.name)}</button>`).join('') : ''}</div>
-      <span>${pick ? `${CATEGORY_NAME[pick.category]} · ${FAMILY_NAME[pick.family]} · ${SLOT_NAME2[pick.slot]}` : ''}</span></div>
-    <div class="r2stage">${pick && ui.r2target ? compare(h, pick, ui.r2target) : ''}</div>
-    <footer><button class="raw pri" data-act="r2confirm" data-id="${esc(key)}" ${pick && ui.r2target ? '' : 'disabled'}>Engarzar runa</button>
-      ${initialRunePending(run).includes(h) ? '' : `<button class="raw r2reject" data-act="r2skip" data-id="${esc(key)}">Rechazar recompensa · +${rejectGold(run.zone)} oro</button>`}</footer>
+  const reject = initialRunePending(run).includes(h) ? '' : `<button class="raw r2reject" data-act="r2skip" data-id="${esc(key)}">Rechazar recompensa · +${rejectGold(run.zone)} oro</button>`;
+  const engraving = pick && targets.length > 0;
+  const cards = o.runes.map((id,i) => RUNES2[id] ? `<div data-rune-card-option="${i}"></div>` : '').join('');
+  const body = `<section class="panel loot runeoffer r2offer r2workbench r2artoffer ${engraving ? 'r2artengrave' : 'r2artchoose'} ${modal ? 'wide' : ''}">
+    <header><h2>${engraving ? 'Engarce de la runa' : 'Recompensa rúnica'}</h2><p>${engraving ? 'Elige la habilidad destinataria y revisa el resultado antes de confirmar.' : `Selecciona una runa para potenciar a ${esc(h.name)}. · ${o.src === 'start' ? 'Primera runa de la expedición' : esc(SOURCE_NAME[o.src])}`}</p></header>
+    ${engraving ? `<div class="r2selection"><strong>${esc(pick.name)} · ${SLOT_NAME2[pick.slot]}</strong>
+      <div class="r2targets" aria-label="Habilidad destinataria">${targets.map(sk => `<button data-act="r2target" data-id="${esc(sk.id)}" aria-pressed="${ui.r2target === sk.id}">${esc(sk.def.name)}</button>`).join('')}</div>
+      <span>${CATEGORY_NAME[pick.category]}</span></div>
+    <div class="r2stage">${ui.r2target ? compare(h,pick,ui.r2target) : ''}</div>
+    <footer class="r2artactions"><button class="raw" data-act="r2back">Volver a las cartas</button><button class="raw pri" data-act="r2confirm" data-id="${esc(key)}" ${ui.r2target ? '' : 'disabled'}>Engarzar runa</button>${reject}</footer>`
+    : `<div class="r2choices" data-rune-count="${o.runes.length}">${cards}</div><footer class="r2artactions"><span>Selecciona una runa para continuar con el engarce.</span>${reject}</footer>`}
   </section>`;
-  return modal ? `<div class="modal runemodal">${body}</div>` : body;
+  return modal || o.src === 'start' ? `<div class="modal runemodal">${body}</div>` : body;
+}
+
+/** Conserva los eventos delegados originales; cada carta solo representa el índice de oferta. */
+export function mountRuneRewards(run: RunState): void {
+  const h = mine(run), o = h?.runeOffers?.[0];
+  if (!h || !o || o.sys !== 2) { visibleOffer = ''; revealedOffer = ''; return; }
+  const placeholders = ui.root.querySelectorAll<HTMLElement>('[data-rune-card-option]');
+  if (!placeholders.length) return;
+  const reveal = revealedOffer !== visibleOffer;
+  const skills = runeSkills(h).map(sk => ({ ...sk, cls:h.cls, slots:h.skillRunes?.[sk.id] }));
+  for (const placeholder of placeholders) {
+    const index = Number(placeholder.dataset.runeCardOption), r = RUNES2[o.runes[index] ?? ''];
+    if (!r) continue;
+    const view = runeMasterCard(r,{skills,reveal},()=>{});
+    const button = view.element.querySelector<HTMLButtonElement>('.mc-action')!;
+    if (button.getAttribute('aria-disabled') === 'true') button.disabled = true;
+    else { button.dataset.act = 'r2pick'; button.dataset.id = String(index); }
+    placeholder.replaceWith(view.element);
+  }
+  revealedOffer = visibleOffer;
 }
 
 export function rune2Target(run: RunState, spellId: string): boolean {

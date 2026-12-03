@@ -1,0 +1,59 @@
+/* ART.UI.08.3. Sólo ofrecimientos; no afecta al Grimorio ni a la tienda. */
+#app .panel.r2artoffer {
+  zoom:1; width:min(1224px,100%); max-width:none; height:auto; max-height:none;
+  display:flex; flex-direction:column; gap:9px; overflow:visible; margin:0 auto;
+  box-sizing:border-box; padding:16px 21px; border:0 solid transparent;
+  border-image:url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 24px stretch;
+  background:#15121c; color:#f0dfc0; font:500 16px/1.2 RdaCardPixel,monospace;
+}
+#app .r2artoffer > header { padding:0 0 12px; position:relative; border-bottom:1px solid #795532; background:url('/ui/recompensas-hechizos/separador.png') center bottom / 42px 10px no-repeat; }
+#app .r2artoffer > header h2 { margin:0; color:#ffe4b2; font:700 29px/1.1 RdaCardPixel,monospace; }
+#app .r2artoffer > header p { margin:4px 0 0; color:#c9b8a4; font:500 15px/1.1 RdaCardPixel,monospace; }
+#app .r2artchoose .r2choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:stretch; flex:1; height:auto; }
+#app .r2artchoose .r2choices[data-rune-count="1"] { grid-template-columns:minmax(0,390px); justify-content:center; }
+#app .r2artchoose .r2choices[data-rune-count="2"] { grid-template-columns:repeat(2,minmax(0,390px)); justify-content:center; }
+#app .r2artoffer .master-card { min-width:0; }
+#app .r2artoffer .master-card .mc-footer { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; justify-content:stretch; justify-items:stretch; padding:0; }
+#app .r2artoffer .master-card .mc-action { width:100%; }
+#app .r2artoffer > .r2artactions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 18px; padding:0; color:#c9b8a4; font-size:14px; }
+#app .r2artoffer > .r2artactions button, #app .r2artoffer .r2targets button {
+  border:12px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 12px stretch;
+  background:transparent; color:#f0dfc0; padding:2px 9px; font:700 15px/1.1 RdaCardPixel,monospace;
+  height:auto; min-height:36px;
+}
+#app .r2artoffer > .r2artactions button.pri { border-image-source:url('/ui/art-ui-02-1/principal-normal.png'); color:#ffe4b2; }
+#app .r2artoffer .r2targets button[aria-pressed=true] { border-image-source:url('/ui/art-ui-02-1/principal-selected.png'); color:#ffe4b2; }
+#app .r2artoffer .r2targets button:hover, #app .r2artoffer > .r2artactions button:hover { border-image-source:url('/ui/art-ui-02-1/principal-hover.png'); }
+#app .r2artoffer .r2targets button:focus-visible, #app .r2artoffer > .r2artactions button:focus-visible { outline:2px solid #ffe4a0; }
+#app .r2artoffer.r2artengrave { width:min(1100px,100%); min-height:440px; }
+#app .r2artengrave .r2selection { height:auto; min-height:42px; display:flex; flex-wrap:wrap; overflow:visible; margin:0; }
+#app .r2artengrave .r2selection .r2targets { flex:1; flex-wrap:wrap; overflow:visible; }
+#app .r2artengrave .r2stage { flex:0 0 auto; min-height:0; overflow:visible; }
+#app .r2artengrave .r2previews { flex:0 0 auto; grid-template-rows:auto; }
+#app .r2artengrave .r2preview { overflow:visible; min-height:250px; border:0 solid transparent; border-image:url('/ui/art-ui-02-1/marco-secundario.png') 11 fill / 12px stretch; padding:15px; }
+#app .r2artengrave .r2preview :is(.r2stat-list,p,.r2rules) { font-family:RdaCardPixel,monospace; font-size:15px; }
+#app .r2artengrave .r2preview .r2rules { top:15px; right:15px; }
+#app .r2artengrave .r2preview .r2rules[open] { inset:12px; padding:10px; }
+#app .r2artengrave .r2preview h3 { font:700 19px/1.1 RdaCardPixel,monospace; }
+#app .r2artengrave .r2eyebrow { font-size:14px; }
+body .rewardstage-inner:has(> .r2artoffer) { width:min(1248px,100%); overflow:visible; }
+@media(max-height:780px) {
+  #app .panel.r2artoffer { gap:5px; padding:10px 16px; }
+  #app .panel.r2artchoose { height:min(696px,calc(100dvh - 24px)); max-height:calc(100dvh - 24px); }
+  #app .r2artchoose .r2choices { min-height:0; grid-template-rows:minmax(0,1fr); flex:1 1 0; }
+  #app .r2artoffer > header { padding-bottom:6px; }
+  #app .r2artoffer > header h2 { font-size:26px; }
+  #app .r2artchoose .master-card { padding:22px 20px 12px; gap:2px; }
+  #app .r2artchoose .master-card .mc-heading { min-height:39px; }
+  #app .r2artchoose .master-card .mc-name { font-size:25px; }
+  #app .r2artchoose .master-card .mc-category { font-size:15px; }
+  #app .r2artchoose .master-card .mc-art { height:256px; min-height:256px; }
+  #app .r2artchoose .master-card .mc-copy { padding:0; flex:1 1 auto; min-height:0; overflow:auto; display:block; scrollbar-width:thin; scrollbar-color:#795532 #15121c; }
+  #app .r2artchoose .master-card .mc-copy:has(.mc-description-short) { align-content:safe center; }
+  #app .r2artchoose .master-card .mc-description { font-size:16px; line-height:1.2; }
+  #app .r2artchoose .master-card .mc-rune-compat { padding-top:3px; gap:2px; }
+  #app .r2artchoose .master-card .mc-rune-requirements { font-size:13px; line-height:1.15; }
+  #app .r2artchoose .master-card .mc-rune-destination { padding:0 4px; }
+  #app .r2artchoose .master-card .mc-action { min-height:40px; }
+  #app .r2artchoose > .r2artactions button { min-height:32px; padding:0 6px; }
+}

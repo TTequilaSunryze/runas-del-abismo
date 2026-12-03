@@ -1,0 +1,736 @@
+{
+  "info": {
+    "total": 90,
+    "legendary": 27,
+    "exclusive": 24,
+    "specialized": 3,
+    "tf": true,
+    "distinct": [
+      "r2_supernova",
+      "r2_t_supernova"
+    ],
+    "exclusiveCorrect": true
+  },
+  "inv": [
+    {
+      "id": "r2_verdugo",
+      "description": "Eliminar a un enemigo con esta habilidad recupera 1 PA (una vez por turno).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_verdugo.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_persecucion",
+      "description": "Eliminar a un enemigo con esta habilidad recupera 2 PM (una vez por turno).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_persecucion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_sacrificio",
+      "description": "Cuesta 1 PA menos (mínimo 1) a cambio de 4 de vida.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_sacrificio.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_ruptura",
+      "description": "Si rompe el escudo del objetivo, queda Vulnerable 1 turno.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_ruptura.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_expansion",
+      "description": "+1 de área.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_expansion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_persistencia",
+      "description": "Los estados que aplica duran 1 turno más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_persistencia.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_repulsion",
+      "description": "Empuja 1 casilla más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_repulsion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_presteza",
+      "description": "+1 de alcance máximo.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_presteza.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_penetracion",
+      "description": "Ignora 3 de armadura.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_penetracion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_balsamo",
+      "description": "Cura un 35% más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_balsamo.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_brasa",
+      "description": "El daño pasa a ser de fuego y aplica Quemadura (2 turnos).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_brasa.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_fragmentacion",
+      "description": "El golpe salta a otro enemigo a 2 casillas al 50%.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_fragmentacion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_perforacion",
+      "description": "El proyectil atraviesa al enemigo de detrás (70%) e ignora 2 de armadura.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_perforacion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_reflejo",
+      "description": "El escudo también da Baluarte prismático (2 turnos: devuelve parte del daño) y es un 20% mayor.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_reflejo.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_contagio",
+      "description": "Al rematar, los estados negativos del objetivo saltan a los enemigos pegados.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_contagio.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_metralla",
+      "description": "El golpe rebota a 2 enemigos más (a 3 casillas) al 60%.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_metralla.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_supernova",
+      "description": "El golpe a un objetivo estalla en un área cuadrada (radio 1) a daño completo. +1 PA.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_supernova.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_persistencia",
+      "description": "Tus nodos duran 1 turno propio más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_persistencia.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_volatil",
+      "description": "Cuando uno de tus nodos desaparece, hace 12 de daño a los enemigos pegados a él.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_volatil.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_espacial",
+      "description": "Reposiciona gratuitamente hasta 2 nodos por turno.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_espacial.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_penetracion",
+      "description": "Lanza conductora ignora 2 de armadura (también en la red).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_penetracion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_resonancia",
+      "description": "La activación de red alcanza también a los enemigos pegados a los conductores y nodos.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_resonancia.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_doblepulso",
+      "description": "La activación de red se repite al 50% sobre los mismos enemigos.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_doblepulso.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_refugio",
+      "description": "Bastión también quita un estado negativo a cada protegido.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_refugio.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_protectora",
+      "description": "El primer aliado que cruza cada uno de tus conductores en la ronda recibe 4 de escudo.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_protectora.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_a_fortaleza",
+      "description": "El 25% del daño que absorben tus escudos de Bastión potencia tu siguiente Lanza conductora (máx. +6).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_a_fortaleza.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_persistencia",
+      "description": "Las esferas de Pulso astral duran 1 turno propio más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_persistencia.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_orbita",
+      "description": "La esfera aparece pegada a ti, del lado del objetivo, y te da 4 de escudo.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_orbita.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_gemela",
+      "description": "Pulso astral genera dos esferas (en casillas distintas).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_gemela.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_aceleracion",
+      "description": "Impulso cinético recorre 2 casillas más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_aceleracion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_rebote",
+      "description": "La esfera rebota hasta dos veces en paredes y obstáculos y recorre siempre toda su distancia.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_rebote.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_refraccion",
+      "description": "Al detenerse sin chocar, la esfera lanza dos rayos perpendiculares (12 de daño al primer enemigo de cada lado, hasta 3 casillas).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_refraccion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_gravedad",
+      "description": "Colapso gravitatorio atrae desde 1 casilla más lejos.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_gravedad.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_singularidad",
+      "description": "La esfera no se consume: atrae una casilla a tus otras esferas a 3 o menos (si chocan con ella, estallan).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_singularidad.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_t_supernova",
+      "description": "Tras el Colapso, tus esferas a 2 casillas o menos estallan (24 de daño alrededor; máx. dos explosiones por enemigo).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_t_supernova.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_filo",
+      "description": "Aumenta el alcance en una casilla.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_filo.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_herida",
+      "description": "Aplica Sangrado durante dos turnos.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_herida.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_doble",
+      "description": "Alcanza también la casilla detrás del objetivo.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_doble.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_persistencia",
+      "description": "Las sombras duran un turno más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_persistencia.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_espejismo",
+      "description": "La primera sombra del combate es un señuelo.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_espejismo.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_legion",
+      "description": "Puedes mantener cuatro sombras.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_legion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_veloz",
+      "description": "Ganas 1 PM si activas al menos dos sombras.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_veloz.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_residual",
+      "description": "Conserva vacía la primera sombra activada.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_residual.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_s_noche",
+      "description": "Conserva las sombras que no alcanzan enemigos.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_s_noche.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_colmillo",
+      "description": "Ignora dos puntos adicionales de armadura.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_colmillo.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_carniceria",
+      "description": "Con Brazos, aplica Sangrado durante dos turnos.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_carniceria.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_devoradora",
+      "description": "El primer remate por turno genera un golpe secundario al 50%.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_devoradora.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_tendones",
+      "description": "Aumenta el alcance en una casilla.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_tendones.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_arrolladora",
+      "description": "Empuja a los enemigos alcanzados a una casilla lateral libre.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_arrolladora.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_depredador",
+      "description": "Con Piernas, la primera Embestida que remata devuelve sus PA.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_depredador.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_adaptativa",
+      "description": "Reduce en dos PV el coste de Sacrificio.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_adaptativa.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_corrupta",
+      "description": "Recupera dos PV al inicio de los próximos dos turnos.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_corrupta.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_b_aberrante",
+      "description": "Permite un segundo nivel de mutación por región.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_b_aberrante.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_extendida",
+      "description": "+1 de alcance.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_extendida.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_compartida",
+      "description": "Marca también al enemigo elegible más cercano.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_compartida.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_exorcismo",
+      "description": "La primera Cadena permite extraer sin marca.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_exorcismo.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_pura",
+      "description": "+2 al efecto principal del alma.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_pura.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_transmutacion",
+      "description": "Convierte un alma en otro tipo una vez por turno.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_transmutacion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_gemela",
+      "description": "Aplica la mitad del efecto a otro objetivo compatible.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_gemela.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_extensa",
+      "description": "También alcanza las diagonales adyacentes.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_extensa.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_voraz",
+      "description": "Golpea con más daño a los marcados.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_voraz.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_k2_procesion",
+      "description": "Al extraer, da 4 de escudo a aliados adyacentes.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_k2_procesion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_aerodinamica",
+      "description": "+1 de alcance.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_aerodinamica.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_inercia",
+      "description": "Reduce la pérdida de daño entre impactos.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_inercia.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_infinita",
+      "description": "Elimina el límite de objetivos de la trayectoria.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_infinita.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_preciso",
+      "description": "+2 de distancia total.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_preciso.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_doble",
+      "description": "Permite chocar con una segunda superficie.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_doble.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_fragmentacion",
+      "description": "Bifurca la flecha tras rebotar. Cada rama hace el 70%.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_fragmentacion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_vigilancia",
+      "description": "+1 de longitud máxima.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_vigilancia.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_cepo",
+      "description": "La interceptación reduce 2 PM.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_cepo.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_r2_prohibida",
+      "description": "La línea intercepta hasta tres enemigos diferentes.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_r2_prohibida.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_brasa",
+      "description": "+1 turno de Quemadura.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_brasa.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_espectral",
+      "description": "Al morir el objetivo quemado, la llama se propaga una vez.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_espectral.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_incendio",
+      "description": "La primera Quemadura del turno alcanza también a enemigos adyacentes.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_incendio.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_foco",
+      "description": "Combustión y Ruptura infligen 2 de daño adicional.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_foco.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_amplificada",
+      "description": "Conserva una versión del estado original por 1 turno. No puede volver a transmutarse.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_amplificada.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_fragmento",
+      "description": "Permite transmutar hasta dos estados distintos del mismo enemigo en un lanzamiento.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_fragmento.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_ligero",
+      "description": "+1 de alcance.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_ligero.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_onda",
+      "description": "Ralentiza también a los enemigos adyacentes a la casilla de origen.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_onda.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_z2_estela",
+      "description": "La primera transmutación exitosa tras Paso kitsune habilita un paso gratuito de una casilla este turno.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_z2_estela.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_perforante",
+      "description": "Disparo arcano ignora 2 de armadura más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_perforante.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_propulsora",
+      "description": "Después de disparar, retrocedes una casilla si está libre.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_propulsora.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_replica",
+      "description": "El primer disparo elemental de cada turno da un segundo impacto con el 50% del daño (sin otra bala ni otra Réplica).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_replica.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_reserva",
+      "description": "El tambor tiene una ranura más.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_reserva.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_tactica",
+      "description": "Al recargar puedes sustituir una bala del tambor por la primera que elijas (también con el tambor lleno).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_tactica.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_pura",
+      "description": "La primera recarga de cada combate genera una bala más (sin pasar de la capacidad).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_pura.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_catalizador",
+      "description": "Las fusiones ignoran 2 de armadura.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_catalizador.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_residual",
+      "description": "La fusión devuelve al tambor una de las balas consumidas (una vez por turno).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_residual.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_p_trifusion",
+      "description": "Si las tres primeras balas son distintas, la fusión las consume y desata el Cataclismo elemental (44 de daño en área, quema, -1 PM y propaga daño).",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_p_trifusion.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    },
+    {
+      "id": "r2_eco",
+      "description": "Al empezar tu siguiente turno, la habilidad vuelve a golpear la misma casilla y su área al 50%.",
+      "src": "http://127.0.0.1:5183/icons/runes2/r2_eco.png",
+      "native": 128,
+      "width": 256,
+      "overflow": false
+    }
+  ]
+}
