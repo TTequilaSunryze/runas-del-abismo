@@ -1,9 +1,9 @@
 /** Adaptador de la Cámara de recompensas al RunState. Sólo presentación; las acciones siguen delegadas a app.ts. */
 import { rewardStage } from './rewardStage';
 import { masterCard } from './masterCard';
-import { advanceBar, EVOLUTION_ART, itemHtml, modernRewardKind, swapPanel } from './panels';
+import { advanceBar, itemHtml, modernRewardKind, swapPanel } from './panels';
 import { runeOfferRow2 } from './runes2';
-import { EVOLUTIONS, EVOLUTIONS_PER_RUN } from '../core/evolutions';
+import { EVOLUTIONS_PER_RUN } from '../core/evolutions';
 import { CLASSES } from '../core/classes/classes';
 import { RELIC_EVENTS } from '../content/relics';
 import { initialRunePending, pendingOf, type RunState } from '../game/run';
@@ -55,7 +55,7 @@ function reportDetails(run:RunState) {
   const loot=node('ul','');
   for(const entry of r.loot.filter(l=>!h||l.owner===h.owner)) loot.append(node('li','',`${entry.name}: ${entry.text}`));
   for(const entry of r.items.filter(i=>!h||i.owner===h.owner)) { const li=node('li',''); li.innerHTML=itemHtml(entry.item,true); loot.append(li); }
-  sheet.append(loot,node('h3','','Daño del grupo'));
+  sheet.append(loot,node('h3','',`Daño del grupo · ${r.damage.reduce((sum,hero)=>sum+hero.dmg,0)}`));
   for(const hero of r.damage)sheet.append(node('p','',`${hero.name}: ${hero.dmg} de daño`));
   showDetails('Resumen del combate',sheet,'Cerrar resumen');
 }
@@ -76,6 +76,7 @@ export function mountRewardChamber(run:RunState):void {
   let title='',subtitle='',status='';
   let cards:HTMLElement[]=[], footerControls:HTMLElement[]=[];
   const pending=h?pendingOf(run,h):[];
+  const ownStash=!!h&&(run.stash??[]).some(it=>!it.owner||it.owner===h.owner);
   const groupStatus=()=>run.heroes.filter(x=>x.owner!==h?.owner).map(x=>`${x.name}: ${pendingOf(run,x).length?'eligiendo':'elección resuelta'}`).join(' · ');
   const origin=run.room?.kind==='shrine'?'Santuario':run.room?.kind==='blessing'?'Sala de recompensas':postCombat?report?.kind==='boss'?'Jefe':report?.kind==='elite'?'Élite':'Victoria':'Expedición';
   if(kind==='rune'&&h){
@@ -91,17 +92,19 @@ export function mountRewardChamber(run:RunState):void {
   }else if(kind==='spell'&&h){
     title='Recompensa de hechizos';subtitle=`${origin} · ${CLASSES[h.cls].name}`;
     const swap=ui.swapPick>=0?swapPanel(h):'';
-    if(swap){title='Sustituir habilidad';cards=[markup(swap)];status='Revisa las mejoras y runas que se perderían antes de confirmar.';}
+    if(swap){
+      title='Sustituir habilidad';const panel=markup(swap);const cancel=panel.querySelector<HTMLButtonElement>('[data-act=swapcancel]');
+      if(cancel){cancel.classList.add('rs-button');footerControls.push(cancel);}
+      cards=[panel];status='Revisa las mejoras y runas que se perderían antes de confirmar.';
+    }
     else{
       cards=h.bossOffer!.map((_,i)=>{const el=node('div','');el.dataset.masterSpellOption=String(i);return el;});
       status=groupStatus()||`${h.bossOffer!.length} opciones · Elige una recompensa`;
     }
   }else if(kind==='evolution'&&h){
     title=`Evolución de ${CLASSES[h.cls].name}`;subtitle=`${origin} · ${(h.evolutions??[]).length}/${EVOLUTIONS_PER_RUN} adquiridas`;
-    cards=h.evoOffer!.map((id,i)=>{
-      const e=EVOLUTIONS[id]!;
-      return bindCard({id,name:e.name,variant:'evolution',category:`Evolución · ${CLASSES[h.cls].name}`,art:asset(`${EVOLUTION_ART[id]??'icons/runa_cristal'}.png`),artNative:96,description:e.text,detail:'No ocupa engarces · dura toda la expedición',actionLabel:'Evolucionar'},'evolve',String(i));
-    });status=groupStatus()||'Elige una evolución para el resto de la expedición.';
+    cards=h.evoOffer!.map((_,i)=>{const el=node('div','');el.dataset.masterEvolutionOption=String(i);return el;});
+    status=groupStatus()||'Elige una evolución para el resto de la expedición. No ocupa engarces.';
   }else if(relic){
     title=relic.title;subtitle='Reliquia colectiva · El grupo vota una de tres opciones';
     const votes=run.event!.votes;
@@ -116,7 +119,7 @@ export function mountRewardChamber(run:RunState):void {
     title='Victoria';subtitle=`${origin} · Recompensas automáticas`;
     cards=[empty('Botín recibido','El oro y los objetos automáticos ya se han concedido. Las elecciones pendientes se resuelven por separado.','oro')];
     status='Consulta el resumen para ver todos los hallazgos.';footerControls=[control('Continuar','report',true)];
-  }else if(!pending.length&&!initialRunePending(run).length&&(run.phase==='room'&&(run.room?.kind==='shrine'||run.room?.kind==='blessing')||run.phase==='map'&&run.zoneClear)){
+  }else if(!ownStash&&!pending.length&&!initialRunePending(run).length&&(run.phase==='room'&&(run.room?.kind==='shrine'||run.room?.kind==='blessing')||run.phase==='map'&&run.zoneClear)){
     // La espera conserva el control original: sólo el anfitrión avanza cuando corresponde.
     title='Recompensas elegidas';subtitle=origin;status=groupStatus()||'Sin elecciones personales pendientes';
     cards=[empty('Tu recompensa está resuelta','El grupo puede continuar cuando termine las elecciones.','grupo')];

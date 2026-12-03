@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-const out='docs/evidencia/ART.UI.08.5.C';
+const out=process.env.ART085_EVIDENCE||'docs/evidencia/ART.UI.08.5.C';
 fs.mkdirSync(out,{recursive:true});
 const url='http://127.0.0.1:5185/art-ui-08-5.html';
 const cases=['hechizos','hechizo1','hechizo2','largos','runas','evoluciones','reliquia','voto','botin','espera'];

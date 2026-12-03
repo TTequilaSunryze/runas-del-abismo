@@ -32,6 +32,7 @@ import { BAG_SIZE, PRICE } from '../core/items/items';
 import { archive, drainArchiveNotices, recordArchive, type ArchiveNotice } from '../game/archive';
 import { openTelemetry } from './telemetry';
 import { runeRewardChoice, mountRuneRewards } from './runes2';
+import { requestEvolution } from './evolutionMasterCard';
 import { AUTO_END_KEY, TEMPO } from '../game/pace';
 import { grantUnlocks, kitFor, resetKit, setKitSlot } from '../game/shop';
 import { claimContractReward } from '../game/contracts';
@@ -47,7 +48,7 @@ import { addFriend, invite, removeFriend, setRoom, socialHandlers } from '../net
 import { championOf } from '../game/run';
 import { MAX_ASC, MAX_MODS, modConflict } from '../content/modes';
 import { setMusicVolume, setZoneMusic } from '../audio/sfx';
-import { gotFromBoss, gotModal, itemHtml, mapModal, mountSpellRewards, statsModal } from './panels';
+import { gotFromBoss, gotModal, itemHtml, mapModal, mountSpellRewards, mountEvolutionRewards, statsModal } from './panels';
 import { mountRewardChamber } from './rewardChamber';
 import { installIcons } from './gameicons';
 import { installDragDrop } from './dragdrop';
@@ -235,8 +236,7 @@ function render(events: GameEvent[]): void {
   if (ui.statsOpen && run) ui.root.insertAdjacentHTML('beforeend', statsModal(run));
   document.getElementById('gotmodal')?.remove();
   if (ui.got) ui.root.insertAdjacentHTML('beforeend', gotModal(ui.got));
-  document.getElementById('victorymodal')?.remove();
-  if (run) { mountRewardChamber(run); mountSpellRewards(run); mountRuneRewards(run); }
+  if (run) { mountRewardChamber(run); mountSpellRewards(run); mountRuneRewards(run); mountEvolutionRewards(run); }
   document.getElementById('mapmodal')?.remove();
   if (ui.mapOpen && run && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {
@@ -567,7 +567,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'swapcancel': ui.swapPick = -1; ui.rerender(); break;
-    case 'evolve': s?.act({ a: 'evolve', idx: Number(id) }); break;
+    case 'evolve': requestEvolution(s, Number(id), el); break;
     // Pistolero 2.0: selección rápida de munición (sin ventanas: se envía con el siguiente lanzamiento)
     case 'ammo': {
       const limit = Math.max(1, Math.min(3, Number(el.dataset.limit) || 3));

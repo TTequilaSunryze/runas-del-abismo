@@ -3,16 +3,16 @@ import { rewardStage } from '../ui/rewardStage';
 import { masterCard, type MasterCardData, type CardState } from '../ui/masterCard';
 import { spellMasterData } from '../ui/spellMasterCard';
 import { runeMasterCard } from '../ui/runeMasterCard';
+import { evolutionMasterCard } from '../ui/evolutionMasterCard';
 import { SPELLS } from '../core/classes/spells';
 import { tuned } from '../core/upgrades';
 import { REDESIGNS } from '../core/classes/redesign';
 import { RUNES2 } from '../core/runes2';
-import { EVOLUTIONS, EVOLUTIONS_PER_RUN } from '../core/evolutions';
+import { EVOLUTIONS } from '../core/evolutions';
 import { RELIC_EVENTS, RELICS } from '../content/relics';
 import { EMOJI_ICON, iconUrl } from '../ui/gameicons';
 import './rewardStageGallery.css';
 
-const asset = (path: string) => import.meta.env.BASE_URL + path;
 const root = document.querySelector<HTMLElement>('#reward-gallery')!;
 const nav = document.createElement('nav'); nav.className = 'rs-gallery-nav'; nav.setAttribute('aria-label','Escenarios de revisión');
 const canvas = document.createElement('div'); canvas.className = 'rs-gallery-canvas'; root.append(nav, canvas);
@@ -72,7 +72,7 @@ function render(s: Scenario) {
   } else if(s.id==='evoluciones') {
     for(const id of ['r2_geometria','r2_horizonte_evo']) {
       const e=EVOLUTIONS[id]!;
-      append({id,name:e.name,variant:'evolution',category:'Evolución · Arquero',art:asset(`ui/evoluciones/${id}.png`),artNative:96,description:e.text,detail:`No ocupa engarces · 1/${EVOLUTIONS_PER_RUN} adquiridas`,actionLabel:'Evolucionar'});
+      const index=cards.length;cards.push(evolutionMasterCard(e,'normal',false,()=>select(index,e.name)));
     }
   } else if(s.id==='reliquia') {
     const r=RELICS.reloj!;

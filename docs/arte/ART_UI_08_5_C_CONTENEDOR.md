@@ -1,6 +1,6 @@
 # ART.UI.08.5.C — Cámara de recompensas
 
-**Estado:** propuesta aislada pendiente de aprobación del director. ART.UI.08.5.B aprobado en conversación. No se integra ni publica esta fase antes de su aprobación.
+**Estado:** propuesta aprobada expresamente por el director el 3 de diciembre de 2026 («si apruebo»), con autorización de integración. Véase [integración y regresión](ART_UI_08_5_INTEGRACION.md). El contenido siguiente describe la propuesta histórica aislada.
 
 ## Base y alcance
 

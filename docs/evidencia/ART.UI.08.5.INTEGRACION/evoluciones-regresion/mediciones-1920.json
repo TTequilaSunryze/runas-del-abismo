@@ -1,0 +1,1538 @@
+[
+  {
+    "id": "a2_nucleo",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/arquitecto2/sobrecarga.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Cuando uno de tus nodos caduca o es sustituido, los nodos conectados a él estallan en cadena (12 de daño a los enemigos pegados a cada uno) y desaparecen. Cada nodo estalla una sola vez."
+  },
+  {
+    "id": "a2_viviente",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/arquitecto2/bastion.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Al empezar tu turno, los aliados que estén sobre tu red reciben 4 de escudo."
+  },
+  {
+    "id": "a2_imposible",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/arquitecto2/prisma.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Puedes mantener 5 nodos y todos ellos se conectan también en diagonal."
+  },
+  {
+    "id": "t2_colisionadora",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/tejedora2/colapso.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Tus explosiones de esfera hacen 8 más y apartan una casilla a los enemigos alcanzados (élites y jefes no se mueven)."
+  },
+  {
+    "id": "t2_gravitacional",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/tejedora2/singularidad.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Tus atracciones mueven dos casillas y el daño del Colapso alcanza una casilla más."
+  },
+  {
+    "id": "t2_orbital",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/tejedora2/orbita.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Puedes mantener 4 esferas y, al empezar tu turno, cada esfera pegada a un enemigo le hace 8 de daño (una vez por enemigo)."
+  },
+  {
+    "id": "k2_segunda",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/carcelero2/vital.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Consume un alma vital para salvar una vez a un aliado protegido y dejarlo con hasta 10 PV."
+  },
+  {
+    "id": "k2_puertas",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/carcelero2/protectora.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Al romperse un escudo que otorgaste, otro aliado cercano recibe 4 de escudo. Hasta dos veces por ronda."
+  },
+  {
+    "id": "k2_rey",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/carcelero2/juicio.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Cada tres almas gastadas, una onda inflige 16 de daño a enemigos en radio dos."
+  },
+  {
+    "id": "r2_horizonte_evo",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/ui/evoluciones/r2_horizonte_evo.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Tus flechas perforantes conservan su daño y acumulan hasta 6 para el siguiente disparo."
+  },
+  {
+    "id": "r2_geometria",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/ui/evoluciones/r2_geometria.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Una vez por turno puedes elegir una casilla libre como punto de rebote."
+  },
+  {
+    "id": "r2_cazador",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/ui/evoluciones/r2_cazador.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Hasta dos líneas simultáneas. Interceptar da 1 PA al comenzar tu siguiente turno."
+  },
+  {
+    "id": "z2_resonante",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/zorro2/transmutacion.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "La primera transmutación de cada turno también te cura 2 PV."
+  },
+  {
+    "id": "z2_contagio",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/zorro2/maldicion.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Contagio espiritual se propaga en radio tres."
+  },
+  {
+    "id": "z2_eclipse_evo",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/zorro2/eclipse.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "La carga de Resonancia potencia el siguiente ataque directo en 12."
+  },
+  {
+    "id": "b2_hambre",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/barbaro2/mandibula.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "El primer remate de tu turno cura 8 PV adicionales. Con Brazos, hace 8 de daño a los enemigos adyacentes."
+  },
+  {
+    "id": "b2_cazador",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/barbaro2/embestida.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Atravesar enemigos mediante Embestida da 1 PM por enemigo, hasta 2 PM por turno."
+  },
+  {
+    "id": "b2_titan",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/barbaro2/torso.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "El primer golpe enemigo letal te deja a 1 PV y da 15 de escudo. Con Torso, provoca a los enemigos cercanos."
+  },
+  {
+    "id": "s2_muerte",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/acechador2/sentencia.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "El primer remate de una emboscada en cada turno te devuelve 2 PA."
+  },
+  {
+    "id": "s2_ejercito",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/acechador2/errante.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Al empezar tu turno sin sombras, creas una sombra vacía en una casilla adyacente válida."
+  },
+  {
+    "id": "s2_eclipse",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/acechador2/ocaso.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "La primera sombra preparada que caduca en tu turno ejecuta su ataque."
+  },
+  {
+    "id": "p2_polvora",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/pistolero2/fusion.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Cuando una fusión elimina a un enemigo, estalla: 12 de daño a los enemigos pegados (las explosiones no encadenan)."
+  },
+  {
+    "id": "p2_fantasma",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/pistolero2/fantasma.png",
+    "native": [
+      48,
+      48
+    ],
+    "text": "Tras una fusión puedes desplazarte hasta 2 casillas gratis, eligiendo el destino. Una vez por turno."
+  },
+  {
+    "id": "p2_imposible",
+    "card": [
+      390,
+      570
+    ],
+    "areas": [
+      [
+        22,
+        23.3,
+        346,
+        19.5
+      ],
+      [
+        22,
+        44,
+        346,
+        56
+      ],
+      [
+        22,
+        103,
+        346,
+        192
+      ],
+      [
+        99,
+        103,
+        192,
+        192
+      ],
+      [
+        22,
+        301,
+        346,
+        153
+      ],
+      [
+        22,
+        458,
+        346,
+        28
+      ],
+      [
+        22,
+        508,
+        195.9,
+        40
+      ],
+      [
+        222.9,
+        508,
+        145.1,
+        40
+      ]
+    ],
+    "bottom": 679.78125,
+    "asset": "/icons/pistolero2/tambor.png",
+    "native": [
+      96,
+      96
+    ],
+    "text": "La primera fusión de cada turno devuelve al tambor una de las balas consumidas, la que elijas (no se suma a Reacción residual)."
+  }
+]
