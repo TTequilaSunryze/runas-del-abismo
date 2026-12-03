@@ -31,7 +31,7 @@ import { esc, mine, params, randomText, store, today, ui } from './ctx';
 import { BAG_SIZE, PRICE } from '../core/items/items';
 import { archive, drainArchiveNotices, recordArchive, type ArchiveNotice } from '../game/archive';
 import { openTelemetry } from './telemetry';
-import { rune2Target, mountRuneRewards } from './runes2';
+import { runeRewardChoice, mountRuneRewards } from './runes2';
 import { AUTO_END_KEY, TEMPO } from '../game/pace';
 import { grantUnlocks, kitFor, resetKit, setKitSlot } from '../game/shop';
 import { claimContractReward } from '../game/contracts';
@@ -454,10 +454,14 @@ document.addEventListener('click', (e) => {
     case 'tab': ui.tab = id as typeof ui.tab; if (id === 'runas') ui.sideOpen = true; lastKey = ''; render([]); break;
     case 'selrune': ui.selRune = ui.selRune === id ? '' : id; lastKey = ''; render([]); break;
     case 'runef': { const [k, v] = id.split(':') as ['fam' | 'rar' | 'kind', string]; ui.runeF = { ...ui.runeF, [k]: ui.runeF[k] === v ? '' : v }; homeScreen(''); break; }
-    // Elegir una carta o una habilidad actualiza la vista. Solo Engarzar consume la oferta.
+    // La confirmación del engarce libre es el propio botón; sustituir exige confirmar la pérdida.
     case 'r2pick': {
-      ui.r2pick = Number(id); ui.r2target = ''; lastKey = ''; render([]);
-      ui.root.querySelector<HTMLButtonElement>('.r2artengrave .r2targets button[aria-pressed=true]')?.focus({ preventScroll: true });
+      const idx=Number(id), choice=s?.run && runeRewardChoice(s.run,idx);
+      if (!choice || choice.key!==el.dataset.offer || !choice.targets.length) break;
+      const single=choice.targets.length===1 ? choice.targets[0] : undefined;
+      if (single?.available) { s?.act({a:'rune',op:'apply',idx,spell:single.id,replace:false,offer:choice.key}); break; }
+      ui.r2pick=idx; ui.r2target=single?.id ?? ''; lastKey=''; render([]);
+      ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2target], .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
       break;
     }
     case 'r2back': {
@@ -467,14 +471,20 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'r2target': {
-      if (s?.run && rune2Target(s.run, id)) ui.r2target = id;
-      lastKey = ''; render([]);
-      ui.root.querySelector<HTMLButtonElement>('.r2artengrave .r2targets button[aria-pressed=true]')?.focus({ preventScroll: true });
+      const choice=s?.run && runeRewardChoice(s.run,ui.r2pick);
+      const target=choice && choice.targets.find(sk=>sk.id===id);
+      if (!choice || choice.key!==el.dataset.offer || !target) break;
+      if (target.available) { s?.act({a:'rune',op:'apply',idx:ui.r2pick,spell:target.id,replace:false,offer:choice.key}); break; }
+      ui.r2target=id; lastKey=''; render([]);
+      ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
       break;
     }
-    case 'r2confirm':
-      if (ui.r2pick >= 0 && ui.r2target && id === ui.r2key) s?.act({ a: 'rune', op: 'apply', idx: ui.r2pick, spell: ui.r2target, replace: true, offer: id });
+    case 'r2confirm': {
+      const choice=s?.run && runeRewardChoice(s.run,ui.r2pick);
+      const target=choice && choice.targets.find(sk=>sk.id===ui.r2target && sk.replace);
+      if (choice && target && choice.key===id && target.slots?.[choice.rune.slot]===el.dataset.old) s?.act({a:'rune',op:'apply',idx:ui.r2pick,spell:target.id,replace:true,offer:id});
       break;
+    }
     case 'r2skip': if (id === ui.r2key) s?.act({ a: 'rune', op: 'skip', offer: id }); break;
     case 'rune': {
       // gestión de runas: elegir de una oferta, equipar, sustituir, quitar, intercambiar o soltar

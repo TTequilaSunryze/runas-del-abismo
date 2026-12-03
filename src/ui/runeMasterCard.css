@@ -41,6 +41,7 @@
 .mc-rune-target .mc-rune-spell { width:24px; height:24px; }
 .mc-rune-target-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .mc-rune-target-status { font-size:11px; color:var(--accent); white-space:nowrap; }
+.mc-rune-targets:not(:has(> .mc-rune-target:nth-child(5))) .mc-rune-target { width:auto; flex-direction:row; gap:3px; padding:2px 4px; }
 .mc-rune-targets:has(> .mc-rune-target:only-child) .mc-rune-target { width:auto; flex-direction:row; gap:5px; padding:2px 6px; }
 .mc-rune-targets:has(> .mc-rune-target:only-child) .mc-rune-target-name { position:static; width:auto; height:auto; clip-path:none; font-size:13px; }
 .master-card[data-rune-presentation] .mc-copy:focus-visible { outline:2px dashed var(--accent); outline-offset:1px; }

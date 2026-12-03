@@ -35,6 +35,7 @@ export function rarityFx(card: HTMLElement, art: HTMLElement, rarity: Rarity2, r
   if (rarity !== 'common') {
     const layer = document.createElement('span');
     layer.className = 'rarity-fx'; layer.setAttribute('aria-hidden', 'true');
+    const ambient = document.createElement('i'); ambient.className = 'rarity-ambient'; layer.append(ambient);
     const aura = document.createElement('i'); aura.className = 'rarity-aura'; layer.append(aura);
     // Motas cuadradas y cruces escalonadas distribuidas por los márgenes del arte.
     const n = rarity === 'legendary' ? 18 : 9;

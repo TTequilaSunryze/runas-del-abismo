@@ -3,7 +3,7 @@ import { SPELLS, type SpellDef } from '../core/classes/spells';
 import { REDESIGNS } from '../core/classes/redesign';
 import { CLASSES } from '../core/classes/classes';
 import type { ClassId } from '../core/state';
-import { CATEGORY_NAME, RARITY2_NAME, SLOT_NAME2, TAG_NAME, placeProblem, runeProblem, type Rune2Def, type SkillRunes } from '../core/runes2';
+import { CATEGORY_NAME, RARITY2_NAME, RUNES2, SLOT_NAME2, TAG_NAME, placeProblem, runeProblem, type Rune2Def, type SkillRunes } from '../core/runes2';
 import { masterCard, type CardState } from './masterCard';
 import { spellIconUrl } from './spellicons';
 import { rarityFx } from './rarityFx';
@@ -33,6 +33,8 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
   const known = exclusive ? runeCompatibility(r, catalog) : functional;
   const destinations = ctx.skills ? functional : known;
   const available = destinations.filter(s => !s.problem);
+  const single = available.length === 1 ? available[0] : undefined;
+  const actionLabel = !ctx.skills ? 'Seleccionar' : single ? single.replace ? 'Sustituir runa' : 'Engarzar runa' : available.length > 1 ? 'Elegir hechizo' : 'No disponible';
   const requirements = [
     ...(r.requires?.length ? ['Necesita habilidad ' + r.requires.map(t => TAG_NAME[t]).join(' y ')] : []),
     ...(r.requiresAny?.length ? ['Necesita habilidad ' + r.requiresAny.map(t => TAG_NAME[t]).join(' o ')] : []),
@@ -42,7 +44,7 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
   const base = masterCard({
     id:r.id, name:r.name, category:RARITY2_NAME[r.rarity], variant:`rune-${r.rarity}`,
     art:import.meta.env.BASE_URL+`icons/runes2/${r.id}.png`, artNative:256, description:r.text,
-    actionLabel:'Seleccionar', stateReason:ctx.skills ? functional.length ? 'Ya engarzada en todas las habilidades compatibles' : 'Sin habilidades compatibles' : undefined,
+    actionLabel,
   }, state, onSelect);
   const card = base.element;
   card.dataset.runePresentation = 'true';
@@ -58,8 +60,8 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
   const compat = node('section','mc-rune-compat');
   compat.append(node('p','mc-rune-compat-label',exclusive ? 'EXCLUSIVA DE' : CATEGORY_NAME[r.category].toUpperCase()+' · COMPATIBILIDAD'));
   if (requirements.length) compat.append(node('p','mc-rune-requirements',requirements.join(' · ')));
-  if (exclusive) {
-    for (const sk of known) {
+  if (exclusive || single) {
+    for (const sk of exclusive ? known : [single!]) {
       const item = node('div','mc-rune-destination');
       const img = node('img','mc-rune-spell'); img.src = spellIconUrl(sk.def); img.alt = '';
       item.append(img,node('strong','mc-rune-spell-name',sk.def.name),node('small','mc-rune-class',CLASSES[sk.cls as ClassId]?.name ?? sk.cls));
@@ -79,11 +81,12 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
   } else {
     compat.append(node('p','mc-rune-count',`${known.length} habilidades compatibles del catálogo`));
   }
-  if (ctx.skills && exclusive && destinations.length) {
-    const sk = destinations[0]!;
-    compat.append(node('p','mc-rune-count',sk.replace ? 'Ranura ocupada · permite sustituir' : sk.problem ?? 'Ranura libre'));
+  if (ctx.skills && (exclusive || single) && destinations.length) {
+    const sk = single ?? destinations[0]!;
+    const old = sk.slots?.[r.slot];
+    compat.append(node('p','mc-rune-count',sk.replace ? 'Ranura ocupada · '+(RUNES2[old ?? '']?.name ?? old) : sk.problem ?? 'Ranura libre'));
   }
-  if (ctx.skills && !available.length) compat.append(node('p','mc-rune-count','No se puede engarzar ahora'));
+  if (ctx.skills && !functional.length) compat.append(node('p','mc-rune-count','Sin habilidades compatibles'));
   card.querySelector('.mc-body')!.append(compat);
   if (ctx.skills) {
     const copy=card.querySelector<HTMLElement>('.mc-copy')!;
@@ -98,7 +101,7 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
   function setState(next: CardState) {
     base.setState(next);
     const status = card.querySelector<HTMLElement>('.mc-state')!;
-    status.hidden = next === 'normal' && !!onSelect;
+    status.hidden = (next === 'normal' || next === 'locked') && !!onSelect;
     const button = card.querySelector<HTMLButtonElement>('.mc-action');
     if (button && next === 'selected') button.textContent = 'Seleccionada';
   }
