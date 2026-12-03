@@ -25,17 +25,20 @@
 #app .r2artoffer .r2targets button[aria-pressed=true] { border-image-source:url('/ui/art-ui-02-1/principal-selected.png'); color:#ffe4b2; }
 #app .r2artoffer .r2targets button:hover, #app .r2artoffer > .r2artactions button:hover { border-image-source:url('/ui/art-ui-02-1/principal-hover.png'); }
 #app .r2artoffer .r2targets button:focus-visible, #app .r2artoffer > .r2artactions button:focus-visible { outline:2px solid #ffe4a0; }
-#app .r2artoffer.r2artengrave { width:min(1100px,100%); min-height:440px; }
-#app .r2artengrave .r2selection { height:auto; min-height:42px; display:flex; flex-wrap:wrap; overflow:visible; margin:0; }
-#app .r2artengrave .r2selection .r2targets { flex:1; flex-wrap:wrap; overflow:visible; }
-#app .r2artengrave .r2stage { flex:0 0 auto; min-height:0; overflow:visible; }
-#app .r2artengrave .r2previews { flex:0 0 auto; grid-template-rows:auto; }
-#app .r2artengrave .r2preview { overflow:visible; min-height:250px; border:0 solid transparent; border-image:url('/ui/art-ui-02-1/marco-secundario.png') 11 fill / 12px stretch; padding:15px; }
-#app .r2artengrave .r2preview :is(.r2stat-list,p,.r2rules) { font-family:RdaCardPixel,monospace; font-size:15px; }
-#app .r2artengrave .r2preview .r2rules { top:15px; right:15px; }
-#app .r2artengrave .r2preview .r2rules[open] { inset:12px; padding:10px; }
-#app .r2artengrave .r2preview h3 { font:700 19px/1.1 RdaCardPixel,monospace; }
-#app .r2artengrave .r2eyebrow { font-size:14px; }
+#app .r2artoffer.r2artcompact { width:min(720px,100%); max-height:calc(100dvh - 32px); padding:22px; overflow:auto; }
+#app .r2compact-targets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#app .r2compact-target { display:flex; align-items:center; text-align:left; gap:9px; min-height:62px; padding:10px; color:#f0dfc0; font:500 16px/1.2 RdaCardPixel,monospace; border:8px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 12px stretch; background:none; }
+#app .r2compact-target:hover, #app .r2compact-target:focus-visible { border-image-source:url('/ui/art-ui-02-1/principal-hover.png'); outline:2px solid #d4a45e; }
+#app .r2compact-target .sicon, #app .r2compact-destination .sicon { width:48px; height:48px; flex:none; border:0; border-image:url('/ui/art-ui-02-1/cuadrado-normal.png') 6 / 6px stretch; background:#100d15; box-shadow:none; }
+#app .r2compact-target span:not(.sicon) { display:grid; gap:4px; }
+#app .r2compact-target small { color:#bcdacb; font-size:14px; }
+#app .r2compact-destination { display:flex; align-items:center; justify-content:center; gap:8px; text-align:center; font-size:19px; }
+#app .r2compact-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#app .r2compact-rune { display:grid; justify-items:center; align-content:start; text-align:center; gap:6px; padding:14px; color:#f0dfc0; background:#15121c; border:0 solid transparent; border-image:url('/ui/art-ui-02-1/marco-secundario.png') 11 fill / 12px stretch; }
+#app .r2compact-rune p { font-size:15px; color:#d4a45e; margin:0; }
+#app .r2compact-rune strong { font-size:20px; }
+#app .r2compact-rune .rune-art { width:128px; height:128px; }
+#app .r2compact-warning { text-align:center; color:#ffb39e; font-weight:700; margin:3px 0; }
 body .rewardstage-inner:has(> .r2artoffer) { width:min(1248px,100%); overflow:visible; }
 @media(max-height:780px) {
   #app .panel.r2artoffer { gap:5px; padding:10px 16px; }

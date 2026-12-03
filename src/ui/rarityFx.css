@@ -1,8 +1,19 @@
 /* Luz discreta, sin desenfoques ni partículas suavizadas. Se anima solo el ornamento. */
-[data-fx-rarity=rare] { --fx-light:#83e3d8; --fx-alt:#a18bd5; --fx-dark:#24505a; --fx-duration:500ms; --fx-opacity:.76; }
-[data-fx-rarity=legendary] { --fx-light:#ffe4a0; --fx-alt:#e5a94f; --fx-dark:#795532; --fx-duration:900ms; --fx-opacity:1; }
+[data-fx-rarity=rare] { --fx-light:#83e3d8; --fx-alt:#a18bd5; --fx-dark:#24505a; --fx-duration:500ms; --fx-opacity:.76; --ambient-outer:#392350; --ambient-mid:#62398f; --ambient-inner:#9365c7; --ambient-cycle:3.4s; --ambient-low:.42; --ambient-high:.92; }
+[data-fx-rarity=legendary] { --fx-light:#ffe4a0; --fx-alt:#e5a94f; --fx-dark:#795532; --fx-duration:900ms; --fx-opacity:1; --ambient-outer:#614020; --ambient-mid:#aa6b2b; --ambient-inner:#e3a34b; --ambient-cycle:2.8s; --ambient-low:.58; --ambient-high:1; }
 [data-fx-rarity=common] { --fx-duration:200ms; }
 [data-fx-rarity] .rarity-fx { position:absolute; inset:0; overflow:hidden; pointer-events:none; isolation:isolate; }
+/* Tres bandas de luz escalonadas detrás del PNG: sin gradientes ni desenfoque. */
+.rarity-ambient, .rarity-ambient::before, .rarity-ambient::after {
+  position:absolute; display:block;
+  clip-path:polygon(25% 0,75% 0,75% 6%,87% 6%,87% 16%,94% 16%,94% 29%,100% 29%,100% 71%,94% 71%,94% 84%,87% 84%,87% 94%,75% 94%,75% 100%,25% 100%,25% 94%,13% 94%,13% 84%,6% 84%,6% 71%,0 71%,0 29%,6% 29%,6% 16%,13% 16%,13% 6%,25% 6%);
+}
+.rarity-ambient { inset:12px 9%; background:var(--ambient-outer); opacity:var(--ambient-low); animation:rarityAmbient var(--ambient-cycle) ease-in-out infinite; }
+.rarity-ambient::before { content:''; inset:18px 12%; background:var(--ambient-mid); }
+.rarity-ambient::after { content:''; inset:44px 25%; background:var(--ambient-inner); }
+[data-fx-rarity=legendary] .rarity-ambient { inset:5px 3%; }
+[data-fx-rarity]:is(:hover,[data-state=selected]) .rarity-ambient { --ambient-low:.72; --ambient-high:1; }
+@keyframes rarityAmbient { 0%,100% { opacity:var(--ambient-low); } 50% { opacity:var(--ambient-high); } }
 [data-fx-rarity] .rarity-aura {
   position:absolute; inset:8px; border:2px solid var(--fx-dark);
   clip-path:polygon(0 16px,16px 16px,16px 0,calc(100% - 16px) 0,calc(100% - 16px) 16px,100% 16px,100% calc(100% - 16px),calc(100% - 16px) calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,16px calc(100% - 16px),0 calc(100% - 16px));
@@ -50,11 +61,12 @@
 @keyframes rarityGlint { 0%,70%,100% { opacity:.2; } 85% { opacity:var(--fx-opacity); } }
 @keyframes rarityReveal { 0% { opacity:0; clip-path:inset(48%); } 25% { opacity:1; } 70% { clip-path:inset(0); opacity:.65; } 100% { opacity:0; } }
 @keyframes rarityCommonReveal { 0% { opacity:.65; } 100% { opacity:0; } }
-[data-fx-rarity]:not([data-fx-visible=true]) :is(.rarity-pixel,.rarity-aura,.rarity-ornaments i),
-:root[data-fx-paused] :is(.rarity-pixel,.rarity-aura,.rarity-ornaments i),
+[data-fx-rarity]:not([data-fx-visible=true]) :is(.rarity-pixel,.rarity-aura,.rarity-ambient,.rarity-ornaments i),
+:root[data-fx-paused] :is(.rarity-pixel,.rarity-aura,.rarity-ambient,.rarity-ornaments i),
 [data-fx-reveal=true]:not([data-fx-visible=true]) .mc-art::after,
 :root[data-fx-paused] [data-fx-reveal=true] .mc-art::after { animation-play-state:paused; }
 @media(prefers-reduced-motion:reduce) {
-  [data-fx-rarity] :is(.rarity-pixel,.rarity-aura,.rarity-ornaments i),[data-fx-reveal=true] .mc-art::after { animation:none!important; }
+  [data-fx-rarity] :is(.rarity-pixel,.rarity-aura,.rarity-ambient,.rarity-ornaments i),[data-fx-reveal=true] .mc-art::after { animation:none!important; }
+  [data-fx-rarity] .rarity-ambient { opacity:.72; }
   [data-fx-rarity] .rarity-pixel { opacity:0; }
 }
