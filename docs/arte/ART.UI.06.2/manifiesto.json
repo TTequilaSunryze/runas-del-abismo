@@ -1,0 +1,522 @@
+[
+  {
+    "id": "mapa_combat",
+    "png": "public/icons/mapa_combat.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_combat.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_A_combat.jpg",
+    "sha256": "bd22ddf795cf823ec67a73531c238c47bdfd431f8ee1e0271300b8d2d95deffb",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "recorte": [
+      30,
+      30,
+      482,
+      482
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "ad72ddac577639e42304bfccdb1174caf11e278da5464b678d2b48898e05b0df",
+    "sha256_png": "0cffee3ba09bfb892d39f801024f6c6e76b993b806a746e97d1239e50dc53fef",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_elite",
+    "png": "public/icons/mapa_elite.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_elite.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_A_combat.jpg",
+    "sha256": "bd22ddf795cf823ec67a73531c238c47bdfd431f8ee1e0271300b8d2d95deffb",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      512,
+      0,
+      512,
+      512
+    ],
+    "recorte": [
+      58,
+      11,
+      441,
+      497
+    ],
+    "refinamiento": "interactivo",
+    "sha256_pxo": "8d45a429f5ce8522798ecf1f959046327bf8e267a2e82596630aa0d7f10520e7",
+    "sha256_png": "c41c891f4e03e0a689cceaa297a4bcf42c70789d560882daa7a2c8c0a58c11bf",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_boss",
+    "png": "public/icons/mapa_boss.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_boss.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_A_combat.jpg",
+    "sha256": "bd22ddf795cf823ec67a73531c238c47bdfd431f8ee1e0271300b8d2d95deffb",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      0,
+      512,
+      512,
+      512
+    ],
+    "recorte": [
+      86,
+      15,
+      426,
+      495
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "45bffadba6c2358317aa3d620ece4f93a4a27aacf164ce30e9030a78910fc065",
+    "sha256_png": "4f09d8e58e1e427669ecfcc0e08fc4ef970852a2a6c500f338c5be3bf6524deb",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_event",
+    "png": "public/icons/mapa_event.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_event.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_B_exploration.jpg",
+    "sha256": "a87391d9737cc1c99ddb9012a809b33b7a0e731bcf0706ebf05f85bb0527e86b",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "recorte": [
+      36,
+      35,
+      476,
+      484
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "9d30a8cbbeaa501f791dbebdfb469d2c3ccfff5d600b3f02ed5cf9cbced5d458",
+    "sha256_png": "afe6a0235ad120558ad2a79691675f2889029d326f3e9ace22754230c4928ea6",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_treasure",
+    "png": "public/icons/mapa_treasure.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_treasure.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_B_exploration.jpg",
+    "sha256": "a87391d9737cc1c99ddb9012a809b33b7a0e731bcf0706ebf05f85bb0527e86b",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      512,
+      0,
+      512,
+      512
+    ],
+    "recorte": [
+      52,
+      66,
+      462,
+      454
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "5b4746bc6cca9c0db8fcd159a146e14717b52d15bc3e15f7a185dd8c4ffeca9c",
+    "sha256_png": "64ee4f9753cbdf3076ca88058f272b6ffcd69a9839940e966f1eae467ab729b5",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_vault",
+    "png": "public/icons/mapa_vault.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_vault.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_B_exploration.jpg",
+    "sha256": "a87391d9737cc1c99ddb9012a809b33b7a0e731bcf0706ebf05f85bb0527e86b",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      0,
+      512,
+      512,
+      512
+    ],
+    "recorte": [
+      73,
+      15,
+      438,
+      497
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "becca3afb2c5e3c9d1a2486ab91304e2acc49ae8963cfe14c8f93335c016ff90",
+    "sha256_png": "7e8426910e29bdc2e0b1cda32126b8c2552cf4850ef8e959ad3c6c5a7b69314d",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_cage",
+    "png": "public/icons/mapa_cage.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_cage.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_B_exploration.jpg",
+    "sha256": "a87391d9737cc1c99ddb9012a809b33b7a0e731bcf0706ebf05f85bb0527e86b",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      512,
+      512,
+      512,
+      512
+    ],
+    "recorte": [
+      69,
+      38,
+      451,
+      482
+    ],
+    "refinamiento": "interactivo",
+    "sha256_pxo": "1afab282a352ab55f35e9a5b69c979853de332c236bc0799358cedec19fe56c5",
+    "sha256_png": "50a76ab62c1c51f1a36a51e6a2b6e0cb08d085f46527e6d4678da5cd8d4ab70e",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_shop",
+    "png": "public/icons/mapa_shop.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_shop.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_C_services.jpg",
+    "sha256": "9a4a3a0d07c10cb25666f2e2f53741289afda6d807dd668e7eb12e7262a2e68b",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "recorte": [
+      36,
+      51,
+      476,
+      476
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "ea664abf9fff9ebdc925631a77776d08dd07566ab531dcc053f1380a8ea72730",
+    "sha256_png": "36fe189d8802b6f419327d3586cfc283a8eb96edcf13d6262d8faceed0071452",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_rest",
+    "png": "public/icons/mapa_rest.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_rest.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_C_services.jpg",
+    "sha256": "9a4a3a0d07c10cb25666f2e2f53741289afda6d807dd668e7eb12e7262a2e68b",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      512,
+      0,
+      512,
+      512
+    ],
+    "recorte": [
+      35,
+      37,
+      477,
+      466
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "00c51592249be1229484bf4d82d09bfa803f53c6cffbb68d7d542f5521a4a2b7",
+    "sha256_png": "14dd6796861686823cf2d09cfdd5f94e58a422aa7388a4a3be82c65aeae24854",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_forge",
+    "png": "public/icons/mapa_forge.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_forge.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_C_services.jpg",
+    "sha256": "9a4a3a0d07c10cb25666f2e2f53741289afda6d807dd668e7eb12e7262a2e68b",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      0,
+      512,
+      512,
+      512
+    ],
+    "recorte": [
+      35,
+      65,
+      484,
+      494
+    ],
+    "refinamiento": "interactivo",
+    "sha256_pxo": "5613031a4448010c318cbe2dd33b3679cc3efd3e52523f721c59ac88a33cd73f",
+    "sha256_png": "aeb757ca94fece94d4da08f43f62e069a7704db124fe255cea9a1982b8122bf2",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_altar",
+    "png": "public/icons/mapa_altar.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_altar.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_D_rituals.jpg",
+    "sha256": "e42919daa9971f7d4182e21f80d16e0e8d5d6f407ab698f020124418aaf9b018",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "recorte": [
+      25,
+      59,
+      487,
+      464
+    ],
+    "refinamiento": "interactivo",
+    "sha256_pxo": "34dacda98fa9dea06d51ddb2b54f28de709bae6f2e454c89e3733a9399bed27f",
+    "sha256_png": "011b6f2ca35cabaeb7eef8249ad4224c34a299f768caf4100028f9a6db698e31",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_shrine",
+    "png": "public/icons/mapa_shrine.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_shrine.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_D_rituals.jpg",
+    "sha256": "e42919daa9971f7d4182e21f80d16e0e8d5d6f407ab698f020124418aaf9b018",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      512,
+      0,
+      512,
+      512
+    ],
+    "recorte": [
+      122,
+      15,
+      392,
+      499
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "cf99b5ee8087df6c48180c3d852501b2b151d07355aed3255abe509c17f670a8",
+    "sha256_png": "c078f821cefe670e4723f80dc9fdbc4424aaa337f9d55dcfba840d8cc004dc93",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  },
+  {
+    "id": "mapa_sangre",
+    "png": "public/icons/mapa_sangre.png",
+    "pxo": "docs/arte/ART.UI.06.2/mapa_sangre.pxo",
+    "ancho": 64,
+    "alto": 64,
+    "escala": [
+      0.5,
+      1
+    ],
+    "anclaje": [
+      32,
+      32
+    ],
+    "cortes": null,
+    "estado": "aprobado por el director artístico — revisión v2 (2026-12-03)",
+    "pixelorama_verificado": true,
+    "validacion_pixelorama": "1.2.4; doble exportación CLI RGBA 64×64 idéntica; composición de capas exacta",
+    "repetir": false,
+    "origen": "Adaptado de original entregado por director",
+    "master": "docs\\arte\\ART.UI.06.2\\originales\\map_icons_D_rituals.jpg",
+    "sha256": "e42919daa9971f7d4182e21f80d16e0e8d5d6f407ab698f020124418aaf9b018",
+    "procedencia": "Director artístico; licencia no especificada",
+    "celda": [
+      0,
+      512,
+      512,
+      512
+    ],
+    "recorte": [
+      115,
+      20,
+      397,
+      497
+    ],
+    "refinamiento": "adaptación original conservada",
+    "sha256_pxo": "1bd1d6d13bdb84f81c0bc6267a7f8ba6ed64f3546c45ba94fce94e9c941bfe57",
+    "sha256_png": "ec96926d8d3aec7481c5fcd1a9b84478c57d6b56f0fe5fa7fdcae2194c7711d4",
+    "aprobacion": "2026-12-03: aprobación expresa de los 13 iconos v2"
+  }
+]
