@@ -1,0 +1,12 @@
+* { box-sizing:border-box; }
+body { margin:0; color:#f0dfc0; background:#15121c url('/ui/art-ui-02-1/obsidiana.png') repeat; font:500 16px/1.3 RdaCardPixel,monospace; }
+.evo-gallery { max-width:1250px; margin:auto; padding:4px 12px; }
+.evo-gallery nav,.evo-gallery aside { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+.evo-gallery button { font:600 14px/1.1 RdaCardPixel,monospace; cursor:pointer; }
+.evo-gallery :is(nav,aside) button { color:#f0dfc0; background:none; border:6px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 6px stretch; padding:2px 8px; }
+.evo-gallery nav button[aria-pressed=true] { border-image-source:url('/ui/art-ui-02-1/principal-selected.png'); color:#ffe4a0; }
+.evo-gallery > header { text-align:center; margin:4px 0 8px; }
+.evo-gallery h1 { margin:0; font-size:32px; color:#ffe4a0; }
+.evo-gallery > header p { margin:0; color:#d6b6f4; }
+.evo-gallery aside { margin-top:5px; }
+.evo-gallery .master-card { width:100%; }

@@ -29,7 +29,7 @@ if (typeof document !== 'undefined') {
 }
 
 /** Capas técnicas de píxeles: ninguna ilustración se modifica. */
-export function rarityFx(card: HTMLElement, art: HTMLElement, rarity: Rarity2, reveal: boolean): void {
+export function rarityFx(card: HTMLElement, art: HTMLElement, rarity: Rarity2 | 'evolution', reveal: boolean): void {
   card.dataset.fxRarity = rarity;
   if (reveal) card.dataset.fxReveal = 'true';
   if (rarity !== 'common') {
@@ -38,7 +38,7 @@ export function rarityFx(card: HTMLElement, art: HTMLElement, rarity: Rarity2, r
     const ambient = document.createElement('i'); ambient.className = 'rarity-ambient'; layer.append(ambient);
     const aura = document.createElement('i'); aura.className = 'rarity-aura'; layer.append(aura);
     // Motas cuadradas y cruces escalonadas distribuidas por los márgenes del arte.
-    const n = rarity === 'legendary' ? 18 : 9;
+    const n = rarity === 'legendary' ? 18 : rarity === 'evolution' ? 14 : 9;
     for (let i = 0; i < n; i++) {
       const particle = document.createElement('i'); particle.className = 'rarity-pixel';
       const side = i % 2, band = Math.floor(i / 2);
