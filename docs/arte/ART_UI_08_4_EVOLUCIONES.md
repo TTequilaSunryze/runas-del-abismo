@@ -1,6 +1,6 @@
 # ART.UI.08.4 — Cartas de evoluciones
 
-Estado: implementación local completa, pendiente de aprobación artística. Se incorporó ART.UI.08.3.1 aprobada antes de iniciar esta fase. ART.UI.CARD.001 sigue siendo obligatoria para todas las familias. No se publica ni se inicia 08.5.
+Estado: implementación validada y aprobada expresamente por la dirección artística el 3 de diciembre de 2026. Se autoriza la integración y publicación de ART.UI.08.4. Se incorporó ART.UI.08.3.1 aprobada antes de iniciar esta fase. ART.UI.CARD.001 sigue siendo obligatoria para todas las familias. La aprobación no autoriza iniciar 08.5.
 
 ## Auditoría e inventario
 
