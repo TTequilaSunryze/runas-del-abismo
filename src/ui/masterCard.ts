@@ -14,12 +14,16 @@ export interface MasterCardData {
   costIcon?: string;
   stats?: ReadonlyArray<readonly [string, string]>;
   description: string;
+  descriptionLabel?: string;
   conditions?: readonly string[];
   detail?: string;
   progress?: string;
   slots?: readonly { label: string; art?: string }[];
   options?: readonly { label: string; hint: string }[];
   stateReason?: string;
+  /** Adaptación de densidad a espacios de revisión, sin cambiar la anatomía. */
+  density?: 'compact';
+  actionLabel?: string;
 }
 const STATE_TEXT: Record<CardState, string> = {
   normal: 'Disponible', selected: 'Seleccionada', locked: 'Bloqueada',
@@ -40,6 +44,7 @@ function picture(src: string, cls: string): HTMLImageElement {
 export function masterCard(data: MasterCardData, initial: CardState = 'normal', onSelect?: (id: string, option?: number) => void) {
   const card = element('article', 'master-card');
   card.dataset.variant = data.variant;
+  if (data.density) card.dataset.density = data.density;
   card.dataset.cardId = data.id;
   const heading = element('header', 'mc-heading');
   heading.append(element('p', 'mc-category', data.category), element('h3', 'mc-name', data.name));
@@ -65,6 +70,7 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
     }
     body.append(list);
   }
+  if (data.descriptionLabel) body.append(element('p', 'mc-description-label', data.descriptionLabel));
   body.append(element('p', 'mc-description', data.description));
   if (data.conditions?.length) {
     const list = element('ul', 'mc-conditions');
@@ -103,7 +109,7 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
   }
   if (onSelect) {
     if (data.options?.length) data.options.forEach((o, i) => button(o.label, i, o.hint));
-    else button('Seleccionar');
+    else button(data.actionLabel ?? 'Seleccionar');
   }
   card.append(footer);
   function setState(next: CardState, selectedOption?: number) {
@@ -115,7 +121,7 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
     for (const [index, btn] of buttons.entries()) {
       btn.setAttribute('aria-disabled', String(next !== 'normal' && next !== 'selected'));
       if (!data.options?.length) {
-        btn.textContent = next === 'selected' ? 'Deseleccionar' : next === 'normal' ? 'Seleccionar' : STATE_TEXT[next];
+        btn.textContent = next === 'selected' ? 'Deseleccionar' : next === 'normal' ? data.actionLabel ?? 'Seleccionar' : STATE_TEXT[next];
         btn.setAttribute('aria-label', `${btn.textContent}: ${data.name}`);
         btn.setAttribute('aria-pressed', String(next === 'selected'));
       } else btn.setAttribute('aria-pressed', String(next === 'selected' && index === selectedOption));

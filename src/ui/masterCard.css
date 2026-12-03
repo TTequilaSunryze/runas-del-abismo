@@ -43,6 +43,7 @@
 .mc-body::before { content: ''; display: block; height: 10px; background: url('/ui/recompensas-hechizos/separador.png') center / 42px 10px no-repeat; }
 .mc-description,.mc-detail,.mc-state { margin: 0; }
 .mc-description { line-height: 1.4; }
+.mc-description-label { margin: 0; color: #cfb791; font-size: 14px; font-weight: 700; }
 .mc-detail,.mc-conditions { color: #c9b8a4; font-size: 15px; }
 .mc-conditions { margin: 0; padding-left: 18px; }
 .mc-conditions li::marker { color: var(--accent); }
@@ -71,6 +72,17 @@
 .master-card .mc-action[aria-pressed=true] { border-image-source: url('/ui/art-ui-02-1/principal-selected.png'); }
 .master-card[data-state=selected] { outline: 2px solid #d4a45e; outline-offset: 2px; }
 .mc-action[aria-disabled=true] { border-image-source: url('/ui/art-ui-02-1/secundario-disabled.png'); color: #c5b8a9; cursor: not-allowed; }
+.master-card[data-density=compact] { padding: 24px; font-size: 15px; line-height: 1.2; }
+.master-card[data-density=compact] .mc-heading { min-height: 0; gap: 2px; }
+.master-card[data-density=compact] .mc-name { font-size: 20px; }
+.master-card[data-density=compact] .mc-art { min-height: 96px; }
+.master-card[data-density=compact] .mc-body { gap: 4px; padding: 6px 0; }
+.master-card[data-density=compact] .mc-description { line-height: 1.25; }
+.master-card[data-density=compact] .mc-stat { padding: 1px 0; }
+.master-card[data-density=compact] .mc-detail,
+.master-card[data-density=compact] .mc-conditions { font-size: 14px; }
+.master-card[data-density=compact] .mc-footer { gap: 3px; }
+.master-card[data-density=compact] .mc-action { min-height: 36px; border-width: 12px; padding-block: 0; }
 .mc-hint { display: block; font-size: 15px; font-weight: 500; margin-top: 5px; }
 .master-card[data-variant=narrative] { display: grid; grid-template-columns: minmax(0, var(--narrative-width, 344px)) minmax(0, 1fr); gap: 8px 18px; }
 .master-card[data-variant=narrative] .mc-heading { grid-column: 1/-1; min-height: 0; }

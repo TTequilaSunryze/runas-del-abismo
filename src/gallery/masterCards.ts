@@ -5,13 +5,12 @@ import { SPELLS } from '../core/classes/spells';
 import { CLASSES } from '../core/classes/classes';
 import { REDESIGNS } from '../core/classes/redesign';
 import type { ClassId } from '../core/state';
-import { spellIconUrl, spellRows, spellKind, KIND_NAME } from '../ui/spellicons';
-import { RUNE2_LIST, RUNES2, RARITY2_NAME, CATEGORY_NAME, SLOT_NAME2, TAG_NAME, runeProblem, runeEligible, type Rune2Def } from '../core/runes2';
+import { spellMasterData } from '../ui/spellMasterCard';
+import { RUNE2_LIST, RUNES2, RARITY2_NAME, CATEGORY_NAME, SLOT_NAME2, TAG_NAME, runeProblem, type Rune2Def } from '../core/runes2';
 import { FAMILY_NAME } from '../core/runeCatalog';
 import { EVOLUTIONS, EVOLUTIONS_PER_RUN } from '../core/evolutions';
 import { RELICS } from '../content/relics';
 import { CONSUMABLES, MAX_CONSUMABLE } from '../content/boons';
-import { MAX_SPELL_UPS } from '../core/upgrades';
 import { ZONA3_EVENTS } from '../content/zona3/content';
 import { EMOJI_ICON } from '../ui/gameicons';
 
@@ -22,14 +21,7 @@ const currentSkills = Object.values(REDESIGNS).flatMap(c => [...c.start, ...c.le
 function spell(id: string): MasterCardData {
   const d = SPELLS[id]!;
   const cls = currentSkills.find(s => s.id === id)?.cls;
-  return {
-    id, variant: 'spell', name: d.name, category: 'Hechizo · ' + KIND_NAME[spellKind(d)],
-    art: spellIconUrl(d), artNative: 96, cost: `${d.ap} PA`, costIcon: asset('ui/recompensas-hechizos/badge-pa.png'),
-    stats: spellRows(d).filter(([label]) => label !== 'Coste' && label !== 'Recarga' && label !== 'Usos'),
-    conditions: spellRows(d).filter(([label, value]) => (label === 'Recarga' && value !== 'Ninguna') || (label === 'Usos' && !!d.perTurn)).map(([label, value]) => `${label}: ${value}`),
-    description: d.text, detail: cls ? className(cls) : undefined, progress: `Mejoras: 0/${MAX_SPELL_UPS} (base)`,
-    slots: runeEligible(d) ? [{ label: 'Modificación' }, { label: 'Transformación' }] : undefined,
-  };
+  return spellMasterData(d, { cls, upgrades: 0 });
 }
 function rune(r: Rune2Def): MasterCardData {
   const compatible = currentSkills.filter(({ id, cls }) => !runeProblem(r, SPELLS[id], cls));

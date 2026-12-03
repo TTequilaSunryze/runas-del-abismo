@@ -186,11 +186,17 @@ const PIXEL_ATLASES: Record<string, { folder: string; spells: readonly string[] 
 const ARCHER_PIXEL_ICONS = new Set(['flecha', 'flecha_hielo', 'tiro_rasante', 'ojo_halcon', 'a_letal', 'a_abanico', 'a_campo', 'a_halcon',
   'a_ignea', 'a_conmocion', 'perforante', 'salto_atras', 'red', 'orden']);
 const cache = new Map<string, string>();
-export function spellIconUrl(d: SpellDef): string {
+/** Recurso ilustrado del catálogo, sin confundir el glifo de reserva con una imagen propia. */
+export function spellIconAsset(d: SpellDef): string | undefined {
   if (ARCHER_PIXEL_ICONS.has(d.id)) return `${import.meta.env.BASE_URL}icons/arquero/${d.id}.png`;
   const [prefix, name] = d.id.split('_', 2);
   const atlas = PIXEL_ATLASES[prefix ?? ''];
   if (atlas && name && atlas.spells.includes(name)) return `${import.meta.env.BASE_URL}icons/${atlas.folder}/${name}.png`;
+  return undefined;
+}
+export function spellIconUrl(d: SpellDef): string {
+  const asset = spellIconAsset(d);
+  if (asset) return asset;
   const [g, p] = spellLook(d);
   const k = `${g}:${p}`;
   let url = cache.get(k);

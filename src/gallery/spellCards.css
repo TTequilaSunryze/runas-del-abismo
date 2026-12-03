@@ -1,0 +1,23 @@
+/* Solo galería de revisión. No afecta al HUD, al grimorio ni a recompensas. */
+.spell-workshop .gallery-nav { flex-wrap: wrap; }
+.spell-workshop .gallery-tab { padding-inline: 8px; }
+.spell-content h2 { margin: 0 0 8px; color: #d4a45e; font-size: 19px; font-weight: 700; }
+.spell-atlas-section { padding: 14px; margin-bottom: 12px; border: 15px solid transparent; border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 fill / 15px stretch; }
+.spell-atlas-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+.spell-atlas-tile { min-width: 0; min-height: 120px; padding: 10px 1px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; border: 9px solid transparent; border-image: url('/ui/art-ui-02-1/carta-comun.png') 11 / 9px stretch; background: #100d15; color: #f0dfc0; font: 500 13px/1.15 RdaCardPixel, monospace; cursor: pointer; overflow-wrap: normal; hyphens: auto; }
+.spell-atlas-tile img { flex: 0 0 48px; image-rendering: pixelated; }
+.spell-atlas-tile small { display: block; color: #c9b8a4; font-size: 12px; margin-top: auto; }
+.spell-atlas-tile:focus-visible, .spell-atlas-tile:hover { outline: 2px dashed #d4a45e; outline-offset: 2px; }
+.spell-card-section { margin: 0 auto 24px; max-width: 1380px; }
+.spell-card-section h2 { padding: 10px 0; text-align: left; }
+.spell-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.spell-grid .master-card { min-width: 0; }
+.spell-grid .master-card .mc-art { min-height: 128px; }
+.spell-grid .master-card .mc-heading { min-height: 88px; }
+.spell-grid .master-card .mc-sockets { margin-top: auto; }
+@media (min-width: 1600px) {
+  .spell-atlas-section { margin-bottom: 16px; }
+  .spell-atlas-tile { font-size: 16px; min-height: 124px; }
+  .spell-atlas-tile small { font-size: 14px; }
+  .spell-grid { gap: 18px; }
+}
