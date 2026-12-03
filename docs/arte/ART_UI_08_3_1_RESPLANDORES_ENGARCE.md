@@ -1,6 +1,6 @@
 # ART.UI.08.3.1 · Resplandores y simplificación del engarce
 
-**Estado:** propuesta aislada, pendiente de aprobación artística. Se conserva el commit `4cd44ce` y la composición de ART.UI.08.3 aprobada por el director; se descarta la imagen de ejemplo posterior conforme a su instrucción. No se toca ART.UI.08.4, no se crea rama ni se publica.
+**Estado:** aprobado explícitamente por el director el 03/12/2026 («esta aprobado lo puedes implementar») sobre el commit `3a10f78` y las evidencias de ambas resoluciones. Se autoriza la integración y publicación en main. Se conserva el commit `4cd44ce` y la composición de ART.UI.08.3 aprobada por el director; se descarta la imagen de ejemplo posterior conforme a su instrucción. No se inicia ART.UI.08.4 ni se crea rama nueva.
 
 ## A · Iluminación
 

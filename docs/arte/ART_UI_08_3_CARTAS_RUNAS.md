@@ -1,5 +1,7 @@
 # ART.UI.08.3 · Cartas de runas y efectos de rareza
 
+**Cierre 03/12/2026:** el director aprueba explícitamente la composición de las 90 cartas y el refinamiento definitivo en [ART.UI.08.3.1](ART_UI_08_3_1_RESPLANDORES_ENGARCE.md), y autoriza su integración y publicación. La propuesta histórica descrita a continuación se conserva como evidencia; el flujo definitivo usa engarce directo cuando no hay sustitución destructiva. ART.UI.08.4 permanece fuera del alcance.
+
 **Estado:** propuesta funcional completa para revisión del director. Base publicada: `bc4f848` (ART.UI.08.1, 08.2 y 08.2.1). Se mantiene la rama local existente `feature/art-ui-08-2-1`, sin crear rama ni publicar cambios. El encargo y la composición conceptual del director autorizan la implementación aislada, no el cierre artístico ni ART.UI.08.4.
 
 ## A–B · Composición y rarezas
