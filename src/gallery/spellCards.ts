@@ -12,7 +12,7 @@ import './spellCards.css';
 
 const classes = Object.values(REDESIGNS);
 const root = document.querySelector<HTMLElement>('#card-gallery')!;
-root.innerHTML = `<header class="gallery-heading"><div><p>RUNAS DEL ABISMO · ARCHIVO ARTÍSTICO</p><h1>Cartas de hechizos</h1></div><div class="gallery-phase">ART.UI.08.2<br>Propuesta aislada</div></header>
+root.innerHTML = `<header class="gallery-heading"><div><p>RUNAS DEL ABISMO · ARCHIVO ARTÍSTICO</p><h1>Cartas de hechizos</h1></div><div class="gallery-phase">ART.UI.08.2.1<br>Refinamiento visual</div></header>
 <nav class="gallery-nav" aria-label="Clases y comparativas"></nav><p class="gallery-note" role="status"></p><section class="spell-content" aria-label="Hechizos"></section>`;
 const nav = root.querySelector('nav')!;
 const note = root.querySelector<HTMLElement>('.gallery-note')!;
@@ -37,7 +37,7 @@ function insertCard(parent: HTMLElement, data: MasterCardData, start: CardState 
   parent.append(card.element);
 }
 function showAtlas() {
-  note.textContent = `${skillCount} iconos reales a 48×48 (1×). Selecciona un icono para ver su carta a 96×96 (2×).`;
+  note.textContent = `${skillCount} iconos reales a 48×48 (1×). Selecciona un icono para ver su carta a 144×144 (3×).`;
   for (const c of classes) {
     const block = section(CLASSES[c.cls].name, 'spell-atlas-section');
     const icons = document.createElement('div'); icons.className = 'spell-atlas-grid'; block.append(icons);
@@ -59,7 +59,7 @@ function showAtlas() {
   }
 }
 function showClass(c: ClassRedesign) {
-  note.textContent = `${CLASSES[c.cls].name} · ${c.start.length} básicos + ${c.learnable.length} avanzados · arte original a 2×`;
+  note.textContent = `${CLASSES[c.cls].name} · ${c.start.length} básicos + ${c.learnable.length} avanzados · arte original a 3×`;
   for (const [title, ids] of [['Habilidades básicas', c.start], ['Habilidades avanzadas', c.learnable]] as const) {
     const cards = grid(section(title, 'spell-card-section'));
     for (const id of ids) insertCard(cards, spellMasterData(SPELLS[id]!, { cls: c.cls, role: label(id, c), upgrades: 0 }));
@@ -84,19 +84,27 @@ function showComparisons() {
   insertCard(states, spellMasterData(SPELLS.r2_horizonte!, { cls: 'arquero', role: 'Avanzado', upgrades: 0, stateReason: 'Habilidad avanzada aún no aprendida (muestra).' }), 'locked');
   insertCard(states, spellMasterData(SPELLS.p2_fusion!, { cls: 'pistolero', role: 'Básico', upgrades: 0, stateReason: 'Faltan las dos balas requeridas (muestra).' }), 'unavailable');
 }
-type View = 'atlas' | 'compare' | ClassRedesign['cls'];
+function showLong() {
+  note.textContent = 'Textos extensos del catálogo, sin recortar contenido funcional.';
+  const entries = classes.flatMap(c => [...c.start, ...c.learnable].map(id => ({c,d:SPELLS[id]!})))
+    .sort((a,b) => b.d.text.length - a.d.text.length).slice(0,3);
+  const cards = grid(section('Las tres descripciones más extensas', 'spell-card-section'));
+  for (const {c,d} of entries) insertCard(cards, spellMasterData(d, { cls:c.cls, role:label(d.id,c), upgrades:0 }));
+}
+type View = 'atlas' | 'compare' | 'long' | ClassRedesign['cls'];
 function open(view: View) {
   content.replaceChildren();
   for (const button of nav.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.view === view));
   if (view === 'atlas') showAtlas();
   else if (view === 'compare') showComparisons();
+  else if (view === 'long') showLong();
   else showClass(REDESIGNS[view]!);
   window.scrollTo(0, 0);
 }
 const short: Record<string, string> = { arquitecto: 'Arquitecto', esferas: 'Tejedora', carcelero: 'Carcelero', arquero: 'Arquero', zorro: 'Zorro', barbaro: 'Bárbaro', acechador: 'Acechador', pistolero: 'Pistolero' };
-for (const [id, text] of [['atlas', `Atlas (${skillCount})`], ...classes.map(c => [c.cls, short[c.cls]!]), ['compare', 'Mejoras y estados']] as [View, string][]) {
+for (const [id, text] of [['atlas', `Atlas (${skillCount})`], ...classes.map(c => [c.cls, short[c.cls]!]), ['compare', 'Mejoras'], ['long', 'Textos largos']] as [View, string][]) {
   const button = document.createElement('button'); button.type = 'button'; button.className = 'gallery-tab'; button.dataset.view = id;
   button.textContent = text; button.addEventListener('click', () => open(id)); nav.append(button);
-  if (id !== 'atlas' && id !== 'compare') button.setAttribute('aria-label', CLASSES[id].name);
+  if (id !== 'atlas' && id !== 'compare' && id !== 'long') button.setAttribute('aria-label', CLASSES[id].name);
 }
 open('atlas');

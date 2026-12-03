@@ -3,6 +3,14 @@ import './masterCard.css';
 
 export type CardVariant = 'spell' | 'rune-common' | 'rune-rare' | 'rune-legendary' | 'evolution' | 'relic' | 'consumable' | 'narrative';
 export type CardState = 'normal' | 'selected' | 'locked' | 'acquired' | 'sold' | 'unavailable';
+export interface CardMetric {
+  key: 'pa' | 'damage' | 'heal' | 'shield' | 'range';
+  label: string;
+  value: string;
+  icon?: string;
+  /** Matices de la cifra que deben permanecer visibles. */
+  detail?: string;
+}
 export interface MasterCardData {
   id: string;
   variant: CardVariant;
@@ -12,13 +20,15 @@ export interface MasterCardData {
   artNative?: number;
   cost?: string;
   costIcon?: string;
+  metrics?: readonly CardMetric[];
   stats?: ReadonlyArray<readonly [string, string]>;
   description: string;
   descriptionLabel?: string;
   conditions?: readonly string[];
   detail?: string;
   progress?: string;
-  slots?: readonly { label: string; art?: string }[];
+  progressTrack?: { current: number; total: number };
+  slots?: readonly { label: string; name?: string; art?: string }[];
   options?: readonly { label: string; hint: string }[];
   stateReason?: string;
   /** Adaptación de densidad a espacios de revisión, sin cambiar la anatomía. */
@@ -48,7 +58,7 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
   card.dataset.cardId = data.id;
   const heading = element('header', 'mc-heading');
   heading.append(element('p', 'mc-category', data.category), element('h3', 'mc-name', data.name));
-  if (data.cost) {
+  if (data.cost && !data.metrics?.length) {
     const cost = element('span', 'mc-cost');
     if (data.costIcon) cost.append(picture(data.costIcon, 'mc-cost-icon'));
     cost.append(element('span', '', data.cost)); heading.append(cost);
@@ -61,6 +71,20 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
   if (data.variant.startsWith('rune')) art.append(picture(asset('ui/art-ui-02-1/pedestal-runa.png'), 'mc-pedestal'));
   const mark = element('span', 'mc-mark');
   art.append(mark); card.append(art);
+  if (data.metrics?.length) {
+    const metrics = element('div', 'mc-metrics');
+    for (const metric of data.metrics) {
+      const plate = element('div', 'mc-metric' + (metric.key === 'pa' ? ' mc-cost' : ''));
+      plate.dataset.metric = metric.key; plate.dataset.value = metric.value;
+      plate.append(element('strong', 'mc-metric-value', metric.value));
+      const label = element('span', 'mc-metric-label');
+      if (metric.icon) label.append(picture(metric.icon, 'mc-metric-icon'));
+      label.append(element('span', '', metric.label)); plate.append(label); metrics.append(plate);
+    }
+    card.append(metrics);
+    const qualifiers = data.metrics.filter(m => m.detail).map(m => `${m.label}: ${m.detail}`);
+    if (qualifiers.length) card.append(element('p', 'mc-metric-qualifiers', qualifiers.join(' · ')));
+  }
   const body = element('div', 'mc-body');
   if (data.stats?.length) {
     const list = element('dl', 'mc-stats');
@@ -70,24 +94,52 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
     }
     body.append(list);
   }
-  if (data.descriptionLabel) body.append(element('p', 'mc-description-label', data.descriptionLabel));
-  body.append(element('p', 'mc-description', data.description));
+  const copy = element('div', 'mc-copy');
+  if (data.density === 'compact') {
+    copy.tabIndex = 0;
+    copy.setAttribute('role', 'region');
+    copy.setAttribute('aria-label', `Descripción y condiciones completas de ${data.name}; desplázate si es necesario`);
+    copy.addEventListener('keydown', e => {
+      if (copy.scrollHeight <= copy.clientHeight) return;
+      const target = ({ Home: 0, End: copy.scrollHeight, PageUp: copy.scrollTop - copy.clientHeight,
+        PageDown: copy.scrollTop + copy.clientHeight, ArrowUp: copy.scrollTop - 24, ArrowDown: copy.scrollTop + 24 } as Record<string, number>)[e.key];
+      if (target === undefined) return;
+      e.preventDefault(); e.stopPropagation(); copy.scrollTop = target;
+    });
+  }
+  if (data.descriptionLabel) copy.append(element('p', 'mc-description-label', data.descriptionLabel));
+  const description = element('p', 'mc-description', data.description);
+  if (data.description.length <= 110) description.classList.add('mc-description-short');
+  copy.append(description);
   if (data.conditions?.length) {
     const list = element('ul', 'mc-conditions');
-    data.conditions.forEach(s => list.append(element('li', '', s))); body.append(list);
+    data.conditions.forEach(s => list.append(element('li', '', s))); copy.append(list);
   }
-  if (data.detail) body.append(element('p', 'mc-detail', data.detail));
-  if (data.progress) body.append(element('p', 'mc-detail', data.progress));
+  if (data.detail) copy.append(element('p', 'mc-detail', data.detail));
+  body.append(copy);
+  const equipment = element('div', 'mc-equipment');
+  if (data.progressTrack) {
+    const { current, total } = data.progressTrack;
+    const progress = element('div', 'mc-progress');
+    progress.append(element('span', 'mc-progress-label', `Mejoras · ${current}/${total}`));
+    const pips = element('span', 'mc-progress-pips');
+    for (let i = 0; i < total; i++) pips.append(picture(asset(`ui/art-ui-02/casilla-${i < current ? 'on' : 'off'}.png`), 'mc-progress-pip'));
+    progress.append(pips); equipment.append(progress);
+  } else if (data.progress) equipment.append(element('p', 'mc-detail', data.progress));
   if (data.slots?.length) {
     const sockets = element('div', 'mc-sockets');
     for (const slot of data.slots) {
       const row = element('span', 'mc-socket');
       const icon = element('span', 'mc-socket-icon');
       if (slot.art) icon.append(picture(slot.art, ''));
-      row.append(icon, element('span', '', slot.label)); sockets.append(row);
+      if (slot.art) row.dataset.filled = 'true';
+      row.append(icon, element('span', 'mc-socket-label', slot.label));
+      if (slot.name) row.append(element('span', 'mc-socket-name', slot.name));
+      sockets.append(row);
     }
-    body.append(sockets);
+    equipment.append(sockets);
   }
+  if (equipment.childElementCount) body.append(equipment);
   card.append(body);
   const footer = element('footer', 'mc-footer');
   const status = element('p', 'mc-state');
@@ -115,6 +167,7 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
   function setState(next: CardState, selectedOption?: number) {
     state = next; card.dataset.state = next;
     status.textContent = STATE_TEXT[next];
+    status.hidden = data.variant === 'spell' && next === 'normal' && buttons.length > 0;
     reason.textContent = next === 'locked' || next === 'unavailable' ? data.stateReason ?? '' : '';
     mark.replaceChildren();
     if (next === 'locked' || next === 'sold') mark.append(picture(asset(`ui/art-ui-02/sello-${next === 'locked' ? 'bloqueado' : 'vendido'}.png`), 'mc-seal'));

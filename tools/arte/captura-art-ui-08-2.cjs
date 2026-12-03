@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const out = process.env.ART_SPELL_EVIDENCE || 'docs/evidencia/ART.UI.08.2';
+const out = process.env.ART_SPELL_EVIDENCE || 'docs/evidencia/ART.UI.08.2.1';
 const origin = process.env.ART_SPELL_URL || 'http://127.0.0.1:5181';
 fs.mkdirSync(out, { recursive: true });
 const classes = ['arquitecto','esferas','carcelero','arquero','zorro','barbaro','acechador','pistolero'];
@@ -24,8 +24,11 @@ async function inspectCards(page) {
     rendered: card.querySelector('.mc-illustration').getBoundingClientRect().width,
     costs: card.querySelectorAll('.mc-cost').length,
     rows: [...card.querySelectorAll('.mc-stat dt')].map(e => e.textContent),
+    description: card.querySelector('.mc-description').textContent,
+    pa: card.querySelector('[data-metric=pa]').dataset.value,
+    alignment: getComputedStyle(card.querySelector('.mc-description')).textAlign,
   })));
-  assert(cards.every(c => c.native === 48 && c.rendered === 96 && c.costs === 1 && !c.rows.includes('Coste')));
+  assert(cards.every(c => c.native === 48 && c.rendered === 144 && c.costs === 1 && !c.rows.includes('Coste')));
   return cards;
 }
 
@@ -48,7 +51,7 @@ async function inspectCards(page) {
       assert.equal(atlas.length, 72); assert.equal(new Set(atlas.map(t => t.id)).size,72);
       assert.equal(new Set(atlas.map(t => t.url)).size,72);
       assert(atlas.every(t => t.native === 48 && t.rendered === 48), '72 ilustraciones nativas a 1×');
-      if(width===1280) fs.writeFileSync(`${out}/inventario.json`,JSON.stringify(atlas.map(({url,...record})=>({...record,png:'public'+new URL(url).pathname,cardSize:96})),null,2)+'\n');
+      if(width===1280) fs.writeFileSync(`${out}/inventario.json`,JSON.stringify(atlas.map(({url,...record})=>({...record,png:'public'+new URL(url).pathname,cardSize:144})),null,2)+'\n');
       await page.screenshot({path:`${out}/atlas-${width}.png`,fullPage:true});
       await page.locator('.spell-atlas-tile').first().focus();
       await page.keyboard.press('Enter');
@@ -59,6 +62,16 @@ async function inspectCards(page) {
         await page.locator(`[data-view=${cls}]`).click();
         const cards = await inspectCards(page);
         assert.equal(cards.length, 9);
+        const definitions = await page.evaluate(async ids => {
+          const {SPELLS} = await import('/src/core/classes/spells.ts');
+          return ids.map(id=>({id,description:SPELLS[id].text,pa:String(SPELLS[id].ap)}));
+        },cards.map(c=>c.id));
+        for(const c of cards) {
+          const d=definitions.find(d=>d.id===c.id);
+          assert.equal(c.description,d.description);
+          assert.equal(c.pa,d.pa);
+          assert.equal(c.alignment,d.description.length<=110?'center':'left');
+        }
         for (const c of cards) { assert(!seen.has(c.id)); seen.add(c.id); assert.equal(c.art, atlas.find(a => a.id === c.id).url); }
         await page.screenshot({path:`${out}/${cls}-${width}.png`,fullPage:true});
         if (cls === 'arquero') await page.screenshot({path:`${out}/arquero-viewport-${width}.png`});
@@ -67,10 +80,10 @@ async function inspectCards(page) {
       await page.locator('[data-view=compare]').click();
       await inspectCards(page);
       const compare = page.locator('.spell-grid').first().locator('.master-card');
-      assert.equal(await compare.nth(0).locator('.mc-cost').innerText(),'2 PA');
-      assert.equal(await compare.nth(2).locator('.mc-cost').innerText(),'1 PA');
+      assert.equal(await compare.nth(0).locator('.mc-cost').getAttribute('data-value'),'2');
+      assert.equal(await compare.nth(2).locator('.mc-cost').getAttribute('data-value'),'1');
       assert.equal(await compare.nth(2).locator('.mc-socket-icon img').count(),2);
-      assert.match(await compare.nth(2).locator('.mc-detail').last().innerText(),/1\/3/);
+      assert.match(await compare.nth(2).locator('.mc-progress-label').innerText(),/1\/3/);
       const action = compare.nth(0).locator('button');
       await action.focus(); await page.keyboard.press('Enter');
       assert.equal(await action.getAttribute('aria-pressed'),'true');
@@ -83,6 +96,9 @@ async function inspectCards(page) {
       await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0,0); });
       await page.screenshot({path:`${out}/comparativa-${width}.png`,fullPage:true});
       await page.screenshot({path:`${out}/comparativa-viewport-${width}.png`});
+      await page.locator('[data-view=long]').click();
+      await inspectCards(page);
+      await page.screenshot({path:`${out}/textos-largos-${width}.png`,fullPage:true});
       assert.deepEqual(errors,[]);
       assert.deepEqual(await page.evaluate(() => [localStorage.length,sessionStorage.length]),[0,0]);
       await page.close();
@@ -150,16 +166,48 @@ async function inspectCards(page) {
         return { count:grid.querySelectorAll('.master-card').length, unchanged:JSON.stringify(run)===snapshot, offers:h.bossOffer.map(o=>o.kind) };
       });
       assert.equal(result.count,3); assert(result.unchanged);
-      await game.addStyleTag({content:'#app .art082-preview {align-items:stretch} #app .art082-preview .mc-action {border:12px solid transparent;border-image:url("/ui/art-ui-02-1/secundario-normal.png") 6 fill / 12px stretch;padding:0 8px} #app .art082-preview .mc-action:hover {border-image-source:url("/ui/art-ui-02-1/secundario-hover.png")} #app .art082-preview .mc-action[aria-pressed=true] {border-image-source:url("/ui/art-ui-02-1/principal-selected.png")}'});
       await imagesReady(game);
       await game.screenshot({path:`${out}/juego-propuesta-${width}.png`});
       const overflow = await game.locator('.rewardstage-inner').evaluate(el => el.scrollHeight > el.clientHeight + 1);
+      const buttons = await game.locator('.art082-preview .mc-action').evaluateAll(els=>els.map(e=>{ const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom}; }));
+      assert(buttons.every(b=>b.top>=0&&b.bottom<=height&&Math.abs(b.top-buttons[0].top)<2),'Botones alineados y visibles');
+      assert.equal(await game.locator('.art082-preview .mc-copy').evaluateAll(els=>els.every(e=>e.scrollHeight<=e.clientHeight+1)),true,'Oferta del Arquero: textos y notas completos sin scroll');
       if (overflow) {
         await game.locator('.rewardstage-inner').evaluate(el=>el.scrollTop=el.scrollHeight);
         await game.screenshot({path:`${out}/juego-propuesta-pie-${width}.png`});
       }
+      assert.equal(overflow,false,'Modal sin desplazamiento global');
+      // Prueba de presión de espacio con tres habilidades de descripción extensa
+      // del catálogo. No es una oferta válida ni modifica la expedición.
+      await game.evaluate(async()=>{
+        const {REDESIGNS}=await import('/src/core/classes/redesign.ts');
+        const {SPELLS}=await import('/src/core/classes/spells.ts');
+        const {spellMasterData}=await import('/src/ui/spellMasterCard.ts');
+        const {masterCard}=await import('/src/ui/masterCard.ts');
+        const grid=document.querySelector('.art082-preview');
+        const demonstrations=Object.values(REDESIGNS).flatMap(c=>[...c.start,...c.learnable].map(id=>({c,d:SPELLS[id]}))).sort((a,b)=>b.d.text.length-a.d.text.length).slice(0,3);
+        grid.replaceChildren();
+        document.querySelector('.spellreward-panel > .row h3').textContent='Prueba de textos extensos';
+        document.querySelector('.spellreward-panel > .dim').textContent='Muestras del catálogo · no es una oferta de juego.';
+        for(const {c,d} of demonstrations) {
+          const model=spellMasterData(d,{role:c.start.includes(d.id)?'Básico':'Avanzado',upgrades:0,density:'compact',actionLabel:'Seleccionar'});
+          grid.append(masterCard(model,'normal',()=>{}).element);
+        }
+      });
+      await imagesReady(game);
+      assert.equal(await game.locator('.rewardstage-inner').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true,'Texto extenso: modal sin scroll global');
+      const stressButtons=await game.locator('.art082-preview .mc-action').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().bottom));
+      assert(stressButtons.every(y=>y<=height&&Math.abs(y-stressButtons[0])<2),'Texto extenso: botones visibles y alineados');
+      await game.screenshot({path:`${out}/juego-textos-largos-${width}.png`});
+      const scrollable=await game.locator('.art082-preview .mc-copy').evaluateAll(els=>els.map((el,i)=>el.scrollHeight>el.clientHeight+1?i:-1).filter(i=>i>=0));
+      for(const i of scrollable) {
+        const copy=game.locator('.art082-preview .mc-copy').nth(i);
+        await copy.focus(); await game.keyboard.press('End');
+        assert(await copy.evaluate(el=>el.scrollTop>0),'Texto extenso: desplazamiento por teclado');
+      }
+      if(scrollable.length) await game.screenshot({path:`${out}/juego-textos-largos-final-${width}.png`});
       await game.close();
-      console.log(`${width}×${height}: 72 iconos únicos a 1×/2×, 72 cartas, comparación efectiva, navegación y modal real ${result.offers.join('/')} OK. Scroll del modal: ${overflow}`);
+      console.log(`${width}×${height}: 72 iconos únicos a 1×/3×, 72 cartas, comparación efectiva, navegación y modal real ${result.offers.join('/')} OK. Scroll del modal: ${overflow}`);
     }
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });

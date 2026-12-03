@@ -7,7 +7,7 @@ import type { ClassId } from '../core/state';
 import { MAX_SPELL_UPS } from '../core/upgrades';
 import { RUNES2, SLOT_NAME2, runeEligible, type SkillRunes } from '../core/runes2';
 import { KIND_NAME, spellIconUrl, spellKind, spellRows } from './spellicons';
-import type { MasterCardData } from './masterCard';
+import type { CardMetric, MasterCardData } from './masterCard';
 
 const asset = (path: string) => import.meta.env.BASE_URL + path;
 export interface SpellCardContext {
@@ -28,7 +28,7 @@ export interface SpellCardContext {
 
 export function spellMasterData(d: SpellDef, ctx: SpellCardContext = {}): MasterCardData {
   const rows = spellRows(d);
-  const stats = rows.filter(([label]) => {
+  const relevant = rows.filter(([label]) => {
     if (label === 'Coste' || label === 'Usos' || label === 'Recarga') return false;
     // Disparo arcano depende de la munición, su texto ya explica cada caso.
     if (label === 'Daño' && d.special === 'p2shot') return false;
@@ -37,12 +37,26 @@ export function spellMasterData(d: SpellDef, ctx: SpellCardContext = {}): Master
     if (label === 'Zona' && d.special && d.target === 'cell' && !d.summon && !d.teleport && !d.snare) return false;
     return true;
   });
+  const metrics: CardMetric[] = [{ key: 'pa', label: 'PA', value: String(d.ap), icon: asset('ui/recompensas-hechizos/badge-pa.png') }];
+  const iconFor = { Daño: ['damage', 'icons/espada.png'], Curación: ['heal', 'icons/curacion.png'], Escudo: ['shield', 'icons/escudo.png'] } as const;
+  for (const [label, value] of relevant) {
+    if (label === 'Alcance') {
+      const number = d.range[1] === 0 ? '0' : d.range[0] === d.range[1] ? String(d.range[1]) : `${d.range[0]}–${d.range[1]}`;
+      const detail = d.range[1] === 0 ? value : value.replace(/^\d+(?:-\d+)? casillas(?: · )?/, '');
+      metrics.push({ key: 'range', label: 'Alcance', value: number, icon: asset('ui/recompensas-hechizos/badge-alcance.png'), detail: detail || undefined });
+    } else if (label === 'Daño' || label === 'Curación' || label === 'Escudo') {
+      const [key, icon] = iconFor[label];
+      const match = /^(\d+(?:[-–]\d+)?)(.*)$/.exec(value);
+      metrics.push({ key, label, value: match?.[1] ?? value, detail: match?.[2]?.trim() || undefined, icon: asset(icon) });
+    }
+  }
+  const stats = relevant.filter(([label]) => !['Daño', 'Curación', 'Escudo', 'Alcance'].includes(label));
   const conditions = rows.filter(([label, value]) => (label === 'Recarga' && value !== 'Ninguna') || (label === 'Usos' && !!d.perTurn))
     .map(([label, value]) => `${label}: ${value}`);
   const sockets = ctx.sockets;
   const slots = runeEligible(d) && sockets !== null ? (['mod', 'tf'] as const).map(slot => {
     const r = sockets?.[slot] ? RUNES2[sockets[slot]!] : undefined;
-    return { label: r ? `${SLOT_NAME2[slot]}: ${r.name}` : SLOT_NAME2[slot], art: r ? asset(`icons/runes2/${r.id}.png`) : undefined };
+    return { label: SLOT_NAME2[slot], name: r?.name, art: r ? asset(`icons/runes2/${r.id}.png`) : undefined };
   }) : undefined;
   // Los especiales sin una magnitud genérica no se etiquetan como «Control» por descarte:
   // su efecto depende de reglas particulares descritas en el catálogo.
@@ -51,10 +65,10 @@ export function spellMasterData(d: SpellDef, ctx: SpellCardContext = {}): Master
   return {
     id: d.id, variant: 'spell', name: d.name,
     category: `${ctx.role ?? 'Hechizo'} · ${kind}`,
-    art: spellIconUrl(d), artNative: 96, cost: `${d.ap} PA`, costIcon: asset('ui/recompensas-hechizos/badge-pa.png'),
+    art: spellIconUrl(d), artNative: 144, metrics,
     stats, conditions: [...conditions, ...(ctx.notes ?? [])], description: d.text, descriptionLabel: ctx.descriptionLabel,
     detail: ctx.cls ? CLASSES[ctx.cls].name : undefined,
-    progress: ctx.upgrades === undefined ? undefined : `Mejoras: ${ctx.upgrades}/${MAX_SPELL_UPS}${ctx.upgrades === 0 ? ' (base)' : ''}`,
+    progressTrack: ctx.upgrades === undefined ? undefined : { current: ctx.upgrades, total: MAX_SPELL_UPS },
     slots, stateReason: ctx.stateReason, density: ctx.density, actionLabel: ctx.actionLabel,
   };
 }
