@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; color: #f0dfc0; background: #100d15 url('/ui/art-ui-02-1/obsidiana.png') repeat; background-size: 64px 64px; image-rendering: pixelated; font: 500 16px/1.3 RdaCardPixel, monospace; }
+#card-gallery { max-width: 1840px; margin: auto; padding: 12px 26px 42px; }
+.gallery-heading { display: flex; justify-content: space-between; align-items: center; padding: 1px 14px; border: 15px solid transparent; border-image: url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 15px stretch; }
+.gallery-heading h1 { margin: 0; font-size: 34px; color: #ffde8a; }
+.gallery-heading p { margin: 0; color: #d4a45e; font-size: 14px; letter-spacing: 1px; }
+.gallery-phase { text-align: right; color: #cfb791; }
+.gallery-nav { display: flex; gap: 8px; margin: 6px 0 4px; }
+.gallery-tab { border: 12px solid transparent; border-image: url('/ui/art-ui-02-1/pestana-normal.png') 6 fill / 12px stretch; color: #e4d1ac; font: 700 16px/1 RdaCardPixel, monospace; background: transparent; padding: 4px 14px; cursor: pointer; }
+.gallery-tab[aria-pressed=true] { border-image-source: url('/ui/art-ui-02-1/pestana-selected.png'); color: #ffde8a; }
+.gallery-tab:hover { border-image-source: url('/ui/art-ui-02-1/pestana-hover.png'); }
+.gallery-tab:focus-visible { outline: 2px dashed #ffde8a; outline-offset: 3px; }
+.gallery-note { color: #c9b8a4; margin: 8px 0 12px; min-height: 21px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.gallery-grid .master-card[data-variant=narrative] { grid-column: 1/-1; }
+@media (min-width: 1600px) { .gallery-grid { gap: 18px; } .master-card { padding: 28px; font-size: 18px; } .mc-name { font-size: 24px; } .gallery-grid .master-card[data-variant=narrative] { --narrative-width: 688px; } }

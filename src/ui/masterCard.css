@@ -1,0 +1,82 @@
+/* ART.UI.02.1: marcos maestros con cortes de 11 px a escala 2. Sin imágenes nuevas. */
+@font-face {
+  font-family: RdaCardPixel;
+  src: url('/ui/art-ui-02-1/fonts/PixelifySans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+.master-card {
+  --frame: url('/ui/recompensas-hechizos/marco.png');
+  --accent: #d4a45e;
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  box-sizing: border-box; padding: 26px; border: 0 solid transparent;
+  background: #15121c url('/ui/art-ui-02-1/obsidiana.png') repeat;
+  background-size: 64px 64px;
+  color: #f0dfc0; font: 500 16px/1.3 RdaCardPixel, monospace;
+  image-rendering: pixelated; overflow-wrap: anywhere;
+}
+.master-card::before {
+  content: ''; pointer-events: none; position: absolute; z-index: 1; inset: 0;
+  border: 22px solid transparent;
+  border-image: var(--frame) 11 / 22px stretch;
+}
+.master-card[data-variant=rune-common], .master-card[data-variant=consumable] { --frame: url('/ui/art-ui-02-1/carta-comun.png'); --accent: #c6b7b2; }
+.master-card[data-variant=rune-rare] { --frame: url('/ui/art-ui-02-1/carta-rara.png'); --accent: #a4d5dc; }
+.master-card[data-variant=rune-legendary] { --frame: url('/ui/art-ui-02-1/carta-legendaria.png'); --accent: #ffde8a; }
+.master-card[data-variant=evolution] { --frame: url('/ui/art-ui-02-1/carta-evolucion.png'); --accent: #a4d5dc; }
+.master-card[data-variant=relic] { --frame: url('/ui/art-ui-02-1/carta-narrativa.png'); }
+.master-card[data-variant=narrative] { --frame: url('/ui/art-ui-02-1/carta-panoramica.png'); }
+.mc-heading { text-align: center; display: grid; justify-items: center; gap: 4px; min-height: 72px; align-content: start; }
+.mc-category { color: var(--accent); margin: 0; font-size: 15px; }
+.mc-name { margin: 0; font-size: 21px; line-height: 1.15; font-weight: 700; }
+.mc-cost { display: flex; align-items: center; gap: 5px; color: #ffde8a; background: #17121b; border: 2px solid #795532; padding: 2px 8px; }
+.mc-cost-icon { width: 24px; height: 24px; object-fit: contain; }
+.master-card[data-variant=consumable] .mc-cost-icon { width: 32px; height: 32px; }
+.mc-art { position: relative; display: grid; place-content: center; justify-items: center; min-height: 166px; padding: 0; background: #100d15; }
+.mc-illustration { width: var(--art-size, 96px); height: var(--art-size, 96px); object-fit: contain; image-rendering: pixelated; }
+.mc-pedestal { width: 108px; height: 46px; margin-top: -12px; }
+.mc-mark { position: absolute; right: 4px; top: 4px; }
+.mc-mark:empty { display: none; }
+.mc-seal { image-rendering: pixelated; width: auto; height: 32px; }
+.master-card[data-state=locked] .mc-seal { width: 48px; height: 48px; }
+.mc-body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+.mc-body::before { content: ''; display: block; height: 10px; background: url('/ui/recompensas-hechizos/separador.png') center / 42px 10px no-repeat; }
+.mc-description,.mc-detail,.mc-state { margin: 0; }
+.mc-description { line-height: 1.4; }
+.mc-detail,.mc-conditions { color: #c9b8a4; font-size: 15px; }
+.mc-conditions { margin: 0; padding-left: 18px; }
+.mc-conditions li::marker { color: var(--accent); }
+.mc-stats { margin: 0; display: grid; gap: 3px; }
+.mc-stat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 6px; border-bottom: 1px solid #493943; padding: 2px 0; }
+.mc-stat dt { color: #cfb791; }
+.mc-stat dd { margin: 0; text-align: right; }
+.mc-sockets { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-socket { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.mc-socket-icon { display: block; width: 22px; height: 22px; border: 2px solid #79634e; background: #100d15; }
+.mc-socket-icon img { width: 100%; height: 100%; object-fit: contain; }
+.mc-footer { display: grid; gap: 7px; }
+.mc-state { color: var(--accent); text-align: center; font-size: 14px; }
+.mc-state-reason { margin: 0; color: #c9b8a4; text-align: center; font-size: 14px; }
+.mc-state-reason:empty { display: none; }
+.mc-action {
+  min-height: 40px; padding: 4px 8px; border: 12px solid transparent;
+  border-image: url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 12px stretch;
+  background: transparent; color: #f0dfc0; font: 700 16px/1.2 RdaCardPixel, monospace;
+  cursor: pointer; image-rendering: pixelated;
+}
+.mc-action:hover:not([aria-disabled=true]) { border-image-source: url('/ui/art-ui-02-1/secundario-hover.png'); }
+.master-card[data-state=normal]:hover:has(.mc-action:not([aria-disabled=true])) { outline: 2px solid #9c8060; outline-offset: 2px; }
+.master-card:has(.mc-action:focus-visible) { outline: 2px dashed #f0dfc0; outline-offset: 3px; }
+.mc-action:focus-visible { outline: 2px solid #ffde8a; outline-offset: 2px; }
+.master-card .mc-action[aria-pressed=true] { border-image-source: url('/ui/art-ui-02-1/principal-selected.png'); }
+.master-card[data-state=selected] { outline: 2px solid #d4a45e; outline-offset: 2px; }
+.mc-action[aria-disabled=true] { border-image-source: url('/ui/art-ui-02-1/secundario-disabled.png'); color: #c5b8a9; cursor: not-allowed; }
+.mc-hint { display: block; font-size: 15px; font-weight: 500; margin-top: 5px; }
+.master-card[data-variant=narrative] { display: grid; grid-template-columns: minmax(0, var(--narrative-width, 344px)) minmax(0, 1fr); gap: 8px 18px; }
+.master-card[data-variant=narrative] .mc-heading { grid-column: 1/-1; min-height: 0; }
+.master-card[data-variant=narrative] .mc-art { padding: 0; min-height: 0; align-self: start; }
+.master-card[data-variant=narrative] .mc-illustration { width: var(--narrative-width, 344px); max-width: 100%; height: auto; object-fit: contain; }
+.master-card[data-variant=narrative] .mc-body { padding: 0; max-width: 68ch; align-self: center; }
+.master-card[data-variant=narrative] .mc-description { white-space: pre-line; }
+.master-card[data-variant=narrative] .mc-footer { grid-column: 1/-1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.master-card[data-variant=narrative] .mc-state, .master-card[data-variant=narrative] .mc-state-reason { grid-column: 1/-1; }

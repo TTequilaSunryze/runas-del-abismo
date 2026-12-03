@@ -353,7 +353,7 @@ export function runeEligible(s: SpellDef | undefined, slot?: { charges?: number;
 // Compatibilidad (función central)
 // ---------------------------------------------------------------------------------------------------------
 
-const TAG_NAME: Record<SpellTag, string> = {
+export const TAG_NAME: Record<SpellTag, string> = {
   damage: 'que haga daño', melee: 'cuerpo a cuerpo', ranged: 'a distancia', projectile: 'de proyectil', area: 'de área', line: 'en línea', cone: 'en cono',
   singleTarget: 'a un solo objetivo', heal: 'que cure', shield: 'que dé escudo', push: 'que empuje', pull: 'que atraiga', teleport: 'de desplazamiento',
   summon: 'de invocación', status: 'que aplique un estado', persistentEntity: 'que deje algo en el tablero', classResource: 'que use un recurso de clase',
