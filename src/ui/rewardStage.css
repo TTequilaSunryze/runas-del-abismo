@@ -1,0 +1,63 @@
+/* ART.UI.08.5.C: marco, textura y controles de la biblioteca aprobada. */
+.reward-chamber {
+  position:relative; isolation:isolate; box-sizing:border-box;
+  width:min(1560px,calc(100vw - 32px)); height:min(960px,calc(100dvh - 32px));
+  display:grid; grid-template-rows:66px minmax(0,1fr) 56px; gap:8px; padding:16px;
+  color:#f0dfc0; font:500 17px/1.2 RdaCardPixel,monospace;
+  background:#15121c url('/ui/art-ui-02-1/obsidiana.png') repeat; background-size:64px;
+  image-rendering:pixelated;
+}
+.reward-chamber::before {
+  content:''; position:absolute; inset:0; z-index:2; pointer-events:none;
+  border:24px solid transparent; border-image:url('/ui/art-ui-02-1/marco-gotico.png') 15 / 24px stretch;
+}
+.rs-header,.rs-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:0 12px; background:#15121c; }
+.rs-header { border-bottom:1px solid #795532; }
+.rs-heading { min-width:0; }
+.rs-title { margin:0; color:#ffe4a0; font-size:29px; line-height:1.04; }
+.rs-subtitle { margin:4px 0 0; color:#c9b8a4; font-size:15px; }
+.rs-summary { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+.rs-received { display:flex; align-items:center; gap:4px; white-space:nowrap; color:#f0dfc0; }
+.rs-icon { width:32px; height:32px; object-fit:contain; image-rendering:pixelated; }
+.rs-button { min-height:32px; border:8px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 8px stretch; background:none; color:#f0dfc0; font:700 15px/1 RdaCardPixel,monospace; cursor:pointer; padding:3px 8px; white-space:nowrap; }
+.rs-button:hover { border-image-source:url('/ui/art-ui-02-1/secundario-hover.png'); }
+.rs-button:focus-visible { outline:2px solid #ffe4a0; outline-offset:2px; }
+.rs-primary { border-image-source:url('/ui/art-ui-02-1/principal-normal.png'); color:#ffe4a0; }
+.rs-primary:hover { border-image-source:url('/ui/art-ui-02-1/principal-hover.png'); }
+.rs-choices { min-height:0; display:flex; justify-content:center; align-items:center; gap:24px; }
+.reward-chamber .rs-choices > .master-card { width:420px; flex:none; }
+.reward-chamber .rs-choices > .master-card[data-structure=fixed][data-variant=spell] { --card-primary:120px; --card-extra:82px; }
+.reward-chamber .rs-choices > .master-card[data-variant=spell] .mc-equipment { gap:3px; }
+.reward-chamber .master-card[data-structure=fixed][data-rune-presentation] { --card-extra:108px; }
+.rs-footer { border-top:1px solid #795532; }
+.rs-status { margin:0; color:#d4a45e; font-size:16px; }
+.rs-empty { width:min(720px,100%); text-align:center; padding:32px; border:24px solid transparent; border-image:url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 24px stretch; }
+.rs-empty h2 { color:#ffe4a0; }
+.rs-empty p { color:#f0dfc0; }
+.rs-empty img { width:64px; height:64px; object-fit:contain; }
+@media(max-height:780px) {
+  .reward-chamber { grid-template-rows:44px minmax(0,1fr) 34px; gap:4px; padding:13px 14px; }
+  .reward-chamber::before { border-width:12px; border-image-width:12px; }
+  .rs-header,.rs-footer { padding:0 8px; }
+  .rs-title { font-size:22px; }
+  .rs-subtitle { font-size:13px; margin:1px 0 0; }
+  .rs-summary { gap:8px; font-size:14px; }
+  .rs-icon { width:24px; height:24px; }
+  .rs-status { font-size:14px; }
+  .rs-choices { gap:16px; }
+  .reward-chamber .rs-choices > .master-card { width:384px; }
+  .reward-chamber .rs-choices > .master-card[data-structure=fixed][data-variant=spell][data-density=compact] {
+    --card-height:576px; --card-head:60px; --card-primary:100px; --card-extra:74px; --card-footer:64px; padding:18px;
+  }
+  .reward-chamber .rs-choices > .master-card[data-variant=spell][data-density=compact] .mc-copy { padding-inline:5px; }
+  .reward-chamber .rs-choices > .master-card[data-variant=spell][data-density=compact] .mc-description { font-size:16px; line-height:1.15; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; flex:none; }
+  .reward-chamber .rs-choices > .master-card[data-variant=spell][data-density=compact] .mc-conditions { font-size:14px; line-height:1.15; max-height:16px; overflow:hidden; flex:none; }
+  .reward-chamber .rs-choices > .master-card[data-variant=spell][data-density=compact] .mc-conditions > li { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; overflow:hidden; }
+  .reward-chamber .rs-choices > .master-card[data-variant=spell][data-density=compact] .mc-metric { min-height:44px; }
+  .reward-chamber .master-card[data-structure=fixed][data-rune-presentation] {
+    --card-height:576px; --card-head:60px; --card-extra:70px; --card-footer:68px; --card-gap:3px; padding:18px;
+  }
+  .reward-chamber .master-card[data-structure=fixed][data-rune-presentation] .mc-copy { padding:2px; }
+  .reward-chamber .master-card[data-structure=fixed][data-rune-presentation] .mc-description { font-size:16px; line-height:1.15; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .rs-footer > .rs-button { min-height:28px; padding-block:0; }
+}

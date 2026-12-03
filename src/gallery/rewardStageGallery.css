@@ -1,0 +1,7 @@
+html,body { margin:0; width:100%; min-height:100%; background:#100d15; color:#f0dfc0; font:500 16px/1.2 RdaCardPixel,monospace; }
+#reward-gallery { height:100dvh; display:grid; grid-template-rows:28px minmax(0,1fr); justify-items:center; }
+.rs-gallery-nav { display:flex; gap:4px; align-items:center; white-space:nowrap; }
+.rs-gallery-tab { border:6px solid transparent; border-image:url('/ui/art-ui-02-1/pestana-normal.png') 6 fill / 6px stretch; padding:0 10px; height:26px; background:none; color:#c9b8a4; font:700 13px/1 RdaCardPixel,monospace; cursor:pointer; }
+.rs-gallery-tab[aria-pressed=true] { border-image-source:url('/ui/art-ui-02-1/pestana-selected.png'); color:#ffe4a0; }
+.rs-gallery-tab:focus-visible { outline:2px solid #ffe4a0; }
+.rs-gallery-canvas { display:grid; place-items:center; width:100%; min-height:0; }
