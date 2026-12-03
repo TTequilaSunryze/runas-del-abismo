@@ -20,6 +20,9 @@ Reutiliza primero los recursos del juego y las bibliotecas [UI.01](UI.01/LEEME.m
 
 ## Validación de cada tarea visual
 
+Las cartas también deben superar [ART.UI.CARD.001](ART_UI_CARD_001.md): retículas fijas por familia, regiones
+reservadas y consulta completa sin desplazar elementos ni cambiar dimensiones durante los estados y animaciones.
+
 1. Diseña y valida exclusivamente para escritorio a **1280 × 720** y **1920 × 1080**. Móvil queda fuera del alcance.
 2. Abre el juego y captura la pantalla real en ambas resoluciones. Recorre los estados afectados y comprueba que cargan los recursos, que la escala y la cuadrícula son coherentes, que textos y controles se leen y que ningún elemento visible tiene un acabado genérico.
 3. Entrega las capturas y registra cualquier limitación pendiente. Ejecuta el build exigido por el repositorio como comprobación técnica. Un build correcto no equivale a aprobación visual, que corresponde al usuario tras revisar la evidencia.

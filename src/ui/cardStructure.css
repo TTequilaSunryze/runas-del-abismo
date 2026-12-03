@@ -1,0 +1,166 @@
+/* ART.UI.CARD.001: cada familia comparte una retícula fija. El contenido ocupa
+   regiones reservadas; nunca dicta las dimensiones de la carta. */
+.master-card[data-structure=fixed] {
+  --card-height:560px; --card-head:74px; --card-art:150px; --card-primary:34px;
+  --card-extra:64px; --card-footer:70px; --card-gap:5px;
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:var(--card-head) var(--card-art) var(--card-primary) minmax(0,1fr) var(--card-footer);
+  height:var(--card-height); min-height:var(--card-height); max-height:var(--card-height);
+  box-sizing:border-box; gap:var(--card-gap); padding:22px; align-items:stretch;
+}
+.master-card[data-structure=fixed] > .mc-heading {
+  display:grid; grid-template-rows:22px minmax(0,1fr);
+  height:100%; min-height:0; gap:0; align-items:center; align-content:stretch; overflow:hidden;
+}
+.master-card[data-structure=fixed] .mc-category {
+  width:100%; margin:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.master-card[data-structure=fixed] .mc-name {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; height:100%; max-height:100%; width:100%; align-self:stretch; align-content:center;
+  margin:0; text-align:center; line-height:1.08; font-size:24px;
+}
+.master-card[data-structure=fixed] > .mc-art {
+  box-sizing:border-box; height:100%; min-height:0; max-height:100%;
+  display:grid; position:relative; place-content:center; justify-items:center; overflow:hidden;
+}
+.master-card[data-structure=fixed] > .mc-primary {
+  display:flex; flex-direction:column; gap:3px; align-items:stretch; justify-content:start;
+  min-width:0; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:#795532 #15121c;
+}
+.master-card[data-structure=fixed] > .mc-primary > .mc-cost { align-self:center; }
+.master-card[data-structure=fixed] > .mc-body {
+  display:grid; grid-template-rows:minmax(0,1fr) var(--card-extra); min-height:0; gap:4px; padding:0;
+}
+.master-card[data-structure=fixed] > .mc-body::before { display:none; }
+.master-card[data-structure=fixed] .mc-copy, .master-card[data-structure=fixed] .mc-equipment {
+  display:block; min-height:0; margin:0; overflow:auto; scrollbar-width:thin; scrollbar-color:#795532 #15121c;
+  box-sizing:border-box; padding:5px 2px; border-top:1px solid #795532;
+}
+.master-card[data-structure=fixed] .mc-copy { text-align:left; }
+.master-card[data-structure=fixed] .mc-copy:has(.mc-description-short):not(:has(.mc-conditions)) { align-content:safe center; }
+.master-card[data-structure=fixed] .mc-copy:focus-visible { outline:2px dashed #d4a45e; outline-offset:1px; }
+.master-card[data-structure=fixed] .mc-description { font-size:16px; line-height:1.3; margin:0; }
+.master-card[data-structure=fixed] .mc-description-short { text-align:center; }
+.master-card[data-structure=fixed] .mc-equipment { display:flex; flex-direction:column; gap:4px; justify-content:start; }
+.master-card[data-structure=fixed] .mc-detail { margin:0; text-align:center; font-size:14px; }
+.master-card[data-structure=fixed] > .mc-footer {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:22px minmax(0,1fr);
+  gap:2px; min-height:0; padding:0; overflow:hidden;
+}
+.mc-status-area { text-align:center; overflow:hidden; min-height:0; }
+.mc-status-area :is(.mc-state,.mc-state-reason) { margin:0; display:inline; font-size:13px; line-height:1.1; }
+.mc-status-area .mc-state[hidden],.mc-status-area .mc-state-reason:empty { display:none; }
+.mc-status-area .mc-state-reason:not(:empty)::before { content:' · '; }
+.mc-actions { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:5px; min-height:0; }
+.mc-actions:has(> .mc-inspect:only-child) { grid-template-columns:minmax(0,1fr); }
+:is(.master-card[data-structure=fixed],#app .master-card[data-structure=fixed]) .mc-actions > button {
+  box-sizing:border-box; width:100%; height:100%; min-height:0; padding:0 4px; font-size:15px; line-height:1.1;
+  overflow:hidden; border:12px solid transparent;
+}
+:is(.master-card[data-structure=fixed],#app .master-card[data-structure=fixed]) .mc-actions > .mc-action {
+  border-image:url('/ui/art-ui-02-1/principal-normal.png') 6 fill / 12px stretch;
+  background:none; color:#ffe4b2; font-weight:700;
+}
+:is(.master-card[data-structure=fixed],#app .master-card[data-structure=fixed]) .mc-actions > .mc-action:hover:not([aria-disabled=true]) {
+  border-image-source:url('/ui/art-ui-02-1/principal-hover.png');
+}
+:is(.master-card[data-structure=fixed],#app .master-card[data-structure=fixed]) .mc-actions > .mc-action[aria-pressed=true] {
+  border-image-source:url('/ui/art-ui-02-1/principal-selected.png');
+}
+:is(.master-card[data-structure=fixed],#app .master-card[data-structure=fixed]) .mc-actions > .mc-action[aria-disabled=true] {
+  border-image-source:url('/ui/art-ui-02-1/principal-disabled.png'); color:#c5b8a9;
+}
+:is(.master-card[data-structure=fixed],#app .master-card[data-structure=fixed]) .mc-inspect,.mc-detail-dialog .mc-inspect {
+  border:12px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 12px stretch;
+  background:none; color:#f0dfc0; font:700 15px/1.1 RdaCardPixel,monospace; cursor:pointer;
+}
+:is(.master-card[data-structure=fixed],#app .master-card[data-structure=fixed]) .mc-actions > .mc-inspect {
+  border:6px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 6px stretch;
+  padding:0 2px; font-size:14px;
+}
+:is(.master-card[data-structure=fixed],#app .master-card[data-structure=fixed]) .mc-inspect:hover,.mc-detail-dialog .mc-inspect:hover {
+  border-image-source:url('/ui/art-ui-02-1/secundario-hover.png');
+}
+.mc-inspect:focus-visible { outline:2px solid #f0dfc0; outline-offset:1px; }
+
+/* La familia se define por tipo de recompensa, no por rareza, cantidad de
+   estadísticas ni longitud de texto. Las variantes comparten las mismas áreas. */
+.master-card[data-structure=fixed][data-variant=spell] {
+  --card-height:690px; --card-head:78px; --card-art:166px; --card-primary:112px;
+  --card-extra:80px; --card-footer:70px;
+}
+.master-card[data-structure=fixed][data-variant=spell] .mc-illustration { width:144px; height:144px; }
+.master-card[data-structure=fixed]:is([data-variant=rune-common],[data-variant=rune-rare],[data-variant=rune-legendary]):not([data-rune-presentation]) { --card-art:166px; }
+.master-card[data-structure=fixed]:is([data-variant=rune-common],[data-variant=rune-rare],[data-variant=rune-legendary]):not([data-rune-presentation]) .mc-illustration { width:128px; height:128px; }
+.master-card[data-structure=fixed][data-variant=spell] .mc-name { font-size:27px; }
+.master-card[data-structure=fixed][data-variant=spell] .mc-description { font-size:17px; line-height:1.32; }
+.master-card[data-structure=fixed][data-variant=spell] .mc-primary .mc-metrics { grid-template-columns:repeat(auto-fit,minmax(60px,1fr)); flex:none; }
+.master-card[data-structure=fixed][data-variant=spell] .mc-metric { min-height:54px; padding-block:2px; }
+.master-card[data-structure=fixed][data-variant=spell] .mc-metric-value { font-size:28px; }
+.master-card[data-structure=fixed][data-variant=spell][data-density=compact] {
+  --card-height:596px; --card-head:70px; --card-art:144px; --card-primary:94px;
+  --card-extra:68px; --card-footer:64px; --card-gap:3px; padding:23px;
+}
+.master-card[data-structure=fixed][data-variant=spell][data-density=compact] .mc-name { font-size:26px; }
+.master-card[data-structure=fixed][data-variant=spell][data-density=compact] > .mc-primary { gap:2px; }
+.master-card[data-structure=fixed][data-variant=spell][data-density=compact] .mc-metric { min-height:48px; }
+.master-card[data-structure=fixed][data-variant=spell][data-density=compact] .mc-metric-value { font-size:26px; }
+.master-card[data-structure=fixed][data-rune-presentation] {
+  --card-height:690px; --card-head:70px; --card-art:256px; --card-primary:26px;
+  --card-extra:92px; --card-footer:68px; --card-gap:4px;
+}
+.master-card[data-structure=fixed][data-rune-presentation] .mc-illustration { width:256px; height:256px; }
+.master-card[data-structure=fixed][data-rune-presentation] > .mc-body { display:grid; grid-template-rows:minmax(0,1fr) var(--card-extra); gap:4px; }
+.master-card[data-structure=fixed][data-rune-presentation] .mc-rune-compat { border-top:0; padding:0; }
+.master-card[data-structure=fixed][data-rune-presentation] .mc-copy { display:block; padding:4px 2px; }
+.master-card[data-structure=fixed][data-variant=evolution] { --card-primary:0px; --card-art:166px; --card-extra:54px; }
+.master-card[data-structure=fixed][data-variant=evolution] .mc-illustration { width:96px; height:96px; }
+.master-card[data-structure=fixed][data-variant=relic] { --card-primary:36px; --card-extra:56px; }
+.master-card[data-structure=fixed][data-variant=consumable] { --card-primary:40px; --card-extra:56px; }
+.master-card[data-structure=fixed]:is([data-variant=relic],[data-variant=consumable]) .mc-illustration { width:64px; height:64px; }
+.master-card[data-structure=fixed][data-variant=narrative] {
+  --card-height:490px; --card-head:70px; --narrative-width:344px; --card-footer:110px;
+  grid-template-columns:minmax(0,var(--narrative-width)) minmax(0,1fr);
+  grid-template-rows:var(--card-head) minmax(0,1fr) var(--card-footer);
+}
+.master-card[data-structure=fixed][data-variant=narrative] > .mc-heading,.master-card[data-structure=fixed][data-variant=narrative] > .mc-footer { grid-column:1/-1; }
+.master-card[data-structure=fixed][data-variant=narrative] > .mc-primary { display:none; }
+.master-card[data-structure=fixed][data-variant=narrative] > .mc-art { align-self:stretch; }
+.master-card[data-structure=fixed][data-variant=narrative] > .mc-body { grid-template-rows:minmax(0,1fr); max-width:none; align-self:stretch; }
+.master-card[data-structure=fixed][data-variant=narrative] .mc-equipment:empty { display:none; }
+.master-card[data-structure=fixed][data-variant=narrative] .mc-actions { grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.65fr); }
+.master-card[data-structure=fixed][data-variant=narrative] .mc-hint { max-height:40px; overflow:hidden; }
+@media(min-width:1600px) {
+  .master-card[data-structure=fixed][data-variant=spell]:not([data-density=compact]) .mc-name { font-size:30px; }
+  .master-card[data-structure=fixed][data-variant=narrative] { --card-height:670px; --narrative-width:688px; }
+}
+#app .rewardstage-inner .master-card[data-structure=fixed][data-density=compact] { max-height:var(--card-height); }
+@media(max-height:780px) {
+  #app .r2artchoose .master-card[data-structure=fixed][data-rune-presentation] {
+    --card-height:calc(100dvh - 144px); --card-head:65px; --card-extra:70px; --card-footer:60px; --card-gap:3px;
+    padding:20px; height:var(--card-height); min-height:var(--card-height); max-height:var(--card-height);
+  }
+  #app .r2artchoose .master-card[data-structure=fixed] > .mc-heading { min-height:0; }
+}
+
+/* Consulta no modal de decisión: el jugador vuelve a la misma carta, no ejecuta
+   ninguna acción ni altera el estado de la expedición. */
+.mc-detail-dialog {
+  box-sizing:border-box; width:min(660px,calc(100vw - 48px)); max-height:calc(100dvh - 48px);
+  padding:22px; border:0 solid transparent; border-image:url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 22px stretch;
+  background:#15121c; color:#f0dfc0; font:500 18px/1.4 RdaCardPixel,monospace;
+}
+.mc-detail-dialog::backdrop { background:#0b0910c9; }
+.mc-detail-dialog[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:14px; }
+.mc-detail-sheet { overflow:auto; min-height:0; padding:4px 8px; scrollbar-color:#795532 #15121c; }
+.mc-detail-sheet :is(.mc-primary,.mc-copy,.mc-equipment,.mc-status-area) { display:block; overflow:visible; height:auto; max-height:none; margin:14px 0; }
+.mc-detail-sheet .mc-detail-title { margin:0; text-align:center; font-size:30px; color:#ffe4a0; }
+.mc-detail-sheet .mc-detail-category { text-align:center; color:#d4a45e; margin:0; }
+.mc-detail-sheet .mc-description { font-size:18px; line-height:1.4; }
+.mc-detail-sheet .mc-description-label { margin-bottom:5px; }
+.mc-detail-sheet .mc-conditions,.mc-detail-sheet .mc-detail,.mc-detail-sheet .mc-metric-qualifiers { font-size:16px; }
+.mc-detail-sheet .mc-sockets { margin-top:10px; }
+.mc-detail-sheet .mc-socket-icon { width:36px; height:36px; }
+.mc-detail-sheet .mc-rune-target-name { position:static; width:auto; height:auto; clip-path:none; font-size:13px; }
+.mc-detail-dialog > button { min-height:44px; }

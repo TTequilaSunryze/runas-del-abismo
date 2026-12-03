@@ -54,7 +54,7 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
   }
   const art = card.querySelector<HTMLElement>('.mc-art')!;
   const slot = node('p','mc-rune-slot',SLOT_NAME2[r.slot]);
-  art.after(slot);
+  card.querySelector('.mc-primary')!.append(slot);
   const compat = node('section','mc-rune-compat');
   compat.append(node('p','mc-rune-compat-label',exclusive ? 'EXCLUSIVA DE' : CATEGORY_NAME[r.category].toUpperCase()+' · COMPATIBILIDAD'));
   if (requirements.length) compat.append(node('p','mc-rune-requirements',requirements.join(' · ')));
@@ -84,7 +84,7 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
     compat.append(node('p','mc-rune-count',sk.replace ? 'Ranura ocupada · permite sustituir' : sk.problem ?? 'Ranura libre'));
   }
   if (ctx.skills && !available.length) compat.append(node('p','mc-rune-count','No se puede engarzar ahora'));
-  card.querySelector('.mc-body')!.append(compat);
+  card.querySelector('.mc-equipment')!.append(compat);
   if (ctx.skills) {
     const copy=card.querySelector<HTMLElement>('.mc-copy')!;
     copy.tabIndex=0; copy.setAttribute('role','region'); copy.setAttribute('aria-label',`Efecto completo de ${r.name}`);

@@ -1,5 +1,8 @@
 # ART.UI.08.1 A–F · Sistema visual maestro de cartas
 
+**Norma permanente posterior:** [ART.UI.CARD.001](ART_UI_CARD_001.md) exige una retícula fija por familia y una consulta
+ampliada para contenido excepcionalmente largo. El diseño visual de la biblioteca debe respetar esta estabilidad.
+
 **Cierre 03/12/2026:** el director confirma explícitamente ART.UI.08.1, 08.2 y 08.2.1. El [refinamiento 08.2.1](ART_UI_08_2_1_REFINAMIENTO_HECHIZOS.md) es el estándar maestro vigente para las familias futuras: títulos centrados y protagonistas, arte ampliado y nítido, indicadores de estadísticas destacados, descripciones legibles, engarces gráficos y botones principales dorados. Las demás familias conservan sus propuestas aprobadas hasta su fase específica; no se inicia 08.3.
 
 **Estado:** diseño maestro aprobado explícitamente por el director el 3 de diciembre de 2026 («excelente me encanta el diseño aprobado»), sobre la galería y las capturas del commit `f197dd3`. ART.UI.08.1.F acepta el componente maestro para su reutilización; no sustituye todavía las interfaces del juego ni inicia ART.UI.08.2. Base: `origin/main` en la integración aprobada de ART.UI.06.2 (`e65f01e`). Los cambios concurrentes del árbol principal permanecen intactos.

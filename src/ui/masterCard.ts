@@ -1,5 +1,6 @@
 /** Carta maestra ART.UI.08.1. Solo presentación: el consumidor aporta los datos y decide las acciones. */
 import './masterCard.css';
+import './cardStructure.css';
 
 export type CardVariant = 'spell' | 'rune-common' | 'rune-rare' | 'rune-legendary' | 'evolution' | 'relic' | 'consumable' | 'narrative';
 export type CardState = 'normal' | 'selected' | 'locked' | 'acquired' | 'sold' | 'unavailable';
@@ -53,15 +54,17 @@ function picture(src: string, cls: string): HTMLImageElement {
 /** Un artículo legible incluso bloqueado. La acción es un botón nativo, no un div clicable. */
 export function masterCard(data: MasterCardData, initial: CardState = 'normal', onSelect?: (id: string, option?: number) => void) {
   const card = element('article', 'master-card');
+  card.dataset.structure = 'fixed';
   card.dataset.variant = data.variant;
   if (data.density) card.dataset.density = data.density;
   card.dataset.cardId = data.id;
   const heading = element('header', 'mc-heading');
   heading.append(element('p', 'mc-category', data.category), element('h3', 'mc-name', data.name));
+  const primary = element('section', 'mc-primary');
   if (data.cost && !data.metrics?.length) {
     const cost = element('span', 'mc-cost');
     if (data.costIcon) cost.append(picture(data.costIcon, 'mc-cost-icon'));
-    cost.append(element('span', '', data.cost)); heading.append(cost);
+    cost.append(element('span', '', data.cost)); primary.append(cost);
   }
   card.append(heading);
   const art = element('div', 'mc-art');
@@ -81,9 +84,9 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
       if (metric.icon) label.append(picture(metric.icon, 'mc-metric-icon'));
       label.append(element('span', '', metric.label)); plate.append(label); metrics.append(plate);
     }
-    card.append(metrics);
+    primary.append(metrics);
     const qualifiers = data.metrics.filter(m => m.detail).map(m => `${m.label}: ${m.detail}`);
-    if (qualifiers.length) card.append(element('p', 'mc-metric-qualifiers', qualifiers.join(' · ')));
+    if (qualifiers.length) primary.append(element('p', 'mc-metric-qualifiers', qualifiers.join(' · ')));
   }
   const body = element('div', 'mc-body');
   if (data.stats?.length) {
@@ -92,10 +95,11 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
       const row = element('div', 'mc-stat');
       row.append(element('dt', '', label), element('dd', '', value)); list.append(row);
     }
-    body.append(list);
+    primary.append(list);
   }
+  card.append(primary);
   const copy = element('div', 'mc-copy');
-  if (data.density === 'compact') {
+  {
     copy.tabIndex = 0;
     copy.setAttribute('role', 'region');
     copy.setAttribute('aria-label', `Descripción y condiciones completas de ${data.name}; desplázate si es necesario`);
@@ -115,9 +119,9 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
     const list = element('ul', 'mc-conditions');
     data.conditions.forEach(s => list.append(element('li', '', s))); copy.append(list);
   }
-  if (data.detail) copy.append(element('p', 'mc-detail', data.detail));
   body.append(copy);
   const equipment = element('div', 'mc-equipment');
+  if (data.detail) equipment.append(element('p', 'mc-detail', data.detail));
   if (data.progressTrack) {
     const { current, total } = data.progressTrack;
     const progress = element('div', 'mc-progress');
@@ -139,13 +143,16 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
     }
     equipment.append(sockets);
   }
-  if (equipment.childElementCount) body.append(equipment);
+  body.append(equipment);
   card.append(body);
   const footer = element('footer', 'mc-footer');
+  const statusArea = element('div','mc-status-area');
   const status = element('p', 'mc-state');
-  footer.append(status);
+  statusArea.append(status);
   const reason = element('p', 'mc-state-reason');
-  footer.append(reason);
+  statusArea.append(reason);
+  footer.append(statusArea);
+  const actions = element('div', 'mc-actions');
   const buttons: HTMLButtonElement[] = [];
   let state = initial;
   function button(label: string, option?: number, hint?: string) {
@@ -157,12 +164,43 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
       if (state !== 'normal' && state !== 'selected') return;
       onSelect?.(data.id, option);
     });
-    buttons.push(btn); footer.append(btn);
+    buttons.push(btn); actions.append(btn);
   }
   if (onSelect) {
     if (data.options?.length) data.options.forEach((o, i) => button(o.label, i, o.hint));
     else button(data.actionLabel ?? 'Seleccionar');
   }
+  const inspect = element('button','mc-inspect','Consultar');
+  inspect.type='button'; inspect.setAttribute('aria-label',`Consultar efecto completo: ${data.name}`);
+  inspect.addEventListener('click', e => {
+    e.stopPropagation();
+    const dialog = element('dialog','mc-detail-dialog');
+    const sheet = element('div','mc-detail-sheet');
+    const title = element('h2','mc-detail-title',data.name); title.id='mc-detail-title';
+    dialog.setAttribute('aria-labelledby',title.id);
+    sheet.append(element('p','mc-detail-category',data.category),title);
+    // Clonar al abrir permite incluir anotaciones reales añadidas por los adaptadores.
+    for (const region of [primary, copy, equipment, statusArea]) {
+      if (!region.textContent?.trim()) continue;
+      const replica = region.cloneNode(true) as HTMLElement;
+      replica.removeAttribute('tabindex');
+      replica.removeAttribute('role');
+      replica.removeAttribute('aria-label');
+      sheet.append(replica);
+    }
+    if (data.options?.length) {
+      const options = element('ul','mc-detail-options');
+      data.options.forEach(o => options.append(element('li','',`${o.label}: ${o.hint}`)));
+      sheet.append(options);
+    }
+    const close = element('button','mc-inspect','Cerrar consulta'); close.type='button';
+    close.addEventListener('click',()=>dialog.close());
+    dialog.append(sheet,close);
+    dialog.addEventListener('keydown',ev=>{ if(ev.key==='Escape') ev.stopPropagation(); });
+    dialog.addEventListener('close',()=>{ dialog.remove(); if(inspect.isConnected) inspect.focus(); },{once:true});
+    document.body.append(dialog); dialog.showModal(); close.focus();
+  });
+  actions.append(inspect); footer.append(actions);
   card.append(footer);
   function setState(next: CardState, selectedOption?: number) {
     state = next; card.dataset.state = next;

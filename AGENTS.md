@@ -66,6 +66,13 @@ Si faltan originales para una ilustración compleja, solicítalos con especifica
 no los crees desde cero sin autorización expresa. Solo se permiten elementos técnicos simples de creación directa bajo ART.001.
 Presenta comparativas y obtén aprobación explícita del director antes de integrar.
 
+**ART.UI.CARD.001 — estabilidad estructural:** toda carta de una misma familia y pantalla comparte dimensiones y
+áreas reservadas para categoría, título, ilustración, estadísticas, descripción, información adicional y acciones.
+Los contenidos y estados no pueden cambiar su geometría ni desplazar el arte o botones. Las descripciones
+excepcionalmente largas deben ofrecer consulta completa y accesible antes de elegir, sin reducir la fuente por debajo
+de la legibilidad. Aplica la [directiva CARD.001](docs/arte/ART_UI_CARD_001.md) y verifica extremos reales a
+1280×720 y 1920×1080; la estabilidad es un requisito de aprobación, no una optimización opcional.
+
 ## Mapa del código
 
 | Ruta | Contenido |

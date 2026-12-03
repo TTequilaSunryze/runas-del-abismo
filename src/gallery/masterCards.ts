@@ -41,15 +41,15 @@ function rune(r: Rune2Def): MasterCardData {
     description: r.text, conditions, detail: `${CATEGORY_NAME[r.category]} · ${SLOT_NAME2[r.slot]}`,
   };
 }
-function evolution(id: 'r2_geometria' | 'r2_horizonte_evo' | 'r2_cazador'): MasterCardData {
+function evolution(id: string, art = `ui/evoluciones/${id}.png`): MasterCardData {
   const e = EVOLUTIONS[id]!;
   return {
     id, name: e.name, variant: 'evolution', category: 'Evolución · ' + className(e.cls),
-    art: asset(`ui/evoluciones/${id}.png`), artNative: 96, description: e.text,
+    art: asset(art), artNative: 96, description: e.text,
     detail: `No ocupa engarces · máximo ${EVOLUTIONS_PER_RUN} por expedición`,
   };
 }
-function relic(id: 'reloj' | 'hacha' | 'corazon'): MasterCardData {
+function relic(id: string): MasterCardData {
   const r = RELICS[id]!;
   const art = EMOJI_ICON[r.icon.replace(/\uFE0F/g, '')]!;
   return { id, name: r.name, variant: 'relic', category: r.rare ? 'Reliquia personal · Rara' : 'Reliquia personal', art: asset(`icons/${art}.png`), artNative: 64, description: r.text };
@@ -87,6 +87,12 @@ const tabs = [
   { id: 'familias', label: 'Familias', note: 'Ocho variantes · datos del catálogo · selección local sin efectos de juego', cards: overview.map(d => [d, 'normal'] as const) },
   { id: 'estados', label: 'Estados', note: 'Comparación de la misma runa · pasa el puntero o pulsa Tab para comprobar hover y foco.', cards: states },
   { id: 'runas', label: `Runas (${RUNE2_LIST.length})`, note: 'Catálogo completo · imágenes originales por ID, sin alterar datos ni rarezas.', cards: RUNE2_LIST.map(r => [rune(r), 'normal'] as const) },
+  { id: 'evoluciones', label: 'Evoluciones', note: 'CARD.001 · extremos de texto del catálogo: muestras estructurales, no rediseño 08.4.', cards: [
+    evolution('a2_nucleo','icons/arquitecto2/sobrecarga.png'), evolution('a2_viviente','icons/arquitecto2/bastion.png'),
+    evolution('a2_imposible','icons/arquitecto2/prisma.png'), evolution('z2_contagio','icons/zorro2/maldicion.png'),
+  ].map(d=>[d,'normal'] as const) },
+  { id: 'reliquias', label: 'Reliquias', note: 'CARD.001 · textos cortos y largos del catálogo.', cards: ['reloj','dado','muralla'].map(id=>[relic(id),'normal'] as const) },
+  { id: 'consumibles', label: 'Consumibles', note: 'CARD.001 · las cuatro provisiones reales.', cards: Object.keys(CONSUMABLES).map(id=>[consumable(id),'normal'] as const) },
   { id: 'textos', label: 'Textos largos', note: 'Contenido sin recortes · hechizos, runas, evolución y decisión narrativa.', cards: [
     ...[...currentSkills].sort((a,b) => SPELLS[b.id]!.text.length - SPELLS[a.id]!.text.length).slice(0, 3).map(s => [spell(s.id), 'normal'] as const),
     ...[...RUNE2_LIST].sort((a,b) => b.text.length - a.text.length).slice(0, 3).map(r => [rune(r), 'normal'] as const),
