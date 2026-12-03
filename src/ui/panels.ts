@@ -201,7 +201,14 @@ export function mountSpellRewards(run: RunState): void {
   if (!h?.bossOffer) return;
   for (const placeholder of ui.root.querySelectorAll<HTMLElement>('[data-master-spell-option]')) {
     const i = Number(placeholder.dataset.masterSpellOption), o = h.bossOffer[i];
-    if (!o || (o.kind !== 'spell' && o.kind !== 'up')) continue;
+    if (!o) continue;
+    if (o.kind === 'gold' || o.kind === 'heal') {
+      const gold = o.kind === 'gold';
+      const card = masterCard({id:`fallback-${i}`,variant:'spell',name:gold?'Oro':'Curación',category:'Recompensa alternativa',art:iconUrl(gold?'oro':'curacion'),artNative:128,description:gold?`Recibes ${o.amount} de oro.`:'Recuperas el 50% de tu vida máxima.',density:window.innerHeight<=780?'compact':undefined,actionLabel:'Elegir'},'normal',()=>{});
+      card.element.classList.add('rs-fallback');
+      const button=card.element.querySelector<HTMLButtonElement>('.mc-action')!;
+      button.dataset.act='bossreward'; button.dataset.id=String(i); placeholder.replaceWith(card.element); continue;
+    }
     const d = SPELLS[o.kind === 'spell' ? o.id : o.spell]!;
     const have = [...h.boons.filter(b => BOON_MODS[b]?.target === d.id), ...(h.ups[d.id] ?? [])];
     const sockets = h.skillRunes?.[d.id] ?? {};
@@ -219,7 +226,7 @@ export function mountSpellRewards(run: RunState): void {
     const data = spellMasterData(resolved.spell, {
       role: o.kind === 'up' ? 'Mejora' : 'Avanzado', upgrades: o.kind === 'up' ? upCount(h, d.id) + 1 : 0,
       sockets, notes, descriptionLabel: o.kind === 'up' || resolved.traces.length ? 'Descripción base' : undefined,
-      density: 'compact', actionLabel: o.kind === 'up' ? 'Mejorar' : 'Aprender',
+      density: placeholder.closest('.reward-chamber') && window.innerHeight>780 ? undefined : 'compact', actionLabel: o.kind === 'up' ? 'Mejorar' : 'Aprender',
     });
     const card = masterCard(data, 'normal', () => {});
     const button = card.element.querySelector<HTMLButtonElement>('.mc-action')!;
@@ -272,7 +279,7 @@ export function swapPanel(h: HeroSave): string {
 }
 
 // Las evoluciones reutilizan iconos de sus mecánicas cuando no tienen ilustración propia.
-const EVOLUTION_ART: Record<string, string> = {
+export const EVOLUTION_ART: Record<string, string> = {
   a2_nucleo: 'icons/arquitecto2/sobrecarga', a2_viviente: 'icons/arquitecto2/bastion', a2_imposible: 'icons/arquitecto2/prisma',
   t2_colisionadora: 'icons/tejedora2/colapso', t2_gravitacional: 'icons/tejedora2/singularidad', t2_orbital: 'icons/tejedora2/orbita',
   k2_segunda: 'icons/carcelero2/vital', k2_puertas: 'icons/carcelero2/protectora', k2_rey: 'icons/carcelero2/juicio',
@@ -374,8 +381,18 @@ export function boonRow(run: RunState): string {
 }
 
 /** Todo lo que el jugador tiene pendiente de elegir. */
+export function modernRewardKind(run: RunState): 'rune' | 'evolution' | 'spell' | undefined {
+  const h=mine(run);
+  if (h?.runeOffers?.length) return h.runeOffers[0]?.sys===2?'rune':undefined;
+  if (h?.boonOffer) return undefined;
+  if (h?.evoOffer?.length) return 'evolution';
+  if (h?.bossOffer && redesignOf(h)) return 'spell';
+  return undefined;
+}
 export const pendingRows = (run: RunState): string => {
-  const postCombat = run.phase === 'map' && !!run.report && !run.arena;
+  // La cámara común monta las ofertas actuales después del render. Los formatos históricos y el alijo conservan su ruta.
+  if (modernRewardKind(run)) return '';
+  const postCombat = run.phase === 'map' && !!run.report && run.report.stamp===run.stamp && !run.arena;
   if (postCombat && ui.reportClosed !== run.report!.stamp) return '';
   const rune = runeOfferRow(run, !postCombat);
   if (!postCombat) return `${rune}${boonRow(run)}${evolutionRow(run)}${bossRow(run)}${stashRow(run)}${lootRow(run)}`;

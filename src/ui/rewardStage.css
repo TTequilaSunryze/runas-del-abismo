@@ -35,6 +35,25 @@
 .rs-empty h2 { color:#ffe4a0; }
 .rs-empty p { color:#f0dfc0; }
 .rs-empty img { width:64px; height:64px; object-fit:contain; }
+/* La cámara productiva usa exactamente la retícula de la galería. */
+#app .rs-modal { padding:0; display:grid; place-items:center; background:#0b0910d9; backdrop-filter:none; }
+#app .rs-modal .reward-chamber { margin:0; }
+#app .reward-chamber .rs-title { letter-spacing:0; font-family:RdaCardPixel,monospace; }
+#app .reward-chamber .rs-summary { flex:none; }
+#app .reward-chamber button.rs-button { border:8px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 8px stretch; border-radius:0; background:none; box-shadow:none; padding:2px 8px; color:#f0dfc0; font:700 15px/1 RdaCardPixel,monospace; }
+#app .reward-chamber button.rs-button:hover:not(:disabled) { border-image-source:url('/ui/art-ui-02-1/secundario-hover.png'); }
+#app .reward-chamber button.rs-button:active,#app .reward-chamber .mc-actions button:active { transform:none; }
+#app .reward-chamber .rs-footer > .rs-existing { min-width:0; max-width:76%; background:none; }
+#app .reward-chamber .rs-footer .advance { margin:0; padding:0; border:0; background:none; flex-wrap:nowrap; }
+#app .reward-chamber .rs-footer button:not(.mc-action) { background:none; padding:0 10px; min-height:30px; border:8px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 8px stretch; font:700 14px/1 RdaCardPixel,monospace; color:#f0dfc0; }
+#app .reward-chamber .rs-footer button:is(.pri,.rs-primary) { border-image-source:url('/ui/art-ui-02-1/principal-normal.png'); color:#ffe4a0; }
+#app .reward-chamber .rs-footer button:disabled { border-image-source:url('/ui/art-ui-02-1/principal-disabled.png'); color:#b5a99c; }
+#app .reward-chamber .rs-choices > .rs-existing { width:min(940px,100%); max-height:100%; overflow:auto; }
+#app .reward-chamber .rs-choices > .rs-existing > .panel { width:100%; max-width:none; font:500 16px/1.3 RdaCardPixel,monospace; }
+#app .reward-chamber .rs-choices > .rs-existing .evopts { max-width:100%; }
+#app .reward-chamber .rs-status { min-width:0; overflow-wrap:anywhere; }
+#app .reward-chamber .rs-choices > .r2artcompact { width:min(1100px,100%); max-height:100%; height:auto; overflow:auto; }
+#app .reward-chamber .rs-choices > .rs-fallback .mc-illustration { width:128px; height:128px; }
 @media(max-height:780px) {
   .reward-chamber { grid-template-rows:44px minmax(0,1fr) 34px; gap:4px; padding:13px 14px; }
   .reward-chamber::before { border-width:12px; border-image-width:12px; }
@@ -58,6 +77,8 @@
     --card-height:576px; --card-head:60px; --card-extra:70px; --card-footer:68px; --card-gap:3px; padding:18px;
   }
   .reward-chamber .master-card[data-structure=fixed][data-rune-presentation] .mc-copy { padding:2px; }
+  .reward-chamber .master-card[data-structure=fixed][data-rune-presentation] .mc-rune-requirements { display:none; }
+  .reward-chamber .master-card[data-structure=fixed][data-rune-presentation] .mc-rune-compat { gap:2px; }
   .reward-chamber .master-card[data-structure=fixed][data-rune-presentation] .mc-description { font-size:16px; line-height:1.15; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .rs-footer > .rs-button { min-height:28px; padding-block:0; }
 }

@@ -47,7 +47,8 @@ import { addFriend, invite, removeFriend, setRoom, socialHandlers } from '../net
 import { championOf } from '../game/run';
 import { MAX_ASC, MAX_MODS, modConflict } from '../content/modes';
 import { setMusicVolume, setZoneMusic } from '../audio/sfx';
-import { gotFromBoss, gotModal, itemHtml, mapModal, mountSpellRewards, statsModal, victoryModal } from './panels';
+import { gotFromBoss, gotModal, itemHtml, mapModal, mountSpellRewards, statsModal } from './panels';
+import { mountRewardChamber } from './rewardChamber';
 import { installIcons } from './gameicons';
 import { installDragDrop } from './dragdrop';
 import { merchantExpand, merchantTab } from './merchantview';
@@ -195,6 +196,7 @@ function render(events: GameEvent[]): void {
   if (!s) return;
   setLooks(s.lobby().map((p) => [p.id, p.look]));
   const run = s.run;
+  if (!run || (!run.report && run.stamp===0)) ui.reportClosed=-1;
   const want = !run ? 'lobby' : run.phase === 'combat' && run.combat ? 'combat' : run.phase === 'event' && run.event ? 'event' : run.phase === 'shop' ? 'shop' : run.phase === 'room' && run.room ? 'room' : run.phase === 'map' ? 'map' : 'end';
   // sin cambios reales no se redibuja: así un latido de red no interrumpe un clic
   const key = want + JSON.stringify([meta().ecos, ui.asc, ui.daily, ui.mods, ui.abyss, run, run ? null : s.lobby(), ui.me, ui.notice, s.hostPresent(), s.t.connected(), ui.board?.sel ?? null, s.isMyTurn(), ui.saved?.step, ui.leaveArmed, isMuted(), ui.selItem, ui.tab, ui.logOpen, ui.statsOpen, ui.mapOpen, ui.forgeRef, ui.forgeAffix, ui.forgeSpell, ui.sideOpen, ui.picked, ui.lobbyReady, ui.lobbyStage, ui.overlay, ui.bldgOpen, ui.homeTab, ui.place, ui.talk, ui.dossier, ui.dossierSel, (meta().research ?? []).length, ui.inspect, ui.wallKind, meta().hall.length]);
@@ -234,10 +236,9 @@ function render(events: GameEvent[]): void {
   document.getElementById('gotmodal')?.remove();
   if (ui.got) ui.root.insertAdjacentHTML('beforeend', gotModal(ui.got));
   document.getElementById('victorymodal')?.remove();
-  if (run && run.phase === 'map' && run.report && !run.arena && ui.reportClosed !== run.report.stamp) ui.root.insertAdjacentHTML('beforeend', victoryModal(run));
-  if (run) { mountSpellRewards(run); mountRuneRewards(run); }
+  if (run) { mountRewardChamber(run); mountSpellRewards(run); mountRuneRewards(run); }
   document.getElementById('mapmodal')?.remove();
-  if (ui.mapOpen && run && !run.arena && !initialRunePending(run).length) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
+  if (ui.mapOpen && run && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {
     const k = `${run.code}:${run.daily}:${run.zone}:${run.step}:${run.phase}`;
     if (k !== submitted) { submitted = k; void submitDaily({ day: run.daily, code: run.code, names: run.heroes.map((h) => h.name).join(', ').slice(0, 60), players: run.heroes.length, score: dailyScore(run), won: run.phase === 'won', zone: dailyZone(run) }); }
@@ -461,13 +462,13 @@ document.addEventListener('click', (e) => {
       const single=choice.targets.length===1 ? choice.targets[0] : undefined;
       if (single?.available) { s?.act({a:'rune',op:'apply',idx,spell:single.id,replace:false,offer:choice.key}); break; }
       ui.r2pick=idx; ui.r2target=single?.id ?? ''; lastKey=''; render([]);
-      ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2target], .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
+      ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2target], .rs-modal [data-act=r2back], .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
       break;
     }
     case 'r2back': {
       const previous = ui.r2pick;
       ui.r2pick = -1; ui.r2target = ''; lastKey = ''; render([]);
-      ui.root.querySelector<HTMLButtonElement>(`.r2artchoose [data-act=r2pick][data-id="${previous}"]`)?.focus({ preventScroll: true });
+      ui.root.querySelector<HTMLButtonElement>(`.rs-modal [data-act=r2pick][data-id="${previous}"], .r2artchoose [data-act=r2pick][data-id="${previous}"]`)?.focus({ preventScroll: true });
       break;
     }
     case 'r2target': {
@@ -476,7 +477,7 @@ document.addEventListener('click', (e) => {
       if (!choice || choice.key!==el.dataset.offer || !target) break;
       if (target.available) { s?.act({a:'rune',op:'apply',idx:ui.r2pick,spell:target.id,replace:false,offer:choice.key}); break; }
       ui.r2target=id; lastKey=''; render([]);
-      ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
+      ui.root.querySelector<HTMLButtonElement>('.rs-modal [data-act=r2back], .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
       break;
     }
     case 'r2confirm': {
@@ -554,18 +555,18 @@ document.addEventListener('click', (e) => {
     case 'bossreward': {
       const h = s?.run ? mine(s.run) : undefined, o = h?.bossOffer?.[Number(id)];
       // Fase 4.0: con el máximo de habilidades, primero se elige cuál sustituir (o se cancela)
-      if (h && o?.kind === 'spell' && skillsFull(h)) { ui.swapPick = Number(id); render([]); break; }
-      if (o) ui.got = gotFromBoss(o);
+      if (h && o?.kind === 'spell' && skillsFull(h)) { ui.swapPick = Number(id); ui.rerender(); break; }
+      if (o && !el.closest('.reward-chamber')) ui.got = gotFromBoss(o);
       s?.act({ a: 'bossreward', idx: Number(id) });
       break;
     }
     case 'swapgo': {
       const o = s?.run ? mine(s.run)?.bossOffer?.[ui.swapPick] : undefined;
-      if (o) { ui.got = gotFromBoss(o); s?.act({ a: 'bossreward', idx: ui.swapPick, replace: id }); }
-      ui.swapPick = -1;
+      const idx=ui.swapPick; ui.swapPick = -1;
+      if (o) { if(!el.closest('.reward-chamber')) ui.got = gotFromBoss(o); s?.act({ a: 'bossreward', idx, replace: id }); }
       break;
     }
-    case 'swapcancel': ui.swapPick = -1; render([]); break;
+    case 'swapcancel': ui.swapPick = -1; ui.rerender(); break;
     case 'evolve': s?.act({ a: 'evolve', idx: Number(id) }); break;
     // Pistolero 2.0: selección rápida de munición (sin ventanas: se envía con el siguiente lanzamiento)
     case 'ammo': {

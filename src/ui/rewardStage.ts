@@ -8,7 +8,10 @@ export interface RewardStageView {
   cards: readonly HTMLElement[];
   status: string;
   action?: { label: string; onPress: () => void };
+  /** Controles ya validados por el consumidor (voto, espera, cancelar, etc.). */
+  footerControls?: readonly HTMLElement[];
   inspect?: () => void;
+  inspectLabel?: string;
 }
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, value?: string): HTMLElementTagNameMap[K] {
@@ -35,7 +38,7 @@ export function rewardStage(view: RewardStageView) {
     const img = node('img', 'rs-icon'); img.src = entry.icon; img.alt = '';
     item.append(img, node('span', '', `${entry.label} ${entry.value}`)); summary.append(item);
   }
-  if (view.inspect) summary.append(button('Ver resumen', view.inspect));
+  if (view.inspect) summary.append(button(view.inspectLabel??'Ver resumen', view.inspect));
   header.append(heading, summary);
   const choices = node('div', 'rs-choices');
   choices.setAttribute('aria-label', 'Opciones de recompensa');
@@ -44,6 +47,7 @@ export function rewardStage(view: RewardStageView) {
   const status = node('p', 'rs-status', view.status); status.setAttribute('role', 'status');
   footer.append(status);
   if (view.action) footer.append(button(view.action.label, view.action.onPress, true));
+  if (view.footerControls) footer.append(...view.footerControls);
   stage.append(header, choices, footer);
   return { element: stage, setStatus(text: string) { status.textContent = text; } };
 }

@@ -105,9 +105,9 @@ async function bounds(page,selector,height){
         const session=new Session(await joinRoom(run.code,ui.myId,true),ui.myId,run.code,true,'visual');
         ui.session=session;session.run=run;ui.rerender();
       });
-      await game.locator('.r2artchoose .master-card').first().waitFor();await ready(game);
-      same(await geometry(game,'.r2artchoose .master-card'),'Oferta rúnica real');await bounds(game,'.r2artchoose .master-card',height);
-      await detail(game,'.r2artchoose .master-card');await game.screenshot({path:`${out}/juego-runas-${width}.png`});
+      await game.locator('.reward-chamber .master-card').first().waitFor();await ready(game);
+      same(await geometry(game,'.reward-chamber .master-card'),'Oferta rúnica real');await bounds(game,'.reward-chamber .master-card',height);
+      await detail(game,'.reward-chamber .master-card');await game.screenshot({path:`${out}/juego-runas-${width}.png`});
       await game.evaluate(async()=>{
         const {ui}=await import('/src/ui/ctx.ts');const g=await import('/src/game/run.ts');
         const {RUNES2,placeProblem}=await import('/src/core/runes2.ts');const {offerKey2}=await import('/src/game/runes2Loot.ts');
@@ -117,10 +117,10 @@ async function bounds(page,selector,height){
         h.bossOffer=g.skillOffer(run,h,3);run.report={stamp:1,kind:'combat',turns:1,gold:0,damage:[],items:[],loot:[]};
         ui.reportClosed=run.report.stamp;ui.rerender();
       });
-      await game.locator('.spellreward-grid .master-card').first().waitFor();await ready(game);
-      same(await geometry(game,'.spellreward-grid .master-card'),'Oferta hechizos real');await bounds(game,'.spellreward-grid .master-card',height);
-      await detail(game,'.spellreward-grid .master-card');await game.screenshot({path:`${out}/juego-hechizos-${width}.png`});
-      assert.equal(await game.locator('.rewardstage-inner').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true,'Sin scroll exterior');
+      await game.locator('.reward-chamber .master-card[data-variant=spell]').first().waitFor();await ready(game);
+      same(await geometry(game,'.reward-chamber .master-card'),'Oferta hechizos real');await bounds(game,'.reward-chamber .master-card',height);
+      await detail(game,'.reward-chamber .master-card');await game.screenshot({path:`${out}/juego-hechizos-${width}.png`});
+      assert.equal(await game.locator('.reward-chamber').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true,'Sin scroll exterior');
       await game.close();
       fs.writeFileSync(`${out}/mediciones-${width}.json`,JSON.stringify(record,null,2));
       console.log(`${width}×${height}: retícula idéntica (72 hechizos, 90 runas y familias); consulta íntegra, hover y estados; ofertas reales con botones visibles.`);

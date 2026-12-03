@@ -1,0 +1,133 @@
+/** Adaptador de la Cámara de recompensas al RunState. Sólo presentación; las acciones siguen delegadas a app.ts. */
+import { rewardStage } from './rewardStage';
+import { masterCard } from './masterCard';
+import { advanceBar, EVOLUTION_ART, itemHtml, modernRewardKind, swapPanel } from './panels';
+import { runeOfferRow2 } from './runes2';
+import { EVOLUTIONS, EVOLUTIONS_PER_RUN } from '../core/evolutions';
+import { CLASSES } from '../core/classes/classes';
+import { RELIC_EVENTS } from '../content/relics';
+import { initialRunePending, pendingOf, type RunState } from '../game/run';
+import { mine, ui } from './ctx';
+import { iconUrl } from './gameicons';
+
+const asset = (path: string) => import.meta.env.BASE_URL + path;
+function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, value?: string): HTMLElementTagNameMap[K] {
+  const el=document.createElement(tag); el.className=cls;
+  if(value!==undefined) el.textContent=value;
+  return el;
+}
+function markup(html: string): HTMLElement { const el=node('div','rs-existing'); el.innerHTML=html; return el; }
+function control(label: string, act: string, primary=false, id?: string): HTMLButtonElement {
+  const b=node('button',`rs-button${primary?' rs-primary':''}`,label); b.type='button'; b.dataset.act=act;
+  if(id!==undefined)b.dataset.id=id;
+  return b;
+}
+function bindCard(data: Parameters<typeof masterCard>[0], act: string, id: string, state: Parameters<typeof masterCard>[1]='normal') {
+  const card=masterCard(data,state,()=>{}).element;
+  const button=card.querySelector<HTMLButtonElement>('.mc-action')!;
+  button.dataset.act=act; button.dataset.id=id;
+  if(state==='locked'||state==='unavailable')button.disabled=true;
+  if(act==='vote'&&state==='selected'){button.textContent='Voto emitido';button.setAttribute('aria-label',`Voto emitido: ${data.name}`);}
+  return card;
+}
+function empty(title: string, text: string, icon: string) {
+  const el=node('section','rs-empty'); const image=node('img',''); image.src=iconUrl(icon); image.alt='';
+  el.append(image,node('h2','',title),node('p','',text)); return el;
+}
+function showDetails(title:string,sheet:HTMLElement,closeLabel:string) {
+  const focus=document.activeElement;
+  const dialog=node('dialog','mc-detail-dialog'); dialog.setAttribute('aria-label',title);
+  const close=node('button','mc-inspect',closeLabel); close.type='button'; close.onclick=()=>dialog.close();
+  dialog.append(sheet,close); dialog.addEventListener('close',()=>{dialog.remove();if(focus instanceof HTMLElement && focus.isConnected)focus.focus();},{once:true});
+  dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
+  document.body.append(dialog);dialog.showModal();close.focus();
+}
+function storyDetails(title:string,text:string) {
+  const sheet=node('section','mc-detail-sheet');sheet.append(node('h2','mc-detail-title',title),node('p','',text));
+  showDetails(title,sheet,'Cerrar relato');
+}
+function reportDetails(run:RunState) {
+  const r=run.report; if(!r)return;
+  const h=mine(run);
+  const sheet=node('section','mc-detail-sheet'); sheet.append(node('h2','mc-detail-title',r.title??'Resumen del combate'));
+  if(r.outro) sheet.append(node('p','',r.outro));
+  sheet.append(node('p','',`${r.turns} rondas · ${r.gold} de oro para cada héroe`));
+  const loot=node('ul','');
+  for(const entry of r.loot.filter(l=>!h||l.owner===h.owner)) loot.append(node('li','',`${entry.name}: ${entry.text}`));
+  for(const entry of r.items.filter(i=>!h||i.owner===h.owner)) { const li=node('li',''); li.innerHTML=itemHtml(entry.item,true); loot.append(li); }
+  sheet.append(loot,node('h3','','Daño del grupo'));
+  for(const hero of r.damage)sheet.append(node('p','',`${hero.name}: ${hero.dmg} de daño`));
+  showDetails('Resumen del combate',sheet,'Cerrar resumen');
+}
+
+/** Los símbolos de las estadísticas son los pictogramas existentes, no ilustraciones de las reliquias. */
+const RELIC_ICONS: Record<string,readonly string[]>={reliquia_0:['corazon','espada','reloj'],reliquia_1:['escudo','espada','badge_pa'],reliquia_2:['fuego','reloj','corazon']};
+
+export function mountRewardChamber(run:RunState):void {
+  if(run.arena||run.phase==='combat'||run.phase==='lost'||ui.got)return;
+  const h=mine(run);
+  const postCombat=run.phase==='map'&&!!run.report&&run.report.stamp===run.stamp;
+  const report=postCombat?run.report:null;
+  const kind=run.phase==='won'?undefined:modernRewardKind(run);
+  const relic=run.phase==='event'&&!run.event?.result?RELIC_EVENTS.find(e=>e.id===run.event?.id):undefined;
+  const ownLoot=report?.loot.filter(l=>!h||l.owner===h.owner)??[];
+  const consumables=ownLoot.filter(l=>l.text==='Consumible de combate').length;
+  const summary=report?[{label:'Oro',value:`+${report.gold}`,icon:iconUrl('oro')}, consumables?{label:'Consumibles',value:`+${consumables}`,icon:iconUrl('c_vida')}:{label:'Hallazgos',value:String(ownLoot.length+report.items.filter(i=>!h||i.owner===h.owner).length),icon:iconUrl('mochila')},{label:'Rondas',value:String(report.turns),icon:iconUrl('reloj')}]:[];
+  let title='',subtitle='',status='';
+  let cards:HTMLElement[]=[], footerControls:HTMLElement[]=[];
+  const pending=h?pendingOf(run,h):[];
+  const groupStatus=()=>run.heroes.filter(x=>x.owner!==h?.owner).map(x=>`${x.name}: ${pendingOf(run,x).length?'eligiendo':'elección resuelta'}`).join(' · ');
+  const origin=run.room?.kind==='shrine'?'Santuario':run.room?.kind==='blessing'?'Sala de recompensas':postCombat?report?.kind==='boss'?'Jefe':report?.kind==='elite'?'Élite':'Victoria':'Expedición';
+  if(kind==='rune'&&h){
+    const source=markup(runeOfferRow2(run,false));
+    const section=source.querySelector<HTMLElement>('.r2artoffer'); if(!section)return;
+    title=section.querySelector('h2')?.textContent??'Recompensa rúnica'; subtitle=section.querySelector('header p')?.textContent??origin;
+    const choices=section.querySelector<HTMLElement>('.r2choices');
+    const footer=section.querySelector('footer');
+    if(footer)for(const button of footer.querySelectorAll<HTMLButtonElement>('button')){button.classList.add('rs-button');footerControls.push(button);}
+    if(choices)cards=Array.from(choices.children) as HTMLElement[];
+    else {section.querySelector('header')?.remove();footer?.remove();cards=[section];}
+    status=groupStatus()||'Elige una runa o su destino. Los cambios se aplican al confirmar el engarce.';
+  }else if(kind==='spell'&&h){
+    title='Recompensa de hechizos';subtitle=`${origin} · ${CLASSES[h.cls].name}`;
+    const swap=ui.swapPick>=0?swapPanel(h):'';
+    if(swap){title='Sustituir habilidad';cards=[markup(swap)];status='Revisa las mejoras y runas que se perderían antes de confirmar.';}
+    else{
+      cards=h.bossOffer!.map((_,i)=>{const el=node('div','');el.dataset.masterSpellOption=String(i);return el;});
+      status=groupStatus()||`${h.bossOffer!.length} opciones · Elige una recompensa`;
+    }
+  }else if(kind==='evolution'&&h){
+    title=`Evolución de ${CLASSES[h.cls].name}`;subtitle=`${origin} · ${(h.evolutions??[]).length}/${EVOLUTIONS_PER_RUN} adquiridas`;
+    cards=h.evoOffer!.map((id,i)=>{
+      const e=EVOLUTIONS[id]!;
+      return bindCard({id,name:e.name,variant:'evolution',category:`Evolución · ${CLASSES[h.cls].name}`,art:asset(`${EVOLUTION_ART[id]??'icons/runa_cristal'}.png`),artNative:96,description:e.text,detail:'No ocupa engarces · dura toda la expedición',actionLabel:'Evolucionar'},'evolve',String(i));
+    });status=groupStatus()||'Elige una evolución para el resto de la expedición.';
+  }else if(relic){
+    title=relic.title;subtitle='Reliquia colectiva · El grupo vota una de tres opciones';
+    const votes=run.event!.votes;
+    cards=relic.options.map((o,i)=>{
+      const voters=run.heroes.filter(x=>votes[x.owner]===i).map(x=>x.name);
+      const icon=RELIC_ICONS[relic.id]?.[i]??'vitrina';
+      return bindCard({id:`${relic.id}:${i}`,name:o.label,variant:'relic',category:'Reliquia de grupo',art:icon==='badge_pa'?asset('ui/recompensas-hechizos/badge-pa.png'):iconUrl(icon),artNative:64,description:o.hint,detail:`${voters.length?voters.join(', '):'Sin votos'} · Afecta a todo el grupo`,actionLabel:'Votar'},'vote',String(i),!h?'unavailable':votes[h.owner]===i?'selected':'normal');
+    });
+    status='Decide la mayoría; en empate decide el anfitrión.';
+    if(ui.session?.isHost){const b=control('Cerrar votación','resolve');b.disabled=!Object.keys(votes).length;footerControls.push(b);}
+  }else if(report&&ui.reportClosed!==report.stamp){
+    title='Victoria';subtitle=`${origin} · Recompensas automáticas`;
+    cards=[empty('Botín recibido','El oro y los objetos automáticos ya se han concedido. Las elecciones pendientes se resuelven por separado.','oro')];
+    status='Consulta el resumen para ver todos los hallazgos.';footerControls=[control('Continuar','report',true)];
+  }else if(!pending.length&&!initialRunePending(run).length&&(run.phase==='room'&&(run.room?.kind==='shrine'||run.room?.kind==='blessing')||run.phase==='map'&&run.zoneClear)){
+    // La espera conserva el control original: sólo el anfitrión avanza cuando corresponde.
+    title='Recompensas elegidas';subtitle=origin;status=groupStatus()||'Sin elecciones personales pendientes';
+    cards=[empty('Tu recompensa está resuelta','El grupo puede continuar cuando termine las elecciones.','grupo')];
+    const label=run.zoneClear?`Descender a la Zona ${run.zone+2} →`:run.room?.kind==='blessing'?`Adentrarse en la Zona ${run.zone+1} →`:'Continuar →';
+    footerControls=[markup(advanceBar(run,label))];
+  }else return;
+  if(kind&&report)ui.reportClosed=report.stamp; // sólo presentación; elimina el paso redundante de informe previo.
+  const story=relic?.text??(run.phase==='room'?ui.root.querySelector('.stage-text')?.textContent:undefined);
+  const {element}=rewardStage({title,subtitle,summary,cards,status,footerControls,inspect:report?()=>reportDetails(run):story?()=>storyDetails(relic?.title??origin,story):undefined,inspectLabel:report?'Ver resumen':story?'Ver relato':undefined});
+  const overlay=node('div','modal rs-modal');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
+  overlay.append(element);ui.root.append(overlay);
+  // El fondo no debe aceptar acciones por teclado mientras se elige una recompensa.
+  for(const child of ui.root.children)if(child!==overlay && child instanceof HTMLElement)child.inert=true;
+}

@@ -13,7 +13,7 @@ async function ready(page) {
 }
 async function shot(page,name,width,height) {
   await ready(page);
-  const box=await page.locator('.r2artoffer').boundingBox();
+  const box=await page.locator('.reward-chamber').boundingBox();
   assert(box&&box.y>=0&&box.y+box.height<=height+1&&box.x>=0&&box.x+box.width<=width+1,JSON.stringify(box));
   await page.screenshot({path:`${out}/${name}-${width}.png`});
 }
@@ -65,7 +65,7 @@ async function applied(page,f) {
     const h=(await import('/src/ui/ctx.ts')).ui.session.run.heroes[0];
     return h.runeOffers.length===0&&h.skillRunes[f.target][f.slot]===f.id;
   },f),'Una oferta se aplica exactamente una vez');
-  await page.locator('.r2artoffer').waitFor({state:'hidden'});
+  await page.locator('.reward-chamber').waitFor({state:'hidden'});
 }
 (async()=>{
   const browser=await chromium.launch();
@@ -114,7 +114,7 @@ async function applied(page,f) {
       assert.equal(await page.locator('.r2compact-rune').count(),2);
       await shot(page,'juego-sustitucion',width,height);
       await page.locator('[data-act=r2back]').click();assert.equal(await snapshot(page),before);
-      assert.equal(await page.locator('.r2artchoose [data-fx-reveal=true]').count(),0);
+      assert.equal(await page.locator('.reward-chamber [data-fx-reveal=true]').count(),0);
       await btn(replacement.idx).click();await page.locator('[data-act=r2confirm]').click();await applied(page,replacement);
       const multi=await fixture(page,'multi');await btn(multi.idx).waitFor();
       assert.equal(await btn(multi.idx).textContent(),'Elegir hechizo');
@@ -158,7 +158,7 @@ async function applied(page,f) {
         {owner:'art831guest',name:'Invitado',cls:'pistolero',routes:['base']},
       ],{abyss:true}));
     });
-    const guestButton=guest.locator('.r2artchoose .mc-action').filter({hasText:'Engarzar runa'}).first();
+    const guestButton=guest.locator('.reward-chamber .mc-action').filter({hasText:'Engarzar runa'}).first();
     await guestButton.waitFor();
     const guestChoice=await guestButton.evaluate(async el=>{
       const {ui}=await import('/src/ui/ctx.ts'),{runeRewardChoice}=await import('/src/ui/runes2.ts');
@@ -175,7 +175,7 @@ async function applied(page,f) {
     await guest.evaluate(async c=>{
       const {ui}=await import('/src/ui/ctx.ts');ui.session.act({a:'rune',op:'apply',idx:c.idx,spell:c.spell,offer:c.offer,replace:false});
     },guestChoice);
-    await host.locator('.r2artchoose .mc-action').filter({hasText:'Engarzar runa'}).first().click();
+    await host.locator('.reward-chamber .mc-action').filter({hasText:'Engarzar runa'}).first().click();
     await guest.waitForFunction(async c=>{
       const {ui}=await import('/src/ui/ctx.ts'),run=ui.session.run,h=run.heroes.find(h=>h.owner==='art831guest');
       return run.heroes.every(h=>h.runeOffers.length===0)&&h.skillRunes[c.spell][c.slot]===c.rune;

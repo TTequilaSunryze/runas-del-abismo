@@ -19,7 +19,7 @@ import { CLASS_STORY, ENDING_LOST, ENDING_WON, TUTORIAL, ZONE_STORY } from '../c
 import { esc, mine, store, tip, today, ui } from './ctx';
 import { itemIcon, spellIcon, spellTip } from './icons';
 import { gi, NODE_ART } from './gameicons';
-import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
+import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, modernRewardKind, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
 import { merchantWindow } from './merchantview';
 import { shopWindow } from './shopview';
 import { runeOfferRow } from './runes';
@@ -660,7 +660,7 @@ export function mapScreen(): void {
   const s = ui.session!, run = s.run!;
   const opening = initialRunePending(run);
   if (opening.length) {
-    const offer = opening.some((h) => h.owner === ui.myId) ? runeOfferRow(run) : '';
+    const offer = opening.some((h) => h.owner === ui.myId) && modernRewardKind(run)!=='rune' ? runeOfferRow(run) : '';
     ui.root.innerHTML = `${topBar(run)}<div class="cols"><section class="main">${offer ||
       `<div class="panel note">Falta elegir la runa inicial de ${opening.map((h) => esc(h.name)).join(', ')}.</div>`}</section></div>`;
     return;
@@ -834,7 +834,7 @@ function npcSay(id: string, name: string, lines: string[]): string {
 
 /** Lo pendiente que una sala no muestra por sí misma (runa, botín sin guardar, botín a elegir). */
 function roomExtras(run: RunState): string {
-  return `${runeOfferRow(run, true)}${stashRow(run)}${lootRow(run)}`;
+  return `${modernRewardKind(run)==='rune'?'':runeOfferRow(run, true)}${stashRow(run)}${lootRow(run)}`;
 }
 
 export function roomScreen(): void {
@@ -861,7 +861,7 @@ export function roomScreen(): void {
     // también cuenta la runa del santuario (antes no se mostraba y el botón «Continuar» quedaba bloqueado para siempre)
     const waiting = (x: HeroSave): boolean => !!(x.boonOffer || x.bossOffer || x.runeOffers?.length);
     const status = run.heroes.map((x) => `<span class="pill sm ${waiting(x) ? 'dim' : 'good'}">${waiting(x) ? '⏳' : '✔'} ${esc(x.name)}</span>`).join(' ');
-    const inner = `${h && waiting(h) ? `${boonRow(run)}${h.bossOffer ? `<div class="dim sm evhint">Elige una mejora: dura toda la expedición.</div>${shrineOptions(h)}` : ''}` : `<div class="evresult"><b>${h ? 'Las runas del arco se apagan: tu hechizo ya lleva su marca.' : 'Estás mirando el santuario.'}</b></div>`}
+    const inner = `${modernRewardKind(run) ? '<div class="evresult">Elige tu recompensa.</div>' : h && waiting(h) ? `${boonRow(run)}${h.bossOffer ? `<div class="dim sm evhint">Elige una mejora: dura toda la expedición.</div>${shrineOptions(h)}` : ''}` : `<div class="evresult"><b>${h ? 'Las runas del arco se apagan: tu hechizo ya lleva su marca.' : 'Estás mirando el santuario.'}</b></div>`}
       ${run.heroes.length > 1 ? `<div class="row">${status}</div>` : ''}${advanceBar(run, 'Continuar →')}`;
     frame(run, roomWin('', 'El Santuario', 'Las runas del arco despiertan a vuestro paso y la reja se entreabre. Lo que aguarda al otro lado afila tu poder: elige una mejora para uno de tus hechizos.', inner, 'shrinewin') + roomExtras(run));
     return;
@@ -871,7 +871,7 @@ export function roomScreen(): void {
     const waiting = (x: HeroSave): boolean => !!(x.boonOffer || x.bossOffer || x.evoOffer?.length);
     const status = run.heroes.map((x) => `<span class="pill sm ${waiting(x) ? 'dim' : 'good'}">${waiting(x) ? '⏳' : '✔'} ${esc(x.name)}</span>`).join(' ');
     const chosen = h ? h.boons.filter((b) => BLESSINGS[b]).slice(-1)[0] : undefined;
-    const inner = `${h?.evoOffer?.length ? evolutionRow(run) : h?.boonOffer ? `<div class="dim sm evhint">Elige una de las tres: dura toda la expedición.</div>${blessingOptions(h)}`
+    const inner = `${modernRewardKind(run) ? '<div class="evresult">Elige tu recompensa.</div>' : h?.evoOffer?.length ? evolutionRow(run) : h?.boonOffer ? `<div class="dim sm evhint">Elige una de las tres: dura toda la expedición.</div>${blessingOptions(h)}`
       : h?.bossOffer ? `<div class="dim sm evhint">Elige una recompensa para tu héroe.</div>${shrineOptions(h)}`
       : `<div class="evresult"><b>${h ? (chosen ? `${BLESSINGS[chosen]!.icon} ${esc(BLESSINGS[chosen]!.name)} ya forma parte de tu expedición.` : 'Ya has elegido tu recompensa.') : 'Estás mirando la Sala de recompensas.'}</b></div>`}
       ${run.heroes.length > 1 ? `<div class="row">${status}</div>` : ''}${advanceBar(run, `Adentrarse en la Zona ${run.zone + 1} →`)}`;
