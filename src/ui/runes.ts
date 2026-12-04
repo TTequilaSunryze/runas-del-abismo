@@ -56,7 +56,7 @@ export function synLink(s: Syn, eq?: readonly string[]): string {
 }
 
 export function runeTip(r: RuneDef): string {
-  return `<b style="color:${FAMILY_COLOR[r.family]}">${esc(r.name)}</b><div class="sm dim">${FAMILY_ICON[r.family]} ${FAMILY_NAME[r.family]} · <span class="rr${r.rarity}t">${RARITY_NAME[r.rarity]}</span> · ${KIND_NAME[r.kind]}${r.stackable ? ' · acumulable' : ''}${r.boss ? ' · de jefe' : ''}</div><div class="sm">${esc(r.text)}</div><i class="sm dim">${esc(r.lore)}</i>`;
+  return `<b style="color:${FAMILY_COLOR[r.family]}">${esc(r.name)}</b><div class="sm dim">${FAMILY_ICON[r.family]} ${FAMILY_NAME[r.family]} · <span class="rr${r.rarity}t">${RARITY_NAME[r.rarity]}</span> · ${KIND_NAME[r.kind]}${r.stackable ? ' · acumulable' : ''}${r.boss ? ' · de jefe' : ''}</div><div class="sm">${esc(r.text)}</div><i class="sm dim lore-text">${esc(r.lore)}</i>`;
 }
 
 /** Ficha completa de una runa: efecto, ejemplo, estados, sinergias y qué cambia en las habilidades del héroe. */
@@ -77,7 +77,7 @@ export function runeSheet(r: RuneDef, h?: HeroSave): string {
     spells = `<div class="lbl">En tus habilidades</div><ul class="rspells">${own}${unitOps.length === r.ops.length ? '<li class="dim">No cambia tus habilidades: mejora al personaje.</li>' : rows.join('')}</ul>`;
   }
   return `<div class="runesheet" style="--fam:${FAMILY_COLOR[r.family]}"><div class="row">${runeStone(r.id, 'tabindex="-1"', true)}<div class="grow"><b class="rname">${esc(r.name)}</b><div class="sm dim">${FAMILY_ICON[r.family]} ${FAMILY_NAME[r.family]} · <span class="rr${r.rarity}t">${RARITY_NAME[r.rarity]}</span> · ${KIND_NAME[r.kind]}${r.stackable ? ' · se puede equipar varias veces' : ''}</div></div></div>
-    <i class="sm dim">${esc(r.lore)}</i>
+    <i class="sm dim lore-text">${esc(r.lore)}</i>
     <div class="sm"><b>Efecto:</b> ${esc(r.text)}</div>
     <div class="sm dim"><b>Ejemplo:</b> ${esc(r.example)}</div>
     ${sts.length ? `<div class="chips">${sts.map(statusChip).join('')}</div>` : ''}

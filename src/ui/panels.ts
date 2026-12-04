@@ -78,7 +78,7 @@ export function itemHtml(it: Item, withIcon = false): string {
   const aff = it.affixes?.length
     ? it.affixes.filter((x) => statShown(x.stat)).map((x) => `<div class="sm affix"><span class="dim">${x.kind === 'prefix' ? 'Prefijo' : 'Sufijo'} · ${esc(x.name)}:</span> <span class="good">+${x.value} ${STAT_NAME[x.stat]}</span></div>`).join('')
     : `<div class="sm">${statsText(it.stats).split(' · ').join('<br>')}</div>`;
-  return `<div class="row">${withIcon ? `<span class="cell ${RAR[it.rarity]}" style="width:44px;height:44px">${itemIcon(it)}</span>` : ''}<div><b class="${RAR[it.rarity]}">${esc(it.name)}</b><div class="dim sm">${SLOT_NAME[it.slot]} · <span class="${RAR[it.rarity]}">${RARITY_NAME[it.rarity]}</span></div></div></div>${aff}${passive ? `<div class="sm ir3">★ ${esc(passive.text)}</div>` : ''}${it.lore ? `<i class="dim sm">${esc(it.lore)}</i>` : ''}`;
+  return `<div class="row">${withIcon ? `<span class="cell ${RAR[it.rarity]}" style="width:44px;height:44px">${itemIcon(it)}</span>` : ''}<div><b class="${RAR[it.rarity]}">${esc(it.name)}</b><div class="dim sm">${SLOT_NAME[it.slot]} · <span class="${RAR[it.rarity]}">${RARITY_NAME[it.rarity]}</span></div></div></div>${aff}${passive ? `<div class="sm ir3">★ ${esc(passive.text)}</div>` : ''}${it.lore ? `<i class="dim sm lore-text">${esc(it.lore)}</i>` : ''}`;
 }
 
 /** Casilla con el icono del objeto; al pasar el ratón muestra sus datos y la comparación. */

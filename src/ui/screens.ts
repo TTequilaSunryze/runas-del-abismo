@@ -197,7 +197,7 @@ function archiveExtra(): string {
   }) : CHRONICLES[sub as ChronicleCat].map((r) => {
     const e = chronicleEntry(m, r.cat, r.id), st = e?.state ?? 'locked', open = ui.arcOpen === `${sub}:${r.id}`;
     const shown = r.cat === 'milestones' || st !== 'locked', secretLocked = r.cat === 'secrets' && st === 'locked';
-    const body = secretLocked ? `<div class="sm dim">${esc(r.hint ?? 'Un secreto por descubrir.')}</div>` : st === 'locked' ? '<div class="sm">Aún no la has descubierto.</div>' : `<div class="sm">${esc(r.text)}</div>`;
+    const body = secretLocked ? `<div class="sm dim">${esc(r.hint ?? 'Un secreto por descubrir.')}</div>` : st === 'locked' ? '<div class="sm">Aún no la has descubierto.</div>' : `<div class="sm${r.cat === 'milestones' ? '' : ' lore-text'}">${esc(r.text)}</div>`;
     return `<div class="lootcard ${st === 'completed' ? 'r3' : st === 'discovered' ? 'r1' : 'off'}" data-act="arcopen" data-id="${sub}:${r.id}"><div class="row"><div class="grow"><b>${shown ? esc(r.name) : '???'}</b><div class="pill sm">${st === 'locked' ? '🔒 ' : ''}${CHRONICLE_STATE_NAME[st]}</div></div></div>${r.cat === 'milestones' || r.goal > 1 ? mbar(e?.progress ?? 0, r.goal) : ''}${open || st === 'locked' || r.cat !== 'stories' ? body : ''}</div>`;
   });
   return `${archiveHeader(atlas ? 'El mapa de lo que has encontrado: zonas, eventos, presagios y registros históricos.' : 'Historias que se desvelan al jugar, secretos de combate y hitos de tu colección.')}<div class="row sm">${subTabs}</div><div class="cards c3">${cards.join('')}</div></div>`;

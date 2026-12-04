@@ -164,7 +164,7 @@
 .mc-detail-dialog {
   box-sizing:border-box; width:min(660px,calc(100vw - 48px)); max-height:calc(100dvh - 48px);
   padding:22px; border:0 solid transparent; border-image:url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 22px stretch;
-  background:#15121c; color:#f0dfc0; font:500 18px/1.4 RdaCardPixel,monospace;
+  background:#15121c; color:#f0dfc0; font:var(--type-body-lg);
 }
 .mc-detail-dialog::backdrop { background:#0b0910c9; }
 .mc-detail-dialog[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:14px; }
@@ -180,7 +180,3 @@
 .mc-detail-sheet .mc-rune-target-name { position:static; width:auto; height:auto; clip-path:none; font-size:13px; }
 .mc-detail-dialog > button { min-height:44px; }
 
-/* Legibilidad: el efecto y sus condiciones en Tiny5; el nombre de la carta sigue en Pixelify. */
-.master-card :is(.mc-description, .mc-conditions, .mc-detail, .mc-metric-qualifiers) { font-family: var(--tactical); }
-.master-card .mc-description { color: var(--tactical-ink); }
-.mc-detail-sheet :is(.mc-description, .mc-conditions, .mc-detail) { font-family: var(--tactical); }

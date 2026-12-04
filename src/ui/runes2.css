@@ -11,7 +11,7 @@ body :is(.rewardstage,.runemodal,.side,.main) .r2workbench {
 }
 body .runemodal .r2workbench { max-height: calc(100dvh - 24px); overflow: auto; }
 body .r2workbench > header { padding: 3px 8px 11px; text-align: center; }
-body .r2workbench > header h2 { margin: 0; font: 700 clamp(21px,2.4vw,33px) Georgia,serif; color: var(--r2-gold); }
+body .r2workbench > header h2 { margin: 0; font: 700 clamp(21px,2.4vw,33px) var(--font-title); color: var(--r2-gold); }
 body .r2workbench > header p { margin: 5px 0 0; }
 body .r2workbench .r2choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 body .r2workbench .r2choices .runecard {

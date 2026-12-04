@@ -7,19 +7,19 @@
 
 /* ART.UI.06 — cartas de navegación sobre las texturas originales de cada zona. */
 #app .expedition-map, #app .map-modal-art {
-  font-family: 'Pixelify Portada', monospace;
+  font-family: var(--font-read);
   color: #f0dfc0;
   font-variant-ligatures: none;
 }
 #app:has(> .cols .expedition-map) :is(.bar, .cols), #app:has(.expedition-map) ~ #tip,
 body:has(.expedition-map) #tip {
   --head: 'Pixelify Portada', monospace;
-  --body: var(--head);
-  font-family: var(--head);
+  --body: var(--font-read);
+  font-family: var(--body);
   font-variant-ligatures: none;
 }
-#app .map-instruction { color: #f0dfc0; font: 600 16px/1.2 'Pixelify Portada', monospace; }
-#app .map-story { font-size: 15px; line-height: 1.3; padding-block: 6px; }
+#app .map-instruction { color: #f0dfc0; font: var(--type-label-lg); }
+#app .map-story { font: var(--type-narrative); padding-block: 6px; }
 #app .map-vote-row { margin: 0; border: 0; border-radius: 0; background: #15121c; padding: 3px 8px; border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 11px stretch; }
 #app .map-vote-row .pill { font-size: 16px; }
 #app .expedition-map {
@@ -55,7 +55,7 @@ body:has(.expedition-map) #tip {
   position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; align-content: center;
   width: 64px; height: 60px; padding: 3px 0; gap: 0; border: 2px solid #795532; border-radius: 0;
   border-image: url('/ui/art-ui-02-1/cuadrado-normal.png') 7 fill / 14px repeat stretch;
-  background: #25202b; box-shadow: 0 2px #15121c; color: #e0caba; font: 600 12px/1 'Pixelify Portada', monospace;
+  background: #25202b; box-shadow: 0 2px #15121c; color: #e0caba; font: 600 12px/1.1 var(--font-read);
   filter: none; transition: none; cursor: default;
 }
 #app .expedition-map button.map-room img { display: block; width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
@@ -89,12 +89,12 @@ body:has(.expedition-map) #tip {
 /* ART.UI.02.1. Cortes del manifiesto a escala de dos píxeles. */
 #app .front-art {
   --head: 'Pixelify Portada', monospace;
-  --body: var(--head);
+  --body: var(--font-read);
   --ui-button: url('/ui/art-ui-02-1/secundario-normal.png');
   --ui-button-hover: url('/ui/art-ui-02-1/secundario-hover.png');
   --ui-button-active: url('/ui/art-ui-02-1/secundario-pressed.png');
   --ui-button-off: url('/ui/art-ui-02-1/secundario-disabled.png');
-  font: 600 18px/1.26 var(--body);
+  font: var(--type-body-lg);
   color: #f0dfc0;
   padding-inline: 5.625vw;
 }
@@ -279,14 +279,14 @@ body.menu-dim:has(.front-art)::before { background: none; }
 
 body:has(.front-art) #menubg { border: 0; border-radius: 0; }
 body:has(.front-art) #build {
-  font: 600 12px 'Pixelify Portada', monospace !important;
+  font: 600 12px var(--font-read) !important;
   color: #e2d3bb;
   opacity: 1 !important;
   background: #15121c;
   padding-inline: 4px;
 }
 body:has(.front-art) #tip {
-  font: 600 16px 'Pixelify Portada', monospace;
+  font: var(--type-body);
   border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 11px stretch;
   padding: 8px 12px;
 }
@@ -618,7 +618,7 @@ body:has(.front-art) #tip {
 #app .room-hud .pill { border-radius: 0; background: #25202b; }
 .coop-settlement :is(.slbl, .sgate .shint) {
   --head: 'Pixelify Portada', monospace;
-  font: 600 16px/1.26 var(--head);
+  font: var(--type-label-lg);
   color: #f0dfc0;
   background: #15121c;
   border: 2px solid transparent;

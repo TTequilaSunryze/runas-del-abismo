@@ -25,7 +25,7 @@ export function refugeScene(): string {
         <rect x="180" y="160" width="78" height="54" fill="#1a171c" stroke="#9a6740" stroke-width="6"/>
         <path d="M175 154H264" stroke="#e0aa63" stroke-width="8"/>
         <rect x="98" y="105" width="124" height="24" fill="#2a1c1c" stroke="#d0a05d" stroke-width="3"/>
-        <text x="160" y="122" fill="#f3d49a" font-size="15" text-anchor="middle" font-family="monospace" letter-spacing="3">TABERNA</text>
+        <text x="160" y="122" fill="#f3d49a" font-size="15" text-anchor="middle" font-family="'Pixelify Sans', monospace" font-weight="700" letter-spacing="3">TABERNA</text>
         <rect x="14" y="286" width="300" height="10" fill="#17151b"/>
       </g>
       <!-- Archivo -->
@@ -37,7 +37,7 @@ export function refugeScene(): string {
         <path d="M400 166H560M400 196H560M400 226H560" stroke="#8a6e4f" stroke-width="5"/>
         <path d="M425 151V263M475 151V263M525 151V263" stroke="#6b5545" stroke-width="4"/>
         <rect x="420" y="120" width="116" height="22" fill="#24202a" stroke="#c0a36b" stroke-width="3"/>
-        <text x="478" y="136" fill="#e4d3a9" font-size="13" text-anchor="middle" font-family="monospace" letter-spacing="2">ARCHIVO</text>
+        <text x="478" y="136" fill="#e4d3a9" font-size="13" text-anchor="middle" font-family="'Pixelify Sans', monospace" font-weight="700" letter-spacing="2">ARCHIVO</text>
         <rect x="350" y="286" width="260" height="10" fill="#17151b"/>
       </g>
       <!-- Puerta reforzada -->
@@ -49,7 +49,7 @@ export function refugeScene(): string {
         <path d="M798 140V289M741 214H855" stroke="#8a765e" stroke-width="5"/>
         <circle cx="798" cy="214" r="8" fill="#d2a35c"/>
         <rect x="735" y="119" width="126" height="22" fill="#211e25" stroke="#c0a36b" stroke-width="3"/>
-        <text x="798" y="135" fill="#e4d3a9" font-size="13" text-anchor="middle" font-family="monospace" letter-spacing="2">LA PUERTA</text>
+        <text x="798" y="135" fill="#e4d3a9" font-size="13" text-anchor="middle" font-family="'Pixelify Sans', monospace" font-weight="700" letter-spacing="2">LA PUERTA</text>
         <rect x="668" y="286" width="260" height="10" fill="#17151b"/>
       </g>
       <!-- Faroles y luz -->
@@ -75,7 +75,7 @@ export function refugeScene(): string {
         <rect x="129" y="226" width="9" height="28" fill="#e0b48d"/><rect x="181" y="226" width="9" height="28" fill="#e0b48d"/>
         <rect x="128" y="252" width="14" height="6" fill="#b98248"/>
         <rect x="135" y="295" width="50" height="18" fill="#17151b" opacity=".88"/>
-        <text x="160" y="308" fill="#f3d49a" font-size="12" text-anchor="middle" font-family="monospace">IRENA</text>
+        <text x="160" y="308" fill="#f3d49a" font-size="12" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="600">IRENA</text>
         <rect class="npc-hit" x="112" y="180" width="96" height="137" fill="transparent"/>
       </g>
       <!-- Romi: túnica azul grisácea, libros -->
@@ -92,7 +92,7 @@ export function refugeScene(): string {
         <rect x="498" y="244" width="18" height="21" fill="#8b583a" stroke="#d6b77c" stroke-width="2"/>
         <path d="M502 250H512M502 255H512" stroke="#e4d3a9" stroke-width="2"/>
         <rect x="453" y="295" width="50" height="18" fill="#17151b" opacity=".88"/>
-        <text x="478" y="308" fill="#e4d3a9" font-size="12" text-anchor="middle" font-family="monospace">ROMI</text>
+        <text x="478" y="308" fill="#e4d3a9" font-size="12" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="600">ROMI</text>
         <rect class="npc-hit" x="430" y="178" width="96" height="139" fill="transparent"/>
       </g>
       <!-- Darel: capa oscura y hombreras de guardia -->
@@ -108,11 +108,11 @@ export function refugeScene(): string {
         <rect x="768" y="230" width="10" height="30" fill="#c6a889"/><rect x="818" y="230" width="10" height="30" fill="#c6a889"/>
         <rect x="831" y="198" width="5" height="87" fill="#8d8a88"/><path d="M827 198H840L834 183Z" fill="#b6b2aa"/>
         <rect x="773" y="295" width="50" height="18" fill="#17151b" opacity=".88"/>
-        <text x="798" y="308" fill="#e4d3a9" font-size="12" text-anchor="middle" font-family="monospace">DAREL</text>
+        <text x="798" y="308" fill="#e4d3a9" font-size="12" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="600">DAREL</text>
         <rect class="npc-hit" x="748" y="178" width="104" height="139" fill="transparent"/>
       </g>
       <path d="M0 326H960" stroke="#17151b" stroke-width="8"/>
-      <text x="480" y="348" fill="#c6b59b" font-size="11" text-anchor="middle" font-family="monospace" letter-spacing="3">EL ÚLTIMO REFUGIO · TODAVÍA EN PIE</text>
+      <text x="480" y="348" fill="#c6b59b" font-size="11" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="600" letter-spacing="3">EL ÚLTIMO REFUGIO · TODAVÍA EN PIE</text>
     </svg>
     <div class="refuge-hint">Haz clic en un habitante para acercarte a su espacio.</div>
   </div>`;
