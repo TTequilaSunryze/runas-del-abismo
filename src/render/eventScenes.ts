@@ -5,7 +5,9 @@ const asset=(file:string)=>`${import.meta.env.BASE_URL}eventos/evc001/${file}`;
 // Los parámetros son los aprobados en ART.EVT.02.01; la galería y el juego comparten exactamente la misma configuración.
 const cuts: Record<string, readonly number[]>={'FX.02':[0,7,30,239,244],'FX.09':[0,52,124,179,208],'FX.11':[0,35,135,200]};
 const spriteEffects: SpriteEffect[]=manifest.effects.flatMap(e=>{
-  const effect:SpriteEffect={...e,kind:'sprite',file:asset(`${e.id}.png`)};
+  // FX.09 (chorros): los fotogramas de la lámina avanzan hacia arriba (−1 px por fotograma); se reproducen en
+  // sentido inverso para que el agua caiga. Los píxeles aprobados no cambian.
+  const effect:SpriteEffect={...e,kind:'sprite',file:asset(`${e.id}.png`),...(e.id==='FX.09'?{speed:-Math.abs(e.speed)}:{})};
   const boundaries=cuts[e.id];if(!boundaries)return [effect];
   return boundaries.slice(0,-1).map((u,i)=>({...effect,id:`${e.id}.${i+1}`,x:e.x+u,clip:[u,0,boundaries[i+1]!-u,e.frameHeight],initialFrame:i%e.frames}));
 });
