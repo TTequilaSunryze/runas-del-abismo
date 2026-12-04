@@ -49,3 +49,6 @@ body:has(#app.narrative-mode) #archnotes { display:none; }
 @media (prefers-reduced-motion: reduce) { #app .narrative-event button { transition:none; } }
 .narrative-receipt .positive { color:#b8e4ae; }
 .narrative-receipt .negative { color:#f3988f; }
+/* Las nuevas escenas estáticas conservan el área pictórica izquierda y favorecen la lectura a la derecha. */
+#app .static-scene:not(.catalog-art-only)::before { content:''; position:absolute; inset:0; pointer-events:none; z-index:1; background:linear-gradient(90deg,transparent 46%,#0b0a1018 57%,#0b0a1060 100%); }
+#app .static-scene .narrative-panel,#app .static-scene .narrative-hud { z-index:2; }

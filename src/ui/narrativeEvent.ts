@@ -8,6 +8,7 @@ import { EVENT_SCENES } from '../render/eventScenes';
 import { esc, ui } from './ctx';
 import { iconUrl } from './gameicons';
 import { NarrativeSubmission } from './narrativeSubmission';
+import { narrativeShell,narrativeHeading,narrativeCopy,narrativeOption } from './narrativePresentation';
 import './narrativeEvent.css';
 
 let instance='', container:HTMLElement|undefined, scene:Awaited<ReturnType<typeof createEventScene>>|undefined;
@@ -61,8 +62,9 @@ export function renderNarrativeEvent(run:RunState):boolean {
     disposeNarrativeEvent();
     instance=active.state.instance;
     ui.root.classList.add('narrative-mode');
-    ui.root.innerHTML='<section class="narrative-event" aria-labelledby="narrative-title"><canvas class="narrative-scene" aria-hidden="true"></canvas><header class="narrative-hud"></header><article class="narrative-panel"></article></section>';
+    ui.root.innerHTML=narrativeShell;
     container=ui.root.querySelector<HTMLElement>('.narrative-event')!;
+    container.classList.toggle('static-scene',!config.effects.some(e=>e.enabled));
     container.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();}},true);
     const canvas=container.querySelector<HTMLCanvasElement>('canvas')!;
     canvas.style.backgroundImage=`url("${config.background}")`;
@@ -81,23 +83,23 @@ export function renderNarrativeEvent(run:RunState):boolean {
   const hud=container.querySelector<HTMLElement>('.narrative-hud')!;
   hud.innerHTML=hero?`<span>${esc(hero.name)}</span><span><img src="${iconUrl('vida')}" alt="Vida"> ${hero.hp}/${heroMaxHp(hero)}</span><span><img src="${iconUrl('escofinas')}" alt="Escofinas"> ${hero.escofinas??0}</span>`:'';
   const panel=container.querySelector<HTMLElement>('.narrative-panel')!;
-  const heading=`<h1 id="narrative-title">${esc(def.title)}</h1><div class="narrative-divider" aria-hidden="true"></div>`;
+  const heading=narrativeHeading(def.title);
   if(p?.receipt){
     // Punto de extensión para efectos puntuales de próximos escenarios; el piloto no define señales.
     if(p.receipt.sceneCue&&cueReceipt!==p.receipt.id){
       cueReceipt=p.receipt.id;container.querySelector('canvas')?.dispatchEvent(new CustomEvent('event-scene-cue',{detail:{cue:p.receipt.sceneCue,receipt:cueReceipt}}));
     }
     const outcomes=p.receipt.consequences;
-    panel.innerHTML=`${heading}<p class="narrative-copy">${esc(p.result??'')}</p><section class="narrative-receipt" aria-label="Consecuencias aplicadas"><h2>Consecuencias</h2>${outcomes.length?outcomes.map(c=>`<p class="${c.amount<0?'negative':'positive'}">${esc(consequenceText(c))}</p>`).join(''):'<p>Sin cambios.</p>'}</section>
+    panel.innerHTML=`${heading}${narrativeCopy(p.result??'')}<section class="narrative-receipt" aria-label="Consecuencias aplicadas"><h2>Consecuencias</h2>${outcomes.length?outcomes.map(c=>`<p class="${c.amount<0?'negative':'positive'}">${esc(consequenceText(c))}</p>`).join(''):'<p>Sin cambios.</p>'}</section>
       <button class="narrative-continue" data-act="event2" data-instance="${esc(active.state.instance)}" data-op="continue" data-id="${esc(p.receipt.id)}" ${p.receipt.continued?'disabled':''}>${p.receipt.continued?'Esperando al grupo…':'Continuar'}</button>`;
     if(shownReceipt!==p.receipt.id){const title=panel.querySelector<HTMLElement>('h1');title?.setAttribute('tabindex','-1');title?.focus({preventScroll:true});}
     shownReceipt=p.receipt.id;
   }else if(!p){
-    panel.innerHTML=`${heading}<p class="narrative-copy">${esc(def.intro)}</p><p class="narrative-wait">Esperando las decisiones del grupo…</p>`;
+    panel.innerHTML=`${heading}${narrativeCopy(def.intro)}<p class="narrative-wait">Esperando las decisiones del grupo…</p>`;
   }else{
     const connected=!!ui.session?.t.connected()&&ui.session.hostPresent();
     const status=submission.submitting?'Resolviendo tu decisión…':!connected?'Sin conexión. Esperando al anfitrión…':submission.retryOption?'No llegó la respuesta. Puedes repetir la misma decisión.':'';
-    panel.innerHTML=`${heading}<p class="narrative-copy">${esc(def.intro)}</p><div class="narrative-options" aria-label="Decisiones" aria-busy="${submission.submitting}">${options.map(o=>`<button class="narrative-option" data-act="narrativepick" data-instance="${esc(instance)}" data-id="${esc(o.id)}" ${o.disabled||!connected||!submission.canChoose(instance,o.id)?'disabled':''}>${esc(o.label)}</button>`).join('')}</div>
+    panel.innerHTML=`${heading}${narrativeCopy(def.intro)}<div class="narrative-options" aria-label="Decisiones" aria-busy="${submission.submitting}">${options.map(o=>narrativeOption(o.label,`data-act="narrativepick" data-instance="${esc(instance)}" data-id="${esc(o.id)}" ${o.disabled||!connected||!submission.canChoose(instance,o.id)?'disabled':''}`)).join('')}</div>
       <p class="narrative-status" role="status">${esc(status)}</p>`;
   }
   return true;

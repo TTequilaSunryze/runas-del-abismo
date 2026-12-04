@@ -1,0 +1,13 @@
+#catalog-controls {
+  position:fixed; z-index:20; left:2%; bottom:2%; display:grid; gap:5px;
+  max-width:48vw; padding:8px 12px; border:1px solid #795532;
+  background:#15121ce8; color:#f0dfc0; font:400 12px var(--font-read);
+}
+#catalog-controls strong { color:#d4a45e; font:700 16px var(--font-title); }
+#catalog-controls button,#catalog-controls select { color:#f0dfc0; background:#25202b; border:1px solid #795532; border-radius:0; font:500 13px var(--font-read); padding:4px 8px; }
+#catalog-controls button:focus-visible,#catalog-controls select:focus-visible { outline:2px solid #d4a45e; }
+#catalog-controls .catalog-row { display:flex; gap:5px; }
+#catalog-controls #scene-id { min-width:0; max-width:29vw; }
+#app .catalog-art-only .narrative-panel,#app .catalog-art-only .narrative-hud { display:none; }
+#catalog-controls.catalog-hidden { display:none; }
+#app .narrative-event { border:0; border-radius:0; }

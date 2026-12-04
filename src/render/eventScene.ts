@@ -33,6 +33,13 @@ export async function createEventScene(canvas: HTMLCanvasElement, config: EventS
   const ctx=canvas.getContext('2d',{alpha:false})!; ctx.imageSmoothingEnabled=false;
   const background=await loadImage(config.background);
   if(background.width!==width||background.height!==height) throw Error(`Fondo inválido: ${config.id}`);
+  // Un fondo estático no necesita temporizadores, observadores ni láminas residentes.
+  if(!config.effects.some(e=>e.enabled)){
+    let image:HTMLImageElement|undefined=background;
+    const draw=(_seconds:number)=>{if(image)ctx.drawImage(image,0,0);};
+    draw(0);
+    return {draw,dispose(){image=undefined;ctx.clearRect(0,0,width,height);}};
+  }
   const ordered=[...config.effects].sort((a,b)=>a.order-b.order);
   const sheets=new Map<string,HTMLImageElement>();
   await Promise.all(ordered.filter((e):e is SpriteEffect=>e.kind==='sprite').map(async e=>{

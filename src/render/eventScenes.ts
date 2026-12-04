@@ -1,5 +1,6 @@
 import type { EventSceneConfig, SpriteEffect } from './eventScene';
 import manifest from '../../docs/arte/ART.EVT.02.01/manifiesto.json';
+import catalog from '../../docs/arte/ART.EVT.02.02/manifiesto.json';
 
 const asset=(file:string)=>`${import.meta.env.BASE_URL}eventos/evc001/${file}`;
 // Los parámetros son los aprobados en ART.EVT.02.01; la galería y el juego comparten exactamente la misma configuración.
@@ -16,4 +17,11 @@ const source:EventSceneConfig={id:manifest.id,width:manifest.size[0]!,height:man
   {id:'FX.dust',kind:'dust',x:16,y:24,width:325,height:280,count:29,seed:101,scale:1,speed:1,opacity:.32,intensity:.75,order:7,initialFrame:0,enabled:true},
   {id:'FX.mist',kind:'mist',x:2,y:302,width:345,height:54,count:18,seed:510,scale:1,speed:.7,opacity:.42,intensity:.55,order:8,initialFrame:0,enabled:true},
 ]};
-export const EVENT_SCENES:Readonly<Record<string,EventSceneConfig>>={ [source.id]:source };
+/** Metadatos de arte, no entradas del catálogo jugable ni del selector de eventos. */
+export const EVENT_SCENE_CATALOG = catalog;
+export const EVENT_SCENES:Readonly<Record<string,EventSceneConfig>>={
+  ...Object.fromEntries(catalog.filter(e=>e.mode==='static').map(e=>[e.id,{
+    id:e.id,width:e.width,height:e.height,background:import.meta.env.BASE_URL+e.resource,effects:[],
+  }])),
+  [source.id]:source,
+};
