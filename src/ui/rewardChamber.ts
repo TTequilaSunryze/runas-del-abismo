@@ -87,12 +87,12 @@ export function mountRewardChamber(run:RunState):void {
     title='Reliquia personal';subtitle=o.source==='start'?'Inicio de expedición':origin;
     cards=o.ids.flatMap(id=>{
       const r=RELIC_CATALOG[id];if(!r)return [];
-      const card=bindCard({id:r.id,name:r.name,variant:'relic',category:{common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity],art:asset(r.art),artNative:64,description:r.text,detail:r.provisional?'Icono provisional · Universal':'Universal',actionLabel:'Obtener'},'relictake',r.id);
+      const card=bindCard({id:r.id,name:r.name,variant:'relic',category:{common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity],art:asset(r.art),artNative:64,description:r.text,...(r.when?{conditions:[r.when]}:{}),detail:'Universal',actionLabel:'Obtener'},'relictake',r.id);
       card.dataset.relicRarity=r.rarity;
       card.querySelector<HTMLButtonElement>('.mc-action')!.dataset.offer=key;return [card];
     });
     if(h.relics.includes('R39')&&h.relicProgress?.relicRerollZone!==run.zone)footerControls.push(control('Renovar oferta','relicreroll',false,key));
-    status=groupStatus()||'Elige una reliquia personal. Permanecerá activa durante toda la expedición.';
+    status=groupStatus()||'Elige 1 reliquia. Dura toda la expedición.';
     if(o.exhausted.length)status+=' Catálogo de rareza agotado: no se ha sustituido esa opción.';
   }else if(kind==='rune'&&h){
     const source=markup(runeOfferRow2(run,false));
@@ -104,25 +104,25 @@ export function mountRewardChamber(run:RunState):void {
     if(choices)cards=Array.from(choices.children) as HTMLElement[];
     else {section.querySelector('header')?.remove();footer?.remove();cards=[section];}
     if(choices&&h.relicV===1&&h.relics.includes('C49')&&h.runeOffers![0]!.src!=='shop'&&h.relicProgress?.runeRerollZone!==run.zone)footerControls.push(control('Renovar oferta','runereroll',false,offerKey2(h.runeOffers![0]!,h.runeOffers!.length)));
-    status=groupStatus()||'Elige una runa o su destino. Los cambios se aplican al confirmar el engarce.';
+    status=groupStatus()||'Elige 1 runa y su habilidad. Se aplica al confirmar.';
   }else if(kind==='spell'&&h){
     title='Recompensa de hechizos';subtitle=`${origin} · ${CLASSES[h.cls].name}`;
     const swap=ui.swapPick>=0?swapPanel(h):'';
     if(swap){
       title='Sustituir habilidad';const panel=markup(swap);const cancel=panel.querySelector<HTMLButtonElement>('[data-act=swapcancel]');
       if(cancel){cancel.classList.add('rs-button');footerControls.push(cancel);}
-      cards=[panel];status='Revisa las mejoras y runas que se perderían antes de confirmar.';
+      cards=[panel];status='Revisa qué mejoras y runas se pierden antes de confirmar.';
     }
     else{
       cards=h.bossOffer!.map((_,i)=>{const el=node('div','');el.dataset.masterSpellOption=String(i);return el;});
-      status=groupStatus()||`${h.bossOffer!.length} opciones · Elige una recompensa`;
+      status=groupStatus()||`Elige 1 de ${h.bossOffer!.length}.`;
     }
   }else if(kind==='evolution'&&h){
     title=`Evolución de ${CLASSES[h.cls].name}`;subtitle=`${origin} · ${(h.evolutions??[]).length}/${EVOLUTIONS_PER_RUN} adquiridas`;
     cards=h.evoOffer!.map((_,i)=>{const el=node('div','');el.dataset.masterEvolutionOption=String(i);return el;});
-    status=groupStatus()||'Elige una evolución para el resto de la expedición. No ocupa engarces.';
+    status=groupStatus()||'Elige 1 evolución. Dura toda la expedición y no ocupa engarces.';
   }else if(relic){
-    title=relic.title;subtitle='Reliquia colectiva · El grupo vota una de tres opciones';
+    title=relic.title;subtitle='Reliquia del grupo · Votad 1 de 3';
     const votes=run.event!.votes;
     cards=relic.options.map((o,i)=>{
       const voters=run.heroes.filter(x=>votes[x.owner]===i).map(x=>x.name);
@@ -134,7 +134,7 @@ export function mountRewardChamber(run:RunState):void {
   }else if(report&&ui.reportClosed!==report.stamp){
     title='Victoria';subtitle=`${origin} · Recompensas automáticas`;
     cards=[empty('Botín recibido','El oro y los objetos automáticos ya se han concedido. Las elecciones pendientes se resuelven por separado.','oro')];
-    status='Consulta el resumen para ver todos los hallazgos.';footerControls=[control('Continuar','report',true)];
+    status='Todos los hallazgos, en el resumen.';footerControls=[control('Continuar','report',true)];
   }else if(!ownStash&&!pending.length&&!initialRunePending(run).length&&(run.phase==='room'&&(run.room?.kind==='shrine'||run.room?.kind==='blessing')||run.phase==='map'&&run.zoneClear)){
     // La espera conserva el control original: sólo el anfitrión avanza cuando corresponde.
     title='Recompensas elegidas';subtitle=origin;status=groupStatus()||'Sin elecciones personales pendientes';
