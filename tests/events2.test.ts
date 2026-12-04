@@ -7,7 +7,7 @@ import { Session } from '../src/game/session';
 import { readSnapshot } from '../src/game/snapshot';
 import type { Peer, Transport } from '../src/net/transport';
 import { allPaths } from '../src/game/map';
-import { expeditionNodeId, resolveUnknown } from '../src/game/expeditionMap';
+import { expeditionNodeId, resolveUnknown, resolveEventRarity } from '../src/game/expeditionMap';
 
 function setup(id: string, owners = ['h']): RunState {
   const run = newRun('EVENTS', 19, owners.map((owner) => ({ owner, name: owner,
@@ -50,6 +50,50 @@ class MemoryLink implements Transport {
 
 describe('VS.03.9.2', () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  it('VS.MAP.02.03: decisiones distintas, recibos personales, reconexión y avance después de ambos Continuar',()=>{
+    vi.useFakeTimers();
+    const entries=new Map<string,string>();
+    vi.stubGlobal('localStorage',{getItem:(k:string)=>entries.get(k)??null,setItem:(k:string,v:string)=>entries.set(k,v),removeItem:(k:string)=>entries.delete(k)});
+    const run=newRun('EVC',496,[{owner:'h',name:'H',cls:'arquero',routes:['base']},{owner:'c',name:'C',cls:'clerigo',routes:['base']}]);
+    for(const h of run.heroes){h.relicOffers=[];h.runeOffers=[];h.relics=[];h.hp=1;}
+    const path=allPaths({layers:run.map,links:run.links})[0]!;
+    const depth=path.findIndex((i,l)=>run.map[l]![i]==='event'),idx=path[depth]!;
+    run.step=depth;run.at=path[depth-1]!;run.trail=path.slice(0,depth);
+    for(let rng=0;;rng++){const box={rng};if(resolveUnknown(box)==='event'&&resolveEventRarity(box)==='common'){run.rng=rng;break;}}
+    const id=expeditionNodeId(run.zone,depth,idx);
+    const links:MemoryLink[]=[];
+    const hostLink=new MemoryLink('h',links),guestLink=new MemoryLink('c',links);
+    const host=new Session(hostLink,'h',run.code,true,'');
+    const guest=new Session(guestLink,'c',run.code,false,'');
+    try {
+      host.resume(run);guest.choose(idx);host.choose(idx);
+      expect(guest.run!.event?.id).toBe('EVC.001');
+      const ore=guest.run!.heroes[1]!.escofinas??0;
+      const pay=action(guest.run!,'choose','minerales');
+      guest.act(pay);guest.act(pay);
+      expect(host.run!.heroes[1]!.escofinas).toBe(ore+2);
+      const snapshot=readSnapshot()!.run!;
+      expect(snapshot.event!.v2!.participants.find(p=>p.owner==='c')!.receipt?.outcome).toBe('minerales');
+      guestLink.connect(false);host.resume(snapshot);
+      host.act(action(snapshot,'choose','beber'));
+      const hostReceipt=host.run!.event!.v2!.participants.find(p=>p.owner==='h')!.receipt!;
+      host.act(action(host.run!,'continue',hostReceipt.id));
+      host.resolve();host.leaveNode();
+      expect(host.run!.phase).toBe('event');
+      guestLink.connect(true);
+      expect(guest.run!.event!.v2!.participants.find(p=>p.owner==='c')!.receipt).toEqual(snapshot.event!.v2!.participants.find(p=>p.owner==='c')!.receipt);
+      expect(guest.run!.heroes[0]!.hp).toBe(1+Math.ceil(heroMaxHp(guest.run!.heroes[0]!)*.15));
+      guest.act(pay);expect(host.run!.heroes[1]!.escofinas).toBe(ore+2);
+      const guestReceipt=guest.run!.event!.v2!.participants.find(p=>p.owner==='c')!.receipt!;
+      const next=action(guest.run!,'continue',guestReceipt.id);
+      guest.act(next);guest.act(next);
+      expect(host.run!.phase).toBe('map');expect(guest.run!.phase).toBe('map');
+      expect(host.run!.mapRewards?.[id]).toBe(true);
+      expect(host.run!.mapUnknownEvents?.[id]?.resolution?.participants.every(p=>p.receipt?.continued)).toBe(true);
+      expect(host.run!.heroes[1]!.escofinas).toBe(ore+2);
+      expect(readSnapshot()!.run!.mapUnknownEvents?.[id]?.resolution).toEqual(host.run!.mapUnknownEvents?.[id]?.resolution);
+    } finally {host.leave();guest.leave();}
+  });
   it('VS.MAP.02.02: desconexión del cliente y restauración del anfitrión tras revelar un acontecimiento',()=>{
     vi.useFakeTimers();
     const entries=new Map<string,string>();

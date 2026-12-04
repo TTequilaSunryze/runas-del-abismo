@@ -10,6 +10,7 @@ import { isRegion } from '../core/combat/metamorphosis';
 import { cleanCastOpts } from '../core/combat/drum';
 import type { ClassId, GameEvent, Pos } from '../core/state';
 import { activeEvent2, settleEvent2 } from './events2';
+import { narrativeEvent } from '../content/narrativeEvents';
 import { saveRun, type Peer, type Transport } from '../net/transport';
 import { clearSnapshot, saveSnapshot } from './snapshot';
 import { canTest, isCreatorAccount } from './meta';
@@ -463,6 +464,9 @@ export class Session {
       if (active && a.a === 'event2') {
         const present = Date.now() < this.eventPresenceGrace ? active.state.participants.map((p) => p.owner) : [...this.eventPresent(), from];
         settleEvent2(run, this.myId, present);
+        if(a.op==='continue'&&narrativeEvent(active.event.id)&&active.event.result){
+          leaveNode(run);this.afterChange([],true);return;
+        }
       } else if (run.phase === 'event' && run.event && !run.event.v2 && !run.event.result && run.heroes.every((h) => Object.hasOwn(run.event!.votes, h.owner))) {
         resolveEvent(run, this.myId);
       }

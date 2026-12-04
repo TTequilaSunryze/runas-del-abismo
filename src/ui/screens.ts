@@ -4,6 +4,7 @@ import { CLASSES, PLAYABLE, findRoute, CLASS_PASSIVE } from '../core/classes/cla
 import { SPELLS } from '../core/classes/spells';
 import type { ClassId } from '../core/state';
 import { activeEvent2, costAmount, costUnit, eventControls } from '../game/events2';
+import { renderNarrativeEvent } from './narrativeEvent';
 import { eventDef, heroMaxHp, initialRunePending, initialRelicPending, type HeroSave, type RunState } from '../game/run';
 import { canRooms, canTest, creatorOn, isCreatorAccount, maxAscOf, HALL_SIZE, achievementCount, listedAchievements, MASTERY_XP, ecosFor, masteryProgress, masteryText, meta, saveMeta, routeNeeds, settle } from '../game/meta';
 import { currentAccount } from '../net/account';
@@ -760,6 +761,7 @@ function event2Panel(run: RunState, active: NonNullable<ReturnType<typeof active
 
 export function eventScreen(): void {
   const s = ui.session!, run = s.run!, ev = run.event!;
+  if(renderNarrativeEvent(run))return;
   const def = eventDef(run)!;
   const active = activeEvent2(run);
   const voters = (i: number): string => run.heroes.filter((h) => ev.votes[h.owner] === i).map((h) => esc(h.name)).join(', ');

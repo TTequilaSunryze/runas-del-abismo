@@ -13,7 +13,8 @@ import {
   CATACOMB_STARTERS, catacombEventDisplay, catacombEvents, nextCatacombEvent, settleCatacombDebts,
   type CatacombAlly, type CatacombTactic,
 } from '../content/zona1/redesignedEvents';
-import { decideEvent, openEvent, type Event2State, type EventDecision } from './events2';
+import { decideEvent, openEvent, selectNarrativeEvent, type Event2State, type EventDecision } from './events2';
+import { narrativeEvent } from '../content/narrativeEvents';
 import { COMMON_EVENTS } from '../content/commonEvents';
 import { CONSUMABLES, MAX_CONSUMABLE, patronBonus, patronOf, patronsOf } from '../content/boons';
 import { BLESSINGS, BOON_MODS } from '../core/boonmods';
@@ -218,7 +219,7 @@ export interface RunState extends RngBox {
   mapSeed?: number;
   mapResolved?: Record<string,NodeKind>;
   /** Metadatos de acontecimientos revelados (no sustituyen el resultado de mapResolved). */
-  mapUnknownEvents?: Record<string,{rarity?:EventRarity;eventId?:string;encounter?:'combat'}>;
+  mapUnknownEvents?: Record<string,{rarity?:EventRarity;eventId?:string;encounter?:'combat';resolution?:Event2State}>;
   mapRewards?: Record<string,true>;
   /** Grafo y recorrido de zonas ya terminadas, sin duplicar la zona actual. */
   mapPast?: Record<number,{seed:number;map:NodeKind[][];links:number[][][];trail:number[]}>;
@@ -1491,6 +1492,12 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     run.phase = 'event';
     return [];
   }
+  const narrativeId=node==='event'&&unknownEvent?selectNarrativeEvent(run,unknownEvent.rarity):undefined;
+  if(narrativeId&&unknownEvent){
+    unknownEvent.eventId=narrativeId;
+    run.eventsSeen.push(narrativeId);run.event=openEvent(run,narrativeId);run.phase='event';
+    return [];
+  }
   // salas de evento creadas: un combate con su historia y su recompensa
   // como mucho una por zona y nunca con más del 30%: el «?» debe ser casi siempre un evento
   const evRoom = !firstCatacomb && node === 'event' && !run.flags.includes(`evroom_z${run.zone}`) ? pickCustomRoom(run, 'event', CUSTOM_EVENT_ROOM_CAP) : null;
@@ -1597,6 +1604,15 @@ export function leaveNode(run: RunState): void {
     run.note = run.phase === 'event' ? (run.event?.result ?? '') : run.merchant ? 'Dejáis atrás al Mercader Errante.' : 'Dejáis atrás al mercader de reliquias.';
     const relic = !!run.event?.id.startsWith('reliquia_');
     const interlude = run.event?.interlude;
+    const narrative=narrativeEvent(run.event?.id);
+    if(run.mapV===1&&run.event?.v2&&narrative){
+      // No se pierde el recibo una vez que la instancia activa deja de existir.
+      if(narrative.mode==='individual'&&run.event.v2.participants.some(p=>!p.receipt?.continued))return;
+      const id=expeditionNodeId(run.zone,run.step,run.trail[run.step]??run.at);
+      const details=(run.mapUnknownEvents??={})[id]??={eventId:run.event.id};
+      (run.mapUnknownEvents!)[id]=details;
+      details.resolution=run.event.v2;
+    }
     run.shop = null;
     delete run.merchant;
     run.event = null;
@@ -1605,7 +1621,11 @@ export function leaveNode(run: RunState): void {
   }
 }
 
-export const eventDef = (run: RunState) => (catacombEvents(run) && run.event?.v2 ? catacombEventDisplay(run.event.id) : undefined) ?? [...RELIC_EVENTS, ...ZONES.flatMap((z) => z.events), ...COMMON_EVENTS, ...SPECIAL_EVENTS, ...BRANCH_EVENTS].find((e) => e.id === run.event?.id);
+export const eventDef = (run: RunState): import('../content/zona1/events').EventDef|undefined => {
+  const narrative=narrativeEvent(run.event?.id);
+  if(narrative)return {id:narrative.id,title:narrative.title,text:narrative.intro,options:[]};
+  return (catacombEvents(run) && run.event?.v2 ? catacombEventDisplay(run.event.id) : undefined) ?? [...RELIC_EVENTS, ...ZONES.flatMap((z) => z.events), ...COMMON_EVENTS, ...SPECIAL_EVENTS, ...BRANCH_EVENTS].find((e) => e.id === run.event?.id);
+};
 
 export function vote(run: RunState, owner: string, idx: number): void {
   const def = eventDef(run);

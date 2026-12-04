@@ -54,6 +54,8 @@ import { installIcons } from './gameicons';
 import { installDragDrop } from './dragdrop';
 import { merchantExpand, merchantTab } from './merchantview';
 import { endScreen, eventScreen, homeScreen, lobbyScreen, mapScreen, residentModal, roomScreen, shopScreen } from './screens';
+import { disposeNarrativeEvent, selectNarrativeOption } from './narrativeEvent';
+import { narrativeEvent } from '../content/narrativeEvents';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
@@ -65,6 +67,7 @@ function publish(): void {
 }
 
 function home(msg = ''): void {
+  disposeNarrativeEvent();
   testDraft(false);
   setZoneMusic('menu');
   setRoom(null);
@@ -214,6 +217,7 @@ function render(events: GameEvent[]): void {
   lastScene = scene;
   lastKey = key;
   if (want !== ui.screen) hideTip();
+  if(want!=='event'||!narrativeEvent(run?.event?.id))disposeNarrativeEvent();
   const meH = run?.heroes.find((h) => h.owner === ui.myId);
   setZoneMusic(!run ? (ui.lobbyStage === 'settlement' && ui.place ? ({ taberna: 'tavern', archivo: 'archive', puerta: 'gate', puesto: 'gate', salon: 'hall', forja: 'gate' } as const)[ui.place] : 'lobby') : want === 'combat' ? (run.kind === 'boss' ? 'boss' : 'combat') : want === 'end' ? 'end' : want === 'shop' ? 'calm'
     : want === 'event' || want === 'room' || meH?.boonOffer || meH?.bossOffer ? 'choice' : `map${Math.min(3, run.zone)}`);
@@ -227,18 +231,19 @@ function render(events: GameEvent[]): void {
   // al descender desde la sala: fundido a negro (y vídeo de entrada, si lo hay)
   if (ui.screen === 'lobby' && want !== 'lobby' && run && !run.arena) descendFx();
   ui.screen = want;
-  setMenuScene(want === 'combat' ? null : want === 'lobby' ? lobbyScene() : runScene(run!, want));
+  const immersive=ui.root.classList.contains('narrative-mode');
+  setMenuScene(want === 'combat'||immersive ? null : want === 'lobby' ? lobbyScene() : runScene(run!, want));
   setSceneHeat(run?.phase === 'room' && run.room?.kind === 'forge' ? run.room.heat / HEAT_MAX : run?.phase === 'event' && eventDef(run)?.scene === 'abyssforge' ? 0.35 : 0);
   document.body.classList.toggle('menu-dim', want === 'lobby' && ui.lobbyStage === 'hero');
   setCombatBg(want === 'combat' ? run?.zone ?? null : null);
   // ficha del personaje por encima de cualquier pantalla
   document.getElementById('statsmodal')?.remove();
-  if (ui.statsOpen && run) ui.root.insertAdjacentHTML('beforeend', statsModal(run));
+  if (ui.statsOpen && run&&!immersive) ui.root.insertAdjacentHTML('beforeend', statsModal(run));
   document.getElementById('gotmodal')?.remove();
-  if (ui.got) ui.root.insertAdjacentHTML('beforeend', gotModal(ui.got));
-  if (run) { mountRewardChamber(run); mountSpellRewards(run); mountRuneRewards(run); mountEvolutionRewards(run); }
+  if (ui.got&&!immersive) ui.root.insertAdjacentHTML('beforeend', gotModal(ui.got));
+  if (run&&!immersive) { mountRewardChamber(run); mountSpellRewards(run); mountRuneRewards(run); mountEvolutionRewards(run); }
   document.getElementById('mapmodal')?.remove();
-  if (ui.mapOpen && run && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
+  if (ui.mapOpen && run && !immersive && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {
     const k = `${run.code}:${run.daily}:${run.zone}:${run.step}:${run.phase}`;
     if (k !== submitted) { submitted = k; void submitDaily({ day: run.daily, code: run.code, names: run.heroes.map((h) => h.name).join(', ').slice(0, 60), players: run.heroes.length, score: dailyScore(run), won: run.phase === 'won', zone: dailyZone(run) }); }
@@ -436,9 +441,10 @@ document.addEventListener('click', (e) => {
     case 'resolve': s?.resolve(); break;
     case 'skip': s?.skipTurn(); break;
     case 'pick': s?.act({ a: 'pick', idx: Number(id) }); break;
+    case 'narrativepick': if(s?.run)selectNarrativeOption(s.run,id);break;
     case 'event2': {
       const op = el.dataset.op;
-      if (op === 'choose' || op === 'vote' || op === 'pay' || op === 'pass') {
+      if (op === 'choose' || op === 'vote' || op === 'pay' || op === 'pass' || op === 'continue') {
         s?.act({ a: 'event2', instance: el.dataset.instance ?? '', op, option: id });
       }
       break;

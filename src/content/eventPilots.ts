@@ -3,6 +3,7 @@ import type { ClassId } from '../core/state';
 import type { StatKey } from '../core/items/items';
 
 export type PersonalEffect = { kind: 'heal'; fraction: number } | { kind: 'gold'; amount: number }
+  | { kind:'escofinas'; amount:number }
   | { kind: 'boon'; stat: StatKey; amount: number };
 export type GroupEffect = { kind: 'ambush' | 'secret' }
   | { kind: 'mark' | 'clear'; key: string }
@@ -24,6 +25,10 @@ export interface PersonalOption extends Option {
   effects?: readonly PersonalEffect[];
   problem?: (run: RunState, hero: HeroSave) => string | undefined;
   apply?: (run: RunState, hero: HeroSave) => string | void;
+  /** Señal visual opcional de la resolución (no modifica sus efectos mecánicos). */
+  sceneCue?: string;
+  /** Variantes narrativas ponderadas; si existen, sustituyen los efectos y texto base. */
+  outcomes?: readonly {id:string;weight:number;result:string;effects?:readonly PersonalEffect[];sceneCue?:string}[];
 }
 
 export interface SharedOption extends Option {
