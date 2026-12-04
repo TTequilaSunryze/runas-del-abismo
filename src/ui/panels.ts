@@ -2,7 +2,6 @@
 import { HEAT_HOT, HEAT_OVERLOAD, curseOf, heatTier, pactOf } from '../content/pacts';
 import { modDef } from '../content/modes';
 import { FEATURES, schoolOf } from '../core/tuning';
-import { isMuted, musicVolume } from '../audio/sfx';
 import { CLASS_PASSIVE, CLASSES, findRoute } from '../core/classes/classes';
 import { SPELLS, type SpellDef } from '../core/classes/spells';
 import { BAG_SIZE, PRICE, RARITY_NAME, SLOTS, SLOT_NAME, STAT_NAME, itemPassive, statDiff, statShown, statsText, type Item, type Slot, type StatKey } from '../core/items/items';
@@ -29,20 +28,20 @@ import { frontVolume } from './frontArt';
 
 const RAR = ['ir0', 'ir1', 'ir2', 'ir3'];
 
-/** Botón de silencio y barra de volumen de la música. */
+/** Botón de silencio y barra de volumen de la música: el mismo control pixel del menú en todas las pantallas. */
 export function volumeControl(): string {
-  return `<span class="vol"><button class="sq" data-act="mute" ${tip('Silenciar o activar el sonido')}>${isMuted() ? '🔇' : '🔊'}</button><input type="range" id="vol" min="0" max="100" value="${Math.round(musicVolume() * 100)}" ${tip('Volumen de la música')} ${isMuted() ? 'disabled' : ''}></span>`;
+  return frontVolume();
 }
 
 export function sysButtons(inCombat = ui.screen === 'combat'): string {
   const s = ui.session;
-  if (inCombat) {
-    const control = (act: string, icon: string, label: string, pressed?: boolean) =>
-      `<button class="sq${pressed === true ? ' on' : pressed === false ? ' off' : ''}" data-act="${act}" aria-label="${label}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${tip(label)}><img class="combat-icon" src="${iconUrl(icon)}" alt=""></button>`;
-    return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${control('isoview', 'hud_art_ojo', 'Vista isométrica o plana (I)', !!ui.board?.iso)}${s?.run && !s.run.arena && !initialRunePending(s.run).length ? control('map', 'hud_art_mapa', 'Mapa del acto (M)') : ''}${s?.run && !s.run.arena ? control('stats', 'hud_art_libro', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger">${s?.isHost && s.t.kind === 'online' ? '¿Seguro? Termina para todos' : '¿Seguro? Pulsa otra vez'}</button>` : control('leave', 'hud_art_salir', 'Abandonar la expedición')}`;
-  }
+  // Mismos controles pixel en combate y fuera de él: pictogramas aprobados y el deslizador de tirador cuadrado del menú
+  const control = (act: string, icon: string, label: string, pressed?: boolean) =>
+    `<button class="sq${pressed === true ? ' on' : pressed === false ? ' off' : ''}" data-act="${act}" aria-label="${label}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${tip(label)}><img class="combat-icon" src="${iconUrl(icon)}" alt=""></button>`;
   const warn = s?.isHost && s.t.kind === 'online' ? '¿Seguro? Termina para todos' : '¿Seguro? Pulsa otra vez';
-  return `${inCombat && paceOf(ui.session?.run).tempo ? `<button class="sq ${ui.session?.autoEnd ? 'on' : 'off'}" data-act="autoend" ${tip('Fin de turno automático: termina tu turno a los 1,2 s si no te queda ninguna acción (prueba de tiempos ágiles)')}>⏭️</button>` : ''}${inCombat ? `<button class="sq ${ui.hpBars ? '' : 'off'}" data-act="bars" ${tip('Mostrar u ocultar las barras de vida (V)')}>❤️</button><button class="sq ${ui.board?.iso ? 'on' : ''}" data-act="isoview" ${tip('Vista isométrica o plana (I)')}>🔷</button>` : ''}${ui.session?.run && !ui.session.run.arena && !initialRunePending(ui.session.run).length ? `<button class="sq" data-act="map" ${tip('Mapa del acto (M)')}>🗺️</button>` : ''}${ui.session?.run && !ui.session.run.arena ? `<button class="sq" data-act="stats" ${tip('Ficha del personaje: estadísticas totales (S)')}>📊</button>` : ''}${volumeControl()}<button data-act="leave" class="${ui.leaveArmed ? 'danger' : 'sq'}" ${ui.leaveArmed ? '' : tip('Abandonar la expedición')}>${ui.leaveArmed ? warn : '🚪'}</button>`;
+  const common = `${s?.run && !s.run.arena && !initialRunePending(s.run).length ? control('map', 'hud_art_mapa', 'Mapa del acto (M)') : ''}${s?.run && !s.run.arena ? control('stats', 'hud_art_libro', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger">${warn}</button>` : control('leave', 'hud_art_salir', 'Abandonar la expedición')}`;
+  if (inCombat) return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${control('isoview', 'hud_art_ojo', 'Vista isométrica o plana (I)', !!ui.board?.iso)}${common}`;
+  return common;
 }
 
 export function hpBar(hp: number, max: number, shield = 0): string {
@@ -126,7 +125,7 @@ function relicsTab(h:HeroSave):string {
   const cards=h.relics.flatMap(id=>{
     const r=RELIC_CATALOG[id];if(!r)return [];
     const rare={common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity];
-    return [`<div class="lootcard ${r.rarity==='legendary'?'r3':r.rarity==='rare'?'r2':'r1'}"><div class="row"><div class="cell big"><img class="parch" width="48" height="48" src="${import.meta.env.BASE_URL+r.art}" alt=""></div><div class="grow"><b>${esc(r.name)}</b><div class="sm dim">${rare}${r.provisional?' · Icono provisional':''}</div></div></div><div class="sm">${esc(r.text)}</div>${id==='L02'?`<div class="sm good">Acumulación: +${2*(h.relicProgress?.kills??0)} daño</div>`:''}</div>`];
+    return [`<div class="lootcard ${r.rarity==='legendary'?'r3':r.rarity==='rare'?'r2':'r1'}"><div class="row"><div class="cell big"><img class="parch" width="48" height="48" src="${import.meta.env.BASE_URL+r.art}" alt=""></div><div class="grow"><b>${esc(r.name)}</b><div class="sm dim">${rare}${r.provisional?' · Icono provisional':''}</div></div></div><div class="sm">${esc(r.text)}</div>${r.when?`<div class="sm dim">${esc(r.when)}</div>`:''}${id==='L02'?`<div class="sm good">Acumulación: +${2*(h.relicProgress?.kills??0)} daño</div>`:''}</div>`];
   });
   return `<div class="lbl">Reliquias personales · ${cards.length}</div><div class="sm dim">Activas durante esta expedición.</div>${h.relicExhausted?.length?'<div class="sm dim">Alguna rareza se ha agotado; sin recompensa alternativa.</div>':''}${cards.join('')||'<div class="sm dim">Todavía no tienes reliquias.</div>'}`;
 }

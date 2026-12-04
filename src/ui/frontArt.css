@@ -65,7 +65,11 @@ body:has(.expedition-map) #tip {
 #app .expedition-map button.map-room.visited { border-image-source: url('/ui/art-ui-02-1/cuadrado-pressed.png'); color: #ace5ab; }
 #app .expedition-map button.map-room.current { border-image-source: url('/ui/art-ui-02-1/cuadrado-selected.png'); outline: 2px solid #ace5ab; color: #ace5ab; }
 #app .expedition-map button.map-room.sealed { border-image-source: url('/ui/art-ui-02-1/cuadrado-disabled.png'); color: #e6a3ac; }
-#app .expedition-map button.map-room.future img { opacity: .78; }
+/* Sin paso: marco apagado y sin rótulo (el estado sigue en la consulta al pasar el ratón o enfocar, y en aria-label).
+   El icono conserva su contraste para distinguir élite, mercader, etc. */
+#app .expedition-map button.map-room.future { border-image-source: url('/ui/art-ui-02-1/cuadrado-disabled.png'); background: #1b1720; box-shadow: none; }
+#app .expedition-map button.map-room.future .map-state { display: none; }
+#app .expedition-map button.map-room.future:is(:hover, :focus-visible) .map-state { display: block; color: #c9b8a4; }
 #app .expedition-map button.map-room:focus-visible { z-index: 3; outline: 2px solid #fff2ca; outline-offset: 3px; }
 #app .expedition-map button.map-room[data-act]:hover { border-image-source: url('/ui/art-ui-02-1/cuadrado-hover.png'); outline: 2px solid #d4a45e; }
 .map-state { white-space: nowrap; }
@@ -236,6 +240,10 @@ body:has(.expedition-map) #tip {
   box-shadow: none;
   cursor: pointer;
 }
+/* El mismo deslizador fuera de la portada (mapa, asentamiento, salas): pista y tirador cuadrado pixel. */
+.vol.pixel-volume { display: inline-flex; align-items: center; gap: 6px; }
+.vol.pixel-volume input { appearance: none; width: 96px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; box-shadow: none; accent-color: initial; cursor: pointer; }
+.vol.pixel-volume input:disabled { opacity: .48; cursor: default; }
 .pixel-volume input::-webkit-slider-runnable-track {
   height: 8px;
   background: #705661;

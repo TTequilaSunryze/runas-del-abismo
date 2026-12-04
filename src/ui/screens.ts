@@ -673,7 +673,7 @@ export function mapScreen(): void {
   ${run.nextOmen ? `<div class="panel sm">Próximo combate: ${OMENS.find((o) => o.id === run.nextOmen)?.icon} <b>${esc(OMENS.find((o) => o.id === run.nextOmen)?.name ?? '')}</b></div>` : ''}
   ${blessingBar(run)}
   ${run.zoneClear ? `<div class="panel note zoneclear"><h3>👑 Zona ${run.zone + 1} superada</h3><div class="sm">Elegid primero la runa del jefe. Al descender, podréis elegir vuestra recompensa del jefe.</div>${advanceBar(run, `Descender a la Zona ${run.zone + 2} →`)}</div>` : ''}
-  <div class="map-instruction">Zona ${run.zone + 1}/${lastZone(run) + 1} · ${run.heroes.length > 1 ? 'Votad vuestro destino. Decide la mayoría cuando todos voten; en empate, el anfitrión.' : 'Elige una sala disponible para avanzar.'}</div>
+  <div class="map-instruction">Zona ${run.zone + 1}/${lastZone(run) + 1} · ${run.heroes.length > 1 ? 'Votad la siguiente sala. Gana la mayoría; si hay empate, decide el anfitrión.' : 'Elige la siguiente sala.'}</div>
   ${mapSvg(run, true)}
   ${run.heroes.length > 1 ? voteRow(run) : ''}
   ${s.isHost && pending ? `<div class="dim sm">${pending} jugador${pending > 1 ? 'es' : ''} aún eligiendo botín: los caminos se desbloquean cuando todos estén listos.</div>` : ''}
@@ -873,7 +873,7 @@ export function roomScreen(): void {
     const status = run.heroes.map((x) => `<span class="pill sm ${waiting(x) ? 'dim' : 'good'}">${waiting(x) ? '⏳' : '✔'} ${esc(x.name)}</span>`).join(' ');
     const chosen = h ? h.boons.filter((b) => BLESSINGS[b]).slice(-1)[0] : undefined;
     const inner = `${modernRewardKind(run) ? '<div class="evresult">Elige tu recompensa.</div>' : h?.evoOffer?.length ? evolutionRow(run) : h?.boonOffer ? `<div class="dim sm evhint">Elige una de las tres: dura toda la expedición.</div>${blessingOptions(h)}`
-      : h?.bossOffer ? `<div class="dim sm evhint">Elige una recompensa para tu héroe.</div>${shrineOptions(h)}`
+      : h?.bossOffer ? `<div class="dim sm evhint">Elige 1 recompensa.</div>${shrineOptions(h)}`
       : `<div class="evresult"><b>${h ? (chosen ? `${BLESSINGS[chosen]!.icon} ${esc(BLESSINGS[chosen]!.name)} ya forma parte de tu expedición.` : 'Ya has elegido tu recompensa.') : 'Estás mirando la Sala de recompensas.'}</b></div>`}
       ${run.heroes.length > 1 ? `<div class="row">${status}</div>` : ''}${advanceBar(run, `Adentrarse en la Zona ${run.zone + 1} →`)}`;
     frame(run, roomWin('', 'La Sala de recompensas', `El guardián de la zona anterior ha caído. Cada héroe elige su recompensa antes de adentrarse en ${esc(zoneOf(run).name)}.`, inner, 'restwin blesswin') + roomExtras(run));
