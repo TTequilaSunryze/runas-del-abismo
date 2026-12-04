@@ -4,11 +4,11 @@
   display:flex; flex-direction:column; gap:9px; overflow:visible; margin:0 auto;
   box-sizing:border-box; padding:16px 21px; border:0 solid transparent;
   border-image:url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 24px stretch;
-  background:#15121c; color:#f0dfc0; font:500 16px/1.2 RdaCardPixel,monospace;
+  background:#15121c; color:#f0dfc0; font:var(--type-body-lg);
 }
 #app .r2artoffer > header { padding:0 0 12px; position:relative; border-bottom:1px solid #795532; background:url('/ui/recompensas-hechizos/separador.png') center bottom / 42px 10px no-repeat; }
 #app .r2artoffer > header h2 { margin:0; color:#ffe4b2; font:700 29px/1.1 RdaCardPixel,monospace; }
-#app .r2artoffer > header p { margin:4px 0 0; color:#c9b8a4; font:500 15px/1.1 RdaCardPixel,monospace; }
+#app .r2artoffer > header p { margin:4px 0 0; color:#c9b8a4; font:var(--type-body); }
 #app .r2artchoose .r2choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:stretch; flex:1; height:auto; }
 #app .r2artchoose .r2choices[data-rune-count="1"] { grid-template-columns:minmax(0,390px); justify-content:center; }
 #app .r2artchoose .r2choices[data-rune-count="2"] { grid-template-columns:repeat(2,minmax(0,390px)); justify-content:center; }
@@ -27,7 +27,7 @@
 #app .r2artoffer .r2targets button:focus-visible, #app .r2artoffer > .r2artactions button:focus-visible { outline:2px solid #ffe4a0; }
 #app .r2artoffer.r2artcompact { width:min(720px,100%); max-height:calc(100dvh - 32px); padding:22px; overflow:auto; }
 #app .r2compact-targets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-#app .r2compact-target { display:flex; align-items:center; text-align:left; gap:9px; min-height:62px; padding:10px; color:#f0dfc0; font:500 16px/1.2 RdaCardPixel,monospace; border:8px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 12px stretch; background:none; }
+#app .r2compact-target { display:flex; align-items:center; text-align:left; gap:9px; min-height:62px; padding:10px; color:#f0dfc0; font:var(--type-body-lg); border:8px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 12px stretch; background:none; }
 #app .r2compact-target:hover, #app .r2compact-target:focus-visible { border-image-source:url('/ui/art-ui-02-1/principal-hover.png'); outline:2px solid #d4a45e; }
 #app .r2compact-target .sicon, #app .r2compact-destination .sicon { width:48px; height:48px; flex:none; border:0; border-image:url('/ui/art-ui-02-1/cuadrado-normal.png') 6 / 6px stretch; background:#100d15; box-shadow:none; }
 #app .r2compact-target span:not(.sicon) { display:grid; gap:4px; }

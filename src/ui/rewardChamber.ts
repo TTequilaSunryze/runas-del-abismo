@@ -46,7 +46,7 @@ function showDetails(title:string,sheet:HTMLElement,closeLabel:string) {
   document.body.append(dialog);dialog.showModal();close.focus();
 }
 function storyDetails(title:string,text:string) {
-  const sheet=node('section','mc-detail-sheet');sheet.append(node('h2','mc-detail-title',title),node('p','',text));
+  const sheet=node('section','mc-detail-sheet');sheet.append(node('h2','mc-detail-title',title),node('p','mc-story-text',text));
   showDetails(title,sheet,'Cerrar relato');
 }
 function reportDetails(run:RunState) {

@@ -5,6 +5,7 @@ import { drawMutationIndicators, mutationAnchor, warmBarbarianFx } from './barba
 import { drawPrisonChain, drawPrisonSoul, warmPrisonFx } from './prisonFx';
 import { warmDrumFx } from './drumFx';
 import { STATUSES } from '../core/statuses';
+import { impactFont, labelFont, readFont } from './fonts';
 import { FEATURES } from '../core/tuning';
 import { ABYSS_FRACTURE, ABYSS_INTENT, ABYSS_PORTAL, ABYSS_SINGULARITY, ABYSS_WATCH, abyssIntentCells, abyssUnitNotes } from '../core/combat/abyss';
 import { ASH_CORE, ASH_INTENT, ASH_TERRAIN, ashBurnBonus } from '../core/combat/ash';
@@ -838,7 +839,7 @@ export class Board {
       { tilePx: ART_TILE, foot: [0.5, 0.5], lift, flash: this.flashing(u.id, now) });
     if (u.seed) {
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-      g.font = 'bold 12px ui-monospace, monospace'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000';
+      g.font = labelFont(12); g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000';
       g.strokeText(`+${u.seed}`, a.px, cy + r * 0.9); g.fillStyle = '#fff'; g.fillText(`+${u.seed}`, a.px, cy + r * 0.9);
       g.restore();
     }
@@ -876,7 +877,7 @@ export class Board {
     // raíces en el suelo
     g.strokeStyle = rim; g.lineWidth = 2;
     for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; g.beginPath(); g.moveTo(cx, by - 4); g.lineTo(cx + Math.cos(a) * TILE * 0.3, by - 4 + Math.sin(a) * TILE * 0.1); g.stroke(); }
-    if (u.seed) { g.font = 'bold 11px ui-monospace, monospace'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(`+${u.seed}`, cx, y + 4); g.fillStyle = '#fff'; g.fillText(`+${u.seed}`, cx, y + 4); }
+    if (u.seed) { g.font = labelFont(11); g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(`+${u.seed}`, cx, y + 4); g.fillStyle = '#fff'; g.fillText(`+${u.seed}`, cx, y + 4); }
   }
 
   /** destello de golpe: dura 180 ms desde que llega el golpe */
@@ -1431,7 +1432,7 @@ export class Board {
         g.fillStyle = '#ff5a1a'; g.beginPath(); g.moveTo(fx - 5, Y + TILE - 8); g.quadraticCurveTo(fx, Y + TILE - 8 - fl * 2, fx + 5, Y + TILE - 8); g.fill();
         g.fillStyle = '#ffd24a'; g.beginPath(); g.moveTo(fx - 2, Y + TILE - 8); g.quadraticCurveTo(fx, Y + TILE - 8 - fl, fx + 2, Y + TILE - 8); g.fill();
       }
-      g.fillStyle = '#fff3c0'; g.font = 'bold 11px monospace'; g.textAlign = 'left'; g.fillText(String(t), X + TILE - 13, Y + 13);
+      g.fillStyle = '#fff3c0'; g.font = labelFont(11); g.textAlign = 'left'; g.fillText(String(t), X + TILE - 13, Y + 13);
     }
   }
 
@@ -1501,7 +1502,7 @@ export class Board {
     for (const f of cells) {
       const p = isoPoint(f.x + 0.5, f.y + 0.5, c.h);
       for (const [dx, dy, hh] of [[-18, -4, 40], [16, -2, 36], [0, 8, 48]] as const) this.drawFlame(p.x + dx + sx, p.y + dy + sy, hh, now, f.x * 3 + f.y * 5 + dx, dx === 0);
-      g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000';
+      g.font = labelFont(13); g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000';
       g.strokeText(String(f.t), p.x + 30 + sx, p.y + 4 + sy); g.fillStyle = '#fff3c0'; g.fillText(String(f.t), p.x + 30 + sx, p.y + 4 + sy);
     }
   }
@@ -1572,7 +1573,7 @@ export class Board {
     else { g.fillStyle = 'rgba(210,200,180,.55)'; for (const [ox, oy] of [[-8, -4], [6, -2], [0, -7]] as const) { g.fillRect(cx + ox - 4, by + oy - 1, 8, 2); } }
     if (u.team === 'hero' && u.summoner === undefined) {
       this.upright(u.pos.x, u.pos.y);
-      g.font = 'bold 9px "Pixelify Sans", ui-monospace, monospace'; g.textAlign = 'center';
+      g.font = labelFont(11); g.textAlign = 'center';
       g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(`✝ ${u.name}`, cx, by + 10); g.fillStyle = heroIdx !== undefined ? PLAYER_COLORS[heroIdx % 4]!.b : '#ff9a9a'; g.fillText(`✝ ${u.name}`, cx, by + 10);
     }
   }
@@ -1987,7 +1988,7 @@ export class Board {
       g.fillStyle = '#7a7268'; g.fillRect(cx - 8, cy - 11, 16, 23); g.beginPath(); g.arc(cx, cy - 11, 8, Math.PI, 0); g.fill();
       g.fillStyle = '#9c948a'; g.fillRect(cx - 8, cy - 11, 3, 23);
       g.fillStyle = '#3a342e'; g.fillRect(cx - 1, cy - 14, 3, 13); g.fillRect(cx - 5, cy - 10, 11, 3);
-      g.font = 'bold 9px "Pixelify Sans", ui-monospace, monospace'; g.textAlign = 'center';
+      g.font = labelFont(11); g.textAlign = 'center';
       g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(`✝ ${d.name}`, cx, cy + 24); g.fillStyle = '#ff9a9a'; g.fillText(`✝ ${d.name}`, cx, cy + 24);
     }
     // marcadores en el suelo (esferas oscuras…); los que flotan o están de pie no se deforman
@@ -2184,7 +2185,7 @@ export class Board {
       } else {
         g.strokeStyle = '#c8c8ff'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, TILE * 0.2, 0, 6.3); g.stroke();
       }
-      if (m.kind !== 'inertia' && m.kind !== 'smoke' && m.kind !== 'fence' && m.kind !== 'gravglyph') { g.fillStyle = '#f0d8ff'; g.font = 'bold 11px monospace'; g.fillText(String(m.turns), m.pos.x * TILE + TILE - 14, m.pos.y * TILE + 14); }
+      if (m.kind !== 'inertia' && m.kind !== 'smoke' && m.kind !== 'fence' && m.kind !== 'gravglyph') { g.fillStyle = '#f0d8ff'; g.font = labelFont(11); g.fillText(String(m.turns), m.pos.x * TILE + TILE - 14, m.pos.y * TILE + 14); }
     }
     this.ground();
     for (const t of c.snares ?? []) {
@@ -2373,7 +2374,7 @@ export class Board {
             const point = this.rigAnchor(c, target.pos.x, target.pos.y);
             const label = '≈' + (total + mark) + (extra ? ' +' + extra : '');
             g.save(); this.screen();
-            g.font = 'bold 14px monospace';
+            g.font = labelFont(14);
             g.fillStyle = extra ? '#f5cf8a' : '#e6d3ff';
             g.strokeStyle = '#141018'; g.lineWidth = 4;
             g.strokeText(label, point.px + 7, point.py + 9); g.fillText(label, point.px + 7, point.py + 9);
@@ -2477,7 +2478,7 @@ export class Board {
     this.netLabels = [];
     if (labels.length) {
       this.screen();
-      g.font = 'bold 20px ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = '#fff';
+      g.font = impactFont(20); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = '#fff';
       for (const o of labels) {
         if (!o.text) continue;
         const q = this.iso ? this.top(c, o.x + 0.5, o.y + 0.5) : { x: (o.x + 0.5) * TILE, y: PAD + (o.y + 0.5) * TILE };
@@ -2754,7 +2755,7 @@ export class Board {
       if (dmk) {
         const mx = cx + TILE * 0.32, my = s.y * TILE + 18;
         g.fillStyle = '#1a0610'; g.fillRect(mx - 9, my - 9, 18 + String(dmk.stacks).length * 7, 16);
-        g.fillStyle = '#ff3a4a'; g.font = 'bold 12px ui-monospace, monospace'; g.textAlign = 'left'; g.fillText(`☠${dmk.stacks}`, mx - 7, my + 3);
+        g.fillStyle = '#ff3a4a'; g.font = labelFont(12); g.textAlign = 'left'; g.fillText(`☠${dmk.stacks}`, mx - 7, my + 3);
       }
       if (u.shadowMarkedBy?.length) {
         const mx = cx - TILE * 0.28, my = s.y * TILE + 16;
@@ -2777,7 +2778,7 @@ export class Board {
       const doom = u.statuses.doom;
       if (doom && doom.stacks > 0) {
         const mx = cx - TILE * 0.32 - 16, my = s.y * TILE + 18, txt = `⌛${doom.stacks}`;
-        g.font = 'bold 12px ui-monospace, monospace'; g.textAlign = 'left';
+        g.font = labelFont(12); g.textAlign = 'left';
         g.fillStyle = '#16061f'; g.fillRect(mx - 3, my - 9, g.measureText(txt).width + 6, 16);
         g.fillStyle = doom.turns <= 1 ? '#ff7ad8' : '#c08aff'; g.fillText(txt, mx, my + 3);
       }
@@ -2814,7 +2815,7 @@ export class Board {
           g.lineTo(anchor.px + 13, anchor.py - 7); g.lineTo(anchor.px + 9, anchor.py - 3); g.closePath(); g.stroke();
         }
         g.fillStyle = echo.turns === 1 ? '#c6a46b' : '#f0dfc0';
-        g.font = 'bold 10px monospace';
+        g.font = labelFont(11);
         g.fillText((i + 1) + '·' + echo.turns, anchor.px - 13, anchor.py - 4);
         const attackIcon = echo.attack && echoSpellImage(echo.attack.spell);
         if (attackIcon) { g.imageSmoothingEnabled = false; g.drawImage(attackIcon, anchor.px + 4, anchor.py - 13, 11, 11); }
@@ -2976,11 +2977,11 @@ export class Board {
     g.save(); if (this.iso) g.globalCompositeOperation = 'source-atop';
     g.fillStyle = vg; g.fillRect(0, 0, W, H); g.restore();
     this.floats = this.floats.filter((f) => now - f.t0 < 1100);
-    g.font = 'bold 16px ui-monospace, monospace'; g.textAlign = 'center';
+    g.font = impactFont(16); g.textAlign = 'center';
     const floatingLabels = this.floats.filter((f) => now >= f.t0).slice(-8);
     for (const f of floatingLabels) {
       const k = (now - f.t0) / 1100;
-      if (this.iso) { this.upright(Math.floor(f.x / TILE), Math.floor(f.y / TILE)); g.font = 'bold 16px ui-monospace, monospace'; g.textAlign = 'center'; }
+      if (this.iso) { this.upright(Math.floor(f.x / TILE), Math.floor(f.y / TILE)); g.font = impactFont(16); g.textAlign = 'center'; }
       g.globalAlpha = 1 - k * k; g.lineWidth = 4; g.strokeStyle = '#000';
       g.strokeText(f.text, f.x, f.y - k * 30); g.fillStyle = f.color; g.fillText(f.text, f.x, f.y - k * 30);
     }
@@ -2990,7 +2991,7 @@ export class Board {
     if (this.touch && this.session.isMyTurn() && !c.over && (this.hover || this.sel)) {
       const d = this.sel && me ? spellOf(me, this.sel) : undefined;
       const g = this.g, txt = this.hover ? (this.sel ? 'Toca otra vez la casilla para lanzar' : 'Toca otra vez la casilla para moverte') : `${d?.name ?? ''}: toca una casilla iluminada`;
-      g.font = 'bold 16px "Pixelify Sans", ui-monospace, monospace'; g.textAlign = 'center';
+      g.font = labelFont(16); g.textAlign = 'center';
       if (this.iso) this.screen();
       const w = g.measureText(txt).width + 24, X = this.iso ? size.w / 2 : (c.w * TILE) / 2;
       // el aviso va abajo, salvo que tape la casilla que estás mirando
@@ -3009,7 +3010,7 @@ export class Board {
       g.globalAlpha = 1;
       g.fillStyle = p.col; g.beginPath(); g.moveTo(cx, cy - 6); g.lineTo(cx - 9, cy - 24); g.lineTo(cx + 9, cy - 24); g.closePath(); g.fill();
       g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke();
-      g.font = 'bold 10px "Pixelify Sans", ui-monospace, monospace'; g.textAlign = 'center';
+      g.font = labelFont(11); g.textAlign = 'center';
       g.lineWidth = 3; g.strokeText(`❗ ${p.name}`, cx, cy - 28); g.fillStyle = '#fff'; g.fillText(`❗ ${p.name}`, cx, cy - 28);
     }
   }
@@ -3041,7 +3042,7 @@ export class Board {
     g.fillStyle = u.team === 'hero' ? '#3f9a4a' : '#c23b3b'; g.fillRect(x, top, hw, bh);
     g.fillStyle = u.team === 'hero' ? '#6fd07a' : '#ef6a5e'; g.fillRect(x, top, hw, 3);
     if (u.shield > 0) { const sw = Math.max(2, (w * u.shield) / total); g.fillStyle = '#2f7fe0'; g.fillRect(x + hw, top, sw, bh); g.fillStyle = '#8cc8ff'; g.fillRect(x + hw, top, sw, 3); g.fillStyle = '#d8ecff'; g.fillRect(x + hw, top, 1, bh); }
-    g.font = 'bold 11px "Pixelify Sans", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = labelFont(11); g.textAlign = 'center'; g.textBaseline = 'middle';
     const label = `${u.hp}/${u.maxHp}`;
     // enemigos: armadura a la vista junto a la barra
     if (u.team === 'enemy' && u.armor > 0) { const a = `🛡${Math.max(0, Math.floor(u.armor) - (u.statuses.exposed?.stacks ?? 0))}`; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(a, x - 12, top + bh / 2 + 0.5); g.fillStyle = '#d8d0c0'; g.fillText(a, x - 12, top + bh / 2 + 0.5); }
@@ -3060,11 +3061,11 @@ export class Board {
       const im = statusIcon(k);
       if (im) { g.drawImage(im, ix - 1, top + 13, 14, 14); } else { g.fillStyle = STATUS_COLOR[k] ?? '#fff'; g.fillRect(ix, top + 16, 8, 8); }
       // cargas de los estados que se acumulan
-      if (v && v.stacks > 1 && STATUSES[k as keyof typeof STATUSES]?.stack === 'add') { g.font = 'bold 9px ui-monospace, monospace'; g.textAlign = 'right'; g.lineWidth = 2; g.strokeStyle = '#000'; g.strokeText(String(v.stacks), ix + 13, top + 27); g.fillStyle = '#fff'; g.fillText(String(v.stacks), ix + 13, top + 27); }
+      if (v && v.stacks > 1 && STATUSES[k as keyof typeof STATUSES]?.stack === 'add') { g.font = labelFont(11); g.textAlign = 'right'; g.lineWidth = 2; g.strokeStyle = '#000'; g.strokeText(String(v.stacks), ix + 13, top + 27); g.fillStyle = '#fff'; g.fillText(String(v.stacks), ix + 13, top + 27); }
       ix += 14;
     }
     if (heroIdx !== undefined) {
-      g.font = '12px ui-monospace, monospace'; g.textAlign = 'center';
+      g.font = labelFont(12); g.textAlign = 'center';
       g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(u.name, cx, top + TILE - 2);
       g.fillStyle = u.team === 'hero' ? PLAYER_COLORS[heroIdx % 4]!.b : '#e8a0b0'; g.fillText(u.name.replace('Némesis: ', '☠ '), cx, top + TILE - 2);
     }
@@ -3172,7 +3173,7 @@ export class Board {
       if (st) L.push([st, '#9a8fb5']);
     }
     const lines = L.map((l) => l[0]);
-    g.font = '14px ui-monospace, monospace'; g.textAlign = 'left';
+    g.font = readFont(14); g.textAlign = 'left';
     const w = Math.max(...lines.map((l) => g.measureText(l).width)) + 14, hh = lines.length * 18 + 8;
     let x = Math.min(c.w * TILE - w - 4, (h.x + 1) * TILE), y = Math.max(4, Math.min(c.h * TILE - hh - 4, h.y * TILE - 10));
     if (this.iso) {

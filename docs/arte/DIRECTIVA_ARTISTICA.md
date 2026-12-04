@@ -10,9 +10,23 @@ HTML, CSS, SVG y Canvas son tecnologías permitidas si el resultado visible cump
 
 - Usa siluetas y contornos definidos por píxeles, detalles en grupos de píxeles y rampas discretas de color para materiales, luz y efectos. La paleta base es `#15121C`, `#25202B`, `#795532`, `#D4A45E` y `#F0DFC0`. Usa colores adicionales de los recursos existentes cuando ayuden a comunicar una función y mantengan la coherencia del conjunto.
 - Alinea los recursos a la cuadrícula de píxeles, conserva sus proporciones y usa escalas enteras coherentes y muestreo por vecino más cercano. Mantén nítidos los bordes, los glifos y los números en ambas resoluciones objetivo.
-- Usa tipografía pixel art legible en títulos, descripciones, controles y cifras. Comprueba acentos, signos y números representativos, contraste, foco visible, navegación por teclado donde corresponda y señales de estado que sigan siendo comprensibles sin distinguir colores.
+- Usa tipografía pixel art legible en títulos, descripciones, controles y cifras, con la única salvedad de la [excepción tipográfica ART.001.T1](#excepción-tipográfica-art001t1). Comprueba acentos, signos y números representativos, contraste, foco visible, navegación por teclado donde corresponda y señales de estado que sigan siendo comprensibles sin distinguir colores.
 - Quedan prohibidos la apariencia web convencional, las fuentes convencionales visibles que rompan la estética, los emojis y los iconos vectoriales genéricos visibles, los botones nativos sin arte, los redondeos modernos, los gradientes suaves de CSS como sustituto del arte, el desenfoque y el efecto cristal, la interpolación suavizada, las escalas incoherentes y los recursos provisionales como acabado definitivo.
 - Toma como referencias de dirección artística Blasphemous, Children of Morta, Dead Cells y Sea of Stars. Estudia su tratamiento del píxel, la lectura de siluetas y la composición sin copiar sus recursos ni sus diseños.
+
+## Excepción tipográfica ART.001.T1
+
+Decisión de dirección aprobada: el texto narrativo usa **Lora** y el texto funcional usa **Inter**; los títulos siguen en **Pixelify Sans**. Es la única excepción a la exigencia de tipografía pixel art. El resto de la directiva no cambia, tampoco la prohibición de apariencia web convencional en paneles, botones y marcos.
+
+- **Lora Medium (500), 18 px, interlineado 1.5**: párrafos de eventos, diálogos, entradas narrativas del códice, lore y otros textos de historia. El título, las opciones seleccionables y sus efectos o consecuencias no son narración.
+- **Inter Semibold (600), 14–15 px**: nombres de hechizos y consumibles, iniciativa, etiquetas, opciones seleccionables y cifras chicas (PV, PA, PM, costes).
+- **Inter Regular (400), 15–16 px**: descripciones de habilidades, runas, reliquias y objetos; tooltips, fichas, registro de combate y consecuencias de las decisiones, también dentro de un evento.
+- **Pixelify Sans Bold (700)**: títulos de pantallas, secciones y paneles, botones principales como «Pasar turno» y números grandes de impacto.
+- El logo y el lettering dibujado de los recursos existentes no cambian.
+
+Lora se sirve en local (peso 500 en `public/ui/fonts/lora-500-*.woff2` y 400 para ART.EVT.01.2 en `public/ui/fonts/lora-*.woff2`, licencia OFL en `public/ui/fonts/Lora-OFL.txt`). Los roles se definen una sola vez (`--font-story`, `--font-read`, `--font-title` y `--type-*` en `src/ui/style.css`; `labelFont`, `readFont` e `impactFont` en `src/render/fonts.ts` para el canvas). Ninguna pantalla ni héroe declara familias propias para el texto de lectura; la narración se marca con la clase `lore-text` o con los selectores narrativos centralizados. Si un texto no cabe, se le da espacio o se permiten dos líneas antes de reducir el cuerpo.
+
+**Excepción específica ART.EVT.01.2:** en el componente maestro de acontecimientos narrativos sin recuadro, la introducción y la continuación se leen en Lora Regular (400), y las decisiones y Continuar en Lora Medium (500), sobre la ilustración. Se mantienen los roles globales de Inter para HUD, avisos y consecuencias, y Pixelify para títulos. El resto de ART.001.T1 queda intacto.
 
 ## Producción de recursos
 
