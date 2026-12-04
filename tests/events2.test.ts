@@ -6,6 +6,8 @@ import { chooseNode, eventDef, heroMaxHp, leaveNode, loadable, newRun, resolveEv
 import { Session } from '../src/game/session';
 import { readSnapshot } from '../src/game/snapshot';
 import type { Peer, Transport } from '../src/net/transport';
+import { allPaths } from '../src/game/map';
+import { expeditionNodeId, resolveUnknown } from '../src/game/expeditionMap';
 
 function setup(id: string, owners = ['h']): RunState {
   const run = newRun('EVENTS', 19, owners.map((owner) => ({ owner, name: owner,
@@ -48,6 +50,37 @@ class MemoryLink implements Transport {
 
 describe('VS.03.9.2', () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  it('VS.MAP.02.02: desconexión del cliente y restauración del anfitrión tras revelar un acontecimiento',()=>{
+    vi.useFakeTimers();
+    const entries=new Map<string,string>();
+    vi.stubGlobal('localStorage',{getItem:(k:string)=>entries.get(k)??null,setItem:(k:string,v:string)=>entries.set(k,v),removeItem:(k:string)=>entries.delete(k)});
+    const run=newRun('UNKNOWN',496,[{owner:'h',name:'H',cls:'arquero',routes:['base']},{owner:'c',name:'C',cls:'clerigo',routes:['base']}]);
+    for(const h of run.heroes){h.relicOffers=[];h.runeOffers=[];}
+    const path=allPaths({layers:run.map,links:run.links})[0]!;
+    const depth=path.findIndex((i,l)=>run.map[l]![i]==='event'),idx=path[depth]!;
+    run.step=depth;run.at=path[depth-1]!;run.trail=path.slice(0,depth);
+    for(let rng=0;;rng++)if(resolveUnknown({rng})==='event'){run.rng=rng;break;}
+    const id=expeditionNodeId(run.zone,depth,idx);
+    const links:MemoryLink[]=[];
+    const hostLink=new MemoryLink('h',links),guestLink=new MemoryLink('c',links);
+    const host=new Session(hostLink,'h',run.code,true,'');
+    const guest=new Session(guestLink,'c',run.code,false,'');
+    try {
+      host.resume(run);guest.choose(idx);host.choose(idx);
+      expect(guest.run!.phase).toBe('event');
+      expect(guest.run!.mapResolved?.[id]).toBe('event');
+      const saved=readSnapshot()!.run!;
+      expect(saved.mapUnknownEvents?.[id]?.eventId).toBe(guest.run!.event!.id);
+      guestLink.connect(false);host.resume(saved);
+      guestLink.connect(true);
+      expect(guest.run!.mapResolved).toEqual(saved.mapResolved);
+      expect(guest.run!.mapUnknownEvents).toEqual(saved.mapUnknownEvents);
+      expect(guest.run!.event).toEqual(saved.event);
+      expect(guest.run!.rng).toBe(saved.rng);
+      guest.choose(idx);
+      expect(host.run!.event).toEqual(saved.event);
+    } finally {host.leave();guest.leave();}
+  });
 
   it('conserva los cinco IDs en el catálogo, las expediciones anteriores y la votación abierta legada', () => {
     for (const id of Object.keys(EVENT_PILOTS)) expect(eventDef(setup(id))?.id).toBe(id);
