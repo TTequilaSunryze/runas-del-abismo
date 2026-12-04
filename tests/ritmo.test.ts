@@ -59,8 +59,8 @@ describe('mapas', () => {
     expect(seen.size).toBe(300);
   });
 
-  it('una expedición nueva es compacta en todas sus zonas (también tras reanudarla)', () => {
-    const run = newRun('M', 3, two);
+  it('una expedición compacta histórica conserva su mapa en todas sus zonas (también tras reanudarla)', () => {
+    const run = newRun('M', 3, two, { legacyMap: true });
     expect(run.rhythm).toBe(RHYTHM);
     expect(paceOf(run)).toEqual({ map: true, tempo: true });
     expect(run.map).toHaveLength(9);
@@ -104,7 +104,7 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
   });
 
   it('runa tras el 1.er combate y mejora (2 opciones) tras el 2.º de cada zona, una sola vez', () => {
-    const run = newRun('E', 21, two);
+    const run = newRun('E', 21, two, { legacyMap: true });
     const runes = () => run.heroes.map((h) => h.runeOffers?.length ?? 0);
     const before = runes();
     winFight(run);
@@ -135,7 +135,7 @@ describe('economía, escalado y recompensas del mapa compacto', () => {
   });
 
   it('las recompensas tempranas no se repiten al recargar, reconectar o reanudar', () => {
-    const run = newRun('R', 22, two);
+    const run = newRun('R', 22, two, { legacyMap: true });
     winFight(run);
     const after = JSON.stringify(run.heroes.map((h) => h.runeOffers));
     // recarga/reanudación tras el cierre: el combate ya no existe y finishFight no hace nada

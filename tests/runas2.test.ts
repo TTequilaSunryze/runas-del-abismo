@@ -37,7 +37,7 @@ function heroWith(...tags: string[]): { run: RunState; h: HeroSave; id: string }
 
 describe('arquitectura: dos ranuras independientes y compatibilidad', () => {
   it('las expediciones nuevas usan el 2.0 y las antiguas el sistema anterior', () => {
-    const run = newRun('N', 2, [P('arquero')]);
+    const run = newRun('N', 2, [P('arquero')],{legacyMap:true});
     expect(run.runeSys).toBe(2);
     expect(runes2(run.heroes[0]!)).toBe(true);
     expect(run.heroes[0]!.runeOffers![0]!.sys).toBe(2);
@@ -299,7 +299,7 @@ function openingRelic(h:HeroSave) {
 
 it('la apertura en solitario ofrece runas comunes compatibles y bloquea el combate hasta engarzar una', () => {
   for (const cls of PLAYABLE) {
-    const run = newRun('OPEN', 17, [P(cls)]);
+    const run = newRun('OPEN', 17, [P(cls)],{legacyMap:true});
     const hero = run.heroes[0]!;
     expect(hero.runeOffers).toHaveLength(1);
     expect(hero.runeOffers![0]).toMatchObject({ src: 'start', sys: 2 });
@@ -343,6 +343,16 @@ describe('cooperativo', () => {
   let host: Session, cli: Session;
   beforeEach(() => { vi.useFakeTimers(); const bus = new MemBus(); host = new Session(new MemT('h', bus), 'h', 'ROOM', true, 's'); cli = new Session(new MemT('c', bus), 'c', 'ROOM', false, 's'); });
   afterEach(() => { host.leave(); cli.leave(); vi.useRealTimers(); });
+  it('VS.MAP: el anfitrión comparte el grafo y conserva selección y progreso al reconectar',()=>{
+    host.resume(newRun('ROOM',496,[P('zorro','h'),P('arquero','c')]));
+    const original=JSON.stringify([host.run!.map,host.run!.links,host.run!.mapSeed]);
+    expect(JSON.stringify([cli.run!.map,cli.run!.links,cli.run!.mapSeed])).toBe(original);
+    host.act(openingRelic(host.run!.heroes[0]!));cli.act(openingRelic(cli.run!.heroes[1]!));
+    host.choose(0);cli.choose(0);expect(cli.run!.phase).toBe('combat');
+    expect(cli.run!.trail).toEqual([0]);host.resume(JSON.parse(JSON.stringify(host.run)) as RunState);
+    expect(JSON.stringify([cli.run!.map,cli.run!.links,cli.run!.mapSeed])).toBe(original);
+    expect(cli.run!.trail).toEqual(host.run!.trail);expect(cli.run!.heroes).toEqual(host.run!.heroes);
+  });
 
   it('sincroniza el turno adicional de L18 y conserva su contador en la reconexión',()=>{
     const r=newRun('ROOM',17,[P('zorro','h'),P('arquero','c')]);
@@ -366,7 +376,7 @@ describe('cooperativo', () => {
   });
 
   it('la apertura cooperativa espera a cada héroe y conserva su elección al reanudar', () => {
-    host.resume(newRun('ROOM', 17, [P('zorro', 'h'), P('arquero', 'c')]));
+    host.resume(newRun('ROOM', 17, [P('zorro', 'h'), P('arquero', 'c')],{legacyMap:true}));
     const opening = host.run!;
     const hostChoice = openingChoice(opening.heroes[0]!);
     const guestChoice = openingChoice(cli.run!.heroes[1]!);

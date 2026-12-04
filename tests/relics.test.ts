@@ -10,7 +10,7 @@ import { offerKey2 } from '../src/game/runes2Loot';
 import { openMerchant } from '../src/game/merchant';
 
 const player=(owner='a')=>({owner,name:owner,cls:'arquero' as const,routes:['base']});
-const run=()=>newRun('relics',123,[player(),player('b')]);
+const run=()=>newRun('relics',123,[player(),player('b')],{legacyMap:true});
 const heal=(u:ReturnType<typeof createCombat>['state']['units'][number],n:number)=>{const gain=Math.min(n,u.maxHp-u.hp);u.hp+=gain;return gain;};
 function pair(ids:string[]){
   const u={...makeHero({cls:'arquero',name:'A',owner:'a',routes:['base'],pos:{x:0,y:0}}),relics:ids,initiative:999,crit:0};
@@ -440,7 +440,7 @@ describe('VS.REL.02',()=>{
     expect(skillOffer(r,h,3)).toHaveLength(5);expect(skillOffer(r,h,3)).toHaveLength(4);
   });
   it('el nuevo azar no modifica mapa, combate ni orden de recompensas previas',()=>{
-    const a=run(),b=newRun('relics',123,[player(),player('b')],{relics:false});
+    const a=run(),b=newRun('relics',123,[player(),player('b')],{relics:false,legacyMap:true});
     expect(a.map).toEqual(b.map);expect(a.links).toEqual(b.links);expect(a.rng).toBe(b.rng);
     expect(a.heroes.map(h=>h.runeOffers)).toEqual(b.heroes.map(h=>h.runeOffers));
   });

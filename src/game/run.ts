@@ -31,6 +31,7 @@ import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits
 import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, itemPassive, rollRarity, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
 import { COMPACT_MAP, makeActMap, type ActMap, type MapProfile } from './map';
+import { expeditionNodeId, generateExpeditionMap, resolveUnknown, OPENING_SPELL_OPTIONS } from './expeditionMap';
 import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, zoneDepth } from './pace';
 import { CORRIDOR_CHANCE, genTerrain } from './terrain';
 import { cleanRoom, roomSetup, type RoomDef } from './salas';
@@ -212,6 +213,13 @@ export interface ShopSlot {
 }
 
 export interface RunState extends RngBox {
+  /** VS.MAP: sólo expediciones nuevas; los grafos históricos no se regeneran. */
+  mapV?: 1;
+  mapSeed?: number;
+  mapResolved?: Record<string,NodeKind>;
+  mapRewards?: Record<string,true>;
+  /** Grafo y recorrido de zonas ya terminadas, sin duplicar la zona actual. */
+  mapPast?: Record<number,{seed:number;map:NodeKind[][];links:number[][][];trail:number[]}>;
   relicRng?: number;
   version: 9;
   code: string;
@@ -372,6 +380,8 @@ function makeMap(run: RunState, mods: string[] = []): ActMap {
 }
 
 export function initialRunePending(run: RunState): HeroSave[] {
+  if(run.mapV===1)return run.phase==='map'&&run.zone===0&&run.step===2&&!run.arena
+    ? run.heroes.filter(h=>h.runeOffers?.[0]?.src==='start') : [];
   if (!run.initialRuneGate || run.arena || run.phase !== 'map' || run.zone !== 0 || run.step !== 0 || run.fight !== 0) return [];
   return run.heroes.filter((h) => h.runeOffers?.[0]?.src === 'start');
 }
@@ -381,17 +391,23 @@ export function initialRelicPending(run:RunState):HeroSave[] {
 }
 
 /** Nodos de la sala actual a los que se puede ir desde el último elegido (índices en `map[step]`). */
-export function availableNodes(run: Pick<RunState, 'map' | 'links' | 'at' | 'step'> & Partial<Pick<RunState, 'flags' | 'zone'>>): number[] {
+export function availableNodes(run: Pick<RunState, 'map' | 'links' | 'at' | 'step'> & Partial<Pick<RunState, 'flags' | 'zone'|'mapV'>>): number[] {
   const row = run.map[run.step] ?? [];
   // G4: el pasaje secreto solo se puede elegir si está abierto (nunca es la única salida: su nodo de origen conserva sus caminos)
   const open = (i: number): boolean => row[i] !== 'vault' || secretOpen({ flags: run.flags ?? [], zone: run.zone ?? 0 });
   const from = run.step > 0 && run.at >= 0 ? run.links?.[run.step - 1]?.[run.at] : undefined;
   const ok = (from ?? []).filter((i) => i < row.length && open(i));
+  if(run.mapV===1&&run.step>0&&run.at>=0)return ok;
   return ok.length ? ok : row.map((_, i) => i).filter(open);
 }
 
 function setMap(run: RunState): void {
-  const m = makeMap(run, run.mods);
+  if(run.mapV===1&&run.zone>0&&run.map.length&&run.mapSeed!==undefined){
+    (run.mapPast??={})[run.zone-1]={seed:run.mapSeed,map:run.map,links:run.links,trail:run.trail};
+  }
+  const m = run.mapV===1
+    ? generateExpeditionMap({rng:run.mapSeed=seedFrom(`vs-map:${run.seed0??run.rng}:${run.zone}`)},run.zone,run.mods.includes('sin_descanso'))
+    : makeMap(run, run.mods);
   run.map = m.layers; run.links = m.links; run.at = -1; run.trail = [];
 }
 
@@ -411,6 +427,8 @@ export interface RunOpts {
   rhythm?: 'classic';
   /** El laboratorio no participa en las recompensas de expedición. */
   relics?: false;
+  /** Compatibilidad: crear una partida de referencia con el mapa moderno anterior a VS.MAP. */
+  legacyMap?: true;
 }
 
 export type NewHero = Pick<HeroSave, 'owner' | 'name' | 'cls' | 'routes'> & { mastery?: number; kit?: unknown };
@@ -447,6 +465,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
   if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; run.initialRuneGate = true; }
+  if(rhythm&&!opts.legacyMap){run.mapV=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
   if (rhythm && !daily) { run.catacombEventV = 1; run.merchantV = 1; }
   if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run);
@@ -464,7 +483,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
       h.skillRunes = {}; h.evolutions = [];
       // Fase 4.0: las clases rediseñadas usan su versión nueva en las expediciones del Sistema Rúnico 2.0
       if (REDESIGNS[h.cls]) h.classV = 2;
-      queueOffer(h, makeOffer2(runeBox(run), h, runeSkills(h), 'start'));
+      if(run.mapV!==1)queueOffer(h, makeOffer2(runeBox(run), h, runeSkills(h), 'start'));
     }
     else queueOffer(h, makeOffer(runeBox(run), h, 'start'));
     // Maldición persistente: a cambio de la vida, una runa más para empezar
@@ -1366,6 +1385,13 @@ export const UNKNOWN_ODDS = { combat: 0.1, cage: 0.05, sangre: 0.06, forge: 0.12
 export const CUSTOM_EVENT_ROOM_CAP = 30;
 export function resolveNode(run: RunState, node: NodeKind): NodeKind {
   if (run.arena) return node;
+  if(run.mapV===1){
+    if(node!=='event')return node;
+    const result=resolveUnknown(run);
+    // Los acontecimientos que ya concedieron una llave conservan su desenlace histórico.
+    if(result==='event'&&!followUps(run).length&&secretOpen(run)&&!run.flags.includes(`g4_camara_${run.zone}`))return 'vault';
+    return result==='rest'&&run.mods.includes('sin_descanso')?'combat':result;
+  }
   if (node === 'treasure') return rand(run) < 0.5 ? 'treasure' : 'shrine';
   if (node !== 'event' || followUps(run).length) return node;
   const z = run.zone;
@@ -1382,6 +1408,8 @@ export function resolveNode(run: RunState, node: NodeKind): NodeKind {
 export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const shown = run.map[run.step]?.[idx];
   if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx) || initialRunePending(run).length || initialRelicPending(run).length || run.heroes.some(h=>h.relicOffers?.length)) return [];
+  if(run.mapV===1&&run.zone===0&&run.step===1&&run.heroes.some(h=>h.bossOffer))return [];
+  if(run.mapV===1&&run.mapRewards?.[expeditionNodeId(run.zone,run.step,idx)])return [];
   const followId = nextCatacombEvent(run);
   if (followId) {
     run.catacombFollow!.shift();
@@ -1393,8 +1421,11 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     return [];
   }
   const unseenCatacomb = catacombEvents(run) ? CATACOMB_STARTERS.filter((id) => !run.eventsSeen.includes(id)) : [];
-  const firstCatacomb = shown === 'event' && unseenCatacomb.length === CATACOMB_STARTERS.length && catacombEvents(run);
-  const node = firstCatacomb ? 'event' : resolveNode(run, shown);
+  const firstCatacomb = run.mapV!==1 && shown === 'event' && unseenCatacomb.length === CATACOMB_STARTERS.length && catacombEvents(run);
+  const nodeId=expeditionNodeId(run.zone,run.step,idx);
+  const node = run.mapV===1&&shown==='event'
+    ? ((run.mapResolved??={})[nodeId]??=resolveNode(run,shown))
+    : firstCatacomb ? 'event' : resolveNode(run, shown);
   for(const h of run.heroes) if(h.relicV===1) {
     if(shown==='event'){if(h.relics.includes('C46'))h.gold+=3;if(h.relics.includes('C50'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,2));}
     if(node==='rest'&&h.relics.includes('C25'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,4));
@@ -1515,6 +1546,10 @@ export function mapChoice(run: RunState, hostId: string): number {
 }
 
 /** Salir de la tienda o de un evento ya resuelto y volver al mapa. */
+function completeMapNode(run:RunState):void {
+  const index=run.trail[run.step];
+  if(run.mapV===1&&index!==undefined)(run.mapRewards??={})[expeditionNodeId(run.zone,run.step,index)]=true;
+}
 export function leaveNode(run: RunState): void {
   if (run.phase === 'map' && run.zoneClear) { advanceZone(run); return; }
   if (run.phase === 'room') {
@@ -1530,6 +1565,7 @@ export function leaveNode(run: RunState): void {
     }
     run.note = r.kind === 'forge' ? (run.overload === 'overload' ? '¡El crisol se desborda! El próximo combate será una Sobrecarga de fuego.' : run.overload === 'hot' ? 'El crisol arde: el próximo combate será Ardiente.' : 'Dejáis la forja con el metal aún tibio.')
       : r.kind === 'shrine' ? 'La luz del santuario se apaga tras vosotros.' : r.kind === 'rest' ? r.lines.join(' ') : r.kind === 'chest' ? (r.cursed ? 'El cofre maldito queda atrás.' : 'Repartís el botín del cofre.') : (r.kind === 'altar' ? r.result ?? 'El grupo deja atrás el altar.' : '');
+    completeMapNode(run);
     run.room = null;
     run.step++;
     run.phase = 'map';
@@ -1543,7 +1579,7 @@ export function leaveNode(run: RunState): void {
     run.shop = null;
     delete run.merchant;
     run.event = null;
-    if (!relic && !interlude) run.step++;
+    if (!relic && !interlude) {completeMapNode(run);run.step++;}
     run.phase = 'map';
   }
 }
@@ -1645,7 +1681,8 @@ export function finishFight(run: RunState): void {
   }
   const found: Record<string, Item[]> = {};
   // Fase 1.2 (mapa compacto): tras el 1.er combate ganado de la zona, una runa; tras el 2.º, una mejora de habilidad
-  const early: 'rune' | 'up' | null = !paceOf(run).map || run.kind === 'boss' ? null
+  const opening=run.mapV===1&&run.zone===0&&run.kind==='combat'&&run.map[run.step]?.[run.trail[run.step]??-1]==='combat' ? run.step : -1;
+  const early: 'rune' | 'up' | null = run.mapV===1 || !paceOf(run).map || run.kind === 'boss' ? null
     : run.zoneFight === 0 && !run.flags.includes(earlyRuneFlag(run.zone)) ? 'rune'
       : run.zoneFight === 1 && !run.flags.includes(earlyUpFlag(run.zone)) ? 'up' : null;
   if (run.kind === 'boss' && flawless) run.flags.push(`flawless_${run.zone}`);
@@ -1705,6 +1742,14 @@ export function finishFight(run: RunState): void {
     if (run.kind === 'boss' && flawless && run.flags.includes(`promesa_${run.zone}`)) { const l = runeLoot(h, giveRuneOffer(run, h, 'event', true)); if (l) { extra.push(`${h.name} (promesa): ${l.name}`); loot.push(l); } }
     // Fase 1.2 (mapa compacto): progresión temprana con las recompensas que ya existen. Una vez por zona (banderas).
     if (early === 'rune' && rk === 'combat') { const el = runeLoot(h, runeReward(run, h, 'combat')); if (el) { extra.push(`${h.name}: ${el.name}`); loot.push(el); } }
+    if(opening===0&&!run.flags.includes('vs_map_open_spell')){
+      const size=OPENING_SPELL_OPTIONS+(h.relicV===1?relicExtra(h,run.zone,'spell'):0);
+      h.bossOffer=shuffle(runeBox(run),learnablePool(h)).slice(0,size).map(id=>({kind:'spell',id}));
+      extra.push(`${h.name}: elige un hechizo nuevo`);
+    }
+    if(opening===1&&!run.flags.includes('vs_map_open_rune')){
+      const l=runeLoot(h,offer2(run,h,'start'));if(l)loot.push(l);
+    }
     if (early === 'up' && !h.bossOffer && redesignOf(h)) { h.bossOffer = skillOffer(run, h, COMPACT.upgradeChoices + 1); extra.push(`${h.name}: elige una habilidad nueva o una mejora`); }
     else if (early === 'up' && !h.bossOffer) {
       const all = buildBossOffer(run, h, { size: COMPACT.upgradeChoices }), ups = all.filter((o) => o.kind === 'up');
@@ -1713,6 +1758,9 @@ export function finishFight(run: RunState): void {
     }
   }
   if (early) run.flags.push(early === 'rune' ? earlyRuneFlag(run.zone) : earlyUpFlag(run.zone));
+  if(opening===0&&!run.flags.includes('vs_map_open_spell'))run.flags.push('vs_map_open_spell');
+  if(opening===1&&!run.flags.includes('vs_map_open_rune'))run.flags.push('vs_map_open_rune');
+  completeMapNode(run);
   // recompensa de las salas creadas
   const rw = c.reward;
   if (rw) for (const h of run.heroes) {
@@ -2200,7 +2248,7 @@ function cleanSetup(x: Partial<LabSetup>, cls: ClassId): LabSetup {
  */
 export function newTraining(code: string, seed: number, owner: string, name: string, cls: ClassId, setup?: Partial<LabSetup>, scene: LabScene = { kind: 'dummies' }): RunState {
   const st = cleanSetup(setup ?? labDefault(cls), cls);
-  const run = newRun(code, seed, st.heroes.map((c, i) => ({ owner, name: i ? `${name.slice(0, 11)} ${i + 1}` : name, cls: c, routes: ['base'] })), { asc: st.asc, abyss: true,relics:false });
+  const run = newRun(code, seed, st.heroes.map((c, i) => ({ owner, name: i ? `${name.slice(0, 11)} ${i + 1}` : name, cls: c, routes: ['base'] })), { asc: st.asc, abyss: true,relics:false,legacyMap:true });
   run.flags.push(TRAINING);
   writeFlag(run, 'setup', st);
   run.arena = { a: owner, b: null, nameA: name.slice(0, 14), nameB: 'Laboratorio' };

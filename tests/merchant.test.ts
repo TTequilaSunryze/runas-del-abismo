@@ -6,12 +6,12 @@ import { merchantSockets, type MerchantPurchase, type MerchantProduct } from '..
 import { chooseNode, heroMaxHp, leaveNode, metaAction, migrateRun, newRun, type HeroSave, type RunState } from '../src/game/run';
 
 function fixture(classes: HeroSave['cls'][] = ['arquero', 'zorro']) {
-  const run = newRun('SHOP', 2026, classes.map((cls, index) => ({ cls, owner: 'p' + index, name: cls, routes: ['base'] })));
+  const run = newRun('SHOP', 2026, classes.map((cls, index) => ({ cls, owner: 'p' + index, name: cls, routes: ['base'] })), { legacyMap: true });
   run.map = [['combat'], ['shop'], ['combat', 'treasure'], ['elite', 'rest'], ['boss']];
   run.links = [[[0]], [[0, 1]], [[0], [1]], [[0], [0]]];
   run.at = 0;
   run.step = 1;
-  for (const h of run.heroes) { h.gold = 1000; h.relicOffers=[]; } // se simula la recompensa inicial ya resuelta
+  for (const h of run.heroes) { h.gold = 1000; h.relicOffers=[]; h.runeOffers=[]; } // se simulan las recompensas iniciales históricas ya resueltas
   chooseNode(run, 0);
   return run;
 }

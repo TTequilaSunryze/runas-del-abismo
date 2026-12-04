@@ -446,6 +446,7 @@ document.addEventListener('click', (e) => {
     case 'vote': s?.act({ a: 'vote', idx: Number(id) }); break;
     case 'openchest': s?.act({ a: 'room', op: 'open' }); break;
     case 'restpick': s?.act({ a: 'room', op: 'rest', idx: Number(id) }); break;
+    case 'restupgrade': s?.act({a:'room',op:'rest',idx:2,spell:el.dataset.spell,up:id});break;
     case 'fsel': ui.forgeRef = ui.forgeRef === id ? '' : String(id); ui.forgeAffix = -1; render([]); break;
     case 'faff': ui.forgeAffix = Number(id); render([]); break;
     case 'frecal': s?.act({ a: 'room', op: 'recal', ref: ui.forgeRef, affix: ui.forgeAffix, stat: id as never }); ui.forgeAffix = -1; break;

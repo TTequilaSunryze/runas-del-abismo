@@ -5,7 +5,7 @@ import { AFFIX_NAMES, SLOT_POOL, rollAffix, type Item, type StatKey } from '../c
 import { pick, rand } from '../core/rng';
 import { schoolOf } from '../core/tuning';
 import { UPGRADES } from '../core/upgrades';
-import { giveReward, healOf, heroMaxHp, upgradeChoices, zoneOf, type HeroSave, type RunState } from './run';
+import { giveReward, healOf, heroMaxHp, heroSpec, rewardUpgradeChoices, applySpellUpgrade, upgradeChoices, zoneOf, type HeroSave, type RunState } from './run';
 import { relicHealing } from './relicLoot';
 
 export type RoomState =
@@ -23,7 +23,7 @@ export type RoomState =
 
 export type RoomOp =
   | { op: 'open' }
-  | { op: 'rest'; idx: number }
+  | { op: 'rest'; idx: number; spell?:string; up?:string }
   | { op: 'recal'; ref: string; affix: number; stat: StatKey }
   | { op: 'scrap'; idx: number }
   | { op: 'hone'; spell: string; up: string };
@@ -63,6 +63,11 @@ export const REST_OPTIONS = [
   { id: 'rest', name: 'Descansar', icon: '🔥', text: 'Recuperas el 30% de tu vida máxima.' },
   { id: 'meditate', name: 'Meditar', icon: '🔔', text: 'Ganas 2 Escofinas de Eco para la Forja (3 = una mejora de hechizo a elegir).' },
 ];
+/** Las mejoras corresponden sólo a habilidades propias y no auxiliares. */
+export function restUpgrades(h:HeroSave) {
+  return heroSpec(h).spells.filter(s=>s.charges===undefined&&SPELLS[s.id]?.route!=='aux')
+    .flatMap(s=>rewardUpgradeChoices(h,s.id).map(up=>({spell:s.id,up})));
+}
 
 export function roomAction(run: RunState, h: HeroSave, a: RoomOp): string | null {
   const r = run.room;
@@ -74,6 +79,11 @@ export function roomAction(run: RunState, h: HeroSave, a: RoomOp): string | null
       return null;
     case 'rest': {
       if (r.kind !== 'rest' || r.picks[h.owner] !== undefined) return 'Ya has elegido';
+      if(a.idx===2&&run.mapV===1){
+        if(!a.spell||!a.up||!restUpgrades(h).some(x=>x.spell===a.spell&&x.up===a.up))return 'Elige una mejora válida de un hechizo propio';
+        applySpellUpgrade(h,a.spell,a.up);r.picks[h.owner]=2;
+        r.lines.push(`${h.name} mejora ${SPELLS[a.spell]!.name}.`);return null;
+      }
       const o = REST_OPTIONS[a.idx];
       if (!o) return 'Opción no válida';
       r.picks[h.owner] = a.idx;

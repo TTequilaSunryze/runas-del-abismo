@@ -38,7 +38,7 @@ export const DAILY_MODS: DailyMod[] = [
   { id: 'elites', name: 'Campeones', text: 'Muchos más enemigos con modificadores de élite.' },
   { id: 'presagios', name: 'Tiempos de augurio', text: 'Todos los combates tienen un presagio.' },
   { id: 'veloces', name: 'Cazadores', text: 'Enemigos con +1 PM y +4 de iniciativa.' },
-  { id: 'sin_descanso', name: 'Sin descanso', text: 'Las hogueras se convierten en combates.' },
+  { id: 'sin_descanso', name: 'Sin descanso', text: 'Las hogueras se convierten en combates, salvo el descanso obligatorio antes del jefe en las nuevas expediciones.' },
   { id: 'jefes', name: 'Tiranos', text: 'Los jefes tienen un 30% más de vida.' },
   { id: 'pobreza', name: 'Pobreza', text: 'Ganáis la mitad de oro.' },
   // Fase G1: modificadores de expedición

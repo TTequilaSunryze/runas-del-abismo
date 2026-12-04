@@ -23,7 +23,7 @@ export const ENDING_WON = 'La última runa se enciende. El Abismo calla… por a
 export const ENDING_LOST = 'El Abismo os recuerda. Lo que habéis aprendido os servirá la próxima vez: gastad vuestros ecos y bajad de nuevo.';
 
 export const TUTORIAL: Array<{ title: string; text: string }> = [
-  { title: 'Bienvenido al Abismo', text: 'Sois un grupo de 1 a 4 héroes. Recorréis 3 zonas de 7 salas y al final de cada una os espera un jefe. Si todos caéis, la partida termina… pero lo que ganéis queda para la próxima.' },
+  { title: 'Bienvenido al Abismo', text: 'Sois un grupo de 1 a 4 héroes. Las nuevas expediciones recorren cuatro zonas (9, 11, 13 y 11 salas). Cada zona termina en descanso y jefe. Si todos caéis, la partida termina… pero lo que ganéis queda para la próxima.' },
   { title: 'Combate por turnos', text: 'Cada unidad juega en su turno, por iniciativa. Casillas azules: moverte (PM). Elige un hechizo de la barra y pulsa un objetivo con borde dorado (PA). Los obstáculos tapan la línea de visión. Termina con E.' },
   { title: 'Tu build', text: 'Elige hasta 2 rutas de hechizos: cada una bloquea a su opuesta. Jugar una clase sube su maestría y abre más rutas. Busca piezas del mismo set: 2 y 3 piezas dan bonus. Entre combates, equipa objetos (8 ranuras) y engarza runas en tus hechizos para cambiar cómo funcionan.' },
   { title: 'Cuidado con los enemigos', text: 'Algunos dejan charcos que te inmovilizan, se curan devorando cadáveres, levantan muertos o se protegen unos a otros. Los jefes se apoyan en pilares: rómpelos primero. Los élites traen modificadores.' },

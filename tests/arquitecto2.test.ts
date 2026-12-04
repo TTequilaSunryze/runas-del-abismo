@@ -16,7 +16,7 @@ import { makeOffer2 } from '../src/game/runes2Loot';
 import { newRunClassic } from './helpers';
 
 const P = (owner = 'a', cls: HeroSave['cls'] = 'arquitecto') => ({ owner, name: owner, cls, routes: ['base'] });
-const arqRun = (seed = 1): RunState => newRun('A2', seed, [P()]);
+const arqRun = (seed = 1): RunState => newRun('A2', seed, [P()],{legacyMap:true});
 
 /** Combate de prueba: el Arquitecto 2.0 (con lo que lleve su héroe) y enemigos con mucha vida y sin armadura. */
 function arena(opts: { foes?: Pos[]; allies?: Pos[]; obstacles?: Pos[]; at?: Pos; tweak?: (h: HeroSave) => void } = {}): { c: CombatState; u: Unit; foes: Unit[]; allies: Unit[] } {

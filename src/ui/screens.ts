@@ -24,12 +24,13 @@ import { merchantWindow } from './merchantview';
 import { shopWindow } from './shopview';
 import { runeOfferRow } from './runes';
 import { CHEST_CURSE_CHANCE, HEAT, HEAT_HOT, HEAT_MAX, HEAT_OVERLOAD, HONE_COST, SCRAP_YIELD, curseOf, heatTier, recalibratePrice } from '../content/pacts';
-import { REST_OPTIONS, itemByRef, recalStats, restHeal, restText } from '../game/rooms';
+import { REST_OPTIONS, restUpgrades, itemByRef, recalStats, restHeal, restText } from '../game/rooms';
 import { altarScene, chestScene, forgeScene, restScene, shrineScene } from './scenes';
 import { refugeScene } from './refuge';
 import { settlementScreen } from './settlement';
 import { STAT_NAME, retiredItemStat, type Item } from '../core/items/items';
 import { MAX_SPELL_UPS, UPGRADES } from '../core/upgrades';
+import { BOON_MODS } from '../core/boonmods';
 import { archiveTotal, BESTIARY, CATEGORIES, CAT_NAME, DOCUMENTED_KILLS, GRIMOIRE, LEVEL_NAME, beastDef, completion, entriesOf } from '../game/archive';
 import { activeContracts, refreshContracts, type Contract } from '../game/contracts';
 import { SPELL_CATALOG } from '../content/spellCatalog';
@@ -882,7 +883,10 @@ export function roomScreen(): void {
     const mine2 = h ? r.picks[h.owner] : undefined;
     const who = (i: number): string => run.heroes.filter((x) => r.picks[x.owner] === i).map((x) => esc(x.name)).join(', ');
     const heal = h ? Math.ceil(heroMaxHp(h) * restHeal(run, h)) : 0;
-    const inner = `<div class="evopts">${REST_OPTIONS.map((o, i) => `<button class="raw evcard ${mine2 === i ? 'on' : ''}" data-act="restpick" data-id="${i}" ${h && mine2 === undefined ? '' : 'disabled'}><b>${o.icon} ${esc(o.name)}</b><ul><li class="${o.id === 'rest' && !heal ? 'down' : 'up'}">${o.id === 'rest' ? (heal ? `Recuperas ${heal} de vida (${h ? `${h.hp}/${heroMaxHp(h)}` : ''})` : 'El pacto no te deja curarte') : esc(o.text)}</li></ul>${run.heroes.length > 1 && who(i) ? `<span class="votes">✔ ${who(i)}</span>` : ''}</button>`).join('')}</div>
+    const upgrades=run.mapV===1&&h?restUpgrades(h):[];
+    const upgradeSpells=[...new Set(upgrades.map(x=>x.spell))],spSel=upgradeSpells.includes(ui.forgeSpell)?ui.forgeSpell:'';
+    const upgradeCard=run.mapV===1?`<div class="evcard ${mine2===2?'on':''}"><b>Mejorar hechizo</b><div class="sm">Elige una mejora de una habilidad propia.</div>${mine2===undefined&&h?`<div class="affrow">${upgradeSpells.map(sp=>`<button class="mini ${sp===spSel?'on':''}" data-act="fspell" data-id="${esc(sp)}">${esc(SPELLS[sp]!.name)}</button>`).join('')||'<span class="sm dim">No hay mejoras disponibles.</span>'}</div><div class="affrow">${upgrades.filter(x=>x.spell===spSel).map(x=>`<button class="mini pri" data-act="restupgrade" data-id="${esc(x.up)}" data-spell="${esc(x.spell)}" ${tip(esc(UPGRADES[x.up]?.text??BOON_MODS[x.up]?.text??''))}>${esc(UPGRADES[x.up]?.name??BOON_MODS[x.up]?.name??x.up)}</button>`).join('')}</div>`:''}${who(2)?`<span class="votes">${who(2)}</span>`:''}</div>`:'';
+    const inner = `<div class="evopts">${REST_OPTIONS.map((o, i) => `<button class="raw evcard ${mine2 === i ? 'on' : ''}" data-act="restpick" data-id="${i}" ${h && mine2 === undefined ? '' : 'disabled'}><b>${o.icon} ${esc(o.name)}</b><ul><li class="${o.id === 'rest' && !heal ? 'down' : 'up'}">${o.id === 'rest' ? (heal ? `Recuperas ${heal} de vida (${h ? `${h.hp}/${heroMaxHp(h)}` : ''})` : 'El pacto no te deja curarte') : esc(o.text)}</li></ul>${run.heroes.length > 1 && who(i) ? `<span class="votes">✔ ${who(i)}</span>` : ''}</button>`).join('')}${upgradeCard}</div>
       ${r.lines.length ? `<div class="panel note">${r.lines.map((l) => `<div class="sm good">${esc(l)}</div>`).join('')}</div>` : ''}
       <div class="row roomtools"><button data-act="side" class="mobonly">🎒 Revisar inventario</button><button data-act="stats">📊 Ver ficha</button></div>
       ${advanceBar(run, 'Continuar →')}`;
