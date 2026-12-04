@@ -228,6 +228,8 @@ export interface RunState extends RngBox {
   mapV?: 1;
   /** VS.MAP.02.04: no modifica los perfiles ni migra reservas inexistentes. */
   chainV?: 1;
+  /** VS.MAP.02.11: catálogo exclusivo en las nuevas expediciones de Catacumbas. */
+  catacombCatalogV?: 1;
   narrativeChains?: NarrativeChain[];
   mapSeed?: number;
   mapResolved?: Record<string,NodeKind>;
@@ -236,7 +238,7 @@ export interface RunState extends RngBox {
   /** VS.MAP.02.08: combate especial lanzado por un acontecimiento (no añade salas). */
   eventFight?: { source: string; spec: FightSpec; wave: number; owners: string[] };
   /** Metadatos de acontecimientos revelados (no sustituyen el resultado de mapResolved). */
-  mapUnknownEvents?: Record<string,{rarity?:EventRarity;eventId?:string;encounter?:'combat';resolution?:Event2State}>;
+  mapUnknownEvents?: Record<string,{rarity?:EventRarity;eventId?:string;encounter?:'combat';resolution?:Event2State;empty?:true}>;
   mapRewards?: Record<string,true>;
   /** Grafo y recorrido de zonas ya terminadas, sin duplicar la zona actual. */
   mapPast?: Record<number,{seed:number;map:NodeKind[][];links:number[][][];trail:number[]}>;
@@ -485,8 +487,11 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
   if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; run.initialRuneGate = true; }
-  if(rhythm&&!opts.legacyMap){run.mapV=1;run.chainV=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
-  if (rhythm && !daily) { run.catacombEventV = 1; run.merchantV = 1; }
+  if(rhythm&&!opts.legacyMap){run.mapV=1;run.chainV=1;run.catacombCatalogV=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
+  if (rhythm && !daily) {
+    if(!run.catacombCatalogV)run.catacombEventV = 1; // Sólo el perfil histórico conserva ese catálogo.
+    run.merchantV = 1;
+  }
   if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
@@ -1468,13 +1473,16 @@ function dropLoot(run: RunState, h: HeroSave, kind: DropKind, report: Item[]): v
 export const UNKNOWN_ODDS = { combat: 0.1, cage: 0.05, sangre: 0.06, forge: 0.12 };
 /** Probabilidad máxima de que un «?» sea una sala de evento creada (un combate con historia), y como mucho una por zona. */
 export const CUSTOM_EVENT_ROOM_CAP = 30;
+/** La exclusión se limita a Zona 1 y a expediciones creadas con el catálogo definitivo. */
+export const officialCatacombCatalog = (run:RunState):boolean =>
+  run.catacombCatalogV===1&&run.mapV===1&&run.zone===0&&!run.arena;
 export function resolveNode(run: RunState, node: NodeKind): NodeKind {
   if (run.arena) return node;
   if(run.mapV===1){
     if(node!=='event')return node;
     const result=resolveUnknown(run);
     // Los acontecimientos que ya concedieron una llave conservan su desenlace histórico.
-    if(result==='event'&&!followUps(run).length&&secretOpen(run)&&!run.flags.includes(`g4_camara_${run.zone}`))return 'vault';
+    if(!officialCatacombCatalog(run)&&result==='event'&&!followUps(run).length&&secretOpen(run)&&!run.flags.includes(`g4_camara_${run.zone}`))return 'vault';
     return result==='rest'&&run.mods.includes('sin_descanso')?'combat':result;
   }
   if (node === 'treasure') return rand(run) < 0.5 ? 'treasure' : 'shrine';
@@ -1507,6 +1515,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   if(run.mapV===1&&run.zone===0&&run.step===1&&run.heroes.some(h=>h.bossOffer))return [];
   if(run.mapV===1&&(run.trail[run.step]!==undefined||run.mapRewards?.[expeditionNodeId(run.zone,run.step,idx)]))return [];
   const nodeId=expeditionNodeId(run.zone,run.step,idx);
+  const official=officialCatacombCatalog(run);
   const chain=shown==='event'?reservedChain(run,nodeId):undefined;
   // Una reserva válida precede tanto al dado normal como a los interludios históricos.
   // Si faltan definición o participantes, no se paga ni se sustituye arbitrariamente.
@@ -1517,7 +1526,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     run.mapUnknownEvents?.[nodeId])){
     run.note='El encuentro no está disponible en este momento.';return [];
   }
-  const followId = chain?.status==='active'?undefined:nextCatacombEvent(run);
+  const followId = official||chain?.status==='active'?undefined:nextCatacombEvent(run);
   if (followId) {
     run.catacombFollow!.shift();
     run.eventsSeen.push(followId);
@@ -1527,13 +1536,19 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     run.stamp++;
     return [];
   }
-  const unseenCatacomb = catacombEvents(run) ? CATACOMB_STARTERS.filter((id) => !run.eventsSeen.includes(id)) : [];
+  const unseenCatacomb = !official&&catacombEvents(run) ? CATACOMB_STARTERS.filter((id) => !run.eventsSeen.includes(id)) : [];
   const firstCatacomb = run.mapV!==1 && shown === 'event' && unseenCatacomb.length === CATACOMB_STARTERS.length && catacombEvents(run);
-  const node = run.mapV===1&&shown==='event'
+  let node = run.mapV===1&&shown==='event'
     ? ((run.mapResolved??={})[nodeId]??=chain?.status==='active'?'event':resolveNode(run,shown))
     : firstCatacomb ? 'event' : resolveNode(run, shown);
+  // Defensa ante un resultado histórico prefijado: no se abre la Cámara Rúnica
+  // ni se vuelve a tirar el tipo de la desconocida en el catálogo oficial.
+  if(official&&node==='vault'){
+    node='event';
+    if(shown==='event')(run.mapResolved??={})[nodeId]=node;
+  }
   // Una sola tirada de rareza objetivo por acontecimiento, con el mismo RNG de expedición.
-  // Los eventos vigentes no tienen rareza oficial: sólo el futuro catálogo consumirá esta selección.
+  // Las continuaciones conservan la rareza reservada y las partidas históricas conservan su selector.
   const unknownEvent=run.mapV===1&&shown==='event'&&(node==='event'||node==='vault')
     ? ((run.mapUnknownEvents??={})[nodeId]??={rarity:chain?.status==='active'?chain.rarity:resolveEventRarity(run)}) : undefined;
   for(const h of run.heroes) if(h.relicV===1) {
@@ -1581,7 +1596,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     return [];
   }
   // G4: si una decisión anterior tiene continuación pendiente, el evento es esa continuación
-  const follow = node === 'event' && !run.arena ? followUps(run) : [];
+  const follow = node === 'event' && !run.arena && !official ? followUps(run) : [];
   if (follow.length) {
     const e = follow[0]!;
     run.eventsSeen.push(e.id);
@@ -1594,6 +1609,15 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   if(narrativeId&&unknownEvent){
     unknownEvent.eventId=narrativeId;
     run.eventsSeen.push(narrativeId);run.event=openEvent(run,narrativeId);run.phase='event';
+    return [];
+  }
+  if(official&&node==='event'){
+    // Se mantiene la tirada de evento y su rareza. Sin candidato válido no hay
+    // repetición, cambio de rareza, recompensa, combate creado ni catálogo antiguo.
+    if(unknownEvent)unknownEvent.empty=true;
+    completeMapNode(run);
+    run.event=null;run.step++;run.phase='map';
+    run.note='La cámara está vacía. Continuáis la expedición.';
     return [];
   }
   // salas de evento creadas: un combate con su historia y su recompensa

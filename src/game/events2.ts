@@ -47,7 +47,7 @@ function definition(run: RunState, id: string): Event2Def | undefined {
   return Object.hasOwn(EVENT_PILOTS, id) ? EVENT_PILOTS[id] : undefined;
 }
 
-/** La rareza del nodo ya está tirada. Sin candidatos compatibles, se conserva el catálogo anterior. */
+/** La rareza del nodo ya está tirada. El anfitrión decide cómo resolver una rareza sin candidatos según el perfil guardado. */
 export function selectNarrativeEvent(run:RunState,rarity:EventRarity|undefined):string|undefined {
   if(run.mapV!==1||!run.eventV||run.arena||!rarity)return;
   const eligible=Object.values(NARRATIVE_EVENTS).filter(e=>!e.internal&&e.zone===run.zone&&e.rarity===rarity&&!run.eventsSeen.includes(e.id)&&(!e.requires||e.requires(run))&&chainCanAppear(run,e.id));
