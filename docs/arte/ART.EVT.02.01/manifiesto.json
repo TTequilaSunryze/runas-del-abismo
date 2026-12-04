@@ -1,0 +1,122 @@
+{
+  "id": "EVC.001",
+  "size": [
+    640,
+    360
+  ],
+  "source_sha256": "e5b0a2bb38f969fde38872a2f3ca95e2da332a86b092ee8368382c09d2f2a87c",
+  "source_size": [
+    1376,
+    768
+  ],
+  "crop": [
+    5,
+    0,
+    1371,
+    768
+  ],
+  "effects": [
+    {
+      "id": "FX.01",
+      "file": "FX.01-candidato.png",
+      "frameWidth": 10,
+      "frameHeight": 18,
+      "frames": 8,
+      "fps": 10,
+      "x": 270,
+      "y": 124,
+      "scale": 1,
+      "speed": 1,
+      "opacity": 1,
+      "intensity": 1,
+      "order": 0,
+      "initialFrame": 0,
+      "enabled": true
+    },
+    {
+      "id": "FX.02",
+      "file": "FX.02-candidato.png",
+      "frameWidth": 244,
+      "frameHeight": 21,
+      "frames": 6,
+      "fps": 8,
+      "x": 3,
+      "y": 197,
+      "scale": 1,
+      "speed": 1,
+      "opacity": 1,
+      "intensity": 1,
+      "order": 1,
+      "initialFrame": 0,
+      "enabled": true
+    },
+    {
+      "id": "FX.08",
+      "file": "FX.08-candidato.png",
+      "frameWidth": 222,
+      "frameHeight": 38,
+      "frames": 8,
+      "fps": 10,
+      "x": 0,
+      "y": 235,
+      "scale": 1,
+      "speed": 1,
+      "opacity": 1,
+      "intensity": 1,
+      "order": 2,
+      "initialFrame": 0,
+      "enabled": true
+    },
+    {
+      "id": "FX.09",
+      "file": "FX.09-candidato.png",
+      "frameWidth": 208,
+      "frameHeight": 102,
+      "frames": 8,
+      "fps": 12,
+      "x": 9,
+      "y": 151,
+      "scale": 1,
+      "speed": 1,
+      "opacity": 1,
+      "intensity": 1,
+      "order": 3,
+      "initialFrame": 0,
+      "enabled": true
+    },
+    {
+      "id": "FX.10",
+      "file": "FX.10-candidato.png",
+      "frameWidth": 213,
+      "frameHeight": 268,
+      "frames": 8,
+      "fps": 6,
+      "x": 43,
+      "y": 61,
+      "scale": 1,
+      "speed": 1,
+      "opacity": 1,
+      "intensity": 1,
+      "order": 4,
+      "initialFrame": 0,
+      "enabled": true
+    },
+    {
+      "id": "FX.11",
+      "file": "FX.11-candidato.png",
+      "frameWidth": 200,
+      "frameHeight": 37,
+      "frames": 6,
+      "fps": 6,
+      "x": 39,
+      "y": 237,
+      "scale": 1,
+      "speed": 1,
+      "opacity": 1,
+      "intensity": 1,
+      "order": 5,
+      "initialFrame": 0,
+      "enabled": true
+    }
+  ]
+}

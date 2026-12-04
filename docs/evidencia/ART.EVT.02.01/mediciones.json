@@ -1,0 +1,54 @@
+[
+  {
+    "width": 1280,
+    "height": 720,
+    "layout": {
+      "internal": [
+        640,
+        360
+      ],
+      "css": [
+        1280,
+        720
+      ],
+      "render": "pixelated",
+      "smoothing": false
+    },
+    "timing": {
+      "frames": 150,
+      "fps": 60,
+      "p95": 16.700000000000273,
+      "max": 16.800000000000182
+    },
+    "animationChanges": true,
+    "narrativeStable": true,
+    "reducedMotion": true,
+    "pageErrors": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "layout": {
+      "internal": [
+        640,
+        360
+      ],
+      "css": [
+        1920,
+        1080
+      ],
+      "render": "pixelated",
+      "smoothing": false
+    },
+    "timing": {
+      "frames": 150,
+      "fps": 60,
+      "p95": 16.799999999999955,
+      "max": 16.800000000000182
+    },
+    "animationChanges": true,
+    "narrativeStable": true,
+    "reducedMotion": true,
+    "pageErrors": []
+  }
+]
