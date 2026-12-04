@@ -205,7 +205,8 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
   function setState(next: CardState, selectedOption?: number) {
     state = next; card.dataset.state = next;
     status.textContent = STATE_TEXT[next];
-    status.hidden = data.variant === 'spell' && next === 'normal' && buttons.length > 0;
+    // «Disponible» no aporta nada si la carta ya tiene su botón (hechizos y reliquias)
+    status.hidden = (data.variant === 'spell' || data.variant === 'relic') && next === 'normal' && buttons.length > 0;
     reason.textContent = next === 'locked' || next === 'unavailable' ? data.stateReason ?? '' : '';
     mark.replaceChildren();
     if (next === 'locked' || next === 'sold') mark.append(picture(asset(`ui/art-ui-02/sello-${next === 'locked' ? 'bloqueado' : 'vendido'}.png`), 'mc-seal'));

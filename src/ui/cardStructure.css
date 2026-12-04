@@ -116,7 +116,22 @@
 .master-card[data-structure=fixed][data-rune-presentation] .mc-copy { display:block; padding:4px 2px; }
 .master-card[data-structure=fixed][data-variant=evolution] { --card-primary:0px; --card-art:166px; --card-extra:54px; }
 .master-card[data-structure=fixed][data-variant=evolution] .mc-illustration { width:96px; height:96px; }
-.master-card[data-structure=fixed][data-variant=relic] { --card-primary:36px; --card-extra:56px; }
+.master-card[data-structure=fixed][data-variant=relic] { --card-primary:36px; --card-extra:40px; }
+/* Reliquias: el efecto se lee justo después del nombre; el dibujo (que aún se repite en muchas) va debajo y más pequeño.
+   «Universal» y el estado quedan al final, en segundo plano. */
+.master-card[data-structure=fixed][data-variant=relic] {
+  grid-template-rows:var(--card-head) minmax(0,1fr) 108px var(--card-footer);
+}
+.master-card[data-structure=fixed][data-variant=relic] > .mc-heading { grid-row:1; }
+.master-card[data-structure=fixed][data-variant=relic] > .mc-body { grid-row:2; }
+.master-card[data-structure=fixed][data-variant=relic] > .mc-art { grid-row:3; }
+.master-card[data-structure=fixed][data-variant=relic] > .mc-primary { display:none; }
+.master-card[data-structure=fixed][data-variant=relic] > .mc-footer { grid-row:4; }
+.master-card[data-structure=fixed][data-variant=relic] > .mc-body > .mc-copy.mc-copy { border-top:1px solid #795532; align-content:start; text-align:center; padding-top:22px; }
+.master-card[data-structure=fixed][data-variant=relic] .mc-description { font-size:19px; line-height:1.35; color:#f6ead2; text-align:center; }
+.master-card[data-structure=fixed][data-variant=relic] .mc-conditions { list-style:none; padding:0; margin:8px 0 0; text-align:center; font-size:15px; line-height:1.3; color:#d9b77a; }
+.master-card[data-structure=fixed][data-variant=relic] .mc-equipment { border-top:0; justify-content:center; }
+.master-card[data-structure=fixed][data-variant=relic] .mc-detail { font-size:13px; color:#a8977c; }
 .master-card[data-structure=fixed][data-variant=consumable] { --card-primary:40px; --card-extra:56px; }
 .master-card[data-structure=fixed]:is([data-variant=relic],[data-variant=consumable]) .mc-illustration { width:64px; height:64px; }
 .master-card[data-structure=fixed][data-variant=narrative] {
@@ -164,3 +179,8 @@
 .mc-detail-sheet .mc-socket-icon { width:36px; height:36px; }
 .mc-detail-sheet .mc-rune-target-name { position:static; width:auto; height:auto; clip-path:none; font-size:13px; }
 .mc-detail-dialog > button { min-height:44px; }
+
+/* Legibilidad: el efecto y sus condiciones en Tiny5; el nombre de la carta sigue en Pixelify. */
+.master-card :is(.mc-description, .mc-conditions, .mc-detail, .mc-metric-qualifiers) { font-family: var(--tactical); }
+.master-card .mc-description { color: var(--tactical-ink); }
+.mc-detail-sheet :is(.mc-description, .mc-conditions, .mc-detail) { font-family: var(--tactical); }
