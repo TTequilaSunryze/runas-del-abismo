@@ -1,0 +1,27 @@
+/* Selector de pruebas manuales de acontecimientos (herramienta de desarrollo, fuera del juego). */
+@font-face { font-family: 'Lora'; font-weight: 500; font-display: swap; src: url('/ui/fonts/lora-500-latin.woff2') format('woff2'); }
+body { margin: 0; background: #15121c; color: #f0dfc0; font: 400 15px/1.45 Inter, system-ui, sans-serif; }
+#tester { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+#tester header h1 { margin: 0; font: 700 22px/1.2 'Pixelify Sans', monospace; color: #d4a45e; }
+#tester header p { margin: 4px 0 0; color: #c9b8a4; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; padding: 12px; background: #25202b; border: 1px solid #795532; }
+.controls label { display: grid; gap: 3px; font: 600 13px/1.2 Inter, sans-serif; color: #e2d3bb; }
+.controls select, .controls input { background: #15121c; color: #f0dfc0; border: 1px solid #795532; padding: 5px 6px; font: inherit; font-weight: 400; }
+.controls #ev { max-width: 420px; }
+.controls input[type=number] { width: 80px; }
+#tester button { background: #25202b; color: #f0dfc0; border: 1px solid #795532; padding: 7px 12px; font: 600 14px/1.2 Inter, sans-serif; cursor: pointer; }
+#tester button:hover:not(:disabled) { border-color: #d4a45e; color: #ffe4b2; }
+#tester button:disabled { opacity: .45; cursor: default; }
+#tester button.primary { border-color: #d4a45e; color: #ffe4b2; }
+.stage { min-height: 320px; padding: 22px 26px; background: linear-gradient(90deg, #15121cf2 0 55%, #15121c99), var(--bg) center / cover no-repeat; border: 1px solid #795532; image-rendering: pixelated; }
+.stage h2 { margin: 0 0 10px; font: 700 28px/1.1 'Pixelify Sans', monospace; color: #f4d296; }
+.stage .story { max-width: 640px; font: 500 18px/1.5 Lora, Georgia, serif; }
+.stage .options { display: grid; gap: 8px; max-width: 560px; }
+.stage .options button { text-align: left; }
+.stage .receipt { max-width: 640px; }
+.heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px; }
+.hero, .pending { background: #25202b; border: 1px solid #795532; padding: 10px 12px; }
+.hero h3, .pending h3 { margin: 0 0 6px; font: 700 16px/1.2 'Pixelify Sans', monospace; color: #d4a45e; }
+.hero p { margin: 3px 0; font-size: 14px; }
+.pending { display: grid; gap: 6px; align-content: start; }
+.log pre { white-space: pre-wrap; background: #0c0a10; padding: 10px; max-height: 220px; overflow: auto; font-size: 13px; }

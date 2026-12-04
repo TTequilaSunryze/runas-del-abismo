@@ -11,6 +11,8 @@ import type {Peer,Transport} from '../src/net/transport';
 import {EVENT_SCENE_CATALOG,EVENT_SCENES} from '../src/render/eventScenes';
 
 const catalog=NARRATIVE_EVENTS as Record<string,NarrativeEvent>;
+import { isolateNarrativeCatalog } from './helpers';
+isolateNarrativeCatalog();
 const fixtures=new Set<string>();
 const ids=Object.keys(CATACOMB_CHAINS) as (keyof typeof CATACOMB_CHAINS)[];
 const rarityOf=(id:string):EventRarity=>id.startsWith('EVC')?'common':id.startsWith('EVR')?'rare':'legendary';
@@ -130,7 +132,8 @@ describe('VS.MAP.02.04 · infraestructura sin contenido nuevo',()=>{
     expect(run.heroes[1]!.escofinas??0).toBe(ore);
     expect(chainJournal(run,'h')[0]?.status).toBe('completed');expect(chainJournal(run,'c')[0]?.status).toBe('lost');
   });
-  it('una reserva sin definición disponible o sin elegibles vivos se bloquea sin tirar ni pagar',()=>{
+  // VS.MAP.02.08 (directiva §9): sin elegibles vivos la historia se pierde y la sala se resuelve con normalidad.
+  it('una reserva sin definición se bloquea sin tirar ni pagar; sin elegibles vivos se pierde sin premio',()=>{
     define('EVC.018');const {run,path,paths,depth}=runAt();openOrigin(run,path[depth]!,'EVC.018');
     choose(run,'h','aceptar');choose(run,'c','pasar');finish(run);
     const chain=run.narrativeChains![0]!,reserved=chain.reserved;
@@ -140,8 +143,8 @@ describe('VS.MAP.02.04 · infraestructura sin contenido nuevo',()=>{
     delete catalog[chain.continuation];chooseNode(run,reserved.index);
     expect(run.phase).toBe('map');expect(run.mapResolved).toEqual(before.mapResolved);expect(run.rng).toBe(before.rng);
     define('EVC.018');run.heroes[0]!.hp=0;chooseNode(run,reserved.index);
-    expect(run.phase).toBe('map');expect(run.mapResolved).toEqual(before.mapResolved);expect(run.rng).toBe(before.rng);
-    expect(run.narrativeChains).toEqual(before.narrativeChains);
+    expect(run.narrativeChains![0]!.status).toBe('lost');expect(run.event?.id).not.toBe(chain.continuation);
+    expect(run.heroes[0]!.escofinas??0).toBe(before.heroes[0]!.escofinas??0);
   });
   it('colectiva: usa exclusivamente el voto de Event2, aplica una vez y espera Continuar',()=>{
     define('EVR.005','group');const {run,path,paths,depth}=runAt();openOrigin(run,path[depth]!,'EVR.005');

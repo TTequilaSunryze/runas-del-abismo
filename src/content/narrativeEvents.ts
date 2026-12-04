@@ -1,6 +1,9 @@
 /** Catálogo narrativo. Añadir acontecimientos no exige modificar el motor ni la pantalla. */
 import type { Event2Def } from './eventPilots';
 import type { EventRarity } from '../game/expeditionMap';
+import { CATACOMB_COMMON } from './catacombs/common';
+import { CATACOMB_RARE, CATACOMB_WAVE } from './catacombs/rare';
+import { CATACOMB_LEGENDARY } from './catacombs/legendary';
 
 export type NarrativeEvent = Event2Def & {
   id: string;
@@ -9,6 +12,8 @@ export type NarrativeEvent = Event2Def & {
   title: string;
   intro: string;
   sceneId: string;
+  /** Acontecimiento interno (decisión entre oleadas): nunca se sortea ni cuenta en el catálogo. */
+  internal?: true;
   /** Reservado para cadenas cuyo requisito se evalúa sólo en el anfitrión. */
   requires?: (run: import('../game/run').RunState) => boolean;
 };
@@ -27,6 +32,8 @@ export const NARRATIVE_EVENTS: Readonly<Record<string,NarrativeEvent>> = {
         result:'Decides no perturbar el silencio de la cámara. El sonido del agua continúa resonando entre los antiguos muros mientras te alejas.'},
     ],
   },
+  // VS.MAP.02.05–07: catálogo completo de las Catacumbas y la decisión interna entre oleadas.
+  ...Object.fromEntries([...CATACOMB_COMMON, ...CATACOMB_RARE, ...CATACOMB_LEGENDARY, CATACOMB_WAVE].map(e=>[e.id,e])),
 };
 
 export const narrativeEvent=(id:string|undefined):NarrativeEvent|undefined=>

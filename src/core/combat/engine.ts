@@ -1,5 +1,6 @@
 // Motor de combate por iniciativa: una unidad juega, las demás esperan.
 // Todas las funciones modifican el estado y devuelven los eventos ocurridos.
+import { eventEndTurn, eventLethal, eventThreshold } from './eventMechanics';
 import { FEATURES, schoolOf } from '../tuning';
 import { hasRelic, relicBattle, relicOnce, relicShield, relicSpellShield, relicThreshold, relicCombatStart, relicTurnStart, relicTurnEnd, relicWalk, relicMoved, relicCast, relicDirectAttack, relicCritical, relicEnemyDeath, relicKill, relicStatus } from './relicEffects';
 import { SPELLS, type SpellDef } from '../classes/spells';
@@ -494,6 +495,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   if (attacker && !opts.secondary) dmg = soulMercy(s,u,dmg,TCTX,ev);
   // laboratorio del creador: vida infinita
   if (hasTrait(u, 'labgod')) dmg = Math.min(dmg, Math.max(0, u.hp - 1));
+  dmg = eventLethal(s, u, dmg, ev);
   const rescued=dmg>=u.hp&&relicOnce(u,'L11','combat');
   if(rescued)dmg=Math.max(0,u.hp-1);
   u.hp = Math.max(0, u.hp - dmg);
@@ -502,6 +504,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   ev.push({ t: 'damage', unit: u.id, amount: dmg, absorbed, crit: !!opts.crit, source, ...(at && { at }) });
   if(rescued)relicShield(u,10,ev);
   relicThreshold(u,hpBefore,ev);
+  eventThreshold(s, u, hpBefore, ev);
   const relicSource=casting!==null?getUnit(s,casting):undefined;
   if(relicSource&&relicSource.team!==u.team&&dmg+absorbed>0){const st=relicBattle(relicSource);if(st)st.dealt=true;}
   let relicPoison=false,relicBurn=false,relicSlow=false;
@@ -2100,6 +2103,7 @@ export function endTurn(s: CombatState, unitId: number): ActionResult {
     ev.push({ t: 'detonate', unit: t.id, amount: dmk.stacks });
     if (dmk.stacks > 0) hurt(s, t, dmk.stacks, ev, 'marca', { pierce: true });
   }
+  eventEndTurn(s, u, ev);
   if(!s.over){if(relicTurnEnd(u,ev,heal))s.turn--;beginNext(s,ev);}
   return { ok: true, events: ev };
 }

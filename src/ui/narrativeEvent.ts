@@ -1,5 +1,6 @@
 import { narrativeEvent } from '../content/narrativeEvents';
-import { narrativeControls, activeEvent2, type NarrativeReceipt } from '../game/events2';
+import { narrativeControls, narrativePick, activeEvent2, type NarrativeReceipt } from '../game/events2';
+import { statLabel } from '../game/eventEffects';
 import { heroMaxHp, type RunState } from '../game/run';
 import { STAT_NAME, type StatKey } from '../core/items/items';
 import { CONSUMABLES } from '../content/boons';
@@ -25,13 +26,16 @@ export function disposeNarrativeEvent():void {
 if(typeof window!=='undefined')window.addEventListener('pagehide',disposeNarrativeEvent);
 
 function consequenceText(c:NarrativeReceipt['consequences'][number]):string {
+  if(c.kind==='note')return c.text??'';
+  if(c.kind==='boon')return `${c.amount>0?'+':''}${c.amount} ${statLabel(c.stat??'')}`;
   const label=c.kind==='hp'?'vida':c.kind==='escofinas'?'escofinas':c.kind==='gold'?'oro':c.kind==='item'?(CONSUMABLES[c.item??'']?.name??c.item??'consumible'):STAT_NAME[c.stat as StatKey]??c.stat??'atributo';
   return `${c.amount>0?'+':''}${c.amount} ${label}`;
 }
 export function chooseNarrativeOption(run:RunState,id:string,expectedInstance:string):void {
   const session=ui.session;
-  if(!session||session.run!==run||expectedInstance!==instance||activeEvent2(run)?.state.instance!==instance||
-    !narrativeControls(run,ui.myId).some(o=>o.id===id&&!o.disabled))return;
+  const control=narrativeControls(run,ui.myId).find(o=>o.id===id&&!o.disabled);
+  const picking=narrativePick(run,ui.myId)?.options.some(o=>o.id===id&&!o.disabled);
+  if(!session||session.run!==run||expectedInstance!==instance||activeEvent2(run)?.state.instance!==instance||(!control&&!picking))return;
   if(!session.t.connected()||!session.hostPresent()){renderNarrativeEvent(run);return;}
   if(!submission.begin(instance,id))return;
   // Bloquear antes de enviar: incluso un transporte local puede responder de forma síncrona.
@@ -48,14 +52,16 @@ export function chooseNarrativeOption(run:RunState,id:string,expectedInstance:st
     if(session.run&&activeEvent2(session.run)?.state.instance===token)renderNarrativeEvent(session.run);
   };
   retryTimer=setTimeout(retry,6000);
-  try {session.act({a:'event2',instance:token,op:activeEvent2(run)?.def.mode==='group'?'vote':'choose',option:id});}
+  const mode=activeEvent2(run)?.def.mode;
+  const op=picking?'pick':control?.op??(mode==='individual'?'choose':'vote');
+  try {session.act({a:'event2',instance:token,op,option:op==='pass'?id.replace(/:pass$/,''):id});}
   catch {cancelRetry();retry();}
 }
 /** Única pantalla para las entradas del catálogo que disponen de escena aprobada. */
 export function renderNarrativeEvent(run:RunState):boolean {
   const active=activeEvent2(run),def=narrativeEvent(run.event?.id);
   // Grupal reutiliza exclusivamente el voto ya previsto en Event2; no se crean modos nuevos.
-  if(!active||!def||(def.mode!=='individual'&&def.mode!=='group')){disposeNarrativeEvent();return false;}
+  if(!active||!def||(def.mode!=='individual'&&def.mode!=='group'&&def.mode!=='mixed')){disposeNarrativeEvent();return false;}
   const config=EVENT_SCENES[def.sceneId];
   if(!config){disposeNarrativeEvent();return false;}
   if(instance!==active.state.instance||!container?.isConnected){
@@ -76,7 +82,8 @@ export function renderNarrativeEvent(run:RunState):boolean {
   }
   const hero=run.heroes.find(h=>h.owner===ui.myId);
   const p=active.state.participants.find(x=>x.owner===ui.myId);
-  const options=narrativeControls(run,ui.myId);
+  const pickState=narrativePick(run,ui.myId);
+  const options=pickState?pickState.options.map(o=>({id:o.id,label:o.label,disabled:o.disabled})):narrativeControls(run,ui.myId);
   submission.reconcile(instance,!!p?.receipt||!p,options.filter(o=>!o.disabled).map(o=>o.id));
   if(!submission.submitting)cancelRetry();
   container.dataset.state=p?.receipt?.continued?'completed':p?.receipt?'resolved':submission.submitting?'submitting':'presenting';
@@ -96,12 +103,13 @@ export function renderNarrativeEvent(run:RunState):boolean {
     shownReceipt=p.receipt.id;
   }else if(!p){
     panel.innerHTML=`${heading}${narrativeCopy(def.intro)}<p class="narrative-wait">Esperando las decisiones del grupo…</p>`;
-  }else if(def.mode==='group'&&p.vote){
+  }else if(def.mode!=='individual'&&p.vote&&!options.some(o=>!o.disabled)){
     panel.innerHTML=`${heading}${narrativeCopy(def.intro)}<p class="narrative-wait" role="status">Esperando las decisiones del grupo…</p>`;
   }else{
     const connected=!!ui.session?.t.connected()&&ui.session.hostPresent();
     const status=submission.submitting?'Resolviendo tu decisión…':!connected?'Sin conexión. Esperando al anfitrión…':submission.retryOption?'No llegó la respuesta. Puedes repetir la misma decisión.':'';
-    panel.innerHTML=`${heading}${narrativeCopy(def.intro)}<div class="narrative-options" aria-label="Decisiones" aria-busy="${submission.submitting}">${options.map(o=>narrativeOption(o.label,`data-act="narrativepick" data-instance="${esc(instance)}" data-id="${esc(o.id)}" ${o.disabled||!connected||!submission.canChoose(instance,o.id)?'disabled':''}`)).join('')}</div>
+    const prompt=pickState?`<p class="narrative-wait">${pickState.count>1?(pickState.chosen.length?`Elige ${pickState.count - pickState.chosen.length} más.`:`Elige ${pickState.count}.`):'Elige una.'}</p>`:'';
+    panel.innerHTML=`${heading}${narrativeCopy(def.intro)}${prompt}<div class="narrative-options" aria-label="Decisiones" aria-busy="${submission.submitting}">${options.map(o=>narrativeOption(o.label,`data-act="narrativepick" data-instance="${esc(instance)}" data-id="${esc(o.id)}" ${o.disabled||!connected||!submission.canChoose(instance,o.id)?'disabled':''}`)).join('')}</div>
       <p class="narrative-status" role="status">${esc(status)}</p>`;
   }
   return true;

@@ -16,6 +16,7 @@ import {
 import { decideEvent, openEvent, selectNarrativeEvent, type Event2State, type EventDecision } from './events2';
 import { narrativeEvent } from '../content/narrativeEvents';
 import { closeChains, completeChain, continuationReady, reservedChain, type NarrativeChain } from './narrativeChains';
+import { afterBossPick, applyAll, applyEventCombatFx, settleEventFx, type EventPick, type FightSpec, type MarkKey, type TempFx, type TriggerId } from './eventEffects';
 import { COMMON_EVENTS } from '../content/commonEvents';
 import { CONSUMABLES, MAX_CONSUMABLE, patronBonus, patronOf, patronsOf } from '../content/boons';
 import { BLESSINGS, BOON_MODS } from '../core/boonmods';
@@ -52,8 +53,10 @@ export type { RuneOffer, RuneSource } from './runeLoot';
 
 /** Una opción de la recompensa del jefe. */
 export type BossOption =
-  | { kind: 'up'; spell: string; up: string }
-  | { kind: 'spell'; id: string }
+  /** VS.MAP.02.08: `more` niveles extra, `chain` mejoras pendientes en otros hechizos y `rune` runa asociada. */
+  | { kind: 'up'; spell: string; up: string; more?: number | 'max'; chain?: { count: number; exclude: string[] }; rune?: import('../core/runes2').Rarity2 }
+  /** VS.MAP.02.08: `lv` niveles iniciales, `swap` sustitución obligatoria y `keepLv` conserva el nivel sustituido. */
+  | { kind: 'spell'; id: string; lv?: number; swap?: true; keepLv?: true }
   | { kind: 'gold'; amount: number }
   | { kind: 'heal' };
 
@@ -139,6 +142,12 @@ export interface HeroSave {
   kit?: string[];
   /** recalibrados hechos (cada uno encarece el siguiente) */
   forgeUses?: number;
+  /** VS.MAP.02.05-08: efectos temporales entre combates, disparadores, marcas internas y selecciones pendientes. */
+  eventFx?: TempFx[];
+  eventFxFight?: number;
+  eventTriggers?: TriggerId[];
+  eventMarks?: MarkKey[];
+  eventPicks?: EventPick[];
 }
 
 /** Héroe guardado en el Salón: lo justo para reconstruirlo. */
@@ -222,6 +231,10 @@ export interface RunState extends RngBox {
   narrativeChains?: NarrativeChain[];
   mapSeed?: number;
   mapResolved?: Record<string,NodeKind>;
+  /** VS.MAP.02.06: salas desconocidas reveladas por acontecimientos (EVR.002, EVR.011). */
+  mapRevealed?: Record<string,true>;
+  /** VS.MAP.02.08: combate especial lanzado por un acontecimiento (no añade salas). */
+  eventFight?: { source: string; spec: FightSpec; wave: number; owners: string[] };
   /** Metadatos de acontecimientos revelados (no sustituyen el resultado de mapResolved). */
   mapUnknownEvents?: Record<string,{rarity?:EventRarity;eventId?:string;encounter?:'combat';resolution?:Event2State}>;
   mapRewards?: Record<string,true>;
@@ -1005,6 +1018,7 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
       u.mp += prep?.mp ?? 0;
       u.maxMp += prep?.mp ?? 0;
     }
+    applyEventCombatFx(s, u, run.eventFight?.wave === 0 ? run.eventFight.spec.ap1 ?? 0 : 0);
     return u;
   });
   // aliados (jaulas, eventos y el espíritu del ciervo en el jefe): no cuentan para ganar ni perder
@@ -1019,7 +1033,7 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
     return a;
   });
   // salas creadas y publicadas por el creador (y las del juego)
-  const custom = forced ?? pickCustomRoom(run);
+  const custom = forced ?? (run.eventFight ? null : pickCustomRoom(run));
   if (custom) { const setup = customFight(run, custom, heroes, allies); if (setup) return setup; }
   const ids = enemyList(run);
   // los combates normales (no élites ni jefes) salen a veces como pasillo estrecho
@@ -1054,6 +1068,7 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
       return makeEnemy(id, free(w - 4, w - 1), zoneDepth(run, run.kind === 'boss' || (run.kind === 'elite' && i === 0) ? 2 : 5), n, o);
     });
     if (run.kind === 'elite' && enemies[0]) enemies[0].rank = 'elite';
+    if (run.eventFight) eventFightUnits(run, enemies, heroes, free, w);
     // los enemigos salen repartidos a 5 casillas como mucho de alguna casilla de inicio; los que placan o se mueven poco, más cerca
     for (const e of enemies) taken.delete(`${e.pos.x},${e.pos.y}`);
     for (const e of enemies) { const p = enemyCell(run, e, starts, taken, w, h); if (p) { e.pos = p; taken.add(`${p.x},${p.y}`); } else taken.add(`${e.pos.x},${e.pos.y}`); }
@@ -1067,6 +1082,67 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
     const walk = reachable(probe, heroes[0]!.pos, 99, true).cost;
     if (setup.units.every((u) => walk.has(`${u.pos.x},${u.pos.y}`))) return setup;
   }
+}
+
+/** Oleada vigente de un combate especial de acontecimiento (0 = el combate principal). */
+export function eventFightWave(run: RunState): Pick<FightSpec, 'kind' | 'extra' | 'boss' | 'rewards'> | undefined {
+  const f = run.eventFight;
+  return f ? (f.wave === 0 ? f.spec : f.spec.waves?.[f.wave - 1]) : undefined;
+}
+
+/**
+ * VS.MAP.02.08: composición de los combates especiales sobre el combate normal de la zona. Reutiliza enemigos, sellos
+ * y sprites existentes; los jefes especiales sólo añaden rasgos `ev_*` (core/combat/eventMechanics.ts).
+ * PROVISIONAL: estadísticas y composición pendientes de balance.
+ */
+function eventFightUnits(run: RunState, enemies: UnitSpec[], heroes: UnitSpec[], free: (minX: number, maxX: number) => Pos, w: number): void {
+  const spec = eventFightWave(run);
+  if (!spec) return;
+  const n = run.heroes.length, pool = zoneOf(run).pools[1] ?? zoneOf(run).pools[0]!;
+  for (let i = 0; i < (spec.extra ?? 0); i++) {
+    const id = pick(run, pool);
+    enemies.push(makeEnemy(id, free(w - 4, w - 1), zoneDepth(run, 5), n, enemyOpts(run, id, false)));
+  }
+  const lead = enemies[0];
+  const tag = (u: UnitSpec, t: string) => { u.traits = [...(u.traits ?? []), t]; };
+  if (spec.boss === 'verdugo' && lead) { lead.name = 'El verdugo arrepentido'; lead.ai = 'melee'; tag(lead, 'ev_verdugo'); }
+  if (spec.boss === 'comandante' && lead) {
+    lead.name = 'Comandante de la legión'; tag(lead, 'ev_comandante');
+    for (let i = 0; i < 2; i++) enemies.push(makeEnemy('esqueleto', free(w - 4, w - 1), zoneDepth(run, 5), n, enemyOpts(run, 'esqueleto', false)));
+  }
+  if (spec.boss === 'monarca' && lead) {
+    lead.name = 'El Monarca Inmortal'; lead.hp = lead.maxHp = Math.round(lead.maxHp * 1.5); tag(lead, 'ev_monarca');
+    for (let i = 0; i < 2 + Math.floor(n / 2); i++) enemies.push(objectiveUnit(run, 'sello', free(w - 5, w - 2)));
+  }
+  if (spec.boss === 'reflejos') {
+    const owners = run.eventFight!.owners;
+    enemies.length = 0;
+    for (const h of run.heroes.filter((x) => owners.includes(x.owner))) {
+      // Copia de los hechizos adquiridos al empezar el combate; sin reliquias, runas ni disparadores del héroe.
+      const u = heroSpec(h, free(w - 4, w - 1));
+      u.team = 'enemy'; u.owner = null; u.ai = 'champ'; u.name = `Reflejo de ${h.name}`;
+      u.hp = u.maxHp;
+      delete u.relics; delete u.runeSlots; delete u.runes;
+      u.traits = (u.traits ?? []).filter((t) => !t.startsWith('ev_'));
+      enemies.push(u);
+    }
+  }
+  void heroes;
+}
+
+/** Arranca el combate especial (o la oleada siguiente) en la misma sala del acontecimiento. */
+export function startEventFight(run: RunState): GameEvent[] {
+  const spec = eventFightWave(run);
+  if (!spec) return [];
+  run.kind = spec.kind;
+  run.omen = null;
+  run.ambush = false;
+  run.event = null;
+  const { state, events } = createCombat({ ...buildFight(run), deploy: true });
+  run.combat = state;
+  run.phase = 'combat';
+  run.stamp++;
+  return events;
 }
 
 /** Presagio, retos, pacto y calor de la forja sobre un enemigo del combate. */
@@ -1416,6 +1492,8 @@ export function resolveNode(run: RunState, node: NodeKind): NodeKind {
 /** En el mapa sólo se revela lo que el grupo ha visitado, nunca se tira el dado desde la interfaz. */
 export function revealedMapKind(run:RunState,depth:number,index:number):NodeKind {
   const shown=run.map[depth]![index]!;
+  const early=expeditionNodeId(run.zone,depth,index);
+  if(run.mapV===1&&shown==='event'&&depth>run.step&&run.mapRevealed?.[early]&&run.mapResolved?.[early])return run.mapResolved[early]!;
   if(run.mapV!==1||shown!=='event'||run.trail[depth]!==index||depth>run.step||
     (depth===run.step&&(run.phase==='map'||run.event?.interlude)))return shown;
   const id=expeditionNodeId(run.zone,depth,index);
@@ -1432,11 +1510,14 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const chain=shown==='event'?reservedChain(run,nodeId):undefined;
   // Una reserva válida precede tanto al dado normal como a los interludios históricos.
   // Si faltan definición o participantes, no se paga ni se sustituye arbitrariamente.
-  if(chain&&(!continuationReady(chain)||run.mapResolved?.[nodeId]||
-    run.mapUnknownEvents?.[nodeId]||!run.heroes.some(h=>h.hp>0&&Object.hasOwn(chain.accepted,h.owner)))){
+  // Provisional seguro: una continuación sin participantes vivos se pierde y la sala se resuelve con normalidad,
+  // sin recompensas adicionales ni repetir tiradas, para que la expedición nunca quede bloqueada.
+  if(chain&&continuationReady(chain)&&!run.mapResolved?.[nodeId]&&!run.heroes.some(h=>h.hp>0&&Object.hasOwn(chain.accepted,h.owner)))chain.status='lost';
+  if(chain&&chain.status==='active'&&(!continuationReady(chain)||run.mapResolved?.[nodeId]||
+    run.mapUnknownEvents?.[nodeId])){
     run.note='El encuentro no está disponible en este momento.';return [];
   }
-  const followId = chain?undefined:nextCatacombEvent(run);
+  const followId = chain?.status==='active'?undefined:nextCatacombEvent(run);
   if (followId) {
     run.catacombFollow!.shift();
     run.eventsSeen.push(followId);
@@ -1449,12 +1530,12 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const unseenCatacomb = catacombEvents(run) ? CATACOMB_STARTERS.filter((id) => !run.eventsSeen.includes(id)) : [];
   const firstCatacomb = run.mapV!==1 && shown === 'event' && unseenCatacomb.length === CATACOMB_STARTERS.length && catacombEvents(run);
   const node = run.mapV===1&&shown==='event'
-    ? ((run.mapResolved??={})[nodeId]??=chain?'event':resolveNode(run,shown))
+    ? ((run.mapResolved??={})[nodeId]??=chain?.status==='active'?'event':resolveNode(run,shown))
     : firstCatacomb ? 'event' : resolveNode(run, shown);
   // Una sola tirada de rareza objetivo por acontecimiento, con el mismo RNG de expedición.
   // Los eventos vigentes no tienen rareza oficial: sólo el futuro catálogo consumirá esta selección.
   const unknownEvent=run.mapV===1&&shown==='event'&&(node==='event'||node==='vault')
-    ? ((run.mapUnknownEvents??={})[nodeId]??={rarity:chain?.rarity??resolveEventRarity(run)}) : undefined;
+    ? ((run.mapUnknownEvents??={})[nodeId]??={rarity:chain?.status==='active'?chain.rarity:resolveEventRarity(run)}) : undefined;
   for(const h of run.heroes) if(h.relicV===1) {
     if(shown==='event'){if(h.relics.includes('C46'))h.gold+=3;if(h.relics.includes('C50'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,2));}
     if(node==='rest'&&h.relics.includes('C25'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,4));
@@ -1467,7 +1548,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   run.offers = {};
   run.note = '';
   run.stamp++;
-  if(chain){
+  if(chain?.status==='active'){
     unknownEvent!.eventId=chain.continuation;
     run.eventsSeen.push(chain.continuation);
     run.event=openEvent(run,chain.continuation);run.phase='event';
@@ -1622,9 +1703,9 @@ export function leaveNode(run: RunState): void {
     const relic = !!run.event?.id.startsWith('reliquia_');
     const interlude = run.event?.interlude;
     const narrative=narrativeEvent(run.event?.id);
-    if(run.mapV===1&&run.event?.v2&&narrative){
+    if(run.mapV===1&&run.event?.v2&&narrative&&run.event.id!==EVENT_WAVE_ID){
       // No se pierde el recibo una vez que la instancia activa deja de existir.
-      if((narrative.mode==='individual'||narrative.mode==='group')&&run.event.v2.participants.some(p=>!p.receipt?.continued))return;
+      if((narrative.mode==='individual'||narrative.mode==='group'||narrative.mode==='mixed')&&run.event.v2.participants.some(p=>!p.receipt?.continued))return;
       const id=expeditionNodeId(run.zone,run.step,run.trail[run.step]??run.at);
       const details=(run.mapUnknownEvents??={})[id]??={eventId:run.event.id};
       (run.mapUnknownEvents!)[id]=details;
@@ -1633,10 +1714,57 @@ export function leaveNode(run: RunState): void {
     }
     run.shop = null;
     delete run.merchant;
+    // VS.MAP.02.08: la decisión lanzó un combate en esta misma sala; la sala se completa al terminarlo.
+    if (run.event?.id === EVENT_WAVE_ID) {
+      const go = run.event.v2?.winner === 'seguir';
+      run.event = null;
+      if (go && run.eventFight) { run.eventFight.wave++; startEventFight(run); return; }
+      delete run.eventFight;
+    } else if (run.eventFight && run.eventFight.wave === 0 && !run.combat) { startEventFight(run); return; }
     run.event = null;
     if (!relic && !interlude) {completeMapNode(run);run.step++;}
     run.phase = 'map';
   }
+}
+
+/** Decisión tras cada oleada superada de EVR.013 (acontecimiento interno, no sorteable). */
+export const EVENT_WAVE_ID = 'EVR.013.W';
+
+/**
+ * Victoria en un combate especial: vida y consumibles se conservan, sin curación gratuita ni recompensas normales.
+ * Cada héroe participante recibe la recompensa personal indicada. Con oleadas pendientes, el grupo decide si sigue.
+ */
+function finishEventFight(run: RunState): void {
+  const c = run.combat!, f = run.eventFight!, wave = eventFightWave(run)!;
+  const loot: FightReport['loot'] = [];
+  for (const h of run.heroes) {
+    const u = c.units.find((x) => x.owner === h.owner && x.summoner === undefined);
+    if (u) for (const sp of u.spells) if (sp.charges !== undefined) h.bag2[sp.id] = Math.max(0, sp.charges);
+    const max = heroMaxHp(h);
+    h.hp = !u || u.hp <= 0 ? Math.ceil(max * 0.3) : Math.min(max, u.hp);
+    for (const t of settleEventFx(run, h, u?.evUsed ?? [], 0)) loot.push({ owner: h.owner, icon: '', name: t, text: 'Acontecimiento' });
+    if (!f.owners.includes(h.owner)) continue;
+    const ctx = { notes: [] as string[], src: f.source };
+    applyAll(run, h, wave.rewards, ctx);
+    for (const t of ctx.notes) loot.push({ owner: h.owner, icon: '', name: t, text: 'Recompensa del combate especial' });
+  }
+  run.stamp++;
+  run.report = { stamp: run.stamp, kind: run.kind, turns: c.round, gold: 0, loot, items: [], damage: [] };
+  run.combat = null;
+  run.fight++;
+  run.zoneFight++;
+  const more = (f.spec.waves?.length ?? 0) > f.wave;
+  if (more) {
+    run.event = openEvent(run, EVENT_WAVE_ID);
+    run.phase = 'event';
+    run.note = `Oleada ${f.wave + 1} superada.`;
+    return;
+  }
+  delete run.eventFight;
+  completeMapNode(run);
+  run.step++;
+  run.phase = 'map';
+  run.note = 'El combate termina. Cada superviviente recoge su recompensa.';
 }
 
 export const eventDef = (run: RunState): import('../content/zona1/events').EventDef|undefined => {
@@ -1729,7 +1857,8 @@ export function finishFight(run: RunState): void {
   const c = run.combat;
   if (!c?.over) return;
   if (run.arena) { run.phase = c.over === 'win' ? 'won' : 'lost'; run.note = `Gana el equipo de ${c.over === 'win' ? run.arena.nameA : run.arena.nameB}.`; return; }
-  if (c.over === 'lose') { closeChains(run); run.phase = 'lost'; return; }
+  if (c.over === 'lose') { closeChains(run); delete run.eventFight; run.phase = 'lost'; return; }
+  if (run.eventFight && !run.eventFight.spec.normal) { finishEventFight(run); return; }
   if (c.units.some((u) => u.name.startsWith('Némesis: '))) run.flags.push('nemesis');
   // ×1.2 en combates normales y de élite: con zonas más cortas hay menos combates (y menos oro) hasta el jefe
   const gold = Math.round((25 + run.fight * 8 + (run.kind === 'elite' ? 20 : run.kind === 'boss' ? 40 : 0)) * (run.kind === 'boss' ? 1 : 1.2) * (run.mods.includes('codicia') ? 2 : 1) * (run.omen === 'oro' ? 2 : 1) * (run.mods.includes('pobreza') ? 0.5 : 1) * (run.pact === 'avaricia' ? 2 : 1) * (run.mods.includes('ecos_inestables') ? (run.kind === 'combat' ? 0.7 : 1.5) : 1) * (run.flags.includes('g4_sangre') ? 1.5 : 1) * (paceOf(run).map ? COMPACT.goldMul : 1));
@@ -1804,6 +1933,7 @@ export function finishFight(run: RunState): void {
       }else if(run.kind==='elite')queueRelicOffer(run,h,'elite');
     }
     h.gold += gold;
+    for (const t of settleEventFx(run, h, u?.evUsed ?? [], gold)) extra.push(`${h.name}: ${t}`);
     h.stats.maxGold = Math.max(h.stats.maxGold, h.gold);
     // Runas: solo las sueltan los enemigos con nombre, y entonces SIEMPRE. Un élite (o una emboscada), un jefe de zona
     // y el jefe final garantizan su oferta; un combate normal ya no deja ninguna (la tienda tampoco las vende).
@@ -1863,6 +1993,7 @@ export function finishFight(run: RunState): void {
   }
   run.omen = null;
   run.ambush = false;
+  delete run.eventFight;
   run.fight++;
   run.zoneFight++;
   run.step++;
@@ -2211,11 +2342,22 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
           if (!a.replace) return 'Tienes el máximo de habilidades: elige cuál sustituir';
           if (!learnedOf(h).includes(a.replace)) return 'Solo se pueden sustituir las habilidades aprendidas';
         }
-        applyLearnedSpell(h, o.id, a.replace);
+        if (o.swap && (!a.replace || !learnedOf(h).includes(a.replace))) return 'Elige el hechizo que sustituye';
+        const replaced = a.replace ? { id: a.replace, ups: h.ups[a.replace]?.length ?? 0 } : undefined;
+        if (o.swap && !skillsFull(h)) {
+          // Sustitución obligatoria con huecos libres: el total de hechizos permanece igual.
+          h.boons = h.boons.filter((b) => b !== a.replace); delete h.ups[a.replace!];
+          if (h.skillRunes) delete h.skillRunes[a.replace!];
+          h.boons.push(o.id);
+        } else applyLearnedSpell(h, o.id, a.replace);
+        h.bossOffer = null;
+        afterBossPick(run, h, o, replaced);
+        break;
       } else if (o.kind === 'spell') { if (!h.boons.includes(o.id)) h.boons.push(o.id); }
       else if (o.kind === 'gold') h.gold += o.amount;
       else h.hp = Math.min(heroMaxHp(h), h.hp + relicHealing(h,Math.ceil(heroMaxHp(h) * 0.5)));
       h.bossOffer = null;
+      afterBossPick(run, h, o);
       break;
     }
     case 'evolve': {

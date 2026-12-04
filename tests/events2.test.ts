@@ -8,6 +8,8 @@ import { readSnapshot } from '../src/game/snapshot';
 import type { Peer, Transport } from '../src/net/transport';
 import { allPaths } from '../src/game/map';
 import { expeditionNodeId, resolveUnknown, resolveEventRarity } from '../src/game/expeditionMap';
+import { isolateNarrativeCatalog } from './helpers';
+isolateNarrativeCatalog();
 
 function setup(id: string, owners = ['h']): RunState {
   const run = newRun('EVENTS', 19, owners.map((owner) => ({ owner, name: owner,

@@ -6,4 +6,4 @@ const version = `${sh('git rev-parse --short HEAD') || 'dev'} · ${new Date().to
 
 // base relativa: funciona en GitHub Pages sin importar el nombre del repo
 export default defineConfig({ base: './', define: { __BUILD__: JSON.stringify(version) },
-  build: { rollupOptions: { input: { index: 'index.html', eventPilot: 'art-evt-02-01.html', eventCatalog: 'art-evt-02-02.html' } } } });
+  build: { rollupOptions: { input: { index: 'index.html', eventPilot: 'art-evt-02-01.html', eventCatalog: 'art-evt-02-02.html', eventTester: 'eventos-prueba.html' } } } });

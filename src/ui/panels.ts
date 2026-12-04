@@ -277,7 +277,7 @@ export function shrineOptions(h: HeroSave): string {
  */
 export function swapPanel(h: HeroSave): string {
   const o = h.bossOffer?.[ui.swapPick];
-  if (!o || o.kind !== 'spell' || !skillsFull(h)) return '';
+  if (!o || o.kind !== 'spell' || (!skillsFull(h) && !o.swap)) return '';
   const nu = SPELLS[o.id]!, max = redesignOf(h)!.maxSkills;
   const rows = learnedOf(h).map((id) => {
     const d = SPELLS[id]!, r = replaceRunes(h, id, o.id);

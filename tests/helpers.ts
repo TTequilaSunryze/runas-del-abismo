@@ -82,3 +82,16 @@ export function bringBoss(s: CombatState): ReturnType<typeof current> {
   if (s.encounter) s.encounter.bossIn = true;
   return s.units.find((u) => u.rank === 'boss');
 }
+
+import { afterAll, beforeAll } from 'vitest';
+import { NARRATIVE_EVENTS } from '../src/content/narrativeEvents';
+/**
+ * VS.MAP.02.05–08: las pruebas de infraestructura de VS.MAP.02.03/04 se escribieron con el piloto como único
+ * acontecimiento. Las aísla del catálogo completo (sólo EVC.001 durante el archivo) y lo restaura al terminar.
+ */
+export function isolateNarrativeCatalog(): void {
+  const catalog = NARRATIVE_EVENTS as Record<string, unknown>;
+  const saved: Record<string, unknown> = {};
+  beforeAll(() => { for (const id of Object.keys(catalog)) if (id !== 'EVC.001') { saved[id] = catalog[id]; delete catalog[id]; } });
+  afterAll(() => { for (const [id, e] of Object.entries(saved)) catalog[id] = e; });
+}

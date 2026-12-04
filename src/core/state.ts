@@ -163,6 +163,9 @@ export interface AshEnemy {
 }
 
 export interface Unit {
+  /** VS.MAP.02.08: disparadores de acontecimientos ya usados en este combate y acumulaciones (ver eventMechanics). */
+  evUsed?: string[];
+  evStacks?: number;
   /** VS.REL.02: inventario personal y contadores serializables. */
   relics?: string[];
   relicKills?: number;

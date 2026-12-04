@@ -568,7 +568,7 @@ document.addEventListener('click', (e) => {
     case 'bossreward': {
       const h = s?.run ? mine(s.run) : undefined, o = h?.bossOffer?.[Number(id)];
       // Fase 4.0: con el máximo de habilidades, primero se elige cuál sustituir (o se cancela)
-      if (h && o?.kind === 'spell' && skillsFull(h)) { ui.swapPick = Number(id); ui.rerender(); break; }
+      if (h && o?.kind === 'spell' && (skillsFull(h) || o.swap)) { ui.swapPick = Number(id); ui.rerender(); break; }
       if (o && !el.closest('.reward-chamber')) ui.got = gotFromBoss(o);
       s?.act({ a: 'bossreward', idx: Number(id) });
       break;

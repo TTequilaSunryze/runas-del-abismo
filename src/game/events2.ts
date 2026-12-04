@@ -1,19 +1,20 @@
 import { CONSUMABLES } from '../content/boons';
 import { CATACOMB_EVENTS, catacombEvents } from '../content/zona1/redesignedEvents';
 import { clear, giveKey, hasMark, mark } from '../content/branching';
-import { EVENT_PILOTS, type Event2Def, type EventCost, type PersonalEffect, type SharedOption } from '../content/eventPilots';
+import { EVENT_PILOTS, type Event2Def, type EventCost, type PersonalEffect, type PersonalOption, type SharedOption } from '../content/eventPilots';
 import { boon, healPct } from '../content/zona1/events';
 import { NARRATIVE_EVENTS, narrativeEvent } from '../content/narrativeEvents';
-import { rand, pick } from '../core/rng';
+import { pick } from '../core/rng';
 import type { EventRarity } from './expeditionMap';
 import type { GroupEvent, HeroSave, RunState } from './run';
 import { acceptChain, activeContinuation, canAcceptChain, chainCanAppear, isChainContinuation } from './narrativeChains';
+import { applyAll, applyFx, applyPick, fxProblem, hasMark as heroHasMark, pickCandidates, pickProblem, rollWeighted, type FxCtx } from './eventEffects';
 
 export interface NarrativeReceipt {
   id:string;
   outcome:string;
   sceneCue?:string;
-  consequences: {kind:'hp'|'gold'|'escofinas'|'boon'|'item'; amount:number; stat?:string; item?:string}[];
+  consequences: {kind:'hp'|'gold'|'escofinas'|'boon'|'item'|'note'; amount:number; stat?:string; item?:string; text?:string}[];
   continued?:true;
 }
 interface Participant {
@@ -24,6 +25,8 @@ interface Participant {
   paid?: number;
   result?: string;
   receipt?:NarrativeReceipt;
+  /** VS.MAP.02.08: selector integrado pendiente tras el clic inicial (no permite cambiar de decisión). */
+  picking?: { chosen: string[] };
 }
 
 export interface Event2State {
@@ -35,7 +38,7 @@ export interface Event2State {
   narrativeResolved?: true;
 }
 
-export type EventDecision = { a: 'event2'; instance: string; op: 'choose' | 'vote' | 'pay' | 'pass' | 'continue'; option: string };
+export type EventDecision = { a: 'event2'; instance: string; op: 'choose' | 'vote' | 'pay' | 'pass' | 'continue' | 'pick'; option: string };
 
 function definition(run: RunState, id: string): Event2Def | undefined {
   const narrative=narrativeEvent(id);
@@ -47,7 +50,7 @@ function definition(run: RunState, id: string): Event2Def | undefined {
 /** La rareza del nodo ya está tirada. Sin candidatos compatibles, se conserva el catálogo anterior. */
 export function selectNarrativeEvent(run:RunState,rarity:EventRarity|undefined):string|undefined {
   if(run.mapV!==1||!run.eventV||run.arena||!rarity)return;
-  const eligible=Object.values(NARRATIVE_EVENTS).filter(e=>e.zone===run.zone&&e.rarity===rarity&&!run.eventsSeen.includes(e.id)&&(!e.requires||e.requires(run))&&chainCanAppear(run,e.id));
+  const eligible=Object.values(NARRATIVE_EVENTS).filter(e=>!e.internal&&e.zone===run.zone&&e.rarity===rarity&&!run.eventsSeen.includes(e.id)&&(!e.requires||e.requires(run))&&chainCanAppear(run,e.id));
   return eligible.length>1?pick(run,eligible).id:eligible[0]?.id;
 }
 
@@ -72,6 +75,12 @@ export function activeEvent2(run: RunState): { event: GroupEvent; state: Event2S
 
 function sharedProblem(run: RunState, option: SharedOption): string | undefined {
   const rule = option.requires;
+  // Las consecuencias con coste (escofinas, oro) exigen que todos los participantes puedan pagarlas.
+  const cur=run.event?.v2;
+  if(option.party&&cur)for(const p of cur.participants){
+    const h=run.heroes.find(x=>x.owner===p.owner);
+    if(h&&fxProblem(run,h,option.party))return 'Esta decisión no está disponible';
+  }
   if (rule && !hasMark(run, rule.mark) && !run.flags.includes(rule.orFlag)) return rule.need;
   const state=run.event?.v2;
   if(option.startsChain&&(!state?.participants[0]||!canAcceptChain(run,run.event!.id,option.startsChain,'group',state.participants[0].owner)))return 'Esta decisión no está disponible';
@@ -103,19 +112,35 @@ function pay(hero: HeroSave, cost: EventCost): number {
   return amount;
 }
 
-function applyPersonal(hero: HeroSave, effect: PersonalEffect): void {
-  if (effect.kind === 'heal') healPct(hero, effect.fraction);
-  else if (effect.kind === 'gold') hero.gold += effect.amount;
-  else if (effect.kind === 'escofinas') hero.escofinas=(hero.escofinas??0)+effect.amount;
-  else boon(hero, effect.stat, effect.amount);
+function applyPersonal(run: RunState, hero: HeroSave, effect: PersonalEffect, ctx?: FxCtx): void {
+  // Los catálogos históricos conservan su curación con reliquias y su bonificación directa.
+  if (!ctx && effect.kind === 'heal') healPct(hero, effect.fraction);
+  else if (!ctx && effect.kind === 'gold') hero.gold += effect.amount;
+  else if (!ctx && effect.kind === 'escofinas') hero.escofinas=(hero.escofinas??0)+effect.amount;
+  else if (!ctx && effect.kind === 'boon') boon(hero, effect.stat, effect.amount);
+  else applyFx(run, hero, effect, ctx ?? { notes: [], src: run.event?.id ?? '' });
 }
 
 /** Presentación segura: el navegador sólo renderiza texto y disponibilidad, no el motivo ni los efectos. */
 export function narrativeControls(run:RunState,owner:string) {
   if(!narrativeEvent(run.event?.id))return [];
-  return eventControls(run,owner).map(o=>({id:o.id,label:o.label,disabled:!!o.reason}));
+  const p=activeEvent2(run)?.state.participants.find(x=>x.owner===owner);
+  if(p?.picking)return [];
+  // La operación sólo se expone en la fase de aportes, donde «aportar» y «no participar» comparten opción.
+  return eventControls(run,owner).map(o=>({id:o.op==='pass'?`${o.id}:pass`:o.id,label:o.label,disabled:!!o.reason,...(o.op==='pay'||o.op==='pass'?{op:o.op}:{})}));
+}
+/** Selector integrado pendiente del jugador: candidatos visibles (sin efectos ni probabilidades). */
+export function narrativePick(run:RunState,owner:string) {
+  const active=activeEvent2(run),p=active?.state.participants.find(x=>x.owner===owner),hero=run.heroes.find(h=>h.owner===owner);
+  if(!active||!p?.picking||!hero||p.receipt)return;
+  const option=(active.def.options as readonly PersonalOption[]).find(o=>o.id===p.choice);
+  if(!option?.pick)return;
+  return {count:option.pick.count,chosen:p.picking.chosen,options:pickCandidates(hero,option.pick).map(c=>({...c,disabled:p.picking!.chosen.includes(c.id)}))};
 }
 
+function notesOf(ctx:FxCtx):NarrativeReceipt['consequences'] {
+  return ctx.notes.map(text=>({kind:'note' as const,amount:0,text}));
+}
 function consequenceSnapshot(hero:HeroSave) {
   return {hp:hero.hp,gold:hero.gold,escofinas:hero.escofinas??0,boon:{...hero.boon},bag:{...hero.bag2}};
 }
@@ -144,7 +169,7 @@ function applyShared(run: RunState, option: SharedOption): void {
       case 'mark': mark(run, effect.key); break;
       case 'clear': clear(run, effect.key); break;
       case 'party':
-        for (const hero of run.heroes) if (hero.hp > 0&&(!chain||Object.hasOwn(chain.accepted,hero.owner))) applyPersonal(hero, effect.effect);
+        for (const hero of run.heroes) if (hero.hp > 0&&(!chain||Object.hasOwn(chain.accepted,hero.owner))) applyPersonal(run, hero, effect.effect);
         break;
     }
   }
@@ -162,7 +187,9 @@ export function eventControls(run: RunState, owner: string) {
     return def.options.map((option) => ({
       ...option, op: 'choose' as const, reason: unavailable || (def.mode === 'protagonist' && state.protagonist !== owner ? 'Decide el protagonista' :
         p?.choice ? 'Ya elegiste' : hero && option.classes && !option.classes.ids.includes(hero.cls) ? option.classes.need :
-        hero && (option.problem?.(run, hero) || costProblem(hero, option.cost) ||
+        hero && option.needMark && !heroHasMark(hero, option.needMark) ? 'Requisito' :
+        hero && (option.problem?.(run, hero) || costProblem(hero, option.cost) || fxProblem(run, hero, [...(option.base ?? []), ...(option.outcomes ? [] : option.effects ?? [])]) ||
+          (option.pick && pickProblem(hero, option.pick, option.pick.transform)) ||
           (option.startsChain&&(!canAcceptChain(run,active.event.id,option.startsChain,def.mode,owner)?'Esta decisión no está disponible':undefined)))), selected: p?.choice === option.id,
     }));
   }
@@ -185,6 +212,28 @@ export function eventControls(run: RunState, owner: string) {
   }));
 }
 
+/** Resuelve la decisión personal de un participante (efectos, variante aleatoria, selector y recibo). */
+function resolvePersonal(run: RunState, active: NonNullable<ReturnType<typeof activeEvent2>>, participant: Participant, hero: HeroSave, control: ReturnType<typeof eventControls>[number] & PersonalOption, picked?: string[]): void {
+  const narrative=narrativeEvent(active.event.id);
+  const before=narrative?consequenceSnapshot(hero):undefined;
+  const ctx:FxCtx={notes:[],src:active.event.id,...(picked?{picked}:{})};
+  if (control.cost) participant.paid = pay(hero, control.cost);
+  if(control.pick&&picked)applyPick(run,hero,control.pick,picked,ctx,control.pick.transform);
+  for(const effect of control.base??[])applyPersonal(run,hero,effect,ctx);
+  const outcomes=control.outcomes;
+  const outcome=outcomes?.length?rollWeighted(run,outcomes):undefined;
+  const deserved=!!control.marked&&(heroHasMark(hero,'altruista')||heroHasMark(hero,'respeto'));
+  for (const effect of (deserved?control.marked!.effects:outcome?outcome.effects:control.effects) ?? []) applyPersonal(run, hero, effect, narrative?ctx:undefined);
+  participant.choice = control.id;
+  participant.result = (deserved?control.marked!.result:undefined)??outcome?.result??control.apply?.(run, hero)??control.result;
+  delete participant.picking;
+  if(narrative&&before) {
+    const sceneCue=outcome?.sceneCue??control.sceneCue;
+    participant.receipt={id:`${active.state.instance}:${participant.owner}`,outcome:outcome?.id??control.id,consequences:[...appliedConsequences(hero,before),...notesOf(ctx)],...(sceneCue?{sceneCue}:{})};
+    if(control.startsChain&&active.def.mode==='individual')acceptChain(run,active.event.id,control.startsChain,'individual',participant.owner,control.id,participant.result,participant.receipt);
+  }
+}
+
 export function decideEvent(run: RunState, owner: string, action: EventDecision): string | null {
   const active = activeEvent2(run);
   if (!active || active.event.result || action.instance !== active.state.instance) return 'El encuentro ya no está disponible';
@@ -195,6 +244,16 @@ export function decideEvent(run: RunState, owner: string, action: EventDecision)
     if(!narrative||!participant?.receipt||participant.receipt.continued||action.option!==participant.receipt.id)return 'La decisión ya no está disponible';
     participant.receipt.continued=true;return null;
   }
+  if(action.op==='pick'){
+    // Selector integrado: la decisión ya está fijada; sólo se completa la selección, sin repetir tiradas.
+    const choice=participant?.picking&&!participant.receipt?(active.def.options as readonly PersonalOption[]).find(o=>o.id===participant.choice):undefined;
+    if(!choice?.pick||!hero||!participant?.picking)return 'Esta decisión no está disponible';
+    if(!pickCandidates(hero,choice.pick).some(c=>c.id===action.option)||participant.picking.chosen.includes(action.option))return 'Esta decisión no está disponible';
+    participant.picking.chosen.push(action.option);
+    if(participant.picking.chosen.length>=choice.pick.count)
+      resolvePersonal(run,active,participant,hero,{...choice,op:'choose' as const,reason:undefined,selected:true},[...participant.picking.chosen]);
+    return null;
+  }
   const control = eventControls(run, owner).find((x) => x.id === action.option && x.op === action.op);
   if (!control || !participant || !hero) return 'Decisión no válida';
   if (control.reason) return narrative?'Esta decisión no está disponible':control.reason;
@@ -204,22 +263,9 @@ export function decideEvent(run: RunState, owner: string, action: EventDecision)
     participant.paid = pay(hero, control.cost);
     participant.contribution = 'pay';
   } else {
-    const before=narrative?consequenceSnapshot(hero):undefined;
-    if (control.cost) participant.paid = pay(hero, control.cost);
-    const outcomes='outcomes' in control?control.outcomes:undefined;
-    let outcome=outcomes?.[0];
-    if(outcomes&&outcomes.length>1){
-      let r=rand(run)*outcomes.reduce((sum,o)=>sum+o.weight,0);
-      outcome=outcomes.find(o=>(r-=o.weight)<0)??outcomes.at(-1);
-    }
-    for (const effect of (outcome?outcome.effects:control.effects) ?? []) applyPersonal(hero, effect);
-    participant.choice = control.id;
-    participant.result = outcome?.result??control.apply?.(run, hero)??control.result;
-    if(narrative&&before) {
-      const sceneCue=outcome?.sceneCue??('sceneCue' in control?control.sceneCue:undefined);
-      participant.receipt={id:`${active.state.instance}:${owner}`,outcome:outcome?.id??control.id,consequences:appliedConsequences(hero,before),...(sceneCue?{sceneCue}:{})};
-      if(control.startsChain&&active.def.mode==='individual')acceptChain(run,active.event.id,control.startsChain,'individual',owner,control.id,participant.result,participant.receipt);
-    }
+    const personal=control as typeof control & PersonalOption;
+    if(narrative&&personal.pick){participant.choice=control.id;participant.picking={chosen:[]};return null;}
+    resolvePersonal(run,active,participant,hero,personal);
   }
   return null;
 }
@@ -232,9 +278,10 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
   const narrative=narrativeEvent(event.id);
   const waiting = state.participants.filter((p) => present.includes(p.owner));
   const finish = (result: string): true => { event.result = result; return true; };
+  const shared=narrative&&(def.mode==='group'||def.mode==='mixed');
   // Sólo los encuentros grupales narrativos usan esta segunda fase de lectura;
   // los eventos históricos conservan su votación y cierre originales.
-  if(narrative&&def.mode==='group'&&state.narrativeResolved){
+  if(shared&&state.narrativeResolved){
     if(state.participants.some(p=>!p.receipt?.continued))return false;
     return finish('El grupo continúa su expedición.');
   }
@@ -255,14 +302,15 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
     return true;
   }
   const options: SharedOption[] = def.options.filter((o) => !sharedProblem(run, o));
-  const before= narrative&&def.mode==='group'?new Map(run.heroes.map(h=>[h.owner,consequenceSnapshot(h)])):undefined;
+  const before= shared?new Map(run.heroes.map(h=>[h.owner,consequenceSnapshot(h)])):undefined;
+  const ctxs=new Map(state.participants.map(p=>[p.owner,{notes:[],src:event.id} as FxCtx]));
   function finishGroup(result:string,option?:SharedOption):true {
     if(!before)return finish(result);
     state.narrativeResolved=true;
     for(const p of state.participants){
       const h=run.heroes.find(hero=>hero.owner===p.owner),snapshot=before.get(p.owner);
       p.result=result;
-      p.receipt={id:`${state.instance}:${p.owner}`,outcome:option?.id??'sin-decision',consequences:h&&snapshot?appliedConsequences(h,snapshot):[]};
+      p.receipt={id:`${state.instance}:${p.owner}`,outcome:option?.id??'sin-decision',consequences:h&&snapshot?[...appliedConsequences(h,snapshot),...notesOf(ctxs.get(p.owner)!)]:[]};
       if(option?.startsChain)acceptChain(run,event.id,option.startsChain,'group',p.owner,option.id,result,p.receipt);
     }
     return true;
@@ -275,15 +323,34 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
     const tied = options.filter((o) => count(o.id) === max);
     const hostVote = state.participants.find((p) => p.owner === host)?.vote;
     state.winner = (tied.find((o) => o.id === hostVote) ?? tied[0]!).id;
-    if (options.find((o) => o.id === state.winner)?.contribution) return true;
+    // Con un único participante, el sacrificio voluntario usa su adaptación individual (sin fase de aportes).
+    const won=options.find((o) => o.id === state.winner);
+    if (won?.contribution && !(won.solo && state.participants.length===1)) return true;
   }
-  const option = options.find((o) => o.id === state.winner);
+  const option: SharedOption | undefined = options.find((o) => o.id === state.winner) ?? (def.options as readonly SharedOption[]).find((o) => o.id === state.winner);
   if (!option) return finishGroup('La opción elegida ya no está disponible.');
-  if (option.contribution) {
+  const solo=!!option.solo&&state.participants.length===1;
+  if (option.contribution&&!solo) {
     const paid = state.participants.some((p) => p.contribution === 'pay');
     if (!force && !(option.contribution.single && paid) && waiting.some((p) => !p.contribution)) return false;
-    if (!paid) return finish('Nadie aceptó el coste. El trato queda sin efecto.');
+    if (!paid) return shared?finishGroup('Nadie da un paso al frente. El sello sigue esperando su tributo.'):finish('Nadie aceptó el coste. El trato queda sin efecto.');
   }
   applyShared(run, option);
+  const chain=activeContinuation(run,event.id);
+  const heroes=state.participants.map(p=>run.heroes.find(h=>h.owner===p.owner)).filter((h):h is HeroSave=>!!h&&h.hp>0&&(!chain||Object.hasOwn(chain.accepted,h.owner)));
+  // Tirada colectiva única: todos comparten la misma variante, con consecuencias personales.
+  const outcome=option.outcomes?.length?rollWeighted(run,option.outcomes):undefined;
+  const volunteers=new Set(state.participants.filter(p=>p.contribution==='pay').map(p=>p.owner));
+  for(const h of heroes){
+    const ctx=ctxs.get(h.owner)!;
+    if(solo){applyAll(run,h,option.solo!.party,ctx);continue;}
+    applyAll(run,h,option.party,ctx);
+    applyAll(run,h,outcome?.party,ctx);
+    if(option.variant&&chain)applyAll(run,h,option.variant[chain.accepted[h.owner]?.decision??''],ctx);
+    if(option.volunteer)applyAll(run,h,volunteers.has(h.owner)?option.volunteer.fx:option.volunteer.others,ctx);
+  }
+  const fight=outcome?.fight??option.fight;
+  if(fight&&shared)run.eventFight={source:event.id,spec:fight,wave:0,owners:heroes.map(h=>h.owner)};
+  if(shared)return finishGroup((solo?option.solo!.result:undefined)??outcome?.result??option.apply?.(run)??option.result,option);
   return finishGroup(`${option.label}. ${option.apply?.(run) ?? option.result}`,option);
 }

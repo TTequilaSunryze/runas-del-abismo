@@ -1,10 +1,10 @@
 import type { RunState, HeroSave } from '../game/run';
 import type { ClassId } from '../core/state';
-import type { StatKey } from '../core/items/items';
+import type { Fx, FightSpec, MarkKey, PickSpec } from '../game/eventEffects';
+import type { Rarity2 } from '../core/runes2';
 
-export type PersonalEffect = { kind: 'heal'; fraction: number } | { kind: 'gold'; amount: number }
-  | { kind:'escofinas'; amount:number }
-  | { kind: 'boon'; stat: StatKey; amount: number };
+/** VS.MAP.02.08: vocabulario común de consecuencias (incluye curación, oro, escofinas y atributos históricos). */
+export type PersonalEffect = Fx;
 export type GroupEffect = { kind: 'ambush' | 'secret' }
   | { kind: 'mark' | 'clear'; key: string }
   | { kind: 'party'; effect: PersonalEffect };
@@ -32,6 +32,16 @@ export interface PersonalOption extends Option {
   sceneCue?: string;
   /** Variantes narrativas ponderadas; si existen, sustituyen los efectos y texto base. */
   outcomes?: readonly {id:string;weight:number;result:string;effects?:readonly PersonalEffect[];sceneCue?:string}[];
+  /** VS.MAP.02.08: consecuencias fijas que se aplican siempre, antes de la variante (costes, por ejemplo). */
+  base?: readonly PersonalEffect[];
+  /** Selector integrado tras el clic: qué se entrega o transforma (`transform`: rareza de la runa resultante). */
+  pick?: PickSpec & { transform?: Rarity2 };
+  /** Requiere una acción previa registrada internamente (altruista o respetuosa). */
+  needMark?: MarkKey;
+  /** Desenlace alternativo si el héroe realizó antes una acción altruista o respetuosa (sin karma visible). */
+  marked?: { result: string; effects: readonly Fx[] };
+  /** EVR.005.B: consecuencias según la variante aceptada al iniciar la historia. */
+  variant?: Readonly<Record<string, readonly Fx[]>>;
 }
 
 export interface SharedOption extends Option {
@@ -40,6 +50,18 @@ export interface SharedOption extends Option {
   contribution?: { label: string; cost: EventCost; single?: true };
   problem?: (run: RunState) => string | undefined;
   apply?: (run: RunState) => string | void;
+  /** VS.MAP.02.08: consecuencias personales para cada participante (se comprueban en todos antes de votar). */
+  party?: readonly Fx[];
+  /** Tirada colectiva única con sus propias consecuencias personales. */
+  outcomes?: readonly { id: string; weight: number; result: string; party?: readonly Fx[]; fight?: FightSpec }[];
+  /** Combate especial voluntario en la misma sala. */
+  fight?: FightSpec;
+  /** Sacrificio voluntario: sólo quien lo acepta recibe `fx`; el resto, `others`. */
+  volunteer?: { fx: readonly Fx[]; others?: readonly Fx[] };
+  /** Adaptación para un único participante. */
+  solo?: { party: readonly Fx[]; result?: string };
+  /** Consecuencias según la variante aceptada al iniciar la historia (EVR.005.B). */
+  variant?: Readonly<Record<string, readonly Fx[]>>;
 }
 
 type OptionsByMode = { individual: PersonalOption; protagonist: PersonalOption; group: Omit<SharedOption, 'contribution'>; mixed: SharedOption };

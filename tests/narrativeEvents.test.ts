@@ -7,6 +7,8 @@ import {expeditionNodeId,resolveUnknown,resolveEventRarity,type EventRarity} fro
 import {chooseNode,eventDef,heroMaxHp,leaveNode,migrateRun,newRun,type RunState} from '../src/game/run';
 import {decideEvent,narrativeControls,selectNarrativeEvent,settleEvent2,type EventDecision} from '../src/game/events2';
 import {EVENT_SCENES} from '../src/render/eventScenes';
+import { isolateNarrativeCatalog } from './helpers';
+isolateNarrativeCatalog();
 
 const clone=(r:RunState):RunState=>JSON.parse(JSON.stringify(r));
 function seedFor(rarity:EventRarity):number {
