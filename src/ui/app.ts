@@ -54,7 +54,7 @@ import { installIcons } from './gameicons';
 import { installDragDrop } from './dragdrop';
 import { merchantExpand, merchantTab } from './merchantview';
 import { endScreen, eventScreen, homeScreen, lobbyScreen, mapScreen, residentModal, roomScreen, shopScreen } from './screens';
-import { disposeNarrativeEvent, selectNarrativeOption } from './narrativeEvent';
+import { disposeNarrativeEvent, chooseNarrativeOption } from './narrativeEvent';
 import { narrativeEvent } from '../content/narrativeEvents';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -441,9 +441,12 @@ document.addEventListener('click', (e) => {
     case 'resolve': s?.resolve(); break;
     case 'skip': s?.skipTurn(); break;
     case 'pick': s?.act({ a: 'pick', idx: Number(id) }); break;
-    case 'narrativepick': if(s?.run)selectNarrativeOption(s.run,id);break;
+    case 'narrativepick': if(s?.run)chooseNarrativeOption(s.run,id,el.dataset.instance??'');break;
     case 'event2': {
       const op = el.dataset.op;
+      // Un doble clic sobre una elección puede coincidir geométricamente con Continuar tras el recibo.
+      // La segunda pulsación no debe saltar la lectura del desenlace.
+      if(op==='continue'&&e.detail>1&&el.closest('.narrative-event'))break;
       if (op === 'choose' || op === 'vote' || op === 'pay' || op === 'pass' || op === 'continue') {
         s?.act({ a: 'event2', instance: el.dataset.instance ?? '', op, option: id });
       }

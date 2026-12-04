@@ -1,4 +1,14 @@
-/* ART.EVT.01: el máster y sus animaciones son los de ART.EVT.02.01, sin retocar sus píxeles. */
+/* ART.EVT.01.2 · composición sin recuadro; Lora sólo para la narrativa y decisiones. */
+@font-face {
+  font-family: 'Lora'; font-style: normal; font-weight: 400 500; font-display: swap;
+  src: url('/ui/fonts/lora-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Lora'; font-style: normal; font-weight: 400 500; font-display: swap;
+  src: url('/ui/fonts/lora-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
 html:has(#app.narrative-mode), body:has(#app.narrative-mode) { overflow: hidden; background: #0b0a10; }
 body:has(#app.narrative-mode) #archnotes { display:none; }
 #app.narrative-mode { padding: 0; max-width: none; min-height: 100vh; }
@@ -6,46 +16,46 @@ body:has(#app.narrative-mode) #archnotes { display:none; }
   width: min(100vw,177.7778vh); height: min(100vh,56.25vw);
   position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
   overflow: hidden; isolation: isolate; z-index: 18; background: #15121c;
-  color: #f0dfc0; font-family: 'RDA Cuerpo','Pixelify Portada',monospace;
+  color: #f0dfc0; font-family: 'Lora',serif;
   --ev-unit: min(1vw,1.777778vh);
 }
 .narrative-scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; background-size: 100% 100%; }
 .narrative-hud {
   position: absolute; z-index: 1; display: flex; align-items: center; justify-content: flex-end;
-  gap: calc(var(--ev-unit) * 1.4); top: 2%; right: 3%; padding: 5px 12px;
-  background: #15121cc7; border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 11px stretch;
-  font-size: calc(var(--ev-unit) * 1.55); line-height: 1.15;
+  gap: calc(var(--ev-unit) * 1.2); top: 3.5%; right: 5%; padding: 0;
+  background: none; border: 0; border-image: none; text-shadow: 0 1px 3px #0e0b12;
+  font: 500 calc(var(--ev-unit) * 1.08)/1.2 'Lora',serif;
 }
 .narrative-hud span { display: flex; align-items: center; gap: .35em; }
-.narrative-hud img { width: calc(var(--ev-unit) * 2); height: calc(var(--ev-unit) * 2); image-rendering: pixelated; object-fit: contain; }
+.narrative-hud img { width: calc(var(--ev-unit) * 1.3); height: calc(var(--ev-unit) * 1.3); image-rendering: pixelated; object-fit: contain; }
 #app .narrative-panel {
-  position: absolute; top: 9%; right: 3%; bottom: 4%; width: 43.5%; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: center; gap: calc(var(--ev-unit) * .68);
-  padding: calc(var(--ev-unit) * 1.4) calc(var(--ev-unit) * 1.8);
-  background: #15121cbd; border: 0;
-  border-image: url('/ui/art-ui-02-1/marco-secundario.png') 11 / 22px stretch;
+  position: absolute; top: 10%; right: 6%; bottom: 5%; width: 39.5%; overflow: visible;
+  display: flex; flex-direction: column; justify-content: center; gap: calc(var(--ev-unit) * .95);
+  padding: 0; background: none; border: 0; border-image: none;
 }
-#app .narrative-panel h1 { margin: 0; text-align: center; font: 700 calc(var(--ev-unit) * 3.15)/1.07 'Pixelify Portada',monospace; color: #f4d296; letter-spacing: 0; text-shadow: 0 2px #15121c; }
-.narrative-divider { height: calc(var(--ev-unit) * 1.0); flex-shrink: 0; background: url('/ui/recompensas-hechizos/separador.png') center / auto 100% no-repeat; image-rendering: pixelated; border-bottom: 1px solid #795532; }
-#app .narrative-copy { margin: 0 0 calc(var(--ev-unit) * .6); font-size: calc(var(--ev-unit) * 1.87); line-height: 1.2; color: #f0dfc0; text-align: left; }
-.narrative-options { display:flex; flex-direction:column; gap: calc(var(--ev-unit) * .48); }
+#app .narrative-panel h1 { margin: 0; text-align: left; font: 700 calc(var(--ev-unit) * 2.85)/1.12 'Pixelify Portada',monospace; color: #f4d296; letter-spacing: 0; text-shadow: 0 2px #15121c; }
+.narrative-divider { height: 1px; flex-shrink: 0; background: #d4a45e55; }
+#app .narrative-copy { margin: 0 0 calc(var(--ev-unit) * 1.2); font: 400 calc(var(--ev-unit) * 1.58)/1.52 'Lora',serif; color: #f0e5d1; text-align: left; text-shadow: 0 1px 3px #09070e; }
+.narrative-options { display:flex; flex-direction:column; gap: calc(var(--ev-unit) * .35); margin-left: calc(var(--ev-unit) * -.9); }
 #app .narrative-event button {
-  border: 0; border-radius: 0; box-shadow: none; filter: none; transition: none;
-  padding: calc(var(--ev-unit) * .65) calc(var(--ev-unit) * 1.1); width: 100%;
-  min-height: calc(var(--ev-unit) * 3.25);
-  font: 700 calc(var(--ev-unit) * 1.73)/1.12 'Pixelify Portada',monospace; color: #f0dfc0;
-  text-shadow: 0 2px #15121c; background: #25202b;
-  border-image: url('/ui/art-ui-02-1/secundario-normal.png') 3 6 fill / 6px 12px repeat stretch;
+  position: relative; border: 0; border-left: 2px solid transparent; border-radius: 0; box-shadow: none; filter: none;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+  padding: calc(var(--ev-unit) * .65) calc(var(--ev-unit) * 1.0) calc(var(--ev-unit) * .65) calc(var(--ev-unit) * 2.65);
+  width: 100%; min-height: calc(var(--ev-unit) * 3.25); text-align: left;
+  font: 500 calc(var(--ev-unit) * 1.55)/1.25 'Lora',serif; color: #f0dfc0;
+  text-shadow: 0 1px 3px #100d15; background: transparent; border-image: none;
 }
-#app .narrative-event button:not(:disabled):hover { border-image-source:url('/ui/art-ui-02-1/secundario-hover.png'); }
-#app .narrative-event button[aria-pressed=true] { border-image-source:url('/ui/art-ui-02-1/secundario-selected.png'); outline: 2px solid #d4a45e; color: #ffdfa3; }
-#app .narrative-event button:focus-visible { outline: 2px solid #fff2ca; outline-offset: 2px; }
-#app .narrative-event button:disabled { border-image-source:url('/ui/art-ui-02-1/secundario-disabled.png'); color:#a59b90; cursor:default; opacity:.85; }
-#app .narrative-event .narrative-confirm { margin-top: calc(var(--ev-unit) * .5); border-image-source:url('/ui/art-ui-02-1/principal-normal.png'); }
-#app .narrative-event .narrative-confirm:not(:disabled):hover { border-image-source:url('/ui/art-ui-02-1/principal-hover.png'); }
-#app .narrative-event .narrative-confirm:disabled { border-image-source:url('/ui/art-ui-02-1/principal-disabled.png'); }
-.narrative-receipt { text-align:center; border-block: 1px solid #795532; padding: calc(var(--ev-unit) * .8); }
-#app .narrative-receipt h2 { font: 700 calc(var(--ev-unit) * 1.8)/1.2 'Pixelify Portada',monospace; color:#d4a45e; }
-.narrative-receipt p,.narrative-wait { font-size:calc(var(--ev-unit) * 1.85); line-height: 1.2; }
+#app .narrative-event button::before { content:''; position:absolute; left:calc(var(--ev-unit) * 1.2); top:50%; width:calc(var(--ev-unit) * .35); height:calc(var(--ev-unit) * .35); border:1px solid currentColor; transform:translateY(-50%) rotate(45deg); }
+#app .narrative-event button:not(:disabled):is(:hover,:focus-visible) { background: #d4a45e19; border-left-color: #d4a45e; color: #f4d296; }
+#app .narrative-event button:not(:disabled):is(:hover,:focus-visible)::before { background: currentColor; }
+#app .narrative-event button:focus-visible { outline: 1px solid #d4a45e; outline-offset: 2px; }
+#app .narrative-event button:disabled { color:#b0a596; cursor:default; opacity:.58; }
+#app .narrative-event .narrative-continue { margin-left: calc(var(--ev-unit) * -.9); margin-top: calc(var(--ev-unit) * .5); color:#f4d296; }
+.narrative-receipt { text-align:left; border-block: 1px solid #d4a45e55; padding: calc(var(--ev-unit) * .8) 0; }
+#app .narrative-receipt h2 { font: 700 calc(var(--ev-unit) * 1.75)/1.2 'Pixelify Portada',monospace; color:#d4a45e; }
+.narrative-receipt p,.narrative-wait { font: 400 calc(var(--ev-unit) * 1.58)/1.4 'Lora',serif; text-shadow: 0 1px 3px #09070e; }
+.narrative-status { min-height: calc(var(--ev-unit) * 2.2); margin: 0; color:#d4b995; font: 400 calc(var(--ev-unit) * 1.15)/1.3 'Lora',serif; }
+.narrative-panel h1:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { #app .narrative-event button { transition:none; } }
 .narrative-receipt .positive { color:#b8e4ae; }
 .narrative-receipt .negative { color:#f3988f; }
