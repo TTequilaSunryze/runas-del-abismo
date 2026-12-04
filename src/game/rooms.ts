@@ -6,6 +6,7 @@ import { pick, rand } from '../core/rng';
 import { schoolOf } from '../core/tuning';
 import { UPGRADES } from '../core/upgrades';
 import { giveReward, healOf, heroMaxHp, upgradeChoices, zoneOf, type HeroSave, type RunState } from './run';
+import { relicHealing } from './relicLoot';
 
 export type RoomState =
   // Solo para leer snapshots anteriores a la retirada del altar.
@@ -34,7 +35,7 @@ export function enterRoom(run: RunState, kind: Exclude<RoomState['kind'], 'altar
   else if (kind === 'shrine') {
     run.room = { kind, zone: run.zone };
     // Santuario agrietado: una bendición menos, pero cura al entrar
-    if (run.mods.includes('agrietado')) for (const h of run.heroes) if (h.hp > 0) h.hp = Math.min(heroMaxHp(h), h.hp + Math.ceil(heroMaxHp(h) * 0.2));
+    if (run.mods.includes('agrietado')) for (const h of run.heroes) if (h.hp > 0) h.hp = Math.min(heroMaxHp(h), h.hp + relicHealing(h,Math.ceil(heroMaxHp(h) * 0.2)));
   }
   else if (kind === 'blessing') run.room = { kind, zone: run.zone };
   else run.room = { kind: 'rest', zone: run.zone, picks: {}, lines: [] };
@@ -78,7 +79,7 @@ export function roomAction(run: RunState, h: HeroSave, a: RoomOp): string | null
       r.picks[h.owner] = a.idx;
       if (o.id === 'rest') {
         const max = heroMaxHp(h), before = h.hp;
-        h.hp = Math.min(max, h.hp + Math.ceil(max * restHeal(run, h)));
+        h.hp = Math.min(max, h.hp + relicHealing(h,Math.ceil(max * restHeal(run, h))));
         r.lines.push(`${h.name} descansa junto al fuego: +${h.hp - before} de vida.`);
       } else {
         h.escofinas = (h.escofinas ?? 0) + 2;
@@ -168,6 +169,9 @@ function openChest(run: RunState): void {
   if (r?.kind !== 'chest') return;
   r.opened = true;
   r.lines = [];
+  for (const h of run.heroes) if(h.relicV===1&&h.relics.includes('C45')) {
+    h.gold+=10;r.lines.push(`${h.name}: +10 de oro por Llave oxidada.`);
+  }
   if (rand(run) < CHEST_CURSE_CHANCE) {
     const c = pick(run, CURSES);
     r.cursed = c.id;

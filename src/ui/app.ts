@@ -487,6 +487,9 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'r2skip': if (id === ui.r2key) s?.act({ a: 'rune', op: 'skip', offer: id }); break;
+    case 'relictake': s?.act({a:'relic',op:'take',key:el.dataset.offer??'',id});break;
+    case 'relicreroll': s?.act({a:'relic',op:'reroll',key:id});break;
+    case 'runereroll': s?.act({a:'rune-reroll',key:id});break;
     case 'rune': {
       // gestión de runas: elegir de una oferta, equipar, sustituir, quitar, intercambiar o soltar
       const op = el.dataset.op ?? '', n = Number(id), slot = el.dataset.slot !== undefined ? Number(el.dataset.slot) : undefined;

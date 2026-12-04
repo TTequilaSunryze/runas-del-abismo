@@ -6,6 +6,9 @@ import { runeOfferRow2 } from './runes2';
 import { EVOLUTIONS_PER_RUN } from '../core/evolutions';
 import { CLASSES } from '../core/classes/classes';
 import { RELIC_EVENTS } from '../content/relics';
+import { RELIC_CATALOG } from '../core/relicCatalog';
+import { relicOfferKey } from '../game/relicLoot';
+import { offerKey2 } from '../game/runes2Loot';
 import { initialRunePending, pendingOf, type RunState } from '../game/run';
 import { mine, ui } from './ctx';
 import { iconUrl } from './gameicons';
@@ -79,7 +82,19 @@ export function mountRewardChamber(run:RunState):void {
   const ownStash=!!h&&(run.stash??[]).some(it=>!it.owner||it.owner===h.owner);
   const groupStatus=()=>run.heroes.filter(x=>x.owner!==h?.owner).map(x=>`${x.name}: ${pendingOf(run,x).length?'eligiendo':'elección resuelta'}`).join(' · ');
   const origin=run.room?.kind==='shrine'?'Santuario':run.room?.kind==='blessing'?'Sala de recompensas':postCombat?report?.kind==='boss'?'Jefe':report?.kind==='elite'?'Élite':'Victoria':'Expedición';
-  if(kind==='rune'&&h){
+  if(kind==='relic'&&h){
+    const o=h.relicOffers![0]!,key=relicOfferKey(o,h.relicOffers!.length);
+    title='Reliquia personal';subtitle=o.source==='start'?'Inicio de expedición':origin;
+    cards=o.ids.flatMap(id=>{
+      const r=RELIC_CATALOG[id];if(!r)return [];
+      const card=bindCard({id:r.id,name:r.name,variant:'relic',category:{common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity],art:asset(r.art),artNative:64,description:r.text,detail:r.provisional?'Icono provisional · Universal':'Universal',actionLabel:'Obtener'},'relictake',r.id);
+      card.dataset.relicRarity=r.rarity;
+      card.querySelector<HTMLButtonElement>('.mc-action')!.dataset.offer=key;return [card];
+    });
+    if(h.relics.includes('R39')&&h.relicProgress?.relicRerollZone!==run.zone)footerControls.push(control('Renovar oferta','relicreroll',false,key));
+    status=groupStatus()||'Elige una reliquia personal. Permanecerá activa durante toda la expedición.';
+    if(o.exhausted.length)status+=' Catálogo de rareza agotado: no se ha sustituido esa opción.';
+  }else if(kind==='rune'&&h){
     const source=markup(runeOfferRow2(run,false));
     const section=source.querySelector<HTMLElement>('.r2artoffer'); if(!section)return;
     title=section.querySelector('h2')?.textContent??'Recompensa rúnica'; subtitle=section.querySelector('header p')?.textContent??origin;
@@ -88,6 +103,7 @@ export function mountRewardChamber(run:RunState):void {
     if(footer)for(const button of footer.querySelectorAll<HTMLButtonElement>('button')){button.classList.add('rs-button');footerControls.push(button);}
     if(choices)cards=Array.from(choices.children) as HTMLElement[];
     else {section.querySelector('header')?.remove();footer?.remove();cards=[section];}
+    if(choices&&h.relicV===1&&h.relics.includes('C49')&&h.runeOffers![0]!.src!=='shop'&&h.relicProgress?.runeRerollZone!==run.zone)footerControls.push(control('Renovar oferta','runereroll',false,offerKey2(h.runeOffers![0]!,h.runeOffers!.length)));
     status=groupStatus()||'Elige una runa o su destino. Los cambios se aplican al confirmar el engarce.';
   }else if(kind==='spell'&&h){
     title='Recompensa de hechizos';subtitle=`${origin} · ${CLASSES[h.cls].name}`;

@@ -31,6 +31,7 @@ function enterNode(run: RunState, kind: string): boolean {
   const l = run.map.findIndex((row) => row.includes(kind as never));
   if (l < 0) return false;
   run.step = l; run.at = -1; run.phase = 'map';
+  for(const h of run.heroes)h.relicOffers=[];
   chooseNode(run, run.map[l]!.indexOf(kind as never));
   return true;
 }
@@ -78,6 +79,7 @@ describe('expediciones nuevas sin equipamiento', () => {
     }
     // lo demás sigue funcionando (con la runa inicial ya elegida)
     run.heroes[0]!.runeOffers = [];
+    run.heroes[0]!.relicOffers = [];
     expect(metaAction(run, 'h', { a: 'ready' })).toBeNull();
   });
 });

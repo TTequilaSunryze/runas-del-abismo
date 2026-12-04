@@ -36,7 +36,7 @@ export const ui = {
   /** registro del grupo (dura toda la expedición) */
   glog: [] as LogEntry[],
   /** pestaña del panel lateral */
-  tab: 'equipo' as 'equipo' | 'hechizos' | 'runas' | 'grupo',
+  tab: 'equipo' as 'equipo' | 'hechizos' | 'runas' | 'reliquias' | 'grupo',
   /** runa seleccionada en la pestaña de runas: "eq:0" o "bag:1" */
   selRune: '',
   /** Sistema Rúnico 2.0: opción elegida de la oferta (−1 = ninguna), habilidad en comparación y oferta a la que pertenecen */

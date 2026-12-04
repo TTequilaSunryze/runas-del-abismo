@@ -23,6 +23,7 @@ import { itemIcon, spellIcon, spellTip } from './icons';
 import { NODE_ART, iconUrl } from './gameicons';
 import { rangeText, spellRows, spellSummary } from './spellicons';
 import { masterCard } from './masterCard';
+import { RELIC_CATALOG } from '../core/relicCatalog';
 import { spellMasterData } from './spellMasterCard';
 import { frontVolume } from './frontArt';
 
@@ -120,6 +121,15 @@ function spellsTab(h: HeroSave): string {
   <div class="spells">${all.map((sp) => { const d = spellOf(unit, sp.id) ?? tuned(SPELLS[sp.id]!, { ups: h.ups[sp.id] }); const ups = (h.ups[sp.id] ?? []).map((u) => UPGRADES[u]?.icon ?? '').join('');
     return `<div class="srow" ${tip(spellTip(d))}>${spellIcon(d)}<span class="grow">${esc(d.name)} ${ups}</span></div>`; }).join('')}</div>`;
 }
+/** Inventario pasivo personal: no hay ranuras ni acciones de intercambio. */
+function relicsTab(h:HeroSave):string {
+  const cards=h.relics.flatMap(id=>{
+    const r=RELIC_CATALOG[id];if(!r)return [];
+    const rare={common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity];
+    return [`<div class="lootcard ${r.rarity==='legendary'?'r3':r.rarity==='rare'?'r2':'r1'}"><div class="row"><div class="cell big"><img class="parch" width="48" height="48" src="${import.meta.env.BASE_URL+r.art}" alt=""></div><div class="grow"><b>${esc(r.name)}</b><div class="sm dim">${rare}${r.provisional?' · Icono provisional':''}</div></div></div><div class="sm">${esc(r.text)}</div>${id==='L02'?`<div class="sm good">Acumulación: +${2*(h.relicProgress?.kills??0)} daño</div>`:''}</div>`];
+  });
+  return `<div class="lbl">Reliquias personales · ${cards.length}</div><div class="sm dim">Activas durante esta expedición.</div>${h.relicExhausted?.length?'<div class="sm dim">Alguna rareza se ha agotado; sin recompensa alternativa.</div>':''}${cards.join('')||'<div class="sm dim">Todavía no tienes reliquias.</div>'}`;
+}
 
 /** Indicador de almas del Carcelero (cuentan en toda la partida). */
 export function soulsHtml(h: HeroSave): string {
@@ -139,10 +149,10 @@ function groupTab(run: RunState): string {
 export function sidePanel(run: RunState, selling = false): string {
   const h = mine(run);
   // Fase 2.0: sin equipamiento no hay pestaña de equipo (la ficha abre en hechizos)
-  const tabs = ([['equipo', '🎒 Equipo'], ['hechizos', '✨ Hechizos'], ['runas', '✧ Runas'], ['grupo', '👥 Grupo']] as Array<[typeof ui.tab, string]>).filter(([id]) => id !== 'equipo' || !gearless(run));
+  const tabs = ([['equipo', '🎒 Equipo'], ['hechizos', '✨ Hechizos'], ['runas', '✧ Runas'], ['reliquias','Reliquias'], ['grupo', '👥 Grupo']] as Array<[typeof ui.tab, string]>).filter(([id]) => (id !== 'equipo' || !gearless(run))&&(id!=='reliquias'||h?.relicV===1));
   const tab = h ? (ui.tab === 'equipo' && gearless(run) ? 'hechizos' : ui.tab) : 'grupo';
   return `<aside class="side"><div class="tabs">${tabs.map(([id, name]) => `<button class="${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'}>${name}</button>`).join('')}<button class="sq sideclose" data-act="side" ${tip('Cerrar')}>✕</button></div>
-  <div class="tabbody">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : gearTab(run, h, selling)}</div></aside>`;
+  <div class="tabbody">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : tab==='reliquias'?relicsTab(h):gearTab(run, h, selling)}</div></aside>`;
 }
 
 /** Iconos del borde derecho: abren el equipo, los hechizos o el grupo como panel por encima del juego. */
@@ -355,8 +365,9 @@ export function boonRow(run: RunState): string {
 }
 
 /** Todo lo que el jugador tiene pendiente de elegir. */
-export function modernRewardKind(run: RunState): 'rune' | 'evolution' | 'spell' | undefined {
+export function modernRewardKind(run: RunState): 'rune' | 'evolution' | 'spell' | 'relic' | undefined {
   const h=mine(run);
+  if(h?.relicOffers?.length)return 'relic';
   if (h?.runeOffers?.length) return h.runeOffers[0]?.sys===2?'rune':undefined;
   if (h?.boonOffer) return undefined;
   if (h?.evoOffer?.length) return 'evolution';

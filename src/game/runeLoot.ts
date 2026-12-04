@@ -3,6 +3,7 @@
 import { pick, rand, shuffle, type RngBox } from '../core/rng';
 import { RUNES, RUNE_LIST, RUNE_RESERVE, RUNE_SLOTS, cleanRunes, equipProblem, type RuneDef, type RuneRarity } from '../core/runes';
 import { RELIC_REFUND, RELIC_TO_RUNE } from '../core/runeCatalog';
+import { RELIC_CATALOG } from '../core/relicCatalog';
 import { RUNES2 } from '../core/runes2';
 
 /**
@@ -31,10 +32,13 @@ export interface RuneOffer {
   /** Sistema Rúnico 2.0: las opciones son runas de habilidad (core/runes2.ts) */
   sys?: 2;
   nonce?: number;
+  /** Conserva el mínimo original si la oferta puede renovarse por una reliquia. */
+  min?: 'rare'|'legendary';
 }
 
 /** Lo que necesita un héroe para llevar runas (subconjunto de HeroSave). */
 export interface RuneHolder {
+  relicV?: 1;
   runes?: string[];
   runeBag?: string[];
   runeOffers?: RuneOffer[];
@@ -220,10 +224,16 @@ export function migrateRunes(h: RuneHolder): boolean {
   if (h.runeBag) { const b = cleanRunes(h.runeBag, RUNE_RESERVE); if (b.length !== h.runeBag.length) { h.runeBag = b; changed = true; } }
   if (h.runeOffers !== undefined) {
     // las ofertas del Sistema Rúnico 2.0 se validan contra su propio catálogo (nunca se pierden por no estar en el antiguo)
-    const ok = Array.isArray(h.runeOffers) ? h.runeOffers.filter((o) => o && Array.isArray(o.runes)).map((o) => (o.sys === 2 ? { src: o.src, runes: o.runes.filter((id) => !!RUNES2[id]), sys: 2 as const, ...(Number.isFinite(o.nonce) ? { nonce: o.nonce } : {}) } : { src: o.src, runes: o.runes.filter((id) => !!RUNES[id]) })).filter((o) => o.runes.length) : [];
+    const ok = Array.isArray(h.runeOffers) ? h.runeOffers.filter((o) => o && Array.isArray(o.runes)).map((o) => (o.sys === 2 ? { src: o.src, runes: o.runes.filter((id) => !!RUNES2[id]), sys: 2 as const, ...(Number.isFinite(o.nonce) ? { nonce: o.nonce } : {}),...(o.min==='rare'||o.min==='legendary'?{min:o.min}:{}) } : { src: o.src, runes: o.runes.filter((id) => !!RUNES[id]) })).filter((o) => o.runes.length) : [];
     if (JSON.stringify(ok) !== JSON.stringify(h.runeOffers)) { h.runeOffers = ok; changed = true; }
   }
-  if (h.relics?.length) {
+  // El ID del catálogo nuevo es inequívoco incluso si un guardado intermedio carece del marcador.
+  if(h.relicV!==1&&h.relics?.some(id=>RELIC_CATALOG[id])){h.relicV=1;changed=true;}
+  if(h.relicV===1&&Array.isArray(h.relics)){
+    const unique=[...new Set(h.relics)];
+    if(unique.length!==h.relics.length){h.relics=unique;changed=true;}
+  }
+  if (h.relicV!==1 && h.relics?.length) {
     for (const r of h.relics) {
       const rune = RELIC_TO_RUNE[r];
       if (rune && !place(h, rune)) continue;

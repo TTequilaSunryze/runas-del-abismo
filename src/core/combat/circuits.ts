@@ -26,6 +26,7 @@ import { HERO_DMG_MULT, type SpellDef } from '../classes/spells';
 import type { BoardMark, CombatState, GameEvent, Pos, RuneCastVisual, StatusKind, Unit } from '../state';
 import { key } from '../state';
 import { NEGATIVE_STATUSES } from '../statuses';
+import { relicSpellShield } from './relicEffects';
 import { alive, same } from './grid';
 import { marksOf, removeMark } from './marks';
 
@@ -76,7 +77,7 @@ export const maxNodes = (u: Pick<Unit, 'evolutions'>): number => (hasEvo(u, EVO_
 
 /** Primitivas del motor que necesitan los efectos (las pasa engine.ts para no crear dependencias circulares). */
 export interface CircuitCtx {
-  hurt: (s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts?: { pierce?: boolean; armorFlat?: number }) => number;
+  hurt: (s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts?: { pierce?: boolean; armorFlat?: number; relicDirect?: boolean }) => number;
   addStatus: (u: Unit, kind: StatusKind, turns: number, stacks: number, ev: GameEvent[]) => void;
   stepToward: (s: CombatState, t: Unit, to: Pos, ev: GameEvent[]) => void;
   /** versión efectiva de una habilidad de la unidad (runas incluidas) */
@@ -415,7 +416,7 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
     if (!alive(t) || s.over) return;
     res.shieldBefore.set(t.id, res.shieldBefore.get(t.id) ?? t.shield);
     const index = ev.length, at = visual && { ...t.pos };
-    const got = ctx.hurt(s, t, raw, ev, def.id, opts);
+    const got = ctx.hurt(s, t, raw, ev, def.id, {...opts,relicDirect:!echo});
     if (visual && at && capture) captureRuneResults(visual, ev, index, at, s, echo);
     res.got.set(t.id, (res.got.get(t.id) ?? 0) + got);
     if (!alive(t) && !res.killed.includes(t)) res.killed.push(t);
@@ -479,13 +480,13 @@ export function castCircuit(s: CombatState, u: Unit, def: SpellDef, at: Pos, ctx
       if (sp === 'a2bastion') {
         const index = ev.length;
         if (def.cleanseOne) cleanseOne(t, ev);
-        giveShield(t, CIRCUIT.bastionNet + bonus, ev);
+        giveShield(t, relicSpellShield(u,t,CIRCUIT.bastionNet + bonus), ev);
         markBastionShield(def, u, t, CIRCUIT.bastionNet + bonus);
         if (visual) captureRuneResults(visual, ev, index, { ...t.pos }, s);
       }
       else {
         const index = ev.length;
-        giveShield(t, CIRCUIT.citadelShield + bonus, ev);
+        giveShield(t, relicSpellShield(u,t,CIRCUIT.citadelShield + bonus), ev);
         ctx.addStatus(t, 'brace', 2, CIRCUIT.citadelBrace, ev);
         if (visual) captureRuneResults(visual, ev, index, { ...t.pos }, s);
       }

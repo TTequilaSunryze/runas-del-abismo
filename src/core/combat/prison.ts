@@ -3,6 +3,7 @@ import { type CombatState, type GameEvent, type Pos, type PrisonEffect, type Sou
 import { captureRuneResults, heroDmg } from './circuits';
 import { alive, dist, same, unitAt } from './grid';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
+import { relicSpellShield,relicSpellHealing } from './relicEffects';
 
 export const SOULS: readonly SoulKind[] = ['vital','atormentada','protectora'];
 export const isSoul = (v: unknown): v is SoulKind => SOULS.some((kind) => kind === v);
@@ -162,8 +163,8 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
   if (d.id === 'k2_liberacion') {
     const effect = (t: Unit, scale: number): void => {
       const n = Math.round((SOUL_EFFECTS[picked] + (d.tacticMod ?? 0)) * scale);
-      if (picked === 'vital') ctx.heal(t,n,ev);
-      else if (picked === 'protectora') shield(t,n,ev,u);
+      if (picked === 'vital') ctx.heal(t,relicSpellHealing(t,n),ev);
+      else if (picked === 'protectora') shield(t,relicSpellShield(u,t,n),ev,u);
       else ctx.hit(s,u,t,heroDmg(n),d.id,ev,{direct:scale===1});
     };
     effect(target!,1);
@@ -193,7 +194,7 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
     for (const t of targets) {
       if (s.over) break;
       if (d.id === 'k2_redencion' && t.team === u.team) {
-        ctx.heal(t,8,ev);
+        ctx.heal(t,relicSpellHealing(t,8),ev);
         const status = cleansable.find((k) => t.statuses[k]);
         if (status) {
           delete t.statuses[status];
@@ -203,7 +204,7 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
       if (d.id === 'k2_guadana' && t.team !== u.team) ctx.hit(s,u,t,d.dmg?.[0] ?? 0,d.id,ev,{direct:true});
       if (d.id === 'k2_juicio') {
         const amount = (kind: SoulKind) => spent.filter((s) => s === kind).length;
-        if (t.team === u.team) { ctx.heal(t,JUDGMENT.vital*amount('vital'),ev); shield(t,JUDGMENT.protectora*amount('protectora'),ev,u); }
+        if (t.team === u.team) { ctx.heal(t,relicSpellHealing(t,JUDGMENT.vital*amount('vital')),ev); shield(t,relicSpellShield(u,t,JUDGMENT.protectora*amount('protectora')),ev,u); }
         else if (amount('atormentada')) ctx.hit(s,u,t,heroDmg(JUDGMENT.atormentada)*amount('atormentada'),d.id,ev,{direct:true});
       }
     }

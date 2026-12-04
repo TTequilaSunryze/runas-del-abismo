@@ -3,12 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLAYABLE } from '../src/core/classes/classes';
 import { makeHero } from '../src/core/classes/factory';
 import { SPELLS } from '../src/core/classes/spells';
-import { apCost, cast, castProblem, createCombat, spellOf } from '../src/core/combat/engine';
+import { apCost, cast, castProblem, createCombat, current, spellOf } from '../src/core/combat/engine';
+import { relicBattle } from '../src/core/combat/relicEffects';
 import { makeEnemy } from '../src/content/enemies';
 import { RUNE2_LIST, RUNES2, placeProblem, resolveSkill, runeProblem, spellTags, type Rune2Def } from '../src/core/runes2';
 import type { CombatState, ClassId, Unit } from '../src/core/state';
 import { availableNodes, chooseNode, heroSpec, initialRunePending, loadable, metaAction, newRun, runeSkills, runes2, giveReward, type HeroSave, type RunState } from '../src/game/run';
 import { makeOffer2, offerKey2, rejectGold } from '../src/game/runes2Loot';
+import { relicOfferKey } from '../src/game/relicLoot';
 import { Session } from '../src/game/session';
 import type { Peer, Transport } from '../src/net/transport';
 import { newRunClassic } from './helpers';
@@ -290,6 +292,10 @@ function openingChoice(h: HeroSave) {
   const spell = runeSkills(h).find((sk) => !placeProblem(R(opening.runes[0]!), sk.def, h.cls, undefined))!.id;
   return { a: 'rune', op: 'apply', idx: 0, spell, offer: offerKey2(opening, h.runeOffers!.length) } as const;
 }
+function openingRelic(h:HeroSave) {
+  const o=h.relicOffers![0]!;
+  return {a:'relic',op:'take',key:relicOfferKey(o,h.relicOffers!.length),id:o.ids[0]} as const;
+}
 
 it('la apertura en solitario ofrece runas comunes compatibles y bloquea el combate hasta engarzar una', () => {
   for (const cls of PLAYABLE) {
@@ -310,6 +316,8 @@ it('la apertura en solitario ofrece runas comunes compatibles y bloquea el comba
     expect(metaAction(run, hero.owner, action)).toBeNull();
     expect(metaAction(run, hero.owner, action)).toBeTruthy();
     expect(initialRunePending(run)).toEqual([]);
+    chooseNode(run,node);expect(run.combat).toBeNull();
+    expect(metaAction(run,hero.owner,openingRelic(hero))).toBeNull();
     chooseNode(run, node);
     expect(run.phase).toBe('combat');
   }
@@ -336,6 +344,27 @@ describe('cooperativo', () => {
   beforeEach(() => { vi.useFakeTimers(); const bus = new MemBus(); host = new Session(new MemT('h', bus), 'h', 'ROOM', true, 's'); cli = new Session(new MemT('c', bus), 'c', 'ROOM', false, 's'); });
   afterEach(() => { host.leave(); cli.leave(); vi.useRealTimers(); });
 
+  it('sincroniza el turno adicional de L18 y conserva su contador en la reconexión',()=>{
+    const r=newRun('ROOM',17,[P('zorro','h'),P('arquero','c')]);
+    r.heroes[0]!.relics=['L18'];
+    for(const h of r.heroes){h.runeOffers=[];h.relicOffers=[];}
+    const a=heroSpec(r.heroes[0]!,{x:0,y:0}),b=heroSpec(r.heroes[1]!,{x:0,y:1});
+    a.initiative=999;b.initiative=1;
+    const enemy=makeEnemy('esqueleto',{x:5,y:0});enemy.initiative=0;
+    const {state:c}=createCombat({seed:321,w:8,h:6,obstacles:[],units:[a,b,enemy]});
+    r.phase='combat';r.combat=c;
+    const unit=c.units[0]!;relicBattle(unit)!.normalTurns=5;unit.ap=0;unit.mp=0;
+    host.resume(r);host.act({a:'end'});
+    const own=current(host.run!.combat!)!;
+    expect(own.owner).toBe('h');expect(own.ap).toBe(own.maxAp);
+    expect(current(cli.run!.combat!)).toEqual(own);
+    host.resume(JSON.parse(JSON.stringify(host.run)) as RunState);
+    expect(current(cli.run!.combat!)?.relicBattle?.extraTurn).toBe(true);
+    host.act({a:'end'});
+    expect(current(cli.run!.combat!)?.owner).not.toBe('h');
+    expect(host.run!.combat).toEqual(cli.run!.combat);
+  });
+
   it('la apertura cooperativa espera a cada héroe y conserva su elección al reanudar', () => {
     host.resume(newRun('ROOM', 17, [P('zorro', 'h'), P('arquero', 'c')]));
     const opening = host.run!;
@@ -355,6 +384,13 @@ describe('cooperativo', () => {
     cli.act(guestChoice);
     expect(initialRunePending(host.run!)).toEqual([]);
     expect(host.run!.heroes.map((h) => h.runeOffers!.length)).toEqual([0, 0]);
+    const hostRelic=openingRelic(host.run!.heroes[0]!),guestRelic=openingRelic(cli.run!.heroes[1]!);
+    host.act(hostRelic);
+    expect(host.run!.heroes[0]!.relics).toEqual([hostRelic.id]);
+    host.resume(JSON.parse(JSON.stringify(host.run)) as RunState);
+    expect(cli.run!.heroes[0]!.relics).toEqual([hostRelic.id]);
+    cli.act(guestRelic);cli.act(guestRelic);
+    expect(host.run!.heroes[1]!.relics).toEqual([guestRelic.id]);
     const node = availableNodes(host.run!)[0]!;
     host.choose(node);
     cli.choose(node);

@@ -6,7 +6,8 @@
 //     el ojo siempre encuentre el precio y el botón en el mismo sitio.
 //  3. Expediciones con equipamiento (anteriores a la Fase 2.0): equipo y consumibles; el mercader no vende runas.
 //     Fase 2.0 (todas las nuevas): sin equipo; vende runas, una mejora de habilidad por jugador y los consumibles.
-import { POTION_HEAL, POTION_PRICE, gearless, heroMaxHp, type HeroSave, type RunState, type ShopSlot } from '../game/run';
+import { POTION_HEAL, POTION_PRICE, gearless, heroMaxHp,priceOf, type HeroSave, type RunState, type ShopSlot } from '../game/run';
+import { relicPrice } from '../game/relicLoot';
 import { RUNES } from '../core/runes';
 import { runeStone, runeTip } from './runes';
 import { RARITY2_CSS, RARITY2_NAME, RUNES2, SLOT_NAME2 } from '../core/runes2';
@@ -57,20 +58,20 @@ function runeCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
   const r2 = RUNES2[sl.rune!];
   if (r2) {
     const fits = !!h && runes2(h) && fitsSkills(h, runeSkills(h), r2);
-    const st2: BuyState = { sold: sl.sold, can: !sl.sold && fits && h!.gold >= sl.price, reason: !h ? 'Espectador' : !fits ? 'No encaja' : 'Sin oro' };
+    const st2: BuyState = { sold: sl.sold, can: !sl.sold && fits && h!.gold >= relicPrice(h,sl.price), reason: !h ? 'Espectador' : !fits ? 'No encaja' : 'Sin oro' };
     return `<article class="wcard ${RAR_CLASS[Math.min(3, Math.max(0, RARITY2_CSS[r2.rarity] - 1))]} ${sl.sold ? 'is-sold' : ''}">
     <header class="wcard-head"><span class="wcat" ${tip('<b>Runa de habilidad</b><div class="sm">Al comprarla eliges en qué habilidad engarzarla. Cada runa la compra un solo jugador.</div>')}>✧</span><h4 class="wname">${esc(r2.name)}</h4></header>
     <div class="wcard-art"><span class="wart-in">${rune2Stone(r2.id, 'tabindex="-1"', true)}</span></div>
     <div class="wrar">${esc(RARITY2_NAME[r2.rarity])} · ${esc(SLOT_NAME2[r2.slot])}</div>
     <ul class="wcard-stats"><li class="wstat wstat-wide">${esc(r2.text)}</li></ul>
-    ${cardFoot(sl.price, idx, h, st2)}
+    ${cardFoot(relicPrice(h,sl.price), idx, h, st2)}
     ${sl.sold ? '<div class="wseal">Agotado</div>' : ''}
   </article>`;
   }
   const r = RUNES[sl.rune!];
   if (!r) return '';
   const owned = !!h && ((h.runes ?? []).includes(r.id) || (h.runeBag ?? []).includes(r.id)) && !r.stackable;
-  const st: BuyState = { sold: sl.sold, can: !sl.sold && !!h && h.gold >= sl.price && !owned, reason: !h ? 'Espectador' : owned ? 'Ya la tienes' : 'Sin oro' };
+  const st: BuyState = { sold: sl.sold, can: !sl.sold && !!h && h.gold >= relicPrice(h,sl.price) && !owned, reason: !h ? 'Espectador' : owned ? 'Ya la tienes' : 'Sin oro' };
   return `<article class="wcard ${RAR_CLASS[Math.min(3, Math.max(0, r.rarity - 1))]} ${sl.sold ? 'is-sold' : ''}">
     <header class="wcard-head">
       <span class="wcat" ${tip('<b>Runa</b><div class="sm">Transforma tus habilidades. Al comprarla la eliges y la engarzas como cualquier otra runa. Cada runa la compra un solo jugador.</div>')}>✧</span>
@@ -79,7 +80,7 @@ function runeCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
     <div class="wcard-art" ${tip(runeTip(r))}><span class="wart-in">${runeStone(r.id, 'tabindex="-1"', true)}</span></div>
     <div class="wrar">Runa</div>
     <ul class="wcard-stats"><li class="wstat wstat-wide">${esc(r.text)}</li></ul>
-    ${cardFoot(sl.price, idx, h, st)}
+    ${cardFoot(relicPrice(h,sl.price), idx, h, st)}
     ${sl.sold ? '<div class="wseal">Agotado</div>' : ''}
   </article>`;
 }
@@ -87,7 +88,7 @@ function runeCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
 /** Fase 2.0: carta de la mejora de habilidad: cada jugador la compra una vez por visita y elige entre dos mejoras. */
 function upgradeCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
   const done = !!h && !!sl.boughtBy?.includes(h.owner), pending = !!h?.bossOffer;
-  const st: BuyState = { sold: false, can: !!h && !done && !pending && h.gold >= sl.price, reason: !h ? 'Espectador' : done ? 'Ya la compraste' : pending ? 'Tienes una elección pendiente' : 'Sin oro' };
+  const st: BuyState = { sold: false, can: !!h && !done && !pending && h.gold >= relicPrice(h,sl.price), reason: !h ? 'Espectador' : done ? 'Ya la compraste' : pending ? 'Tienes una elección pendiente' : 'Sin oro' };
   return `<article class="wcard wr2 is-consum">
     <header class="wcard-head">
       <span class="wcat" ${tip('<b>Mejora de habilidad</b><div class="sm">Eliges entre dos mejoras para tus habilidades equipadas. Dura toda la expedición. Una por jugador en cada visita.</div>')}>✨</span>
@@ -96,7 +97,7 @@ function upgradeCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string
     <div class="wcard-art"><img class="wshop-icon" src="${iconUrl('pergamino')}" alt=""></div>
     <div class="wrar">Servicio · una por jugador</div>
     <ul class="wcard-stats"><li class="wstat wstat-wide">Elige entre dos mejoras para tus habilidades equipadas.</li></ul>
-    ${cardFoot(sl.price, idx, h, st)}
+    ${cardFoot(relicPrice(h,sl.price), idx, h, st)}
   </article>`;
 }
 
@@ -154,8 +155,8 @@ function itemCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
   const r = it.rarity as Rarity;
   const st: BuyState = {
     sold: sl.sold,
-    can: !sl.sold && !!h && h.gold >= sl.price,
-    reason: !h ? 'Espectador' : h.gold < sl.price ? 'Sin oro' : 'Comprar',
+    can: !sl.sold && !!h && h.gold >= relicPrice(h,sl.price),
+    reason: !h ? 'Espectador' : h.gold < relicPrice(h,sl.price) ? 'Sin oro' : 'Comprar',
   };
   return `<article class="wcard ${RAR_CLASS[r]} ${sl.sold ? 'is-sold' : ''}">
     <header class="wcard-head">
@@ -167,7 +168,7 @@ function itemCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): string {
     <ul class="wcard-stats">${statBullets(it)}</ul>
     ${passive ? `<div class="wpassive" ${tip('<b>Pasiva</b><div class="sm">Actúa sola mientras lleves el objeto equipado: no gasta PA ni turno.</div>')}>★ ${esc(passive.text)}</div>` : ''}
     ${h ? compareBullets(it, h) : ''}
-    ${cardFoot(sl.price, idx, h, st)}
+    ${cardFoot(relicPrice(h,sl.price), idx, h, st)}
     ${sl.sold ? '<div class="wseal">Agotado</div>' : ''}
   </article>`;
 }
@@ -180,7 +181,7 @@ function consumableCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): str
   const full = have >= MAX_CONSUMABLE;
   const st: BuyState = {
     sold: false,
-    can: !!h && h.gold >= sl.price && !full,
+    can: !!h && h.gold >= relicPrice(h,sl.price) && !full,
     reason: !h ? 'Espectador' : full ? 'Llevas el máximo' : 'Sin oro',
   };
   return `<article class="wcard wr1 is-consum">
@@ -191,17 +192,18 @@ function consumableCard(sl: ShopSlot, idx: number, h: HeroSave | undefined): str
     <div class="wcard-art"><img class="wshop-icon" src="${iconUrl(d.id)}" alt=""></div>
     <div class="wrar">Consumible · llevas <b class="${full ? 'bad' : ''}">${have}/${MAX_CONSUMABLE}</b></div>
     <ul class="wcard-stats"><li class="wstat wstat-wide">${esc(d.text)}</li></ul>
-    ${cardFoot(sl.price, idx, h, st)}
+    ${cardFoot(relicPrice(h,sl.price), idx, h, st)}
   </article>`;
 }
 
 /** Carta fija de la poción: no es una ranura del catálogo, se bebe en el acto. */
-function potionCard(h: HeroSave | undefined): string {
+function potionCard(run:RunState,h: HeroSave | undefined): string {
   const max = h ? heroMaxHp(h) : 0;
   const full = !!h && h.hp >= max;
-  const poor = !!h && h.gold < POTION_PRICE;
+  const price=relicPrice(h,priceOf(run,POTION_PRICE));
+  const poor = !!h && h.gold < price;
   const can = !!h && !full && !poor;
-  const short = h ? POTION_PRICE - h.gold : POTION_PRICE;
+  const short = h ? price - h.gold : price;
   return `<article class="wcard wr0 is-potion">
     <header class="wcard-head">
       <span class="wcat" ${tip('<b>Servicio del mercader</b><div class="sm">Se bebe aquí mismo: no ocupa sitio en la mochila.</div>')}>🍷</span>
@@ -211,7 +213,7 @@ function potionCard(h: HeroSave | undefined): string {
     <div class="wrar">Servicio · se bebe al instante</div>
     <ul class="wcard-stats"><li class="wstat"><span class="wstat-n">Cura</span><b class="good">${Math.round(POTION_HEAL * 100)}% de tu vida máxima</b></li>${h ? `<li class="wstat"><span class="wstat-n">Ahora</span><b class="${full ? 'good' : 'bad'}">${h.hp}/${max}</b></li>` : ''}</ul>
     <div class="wcard-foot">
-      <span class="wprice ${poor ? 'is-poor' : 'is-ok'}" ${poor ? tip(`Te faltan <b>${short}</b> de oro.`) : ''}><i class="wcoin">◉</i><b>${POTION_PRICE}</b>${poor ? `<em class="wshort">−${short}</em>` : ''}</span>
+      <span class="wprice ${poor ? 'is-poor' : 'is-ok'}" ${poor ? tip(`Te faltan <b>${short}</b> de oro.`) : ''}><i class="wcoin">◉</i><b>${price}</b>${poor ? `<em class="wshort">−${short}</em>` : ''}</span>
       <button class="wbuy ${can ? 'pri' : ''}" data-act="potion" ${can ? '' : 'disabled'}>${full ? 'Vida al máximo' : poor ? 'Sin oro' : 'Beber'}</button>
     </div>
   </article>`;
@@ -254,7 +256,7 @@ export function shopWindow(run: RunState): string {
       <div class="wshelf-lbl">${noGear ? 'Runas' : 'Expositor'} <span class="dim">· ${left} de ${slots.filter(shelf).length} ${noGear ? 'runas' : 'piezas'} sin vender</span></div>
       <div class="wshelf">${gear}</div>
       <div class="wshelf-lbl">Suministros <span class="dim">· no se agotan</span></div>
-      <div class="wshelf">${consum}${potionCard(h)}</div>
+      <div class="wshelf">${consum}${potionCard(run,h)}</div>
     </div>
     <footer class="shopfoot">
       <span class="dim sm">${noGear ? 'Cada runa la compra un solo jugador; la mejora de habilidad, uno cada jugador. Lo que compres para elegir aparece aquí debajo.' : 'Cada pieza de equipo la compra un solo jugador. Para vender, elige un objeto de tu mochila (te dan un tercio de su precio).'}</span>

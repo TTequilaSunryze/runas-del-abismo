@@ -25,6 +25,7 @@ import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../state';
 import { key } from '../state';
 import { alive, isFree, same } from './grid';
 import { marksOf, removeMark } from './marks';
+import { relicSpellShield } from './relicEffects';
 
 /**
  * Parámetros de la Tejedora 2.0 (provisionales: aquí se equilibra todo). Los daños son los del diseño y se aplican en la
@@ -235,7 +236,7 @@ export function pulseSpawn(s: CombatState, u: Unit, def: SpellDef, at: Pos, ev: 
   // Órbita (runa): la esfera aparece junto a la Tejedora, del lado del objetivo, y le da escudo
   const cells = def.orbNear ? pulseCells(s, u, { x: u.pos.x + Math.sign(at.x - u.pos.x), y: u.pos.y + Math.sign(at.y - u.pos.y) }) : pulseCells(s, u, at);
   for (const p of cells.slice(0, def.orbTwin ? 2 : 1)) spawnOrb(s, u, p, turns, ev);
-  if (def.orbNear && cells.length) { u.shield += ASTRAL.orbitShield; ev.push({ t: 'shield', unit: u.id, amount: ASTRAL.orbitShield }); }
+  if (def.orbNear && cells.length) { const amount=relicSpellShield(u,u,ASTRAL.orbitShield);u.shield += amount; ev.push({ t: 'shield', unit: u.id, amount }); }
 }
 
 export interface AstralResult { handled: boolean; targets: Unit[]; killed: Unit[] }

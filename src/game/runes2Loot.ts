@@ -74,7 +74,7 @@ export function makeOffer2(box: RngBox, h: Pick<Rune2Holder, 'cls' | 'skillRunes
     out.push(r.id);
     pool = pool.filter((x) => x.id !== r.id);
   }
-  return { src, runes: out, sys: 2, nonce: box.rng };
+  return { src, runes: out, sys: 2, nonce: box.rng,...(opts.min==='rare'||opts.min==='legendary'?{min:opts.min}:{}) };
 }
 
 /** Acciones de runas del 2.0. */

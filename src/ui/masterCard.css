@@ -25,6 +25,9 @@
 .master-card[data-variant=rune-legendary] { --frame: url('/ui/art-ui-02-1/carta-legendaria.png'); --accent: #ffde8a; }
 .master-card[data-variant=evolution] { --frame: url('/ui/art-ui-02-1/carta-evolucion.png'); --accent: #a4d5dc; }
 .master-card[data-variant=relic] { --frame: url('/ui/art-ui-02-1/carta-narrativa.png'); }
+.master-card[data-variant=relic][data-relic-rarity=common] { --frame: url('/ui/art-ui-02-1/carta-comun.png'); --accent: #c6b7b2; }
+.master-card[data-variant=relic][data-relic-rarity=rare] { --frame: url('/ui/art-ui-02-1/carta-rara.png'); --accent: #a4d5dc; }
+.master-card[data-variant=relic][data-relic-rarity=legendary] { --frame: url('/ui/art-ui-02-1/carta-legendaria.png'); --accent: #ffde8a; }
 .master-card[data-variant=narrative] { --frame: url('/ui/art-ui-02-1/carta-panoramica.png'); }
 .mc-heading { text-align: center; display: grid; justify-items: center; gap: 4px; min-height: 72px; align-content: start; }
 .mc-category { color: var(--accent); margin: 0; font-size: 15px; }

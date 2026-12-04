@@ -11,7 +11,7 @@ function fixture(classes: HeroSave['cls'][] = ['arquero', 'zorro']) {
   run.links = [[[0]], [[0, 1]], [[0], [1]], [[0], [0]]];
   run.at = 0;
   run.step = 1;
-  for (const h of run.heroes) h.gold = 1000;
+  for (const h of run.heroes) { h.gold = 1000; h.relicOffers=[]; } // se simula la recompensa inicial ya resuelta
   chooseNode(run, 0);
   return run;
 }

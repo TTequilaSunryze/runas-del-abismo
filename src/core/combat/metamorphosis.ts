@@ -2,6 +2,7 @@ import type { SpellDef } from '../classes/spells';
 import { key, type CombatState, type GameEvent, type MetamorphosisState, type MutationRegion, type Pos, type Unit } from '../state';
 import { captureRuneResults, heroDmg } from './circuits';
 import { alive, dist, inBounds, isFree, same, unitAt } from './grid';
+import { relicSpellShield,relicSpellHealing,relicWalk,relicThreshold } from './relicEffects';
 
 export const MUTATIONS = {
   brazos: { name: 'Brazos', form: 'Garras abisales', cost: 6, hint: 'Los golpes alcanzan detrás del objetivo.', upgrade: 'Alcance cuerpo a cuerpo de hasta 2 casillas.' },
@@ -54,8 +55,10 @@ function shield(u: Unit, amount: number, ev: GameEvent[]): void {
 }
 
 function payLife(u: Unit, amount: number, ev: GameEvent[]): void {
+  const before=u.hp;
   u.hp -= amount;
   ev.push({ t: 'damage', unit: u.id, amount, absorbed: 0, crit: false, source: 'sacrificio voluntario' });
+  relicThreshold(u,before,ev);
 }
 
 function mutate(s: CombatState, u: Unit, def: SpellDef, region: MutationRegion, ev: GameEvent[]): void {
@@ -214,11 +217,11 @@ export function castMutation(s: CombatState, u: Unit, def: SpellDef, at: Pos, op
   const sp = def.special;
   if (sp === 'b2sacrifice') { mutate(s, u, def, opts.region!, ev); return; }
   if (sp === 'b2blood') { payLife(u, META.bloodCost, ev); stateOf(u).blood = true; return; }
-  if (sp === 'b2thorns') { shield(u, 8, ev); if (mutationLevel(u, 'torso')) stateOf(u).thorns = true; return; }
+  if (sp === 'b2thorns') { shield(u,relicSpellShield(u,u,8), ev); if (mutationLevel(u, 'torso')) stateOf(u).thorns = true; return; }
   if (sp === 'b2roar') {
     const n = provoke(s, u, ev);
     if (n) ev.push({ t: 'markAdd', kind: 'mutation-wave', at: { ...u.pos } });
-    if (mutationLevel(u, 'torso')) shield(u, Math.min(n * META.roarShield, META.roarCap), ev);
+    if (mutationLevel(u, 'torso')) shield(u,relicSpellShield(u,u,Math.min(n * META.roarShield, META.roarCap)), ev);
     return;
   }
 
@@ -226,7 +229,7 @@ export function castMutation(s: CombatState, u: Unit, def: SpellDef, at: Pos, op
   const raw = def.dmg?.[0] ?? 0;
   const charge = sp === 'b2charge' ? chargePlan(s, u, at) : null;
   const horizontal = u.pos.y === at.y;
-  if (charge && !same(u.pos, charge.to)) ctx.walk(s, u, charge.to, ev);
+  if (charge && !same(u.pos, charge.to)) {relicWalk(u,dist(u.pos,charge.to));ctx.walk(s, u, charge.to, ev);}
   if (sp === 'b2leap') ctx.walk(s, u, at, ev);
   if (!alive(u) || s.over) return;
   if (charge?.through.length && u.evolutions?.includes('b2_cazador')) {
@@ -262,7 +265,7 @@ export function castMutation(s: CombatState, u: Unit, def: SpellDef, at: Pos, op
     }
   }
   if (success && melee && mutationCount(u) && !turn.melee && alive(u)) { turn.melee = true; ctx.heal(u, META.meleeHeal, ev); }
-  if (success && sp === 'b2bite' && alive(u)) ctx.heal(u, mutationLevel(u, 'brazos') ? 8 : 5, ev);
+  if (success && sp === 'b2bite' && alive(u)) ctx.heal(u,relicSpellHealing(u,mutationLevel(u, 'brazos') ? 8 : 5), ev);
   if (killed && def.mutationRefund && mutationLevel(u, 'piernas') && alive(u)) {
     u.ap += cost;
     ev.push({ t: 'drain', unit: u.id, ap: cost, mp: 0 });

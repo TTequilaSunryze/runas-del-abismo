@@ -3,6 +3,7 @@ import type { StatKey } from '../../core/items/items';
 import type { HeroSave, RunState } from '../../game/run';
 import { heroMaxHp } from '../../game/run';
 import { addAlly } from '../../game/run';
+import { relicHealing } from '../../game/relicLoot';
 
 export interface EventOption {
   label: string;
@@ -25,7 +26,7 @@ export interface EventDef {
 }
 
 export const boon = (h: HeroSave, k: StatKey, v: number): void => { h.boon[k] = (h.boon[k] ?? 0) + v; };
-export const healPct = (h: HeroSave, pct: number): void => { h.hp = Math.min(heroMaxHp(h), h.hp + Math.ceil(heroMaxHp(h) * pct)); };
+export const healPct = (h: HeroSave, pct: number): void => { h.hp = Math.min(heroMaxHp(h), h.hp + relicHealing(h,Math.ceil(heroMaxHp(h) * pct))); };
 export const losePct = (h: HeroSave, pct: number): void => { h.hp = Math.max(1, h.hp - Math.ceil(h.hp * pct)); };
 
 export const ZONA1_EVENTS: EventDef[] = [

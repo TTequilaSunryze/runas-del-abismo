@@ -4,6 +4,7 @@ import { learnedOf, learnablePool, skillsFull } from '../core/classes/redesign';
 import { placeProblem, RARITY2_CSS, RUNES2 } from '../core/runes2';
 import { seedFrom, shuffle } from '../core/rng';
 import { applyLearnedSpell, applySpellUpgrade, buildBossOffer, heroMaxHp, heroSpec, POTION_HEAL, POTION_PRICE, priceOf, RUNE_SHOP_PRICE, runeSkills, SHOP_RUNES, rewardUpgradeChoices, UPGRADE_SHOP_PRICE, type BossOption, type HeroSave, type RunState } from './run';
+import { relicPrice,relicHealing } from './relicLoot';
 import { makeOffer2, socketRune2 } from './runes2Loot';
 
 export type MerchantProduct =
@@ -44,7 +45,7 @@ export function openMerchant(run: RunState): MerchantVisit {
     const box = { rng };
     const list: MerchantOffer[] = [];
     const add = (product: MerchantProduct, base: number, left = 1): void => {
-      list.push({ product, price: priceOf(run, base), left });
+      list.push({ product, price: relicPrice(h,priceOf(run, base)), left });
     };
     const runes = makeOffer2(box, h, runeSkills(h), 'shop', { zone: run.zone, size: SHOP_RUNES }).runes;
     for (const id of runes) add({ kind: 'rune', id }, RUNE_SHOP_PRICE[RARITY2_CSS[RUNES2[id]!.rarity]]!);
@@ -116,7 +117,7 @@ export function buyMerchant(run: RunState, h: HeroSave, a: MerchantPurchase): st
       break;
     }
     case 'provision': h.bag2[p.id] = (h.bag2[p.id] ?? 0) + 1; break;
-    case 'heal': h.hp = Math.min(heroMaxHp(h), h.hp + Math.ceil(heroMaxHp(h) * POTION_HEAL)); break;
+    case 'heal': h.hp = Math.min(heroMaxHp(h), h.hp + relicHealing(h,Math.ceil(heroMaxHp(h) * POTION_HEAL))); break;
     case 'upgrade': {
       const { spell, up } = p.option;
       applySpellUpgrade(h, spell, up);

@@ -6,6 +6,9 @@ import { DAILY_ASC, DAILY_POOL, OMENS, cleanMods } from '../content/modes';
 import { BASE_ZONES, ZONES, type BossDef, type ZoneDef } from '../content/zones';
 import { runAiTurn, type BossInfo } from '../core/combat/ai';
 import { RELIC_EVENTS } from '../content/relics';
+import { RELIC_CATALOG } from '../core/relicCatalog';
+import { relicStats } from '../core/combat/relicEffects';
+import { grantRelic, makeRelicOffer, queueRelicOffer, relicAction, relicBox, relicExtra, relicProgress, relicPrice, relicHealing, type RelicOffer, type RelicProgress } from './relicLoot';
 import {
   CATACOMB_STARTERS, catacombEventDisplay, catacombEvents, nextCatacombEvent, settleCatacombDebts,
   type CatacombAlly, type CatacombTactic,
@@ -20,7 +23,7 @@ import { MAX_SPELL_UPS, UPGRADES, canUpgrade, tuned } from '../core/upgrades';
 import { RARITY2_CSS, RUNES2, cleanSkillRunes, placeProblem, resolveSkill, runeEligible, type SkillRunes } from '../core/runes2';
 import { EVOLUTIONS, EVOLUTIONS_PER_RUN, cleanEvolutions, evolutionsOf } from '../core/evolutions';
 import { REDESIGNS, learnablePool, learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
-import { fitsSkills, makeOffer2, rejectGold, runeAction2, type Rune2Action, type SkillView } from './runes2Loot';
+import { fitsSkills, makeOffer2, offerKey2, rejectGold, runeAction2, type Rune2Action, type SkillView } from './runes2Loot';
 import { makeHero } from '../core/classes/factory';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, createCombat, current, endTurn, summon as engineSummon, type CombatSetup, type UnitSpec } from '../core/combat/engine';
 import { reachable } from '../core/combat/grid';
@@ -69,6 +72,11 @@ export interface FightReport {
 }
 
 export interface HeroSave {
+  /** VS.REL.02: marcador que separa inventarios nuevos de los históricos migrados a runas. */
+  relicV?: 1;
+  relicOffers?: RelicOffer[];
+  relicProgress?: RelicProgress;
+  relicExhausted?: string[];
   catacombTactic?: CatacombTactic;
   catacombDebt?: number;
   owner: string;
@@ -204,6 +212,7 @@ export interface ShopSlot {
 }
 
 export interface RunState extends RngBox {
+  relicRng?: number;
   version: 9;
   code: string;
   /**
@@ -366,6 +375,10 @@ export function initialRunePending(run: RunState): HeroSave[] {
   if (!run.initialRuneGate || run.arena || run.phase !== 'map' || run.zone !== 0 || run.step !== 0 || run.fight !== 0) return [];
   return run.heroes.filter((h) => h.runeOffers?.[0]?.src === 'start');
 }
+export function initialRelicPending(run:RunState):HeroSave[] {
+  if(run.phase!=='map'||run.zone!==0||run.step!==0||run.fight!==0||run.arena)return [];
+  return run.heroes.filter(h=>h.relicOffers?.[0]?.source==='start');
+}
 
 /** Nodos de la sala actual a los que se puede ir desde el último elegido (índices en `map[step]`). */
 export function availableNodes(run: Pick<RunState, 'map' | 'links' | 'at' | 'step'> & Partial<Pick<RunState, 'flags' | 'zone'>>): number[] {
@@ -396,6 +409,8 @@ export interface RunOpts {
   exp?: RunState['exp'];
   /** Fase 1.3: 'classic' crea la expedición con el ritmo anterior (pruebas y simulaciones de comparación) */
   rhythm?: 'classic';
+  /** El laboratorio no participa en las recompensas de expedición. */
+  relics?: false;
 }
 
 export type NewHero = Pick<HeroSave, 'owner' | 'name' | 'cls' | 'routes'> & { mastery?: number; kit?: unknown };
@@ -437,6 +452,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   setMap(run);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
   for (const h of run.heroes) {
+    if (rhythm&&opts.relics!==false) { h.relicV=1; h.relicProgress={kills:0}; h.relicOffers=[]; queueRelicOffer(run,h,'start'); }
     const base = heroMaxHp(h);
     h.boon.hp = run.mods.includes('cristal') ? Math.round(base * -0.25) : run.mods.includes('maldicion') ? Math.round(base * -0.1) : 0;
     if (run.mods.includes('cristal')) h.boon.power = 3;
@@ -481,7 +497,8 @@ export function runeSkills(h: HeroSave): SkillView[] {
 }
 /** Oferta del 2.0. Si no hay ninguna runa compatible, la recompensa no se pierde: se paga en oro. */
 function offer2(run: RunState, h: HeroSave, src: RuneSource, opts: { min?: 'rare' | 'legendary' } = {}): RuneOffer | null {
-  const o = makeOffer2(runeBox(run), h, runeSkills(h), src, { zone: run.zone, ...opts });
+  const size=src==='shop'?1:3+(h.relicV===1?relicExtra(h,run.zone,'rune'):0);
+  const o = makeOffer2(runeBox(run), h, runeSkills(h), src, { zone: run.zone, ...opts, size });
   if (o.runes.length) return queueOffer(h, o);
   h.gold += rejectGold(run.zone);
   return null;
@@ -627,6 +644,7 @@ export function offerEvolution(h: HeroSave): boolean {
  * evolución): hasta 2 habilidades avanzadas por aprender y el resto, mejoras de las que tiene.
  */
 export function skillOffer(run: RunState, h: HeroSave, size = OFFER_BASE): BossOption[] {
+  if(h.relicV===1)size+=relicExtra(h,run.zone,'spell');
   const spells: BossOption[] = shuffle(run, learnablePool(h)).slice(0, Math.min(2, size - 1)).map((id) => ({ kind: 'spell', id }));
   const ups = buildBossOffer(run, h, { size }).filter((o) => o.kind === 'up');
   const out = [...spells, ...ups.slice(0, size - spells.length)];
@@ -695,6 +713,7 @@ export function buildBossOffer(run: RunState, h: HeroSave, opts: { spells?: bool
 /** Qué le falta a un jugador para poder seguir (botín, mejoras o bendiciones sin elegir). */
 export function pendingOf(run: RunState, h: HeroSave): string[] {
   const out: string[] = [];
+  if(h.relicOffers?.length)out.push('reliquia');
   if (run.offers[h.owner]) out.push('botín');
   if (h.bossOffer) out.push(run.room?.kind === 'shrine' ? 'mejora del santuario' : 'recompensa');
   if (h.boonOffer) out.push('bendición');
@@ -737,7 +756,7 @@ export const healOf = (run: RunState, _h: HeroSave, base: number): number => bas
 
 export const priceOf = (run: RunState, base: number): number => Math.round(base * (run.asc >= 4 ? 1.25 : 1) * (run.mods.includes('codicia') ? 2 : 1));
 
-type Build = Pick<HeroSave, 'cls' | 'name' | 'owner' | 'routes' | 'level' | 'equip'> & { classV?: 2; kit?: string[]; boon?: Stats; ups?: Record<string, string[]>; runes?: string[]; relics?: string[]; boons?: string[]; bag2?: Record<string, number>; souls?: number; soulBank?: number; skillRunes?: Record<string, SkillRunes>; evolutions?: string[] };
+type Build = Pick<HeroSave, 'cls' | 'name' | 'owner' | 'routes' | 'level' | 'equip'> & { classV?: 2; kit?: string[]; boon?: Stats; ups?: Record<string, string[]>; runes?: string[]; relics?: string[]; relicV?:1; relicProgress?:RelicProgress; boons?: string[]; bag2?: Record<string, number>; souls?: number; soulBank?: number; skillRunes?: Record<string, SkillRunes>; evolutions?: string[] };
 
 /** El héroe listo para combatir: clase, nivel, equipo y mejoras. */
 export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
@@ -803,6 +822,13 @@ export function heroSpec(h: Build, pos: Pos = { x: 0, y: 0 }): UnitSpec {
       const aux = c ? resolveSkill(tuned(SPELLS[sp.id]!, sp), c, h.cls, evo).grantAux : undefined;
       if (aux && SPELLS[aux] && !u.spells.some((x) => x.id === aux)) u.spells.push({ id: aux, cd: 0 });
     }
+  }
+  if(h.relicV===1) {
+    u.relics=[...new Set((h.relics??[]).filter(id=>RELIC_CATALOG[id]))];
+    u.relicKills=h.relicProgress?.kills??0;
+    const r=relicStats(u.relics);
+    u.maxHp=Math.max(1,u.maxHp+r.hp);u.hp=Math.min(u.maxHp,Math.max(1,u.hp+r.hp));
+    u.armor+=r.armor;u.crit+=r.crit;u.maxAp+=r.ap;u.ap+=r.ap;u.maxMp+=r.mp;u.mp+=r.mp;
   }
   return u;
 }
@@ -1355,7 +1381,7 @@ export function resolveNode(run: RunState, node: NodeKind): NodeKind {
 /** El anfitrión elige uno de los nodos de la sala actual. */
 export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const shown = run.map[run.step]?.[idx];
-  if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx) || initialRunePending(run).length) return [];
+  if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx) || initialRunePending(run).length || initialRelicPending(run).length || run.heroes.some(h=>h.relicOffers?.length)) return [];
   const followId = nextCatacombEvent(run);
   if (followId) {
     run.catacombFollow!.shift();
@@ -1369,6 +1395,10 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const unseenCatacomb = catacombEvents(run) ? CATACOMB_STARTERS.filter((id) => !run.eventsSeen.includes(id)) : [];
   const firstCatacomb = shown === 'event' && unseenCatacomb.length === CATACOMB_STARTERS.length && catacombEvents(run);
   const node = firstCatacomb ? 'event' : resolveNode(run, shown);
+  for(const h of run.heroes) if(h.relicV===1) {
+    if(shown==='event'){if(h.relics.includes('C46'))h.gold+=3;if(h.relics.includes('C50'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,2));}
+    if(node==='rest'&&h.relics.includes('C25'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,4));
+  }
   run.at = idx;
   run.trail[run.step] = idx;
   run.mapVotes = {};
@@ -1465,7 +1495,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     enterRoom(run, 'forge');
   } else if (node === 'shrine') {
     // H4: el Santuario mejora uno de tus hechizos (las bendiciones de clase pasan a ser la recompensa de los jefes)
-    for (const h of run.heroes) h.bossOffer ??= buildBossOffer(run, h, { size: shrineSize(run, h) });
+    for (const h of run.heroes) h.bossOffer ??= buildBossOffer(run, h, { size: shrineSize(run, h)+(h.relicV===1?relicExtra(h,run.zone,'spell'):0) });
     // El santuario ya no reparte runas: solo templa hechizos. Las runas vienen de élites, jefes y la runa inicial.
     enterRoom(run, 'shrine');
   }
@@ -1557,7 +1587,11 @@ export function migrateRun(run: RunState): boolean {
     leaveNode(run);
     changed = true;
   }
-  for (const h of run.heroes) { const hp = heroMaxHp(h); if (migrateRunes(h)) { changed = true; h.hp = Math.max(1, Math.min(heroMaxHp(h), h.hp + Math.max(0, heroMaxHp(h) - hp))); } }
+  for (const h of run.heroes) {
+    const hp=heroMaxHp(h);
+    if(migrateRunes(h)){changed=true;h.hp=Math.max(1,Math.min(heroMaxHp(h),h.hp+Math.max(0,heroMaxHp(h)-hp)));}
+    if(h.relicV===1&&!h.relicProgress){h.relicProgress={kills:0};changed=true;}
+  }
   // Fase 4.0: versión de clase y evoluciones pendientes (sin borrar progreso: solo se descarta lo que no existe)
   for (const h of run.heroes) {
     if (h.classV !== undefined && (h.classV !== 2 || !REDESIGNS[h.cls] || !h.skillRunes)) { delete h.classV; changed = true; }
@@ -1602,6 +1636,7 @@ export function finishFight(run: RunState): void {
   }
   const extra: string[] = [];
   const loot: FightReport['loot'] = [];
+  const midasOwners=new Set(run.heroes.filter(h=>h.relicV===1&&h.relics.includes('L21')).map(h=>h.owner));
   // G4: la Senda de sangre paga lo prometido: una reliquia a cada uno
   if (run.flags.includes('g4_sangre')) {
     run.flags = run.flags.filter((f) => f !== 'g4_sangre');
@@ -1617,6 +1652,7 @@ export function finishFight(run: RunState): void {
   if (run.kind === 'boss') run.flags.push(`boss_${run.zone}`);
   for (const h of run.heroes) {
     const u = c.units.find((x) => x.owner === h.owner && x.summoner === undefined);
+    if(h.relicV===1&&u) relicProgress(h).kills=u.relicKills??relicProgress(h).kills;
     const left = u ? u.hp : h.hp;
     // los consumibles gastados no vuelven
     if (u) for (const sp of u.spells) if (sp.charges !== undefined) h.bag2[sp.id] = Math.max(0, sp.charges);
@@ -1635,14 +1671,28 @@ export function finishFight(run: RunState): void {
     }
     // objetos según la sala; los hechizos solo llegan al vencer al jefe de la zona
     // Fase 2.0: sin equipamiento, el botín de objetos se cobra en oro
-    if (gearless(run)) { const g = dropGold(run, dropKindOf(run)); if (g) { h.gold += g; loot.push({ owner: h.owner, icon: '💰', name: `+${g} de oro`, text: 'Botín del combate' }); } }
+    if (gearless(run)) { const g = dropGold(run, dropKindOf(run))*(midasOwners.has(h.owner)?2:1); if (g) { h.gold += g; loot.push({ owner: h.owner, icon: '💰', name: `+${g} de oro`, text: 'Botín del combate' }); } }
     else dropLoot(run, h, dropKindOf(run), (found[h.owner] ??= []));
     // la bendición del jefe ya no se elige aquí: se recibe al empezar la zona siguiente, en la Sala de recompensas (advanceZone)
     const max = heroMaxHp(h);
     // no hay curación gratis tras un combate: solo tras vencer al jefe (o en hogueras, eventos y habilidades).
     // Los caídos se levantan con el 30% de la vida para poder seguir jugando.
     const healPct = run.kind === 'boss' && run.pact !== 'desatada' ? healOf(run, h, 0.5) : 0;
-    h.hp = left <= 0 ? Math.max(Math.ceil(max * 0.3), Math.ceil(max * healPct)) : Math.min(max, left + Math.ceil(max * healPct));
+    h.hp = left <= 0 ? Math.max(Math.ceil(max * 0.3), Math.ceil(max * healPct)) : Math.min(max, left + relicHealing(h,Math.ceil(max * healPct)));
+    if(h.relicV===1){
+      h.hp=Math.min(max,h.hp+(h.relics.includes('C22')?relicHealing(h,3):0)+(h.relics.includes('R23')&&left<max*.4?relicHealing(h,10):0));
+      const bonus=(u?.relicBattle?.gold??0)+(h.relics.includes('C43')?5:0)+(h.relics.includes('R37')?15:0)+(midasOwners.has(h.owner)?gold:0);
+      h.gold+=bonus;
+      if(bonus)loot.push({owner:h.owner,icon:'💰',name:`+${bonus} de oro`,text:'Bonificaciones de reliquias personales'});
+      if(run.kind==='boss'){
+        const o=makeRelicOffer(relicBox(run),h.relics,'boss');
+        if(o.exhausted.length){(h.relicExhausted??=[]).push(...o.exhausted);loot.push({owner:h.owner,icon:'',name:'Catálogo legendario agotado',text:'Sin sustitución de recompensa; pendiente de decisión de diseño.'});}
+        const id=o.ids[0];if(id){const before=heroMaxHp(h);if(grantRelic(h,id)) {
+          h.hp=Math.min(heroMaxHp(h),h.hp+Math.max(0,heroMaxHp(h)-before));
+          const r=RELIC_CATALOG[id]!;extra.push(`${h.name}: ${r.name}`);loot.push({owner:h.owner,icon:'',name:r.name,text:r.text});
+        }}
+      }else if(run.kind==='elite')queueRelicOffer(run,h,'elite');
+    }
     h.gold += gold;
     h.stats.maxGold = Math.max(h.stats.maxGold, h.gold);
     // Runas: solo las sueltan los enemigos con nombre, y entonces SIEMPRE. Un élite (o una emboscada), un jefe de zona
@@ -1666,10 +1716,10 @@ export function finishFight(run: RunState): void {
   // recompensa de las salas creadas
   const rw = c.reward;
   if (rw) for (const h of run.heroes) {
-    if (rw.gold) { h.gold += rw.gold; h.stats.maxGold = Math.max(h.stats.maxGold, h.gold); }
+    if (rw.gold) { h.gold += rw.gold*(midasOwners.has(h.owner)?2:1); h.stats.maxGold = Math.max(h.stats.maxGold, h.gold); }
     if (rw.item !== undefined) {
       const min = Math.max(0, Math.min(3, rw.item)) as Rarity;
-      if (gearless(run)) loot.push(grantBounty(run, h, min >= 2 ? 2 : 1));
+      if (gearless(run)) {const before=h.gold;loot.push(grantBounty(run,h,min>=2?2:1));if(midasOwners.has(h.owner))h.gold+=h.gold-before;}
       else (found[h.owner] ??= []).push(giveItem(run, h, 'elite', min));
     }
     if (rw.relic) { const l = runeLoot(h, giveRuneOffer(run, h, 'event', rw.relic >= 2 ? true : undefined)); if (l) loot.push(l); }
@@ -1718,7 +1768,7 @@ export function advanceZone(run: RunState): void {
     run.step = 0;
     setMap(run);
     run.allies = [];
-    for (const h of run.heroes) { h.hp = Math.min(heroMaxHp(h), h.hp + (run.pact === 'desatada' ? 0 : Math.ceil(heroMaxHp(h) * 0.5))); }
+    for (const h of run.heroes) { h.hp = Math.min(heroMaxHp(h), h.hp + relicHealing(h,run.pact === 'desatada' ? 0 : Math.ceil(heroMaxHp(h) * 0.5))); }
     run.note = `${won} ${zoneOf(run).intro}${run.pact === 'desatada' ? ' El pacto os niega el descanso.' : ' Recuperáis el 50% de la vida.'}`;
     // el prestamista cobra al llegar a la zona siguiente
     if (run.flags.includes(`deuda_${run.zone}`)) {
@@ -1728,7 +1778,7 @@ export function advanceZone(run: RunState): void {
     }
     // la recompensa del jefe vencido: cada uno elige su bendición de clase en la Sala de recompensas, al empezar la zona
     // (si ya no le queda ninguna, una mejora de hechizo). La reliquia de grupo se vota al salir de la sala.
-    const relic = RELIC_EVENTS[run.zone - 1];
+    const relic = run.heroes.some(h=>h.relicV===1) ? undefined : RELIC_EVENTS[run.zone - 1];
     for (const h of run.heroes) if (!h.boonOffer && !h.bossOffer && !h.evoOffer?.length) offerBossReward(run, h);
     if (run.heroes.some((h) => h.boonOffer || h.bossOffer || h.evoOffer?.length)) {
       run.room = { kind: 'blessing', zone: run.zone, ...(relic ? { relic: relic.id } : {}) };
@@ -1863,6 +1913,8 @@ export type MetaAction =
   | { a: 'evolve'; idx: number }
   | { a: 'boon'; idx: number }
   | ({ a: 'rune' } & RuneOp)
+  | {a:'relic';op:'take'|'reroll';key:string;id?:string}
+  | {a:'rune-reroll';key:string}
   | { a: 'ready' }
   | { a: 'mapvote'; idx: number }
   | { a: 'train'; op: string }
@@ -1877,6 +1929,32 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
   if (!h) return 'No formas parte de esta partida';
   if (run.phase === 'combat') return 'No se puede en combate';
   switch (a.a) {
+    case 'rune-reroll': {
+      const offer=h.runeOffers?.[0];
+      if(h.relicV!==1||!h.relics.includes('C49')||h.relicProgress?.runeRerollZone===run.zone)return 'Renovación no disponible';
+      if(!offer||offer.sys!==2||a.key!==offerKey2(offer,h.runeOffers!.length))return 'La recompensa ha cambiado';
+      if(offer.src==='shop')return 'Una runa comprada no admite renovación';
+      const source=runeBox(run),box={rng:source.rng};
+      const replacement=makeOffer2(box,h,runeSkills(h),offer.src,{zone:run.zone,size:offer.runes.length,exclude:offer.runes,min:offer.min??(offer.src==='final'?'legendary':offer.src==='boss'?'rare':undefined)});
+      if(!replacement.runes.length)return 'No hay runas disponibles para renovar';
+      source.rng=box.rng;h.runeOffers![0]=replacement;relicProgress(h).runeRerollZone=run.zone;break;
+    }
+    case 'relic': {
+      if(h.relicV!==1)return 'Esta expedición no tiene reliquias personales';
+      const before=heroMaxHp(h),err=relicAction(run,h,a.op,a.key,a.id);
+      if(err)return err;
+      h.hp=Math.max(1,Math.min(heroMaxHp(h),h.hp+Math.max(0,heroMaxHp(h)-before)));
+      // La recompensa rúnica inicial se muestra después de elegir la reliquia.
+      if(a.op==='take'&&(a.id==='C47'||a.id==='R38')){
+        const opening=h.runeOffers?.[0];
+        if(opening?.src==='start'&&opening.sys===2){
+          const extra=relicExtra(h,run.zone,'rune');
+          if(extra){const generated=makeOffer2(runeBox(run),h,runeSkills(h),'start',{size:extra,exclude:opening.runes});
+            opening.runes.push(...generated.runes);opening.nonce=generated.nonce;}
+        }
+      }
+      break;
+    }
     case 'room': return roomAction(run, h, a);
     case 'rune': {
       // Sistema Rúnico 2.0: el anfitrión valida aquí propiedad, compatibilidad, ranura y sustitución
@@ -1976,8 +2054,9 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     case 'buy': {
       const slot = run.shop?.[a.idx];
       if (run.phase !== 'shop' || !slot || slot.sold) return 'Ya no está a la venta';
-      if (h.gold < slot.price) return 'No tienes oro suficiente';
-      if (slot.consumable) { if ((h.bag2[slot.consumable] ?? 0) >= MAX_CONSUMABLE) return `Llevas el máximo (${MAX_CONSUMABLE})`; h.bag2[slot.consumable] = (h.bag2[slot.consumable] ?? 0) + 1; h.gold -= slot.price; break; }
+      const price=relicPrice(h,slot.price);
+      if (h.gold < price) return 'No tienes oro suficiente';
+      if (slot.consumable) { if ((h.bag2[slot.consumable] ?? 0) >= MAX_CONSUMABLE) return `Llevas el máximo (${MAX_CONSUMABLE})`; h.bag2[slot.consumable] = (h.bag2[slot.consumable] ?? 0) + 1; h.gold -= price; break; }
       if (slot.relic) return 'Las reliquias ya no se venden';
       if (slot.upgrade) {
         if (slot.boughtBy?.includes(owner)) return 'Ya compraste tu mejora en esta visita';
@@ -1985,15 +2064,15 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
         // Fase 4.0: las clases rediseñadas también encuentran aquí habilidades nuevas
         const ups = redesignOf(h) ? skillOffer(run, h, 3).filter((o) => o.kind === 'up' || o.kind === 'spell') : buildBossOffer(run, h, { size: 2 }).filter((o) => o.kind === 'up');
         if (!ups.length) return 'No te quedan mejoras para tus habilidades';
-        h.bossOffer = ups.slice(0, redesignOf(h) ? 3 : 2);
-        h.gold -= slot.price;
+        h.bossOffer = ups;
+        h.gold -= price;
         (slot.boughtBy ??= []).push(owner);
         break;
       }
       if (slot.rune && runes2(h)) { const r = RUNES2[slot.rune]; if (!r || !fitsSkills(h, runeSkills(h), r)) return 'No encaja en ninguna de tus habilidades'; queueOffer(h, { src: 'shop', runes: [slot.rune], sys: 2 }); }
       else if (slot.rune) { if (!RUNES[slot.rune] || !queueOffer(h, { src: 'shop', runes: [slot.rune] })) return 'Esa runa ya no está'; }
       else if (!slot.item || !receive(h, slot.item)) return 'Mochila llena';
-      h.gold -= slot.price;
+      h.gold -= price;
       slot.sold = true;
       break;
     }
@@ -2012,7 +2091,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
         applyLearnedSpell(h, o.id, a.replace);
       } else if (o.kind === 'spell') { if (!h.boons.includes(o.id)) h.boons.push(o.id); }
       else if (o.kind === 'gold') h.gold += o.amount;
-      else h.hp = Math.min(heroMaxHp(h), h.hp + Math.ceil(heroMaxHp(h) * 0.5));
+      else h.hp = Math.min(heroMaxHp(h), h.hp + relicHealing(h,Math.ceil(heroMaxHp(h) * 0.5)));
       h.bossOffer = null;
       break;
     }
@@ -2054,13 +2133,13 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     }
     case 'potion': {
       if (run.merchant) return 'Usa los servicios del Mercader Errante';
-      const cost = priceOf(run, POTION_PRICE);
+      const cost = relicPrice(h,priceOf(run, POTION_PRICE));
       if (run.phase !== 'shop') return 'Solo en la tienda';
       if (run.pact === 'desatada') return 'El Pacto de la Magia Desatada no deja curarse entre combates';
       if (h.gold < cost) return 'No tienes oro suficiente';
       if (h.hp >= heroMaxHp(h)) return 'Ya tienes la vida al máximo';
       h.gold -= cost;
-      h.hp += Math.ceil(heroMaxHp(h) * POTION_HEAL);
+      h.hp = Math.min(heroMaxHp(h),h.hp+relicHealing(h,Math.ceil(heroMaxHp(h)*POTION_HEAL)));
       break;
     }
     default:
@@ -2121,7 +2200,7 @@ function cleanSetup(x: Partial<LabSetup>, cls: ClassId): LabSetup {
  */
 export function newTraining(code: string, seed: number, owner: string, name: string, cls: ClassId, setup?: Partial<LabSetup>, scene: LabScene = { kind: 'dummies' }): RunState {
   const st = cleanSetup(setup ?? labDefault(cls), cls);
-  const run = newRun(code, seed, st.heroes.map((c, i) => ({ owner, name: i ? `${name.slice(0, 11)} ${i + 1}` : name, cls: c, routes: ['base'] })), { asc: st.asc, abyss: true });
+  const run = newRun(code, seed, st.heroes.map((c, i) => ({ owner, name: i ? `${name.slice(0, 11)} ${i + 1}` : name, cls: c, routes: ['base'] })), { asc: st.asc, abyss: true,relics:false });
   run.flags.push(TRAINING);
   writeFlag(run, 'setup', st);
   run.arena = { a: owner, b: null, nameA: name.slice(0, 14), nameB: 'Laboratorio' };

@@ -4,7 +4,7 @@ import { CLASSES, PLAYABLE, findRoute, CLASS_PASSIVE } from '../core/classes/cla
 import { SPELLS } from '../core/classes/spells';
 import type { ClassId } from '../core/state';
 import { activeEvent2, costAmount, costUnit, eventControls } from '../game/events2';
-import { eventDef, heroMaxHp, initialRunePending, type HeroSave, type RunState } from '../game/run';
+import { eventDef, heroMaxHp, initialRunePending, initialRelicPending, type HeroSave, type RunState } from '../game/run';
 import { canRooms, canTest, creatorOn, isCreatorAccount, maxAscOf, HALL_SIZE, achievementCount, listedAchievements, MASTERY_XP, ecosFor, masteryProgress, masteryText, meta, saveMeta, routeNeeds, settle } from '../game/meta';
 import { currentAccount } from '../net/account';
 import { friendsStatus } from '../net/social';
@@ -658,11 +658,11 @@ function frame(run: RunState, main: string, selling = false): void {
 
 export function mapScreen(): void {
   const s = ui.session!, run = s.run!;
-  const opening = initialRunePending(run);
+  const opening = [...new Set([...initialRelicPending(run),...initialRunePending(run)])];
   if (opening.length) {
-    const offer = opening.some((h) => h.owner === ui.myId) && modernRewardKind(run)!=='rune' ? runeOfferRow(run) : '';
+    const offer = opening.some((h) => h.owner === ui.myId) && !modernRewardKind(run) ? runeOfferRow(run) : '';
     ui.root.innerHTML = `${topBar(run)}<div class="cols"><section class="main">${offer ||
-      `<div class="panel note">Falta elegir la runa inicial de ${opening.map((h) => esc(h.name)).join(', ')}.</div>`}</section></div>`;
+      `<div class="panel note">Faltan las recompensas iniciales de ${opening.map((h) => esc(h.name)).join(', ')}.</div>`}</section></div>`;
     return;
   }
   const pending = Object.keys(run.offers).length;

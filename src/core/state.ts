@@ -163,6 +163,10 @@ export interface AshEnemy {
 }
 
 export interface Unit {
+  /** VS.REL.02: inventario personal y contadores serializables. */
+  relics?: string[];
+  relicKills?: number;
+  relicBattle?: import('./combat/relicEffects').RelicBattle;
   catacomb?: CatacombEnemy;
   forest?: ForestEnemy;
   ash?: AshEnemy;
@@ -401,6 +405,7 @@ export interface BoardMark {
 }
 
 export interface CombatState extends RngBox {
+  relicTurnSerial?:number;
   version: 1;
   /**
    * Semilla con la que se creó el combate (telemetría: identifica el combate y permite reproducirlo).

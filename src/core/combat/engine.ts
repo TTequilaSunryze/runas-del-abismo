@@ -1,6 +1,7 @@
 // Motor de combate por iniciativa: una unidad juega, las demás esperan.
 // Todas las funciones modifican el estado y devuelven los eventos ocurridos.
 import { FEATURES, schoolOf } from '../tuning';
+import { hasRelic, relicBattle, relicOnce, relicShield, relicSpellShield, relicThreshold, relicCombatStart, relicTurnStart, relicTurnEnd, relicWalk, relicMoved, relicCast, relicDirectAttack, relicCritical, relicEnemyDeath, relicKill, relicStatus } from './relicEffects';
 import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
 import { tuned } from '../upgrades';
@@ -28,6 +29,23 @@ import { announceCrypt, clearCryptIntent, cryptArea, cryptDamageBonus, cryptProt
 import { addMark, clearMarksOf, coneCells, dirOf, marksAt, marksOf, removeMark, tickMarks } from './marks';
 
 export type UnitSpec = Omit<Unit, 'id'>;
+
+/** Contexto efímero del lanzamiento, igual que casting/castOpts; nunca se usa en previsualizaciones. */
+let relicCasting: {s:CombatState;caster:Unit;at:Pos;primary?:number;isSpell:boolean;spell:string;repeat?:{target:number;raw:number;resolved?:boolean;pierce?:boolean;armorFlat?:number;armorPen?:number}}|undefined;
+function directRelicHit(u:Unit,t:Unit,base:number,roll:(bonus:number)=>boolean,primary:boolean,cast=true) {
+  const hit=relicDirectAttack(u,t,base,roll,primary,cast&&relicCasting?.isSpell!==false,critFlat(u));
+  if(hit.repeat&&relicCasting?.caster===u)relicCasting.repeat={target:t.id,raw:hit.raw};
+  return hit;
+}
+/** Las especialidades de clase conservan su golpe habitual; sólo la rama explícitamente directa activa reliquias. */
+function specialRelicHit(s:CombatState,t:Unit,raw:number,ev:GameEvent[],source:string,direct:boolean,opts:{pierce?:boolean;armorFlat?:number}={}):number {
+  const u=relicCasting?.caster;
+  if(direct&&u&&u.team!==t.team&&u.relics?.length){
+    const hit=directRelicHit(u,t,raw,b=>rand(s)*100<u.crit+b,t.id===relicCasting?.primary);
+    return hurt(s,t,hit.raw,ev,source,{...opts,crit:hit.crit,relicDirect:true});
+  }
+  return hurt(s,t,raw,ev,source,{...opts,relicDirect:direct});
+}
 
 export interface CombatSetup {
   seed: number;
@@ -187,6 +205,10 @@ export function interleave(units: Array<Pick<Unit, 'id' | 'team' | 'initiative'>
 
 export function createCombat(setup: CombatSetup): { state: CombatState; events: GameEvent[] } {
   const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), ...(u.forest && { forest: { ...u.forest } }), ...(u.ash && { ash: { ...u.ash } }), ...(u.abisal && { abisal: { ...u.abisal } }), id: i + 1 }));
+  for(const u of units){
+    delete u.relicBattle; // los límites de combate nunca se heredan de una unidad reutilizada
+    if(u.relics)u.relics=[...new Set(u.relics)];
+  }
   const order = interleave(units);
   const state: CombatState = {
     version: 1, rng: setup.seed >>> 0, seed0: setup.seed >>> 0, w: setup.w, h: setup.h, obstacles: [...setup.obstacles, ...(setup.braziers ?? [])].map(key), abyss: (setup.abyss ?? []).map(key), braziers: (setup.braziers ?? []).map(key), roots: (setup.roots ?? []).map(key), fire: {}, biome: setup.biome, traps: (setup.traps ?? []).map(key), puddles: (setup.puddles ?? []).map(key),
@@ -216,6 +238,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
     return { state, events };
   }
   abyssPortals(state, [], events);
+  for(const u of state.units)relicCombatStart(u,events,heal);
   beginNext(state, events);
   return { state, events };
 }
@@ -239,6 +262,7 @@ export function startCombat(s: CombatState): GameEvent[] {
   if (!s.deploy) return [];
   s.deploy = null;
   const events: GameEvent[] = [];
+  for(const u of s.units)relicCombatStart(u,events,heal);
   beginNext(s, events);
   return events;
 }
@@ -366,9 +390,17 @@ function spawnWave(s: CombatState, ev: GameEvent[], early = false): void {
 }
 
 /** Aplica daño ya calculado (antes de armadura). Devuelve la vida perdida. */
-function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; crit?: boolean; element?: Element; armorPen?: number; armorFlat?: number; origin?: Pos; secondary?: boolean; area?: boolean } = {}): number {
+function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: string, opts: { pierce?: boolean; crit?: boolean; element?: Element; armorPen?: number; armorFlat?: number; origin?: Pos; secondary?: boolean; area?: boolean; relicDirect?:boolean } = {}): number {
   if (!alive(u)) return 0;
+  const hpBefore=u.hp;
+  const relicAttacker=opts.relicDirect&&!opts.secondary&&casting!==null?getUnit(s,casting):undefined;
   const attacker = casting !== null && SPELLS[source] ? getUnit(s, casting) : undefined;
+  const replay=relicCasting?.repeat;
+  if(replay&&relicAttacker===relicCasting?.caster&&u.id===replay.target&&!replay.resolved){
+    // Guarda el impacto original completo, no reconstruye el hechizo ni repite sus estados.
+    replay.raw=raw*(attacker?.statuses.weak?1-WEAK_PCT:1);
+    replay.pierce=opts.pierce;replay.armorFlat=opts.armorFlat;replay.armorPen=opts.armorPen;replay.resolved=true;
+  }
   // Cortina de humo: dentro de la nube se esquivan los ataques a distancia
   if (attacker && attacker.team !== u.team && dist(opts.origin ?? attacker.pos, u.pos) > 1 && (u.statuses.smoke || (s.marks ?? []).some((m) => m.kind === 'smoke' && m.team === u.team && same(m.pos, u.pos)))) {
     ev.push({ t: 'resist', unit: u.id, what: '¡Esquiva en el humo!' });
@@ -423,6 +455,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   let dmg = opts.pierce ? Math.max(1, Math.round(raw)) : Math.max(1, Math.round(raw) - armor);
   if (abyssReduction < 1) dmg = Math.round(dmg * abyssReduction);
   if (u.catacomb?.petrified) dmg = Math.floor(dmg / 2);
+  if(dmg>0&&relicOnce(u,'C19','combat'))dmg=Math.max(0,dmg-2);
   // Ciudadela (Arquitecto 2.0): el siguiente impacto se reduce
   const brace = u.statuses.brace;
   if (brace && dmg > 0) { dmg = Math.max(0, dmg - brace.stacks); delete u.statuses.brace; ev.push({ t: 'resist', unit: u.id, what: 'Ciudadela' }); }
@@ -461,10 +494,31 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   if (attacker && !opts.secondary) dmg = soulMercy(s,u,dmg,TCTX,ev);
   // laboratorio del creador: vida infinita
   if (hasTrait(u, 'labgod')) dmg = Math.min(dmg, Math.max(0, u.hp - 1));
+  const rescued=dmg>=u.hp&&relicOnce(u,'L11','combat');
+  if(rescued)dmg=Math.max(0,u.hp-1);
   u.hp = Math.max(0, u.hp - dmg);
   const launch = ev[0];
   const at = launch?.t === 'cast' && launch.runeVisual ? { ...u.pos } : undefined;
   ev.push({ t: 'damage', unit: u.id, amount: dmg, absorbed, crit: !!opts.crit, source, ...(at && { at }) });
+  if(rescued)relicShield(u,10,ev);
+  relicThreshold(u,hpBefore,ev);
+  const relicSource=casting!==null?getUnit(s,casting):undefined;
+  if(relicSource&&relicSource.team!==u.team&&dmg+absorbed>0){const st=relicBattle(relicSource);if(st)st.dealt=true;}
+  let relicPoison=false,relicBurn=false,relicSlow=false;
+  if(relicAttacker&&relicAttacker.team!==u.team&&alive(relicAttacker)){
+    if(opts.crit){relicCritical(relicAttacker,ev,heal);relicPoison=relicOnce(relicAttacker,'R11','turn');}
+    relicBurn=relicOnce(relicAttacker,'R34','turn');
+    relicSlow=relicOnce(relicAttacker,'R35','turn');
+    if(dmg+absorbed>0){
+      let reflect=hasRelic(u,'L10')?4:0;
+      if(hasRelic(u,'R15')&&dist(u.pos,relicAttacker.pos)<=1){
+        const st=relicBattle(u)!;
+        if(st.reflectStamp!==s.relicTurnSerial){st.reflectStamp=s.relicTurnSerial;st.reflectCount=0;}
+        if((st.reflectCount??0)<3){st.reflectCount=(st.reflectCount??0)+1;reflect+=3;}
+      }
+      if(reflect){const prev=casting;casting=u.id;try{hurt(s,relicAttacker,reflect,ev,'reliquia_reflejo',{secondary:true});}finally{casting=prev;}}
+    }
+  }
   recordHit(s, attacker, u, dmg + absorbed, source);
   const bond = u.soulBond;
   if (dmg > 0 && attacker && !opts.secondary && bond && s.round <= bond.until) {
@@ -546,6 +600,10 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
       }
     }
     const killer = casting !== null ? getUnit(s, casting) : undefined;
+    if(u.team==='enemy'&&u.ai!=='pillar'){
+      for(const h of s.units)if(h.team==='hero'&&h.owner!==null&&h.summoner===undefined&&alive(h))relicEnemyDeath(h,ev,heal);
+      if(killer&&killer.team==='hero'&&killer.owner!==null&&killer.summoner===undefined&&alive(killer))relicKill(killer,ev,heal);
+    }
     if (killer && alive(killer) && killer.team !== u.team) {
       if (isMetamorph(killer) && source !== 'hambre insaciable') mutationKill(s, killer, u, MCTX, ev);
       // Piel del Devorador: rematar cura el 5%
@@ -599,6 +657,11 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     }
     checkOver(s, ev);
   }
+  // Después de resolver el impacto: una quemadura inducida puede matar y no debe notificar la muerte dos veces.
+  const relicOrigin=relicAttacker&&{s,caster:relicAttacker};
+  if(alive(u)&&relicPoison)addStatus(u,'poison',2,2,ev,relicOrigin);
+  if(alive(u)&&relicBurn)addStatus(u,'burn',2,1,ev,relicOrigin);
+  if(alive(u)&&relicSlow)addStatus(u,'slow',1,1,ev,relicOrigin);
   return dmg;
 }
 
@@ -625,7 +688,7 @@ export function announcedStrike(s: CombatState, u: Unit, spell: string, at: Pos,
       const [low, high] = def.dmg!;
       const raw = low === high ? low : randInt(s, low, high) + dmgFlat(u, target) + cryptDamageBonus(s, u, target) + forestDamage(s, u, target, spell) + ashBonus(u, target) + abyssBonus(u, spell) + (weapon ? 4 : 0);
       const shield = target.shield;
-      if (hurt(s, target, raw, ev, spell, { pierce: low === high, area: spell !== 'e_preparado', element: def.element }) > 0) hit.push(target);
+      if (hurt(s, target, raw, ev, spell, { pierce: low === high, area: spell !== 'e_preparado', element: def.element,relicDirect:true }) > 0) hit.push(target);
       if (weapon && alive(target) && (hit.includes(target) || target.shield < shield)) addStatus(target, 'burn', 2, 1, ev);
     }
   } finally { casting = previous; castingSchool = school; }
@@ -660,6 +723,7 @@ function splitUnit(s: CombatState, u: Unit, ev: GameEvent[]): void {
 /** Cura a `u` (la Corrupción la reduce). Devuelve la vida recuperada de verdad. */
 export function heal(u: Unit, amount: number, ev: GameEvent[], mutationRegen?: true): number {
   if (!alive(u)) return 0;
+  if(amount>0&&hasRelic(u,'C24'))amount++;
   if (u.statuses.corrupt) amount *= 1 - CORRUPT_HEAL;
   const real = Math.min(u.maxHp - u.hp, Math.round(amount));
   if (real > 0) {
@@ -669,7 +733,7 @@ export function heal(u: Unit, amount: number, ev: GameEvent[], mutationRegen?: t
   return Math.max(0, real);
 }
 
-function addStatus(u: Unit, kind: StatusKind, turns: number, stacks: number, ev: GameEvent[]): void {
+function addStatus(u: Unit, kind: StatusKind, turns: number, stacks: number, ev: GameEvent[],origin?:{s:CombatState;caster:Unit}): void {
   if (!alive(u)) return;
   // Sobrecarga de la forja: enemigos inmunes a las quemaduras
   if (kind === 'burn' && hasTrait(u, 'ignifugo')) return;
@@ -689,6 +753,9 @@ function addStatus(u: Unit, kind: StatusKind, turns: number, stacks: number, ev:
     return;
   }
   if (u.ai === 'boss' && kind === 'rooted') { u.mpMod -= 2; ev.push({ t: 'resist', unit: u.id, what: 'Raíces: −2 PM' }); return; }
+  const rc=origin??relicCasting;
+  const modifier=rc&&casting===rc.caster.id&&rc.caster.team!==u.team?relicStatus(rc.caster,kind,turns,stacks):undefined;
+  if(modifier){turns=modifier.turns;stacks=modifier.stacks;}
   const previous = u.statuses[kind];
   const cur = previous?.alchemyResidual ? undefined : previous;
   const add = info?.stack === 'add';
@@ -696,6 +763,7 @@ function addStatus(u: Unit, kind: StatusKind, turns: number, stacks: number, ev:
   const next = add ? (cur?.stacks ?? 0) + stacks : Math.max(stacks, cur?.stacks ?? 0);
   u.statuses[kind] = { ...(cur ?? {}), turns: Math.max(turns, cur?.turns ?? 0), stacks: Math.min(cap, next) };
   ev.push({ t: 'status', unit: u.id, kind, turns });
+  if(modifier?.burn&&rc&&alive(u))hurt(rc.s,u,1,ev,'reliquia_ascua',{pierce:true,secondary:true});
   // Escarcha: al llegar al tope, congela
   if (kind === 'chill' && (u.statuses.chill?.stacks ?? 0) >= FREEZE_AT) { delete u.statuses.chill; addStatus(u, 'frozen', 1, 1, ev); }
 }
@@ -739,6 +807,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     }
     const u = getUnit(s, s.order[s.turn]!)!;
     if (!alive(u)) continue;
+    if(s.units.some(x=>x.relics?.length))s.relicTurnSerial=(s.relicTurnSerial??0)+1;
     delete s.catacombPoolHits;
     delete s.abyssEntryHits;
     if (u.catacomb) {
@@ -771,7 +840,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     // Furia: si pasa un turno entero sin atacar ni recibir daño, pierde 20
     if (u.fury !== undefined) { if (!u.furyHot) addFury(u, -20, ev); u.furyHot = false; }
     if (u.spells.some((sp) => sp.temp)) u.spells = u.spells.filter((sp) => !sp.temp || (sp.id === 'k_farol' && marksOf(s, 'lantern').some((m) => m.team === u.team)) || (sp.id === 's_cambio' && marksOf(s, 'shadow', u.id).length > 0));
-    u.shield = 0;
+    if(!(hasRelic(u,'C17')&&u.relicBattle?.turns===0))u.shield = 0;
     delete u.soulShield;
     for (const t of s.units) {
       if (t.soulGuard?.owner===u.id) delete t.soulGuard;
@@ -835,6 +904,7 @@ function beginNext(s: CombatState, ev: GameEvent[]): void {
     if (u.statuses.haste) { const n = u.statuses.haste.stacks; u.ap += 1; u.mp += n; ev.push({ t: 'drain', unit: u.id, ap: 1, mp: n }); }
     u.apMod = 0;
     u.mpMod = 0;
+    relicTurnStart(u,ev,heal);
     u.gunKill = false;
     if (isBallistic(u)) ballisticsTurn(u,ev);
     if (isMetamorph(u)) mutationTurnStart(u, MCTX, ev);
@@ -916,6 +986,7 @@ export function move(s: CombatState, unitId: number, to: Pos, retreat = false): 
       }
     }
     walked.push(p);
+    relicWalk(u,1);
     // El espectro paga el paso intermedio, pero solo ocupa casillas válidas.
     if (phasing && !isFree(s, p)) continue;
     ashLeave(s, u, p, ev);
@@ -1214,6 +1285,7 @@ export function apCost(u: Unit, id: string, s?: CombatState): number {
   if (slot?.free) return 0;
   // los consumibles (objetos con cargas) no gastan PA
   if (slot?.charges !== undefined) return 0;
+  if(hasRelic(u,'L20')&&!u.relicBattle?.turnSpells&&SPELLS[id]?.route!=='aux')return 0;
   const d = spellOf(u, id);
   const base = d?.ap ?? 99;
   // Sinfonía mística: el próximo hechizo de 3 PA o más cuesta 1 menos
@@ -1317,9 +1389,16 @@ export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, o
   castOpts = opts;
   // el tipo de daño lo marca la clase: las mágicas escalan con daño mágico y las físicas con daño físico
   const caster = getUnit(s, unitId);
+  relicCasting=caster?{s,caster,at,primary:s.units.find(t=>alive(t)&&t.team!==caster.team&&same(t.pos,at))?.id,isSpell:caster.spells.find(sp=>sp.id===spellId)?.charges===undefined&&SPELLS[spellId]?.route!=='aux',spell:spellId}:undefined;
   castingSchool = caster && caster.team === 'hero' ? schoolOf(caster.kind) : null;
   try {
     const result = castInner(s, unitId, spellId, at);
+    if(result.ok&&caster&&result.events.some(e=>(e.t==='move'||e.t==='blink'||e.t==='push')&&e.unit===caster.id))relicMoved(caster);
+    const repetition=relicCasting?.repeat;
+    if(result.ok&&repetition?.resolved&&!s.over){
+      const target=getUnit(s,repetition.target);
+      if(target&&alive(target))hurt(s,target,repetition.raw,result.events,'reliquia_espejo',{secondary:true,pierce:repetition.pierce,armorFlat:repetition.armorFlat,armorPen:repetition.armorPen});
+    }
     const launch = result.ok ? result.events[0] : undefined;
     if (result.ok && launch?.t === 'cast' && launch.runeVisual?.drum
       && launch.spell !== 'p2_paso' && launch.spell !== 'p2_fantasma') {
@@ -1340,7 +1419,7 @@ export function cast(s: CombatState, unitId: number, spellId: string, at: Pos, o
       }
     }
     return result;
-  } finally { casting = null; castingSchool = null; castOpts = {}; }
+  } finally { casting = null; castingSchool = null; castOpts = {}; relicCasting=undefined; }
 }
 
 function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): ActionResult {
@@ -1393,6 +1472,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   const charges = def.id === 'e_a_rayo' ? u.abisal?.charges ?? 0 : 0;
   if (charges && u.abisal) delete u.abisal.charges;
   const cost = apCost(u, def.id, s);
+  relicCast(u,slotUsed.charges===undefined&&def.route!=='aux',ev);
   if (!slotUsed.free && (u.discount ?? 0) > 0) u.discount = 0;
   if (slotUsed.charges === undefined) u.firstCast = true;
   if (!slotUsed.free && u.symphony && def.ap >= 3 && slotUsed.charges === undefined) u.symphony = false;
@@ -1476,19 +1556,22 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (def.dash) {
     const cell = dashCell(s, u, at)!;
     if (!same(cell, u.pos)) {
+      relicWalk(u,dist(u.pos,cell));
       u.pos = cell;
       ev.push({ t: 'move', unit: u.id, path: [{ ...cell }] });
       abyssStep(s, u, ev);
       if (!alive(u) || s.over) { if (!s.over) beginNext(s, ev); return { ok: true, events: ev }; }
     }
   }
+  const hpBeforeCost=u.hp;
   if (def.selfDmg) u.hp = Math.max(1, u.hp - def.selfDmg);
   if (def.selfDmgPct) { const lost = Math.min(u.hp - 1, Math.round(u.hp * def.selfDmgPct)); u.hp -= lost; ev.push({ t: 'damage', unit: u.id, amount: lost, absorbed: 0, crit: false, source: def.id }); }
+  if(u.hp<hpBeforeCost)relicThreshold(u,hpBeforeCost,ev);
   if (def.buff) addStatus(u, def.buff.kind, def.buff.turns, def.buff.stacks ?? 1, ev);
   if (def.selfBuff2) addStatus(u, def.selfBuff2.kind, def.selfBuff2.turns, def.selfBuff2.stacks ?? 1, ev);
   if (def.selfMp) { u.mp += def.selfMp; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: def.selfMp }); }
   if (def.hookOnly) { delete u.hooked; u.spells = u.spells.filter((sp) => sp.id !== def.id); }
-  if (def.soulShield) { const sh = Math.min(SOUL_SHIELD_CAP, def.soulShield * (u.souls ?? 0)); if (sh > 0) { u.shield += sh; ev.push({ t: 'shield', unit: u.id, amount: sh }); } }
+  if (def.soulShield) { const sh = relicSpellShield(u,u,Math.min(SOUL_SHIELD_CAP, def.soulShield * (u.souls ?? 0))); if (sh > 0) { u.shield += sh; ev.push({ t: 'shield', unit: u.id, amount: sh }); } }
   // Arquitecto 2.0: circuitos (la modalidad directa de Lanza y Bastión sigue el camino normal)
   if (def.special?.startsWith('a2')) {
     const r = castCircuit(s, u, def, at, CCTX, ev);
@@ -1707,7 +1790,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const astute = s.units.some((z) => alive(z) && z.team !== u.team && hasTrait(z, 'astucia') && dist(z.pos, u.pos) <= 1) ? 10 : 0;
       // Tirador nato: a más de 4 casillas, +15% de crítico; Tiro certero: probabilidad doble
       const far = (hasTrait(u, 'tiradornato') && dist(u.pos, t.pos) > 4 ? 15 : 0) + (hasTrait(u, 'ojocert') && u.statuses.reach ? 15 : 0);
-      const crit = flank || fullMag || (!!def.invisCrit && wasInvis) || rand(s) * 100 < (u.crit + furyCrit(u) + (def.crit ?? 0) + far) * (def.critMul ?? 1) - astute;
+      const guaranteed=flank || fullMag || (!!def.invisCrit && wasInvis);
+      const roll=guaranteed?0:rand(s)*100, chance=(u.crit+furyCrit(u)+(def.crit??0)+far)*(def.critMul??1)-astute;
+      let crit=guaranteed||roll<chance;
       const melee = dist(u.pos, t.pos) <= 1;
       const furyBefore = u.fury ?? 0;
       // Doble filo letal: con una Sombra al otro lado, los críticos ignoran la armadura
@@ -1715,7 +1800,10 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const pen = hasTrait(u, 'titanico') && furyBefore > 80 && melee ? 0.2 : 0;
       const pack = hasTrait(u, 'pack') ? s.units.filter((o) => o !== u && o.team === u.team && alive(o) && hasTrait(o, 'pack')).length * PACK_BONUS : 0;
       const fury = hasTrait(u, 'enrage') && u.hp < u.maxHp / 2 ? ENRAGE_POWER : 0;
-      const raw = (randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t) + forestDamage(s, u, t, def.id) + ashBonus(u, t) + abyssBonus(u, def.id, charges) + (ashWeapon ? 4 : 0)) + (crit ? critFlat(u) : 0)) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
+      const baseRaw=randInt(s, def.dmg[0], def.dmg[1]) + (t === main ? flat : 0) + flatAll + dmgFlat(u, t, pack + fury + cryptDamageBonus(s, u, t) + forestDamage(s, u, t, def.id) + ashBonus(u, t) + abyssBonus(u, def.id, charges) + (ashWeapon ? 4 : 0));
+      const relicHit=u.relics?.length&&t.team!==u.team?directRelicHit(u,t,baseRaw,b=>guaranteed||roll<chance+b,t===main):undefined;
+      if(relicHit)crit=relicHit.crit;
+      const raw = (relicHit?.raw??(baseRaw+(crit?critFlat(u):0))) * (t === main || def.range[1] === 0 || def.line || def.cone || square2.length ? 1 : def.areaPct ?? (def.fullArea ? 1 : 0.5)) * (pass ? 0.5 : 1);
       // Lanza resonante: +4 contra enemigos sobre o junto a un glifo tuyo
       const lres = def.id === 'r_lanza' && hasTrait(u, 'lanzares') && marksOf(s, 'glyph', u.id).some((m) => dist(m.pos, t.pos) <= 1) ? 4 : 0;
       // G3.4: daño extra contra objetivos con un estado concreto (Flecha ígnea contra quemados…); G3.3: Distancia letal
@@ -1725,7 +1813,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       const pool = def.id === 'e_b_colmillos' && u.forest && u.summoner === undefined && !!t.statuses.poison;
       const shieldBefore = t.shield;
       const impactIndex = ev.length, impactAt = launch.runeVisual && !launch.runeVisual.drum && !launch.runeVisual.astral && { ...t.pos };
-      const got = hurt(s, t, raw + lres + vs + prey + archerBonus(u, t), ev, def.id, { crit, element: fullMag ? 'fire' : def.element, pierce: def.pierce || (crit && opposite) || (!!def.gun && !!u.statuses.silver), armorPen: pen, armorFlat: def.armorIgnore });
+      const got = hurt(s, t, raw + lres + vs + prey + archerBonus(u, t), ev, def.id, { crit, element: fullMag ? 'fire' : def.element, pierce: def.pierce || (crit && opposite) || (!!def.gun && !!u.statuses.silver), armorPen: pen, armorFlat: def.armorIgnore, relicDirect:true });
       if (pool && !pass && (got > 0 || t.shield < shieldBefore)) {
         const existing = marksOf(s, 'forest-pool').find((m) => same(m.pos, t.pos));
         if (existing) existing.turns = 2;
@@ -1774,10 +1862,11 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     // a la vuelta del orbe solo se repite el daño: los efectos se aplican una vez
     if (pass) continue;
     let healed = 0, over = 0;
-    if (def.heal) { const want = Math.round(def.heal * mend * (t.statuses.corrupt ? 0.5 : 1)); const got = heal(t, def.heal * mend, ev); healed += got; over += Math.max(0, want - got); }
-    if (def.healPct) { const want = Math.round(t.maxHp * def.healPct * mend * (t.statuses.corrupt ? 0.5 : 1)); const got = heal(t, t.maxHp * def.healPct * mend, ev); healed += got; over += Math.max(0, want - got); }
+    const relicCare=(slotUsed.charges===undefined&&hasRelic(t,'R22')?3:0)+(slotUsed.charges!==undefined&&hasRelic(u,'C27')?3:0);
+    if (def.heal) { const amount=def.heal*mend+relicCare;const want = Math.round(amount * (t.statuses.corrupt ? 0.5 : 1)); const got = heal(t, amount, ev); healed += got; over += Math.max(0, want - got); }
+    if (def.healPct) { const amount=t.maxHp*def.healPct*mend+relicCare;const want = Math.round(amount * (t.statuses.corrupt ? 0.5 : 1)); const got = heal(t, amount, ev); healed += got; over += Math.max(0, want - got); }
     if (def.shield && alive(t)) {
-      const sh = Math.round(def.shield * mend);
+      const sh = relicSpellShield(u,t,Math.round(def.shield*mend));
       t.shield += sh;
       const index = ev.length;
       ev.push({ t: 'shield', unit: t.id, amount: sh });
@@ -1888,8 +1977,9 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     }
   }
   if (def.selfShield && alive(u)) {
-    u.shield += def.selfShield;
-    ev.push({ t: 'shield', unit: u.id, amount: def.selfShield });
+    const sh=relicSpellShield(u,u,def.selfShield);
+    u.shield += sh;
+    ev.push({ t: 'shield', unit: u.id, amount: sh });
     if (!cared.has(u.id)) { cared.add(u.id); onRuneCare(s, u, u, def, 0, 0, FX, ev); }
   }
   return { ok: true, events: ev };
@@ -2010,7 +2100,7 @@ export function endTurn(s: CombatState, unitId: number): ActionResult {
     ev.push({ t: 'detonate', unit: t.id, amount: dmk.stacks });
     if (dmk.stacks > 0) hurt(s, t, dmk.stacks, ev, 'marca', { pierce: true });
   }
-  if (!s.over) beginNext(s, ev);
+  if(!s.over){if(relicTurnEnd(u,ev,heal))s.turn--;beginNext(s,ev);}
   return { ok: true, events: ev };
 }
 
@@ -2021,6 +2111,8 @@ export function summon(s: CombatState, spec: UnitSpec, near: Pos, ev: GameEvent[
     const [x, y] = k.split(',').map(Number) as [number, number];
     if (!isFree(s, { x, y })) continue;
     const u: Unit = { ...spec, pos: { x, y }, statuses: {}, spells: spec.spells.map((sp) => ({ ...sp })), id: s.nextId++ };
+    // Los señuelos y otras copias de un héroe nunca adquieren ni comparten su inventario personal.
+    delete u.relics;delete u.relicBattle;delete u.relicKills;
     s.units.push(u);
     s.order.push(u.id);
     ev.push({ t: 'summon', unit: u.id });
@@ -2193,6 +2285,7 @@ function charge(s: CombatState, u: Unit, def: SpellDef, at: Pos, ev: GameEvent[]
   const path: Pos[] = [];
   for (let p = { ...u.pos }; !same(p, at);) { p = { x: p.x + dx, y: p.y + dy }; path.push({ ...p }); }
   const passed = s.units.filter((t) => alive(t) && t.team !== u.team && path.some((p) => same(p, t.pos)));
+  relicWalk(u,path.length);
   u.pos = { ...at };
   ev.push({ t: 'move', unit: u.id, path });
   springSnare(s, u, ev);
@@ -2202,8 +2295,11 @@ function charge(s: CombatState, u: Unit, def: SpellDef, at: Pos, ev: GameEvent[]
   const damaged: Unit[] = [];
   for (const t of hit) {
     if (s.over || !alive(t) || !def.dmg) continue;
-    const crit = rand(s) * 100 < u.crit + furyCrit(u) + (def.crit ?? 0);
-    const got = hurt(s, t, randInt(s, def.dmg[0], def.dmg[1]) + furyBonus + dmgFlat(u, t) + (crit ? critFlat(u) : 0), ev, def.id, { crit });
+    const roll=rand(s)*100,chance=u.crit+furyCrit(u)+(def.crit??0);
+    const base=randInt(s,def.dmg[0],def.dmg[1])+furyBonus+dmgFlat(u,t);
+    const hit=u.relics?.length?directRelicHit(u,t,base,b=>roll<chance+b,same(t.pos,at)):undefined;
+    const crit=hit?.crit??roll<chance;
+    const got=hurt(s,t,hit?.raw??(base+(crit?critFlat(u):0)),ev,def.id,{crit,relicDirect:true});
     if (got > 0) damaged.push(t);
   }
   if (damaged.length) { u.furyHot = true; addFury(u, furyGain(u, damaged.reduce((n, t) => n + 20 * (t.statuses.verdugo?.from === u.id ? 2 : 1), 0)), ev); }
@@ -2241,7 +2337,7 @@ const SELF_SPECIALS: Record<string, SelfSpecial> = {
     const m = marksOf(s, 'sphere', u.id).sort((a, b) => dist(a.pos, u.pos) - dist(b.pos, u.pos))[0]!;
     removeMark(s, m, ev);
     sphereBurst(s, u, m.pos, ev);
-    const sh = Math.round((d.shield ?? 10) * (hasTrait(u, 'mender') ? MENDER_MULT : 1));
+    const sh = relicSpellShield(u,u,Math.round((d.shield ?? 10) * (hasTrait(u, 'mender') ? MENDER_MULT : 1)));
     u.shield += sh;
     ev.push({ t: 'shield', unit: u.id, amount: sh });
     addStatus(u, 'orbita', 2, 1, ev);
@@ -2739,9 +2835,12 @@ const TCTX: TacticalContext = {
     casting=u.id; castingSchool=u.team==='hero' ? schoolOf(u.kind) : null;
     try {
       const start=ev.length;
-      const crit=!!opts.direct && u.crit>0 && rand(s)*100<u.crit;
-      hurt(s,t,raw+(opts.direct ? dmgFlat(u,t) : 0)+(crit ? critFlat(u) : 0),ev,source,
-        {crit,pierce:opts.pierce,secondary:!opts.direct});
+      const base=raw+(opts.direct?dmgFlat(u,t):0);
+      const ownCast=relicCasting?.caster===u;
+      const hit=opts.direct&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>rand(s)*100<u.crit+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
+      const crit=hit?.crit??(!!opts.direct && u.crit>0 && rand(s)*100<u.crit);
+      hurt(s,t,hit?.raw??(base+(crit?critFlat(u):0)),ev,source,
+        {crit,pierce:opts.pierce,secondary:!opts.direct,relicDirect:!!opts.direct});
       return ev.slice(start).reduce((sum,e)=>e.t==='damage' && e.unit===t.id && e.source===source ? sum+e.amount+e.absorbed : sum,0);
     } finally { casting=previous; castingSchool=school; }
   },
@@ -2753,6 +2852,7 @@ const TCTX: TacticalContext = {
   heal,
   walk: (s, u, to, ev, onFoot) => {
     const index = ev.length;
+    if(onFoot&&!same(u.pos,to))relicWalk(u,1);
     MCTX.walk(s, u, to, ev);
     if (onFoot) ev[index] = { t: 'move', unit: u.id, path: [{ ...to }], walk: true };
   },
@@ -2773,21 +2873,25 @@ const MCTX: MutationContext = {
     casting = u.id;
     castingSchool = u.team === 'hero' ? schoolOf(u.kind) : null;
     try {
-      const crit = !!direct && u.crit > 0 && rand(s) * 100 < u.crit;
+      const base=raw+(direct?dmgFlat(u,t):0);
+      const ownCast=relicCasting?.caster===u;
+      const hit=direct&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>rand(s)*100<u.crit+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
+      const crit = hit?.crit??(!!direct && u.crit > 0 && rand(s) * 100 < u.crit);
       const start = ev.length;
-      hurt(s, t, raw + (direct ? dmgFlat(u, t) : 0) + (crit ? critFlat(u) : 0), ev, source, { crit, armorFlat: armor });
-      let hit = false;
+      hurt(s, t, hit?.raw??(base+(crit?critFlat(u):0)), ev, source, { crit, armorFlat: armor,relicDirect:!!direct });
+      let landedHit = false;
       for (const e of ev.slice(start)) {
         if (e.t !== 'damage' || e.unit !== t.id || e.source !== source || e.amount + e.absorbed <= 0) continue;
         e.at ??= { ...t.pos };
-        hit = true;
+        landedHit = true;
       }
-      return hit;
+      return landedHit;
     } finally { casting = previous; castingSchool = school; }
   },
   heal,
   bleed: (u, turns, ev) => addStatus(u, 'bleed', turns, 1, ev),
   walk: (s, u, to, ev) => {
+    if(!same(u.pos,to))relicMoved(u);
     u.pos = { ...to };
     ev.push({ t: 'blink', unit: u.id, to: { ...to } });
     stepBlessings(s, u, ev);
@@ -2804,18 +2908,22 @@ const ECTX: ShadowContext = {
   hit: (s, u, t, origin, attack, bonus, ev) => {
     const isBonus = attack.spell === 'emboscada';
     const threshold = (u.crit + (attack.crit ?? 0)) * (attack.critMul ?? 1);
-    const crit = !isBonus && threshold > 0 && rand(s) * 100 < threshold;
-    const raw = isBonus ? bonus : randInt(s, attack.damage[0], attack.damage[1]) + dmgFlat(u, t, bonus) + (crit ? critFlat(u) : 0);
+    const roll=!isBonus&&(threshold>0||u.relics?.length)?rand(s)*100:100;
+    const base=isBonus?bonus:randInt(s,attack.damage[0],attack.damage[1])+dmgFlat(u,t,bonus);
+    const ownCast=relicCasting?.caster===u;
+    const hit=!isBonus&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>roll<threshold+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
+    const crit=hit?.crit??(!isBonus&&roll<threshold);
+    const raw=hit?.raw??(base+(crit?critFlat(u):0));
     const start = ev.length;
-    hurt(s, t, raw, ev, attack.spell, { element: 'shadow', origin, crit, armorFlat: isBonus ? undefined : attack.armorIgnore });
-    let hit = false;
+    hurt(s, t, raw, ev, attack.spell, { element: 'shadow', origin, crit, armorFlat: isBonus ? undefined : attack.armorIgnore,relicDirect:!isBonus });
+    let hitLanded = false;
     for (const e of ev.slice(start)) {
       if (e.t !== 'damage' || e.unit !== t.id || e.source !== attack.spell) continue;
       e.at ??= { ...t.pos };
-      hit = true;
+      hitLanded = true;
     }
-    if (hit && attack.bleed && alive(t)) addStatus(t, 'bleed', attack.bleed, 1, ev);
-    return hit ? 1 : 0;
+    if (hitLanded && attack.bleed && alive(t)) addStatus(t, 'bleed', attack.bleed, 1, ev);
+    return hitLanded ? 1 : 0;
   },
   walk: (s, u, at, ev) => {
     u.pos = { ...at };
@@ -2826,20 +2934,20 @@ const ECTX: ShadowContext = {
 
 /** Primitivas del motor para el tambor del Pistolero 2.0 (core/combat/drum.ts). */
 const DCTX: DrumCtx = {
-  hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
+  hurt: (s, u, raw, ev, source, opts) => specialRelicHit(s,u,raw,ev,source,source==='fusion'||source==='ultima',opts),
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
-  walk: (s, u, p, ev) => { ashLeave(s, u, p, ev); u.pos = { ...p }; return springSnare(s, u, ev) || stepOn(s, u, ev); },
+  walk: (s, u, p, ev) => { if(!same(u.pos,p))relicWalk(u,1);ashLeave(s, u, p, ev); u.pos = { ...p }; return springSnare(s, u, ev) || stepOn(s, u, ev); },
   defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
 };
 /** Primitivas del motor para las esferas de la Tejedora 2.0 (core/combat/astral.ts). */
 const ACTX: AstralCtx = {
-  hurt: (s, u, raw, ev, source) => hurt(s, u, raw, ev, source),
+  hurt: (s, u, raw, ev, source) => specialRelicHit(s,u,raw,ev,source,['impulso','colapso','singularidad','fragmentacion'].includes(source)),
   stepToward: (s, t, to, ev) => stepToward(s, t, to, ev),
   defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
 };
 /** Primitivas del motor para los circuitos del Arquitecto 2.0 (core/combat/circuits.ts). */
 const CCTX: CircuitCtx = {
-  hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
+  hurt: (s, u, raw, ev, source, opts) => specialRelicHit(s,u,raw,ev,source,!!opts?.relicDirect,opts),
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
   stepToward: (s, t, to, ev) => stepToward(s, t, to, ev),
   defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
