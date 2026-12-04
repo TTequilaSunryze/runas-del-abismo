@@ -15,6 +15,7 @@ import {
 } from '../content/zona1/redesignedEvents';
 import { decideEvent, openEvent, selectNarrativeEvent, type Event2State, type EventDecision } from './events2';
 import { narrativeEvent } from '../content/narrativeEvents';
+import { closeChains, completeChain, continuationReady, reservedChain, type NarrativeChain } from './narrativeChains';
 import { COMMON_EVENTS } from '../content/commonEvents';
 import { CONSUMABLES, MAX_CONSUMABLE, patronBonus, patronOf, patronsOf } from '../content/boons';
 import { BLESSINGS, BOON_MODS } from '../core/boonmods';
@@ -216,6 +217,9 @@ export interface ShopSlot {
 export interface RunState extends RngBox {
   /** VS.MAP: sólo expediciones nuevas; los grafos históricos no se regeneran. */
   mapV?: 1;
+  /** VS.MAP.02.04: no modifica los perfiles ni migra reservas inexistentes. */
+  chainV?: 1;
+  narrativeChains?: NarrativeChain[];
   mapSeed?: number;
   mapResolved?: Record<string,NodeKind>;
   /** Metadatos de acontecimientos revelados (no sustituyen el resultado de mapResolved). */
@@ -468,7 +472,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
   if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; run.initialRuneGate = true; }
-  if(rhythm&&!opts.legacyMap){run.mapV=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
+  if(rhythm&&!opts.legacyMap){run.mapV=1;run.chainV=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
   if (rhythm && !daily) { run.catacombEventV = 1; run.merchantV = 1; }
   if (opts.exp && !daily) run.exp = { ...opts.exp };
   setMap(run);
@@ -1424,7 +1428,15 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx) || initialRunePending(run).length || initialRelicPending(run).length || run.heroes.some(h=>h.relicOffers?.length)) return [];
   if(run.mapV===1&&run.zone===0&&run.step===1&&run.heroes.some(h=>h.bossOffer))return [];
   if(run.mapV===1&&(run.trail[run.step]!==undefined||run.mapRewards?.[expeditionNodeId(run.zone,run.step,idx)]))return [];
-  const followId = nextCatacombEvent(run);
+  const nodeId=expeditionNodeId(run.zone,run.step,idx);
+  const chain=shown==='event'?reservedChain(run,nodeId):undefined;
+  // Una reserva válida precede tanto al dado normal como a los interludios históricos.
+  // Si faltan definición o participantes, no se paga ni se sustituye arbitrariamente.
+  if(chain&&(!continuationReady(chain)||run.mapResolved?.[nodeId]||
+    run.mapUnknownEvents?.[nodeId]||!run.heroes.some(h=>h.hp>0&&Object.hasOwn(chain.accepted,h.owner)))){
+    run.note='El encuentro no está disponible en este momento.';return [];
+  }
+  const followId = chain?undefined:nextCatacombEvent(run);
   if (followId) {
     run.catacombFollow!.shift();
     run.eventsSeen.push(followId);
@@ -1436,14 +1448,13 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   }
   const unseenCatacomb = catacombEvents(run) ? CATACOMB_STARTERS.filter((id) => !run.eventsSeen.includes(id)) : [];
   const firstCatacomb = run.mapV!==1 && shown === 'event' && unseenCatacomb.length === CATACOMB_STARTERS.length && catacombEvents(run);
-  const nodeId=expeditionNodeId(run.zone,run.step,idx);
   const node = run.mapV===1&&shown==='event'
-    ? ((run.mapResolved??={})[nodeId]??=resolveNode(run,shown))
+    ? ((run.mapResolved??={})[nodeId]??=chain?'event':resolveNode(run,shown))
     : firstCatacomb ? 'event' : resolveNode(run, shown);
   // Una sola tirada de rareza objetivo por acontecimiento, con el mismo RNG de expedición.
   // Los eventos vigentes no tienen rareza oficial: sólo el futuro catálogo consumirá esta selección.
   const unknownEvent=run.mapV===1&&shown==='event'&&(node==='event'||node==='vault')
-    ? ((run.mapUnknownEvents??={})[nodeId]??={rarity:resolveEventRarity(run)}) : undefined;
+    ? ((run.mapUnknownEvents??={})[nodeId]??={rarity:chain?.rarity??resolveEventRarity(run)}) : undefined;
   for(const h of run.heroes) if(h.relicV===1) {
     if(shown==='event'){if(h.relics.includes('C46'))h.gold+=3;if(h.relics.includes('C50'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,2));}
     if(node==='rest'&&h.relics.includes('C25'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,4));
@@ -1456,6 +1467,12 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   run.offers = {};
   run.note = '';
   run.stamp++;
+  if(chain){
+    unknownEvent!.eventId=chain.continuation;
+    run.eventsSeen.push(chain.continuation);
+    run.event=openEvent(run,chain.continuation);run.phase='event';
+    return [];
+  }
   if (node === 'cage') {
     // la jaula está vigilada: hay que ganar el combate para liberar al prisionero
     run.cage = CAGE_ALLY[run.zone] ?? 'mercenario';
@@ -1607,11 +1624,12 @@ export function leaveNode(run: RunState): void {
     const narrative=narrativeEvent(run.event?.id);
     if(run.mapV===1&&run.event?.v2&&narrative){
       // No se pierde el recibo una vez que la instancia activa deja de existir.
-      if(narrative.mode==='individual'&&run.event.v2.participants.some(p=>!p.receipt?.continued))return;
+      if((narrative.mode==='individual'||narrative.mode==='group')&&run.event.v2.participants.some(p=>!p.receipt?.continued))return;
       const id=expeditionNodeId(run.zone,run.step,run.trail[run.step]??run.at);
       const details=(run.mapUnknownEvents??={})[id]??={eventId:run.event.id};
       (run.mapUnknownEvents!)[id]=details;
       details.resolution=run.event.v2;
+      completeChain(run,run.event.id,run.event.v2);
     }
     run.shop = null;
     delete run.merchant;
@@ -1711,7 +1729,7 @@ export function finishFight(run: RunState): void {
   const c = run.combat;
   if (!c?.over) return;
   if (run.arena) { run.phase = c.over === 'win' ? 'won' : 'lost'; run.note = `Gana el equipo de ${c.over === 'win' ? run.arena.nameA : run.arena.nameB}.`; return; }
-  if (c.over === 'lose') { run.phase = 'lost'; return; }
+  if (c.over === 'lose') { closeChains(run); run.phase = 'lost'; return; }
   if (c.units.some((u) => u.name.startsWith('Némesis: '))) run.flags.push('nemesis');
   // ×1.2 en combates normales y de élite: con zonas más cortas hay menos combates (y menos oro) hasta el jefe
   const gold = Math.round((25 + run.fight * 8 + (run.kind === 'elite' ? 20 : run.kind === 'boss' ? 40 : 0)) * (run.kind === 'boss' ? 1 : 1.2) * (run.mods.includes('codicia') ? 2 : 1) * (run.omen === 'oro' ? 2 : 1) * (run.mods.includes('pobreza') ? 0.5 : 1) * (run.pact === 'avaricia' ? 2 : 1) * (run.mods.includes('ecos_inestables') ? (run.kind === 'combat' ? 0.7 : 1.5) : 1) * (run.flags.includes('g4_sangre') ? 1.5 : 1) * (paceOf(run).map ? COMPACT.goldMul : 1));
@@ -1851,6 +1869,7 @@ export function finishFight(run: RunState): void {
   run.combat = null;
   run.phase = 'map';
   if (run.kind === 'boss') {
+    closeChains(run);
     const won = bossOf(run).win;
     if (run.zone >= lastZone(run)) { run.phase = 'won'; run.note = won; if (run.abyss) run.flags.push('abyss_won'); return; }
     // primero las recompensas del jefe (bendición y runa); el descenso a la zona siguiente lo hace advanceZone
@@ -1862,6 +1881,7 @@ export function finishFight(run: RunState): void {
 /** Desciende a la zona siguiente tras vencer a su jefe (lo llama el anfitrión cuando todos han elegido). */
 export function advanceZone(run: RunState): void {
   if (!run.zoneClear) return;
+  closeChains(run);
   delete run.zoneClear;
   {
     const won = bossOf(run).win;

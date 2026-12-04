@@ -5,6 +5,7 @@ import { SPELLS } from '../core/classes/spells';
 import type { ClassId } from '../core/state';
 import { activeEvent2, costAmount, costUnit, eventControls } from '../game/events2';
 import { renderNarrativeEvent } from './narrativeEvent';
+import { chainJournal } from '../game/narrativeChains';
 import { eventDef, heroMaxHp, initialRunePending, initialRelicPending, type HeroSave, type RunState } from '../game/run';
 import { canRooms, canTest, creatorOn, isCreatorAccount, maxAscOf, HALL_SIZE, achievementCount, listedAchievements, MASTERY_XP, ecosFor, masteryProgress, masteryText, meta, saveMeta, routeNeeds, settle } from '../game/meta';
 import { currentAccount } from '../net/account';
@@ -669,12 +670,15 @@ export function mapScreen(): void {
   }
   const pending = Object.keys(run.offers).length;
   const story = run.step === 0 ? ZONE_STORY[run.zone] : '';
+  const echoes=chainJournal(run,ui.myId);
+  const journal=echoes.length?`<details class="chain-journal"><summary>Ecos de las Catacumbas · ${echoes.length}</summary><div class="chain-entries">${echoes.map(e=>`<article><h3>${esc(e.title)}</h3><span class="chain-status">${e.status==='active'?'Descubierta':e.status==='completed'?'Completada':'Perdida'}</span><p class="lore-text">${esc(e.text)}</p></article>`).join('')}</div></details>`:'';
   frame(run, `${story || run.note ? `<div class="panel note map-story">${story ? `<i>${esc(story)}</i>` : ''}${story && run.note ? '<br>' : ''}${run.note ? esc(run.note) : ''}</div>` : ''}
   ${run.allies.length ? `<div class="panel sm">🤝 Os acompañan: ${run.allies.map((a) => `<b>${esc(ALLIES[a]?.name ?? a)}</b>`).join(', ')} <span class="dim">(hasta el final de la zona)</span></div>` : ''}
   ${run.nextOmen ? `<div class="panel sm">Próximo combate: ${OMENS.find((o) => o.id === run.nextOmen)?.icon} <b>${esc(OMENS.find((o) => o.id === run.nextOmen)?.name ?? '')}</b></div>` : ''}
   ${blessingBar(run)}
   ${run.zoneClear ? `<div class="panel note zoneclear"><h3>👑 Zona ${run.zone + 1} superada</h3><div class="sm">Elegid primero la runa del jefe. Al descender, podréis elegir vuestra recompensa del jefe.</div>${advanceBar(run, `Descender a la Zona ${run.zone + 2} →`)}</div>` : ''}
   <div class="map-instruction">Zona ${run.zone + 1}/${lastZone(run) + 1} · ${run.heroes.length > 1 ? 'Votad la siguiente sala. Gana la mayoría; si hay empate, decide el anfitrión.' : 'Elige la siguiente sala.'}</div>
+  ${journal}
   ${mapSvg(run, true)}
   ${run.heroes.length > 1 ? voteRow(run) : ''}
   ${s.isHost && pending ? `<div class="dim sm">${pending} jugador${pending > 1 ? 'es' : ''} aún eligiendo botín: los caminos se desbloquean cuando todos estén listos.</div>` : ''}

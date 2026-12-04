@@ -7,6 +7,7 @@ import { NARRATIVE_EVENTS, narrativeEvent } from '../content/narrativeEvents';
 import { rand, pick } from '../core/rng';
 import type { EventRarity } from './expeditionMap';
 import type { GroupEvent, HeroSave, RunState } from './run';
+import { acceptChain, activeContinuation, canAcceptChain, chainCanAppear, isChainContinuation } from './narrativeChains';
 
 export interface NarrativeReceipt {
   id:string;
@@ -30,13 +31,15 @@ export interface Event2State {
   participants: Participant[];
   protagonist?: string;
   winner?: string;
+  /** Resultado colectivo narrativo aplicado; espera los recibos de Continuar. */
+  narrativeResolved?: true;
 }
 
 export type EventDecision = { a: 'event2'; instance: string; op: 'choose' | 'vote' | 'pay' | 'pass' | 'continue'; option: string };
 
 function definition(run: RunState, id: string): Event2Def | undefined {
   const narrative=narrativeEvent(id);
-  if(narrative&&run.mapV===1)return narrative;
+  if(narrative&&run.mapV===1&&(!isChainContinuation(id)||activeContinuation(run,id)))return narrative;
   if (catacombEvents(run) && Object.hasOwn(CATACOMB_EVENTS, id)) return CATACOMB_EVENTS[id];
   return Object.hasOwn(EVENT_PILOTS, id) ? EVENT_PILOTS[id] : undefined;
 }
@@ -44,7 +47,7 @@ function definition(run: RunState, id: string): Event2Def | undefined {
 /** La rareza del nodo ya está tirada. Sin candidatos compatibles, se conserva el catálogo anterior. */
 export function selectNarrativeEvent(run:RunState,rarity:EventRarity|undefined):string|undefined {
   if(run.mapV!==1||!run.eventV||run.arena||!rarity)return;
-  const eligible=Object.values(NARRATIVE_EVENTS).filter(e=>e.zone===run.zone&&e.rarity===rarity&&!run.eventsSeen.includes(e.id)&&(!e.requires||e.requires(run)));
+  const eligible=Object.values(NARRATIVE_EVENTS).filter(e=>e.zone===run.zone&&e.rarity===rarity&&!run.eventsSeen.includes(e.id)&&(!e.requires||e.requires(run))&&chainCanAppear(run,e.id));
   return eligible.length>1?pick(run,eligible).id:eligible[0]?.id;
 }
 
@@ -52,7 +55,8 @@ export function openEvent(run: RunState, id: string): GroupEvent {
   const event: GroupEvent = { id, votes: {} };
   const def = run.eventV && !run.arena ? definition(run, id) : undefined;
   if (!def) return event;
-  const participants = run.heroes.filter((h) => h.hp > 0)
+  const chain=activeContinuation(run,id);
+  const participants = run.heroes.filter((h) => h.hp > 0&&(!chain||Object.hasOwn(chain.accepted,h.owner)))
     .sort((a, b) => b.hp - a.hp || (a.owner < b.owner ? -1 : Number(a.owner > b.owner)))
     .map(({ owner }) => ({ owner }));
   event.v2 = { instance: `${run.eventV}:${run.zone}:${run.step}:${run.at}:${id}`, participants };
@@ -69,6 +73,8 @@ export function activeEvent2(run: RunState): { event: GroupEvent; state: Event2S
 function sharedProblem(run: RunState, option: SharedOption): string | undefined {
   const rule = option.requires;
   if (rule && !hasMark(run, rule.mark) && !run.flags.includes(rule.orFlag)) return rule.need;
+  const state=run.event?.v2;
+  if(option.startsChain&&(!state?.participants[0]||!canAcceptChain(run,run.event!.id,option.startsChain,'group',state.participants[0].owner)))return 'Esta decisión no está disponible';
   return option.problem?.(run);
 }
 
@@ -130,6 +136,7 @@ function appliedConsequences(hero:HeroSave,before:ReturnType<typeof consequenceS
 }
 
 function applyShared(run: RunState, option: SharedOption): void {
+  const chain=run.event&&activeContinuation(run,run.event.id);
   for (const effect of option.effects ?? []) {
     switch (effect.kind) {
       case 'ambush': run.ambush = true; break;
@@ -137,7 +144,7 @@ function applyShared(run: RunState, option: SharedOption): void {
       case 'mark': mark(run, effect.key); break;
       case 'clear': clear(run, effect.key); break;
       case 'party':
-        for (const hero of run.heroes) if (hero.hp > 0) applyPersonal(hero, effect.effect);
+        for (const hero of run.heroes) if (hero.hp > 0&&(!chain||Object.hasOwn(chain.accepted,hero.owner))) applyPersonal(hero, effect.effect);
         break;
     }
   }
@@ -146,7 +153,7 @@ function applyShared(run: RunState, option: SharedOption): void {
 /** La vista presenta los mismos permisos que vuelve a comprobar el anfitrión. */
 export function eventControls(run: RunState, owner: string) {
   const active = activeEvent2(run);
-  if (!active || active.event.result) return [];
+  if (!active || active.event.result||active.state.narrativeResolved) return [];
   const { def, state } = active;
   const hero = run.heroes.find((h) => h.owner === owner && h.hp > 0);
   const p = state.participants.find((x) => x.owner === owner);
@@ -155,7 +162,8 @@ export function eventControls(run: RunState, owner: string) {
     return def.options.map((option) => ({
       ...option, op: 'choose' as const, reason: unavailable || (def.mode === 'protagonist' && state.protagonist !== owner ? 'Decide el protagonista' :
         p?.choice ? 'Ya elegiste' : hero && option.classes && !option.classes.ids.includes(hero.cls) ? option.classes.need :
-        hero && (option.problem?.(run, hero) || costProblem(hero, option.cost))), selected: p?.choice === option.id,
+        hero && (option.problem?.(run, hero) || costProblem(hero, option.cost) ||
+          (option.startsChain&&(!canAcceptChain(run,active.event.id,option.startsChain,def.mode,owner)?'Esta decisión no está disponible':undefined)))), selected: p?.choice === option.id,
     }));
   }
   const options: readonly SharedOption[] = def.options;
@@ -210,6 +218,7 @@ export function decideEvent(run: RunState, owner: string, action: EventDecision)
     if(narrative&&before) {
       const sceneCue=outcome?.sceneCue??('sceneCue' in control?control.sceneCue:undefined);
       participant.receipt={id:`${active.state.instance}:${owner}`,outcome:outcome?.id??control.id,consequences:appliedConsequences(hero,before),...(sceneCue?{sceneCue}:{})};
+      if(control.startsChain&&active.def.mode==='individual')acceptChain(run,active.event.id,control.startsChain,'individual',owner,control.id,participant.result,participant.receipt);
     }
   }
   return null;
@@ -220,8 +229,15 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
   const active = activeEvent2(run);
   if (!active || active.event.result) return false;
   const { event, state, def } = active;
+  const narrative=narrativeEvent(event.id);
   const waiting = state.participants.filter((p) => present.includes(p.owner));
   const finish = (result: string): true => { event.result = result; return true; };
+  // Sólo los encuentros grupales narrativos usan esta segunda fase de lectura;
+  // los eventos históricos conservan su votación y cierre originales.
+  if(narrative&&def.mode==='group'&&state.narrativeResolved){
+    if(state.participants.some(p=>!p.receipt?.continued))return false;
+    return finish('El grupo continúa su expedición.');
+  }
   if (def.mode === 'individual') {
     if(narrativeEvent(event.id)){
       if(state.participants.some(p=>!p.receipt?.continued))return false;
@@ -239,23 +255,35 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
     return true;
   }
   const options: SharedOption[] = def.options.filter((o) => !sharedProblem(run, o));
+  const before= narrative&&def.mode==='group'?new Map(run.heroes.map(h=>[h.owner,consequenceSnapshot(h)])):undefined;
+  function finishGroup(result:string,option?:SharedOption):true {
+    if(!before)return finish(result);
+    state.narrativeResolved=true;
+    for(const p of state.participants){
+      const h=run.heroes.find(hero=>hero.owner===p.owner),snapshot=before.get(p.owner);
+      p.result=result;
+      p.receipt={id:`${state.instance}:${p.owner}`,outcome:option?.id??'sin-decision',consequences:h&&snapshot?appliedConsequences(h,snapshot):[]};
+      if(option?.startsChain)acceptChain(run,event.id,option.startsChain,'group',p.owner,option.id,result,p.receipt);
+    }
+    return true;
+  }
   if (!state.winner) {
     if (!force && waiting.some((p) => !p.vote)) return false;
     const count = (id: string) => state.participants.filter((p) => p.vote === id).length;
     const max = Math.max(0, ...options.map((o) => count(o.id)));
-    if (!max) return finish('La votación termina sin una decisión.');
+    if (!max) return finishGroup('La votación termina sin una decisión.');
     const tied = options.filter((o) => count(o.id) === max);
     const hostVote = state.participants.find((p) => p.owner === host)?.vote;
     state.winner = (tied.find((o) => o.id === hostVote) ?? tied[0]!).id;
     if (options.find((o) => o.id === state.winner)?.contribution) return true;
   }
   const option = options.find((o) => o.id === state.winner);
-  if (!option) return finish('La opción elegida ya no está disponible.');
+  if (!option) return finishGroup('La opción elegida ya no está disponible.');
   if (option.contribution) {
     const paid = state.participants.some((p) => p.contribution === 'pay');
     if (!force && !(option.contribution.single && paid) && waiting.some((p) => !p.contribution)) return false;
     if (!paid) return finish('Nadie aceptó el coste. El trato queda sin efecto.');
   }
   applyShared(run, option);
-  return finish(`${option.label}. ${option.apply?.(run) ?? option.result}`);
+  return finishGroup(`${option.label}. ${option.apply?.(run) ?? option.result}`,option);
 }

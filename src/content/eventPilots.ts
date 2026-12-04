@@ -17,7 +17,10 @@ interface Option {
   label: string;
   hint: string;
   result: string;
+  /** Inicio de historia: textos aprobados, sin especificar ubicación de la reserva. */
+  startsChain?: ChainStart;
 }
+export interface ChainStart { hint:string; lostText:string }
 
 export interface PersonalOption extends Option {
   classes?: { ids: readonly ClassId[]; need: string };

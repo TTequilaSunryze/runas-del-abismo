@@ -2806,3 +2806,11 @@ body.has-menubg .merchant-card h3 {
 #tip { font: var(--type-body); }
 #tip b { font: 700 16px/1.25 var(--font-title); }
 html, body, button, input, select, textarea, #tip { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+.chain-journal { position:relative; z-index:8; color:#f0dfc0; padding:4px 12px; border-block:1px solid #795532; background:#15121c; }
+.chain-journal summary { cursor:pointer; font:700 18px/1.35 var(--font-title); color:#d4a45e; }
+.chain-journal summary:focus-visible { outline:2px solid #d4a45e; }
+.chain-journal .chain-entries { position:absolute; left:0; top:100%; width:min(580px,100%); max-height:50vh; overflow:auto; padding:8px 14px; border:10px solid transparent; border-image:url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 20px repeat; background:#15121c; }
+.chain-journal article { padding:8px 0; border-top:1px solid #79553255; }
+.chain-journal h3 { font:700 17px/1.3 var(--font-title); color:#f0dfc0; }
+.chain-journal .chain-status { color:#d4b995; font:var(--type-label); }
+.chain-journal .lore-text { margin:4px 0; }

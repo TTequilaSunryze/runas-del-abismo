@@ -48,14 +48,14 @@ export function chooseNarrativeOption(run:RunState,id:string,expectedInstance:st
     if(session.run&&activeEvent2(session.run)?.state.instance===token)renderNarrativeEvent(session.run);
   };
   retryTimer=setTimeout(retry,6000);
-  try {session.act({a:'event2',instance:token,op:'choose',option:id});}
+  try {session.act({a:'event2',instance:token,op:activeEvent2(run)?.def.mode==='group'?'vote':'choose',option:id});}
   catch {cancelRetry();retry();}
 }
 /** Única pantalla para las entradas del catálogo que disponen de escena aprobada. */
 export function renderNarrativeEvent(run:RunState):boolean {
   const active=activeEvent2(run),def=narrativeEvent(run.event?.id);
-  // La participación colectiva conserva las reglas existentes de Event2; su presentación se conectará con su catálogo.
-  if(!active||!def||def.mode!=='individual'){disposeNarrativeEvent();return false;}
+  // Grupal reutiliza exclusivamente el voto ya previsto en Event2; no se crean modos nuevos.
+  if(!active||!def||(def.mode!=='individual'&&def.mode!=='group')){disposeNarrativeEvent();return false;}
   const config=EVENT_SCENES[def.sceneId];
   if(!config){disposeNarrativeEvent();return false;}
   if(instance!==active.state.instance||!container?.isConnected){
@@ -96,6 +96,8 @@ export function renderNarrativeEvent(run:RunState):boolean {
     shownReceipt=p.receipt.id;
   }else if(!p){
     panel.innerHTML=`${heading}${narrativeCopy(def.intro)}<p class="narrative-wait">Esperando las decisiones del grupo…</p>`;
+  }else if(def.mode==='group'&&p.vote){
+    panel.innerHTML=`${heading}${narrativeCopy(def.intro)}<p class="narrative-wait" role="status">Esperando las decisiones del grupo…</p>`;
   }else{
     const connected=!!ui.session?.t.connected()&&ui.session.hostPresent();
     const status=submission.submitting?'Resolviendo tu decisión…':!connected?'Sin conexión. Esperando al anfitrión…':submission.retryOption?'No llegó la respuesta. Puedes repetir la misma decisión.':'';
