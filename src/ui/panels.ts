@@ -11,7 +11,8 @@ import { MAX_SPELL_UPS, UPGRADES, tuned } from '../core/upgrades';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, spellOf } from '../core/combat/engine';
 import { runeOfferRow, runeStone, runesTab } from './runes';
 import { consequences, secretOpen } from '../content/branching';
-import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, revealedMapKind, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { expeditionNodeId } from '../game/expeditionMap';
 import { EVOLUTIONS } from '../core/evolutions';
 import { evolutionMasterCard, reconcileEvolution } from './evolutionMasterCard';
 import { RUNES2, resolveSkillTrace } from '../core/runes2';
@@ -492,12 +493,16 @@ export function mapSvg(run: RunState, pick = false): string {
     const selected = vs.some((v) => v.mine);
     const state = current(l, i) ? 'current' : here(l, i) ? 'visited' : selected ? 'selected' : can ? 'available' : sealed ? 'sealed' : 'future';
     const status = MAP_STATES[state];
+    const visibleKind=revealedMapKind(run,l,i);
+    const unknownVisited=run.mapV===1&&k==='event'&&(here(l,i)||current(l,i));
+    const art=run.mapV===1&&k==='event'&&!unknownVisited?'desconocido':NODE_ART[visibleKind];
     const revealed = current(l, i) && k === 'event' && run.phase === 'event' && !run.event?.interlude ? eventDef(run)?.title : undefined;
-    const name = revealed ? `Evento: ${revealed}` : NODE_NAME[k].replace(/^\S+\s/, '');
+    const name = revealed ? `Evento: ${revealed}` : unknownVisited&&visibleKind==='event' ? 'Acontecimiento' : NODE_NAME[visibleKind].replace(/^\S+\s/, '');
     const action = pick && can && canPick ? `data-act="node" data-id="${i}"` : '';
     const voteMarks = vs.map((v) => `<span style="color:${v.col}">${esc(v.name.charAt(0).toUpperCase())}</span>`).join('');
-    const tipHtml = `<b>${esc(name)}</b><div class="sm">${status} · Sala ${l + 1}</div>${!revealed ? `<div class="sm">${esc(NODE_HINT[k] ?? '')}</div>` : ''}${sealed ? '<div class="sm bad">Sellado: aún no podéis entrar.</div>' : ''}${can && pick && pending.length ? `<div class="sm bad">Antes elige: ${esc(pending.join(', '))}</div>` : ''}${vs.length ? `<div class="sm">Quieren ir: ${vs.map((v) => `<b style="color:${v.col}">${esc(v.name)}</b>`).join(', ')}</div>` : ''}`;
-    return `<button type="button" class="map-room ${state}" style="left:${x / W * 100}%;top:${y / H * 100}%" ${action} ${action ? `aria-pressed="${selected}"` : 'aria-disabled="true"'} ${current(l, i) ? 'aria-current="location"' : ''} aria-label="Sala ${l + 1}: ${esc(name)}, ${status}" ${tip(tipHtml)}><img src="${iconUrl(NODE_ART[k])}" alt=""/><span class="map-state">${status}</span>${vs.length ? `<span class="map-voters">${voteMarks}</span>` : ''}</button>`;
+    const hint=run.mapV===1&&k==='event'&&!unknownVisited?'Su contenido se revela al entrar.':NODE_HINT[visibleKind];
+    const tipHtml = `<b>${esc(name)}</b><div class="sm">${status} · Sala ${l + 1}</div>${!revealed&&!(unknownVisited&&visibleKind==='event') ? `<div class="sm">${esc(hint ?? '')}</div>` : ''}${sealed ? '<div class="sm bad">Sellado: aún no podéis entrar.</div>' : ''}${can && pick && pending.length ? `<div class="sm bad">Antes elige: ${esc(pending.join(', '))}</div>` : ''}${vs.length ? `<div class="sm">Quieren ir: ${vs.map((v) => `<b style="color:${v.col}">${esc(v.name)}</b>`).join(', ')}</div>` : ''}`;
+    return `<button type="button" class="map-room ${state}" data-node-id="${expeditionNodeId(run.zone,l,i)}" data-kind="${visibleKind}" style="left:${x / W * 100}%;top:${y / H * 100}%" ${action} ${action ? `aria-pressed="${selected}"` : 'aria-disabled="true"'} ${current(l, i) ? 'aria-current="location"' : ''} aria-label="Sala ${l + 1}: ${esc(name)}, ${status}" ${tip(tipHtml)}><img src="${iconUrl(art)}" alt=""/><span class="map-state">${status}</span>${vs.length ? `<span class="map-voters">${voteMarks}</span>` : ''}</button>`;
   }).join('')).join('');
   const stages = run.map.map((_, l) => `<span>${l + 1}</span>`).join('');
   return `<section class="expedition-map zone-${run.zone}"><header class="map-heading"><h2>${esc(zoneOf(run).name)}</h2><span>Entrada · Sala ${Math.min(run.step + 1, L)} de ${L} · Jefe</span></header><div class="map-scroll"><div class="map-stages" style="--rooms:${L}">${stages}</div><div class="map-board" style="--rooms:${L}"><svg aria-hidden="true" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${lines}</svg>${nodes}</div></div>${mapLegend(run)}</section>`;
@@ -505,7 +510,7 @@ export function mapSvg(run: RunState, pick = false): string {
 
 const MAP_STATES = { current: 'Actual', visited: 'Visitado', selected: 'Votado', available: 'Acceso', sealed: 'Sellado', future: 'Sin paso' } as const;
 /** Solo los tipos presentes en el acto, incluidos los históricos de partidas antiguas. */
-const mapLegend = (run: RunState): string => `<footer class="map-legend">${[...new Set(run.map.flat())].map((k) => `<span><img src="${iconUrl(NODE_ART[k])}" alt=""/>${k === 'event' ? 'Evento desconocido' : esc(NODE_NAME[k].replace(/^\S+\s/, ''))}</span>`).join('')}</footer>`;
+const mapLegend = (run: RunState): string => `<footer class="map-legend">${[...new Set(run.map.flat())].map((k) => `<span><img src="${iconUrl(run.mapV===1&&k==='event'?'desconocido':NODE_ART[k])}" alt=""/>${k === 'event' ? (run.mapV===1?'Sala desconocida':'Evento desconocido') : esc(NODE_NAME[k].replace(/^\S+\s/, ''))}</span>`).join('')}</footer>`;
 
 /** Mapa del acto como cartel (para consultarlo desde cualquier pantalla). */
 export function mapModal(run: RunState): string {

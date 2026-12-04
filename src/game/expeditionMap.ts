@@ -17,16 +17,21 @@ export const EXPEDITION_PROFILES: readonly ExpeditionProfile[] = [
 export const UNKNOWN_ROOM_WEIGHTS = {event:60,combat:12,treasure:8,shop:6,rest:5,shrine:5,forge:4} as const;
 /** Preparada para el catálogo de acontecimientos de la siguiente fase; no inventa eventos. */
 export const EVENT_RARITY_WEIGHTS = {common:65,rare:30,legendary:5} as const;
+export type UnknownRoomKind = keyof typeof UNKNOWN_ROOM_WEIGHTS;
+export type EventRarity = keyof typeof EVENT_RARITY_WEIGHTS;
 export const OPENING_SPELL_OPTIONS=3;
 export const MAP_ATTEMPTS=256;
 const SERVICES:readonly Service[]=['shop','treasure','shrine','forge'];
 const inRange=(n:number,r:Range)=>n>=r[0]&&n<=r[1];
 export const expeditionNodeId=(zone:number,depth:number,index:number)=>`z${zone+1}:d${depth+1}:n${index+1}`;
-export function resolveUnknown(box:RngBox):MapKind {
+function weightedKind<K extends string>(box:RngBox,weights:Readonly<Record<K,number>>,last:K):K {
   let r=rand(box)*100;
-  for(const [kind,weight] of Object.entries(UNKNOWN_ROOM_WEIGHTS))if((r-=weight)<0)return kind as MapKind;
-  return 'forge';
+  for(const kind of Object.keys(weights) as K[])if((r-=weights[kind])<0)return kind;
+  return last;
 }
+export const resolveUnknown=(box:RngBox):UnknownRoomKind=>weightedKind(box,UNKNOWN_ROOM_WEIGHTS,'forge');
+/** Rareza objetivo para el futuro catálogo; no asigna artificialmente rareza a eventos antiguos. */
+export const resolveEventRarity=(box:RngBox):EventRarity=>weightedKind(box,EVENT_RARITY_WEIGHTS,'legendary');
 /** Validador independiente: verifica estructura, rutas completas y acceso sin élites. */
 export function validateExpeditionMap(m:ActMap,p:ExpeditionProfile):string[] {
   const errors=new Set<string>(),L=m.layers.length;

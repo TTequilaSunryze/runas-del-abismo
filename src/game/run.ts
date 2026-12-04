@@ -31,7 +31,7 @@ import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits
 import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, itemPassive, rollRarity, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
 import { COMPACT_MAP, makeActMap, type ActMap, type MapProfile } from './map';
-import { expeditionNodeId, generateExpeditionMap, resolveUnknown, OPENING_SPELL_OPTIONS } from './expeditionMap';
+import { expeditionNodeId, generateExpeditionMap, resolveUnknown, resolveEventRarity, OPENING_SPELL_OPTIONS, type EventRarity } from './expeditionMap';
 import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, zoneDepth } from './pace';
 import { CORRIDOR_CHANCE, genTerrain } from './terrain';
 import { cleanRoom, roomSetup, type RoomDef } from './salas';
@@ -217,6 +217,8 @@ export interface RunState extends RngBox {
   mapV?: 1;
   mapSeed?: number;
   mapResolved?: Record<string,NodeKind>;
+  /** Metadatos de acontecimientos revelados (no sustituyen el resultado de mapResolved). */
+  mapUnknownEvents?: Record<string,{rarity?:EventRarity;eventId?:string;encounter?:'combat'}>;
   mapRewards?: Record<string,true>;
   /** Grafo y recorrido de zonas ya terminadas, sin duplicar la zona actual. */
   mapPast?: Record<number,{seed:number;map:NodeKind[][];links:number[][][];trail:number[]}>;
@@ -1092,7 +1094,9 @@ export const allRooms = (): RoomDef[] => [...builtin, ...roomSource()];
 function pickCustomRoom(run: RunState, kind: string = run.kind, cap = 100): RoomDef | null {
   if (run.arena || run.ambush || run.daily) return null;
   const boss = kind === 'boss' ? bossOf(run).id : null;
-  const list = allRooms().filter((r) => r.published && r.zone === Math.min(run.zone, 3) && r.kind === kind && (!boss || r.enemies.some((e) => e.kind === boss)));
+  const unknown=run.mapV===1&&run.map[run.step]?.[run.trail[run.step]??-1]==='event';
+  const list = allRooms().filter((r) => r.published && r.zone === Math.min(run.zone, 3) && r.kind === kind && (!boss || r.enemies.some((e) => e.kind === boss))
+    && (!unknown || !r.enemies.some(e=>e.elite||ENEMIES[e.kind]?.ai==='boss')));
   if (!list.length) return null;
   for (const r of shuffle(run, list)) if (rand(run) * 100 < Math.min(cap, r.chance)) return r;
   return null;
@@ -1404,12 +1408,21 @@ export function resolveNode(run: RunState, node: NodeKind): NodeKind {
   return 'event';
 }
 
+/** En el mapa sólo se revela lo que el grupo ha visitado, nunca se tira el dado desde la interfaz. */
+export function revealedMapKind(run:RunState,depth:number,index:number):NodeKind {
+  const shown=run.map[depth]![index]!;
+  if(run.mapV!==1||shown!=='event'||run.trail[depth]!==index||depth>run.step||
+    (depth===run.step&&(run.phase==='map'||run.event?.interlude)))return shown;
+  const id=expeditionNodeId(run.zone,depth,index);
+  return run.mapUnknownEvents?.[id]?.encounter??run.mapResolved?.[id]??shown;
+}
+
 /** El anfitrión elige uno de los nodos de la sala actual. */
 export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const shown = run.map[run.step]?.[idx];
   if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx) || initialRunePending(run).length || initialRelicPending(run).length || run.heroes.some(h=>h.relicOffers?.length)) return [];
   if(run.mapV===1&&run.zone===0&&run.step===1&&run.heroes.some(h=>h.bossOffer))return [];
-  if(run.mapV===1&&run.mapRewards?.[expeditionNodeId(run.zone,run.step,idx)])return [];
+  if(run.mapV===1&&(run.trail[run.step]!==undefined||run.mapRewards?.[expeditionNodeId(run.zone,run.step,idx)]))return [];
   const followId = nextCatacombEvent(run);
   if (followId) {
     run.catacombFollow!.shift();
@@ -1426,6 +1439,10 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   const node = run.mapV===1&&shown==='event'
     ? ((run.mapResolved??={})[nodeId]??=resolveNode(run,shown))
     : firstCatacomb ? 'event' : resolveNode(run, shown);
+  // Una sola tirada de rareza objetivo por acontecimiento, con el mismo RNG de expedición.
+  // Los eventos vigentes no tienen rareza oficial: sólo el futuro catálogo consumirá esta selección.
+  const unknownEvent=run.mapV===1&&shown==='event'&&(node==='event'||node==='vault')
+    ? ((run.mapUnknownEvents??={})[nodeId]??={rarity:resolveEventRarity(run)}) : undefined;
   for(const h of run.heroes) if(h.relicV===1) {
     if(shown==='event'){if(h.relics.includes('C46'))h.gold+=3;if(h.relics.includes('C50'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,2));}
     if(node==='rest'&&h.relics.includes('C25'))h.hp=Math.min(heroMaxHp(h),h.hp+relicHealing(h,4));
@@ -1460,6 +1477,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     run.flags = run.flags.filter((f) => f !== keyFlag(run.zone));
     run.flags.push(`g4_camara_${run.zone}`);
     run.event = { id: 'g4_camara', votes: {} };
+    if(unknownEvent)unknownEvent.eventId=run.event.id;
     run.phase = 'event';
     return [];
   }
@@ -1469,6 +1487,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     const e = follow[0]!;
     run.eventsSeen.push(e.id);
     run.event = openEvent(run, e.id);
+    if(unknownEvent)unknownEvent.eventId=e.id;
     run.phase = 'event';
     return [];
   }
@@ -1476,6 +1495,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   // como mucho una por zona y nunca con más del 30%: el «?» debe ser casi siempre un evento
   const evRoom = !firstCatacomb && node === 'event' && !run.flags.includes(`evroom_z${run.zone}`) ? pickCustomRoom(run, 'event', CUSTOM_EVENT_ROOM_CAP) : null;
   if (evRoom) {
+    if(unknownEvent)unknownEvent.encounter='combat';
     run.flags.push(`evroom_z${run.zone}`);
     run.kind = 'combat';
     run.omen = null;
@@ -1499,6 +1519,7 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
     }
     run.eventsSeen.push(e.id);
     run.event = openEvent(run, e.id);
+    if(unknownEvent)unknownEvent.eventId=e.id;
     run.phase = 'event';
   } else if (node === 'shop') {
     if (usesMerchant(run)) {
@@ -1618,6 +1639,20 @@ export function loadable(run: RunState | null): run is RunState {
 /** Migra en el sitio una partida guardada a las runas (idempotente: volver a llamarla no cambia nada). */
 export function migrateRun(run: RunState): boolean {
   let changed = false;
+  // VS.MAP.02.01 ya guardaba el tipo y el estado de la sala. Reconstruir sólo
+  // metadatos comprobables de la sala activa, sin volver a tirar ni inventar rareza.
+  const index=run.trail[run.step];
+  if(run.mapV===1&&index!==undefined){
+    const id=expeditionNodeId(run.zone,run.step,index);
+    if(run.map[run.step]?.[index]==='event'&&!run.mapUnknownEvents?.[id]){
+      const kind=run.mapResolved?.[id];
+      if((kind==='event'||kind==='vault')&&run.phase==='event'&&run.event&&!run.event.interlude){
+        (run.mapUnknownEvents??={})[id]={eventId:run.event.id};changed=true;
+      }else if(kind==='event'&&run.phase==='combat'){
+        (run.mapUnknownEvents??={})[id]={encounter:'combat'};changed=true;
+      }
+    }
+  }
   // Se conservan la fila histórica y sus enlaces para no mover el rastro ni alterar el azar.
   if (run.phase === 'room' && run.room?.kind === 'altar') {
     leaveNode(run);
@@ -1964,7 +1999,7 @@ export type MetaAction =
   | {a:'relic';op:'take'|'reroll';key:string;id?:string}
   | {a:'rune-reroll';key:string}
   | { a: 'ready' }
-  | { a: 'mapvote'; idx: number }
+  | { a: 'mapvote'; idx: number; nodeId?:string }
   | { a: 'train'; op: string }
   | ({ a: 'room' } & RoomOp);
 
@@ -2164,6 +2199,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     }
     case 'mapvote': {
       if (run.phase !== 'map') return 'Ahora no se elige camino';
+      if(run.mapV===1&&a.nodeId!==expeditionNodeId(run.zone,run.step,a.idx))return 'La sala ha cambiado. Vuelve a elegir el camino.';
       if (initialRunePending(run).length) return 'El grupo aún tiene runas iniciales que elegir';
       if (!availableNodes(run).includes(a.idx)) return 'No se puede ir ahí';
       const p = pendingOf(run, h);

@@ -20,6 +20,7 @@ import { TEMPO, aiDelayFor, deployLimited, hasValidAction, paceOf, rewardDelayFo
 import { cancel, every, later, type Timer } from '../net/clock';
 import { initialRunePending, initialRelicPending, pendingOf, waitingFor, type HeroSave } from './run';
 import { mapChoice } from './run';
+import { expeditionNodeId } from './expeditionMap';
 import { bossInfo, chooseNode, recordEvents, finishFight, isTraining, labAction, labOn, labTick, leaveNode, metaAction, migrateRun, newArena, newRun, newTraining, resolveEvent, type LabScene, type LabSetup, type MetaAction, type RunState } from './run';
 
 export type Action = { a: 'soulmercy'; enabled: boolean } | { a: 'move'; to: Pos } | ({ a: 'cast'; spell: string; at: Pos; ammo?: string[]; slot?: number; shadowId?: number; region?: import('../core/state').MutationRegion } & TacticalOpts) | { a: 'end' } | { a: 'deploy'; to: Pos } | { a: 'deployready'; force?: boolean } | MetaAction;
@@ -331,7 +332,8 @@ export class Session {
   /** Vota un nodo del mapa (en solitario, se va directamente). */
   choose(idx: number): void {
     if (this.run?.phase !== 'map') return;
-    this.act({ a: 'mapvote', idx });
+    const run=this.run;
+    this.act({ a:'mapvote',idx,...(run.mapV===1?{nodeId:expeditionNodeId(run.zone,run.step,idx)}:{}) });
   }
 
   /** El anfitrión decide ya con los votos que haya. */
@@ -355,10 +357,11 @@ export class Session {
     if (this.waiting().some((h) => pendingOf(run, h).length)) { if (force) this.onError('Alguien aún tiene botín o una elección pendiente'); return false; }
     const idx = mapChoice(run, this.myId);
     if (idx < 0) return false;
+    const unknown=run.mapV===1&&run.map[run.step]?.[idx]==='event';
     const events = chooseNode(run, idx);
     this.eventPresenceGrace = 0;
     settleEvent2(run, this.myId, this.eventPresent());
-    this.afterChange(events);
+    this.afterChange(events,unknown);
     return true;
   }
 
@@ -389,8 +392,9 @@ export class Session {
     if (!this.isHost || !this.run) return;
     if (this.blocked()) return;
     const merchant = !!this.run.merchant;
+    const unknown=this.run.mapV===1&&this.run.map[this.run.step]?.[this.run.trail[this.run.step]??-1]==='event';
     leaveNode(this.run);
-    this.afterChange([], merchant);
+    this.afterChange([], merchant||unknown);
   }
 
   /** Cierra la votación del evento con los votos que haya. */
@@ -488,7 +492,9 @@ export class Session {
     this.telemetry.onState(run, events);
     if (this.isHost && isTraining(run)) labTick(run);
     // Guarda el inventario y los pagos juntos antes de confirmar el cambio a los clientes.
-    const immediate = this.isHost && !run.arena && (saveNow || !!run.merchant);
+    const unknown=run.mapV===1&&run.map[run.step]?.[run.trail[run.step]??-1]==='event';
+    const unknownService=unknown&&(run.phase==='room'||run.phase==='event'||run.phase==='shop');
+    const immediate = this.isHost && !run.arena && (saveNow || !!run.merchant||unknownService);
     if (immediate) saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run }, true);
     this.syncRevision++;
     this.broadcast(events);
@@ -501,7 +507,8 @@ export class Session {
     if (this.isHost && !run.arena) {
       if (ended) clearSnapshot();
       else if (!immediate) saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run }, !!event);
-      if (!ended && this.t.kind === 'online') this.persistCloud(run);
+      const previousUnknown=run.mapV===1&&run.phase==='map'&&run.step>0&&run.map[run.step-1]?.[run.trail[run.step-1]??-1]==='event';
+      if (!ended && this.t.kind === 'online') this.persistCloud(run,unknownService||(saveNow&&(unknown||previousUnknown)));
     } else if (!this.isHost && !run.arena) {
       if (ended) clearSnapshot();
       else saveSnapshot({ code: run.code, host: false, local: false });
@@ -514,8 +521,9 @@ export class Session {
     if (c.over && isTraining(run)) return;
     if (c.over) {
       this.aiTimer = later(() => {
+        const unknownFight=run.mapV===1&&run.map[run.step]?.[run.trail[run.step]??-1]==='event';
         finishFight(run);
-        this.afterChange([]);
+        this.afterChange([],unknownFight);
       }, rewardDelayFor(run));
     } else if (current(c)?.ai && !(isTraining(run) && (labOn(run, 'puppet') || labOn(run, 'still')))) {
       // Fase 1.2: con tiempos ágiles, pausa más corta (y casi nula para los pilares que no hacen nada visible)
@@ -524,12 +532,12 @@ export class Session {
     }
   }
 
-  private persistCloud(run: RunState): void {
+  private persistCloud(run: RunState,force=false): void {
     const event = activeEvent2(run);
     const visit = run.merchant;
     const stock = visit ? JSON.stringify([visit.nonce, Object.values(visit.offers).map((offers) => offers.map((offer) => offer.left))]) : '';
     const key = `${run.zone}:${run.step}:${run.phase}:${run.combat?.round ?? 0}:${event ? JSON.stringify([event.state, event.event.result]) : ''}:${stock}`;
-    if (key === this.savedKey && Date.now() - this.savedAt <= 5000) return;
+    if (!force&&key === this.savedKey && Date.now() - this.savedAt <= 5000) return;
     this.savedKey = key;
     this.savedAt = Date.now();
     this.cloudPending = structuredClone(run);

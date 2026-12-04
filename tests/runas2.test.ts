@@ -14,6 +14,8 @@ import { relicOfferKey } from '../src/game/relicLoot';
 import { Session } from '../src/game/session';
 import type { Peer, Transport } from '../src/net/transport';
 import { newRunClassic } from './helpers';
+import { allPaths } from '../src/game/map';
+import { expeditionNodeId, resolveUnknown } from '../src/game/expeditionMap';
 
 const P = (cls: ClassId, owner = 'h') => ({ owner, name: owner, cls, routes: ['base'] });
 const R = (id: string): Rune2Def => RUNES2[id]!;
@@ -343,6 +345,44 @@ describe('cooperativo', () => {
   let host: Session, cli: Session;
   beforeEach(() => { vi.useFakeTimers(); const bus = new MemBus(); host = new Session(new MemT('h', bus), 'h', 'ROOM', true, 's'); cli = new Session(new MemT('c', bus), 'c', 'ROOM', false, 's'); });
   afterEach(() => { host.leave(); cli.leave(); vi.useRealTimers(); });
+  it('VS.MAP.02.02: el cliente vota sin revelar, el anfitrión guarda antes de publicar y recupera una sala desconocida',()=>{
+    const writes:RunState[]=[];
+    vi.stubGlobal('localStorage',{
+      getItem:()=>null,removeItem:()=>{},setItem:(k:string,v:string)=>{
+        if(k==='rda_snap'){const saved=JSON.parse(v);if(saved.host&&saved.run)writes.push(saved.run);}
+      },
+    });
+    try {
+      const r=newRun('ROOM',496,[P('zorro','h'),P('arquero','c')]);
+      for(const h of r.heroes){h.relicOffers=[];h.runeOffers=[];h.relics=['C46'];}
+      const path=allPaths({layers:r.map,links:r.links})[0]!;
+      const d=path.findIndex((i,l)=>r.map[l]![i]==='event'),idx=path[d]!;
+      r.step=d;r.at=path[d-1]!;r.trail=path.slice(0,d);
+      for(let rng=0;;rng++)if(resolveUnknown({rng})==='rest'){r.rng=rng;break;}
+      const id=expeditionNodeId(r.zone,d,idx);
+      const before=r.heroes.map(h=>h.gold);
+      host.resume(r);const rng=r.rng;
+      cli.choose(idx);expect(host.run!.mapResolved?.[id]).toBeUndefined();expect(host.run!.rng).toBe(rng);
+      host.choose(idx);expect(cli.run!.room?.kind).toBe('rest');
+      expect(writes.at(-1)?.mapResolved?.[id]).toBe('rest');
+      expect(cli.run!.mapResolved).toEqual(host.run!.mapResolved);
+      expect(cli.run!.heroes.map(h=>h.gold)).toEqual(before.map(g=>g+3));
+      const saved=structuredClone(writes.at(-1)!);
+      host.resume(saved);expect(cli.run!.room).toEqual(saved.room);expect(cli.run!.rng).toBe(saved.rng);
+      const escofinas=cli.run!.heroes.map(h=>h.escofinas??0);
+      cli.act({a:'room',op:'rest',idx:1});host.act({a:'room',op:'rest',idx:1});
+      expect(writes.at(-1)?.heroes.map(h=>h.escofinas)).toEqual(escofinas.map(n=>n+2));
+      host.resume(structuredClone(writes.at(-1)!));
+      cli.act({a:'room',op:'rest',idx:1});
+      expect(cli.run!.heroes.map(h=>h.escofinas)).toEqual(escofinas.map(n=>n+2));
+      cli.act({a:'ready'});host.leaveNode();
+      expect(host.run!.phase).toBe('map');expect(host.run!.mapRewards?.[id]).toBe(true);
+      expect(writes.at(-1)?.mapRewards?.[id]).toBe(true);
+      const done=structuredClone(host.run!);
+      cli.act({a:'mapvote',idx,nodeId:id});
+      expect(host.run).toEqual(done);
+    } finally {vi.unstubAllGlobals();}
+  });
   it('VS.MAP: el anfitrión comparte el grafo y conserva selección y progreso al reconectar',()=>{
     host.resume(newRun('ROOM',496,[P('zorro','h'),P('arquero','c')]));
     const original=JSON.stringify([host.run!.map,host.run!.links,host.run!.mapSeed]);
