@@ -13,12 +13,13 @@
 .map-layer-atmosphere-front { background: radial-gradient(ellipse at center,transparent 58%,rgba(10,8,17,.15) 100%); }
 .map-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; overflow: visible; }
 .map-world .map-env-layer { position: absolute; inset: auto; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
-.map-bridge, .map-current-ring { position: absolute; image-rendering: pixelated; pointer-events: none; }
-.map-diorama-shadow { position: absolute; image-rendering: pixelated; pointer-events: none; filter: brightness(0); opacity: .16; }
+.map-bridge, .map-bridge-segment, .map-current-ring { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.map-bridge { left: 0; top: 0; width: 0; height: 0; overflow: visible; }
+.map-diorama-shadow { position: absolute; image-rendering: pixelated; pointer-events: none; filter: brightness(0); opacity: .23; }
 #app .map-environment button.map-diorama { position: absolute; display: block; padding: 0; border: 0; border-image: none; border-radius: 0; background: transparent; box-shadow: none; transform: none; filter: none; opacity: 1; cursor: default; overflow: visible; font-family: MapLora, serif; color: #f0dfc0; transition: none; pointer-events: auto; }
 #app .map-environment button.map-diorama[data-act] { cursor: pointer; }
 .map-diorama-image { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; pointer-events: none; }
-.map-diorama-caption { position: absolute; top: 100%; left: 50%; transform: translateX(-50%) scale(var(--map-caption-scale,1)); transform-origin: center top; width: max-content; max-width: 380px; display: flex; flex-direction: column; align-items: center; font: 500 24px/1.15 MapLora, serif; color: #f0dfc0; text-align: center; text-shadow: 1px 2px #100d15, -1px -1px #100d15, 0 0 6px #100d15; pointer-events: none; }
+.map-diorama-caption { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%) scale(var(--map-caption-scale,1)); transform-origin: center top; width: max-content; max-width: 310px; display: flex; flex-direction: column; align-items: center; font: 500 24px/1.15 MapLora, serif; color: #f0dfc0; text-align: center; text-shadow: 1px 2px #100d15, -1px -1px #100d15, 0 0 6px #100d15; pointer-events: none; }
 .map-diorama-caption .map-state { font-size: 19px; color: #c5b8ab; }
 .map-diorama.available .map-state, .map-diorama.current .map-state { color: #86e9db; }
 #app .map-diorama[data-act]:hover .map-diorama-image { filter: brightness(1.13); }

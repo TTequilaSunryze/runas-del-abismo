@@ -50,12 +50,17 @@ export class MapCamera {
     const w = Math.max(1, this.viewport.clientWidth), h = Math.max(1, this.viewport.clientHeight);
     // El lienzo ocupa toda la pantalla; la cámara centra dentro del espacio libre
     // de la barra superior, carril lateral y controles fijos del mapa.
-    const left = 20, right = 66, top = Math.min(92, h * .14), bottom = 68;
+    const vr=this.viewport.getBoundingClientRect();
+    const title=this.viewport.parentElement?.querySelector('.map-fixed-title')?.getBoundingClientRect();
+    const controls=this.viewport.parentElement?.querySelector('.map-fixed-bottom')?.getBoundingClientRect();
+    const left=20,right=78;
+    const top=Math.max(Math.min(105,h*.17),title?Math.min(h*.35,title.bottom-vr.top+12):0);
+    const bottom=Math.max(86,controls?Math.min(h*.45,vr.bottom-controls.top+12):0);
     this.frame = { x: left, y: top, width: Math.max(1, w-left-right), height: Math.max(1, h-top-bottom) };
     this.minZoom = Math.min(1, this.frame.width / (this.bounds.right-this.bounds.left+120), this.frame.height / (this.bounds.bottom-this.bounds.top+120));
   }
 
-  private detailZoom() { return clamp(Math.min(.92, this.frame.width / (384 * 4.7), this.frame.height / this.detailSpan), this.minZoom, this.maxZoom); }
+  private detailZoom() { return clamp(Math.min(.72, this.frame.width / 1720, this.frame.height / this.detailSpan), this.minZoom, this.maxZoom); }
   private midpoint(): MapPoint { return {x:(this.bounds.left+this.bounds.right)/2, y:(this.bounds.top+this.bounds.bottom)/2}; }
   private screenCenter(): MapPoint { return {x:this.frame.x+this.frame.width/2,y:this.frame.y+this.frame.height/2}; }
   private limit() {
@@ -69,11 +74,11 @@ export class MapCamera {
     this.world.style.transition = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'transform 280ms ease-out' : 'none';
     this.world.style.transform = `translate(${c.x-this.center.x*this.zoom}px,${c.y-this.center.y*this.zoom}px) scale(${this.zoom})`;
     this.viewport.dataset.zoom = String(this.zoom);
-    this.viewport.style.setProperty('--map-caption-scale',String(Math.max(1,.52/this.zoom)));
+    this.viewport.style.setProperty('--map-caption-scale',String(Math.max(1,.58/this.zoom)));
     this.update({ center: {...this.center}, zoom: this.zoom }, this.minZoom);
   }
 
-  recenter(resetZoom = true) { this.center={...this.target}; if(resetZoom || this.zoom<=this.minZoom+.001) this.zoom=this.detailZoom();this.draw(true); }
+  recenter(resetZoom = true) { this.center={...this.target}; this.zoom=resetZoom||this.zoom<=this.minZoom+.001?this.detailZoom():Math.min(this.zoom,this.detailZoom());this.draw(true); }
   overview() { this.center=this.midpoint();this.zoom=this.minZoom;this.draw(true); }
   zoomBy(factor: number, at = this.screenCenter()) {
     const next=clamp(this.zoom*factor,this.minZoom,this.maxZoom);const c=this.screenCenter();

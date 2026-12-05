@@ -1,0 +1,1989 @@
+{
+  "seeds": [
+    1,
+    22,
+    33,
+    42,
+    45,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    47281
+  ],
+  "complex": [
+    1,
+    22,
+    33,
+    42,
+    45
+  ],
+  "samples": [
+    {
+      "seed": 1,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 2,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 3,
+      "nodes": 15,
+      "edges": 23,
+      "forks": 6,
+      "width": 3
+    },
+    {
+      "seed": 4,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 5,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 6,
+      "nodes": 15,
+      "edges": 25,
+      "forks": 6,
+      "width": 3
+    },
+    {
+      "seed": 7,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 8,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 9,
+      "nodes": 16,
+      "edges": 26,
+      "forks": 7,
+      "width": 4
+    },
+    {
+      "seed": 10,
+      "nodes": 15,
+      "edges": 21,
+      "forks": 4,
+      "width": 3
+    },
+    {
+      "seed": 11,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 12,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 13,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 14,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 15,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 16,
+      "nodes": 15,
+      "edges": 25,
+      "forks": 6,
+      "width": 3
+    },
+    {
+      "seed": 17,
+      "nodes": 15,
+      "edges": 20,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 18,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 19,
+      "nodes": 16,
+      "edges": 23,
+      "forks": 5,
+      "width": 4
+    },
+    {
+      "seed": 20,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 21,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 22,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 23,
+      "nodes": 15,
+      "edges": 21,
+      "forks": 5,
+      "width": 3
+    },
+    {
+      "seed": 24,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 5,
+      "width": 4
+    },
+    {
+      "seed": 25,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 26,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 27,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 28,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 29,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 5,
+      "width": 4
+    },
+    {
+      "seed": 30,
+      "nodes": 16,
+      "edges": 27,
+      "forks": 5,
+      "width": 4
+    },
+    {
+      "seed": 31,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 32,
+      "nodes": 15,
+      "edges": 21,
+      "forks": 5,
+      "width": 3
+    },
+    {
+      "seed": 33,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 34,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 7,
+      "width": 4
+    },
+    {
+      "seed": 35,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 7,
+      "width": 4
+    },
+    {
+      "seed": 36,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 7,
+      "width": 4
+    },
+    {
+      "seed": 37,
+      "nodes": 15,
+      "edges": 20,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 38,
+      "nodes": 15,
+      "edges": 20,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 39,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 40,
+      "nodes": 13,
+      "edges": 20,
+      "forks": 4,
+      "width": 3
+    },
+    {
+      "seed": 41,
+      "nodes": 16,
+      "edges": 24,
+      "forks": 6,
+      "width": 4
+    },
+    {
+      "seed": 42,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 43,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 44,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 45,
+      "nodes": 16,
+      "edges": 29,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 46,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 47,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 48,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 5,
+      "width": 4
+    }
+  ],
+  "results": [
+    {
+      "seed": 1,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.24267061015342173,
+      "branch": {
+        "step": 3,
+        "accesses": 4,
+        "zoom": 0.2581635686262818
+      }
+    },
+    {
+      "seed": 22,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.2408966402205093,
+      "branch": {
+        "step": 4,
+        "accesses": 4,
+        "zoom": 0.2561567914173314
+      }
+    },
+    {
+      "seed": 33,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.24675355441825303
+    },
+    {
+      "seed": 42,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.2411334196791099
+    },
+    {
+      "seed": 45,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 29,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 21,
+      "originalCrossings": 21,
+      "initialZoom": 0.72,
+      "minZoom": 0.24350462180153917
+    },
+    {
+      "seed": 2,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.24721628793525308
+    },
+    {
+      "seed": 3,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        3,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 6,
+      "originalCrossings": 6,
+      "initialZoom": 0.72,
+      "minZoom": 0.25980342319551947
+    },
+    {
+      "seed": 4,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.24340803111359538
+    },
+    {
+      "seed": 5,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.26299096768636787
+    },
+    {
+      "seed": 6,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.72,
+      "minZoom": 0.26494131666316073
+    },
+    {
+      "seed": 7,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.2402044157814476
+    },
+    {
+      "seed": 8,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.24004206993212251
+    },
+    {
+      "seed": 9,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 26,
+      "widths": [
+        1,
+        1,
+        4,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 9,
+      "originalCrossings": 9,
+      "initialZoom": 0.72,
+      "minZoom": 0.24499237208094884
+    },
+    {
+      "seed": 10,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 21,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        2,
+        2,
+        3,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.2586600512036721
+    },
+    {
+      "seed": 11,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.24740891467690074
+    },
+    {
+      "seed": 12,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.24390983440073447
+    },
+    {
+      "seed": 13,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.24112807360897678
+    },
+    {
+      "seed": 14,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.2574175464750406
+    },
+    {
+      "seed": 15,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.24580786706494262
+    },
+    {
+      "seed": 16,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.72,
+      "minZoom": 0.26010012968977636
+    },
+    {
+      "seed": 17,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 20,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.242392632746608
+    },
+    {
+      "seed": 18,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.25752669887511126
+    },
+    {
+      "seed": 19,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.24503465916499198
+    },
+    {
+      "seed": 47281,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.2425798748474473
+    },
+    {
+      "seed": 1,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.19023278322951306,
+      "branch": {
+        "step": 3,
+        "accesses": 4,
+        "zoom": 0.20237792354497242
+      }
+    },
+    {
+      "seed": 22,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.18884214413444486,
+      "branch": {
+        "step": 4,
+        "accesses": 4,
+        "zoom": 0.2008047836680881
+      }
+    },
+    {
+      "seed": 33,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.19343345862559333
+    },
+    {
+      "seed": 42,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.18902775876405614
+    },
+    {
+      "seed": 45,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 29,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 21,
+      "originalCrossings": 21,
+      "initialZoom": 0.72,
+      "minZoom": 0.19088657627419578
+    },
+    {
+      "seed": 2,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.193796201706747
+    },
+    {
+      "seed": 3,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        3,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 6,
+      "originalCrossings": 6,
+      "initialZoom": 0.72,
+      "minZoom": 0.2141738428318717
+    },
+    {
+      "seed": 4,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.19081085752362278
+    },
+    {
+      "seed": 5,
+      "width": 1600,
+      "height": 900,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.21680155513991467
+    },
+    {
+      "seed": 6,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.72,
+      "minZoom": 0.21840936203516323
+    },
+    {
+      "seed": 7,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.18829950000634488
+    },
+    {
+      "seed": 8,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.1881722348927683
+    },
+    {
+      "seed": 9,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 26,
+      "widths": [
+        1,
+        1,
+        4,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 9,
+      "originalCrossings": 9,
+      "initialZoom": 0.72,
+      "minZoom": 0.1920528439001916
+    },
+    {
+      "seed": 10,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 21,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        2,
+        2,
+        3,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.21323128260588117
+    },
+    {
+      "seed": 11,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.19394720442258845
+    },
+    {
+      "seed": 12,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.19120422792758657
+    },
+    {
+      "seed": 13,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.18902356790715708
+    },
+    {
+      "seed": 14,
+      "width": 1600,
+      "height": 900,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.21220700044210264
+    },
+    {
+      "seed": 15,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.19269212148068132
+    },
+    {
+      "seed": 16,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.72,
+      "minZoom": 0.21441843841605052
+    },
+    {
+      "seed": 17,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 20,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.1900148729694298
+    },
+    {
+      "seed": 18,
+      "width": 1600,
+      "height": 900,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.21229698227794574
+    },
+    {
+      "seed": 19,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.19208599331901532
+    },
+    {
+      "seed": 47281,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.19016165459229661
+    },
+    {
+      "seed": 1,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1377949563056044,
+      "branch": {
+        "step": 3,
+        "accesses": 4,
+        "zoom": 0.14659227846366302
+      }
+    },
+    {
+      "seed": 22,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13678764804838042,
+      "branch": {
+        "step": 4,
+        "accesses": 4,
+        "zoom": 0.1454527759188448
+      }
+    },
+    {
+      "seed": 33,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1401133628329336
+    },
+    {
+      "seed": 42,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1369220978490024
+    },
+    {
+      "seed": 45,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 29,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 21,
+      "originalCrossings": 21,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13826853074685239
+    },
+    {
+      "seed": 2,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.14037611547824094
+    },
+    {
+      "seed": 3,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        3,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 6,
+      "originalCrossings": 6,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.16854426246822393
+    },
+    {
+      "seed": 4,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13821368393365022
+    },
+    {
+      "seed": 5,
+      "width": 1280,
+      "height": 720,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.17061214259346147
+    },
+    {
+      "seed": 6,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.17187740740716573
+    },
+    {
+      "seed": 7,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13639458423124215
+    },
+    {
+      "seed": 8,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1363023998534141
+    },
+    {
+      "seed": 9,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 26,
+      "widths": [
+        1,
+        1,
+        4,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 9,
+      "originalCrossings": 9,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13911331571943433
+    },
+    {
+      "seed": 10,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 21,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        2,
+        2,
+        3,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.16780251400809024
+    },
+    {
+      "seed": 11,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.14048549416827616
+    },
+    {
+      "seed": 12,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13849862145443864
+    },
+    {
+      "seed": 13,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13691906220533734
+    },
+    {
+      "seed": 14,
+      "width": 1280,
+      "height": 720,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.16699645440916466
+    },
+    {
+      "seed": 15,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13957637589642
+    },
+    {
+      "seed": 16,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.16873674714232473
+    },
+    {
+      "seed": 17,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 20,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13763711319225158
+    },
+    {
+      "seed": 18,
+      "width": 1280,
+      "height": 720,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1670672656807802
+    },
+    {
+      "seed": 19,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13913732747303867
+    },
+    {
+      "seed": 47281,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13774343433714595
+    }
+  ]
+}
