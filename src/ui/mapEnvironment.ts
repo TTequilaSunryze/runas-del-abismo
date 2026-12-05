@@ -3,6 +3,7 @@ import type { RunState, NodeKind } from '../game/run';
 import { MapCamera, type MapBounds, type MapCameraState, type MapPoint } from './mapCamera';
 import { composeMap, PLATFORM_SPAN, BOSS_SCALE } from './mapComposition';
 import { composeConnections, type Stone, type ConnectionState } from './mapConnections';
+import { planConnectionLOD, updateConnectionLOD } from './mapConnectionLOD';
 import layout from './mapAssetLayout.json';
 import './mapEnvironment.css';
 
@@ -77,11 +78,15 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
   const stableHeight=Math.max(...flat.map(n=>n.pos.y+270))-Math.min(...flat.map(n=>n.pos.y-355))+350;
   const labelScale=Math.max(1,.58/Math.min(1180/stableWidth,440/stableHeight));
   const connectionStart=performance.now();
-  const planned=composeConnections(all.map(r=>r.map(n=>({...n,labelHalf:Math.ceil((labelWidth[n.button.querySelector('.map-diorama-name')?.textContent??'']??186)*labelScale/2)+12,labelBottom:Math.ceil(230*((n.east.x-n.west.x)/384)+6+51*labelScale+12),available:n.button.matches('.available,.selected,[data-act="node"]'),selectable:n.button.matches('[data-act="node"]'),sealed:n.button.classList.contains('sealed')}))),run.links,run.mapSeed??run.seed0??0,run.step,run.trail);
+  const connectionNodes=all.map(r=>r.map(n=>({...n,labelHalf:Math.ceil((labelWidth[n.button.querySelector('.map-diorama-name')?.textContent??'']??186)*labelScale/2)+12,labelBottom:Math.ceil(230*((n.east.x-n.west.x)/384)+6+51*labelScale+12),available:n.button.matches('.available,.selected,[data-act="node"]'),selectable:n.button.matches('[data-act="node"]'),sealed:n.button.classList.contains('sealed')})));
+  const planned=composeConnections(connectionNodes,run.links,run.mapSeed??run.seed0??0,run.step,run.trail);
   viewport.dataset.connectionMs=String(performance.now()-connectionStart);
+  const lodStart=performance.now(),lod=planConnectionLOD(planned.routes,planned.gateways,connectionNodes);
+  viewport.dataset.lodPlanMs=String(performance.now()-lodStart);viewport.dataset.guideCrossings=String(lod.crossings);
   const appendStone=(container:HTMLElement,s:Stone,state:ConnectionState)=>{
     const tile=div(`map-stone state-${state}`);place(tile,s.left,s.top,s.width,s.height);
     tile.dataset.variant=s.variant;tile.dataset.distance=String(s.distance);tile.dataset.centerX=String(s.x);tile.dataset.centerY=String(s.y);
+    tile.dataset.detailTier=String(lod.tiers.get(s)??3);
     tile.style.zIndex=String(Math.round(s.y+10000-(s.underpass?20000:0)));
     if(s.underpass){tile.classList.add('map-stone-underpass');tile.dataset.underpass='true';}
     tile.append(img(`bridges/stones/floating_stone_${s.variant}`,'map-stone-art'));
@@ -90,7 +95,10 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
   };
   for(const route of planned.routes){
     const bridge=div('map-bridge');bridge.dataset.edge=route.id;bridge.dataset.state=route.state;bridge.dataset.start=route.start;bridge.dataset.end=route.end;bridge.dataset.gaps=String(route.gaps);bridge.dataset.length=String(route.length);
-    bridge.setAttribute('aria-hidden','true');for(const s of route.stones)appendStone(bridge,s,route.state);bridges.append(bridge);
+    bridge.setAttribute('aria-hidden','true');
+    const guide=document.createElementNS('http://www.w3.org/2000/svg','svg');guide.classList.add('map-route-guide');guide.setAttribute('aria-hidden','true');
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.classList.add('map-guide-path',`state-${route.state}`);path.setAttribute('d',lod.guides.get(route.id)??'');guide.append(path);bridge.append(guide);
+    for(const s of route.stones)appendStone(bridge,s,route.state);bridges.append(bridge);
   }
   for(const gate of planned.gateways){const group=div('map-bridge-gateway');group.dataset.gate=gate.id;group.dataset.edges=gate.edges.join(' ');group.setAttribute('aria-hidden','true');appendStone(group,gate.stone,gate.state);bridges.append(group);}
   // La consulta de un destino destaca su camino real sin añadir clics ni cambiar
@@ -102,6 +110,7 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
       const belongs=edges.some(e=>selected.has(e));
       child.classList.toggle('map-connection-focus',selected.size>0&&belongs);
       child.classList.toggle('map-connection-quiet',selected.size>0&&!belongs);
+      if(child.dataset.edge){const id=child.dataset.edge,guide=child.querySelector('.map-guide-path');guide?.setAttribute('d',(belongs?lod.focusGuides:lod.guides).get(id)??'');}
     }
   };
   for(const n of all.flat())if(n.button.matches('[data-act="node"]')){
@@ -123,7 +132,8 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
   if(run.step===0&&focus.length===1&&all[1])target.x+=Math.min(300,(all[1]![0]!.pos.x-focus[0]!.pos.x)*.36);
   if(last){
     const ring=img('effects/selection_ring','map-current-ring');const ar=art('effects/selection_ring');
-    place(ring,last.pos.x-ar.size[0]!/2,last.pos.y-ar.size[1]!/2,ar.size[0]!,ar.size[1]!);light.append(ring);
+    const scale=.62,w=ar.size[0]!*scale,h=ar.size[1]!*scale;
+    place(ring,last.pos.x-w/2,last.pos.y+18-h/2,w,h);light.append(ring);
   }
   // Interfaz fija: se trasladan los controles reales sin reescribir sus acciones.
   const ui=div('map-fixed-ui');ui.dataset.layer='interface';const topFixed=div('map-fixed-top'),bottom=div('map-fixed-bottom');
@@ -152,6 +162,6 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
   const key=`${run.code}|${run.zone}|${run.mapSeed??run.seed0??0}|${JSON.stringify(run.map)}|${JSON.stringify(run.links)}`;
   const previous=memory?.key===key?memory:undefined;
   const detailSpan=focusBounds.bottom-focusBounds.top+82;
-  camera=new MapCamera(viewport,world,bounds,target,(state,min)=>{memory={key,step:run.step,state};zoomLabel.textContent=`${Math.round(state.zoom*100)}%`;viewport.dataset.minZoom=String(min);},previous?.state,!!previous&&previous.step!==run.step,detailSpan);
+  camera=new MapCamera(viewport,world,bounds,target,(state,min)=>{memory={key,step:run.step,state};zoomLabel.textContent=`${Math.round(state.zoom*100)}%`;viewport.dataset.minZoom=String(min);updateConnectionLOD(viewport,state.zoom);},previous?.state,!!previous&&previous.step!==run.step,detailSpan);
   active=camera;
 }

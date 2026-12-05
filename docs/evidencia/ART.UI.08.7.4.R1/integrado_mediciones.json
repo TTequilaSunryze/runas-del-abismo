@@ -1,0 +1,2549 @@
+{
+  "comparisons": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "level": "global",
+      "zoom": 0.2408966402205093,
+      "minZoom": 0.2408966402205093,
+      "visibleStones": 77,
+      "viewportStones": 77,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(157.985px, 485.329px) scale(0.240897)",
+      "connectionMs": 17.700000000186265,
+      "lodPlanMs": 19.5999999998603,
+      "lodMs": 0,
+      "lodUpdates": 2,
+      "guideCrossings": 68,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "level": 24,
+      "zoom": 0.2408966402205093,
+      "minZoom": 0.2408966402205093,
+      "visibleStones": 77,
+      "viewportStones": 77,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(157.985px, 485.329px) scale(0.240897)",
+      "connectionMs": 17.700000000186265,
+      "lodPlanMs": 19.5999999998603,
+      "lodMs": 0,
+      "lodUpdates": 2,
+      "guideCrossings": 68,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "level": 72,
+      "zoom": 0.7199999909474546,
+      "minZoom": 0.2408966402205093,
+      "visibleStones": 224,
+      "viewportStones": 63,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-766.56px, 1214.72px) scale(0.72)",
+      "connectionMs": 17.700000000186265,
+      "lodPlanMs": 19.5999999998603,
+      "lodMs": 0.09999999986030161,
+      "lodUpdates": 5,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "level": 100,
+      "zoom": 1.0000000128622109,
+      "minZoom": 0.2408966402205093,
+      "visibleStones": 304,
+      "viewportStones": 43,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-1438px, 1488.01px) scale(1)",
+      "connectionMs": 17.700000000186265,
+      "lodPlanMs": 19.5999999998603,
+      "lodMs": 0,
+      "lodUpdates": 6,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        0.9446064477434057,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "level": 200,
+      "zoom": 2,
+      "minZoom": 0.2408966402205093,
+      "visibleStones": 566,
+      "viewportStones": 53,
+      "totalStones": 566,
+      "guides": 0,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-3836px, 2464.01px) scale(2)",
+      "connectionMs": 17.700000000186265,
+      "lodPlanMs": 19.5999999998603,
+      "lodMs": 0,
+      "lodUpdates": 8,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "level": "global",
+      "zoom": 0.18884214413444486,
+      "minZoom": 0.18884214413444486,
+      "visibleStones": 77,
+      "viewportStones": 77,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(165.023px, 403.145px) scale(0.188842)",
+      "connectionMs": 17.100000000093132,
+      "lodPlanMs": 21.100000000093132,
+      "lodMs": 0,
+      "lodUpdates": 2,
+      "guideCrossings": 68,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "level": 24,
+      "zoom": 0.24000000035663235,
+      "minZoom": 0.18884214413444486,
+      "visibleStones": 77,
+      "viewportStones": 67,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(224.48px, 656.24px) scale(0.24)",
+      "connectionMs": 17.100000000093132,
+      "lodPlanMs": 21.100000000093132,
+      "lodMs": 0,
+      "lodUpdates": 3,
+      "guideCrossings": 68,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "level": 72,
+      "zoom": 0.720000008209327,
+      "minZoom": 0.18884214413444486,
+      "visibleStones": 224,
+      "viewportStones": 44,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-926.56px, 1124.72px) scale(0.72)",
+      "connectionMs": 17.100000000093132,
+      "lodPlanMs": 21.100000000093132,
+      "lodMs": 0,
+      "lodUpdates": 6,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "level": 100,
+      "zoom": 1.0000000093712131,
+      "minZoom": 0.18884214413444486,
+      "visibleStones": 304,
+      "viewportStones": 36,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-1598px, 1398px) scale(1)",
+      "connectionMs": 17.100000000093132,
+      "lodPlanMs": 21.100000000093132,
+      "lodMs": 0,
+      "lodUpdates": 7,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        0.9446064385833556,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "level": 200,
+      "zoom": 2,
+      "minZoom": 0.18884214413444486,
+      "visibleStones": 566,
+      "viewportStones": 46,
+      "totalStones": 566,
+      "guides": 0,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-3996px, 2374px) scale(2)",
+      "connectionMs": 17.100000000093132,
+      "lodPlanMs": 21.100000000093132,
+      "lodMs": 0,
+      "lodUpdates": 9,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "level": "global",
+      "zoom": 0.13678764804838042,
+      "minZoom": 0.13678764804838042,
+      "visibleStones": 77,
+      "viewportStones": 77,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(172.061px, 320.961px) scale(0.136788)",
+      "connectionMs": 17.300000000046566,
+      "lodPlanMs": 18.300000000046566,
+      "lodMs": 0,
+      "lodUpdates": 2,
+      "guideCrossings": 68,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "level": 24,
+      "zoom": 0.24000000158690746,
+      "minZoom": 0.13678764804838042,
+      "visibleStones": 77,
+      "viewportStones": 50,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(64.48px, 566.24px) scale(0.24)",
+      "connectionMs": 17.300000000046566,
+      "lodPlanMs": 18.300000000046566,
+      "lodMs": 0,
+      "lodUpdates": 4,
+      "guideCrossings": 68,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "level": 72,
+      "zoom": 0.7199999921247617,
+      "minZoom": 0.13678764804838042,
+      "visibleStones": 224,
+      "viewportStones": 32,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-1086.56px, 1034.72px) scale(0.72)",
+      "connectionMs": 17.300000000046566,
+      "lodPlanMs": 18.300000000046566,
+      "lodMs": 0,
+      "lodUpdates": 7,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        0,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "level": 100,
+      "zoom": 0.9999999870315394,
+      "minZoom": 0.13678764804838042,
+      "visibleStones": 304,
+      "viewportStones": 31,
+      "totalStones": 566,
+      "guides": 30,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-1758px, 1308px) scale(1)",
+      "connectionMs": 17.300000000046566,
+      "lodPlanMs": 18.300000000046566,
+      "lodMs": 0,
+      "lodUpdates": 8,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        0.9446063799661336,
+        0
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "level": 200,
+      "zoom": 2,
+      "minZoom": 0.13678764804838042,
+      "visibleStones": 566,
+      "viewportStones": 28,
+      "totalStones": 566,
+      "guides": 0,
+      "guideViolations": 0,
+      "routeCount": 30,
+      "pan": "translate(-4156px, 2284px) scale(2)",
+      "connectionMs": 17.300000000046566,
+      "lodPlanMs": 18.300000000046566,
+      "lodMs": 0,
+      "lodUpdates": 10,
+      "guideCrossings": 68,
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "ring": {
+        "width": 238.08,
+        "opacity": 0.32,
+        "filter": "brightness(0.74) saturate(0.72)"
+      }
+    }
+  ],
+  "results": [
+    {
+      "seed": 1,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24267061015342173,
+        "stones": 75,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7200000055695346,
+        "stones": 220
+      },
+      "near": {
+        "zoom": 1.0000000057048348,
+        "stones": 296
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 523
+      },
+      "total": 523,
+      "connectionMs": 9.599999999860302,
+      "lodPlanMs": 11.199999999953434,
+      "lodMs": 0,
+      "guideCrossings": 48,
+      "guideViolations": 0
+    },
+    {
+      "seed": 2,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24721628793525308,
+        "stones": 62,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.7200000078996968,
+        "stones": 173
+      },
+      "near": {
+        "zoom": 1.0000000089411714,
+        "stones": 234
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 407
+      },
+      "total": 407,
+      "connectionMs": 6.599999999860302,
+      "lodPlanMs": 4.5,
+      "lodMs": 0,
+      "guideCrossings": 44,
+      "guideViolations": 0
+    },
+    {
+      "seed": 3,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.25980342319551947,
+        "stones": 57,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.7200000005211439,
+        "stones": 134
+      },
+      "near": {
+        "zoom": 0.9999999986931811,
+        "stones": 177
+      },
+      "detail": {
+        "zoom": 1.9999999905145185,
+        "stones": 286
+      },
+      "total": 286,
+      "connectionMs": 2.199999999953434,
+      "lodPlanMs": 2.800000000046566,
+      "lodMs": 0,
+      "guideCrossings": 13,
+      "guideViolations": 0
+    },
+    {
+      "seed": 4,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24340803111359538,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7199999975639421,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 0.9999999945859565,
+        "stones": 154
+      },
+      "detail": {
+        "zoom": 1.9999999823000691,
+        "stones": 240
+      },
+      "total": 240,
+      "connectionMs": 2.5,
+      "lodPlanMs": 2.3999999999068677,
+      "lodMs": 0.10000000009313226,
+      "guideCrossings": 2,
+      "guideViolations": 0
+    },
+    {
+      "seed": 5,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.26299096768636787,
+        "stones": 44,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.7199999973076616,
+        "stones": 86
+      },
+      "near": {
+        "zoom": 0.9999999942300114,
+        "stones": 108
+      },
+      "detail": {
+        "zoom": 1.999999981588179,
+        "stones": 140
+      },
+      "total": 140,
+      "connectionMs": 2.2000000001862645,
+      "lodPlanMs": 1.3999999999068677,
+      "lodMs": 0,
+      "guideCrossings": 2,
+      "guideViolations": 0
+    },
+    {
+      "seed": 6,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.26494131666316073,
+        "stones": 62,
+        "guides": 25
+      },
+      "mid": {
+        "zoom": 0.7200000001871583,
+        "stones": 156
+      },
+      "near": {
+        "zoom": 0.9999999982293123,
+        "stones": 213
+      },
+      "detail": {
+        "zoom": 1.999999989586781,
+        "stones": 379
+      },
+      "total": 379,
+      "connectionMs": 4.5,
+      "lodPlanMs": 4.199999999953434,
+      "lodMs": 0,
+      "guideCrossings": 38,
+      "guideViolations": 0
+    },
+    {
+      "seed": 7,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.2402044157814476,
+        "stones": 51,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.719999995912054,
+        "stones": 117
+      },
+      "near": {
+        "zoom": 0.9999999922916675,
+        "stones": 152
+      },
+      "detail": {
+        "zoom": 1.9999999777114912,
+        "stones": 224
+      },
+      "total": 224,
+      "connectionMs": 1.9000000001396984,
+      "lodPlanMs": 2.0999999998603016,
+      "lodMs": 0,
+      "guideCrossings": 3,
+      "guideViolations": 0
+    },
+    {
+      "seed": 8,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24004206993212251,
+        "stones": 61,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.7199999993323762,
+        "stones": 177
+      },
+      "near": {
+        "zoom": 0.999999997042115,
+        "stones": 238
+      },
+      "detail": {
+        "zoom": 1.9999999872123861,
+        "stones": 452
+      },
+      "total": 452,
+      "connectionMs": 6.5,
+      "lodPlanMs": 4.100000000093132,
+      "lodMs": 0,
+      "guideCrossings": 42,
+      "guideViolations": 0
+    },
+    {
+      "seed": 9,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24499237208094884,
+        "stones": 66,
+        "guides": 26
+      },
+      "mid": {
+        "zoom": 0.7200000022253504,
+        "stones": 181
+      },
+      "near": {
+        "zoom": 1.0000000010601346,
+        "stones": 237
+      },
+      "detail": {
+        "zoom": 1.9999999952484258,
+        "stones": 394
+      },
+      "total": 394,
+      "connectionMs": 5.399999999906868,
+      "lodPlanMs": 2.800000000046566,
+      "lodMs": 0,
+      "guideCrossings": 25,
+      "guideViolations": 0
+    },
+    {
+      "seed": 10,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.2586600512036721,
+        "stones": 54,
+        "guides": 21
+      },
+      "mid": {
+        "zoom": 0.7200000017763372,
+        "stones": 117
+      },
+      "near": {
+        "zoom": 1.000000000436505,
+        "stones": 152
+      },
+      "detail": {
+        "zoom": 1.9999999940011666,
+        "stones": 230
+      },
+      "total": 230,
+      "connectionMs": 1.6999999999534339,
+      "lodPlanMs": 1.3000000000465661,
+      "lodMs": 0,
+      "guideCrossings": 7,
+      "guideViolations": 0
+    },
+    {
+      "seed": 11,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24740891467690074,
+        "stones": 62,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.7199999909421674,
+        "stones": 179
+      },
+      "near": {
+        "zoom": 1.0000000128548674,
+        "stones": 239
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 442
+      },
+      "total": 442,
+      "connectionMs": 4.5,
+      "lodPlanMs": 3.8999999999068677,
+      "lodMs": 0,
+      "guideCrossings": 39,
+      "guideViolations": 0
+    },
+    {
+      "seed": 12,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24390983440073447,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7200000034469961,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 1.0000000027568647,
+        "stones": 150
+      },
+      "detail": {
+        "zoom": 1.9999999986418857,
+        "stones": 239
+      },
+      "total": 239,
+      "connectionMs": 1.8000000000465661,
+      "lodPlanMs": 1.7999999998137355,
+      "lodMs": 0,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 13,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24112807360897678,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7200000073711225,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 1.0000000082070404,
+        "stones": 155
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 249
+      },
+      "total": 249,
+      "connectionMs": 2.199999999953434,
+      "lodPlanMs": 1.5,
+      "lodMs": 0,
+      "guideCrossings": 4,
+      "guideViolations": 0
+    },
+    {
+      "seed": 14,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.2574175464750406,
+        "stones": 43,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.7200000037720126,
+        "stones": 86
+      },
+      "near": {
+        "zoom": 1.0000000032082765,
+        "stones": 108
+      },
+      "detail": {
+        "zoom": 1.9999999995447093,
+        "stones": 143
+      },
+      "total": 143,
+      "connectionMs": 1,
+      "lodPlanMs": 0.8000000000465661,
+      "lodMs": 0,
+      "guideCrossings": 3,
+      "guideViolations": 0
+    },
+    {
+      "seed": 15,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24580786706494262,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7200000092940607,
+        "stones": 118
+      },
+      "near": {
+        "zoom": 1.0000000108777878,
+        "stones": 155
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 222
+      },
+      "total": 222,
+      "connectionMs": 3.2999999998137355,
+      "lodPlanMs": 1.6000000000931323,
+      "lodMs": 0,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 16,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.26010012968977636,
+        "stones": 62,
+        "guides": 25
+      },
+      "mid": {
+        "zoom": 0.7199999958792405,
+        "stones": 159
+      },
+      "near": {
+        "zoom": 0.9999999922460932,
+        "stones": 217
+      },
+      "detail": {
+        "zoom": 1.9999999776203428,
+        "stones": 368
+      },
+      "total": 368,
+      "connectionMs": 3.5,
+      "lodPlanMs": 3.300000000046566,
+      "lodMs": 0,
+      "guideCrossings": 35,
+      "guideViolations": 0
+    },
+    {
+      "seed": 17,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.242392632746608,
+        "stones": 57,
+        "guides": 20
+      },
+      "mid": {
+        "zoom": 0.7200000051566996,
+        "stones": 150
+      },
+      "near": {
+        "zoom": 1.000000005131453,
+        "stones": 195
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 309
+      },
+      "total": 309,
+      "connectionMs": 3.7000000001862645,
+      "lodPlanMs": 2.5,
+      "lodMs": 0,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 18,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.25752669887511126,
+        "stones": 44,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.719999996607254,
+        "stones": 88
+      },
+      "near": {
+        "zoom": 0.999999993257223,
+        "stones": 115
+      },
+      "detail": {
+        "zoom": 1.9999999796426025,
+        "stones": 154
+      },
+      "total": 154,
+      "connectionMs": 1,
+      "lodPlanMs": 0.8000000000465661,
+      "lodMs": 0,
+      "guideCrossings": 1,
+      "guideViolations": 0
+    },
+    {
+      "seed": 19,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24503465916499198,
+        "stones": 59,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.7199999990627546,
+        "stones": 142
+      },
+      "near": {
+        "zoom": 0.9999999966676405,
+        "stones": 190
+      },
+      "detail": {
+        "zoom": 1.9999999864634372,
+        "stones": 303
+      },
+      "total": 303,
+      "connectionMs": 2.6000000000931323,
+      "lodPlanMs": 2.199999999953434,
+      "lodMs": 0,
+      "guideCrossings": 7,
+      "guideViolations": 0
+    },
+    {
+      "seed": 22,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.2408966402205093,
+        "stones": 77,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7199999909474546,
+        "stones": 224
+      },
+      "near": {
+        "zoom": 1.0000000128622109,
+        "stones": 304
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 566
+      },
+      "total": 566,
+      "connectionMs": 8.700000000186265,
+      "lodPlanMs": 5.599999999860302,
+      "lodMs": 0,
+      "guideCrossings": 68,
+      "guideViolations": 0
+    },
+    {
+      "seed": 33,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24675355441825303,
+        "stones": 76,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7200000050408593,
+        "stones": 221
+      },
+      "near": {
+        "zoom": 1.0000000049705635,
+        "stones": 295
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 529
+      },
+      "total": 529,
+      "connectionMs": 9,
+      "lodPlanMs": 6.199999999953434,
+      "lodMs": 0,
+      "guideCrossings": 52,
+      "guideViolations": 0
+    },
+    {
+      "seed": 42,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.2411334196791099,
+        "stones": 75,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7199999918571037,
+        "stones": 219
+      },
+      "near": {
+        "zoom": 0.9999999866597921,
+        "stones": 296
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 549
+      },
+      "total": 549,
+      "connectionMs": 7.100000000093132,
+      "lodPlanMs": 5.5,
+      "lodMs": 0,
+      "guideCrossings": 49,
+      "guideViolations": 0
+    },
+    {
+      "seed": 45,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.24350462180153917,
+        "stones": 73,
+        "guides": 29
+      },
+      "mid": {
+        "zoom": 0.7200000002473386,
+        "stones": 213
+      },
+      "near": {
+        "zoom": 0.999999998312896,
+        "stones": 290
+      },
+      "detail": {
+        "zoom": 1.9999999897539484,
+        "stones": 553
+      },
+      "total": 553,
+      "connectionMs": 8.600000000093132,
+      "lodPlanMs": 6,
+      "lodMs": 0,
+      "guideCrossings": 44,
+      "guideViolations": 0
+    },
+    {
+      "seed": 47281,
+      "width": 1920,
+      "height": 1080,
+      "far": {
+        "zoom": 0.2425798748474473,
+        "stones": 60,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.7200000066771884,
+        "stones": 149
+      },
+      "near": {
+        "zoom": 1.0000000072432431,
+        "stones": 200
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 317
+      },
+      "total": 317,
+      "connectionMs": 2.6000000000931323,
+      "lodPlanMs": 2.699999999953434,
+      "lodMs": 0,
+      "guideCrossings": 10,
+      "guideViolations": 0
+    },
+    {
+      "seed": 1,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19023278322951306,
+        "stones": 75,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.720000004154649,
+        "stones": 220
+      },
+      "near": {
+        "zoom": 1.000000003739716,
+        "stones": 296
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 523
+      },
+      "total": 523,
+      "connectionMs": 9.600000000093132,
+      "lodPlanMs": 11,
+      "lodMs": 0,
+      "guideCrossings": 48,
+      "guideViolations": 0
+    },
+    {
+      "seed": 2,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.193796201706747,
+        "stones": 62,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.7200000015409636,
+        "stones": 173
+      },
+      "near": {
+        "zoom": 1.0000000001095974,
+        "stones": 234
+      },
+      "detail": {
+        "zoom": 1.9999999933473511,
+        "stones": 407
+      },
+      "total": 407,
+      "connectionMs": 7,
+      "lodPlanMs": 4.399999999906868,
+      "lodMs": 0,
+      "guideCrossings": 44,
+      "guideViolations": 0
+    },
+    {
+      "seed": 3,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.2141738428318717,
+        "stones": 57,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.7200000001551421,
+        "stones": 134
+      },
+      "near": {
+        "zoom": 0.9999999981848453,
+        "stones": 177
+      },
+      "detail": {
+        "zoom": 1.999999989497847,
+        "stones": 286
+      },
+      "total": 286,
+      "connectionMs": 3.0999999998603016,
+      "lodPlanMs": 2,
+      "lodMs": 0,
+      "guideCrossings": 13,
+      "guideViolations": 0
+    },
+    {
+      "seed": 4,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19081085752362278,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7199999961490565,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 0.9999999926208376,
+        "stones": 154
+      },
+      "detail": {
+        "zoom": 1.9999999783698317,
+        "stones": 240
+      },
+      "total": 240,
+      "connectionMs": 2.699999999953434,
+      "lodPlanMs": 2.699999999953434,
+      "lodMs": 0,
+      "guideCrossings": 2,
+      "guideViolations": 0
+    },
+    {
+      "seed": 5,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.21680155513991467,
+        "stones": 44,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.7198065120956314,
+        "stones": 86
+      },
+      "near": {
+        "zoom": 1.0000000091711994,
+        "stones": 108
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 140
+      },
+      "total": 140,
+      "connectionMs": 1.0999999998603016,
+      "lodPlanMs": 1.1999999999534339,
+      "lodMs": 0,
+      "guideCrossings": 2,
+      "guideViolations": 0
+    },
+    {
+      "seed": 6,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.21840936203516323,
+        "stones": 62,
+        "guides": 25
+      },
+      "mid": {
+        "zoom": 0.7199999999584856,
+        "stones": 156
+      },
+      "near": {
+        "zoom": 0.9999999979117113,
+        "stones": 213
+      },
+      "detail": {
+        "zoom": 1.999999988951579,
+        "stones": 379
+      },
+      "total": 379,
+      "connectionMs": 5.5,
+      "lodPlanMs": 6.5,
+      "lodMs": 0,
+      "guideCrossings": 38,
+      "guideViolations": 0
+    },
+    {
+      "seed": 7,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.18829950000634488,
+        "stones": 51,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7200000043848639,
+        "stones": 117
+      },
+      "near": {
+        "zoom": 1.000000004059459,
+        "stones": 152
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 224
+      },
+      "total": 224,
+      "connectionMs": 1.8000000000465661,
+      "lodPlanMs": 2.0999999998603016,
+      "lodMs": 0,
+      "guideCrossings": 3,
+      "guideViolations": 0
+    },
+    {
+      "seed": 8,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.1881722348927683,
+        "stones": 61,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.7199999979174907,
+        "stones": 177
+      },
+      "near": {
+        "zoom": 0.9999999950769962,
+        "stones": 238
+      },
+      "detail": {
+        "zoom": 1.999999983282149,
+        "stones": 452
+      },
+      "total": 452,
+      "connectionMs": 6.300000000046566,
+      "lodPlanMs": 4,
+      "lodMs": 0,
+      "guideCrossings": 42,
+      "guideViolations": 0
+    },
+    {
+      "seed": 9,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.1920528439001916,
+        "stones": 66,
+        "guides": 26
+      },
+      "mid": {
+        "zoom": 0.720000000810465,
+        "stones": 181
+      },
+      "near": {
+        "zoom": 0.999999999095016,
+        "stones": 237
+      },
+      "detail": {
+        "zoom": 1.9999999913181885,
+        "stones": 394
+      },
+      "total": 394,
+      "connectionMs": 6.100000000093132,
+      "lodPlanMs": 3.3999999999068677,
+      "lodMs": 0,
+      "guideCrossings": 25,
+      "guideViolations": 0
+    },
+    {
+      "seed": 10,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.21323128260588117,
+        "stones": 54,
+        "guides": 21
+      },
+      "mid": {
+        "zoom": 0.7200000001743736,
+        "stones": 117
+      },
+      "near": {
+        "zoom": 0.9999999982115558,
+        "stones": 152
+      },
+      "detail": {
+        "zoom": 1.9999999895512681,
+        "stones": 230
+      },
+      "total": 230,
+      "connectionMs": 1.6000000000931323,
+      "lodPlanMs": 1.8000000000465661,
+      "lodMs": 0.10000000009313226,
+      "guideCrossings": 7,
+      "guideViolations": 0
+    },
+    {
+      "seed": 11,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19394720442258845,
+        "stones": 62,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.719999999414977,
+        "stones": 179
+      },
+      "near": {
+        "zoom": 0.9999999971568384,
+        "stones": 239
+      },
+      "detail": {
+        "zoom": 1.999999987441833,
+        "stones": 442
+      },
+      "total": 442,
+      "connectionMs": 4,
+      "lodPlanMs": 3.8999999999068677,
+      "lodMs": 0,
+      "guideCrossings": 39,
+      "guideViolations": 0
+    },
+    {
+      "seed": 12,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19120422792758657,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7200000020321106,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 1.000000000791746,
+        "stones": 150
+      },
+      "detail": {
+        "zoom": 1.9999999947116485,
+        "stones": 239
+      },
+      "total": 239,
+      "connectionMs": 2.4000000001396984,
+      "lodPlanMs": 1.1999999999534339,
+      "lodMs": 0.10000000009313226,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 13,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.18902356790715708,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7199999960685417,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 0.9999999925090115,
+        "stones": 155
+      },
+      "detail": {
+        "zoom": 1.9999999781461795,
+        "stones": 249
+      },
+      "total": 249,
+      "connectionMs": 1.8999999999068677,
+      "lodPlanMs": 2,
+      "lodMs": 0.09999999986030161,
+      "guideCrossings": 4,
+      "guideViolations": 0
+    },
+    {
+      "seed": 14,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.21220700044210264,
+        "stones": 43,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.7199999996981252,
+        "stones": 86
+      },
+      "near": {
+        "zoom": 0.9999999975500997,
+        "stones": 108
+      },
+      "detail": {
+        "zoom": 1.9999999882283557,
+        "stones": 143
+      },
+      "total": 143,
+      "connectionMs": 1,
+      "lodPlanMs": 1.1000000000931323,
+      "lodMs": 0,
+      "guideCrossings": 3,
+      "guideViolations": 0
+    },
+    {
+      "seed": 15,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19269212148068132,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.71999999799148,
+        "stones": 118
+      },
+      "near": {
+        "zoom": 0.999999995179759,
+        "stones": 155
+      },
+      "detail": {
+        "zoom": 1.9999999834876745,
+        "stones": 222
+      },
+      "total": 222,
+      "connectionMs": 3.1000000000931323,
+      "lodPlanMs": 2.2999999998137355,
+      "lodMs": 0,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 16,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.21441843841605052,
+        "stones": 62,
+        "guides": 25
+      },
+      "mid": {
+        "zoom": 0.7199999998391052,
+        "stones": 159
+      },
+      "near": {
+        "zoom": 0.9999999977459053,
+        "stones": 217
+      },
+      "detail": {
+        "zoom": 1.999999988619967,
+        "stones": 368
+      },
+      "total": 368,
+      "connectionMs": 4,
+      "lodPlanMs": 3.300000000046566,
+      "lodMs": 0,
+      "guideCrossings": 35,
+      "guideViolations": 0
+    },
+    {
+      "seed": 17,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.1900148729694298,
+        "stones": 57,
+        "guides": 20
+      },
+      "mid": {
+        "zoom": 0.7200000037418139,
+        "stones": 150
+      },
+      "near": {
+        "zoom": 1.000000003166334,
+        "stones": 195
+      },
+      "detail": {
+        "zoom": 1.9999999994608244,
+        "stones": 309
+      },
+      "total": 309,
+      "connectionMs": 3.7999999998137355,
+      "lodPlanMs": 2.5,
+      "lodMs": 0,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 18,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.21229698227794574,
+        "stones": 44,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.719999999949138,
+        "stones": 88
+      },
+      "near": {
+        "zoom": 0.9999999978987285,
+        "stones": 115
+      },
+      "detail": {
+        "zoom": 1.9999999889256135,
+        "stones": 154
+      },
+      "total": 154,
+      "connectionMs": 1.1000000000931323,
+      "lodPlanMs": 0.6999999999534339,
+      "lodMs": 0,
+      "guideCrossings": 1,
+      "guideViolations": 0
+    },
+    {
+      "seed": 19,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19208599331901532,
+        "stones": 59,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.719999997647869,
+        "stones": 142
+      },
+      "near": {
+        "zoom": 0.9999999947025217,
+        "stones": 190
+      },
+      "detail": {
+        "zoom": 1.9999999825331998,
+        "stones": 303
+      },
+      "total": 303,
+      "connectionMs": 3.199999999953434,
+      "lodPlanMs": 1.8000000000465661,
+      "lodMs": 0,
+      "guideCrossings": 7,
+      "guideViolations": 0
+    },
+    {
+      "seed": 22,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.18884214413444486,
+        "stones": 77,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7199999994202643,
+        "stones": 224
+      },
+      "near": {
+        "zoom": 0.9999999971641818,
+        "stones": 304
+      },
+      "detail": {
+        "zoom": 1.99999998745652,
+        "stones": 566
+      },
+      "total": 566,
+      "connectionMs": 7.899999999906868,
+      "lodPlanMs": 5.5,
+      "lodMs": 0,
+      "guideCrossings": 68,
+      "guideViolations": 0
+    },
+    {
+      "seed": 33,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19343345862559333,
+        "stones": 76,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7199999986821263,
+        "stones": 221
+      },
+      "near": {
+        "zoom": 0.99999999613899,
+        "stones": 295
+      },
+      "detail": {
+        "zoom": 1.9999999854061363,
+        "stones": 529
+      },
+      "total": 529,
+      "connectionMs": 6.400000000139698,
+      "lodPlanMs": 5.699999999953434,
+      "lodMs": 0,
+      "guideCrossings": 52,
+      "guideViolations": 0
+    },
+    {
+      "seed": 42,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.18902775876405614,
+        "stones": 75,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7200000003299136,
+        "stones": 219
+      },
+      "near": {
+        "zoom": 0.9999999984275836,
+        "stones": 296
+      },
+      "detail": {
+        "zoom": 1.9999999899833236,
+        "stones": 549
+      },
+      "total": 549,
+      "connectionMs": 8.600000000093132,
+      "lodPlanMs": 6.300000000046566,
+      "lodMs": 0,
+      "guideCrossings": 49,
+      "guideViolations": 0
+    },
+    {
+      "seed": 45,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19088657627419578,
+        "stones": 73,
+        "guides": 29
+      },
+      "mid": {
+        "zoom": 0.7199999988324531,
+        "stones": 213
+      },
+      "near": {
+        "zoom": 0.9999999963477774,
+        "stones": 290
+      },
+      "detail": {
+        "zoom": 1.9999999858237112,
+        "stones": 553
+      },
+      "total": 553,
+      "connectionMs": 7.199999999953434,
+      "lodPlanMs": 6,
+      "lodMs": 0,
+      "guideCrossings": 44,
+      "guideViolations": 0
+    },
+    {
+      "seed": 47281,
+      "width": 1600,
+      "height": 900,
+      "far": {
+        "zoom": 0.19016165459229661,
+        "stones": 60,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.7199999953746078,
+        "stones": 149
+      },
+      "near": {
+        "zoom": 0.9999999915452144,
+        "stones": 200
+      },
+      "detail": {
+        "zoom": 1.999999976218585,
+        "stones": 317
+      },
+      "total": 317,
+      "connectionMs": 2.2000000001862645,
+      "lodPlanMs": 2.0999999998603016,
+      "lodMs": 0.09999999986030161,
+      "guideCrossings": 10,
+      "guideViolations": 0
+    },
+    {
+      "seed": 1,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.1377949563056044,
+        "stones": 75,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7200000004297029,
+        "stones": 220
+      },
+      "near": {
+        "zoom": 0.9999999985661798,
+        "stones": 296
+      },
+      "detail": {
+        "zoom": 1.9999999902605161,
+        "stones": 523
+      },
+      "total": 523,
+      "connectionMs": 9.5,
+      "lodPlanMs": 10.699999999953434,
+      "lodMs": 0,
+      "guideCrossings": 48,
+      "guideViolations": 0
+    },
+    {
+      "seed": 2,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.14037611547824094,
+        "stones": 62,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.7200000002879414,
+        "stones": 173
+      },
+      "near": {
+        "zoom": 0.9999999983692889,
+        "stones": 234
+      },
+      "detail": {
+        "zoom": 1.999999989866734,
+        "stones": 407
+      },
+      "total": 407,
+      "connectionMs": 6.699999999953434,
+      "lodPlanMs": 4.600000000093132,
+      "lodMs": 0.09999999986030161,
+      "guideCrossings": 44,
+      "guideViolations": 0
+    },
+    {
+      "seed": 3,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.16854426246822393,
+        "stones": 57,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.7200000038378882,
+        "stones": 134
+      },
+      "near": {
+        "zoom": 1.0000000032997705,
+        "stones": 177
+      },
+      "detail": {
+        "zoom": 1.9999999997276974,
+        "stones": 286
+      },
+      "total": 286,
+      "connectionMs": 3.1000000000931323,
+      "lodPlanMs": 1.9000000001396984,
+      "lodMs": 0,
+      "guideCrossings": 13,
+      "guideViolations": 0
+    },
+    {
+      "seed": 4,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13821368393365022,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.719999999839882,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 0.9999999977469842,
+        "stones": 154
+      },
+      "detail": {
+        "zoom": 1.999999988622125,
+        "stones": 240
+      },
+      "total": 240,
+      "connectionMs": 3.5999999998603016,
+      "lodPlanMs": 3.5,
+      "lodMs": 0,
+      "guideCrossings": 2,
+      "guideViolations": 0
+    },
+    {
+      "seed": 5,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.17061214259346147,
+        "stones": 44,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.7200000006244057,
+        "stones": 86
+      },
+      "near": {
+        "zoom": 0.9999999988366004,
+        "stones": 108
+      },
+      "detail": {
+        "zoom": 1.999999990801357,
+        "stones": 140
+      },
+      "total": 140,
+      "connectionMs": 1,
+      "lodPlanMs": 1.1999999999534339,
+      "lodMs": 0,
+      "guideCrossings": 2,
+      "guideViolations": 0
+    },
+    {
+      "seed": 6,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.17187740740716573,
+        "stones": 62,
+        "guides": 25
+      },
+      "mid": {
+        "zoom": 0.7200000035039025,
+        "stones": 156
+      },
+      "near": {
+        "zoom": 1.0000000028359015,
+        "stones": 213
+      },
+      "detail": {
+        "zoom": 1.9999999987999593,
+        "stones": 379
+      },
+      "total": 379,
+      "connectionMs": 5.599999999860302,
+      "lodPlanMs": 4.400000000139698,
+      "lodMs": 0,
+      "guideCrossings": 38,
+      "guideViolations": 0
+    },
+    {
+      "seed": 7,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13639458423124215,
+        "stones": 51,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7199999981879941,
+        "stones": 117
+      },
+      "near": {
+        "zoom": 0.9999999954526954,
+        "stones": 152
+      },
+      "detail": {
+        "zoom": 1.9999999840335472,
+        "stones": 224
+      },
+      "total": 224,
+      "connectionMs": 2.699999999953434,
+      "lodPlanMs": 1.5,
+      "lodMs": 0,
+      "guideCrossings": 3,
+      "guideViolations": 0
+    },
+    {
+      "seed": 8,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.1363023998534141,
+        "stones": 61,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.7200000016083162,
+        "stones": 177
+      },
+      "near": {
+        "zoom": 1.0000000002031428,
+        "stones": 238
+      },
+      "detail": {
+        "zoom": 1.9999999935344421,
+        "stones": 452
+      },
+      "total": 452,
+      "connectionMs": 7.100000000093132,
+      "lodPlanMs": 4.2999999998137355,
+      "lodMs": 0,
+      "guideCrossings": 42,
+      "guideViolations": 0
+    },
+    {
+      "seed": 9,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13911331571943433,
+        "stones": 66,
+        "guides": 26
+      },
+      "mid": {
+        "zoom": 0.7199999995574425,
+        "stones": 181
+      },
+      "near": {
+        "zoom": 0.9999999973547071,
+        "stones": 237
+      },
+      "detail": {
+        "zoom": 1.9999999878375705,
+        "stones": 394
+      },
+      "total": 394,
+      "connectionMs": 5.699999999953434,
+      "lodPlanMs": 3.699999999953434,
+      "lodMs": 0,
+      "guideCrossings": 25,
+      "guideViolations": 0
+    },
+    {
+      "seed": 10,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.16780251400809024,
+        "stones": 54,
+        "guides": 21
+      },
+      "mid": {
+        "zoom": 0.7200000050930814,
+        "stones": 117
+      },
+      "near": {
+        "zoom": 1.0000000050430944,
+        "stones": 152
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 230
+      },
+      "total": 230,
+      "connectionMs": 1.6000000000931323,
+      "lodPlanMs": 2.800000000046566,
+      "lodMs": 0,
+      "guideCrossings": 7,
+      "guideViolations": 0
+    },
+    {
+      "seed": 11,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.14048549416827616,
+        "stones": 62,
+        "guides": 24
+      },
+      "mid": {
+        "zoom": 0.7200000006338788,
+        "stones": 179
+      },
+      "near": {
+        "zoom": 0.9999999988497574,
+        "stones": 239
+      },
+      "detail": {
+        "zoom": 1.999999990827671,
+        "stones": 442
+      },
+      "total": 442,
+      "connectionMs": 4.600000000093132,
+      "lodPlanMs": 4.199999999953434,
+      "lodMs": 0,
+      "guideCrossings": 39,
+      "guideViolations": 0
+    },
+    {
+      "seed": 12,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13849862145443864,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7200000007790883,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 0.9999999990514373,
+        "stones": 150
+      },
+      "detail": {
+        "zoom": 1.9999999912310311,
+        "stones": 239
+      },
+      "total": 239,
+      "connectionMs": 2,
+      "lodPlanMs": 2,
+      "lodMs": 0,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 13,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13691906220533734,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.719999999759367,
+        "stones": 116
+      },
+      "near": {
+        "zoom": 0.9999999976351578,
+        "stones": 155
+      },
+      "detail": {
+        "zoom": 1.999999988398472,
+        "stones": 249
+      },
+      "total": 249,
+      "connectionMs": 1.9000000001396984,
+      "lodPlanMs": 1.5,
+      "lodMs": 0.10000000009313226,
+      "guideCrossings": 4,
+      "guideViolations": 0
+    },
+    {
+      "seed": 14,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.16699645440916466,
+        "stones": 43,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.7200000070887568,
+        "stones": 86
+      },
+      "near": {
+        "zoom": 1.0000000078148656,
+        "stones": 108
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 143
+      },
+      "total": 143,
+      "connectionMs": 2.5999999998603016,
+      "lodPlanMs": 1.1000000000931323,
+      "lodMs": 0,
+      "guideCrossings": 3,
+      "guideViolations": 0
+    },
+    {
+      "seed": 15,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13957637589642,
+        "stones": 50,
+        "guides": 18
+      },
+      "mid": {
+        "zoom": 0.7199999992103815,
+        "stones": 118
+      },
+      "near": {
+        "zoom": 0.9999999968726778,
+        "stones": 155
+      },
+      "detail": {
+        "zoom": 1.9999999868735119,
+        "stones": 222
+      },
+      "total": 222,
+      "connectionMs": 2.5,
+      "lodPlanMs": 1.6000000000931323,
+      "lodMs": 0,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 16,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.16873674714232473,
+        "stones": 62,
+        "guides": 25
+      },
+      "mid": {
+        "zoom": 0.7199999991959846,
+        "stones": 159
+      },
+      "near": {
+        "zoom": 0.9999999968526821,
+        "stones": 217
+      },
+      "detail": {
+        "zoom": 1.9999999868335208,
+        "stones": 368
+      },
+      "total": 368,
+      "connectionMs": 8.199999999953434,
+      "lodPlanMs": 5.099999999860302,
+      "lodMs": 0,
+      "guideCrossings": 35,
+      "guideViolations": 0
+    },
+    {
+      "seed": 17,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13763711319225158,
+        "stones": 57,
+        "guides": 20
+      },
+      "mid": {
+        "zoom": 0.720000000016868,
+        "stones": 150
+      },
+      "near": {
+        "zoom": 0.999999997992798,
+        "stones": 195
+      },
+      "detail": {
+        "zoom": 1.9999999891137525,
+        "stones": 309
+      },
+      "total": 309,
+      "connectionMs": 3.699999999953434,
+      "lodPlanMs": 3.199999999953434,
+      "lodMs": 0,
+      "guideCrossings": 5,
+      "guideViolations": 0
+    },
+    {
+      "seed": 18,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.1670672656807802,
+        "stones": 44,
+        "guides": 16
+      },
+      "mid": {
+        "zoom": 0.7200000098116935,
+        "stones": 88
+      },
+      "near": {
+        "zoom": 1.0000000115967222,
+        "stones": 115
+      },
+      "detail": {
+        "zoom": 2,
+        "stones": 154
+      },
+      "total": 154,
+      "connectionMs": 1.0999999998603016,
+      "lodPlanMs": 0.6999999999534339,
+      "lodMs": 0,
+      "guideCrossings": 1,
+      "guideViolations": 0
+    },
+    {
+      "seed": 19,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13913732747303867,
+        "stones": 59,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.7199999988667708,
+        "stones": 142
+      },
+      "near": {
+        "zoom": 0.9999999963954408,
+        "stones": 190
+      },
+      "detail": {
+        "zoom": 1.9999999859190378,
+        "stones": 303
+      },
+      "total": 303,
+      "connectionMs": 3.300000000046566,
+      "lodPlanMs": 1.5999999998603016,
+      "lodMs": 0,
+      "guideCrossings": 7,
+      "guideViolations": 0
+    },
+    {
+      "seed": 22,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13678764804838042,
+        "stones": 77,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7199999981672419,
+        "stones": 224
+      },
+      "near": {
+        "zoom": 0.9999999954238729,
+        "stones": 304
+      },
+      "detail": {
+        "zoom": 1.999999983975902,
+        "stones": 566
+      },
+      "total": 566,
+      "connectionMs": 7.900000000139698,
+      "lodPlanMs": 6.399999999906868,
+      "lodMs": 0,
+      "guideCrossings": 68,
+      "guideViolations": 0
+    },
+    {
+      "seed": 33,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.1401133628329336,
+        "stones": 76,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7199999999010278,
+        "stones": 221
+      },
+      "near": {
+        "zoom": 0.9999999978319088,
+        "stones": 295
+      },
+      "detail": {
+        "zoom": 1.9999999887919742,
+        "stones": 529
+      },
+      "total": 529,
+      "connectionMs": 6.699999999953434,
+      "lodPlanMs": 5.600000000093132,
+      "lodMs": 0,
+      "guideCrossings": 52,
+      "guideViolations": 0
+    },
+    {
+      "seed": 42,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.1369220978490024,
+        "stones": 75,
+        "guides": 30
+      },
+      "mid": {
+        "zoom": 0.7199999990768915,
+        "stones": 219
+      },
+      "near": {
+        "zoom": 0.9999999966872751,
+        "stones": 296
+      },
+      "detail": {
+        "zoom": 1.9999999865027065,
+        "stones": 549
+      },
+      "total": 549,
+      "connectionMs": 13.299999999813735,
+      "lodPlanMs": 5.800000000046566,
+      "lodMs": 0,
+      "guideCrossings": 49,
+      "guideViolations": 0
+    },
+    {
+      "seed": 45,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13826853074685239,
+        "stones": 73,
+        "guides": 29
+      },
+      "mid": {
+        "zoom": 0.7200000000513549,
+        "stones": 213
+      },
+      "near": {
+        "zoom": 0.9999999980406965,
+        "stones": 290
+      },
+      "detail": {
+        "zoom": 1.9999999892095492,
+        "stones": 553
+      },
+      "total": 553,
+      "connectionMs": 8.5,
+      "lodPlanMs": 5.199999999953434,
+      "lodMs": 0,
+      "guideCrossings": 44,
+      "guideViolations": 0
+    },
+    {
+      "seed": 47281,
+      "width": 1280,
+      "height": 720,
+      "far": {
+        "zoom": 0.13774343433714595,
+        "stones": 60,
+        "guides": 23
+      },
+      "mid": {
+        "zoom": 0.7199999990654332,
+        "stones": 149
+      },
+      "near": {
+        "zoom": 0.9999999966713607,
+        "stones": 200
+      },
+      "detail": {
+        "zoom": 1.9999999864708777,
+        "stones": 317
+      },
+      "total": 317,
+      "connectionMs": 2.300000000046566,
+      "lodPlanMs": 3,
+      "lodMs": 0,
+      "guideCrossings": 10,
+      "guideViolations": 0
+    }
+  ],
+  "transition": [
+    {
+      "zoom": 0.24000000034611363,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "stones": 77,
+      "guides": 30
+    },
+    {
+      "zoom": 0.3999999997887215,
+      "weights": [
+        0.11807580098700546,
+        0,
+        0
+      ],
+      "stones": 224,
+      "guides": 30
+    },
+    {
+      "zoom": 0.4800000023388832,
+      "weights": [
+        0.5000000125297313,
+        0,
+        0
+      ],
+      "stones": 224,
+      "guides": 30
+    },
+    {
+      "zoom": 0.560000003128948,
+      "weights": [
+        0.8819242095395717,
+        0,
+        0
+      ],
+      "stones": 224,
+      "guides": 30
+    },
+    {
+      "zoom": 0.7200000021352901,
+      "weights": [
+        1,
+        0,
+        0
+      ],
+      "stones": 224,
+      "guides": 30
+    },
+    {
+      "zoom": 0.8999999960920368,
+      "weights": [
+        1,
+        0.499999979064483,
+        0
+      ],
+      "stones": 304,
+      "guides": 30
+    },
+    {
+      "zoom": 1.000000000935051,
+      "weights": [
+        1,
+        0.9446064164476554,
+        0
+      ],
+      "stones": 304,
+      "guides": 30
+    },
+    {
+      "zoom": 1.4199999983367788,
+      "weights": [
+        1,
+        1,
+        0.3800812286677813
+      ],
+      "stones": 566,
+      "guides": 0
+    },
+    {
+      "zoom": 2,
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "stones": 566,
+      "guides": 0
+    }
+  ]
+}

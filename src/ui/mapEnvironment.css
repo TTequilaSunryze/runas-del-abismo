@@ -29,7 +29,21 @@
 .map-connection-quiet .map-stone.state-available .map-stone-art { filter: brightness(.78); }
 .map-connection-quiet .map-stone.state-available .map-stone-light { opacity: .28; }
 .map-connection-focus .map-stone.state-available .map-stone-art { filter: brightness(1.09); }
-.map-stone-underpass { opacity: .76; }
+.map-stone { --stone-depth-opacity: 1; opacity: var(--stone-depth-opacity); transition: opacity .16s ease, visibility .16s; }
+.map-stone-underpass { --stone-depth-opacity: .76; }
+.map-stone[data-detail-tier="1"] { opacity: calc(var(--map-lod-a1,1) * var(--stone-depth-opacity)); visibility: var(--map-lod-v1,visible); }
+.map-stone[data-detail-tier="2"] { opacity: calc(var(--map-lod-a2,1) * var(--stone-depth-opacity)); visibility: var(--map-lod-v2,visible); }
+.map-stone[data-detail-tier="3"] { opacity: calc(var(--map-lod-a3,1) * var(--stone-depth-opacity)); visibility: var(--map-lod-v3,visible); }
+.map-route-guide { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.map-guide-path { --guide-intensity: .38; fill: none; stroke: #ad9c84; stroke-width: calc(var(--map-guide-width,5) * 1px); stroke-linecap: round; stroke-linejoin: round; opacity: calc(var(--map-guide-alpha,1) * var(--guide-intensity)); visibility: var(--map-guide-visible,visible); transition: opacity .18s ease, visibility .18s; pointer-events: none; }
+.map-guide-path.state-available { stroke: #81c8ba; --guide-intensity: .58; }
+.map-guide-path.state-walked { stroke: #bcaa87; --guide-intensity: .49; }
+.map-guide-path.state-blocked { stroke: #a29891; --guide-intensity: .34; }
+.map-guide-path.state-discarded { stroke: #807d80; --guide-intensity: .24; }
+.map-connection-focus .map-guide-path { stroke: #a1e5d6; --guide-intensity: .92; }
+.map-connection-quiet .map-guide-path { --guide-intensity: .15; }
+.map-current-ring { opacity: .32; filter: brightness(.74) saturate(.72); }
+@media (prefers-reduced-motion: reduce) { .map-stone,.map-guide-path { transition: none; } }
 .map-diorama-shadow { position: absolute; image-rendering: pixelated; pointer-events: none; filter: brightness(0); opacity: .23; }
 #app .map-environment button.map-diorama { position: absolute; display: block; padding: 0; border: 0; border-image: none; border-radius: 0; background: transparent; box-shadow: none; transform: none; filter: none; opacity: 1; cursor: default; overflow: visible; font-family: MapLora, serif; color: #f0dfc0; transition: none; pointer-events: auto; }
 #app .map-environment button.map-diorama[data-act] { cursor: pointer; }
