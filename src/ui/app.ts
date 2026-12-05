@@ -50,6 +50,7 @@ import { MAX_ASC, MAX_MODS, modConflict } from '../content/modes';
 import { setMusicVolume, setZoneMusic } from '../audio/sfx';
 import { gotFromBoss, gotModal, itemHtml, mapModal, mountSpellRewards, mountEvolutionRewards, statsModal } from './panels';
 import { mountRewardChamber } from './rewardChamber';
+import { mountRelicBar } from './relicView';
 import { installIcons } from './gameicons';
 import { installDragDrop } from './dragdrop';
 import { merchantExpand, merchantTab } from './merchantview';
@@ -216,7 +217,7 @@ function render(events: GameEvent[]): void {
   }
   lastScene = scene;
   lastKey = key;
-  if (want !== ui.screen) hideTip();
+  if (want !== ui.screen || document.querySelector('#tip .relic-tip')) hideTip();
   if(want!=='event'||!narrativeEvent(run?.event?.id))disposeNarrativeEvent();
   const meH = run?.heroes.find((h) => h.owner === ui.myId);
   setZoneMusic(!run ? (ui.lobbyStage === 'settlement' && ui.place ? ({ taberna: 'tavern', archivo: 'archive', puerta: 'gate', puesto: 'gate', salon: 'hall', forja: 'gate' } as const)[ui.place] : 'lobby') : want === 'combat' ? (run.kind === 'boss' ? 'boss' : 'combat') : want === 'end' ? 'end' : want === 'shop' ? 'calm'
@@ -242,6 +243,7 @@ function render(events: GameEvent[]): void {
   document.getElementById('gotmodal')?.remove();
   if (ui.got&&!immersive) ui.root.insertAdjacentHTML('beforeend', gotModal(ui.got));
   if (run&&!immersive) { mountRewardChamber(run); mountSpellRewards(run); mountRuneRewards(run); mountEvolutionRewards(run); }
+  if(run&&!immersive)mountRelicBar(run);
   document.getElementById('mapmodal')?.remove();
   if (ui.mapOpen && run && !immersive && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {
@@ -811,7 +813,7 @@ function showTip(el: HTMLElement): void {
   const x = Math.max(6, Math.min(innerWidth - t.width - 6, r.left + r.width / 2 - t.width / 2));
   const above = r.top - t.height - 8;
   tipEl.style.left = `${x}px`;
-  tipEl.style.top = `${above > 4 ? above : r.bottom + 8}px`;
+  tipEl.style.top = `${Math.max(4,Math.min(innerHeight-t.height-4,above > 4 ? above : r.bottom + 8))}px`;
 }
 
 // táctil: un toque normal NO enseña la descripción (para no tapar el tablero);
@@ -830,11 +832,11 @@ document.addEventListener('click', (e) => { if (pressed) { pressed = false; e.st
 document.addEventListener('contextmenu', (e) => { if (Date.now() - lastTouch < 1000 && (e.target as HTMLElement).closest('[data-tip]')) e.preventDefault(); });
 document.addEventListener('scroll', () => hideTip(), { passive: true, capture: true });
 document.addEventListener('focusin', (e) => {
-  const control = (e.target as HTMLElement).closest<HTMLElement>(':is(.hsel-spell, .map-room)[data-tip]');
+  const control = (e.target as HTMLElement).closest<HTMLElement>(':is(.hsel-spell, .map-room, .relic-icon)[data-tip]');
   if (control) showTip(control);
 });
 document.addEventListener('focusout', (e) => {
-  if ((e.target as HTMLElement).closest('.hsel-spell, .map-room')) hideTip();
+  if ((e.target as HTMLElement).closest('.hsel-spell, .map-room, .relic-icon')) hideTip();
 });
 document.addEventListener('mouseover', (e) => {
   // barra de turnos → tablero: al señalar una tarjeta, su casilla se enciende con un anillo

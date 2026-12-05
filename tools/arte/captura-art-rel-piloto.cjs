@@ -1,0 +1,53 @@
+/* Prueba de juego real, estado local desechable y catálogo auténtico. */
+const {chromium}=require('playwright');const assert=require('node:assert/strict');const fs=require('node:fs');
+const origin=process.env.ART_REL_URL||'http://127.0.0.1:5194',out='docs/evidencia/ART.REL.02.2';fs.mkdirSync(out,{recursive:true});
+const ids=['C01','C20','C35','R01','R02','R25','L02','L04','L22'];
+async function setup(p,width){await p.goto(origin+'/?local&p=relpilot'+width);await p.evaluate(async width=>{
+  const {ui}=await import('/src/ui/ctx.ts'),{Session}=await import('/src/game/session.ts'),{joinRoom}=await import('/src/net/transport.ts'),g=await import('/src/game/run.ts');
+  const run=g.newRun('RELPILOT'+width,123,[{owner:ui.myId,name:'Alaric',cls:'arquero',routes:['base']},{owner:'companero',name:'Compañero',cls:'pistolero',routes:['base']}],{abyss:true,legacyMap:true});
+  for(const h of run.heroes){h.runeOffers=[];h.relicOffers=[];}
+  const h=run.heroes[0];h.relicOffers=[{source:'start',ids:['C01','C20','C35'],nonce:123,exhausted:[]}];run.heroes[1].relics=['L04','R25'];
+  ui.session=new Session(await joinRoom(run.code,ui.myId,true),ui.myId,run.code,true,'visual');ui.session.run=run;ui.session.onChange=()=>ui.rerender();ui.rerender();
+},width);}
+async function ready(page){await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('.relic-icon img,.master-card[data-relic-rarity] img')].map(i=>i.decode()));});}
+async function snapshot(page,label,width){await ready(page);await page.waitForTimeout(300);await page.screenshot({path:`${out}/${label}-${width}.png`});}
+(async()=>{const browser=await chromium.launch();try{for(const [width,height] of [[1280,720],[1920,1080]]){
+  const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});const errors=[];p.on('pageerror',e=>errors.push(String(e)));await setup(p,width);
+  const cards=p.locator('.master-card[data-relic-rarity]');await cards.first().waitFor();assert.equal(await cards.count(),3);assert.equal(await p.locator('.relic-bar').count(),0);await snapshot(p,'recompensas-comunes',width);
+  const action=cards.first().locator('.mc-action');await action.click();await p.waitForFunction(async()=>{const {ui}=await import('/src/ui/ctx.ts');return ui.session.run.heroes[0].relics.includes('C01');});
+  await p.locator('.relic-bar [data-relic-id=C01]').waitFor();await snapshot(p,'mapa-una',width);
+  await p.evaluate(async ids=>{const {ui}=await import('/src/ui/ctx.ts'),{grantRelic}=await import('/src/game/relicLoot.ts');const run=ui.session.run,h=run.heroes[0];for(const id of ids)grantRelic(h,id);h.relicProgress.kills=7;ui.rerender();},ids);
+  const bar=p.locator('.relic-bar');assert.deepEqual(await bar.locator('[data-relic-id]').evaluateAll(els=>els.map(e=>e.dataset.relicId)),ids);
+  await snapshot(p,'mapa-piloto',width);
+  await bar.locator('[data-relic-id=L02]').scrollIntoViewIfNeeded();await bar.locator('[data-relic-id=L02]').hover();const tip=p.locator('#tip');await tip.waitFor();assert.match(await tip.innerText(),/Eliminaciones acumuladas: 7/);assert.match(await tip.innerText(),/\+14 de daño/);await snapshot(p,'tooltip-corona',width);
+  await p.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts');ui.sideOpen=true;ui.tab='reliquias';ui.rerender();});
+  await p.locator('.side .relic-grid').waitFor();assert.equal(await p.locator('.side .relic-grid .relic-icon').count(),9);await snapshot(p,'inventario',width);
+  await p.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts');ui.statsOpen=true;ui.statsOf='companero';ui.rerender();});
+  assert.deepEqual(await p.locator('#statsmodal .relic-grid [data-relic-id]').evaluateAll(els=>els.map(e=>e.dataset.relicId)),['L04','R25']);await snapshot(p,'compañero',width);
+  await p.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts'),{RELIC_LIST}=await import('/src/core/relicCatalog.ts');const h=ui.session.run.heroes[0];ui.statsOpen=false;ui.sideOpen=false;h.relics=RELIC_LIST.map(x=>x.id);ui.rerender();});
+  assert.equal(await bar.locator('.relic-icon').count(),112);const strip=bar.locator('.relic-strip');assert(await strip.evaluate(el=>el.scrollWidth>el.clientWidth));await strip.hover();await p.mouse.wheel(0,400);await p.waitForFunction(()=>document.querySelector('.relic-strip').scrollLeft>0);await snapshot(p,'desbordamiento',width);
+  const all=await bar.locator('.relic-icon').evaluateAll(els=>els.map(e=>({id:e.dataset.relicId,tip:e.dataset.tip,src:e.querySelector('img').src})));assert.equal(new Set(all.map(x=>x.id)).size,112);assert(all.every(x=>x.tip.includes('Reliquia')&&x.tip.includes('<p>')));
+  assert(await bar.locator('.relic-icon').evaluateAll(async els=>{const {RELIC_CATALOG}=await import('/src/core/relicCatalog.ts');return els.every(e=>{const r=RELIC_CATALOG[e.dataset.relicId],d=document.createElement('div');d.innerHTML=e.dataset.tip;return d.textContent.includes(r.name)&&d.textContent.includes(r.text)&&(!r.when||d.textContent.includes(r.when));});}));
+  for(const category of [['R01','R02','R25'],['L02','L04','L22']]){
+    await p.evaluate(async category=>{const {ui}=await import('/src/ui/ctx.ts');const h=ui.session.run.heroes[0];h.relics=['C01','C20','C35'];h.relicOffers=[{source:'elite',ids:category,nonce:444,exhausted:[]}];ui.rerender();},category);
+    await cards.first().waitFor();assert.equal(await cards.count(),3);assert.equal(await cards.first().locator('.mc-illustration').evaluate(i=>i.naturalWidth),64);await snapshot(p,category[0].startsWith('R')?'recompensas-raras':'recompensas-legendarias',width);
+  }
+  await p.evaluate(async ids=>{const {ui}=await import('/src/ui/ctx.ts'),{openMerchant}=await import('/src/game/merchant.ts');const run=ui.session.run,h=run.heroes[0];h.relics=ids;h.relicOffers=[];run.phase='shop';run.merchant=openMerchant(run);ui.rerender();},ids);
+  await p.waitForTimeout(900);assert.equal(await bar.locator('.relic-icon').count(),9);await snapshot(p,'mercader',width);
+  await p.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts'),{enterRoom}=await import('/src/game/rooms.ts');const run=ui.session.run;run.merchant=null;enterRoom(run,'rest');ui.rerender();});
+  await p.waitForTimeout(900);assert.equal(await bar.locator('.relic-icon').count(),9);await snapshot(p,'descanso',width);
+  await p.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts'),{openEvent}=await import('/src/game/events2.ts');const run=ui.session.run;run.room=null;run.mapV=1;run.phase='event';run.event=openEvent(run,'EVC.001');ui.rerender();});
+  await p.waitForTimeout(900);assert.equal(await bar.locator('.relic-icon').count(),9);assert.equal(await p.locator('.narrative-hud .relic-bar').count(),1);assert.deepEqual(await bar.locator('.relic-icon img').first().evaluate(i=>[i.clientWidth,i.clientHeight]),[32,32]);await snapshot(p,'evento',width);
+  await p.evaluate(async ids=>{const {ui}=await import('/src/ui/ctx.ts'),g=await import('/src/game/run.ts');const run=ui.session.run,h=run.heroes[0];h.relics=ids;h.relicOffers=[];run.heroes[1].relicOffers=[];run.phase='map';run.event=null;delete run.mapV;g.chooseNode(run,g.availableNodes(run)[0]);ui.rerender();},ids);
+  await p.waitForTimeout(900);if(await p.locator('#app.combatmode').count()){assert.equal(await bar.locator('.relic-icon').count(),9);await p.mouse.move(10,height/2);await snapshot(p,'combate',width);const before=await p.locator('#cv').boundingBox();await p.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts'),{initialRelicBattle}=await import('/src/core/combat/relicEffects.ts');const run=ui.session.run,u=run.combat.units.find(u=>u.owner===ui.myId&&u.summoner===undefined);(u.relicBattle??=initialRelicBattle()).combat.push('C20');u.relicKills=8;ui.rerender();});assert.match(await bar.locator('[data-relic-id=C20]').getAttribute('data-tip'),/Activación utilizada en este combate/);assert.match(await bar.locator('[data-relic-id=L02]').getAttribute('data-tip'),/\+16 de daño/);await p.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts');ui.session.run.heroes[0].relics=[];ui.rerender();});await p.waitForTimeout(200);const after=await p.locator('#cv').boundingBox();assert.deepEqual(before,after,'La barra no altera el tablero');}
+  assert.deepEqual(errors,[]);await p.close();console.log(`${width}x${height}: selección real, 9 pilotos, 112 tooltips, scroll, inventario y compañero`);
+}
+  const c=await browser.newContext({viewport:{width:1280,height:720}}),host=await c.newPage(),guest=await c.newPage();
+  await Promise.all([host.goto(origin+'/?local&p=relhost'),guest.goto(origin+'/?local&p=relguest')]);
+  for(const [p,isHost] of [[host,true],[guest,false]])await p.evaluate(async isHost=>{const {ui}=await import('/src/ui/ctx.ts'),{Session}=await import('/src/game/session.ts'),{joinRoom}=await import('/src/net/transport.ts');ui.session=new Session(await joinRoom('RELCOOP',ui.myId,true),ui.myId,'RELCOOP',isHost,'visual');ui.session.onChange=()=>ui.rerender();},isHost);
+  await host.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts'),g=await import('/src/game/run.ts');const run=g.newRun('RELCOOP',123,[{owner:'relhost',name:'Host',cls:'arquero',routes:['base']},{owner:'relguest',name:'Guest',cls:'pistolero',routes:['base']}],{abyss:true,legacyMap:true});for(const h of run.heroes)h.runeOffers=[];run.heroes[0].relicOffers=[{source:'start',ids:['C01','C20','C35'],nonce:1,exhausted:[]}];run.heroes[1].relicOffers=[{source:'start',ids:['R01','R02','R25'],nonce:2,exhausted:[]}];ui.session.resume(run);});
+  await guest.locator('.master-card[data-card-id=R01] .mc-action').click();await host.waitForFunction(async()=>{const {ui}=await import('/src/ui/ctx.ts');return ui.session.run.heroes[1].relics.includes('R01');});
+  await host.locator('.master-card[data-card-id=C01] .mc-action').click();await guest.waitForFunction(async()=>{const {ui}=await import('/src/ui/ctx.ts');return ui.session.run.heroes[0].relics.includes('C01');});
+  await host.locator('.relic-bar [data-relic-id=C01]').waitFor();await guest.locator('.relic-bar [data-relic-id=R01]').waitFor();assert.equal(await host.locator('.relic-bar .relic-icon').count(),1);assert.equal(await guest.locator('.relic-bar .relic-icon').count(),1);
+  await guest.evaluate(async()=>{const {ui}=await import('/src/ui/ctx.ts');ui.session.t.send('syncreq',null);});await guest.waitForTimeout(300);assert.equal(await guest.locator('.relic-bar [data-relic-id=R01]').count(),1);await snapshot(guest,'cooperativo-invitado',1280);await snapshot(host,'cooperativo-anfitrion',1280);await c.close();console.log('Cooperativo local: adquisición individual, sincronización y recuperación de estado.');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

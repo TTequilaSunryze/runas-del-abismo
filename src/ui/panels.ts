@@ -24,6 +24,7 @@ import { NODE_ART, iconUrl } from './gameicons';
 import { rangeText, spellRows, spellSummary } from './spellicons';
 import { masterCard } from './masterCard';
 import { RELIC_CATALOG } from '../core/relicCatalog';
+import { relicGrid } from './relicView';
 import { spellMasterData } from './spellMasterCard';
 import { frontVolume } from './frontArt';
 
@@ -122,13 +123,8 @@ function spellsTab(h: HeroSave): string {
     return `<div class="srow" ${tip(spellTip(d))}>${spellIcon(d)}<span class="grow">${esc(d.name)} ${ups}</span></div>`; }).join('')}</div>`;
 }
 /** Inventario pasivo personal: no hay ranuras ni acciones de intercambio. */
-function relicsTab(h:HeroSave):string {
-  const cards=h.relics.flatMap(id=>{
-    const r=RELIC_CATALOG[id];if(!r)return [];
-    const rare={common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity];
-    return [`<div class="lootcard ${r.rarity==='legendary'?'r3':r.rarity==='rare'?'r2':'r1'}"><div class="row"><div class="cell big"><img class="parch" width="48" height="48" src="${import.meta.env.BASE_URL+r.art}" alt=""></div><div class="grow"><b>${esc(r.name)}</b><div class="sm dim">${rare}${r.provisional?' · Icono provisional':''}</div></div></div><div class="sm">${esc(r.text)}</div>${r.when?`<div class="sm dim">${esc(r.when)}</div>`:''}${id==='L02'?`<div class="sm good">Acumulación: +${2*(h.relicProgress?.kills??0)} daño</div>`:''}</div>`];
-  });
-  return `<div class="lbl">Reliquias personales · ${cards.length}</div><div class="sm dim">Activas durante esta expedición.</div>${h.relicExhausted?.length?'<div class="sm dim">Alguna rareza se ha agotado; sin recompensa alternativa.</div>':''}${cards.join('')||'<div class="sm dim">Todavía no tienes reliquias.</div>'}`;
+function relicsTab(h:HeroSave,run:RunState):string {
+  return `<div class="lbl">Reliquias personales · ${h.relics.filter(id=>RELIC_CATALOG[id]).length}</div><div class="sm dim">Activas durante esta expedición.</div>${h.relicExhausted?.length?'<div class="sm dim">Alguna rareza se ha agotado; sin recompensa alternativa.</div>':''}${relicGrid(h,run)}`;
 }
 
 /** Indicador de almas del Carcelero (cuentan en toda la partida). */
@@ -142,6 +138,7 @@ function groupTab(run: RunState): string {
   return run.heroes.map((h, i) => `<div class="member"><div class="row"><b class="p${i % 4}">${esc(h.name)}</b><span class="dim sm">${CLASSES[h.cls].name}</span><span class="grow"></span><span class="pill sm">💰 ${h.gold}</span>${escofinas(h)}</div>${soulsHtml(h)}
     <div class="dim sm">${h.routes.map((r) => findRoute(h.cls, r)?.name).join(' + ')}</div>${hpBar(h.hp, heroMaxHp(h))}
     <div class="runeslots tiny">${(h.runes ?? []).map((id) => runeStone(id, 'tabindex="-1"')).join('')}</div>
+    ${h.relicV===1?`<div class="lbl">Reliquias</div>${relicGrid(h,run)}`:''}
     ${gearless(run) ? '' : `<div class="cells tiny">${SLOTS.map((sl) => cell(h.equip[sl], 'disabled', undefined, sl)).join('')}</div>`}</div>`).join('');
 }
 
@@ -152,7 +149,7 @@ export function sidePanel(run: RunState, selling = false): string {
   const tabs = ([['equipo', '🎒 Equipo'], ['hechizos', '✨ Hechizos'], ['runas', '✧ Runas'], ['reliquias','Reliquias'], ['grupo', '👥 Grupo']] as Array<[typeof ui.tab, string]>).filter(([id]) => (id !== 'equipo' || !gearless(run))&&(id!=='reliquias'||h?.relicV===1));
   const tab = h ? (ui.tab === 'equipo' && gearless(run) ? 'hechizos' : ui.tab) : 'grupo';
   return `<aside class="side"><div class="tabs">${tabs.map(([id, name]) => `<button class="${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'}>${name}</button>`).join('')}<button class="sq sideclose" data-act="side" ${tip('Cerrar')}>✕</button></div>
-  <div class="tabbody">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : tab==='reliquias'?relicsTab(h):gearTab(run, h, selling)}</div></aside>`;
+  <div class="tabbody">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : tab==='reliquias'?relicsTab(h,run):gearTab(run, h, selling)}</div></aside>`;
 }
 
 /** Iconos del borde derecho: abren el equipo, los hechizos o el grupo como panel por encima del juego. */
@@ -451,6 +448,7 @@ export function statsModal(run: RunState): string {
   <table class="stattab"><tr><th>Estadística</th><th>Base</th><th>Modificadores</th><th>Total</th></tr>
   ${rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="dim">${r.base}</td><td class="sm">${r.parts.map(([n, v]) => `<span class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '+' : ''}${v} ${esc(n)}</span>`).join(' · ') || '<span class="dim">—</span>'}</td><td><b>${r.key === 'hp' ? `${h.hp}/${r.total}` : r.total}</b></td></tr>`).join('')}
   </table>
+  ${h.relicV===1?`<div class="lbl">Reliquias de ${esc(h.name)}</div>${relicGrid(h,run)}`:''}
   <div class="cards c2">
     <div><div class="lbl">Habilidades</div><div class="chips">${spec.spells.filter((x) => x.charges === undefined).map((sp) => { const d = tuned(SPELLS[sp.id]!, sp); return `<span class="chip" ${tip(spellTip(d))}>${spellIcon(d)} ${esc(d.name)}</span>`; }).join('')}</div>
     ${Object.values(h.bag2).some((n) => n > 0) ? `<div class="lbl">Consumibles</div><div class="chips">${Object.entries(h.bag2).filter(([, n]) => n > 0).map(([id, n]) => `<span class="chip" ${tip(spellTip(SPELLS[id]!))}>${spellIcon(SPELLS[id]!, false)} ${esc(SPELLS[id]!.name)} x${n}</span>`).join('')}</div>` : ''}</div>

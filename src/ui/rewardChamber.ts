@@ -87,7 +87,7 @@ export function mountRewardChamber(run:RunState):void {
     title='Reliquia personal';subtitle=o.source==='start'?'Inicio de expedición':origin;
     cards=o.ids.flatMap(id=>{
       const r=RELIC_CATALOG[id];if(!r)return [];
-      const card=bindCard({id:r.id,name:r.name,variant:'relic',category:{common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity],art:asset(r.art),artNative:64,description:r.text,...(r.when?{conditions:[r.when]}:{}),detail:'Universal',actionLabel:'Obtener'},'relictake',r.id);
+      const card=bindCard({id:r.id,name:r.name,variant:'relic',category:{common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity],art:asset(r.art),artNative:128,description:r.text,...(r.when?{conditions:[r.when]}:{}),detail:'Universal',actionLabel:'Obtener'},'relictake',r.id);
       card.dataset.relicRarity=r.rarity;
       card.querySelector<HTMLButtonElement>('.mc-action')!.dataset.offer=key;return [card];
     });

@@ -1,0 +1,2113 @@
+[
+  {
+    "id": "C01",
+    "sheet": "REL.C.01",
+    "index": 4,
+    "quadrant": 1,
+    "name": "Colmillo de lobo",
+    "original": "04-Four_relic_icons_sprite_sheet_e6ecd89c.jpg",
+    "source_sha256": "28ff7aa69aa42185b8d6ee4d09a1b6d486dd33d081c8675e787968581f4efcad",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "cdf282aae459b9f6e1d725dae661d4d7cc2a13b8edd0c19ea206405e13003abc",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        67,
+        82,
+        446,
+        440
+      ],
+      "bg": [
+        35.0,
+        40.0,
+        44.0
+      ],
+      "candidate": "piloto/C01-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/C01.pxo",
+      "png": "piloto/C01.png",
+      "runtime": "public/relics/C01.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 0
+    }
+  },
+  {
+    "id": "C02",
+    "sheet": "REL.C.01",
+    "index": 4,
+    "quadrant": 2,
+    "name": "Garra de hierro",
+    "original": "04-Four_relic_icons_sprite_sheet_e6ecd89c.jpg",
+    "source_sha256": "28ff7aa69aa42185b8d6ee4d09a1b6d486dd33d081c8675e787968581f4efcad",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "ad7fc03a74889af36b214a6eb89be98047a58d90937486f29ba3a5ed41edc3b0",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C03",
+    "sheet": "REL.C.01",
+    "index": 4,
+    "quadrant": 3,
+    "name": "Ojo del vigía",
+    "original": "04-Four_relic_icons_sprite_sheet_e6ecd89c.jpg",
+    "source_sha256": "28ff7aa69aa42185b8d6ee4d09a1b6d486dd33d081c8675e787968581f4efcad",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "6176a6480153876482d1b1a49d0a9b03b6f17cca66051314a623091e83462194",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C04",
+    "sheet": "REL.C.01",
+    "index": 4,
+    "quadrant": 4,
+    "name": "Daga mellada",
+    "original": "04-Four_relic_icons_sprite_sheet_e6ecd89c.jpg",
+    "source_sha256": "28ff7aa69aa42185b8d6ee4d09a1b6d486dd33d081c8675e787968581f4efcad",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "d31148a92ce186f08109745371804e4e628e2952dd8ad6bee135a79cc2fbcff4",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C05",
+    "sheet": "REL.C.02",
+    "index": 9,
+    "quadrant": 1,
+    "name": "Piedra del verdugo",
+    "original": "09-Inventory_sprite_sheet_pixel_art_09c2ace9.jpg",
+    "source_sha256": "121ffd1630008361742900525fc3a7b937722f88ed74c52bfd5f1ae44ee233b0",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "382d5bd6fd5113e1aaf1d2f3467deb0d8197a28d806afedc11d1cbc6ce2e0e07",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C06",
+    "sheet": "REL.C.02",
+    "index": 9,
+    "quadrant": 2,
+    "name": "Cuerno de guerra",
+    "original": "09-Inventory_sprite_sheet_pixel_art_09c2ace9.jpg",
+    "source_sha256": "121ffd1630008361742900525fc3a7b937722f88ed74c52bfd5f1ae44ee233b0",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "57850ffd31ca4adfb9e8f566327f95d745d2b9ec835f67f23ba2336219252ea5",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C07",
+    "sheet": "REL.C.02",
+    "index": 9,
+    "quadrant": 3,
+    "name": "Fragmento de obsidiana",
+    "original": "09-Inventory_sprite_sheet_pixel_art_09c2ace9.jpg",
+    "source_sha256": "121ffd1630008361742900525fc3a7b937722f88ed74c52bfd5f1ae44ee233b0",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "df4523dddebfbdd582fce4501b3241e2b4fbfafa44ec30d65a7524f873f33d59",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C08",
+    "sheet": "REL.C.02",
+    "index": 9,
+    "quadrant": 4,
+    "name": "Espina del gigante",
+    "original": "09-Inventory_sprite_sheet_pixel_art_09c2ace9.jpg",
+    "source_sha256": "121ffd1630008361742900525fc3a7b937722f88ed74c52bfd5f1ae44ee233b0",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "8745ffd47a19f1b4c60903022fb5277443c17209e70dd73c558ff04f10aa5401",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C09",
+    "sheet": "REL.C.03",
+    "index": 5,
+    "quadrant": 1,
+    "name": "Trébol marchito",
+    "original": "05-Inventory_sprite_sheet_relics_8e0f5bce.jpg",
+    "source_sha256": "42fff4ea33287384b69f88ec28deafd7de02bac178e2794b22c95282cbae4a44",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "29bff21302e7a3ac3eec415529b130a05875ef86bf3411bdce76c9716eed6030",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C10",
+    "sheet": "REL.C.03",
+    "index": 5,
+    "quadrant": 2,
+    "name": "Colmillo afilado",
+    "original": "05-Inventory_sprite_sheet_relics_8e0f5bce.jpg",
+    "source_sha256": "42fff4ea33287384b69f88ec28deafd7de02bac178e2794b22c95282cbae4a44",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "c215d4b4d417ea9ec1c79ff898b3b569169dc29f3ab87b954cb50bec313f4709",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C11",
+    "sheet": "REL.C.03",
+    "index": 5,
+    "quadrant": 3,
+    "name": "Moneda de la fortuna",
+    "original": "05-Inventory_sprite_sheet_relics_8e0f5bce.jpg",
+    "source_sha256": "42fff4ea33287384b69f88ec28deafd7de02bac178e2794b22c95282cbae4a44",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "966f3b03514958bde6b3a41e9a07dc584f19ebc12b26524f0145188d551d82c6",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C12",
+    "sheet": "REL.C.03",
+    "index": 5,
+    "quadrant": 4,
+    "name": "Instinto depredador",
+    "original": "05-Inventory_sprite_sheet_relics_8e0f5bce.jpg",
+    "source_sha256": "42fff4ea33287384b69f88ec28deafd7de02bac178e2794b22c95282cbae4a44",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "9d9e7792ac249450204ba3fc3d027dbe708ed5103937acfa2606735598730910",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C13",
+    "sheet": "REL.C.04",
+    "index": 8,
+    "quadrant": 1,
+    "name": "Fragmento carmesí",
+    "original": "08-Inventory_sprite_sheet_for_relics_bb59c56d.jpg",
+    "source_sha256": "dcde2ab31f961ab0fd846444af665b2bd771cfce61873380a3cffef9590aa9f5",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "05d52d8711142b7dfd3e056b6a930585bd83c424cfc053f0c1f308fd8c880c61",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C14",
+    "sheet": "REL.C.04",
+    "index": 8,
+    "quadrant": 2,
+    "name": "Pluma del cazador",
+    "original": "08-Inventory_sprite_sheet_for_relics_bb59c56d.jpg",
+    "source_sha256": "dcde2ab31f961ab0fd846444af665b2bd771cfce61873380a3cffef9590aa9f5",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "7f93c17397b365f9f102c700a3da10e9c4ead8f416f9d0844dd36446e59fd882",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C15",
+    "sheet": "REL.C.04",
+    "index": 8,
+    "quadrant": 3,
+    "name": "Corazón de piedra",
+    "original": "08-Inventory_sprite_sheet_for_relics_bb59c56d.jpg",
+    "source_sha256": "dcde2ab31f961ab0fd846444af665b2bd771cfce61873380a3cffef9590aa9f5",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "152a301645345981f3bad15c33ada3409e30eb8eff1541d0217bf38b128066a4",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C16",
+    "sheet": "REL.C.04",
+    "index": 8,
+    "quadrant": 4,
+    "name": "Caparazón antiguo",
+    "original": "08-Inventory_sprite_sheet_for_relics_bb59c56d.jpg",
+    "source_sha256": "dcde2ab31f961ab0fd846444af665b2bd771cfce61873380a3cffef9590aa9f5",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "3632a905d6b533ddaa2fb8d645b4dee571ea6a9e0540f8a2d406cc969e6c8e5c",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C17",
+    "sheet": "REL.C.05",
+    "index": 10,
+    "quadrant": 1,
+    "name": "Escama de dragón",
+    "original": "10-Inventory_sprite_sheet_for_relics_936f8484.jpg",
+    "source_sha256": "d3487bec819570c617c3ead8ef96f39eccb4e158337d45527d4497070c25c9b6",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "24b292592d99838d0e61e8fbd9e5c3b129704496096335d6826ff75c445d43b5",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C18",
+    "sheet": "REL.C.05",
+    "index": 10,
+    "quadrant": 2,
+    "name": "Amuleto del guardián",
+    "original": "10-Inventory_sprite_sheet_for_relics_936f8484.jpg",
+    "source_sha256": "d3487bec819570c617c3ead8ef96f39eccb4e158337d45527d4497070c25c9b6",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "9fce1b893a46848d7a4fe186f44692f19eb7bb3d9dc65bc2b46cb61c3eaa2a2f",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C19",
+    "sheet": "REL.C.05",
+    "index": 10,
+    "quadrant": 3,
+    "name": "Broche de hierro",
+    "original": "10-Inventory_sprite_sheet_for_relics_936f8484.jpg",
+    "source_sha256": "d3487bec819570c617c3ead8ef96f39eccb4e158337d45527d4497070c25c9b6",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "7bf4243dd61ab07f8464e0ab7c8921c0ad68241fe828b142bd778372feb2553a",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C20",
+    "sheet": "REL.C.05",
+    "index": 10,
+    "quadrant": 4,
+    "name": "Anillo de protección",
+    "original": "10-Inventory_sprite_sheet_for_relics_936f8484.jpg",
+    "source_sha256": "d3487bec819570c617c3ead8ef96f39eccb4e158337d45527d4497070c25c9b6",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "f0cacd2222a7186c7b504a37ccdb506b3a289391f0a56c6b224b3e56fcbde3ec",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        138,
+        113,
+        389,
+        400
+      ],
+      "bg": [
+        32.0,
+        36.0,
+        42.0
+      ],
+      "candidate": "piloto/C20-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/C20.pxo",
+      "png": "piloto/C20.png",
+      "runtime": "public/relics/C20.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 0
+    }
+  },
+  {
+    "id": "C21",
+    "sheet": "REL.C.06",
+    "index": 1,
+    "quadrant": 1,
+    "name": "Escudo agrietado",
+    "original": "01-Inventory_sprite_sheet_for_game_dc941eec.jpg",
+    "source_sha256": "461279e872877fb4ec6beee27ceb71995475a6f65267686ca0895ace812b5063",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "3404c115ba27e5abb7c6e62b665aa8e7831c6fa70007420540a13e6a097f35d8",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C22",
+    "sheet": "REL.C.06",
+    "index": 1,
+    "quadrant": 2,
+    "name": "Raíz medicinal",
+    "original": "01-Inventory_sprite_sheet_for_game_dc941eec.jpg",
+    "source_sha256": "461279e872877fb4ec6beee27ceb71995475a6f65267686ca0895ace812b5063",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "f78cbe4ece1177b49f9e918f08139553ee022686a388461b4ab21177534a0730",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C23",
+    "sheet": "REL.C.06",
+    "index": 1,
+    "quadrant": 3,
+    "name": "Diente vampírico",
+    "original": "01-Inventory_sprite_sheet_for_game_dc941eec.jpg",
+    "source_sha256": "461279e872877fb4ec6beee27ceb71995475a6f65267686ca0895ace812b5063",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "4cfe9f410db1a64cfe67ab481a58eededd695678e32a612979edaa5c3b915b13",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C24",
+    "sheet": "REL.C.06",
+    "index": 1,
+    "quadrant": 4,
+    "name": "Cáliz de madera",
+    "original": "01-Inventory_sprite_sheet_for_game_dc941eec.jpg",
+    "source_sha256": "461279e872877fb4ec6beee27ceb71995475a6f65267686ca0895ace812b5063",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "c416567028aea4dc404ecb977195363c0b7cce2afb3c680ccac76ca9800c7369",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C25",
+    "sheet": "REL.C.07",
+    "index": 7,
+    "quadrant": 1,
+    "name": "Semilla de savia",
+    "original": "07-Pixel_art_inventory_sprite_sheet_63169d6a.jpg",
+    "source_sha256": "46de07eaff5f13941a4667f8c947eb38747c494594a76ba8ae8c9bf879a53480",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "fee3f600b8c9dfa85aeb9f46fc0f6f4587ba6ad983ff28754dad5d4d0e71d369",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C26",
+    "sheet": "REL.C.07",
+    "index": 7,
+    "quadrant": 2,
+    "name": "Corazón marchito",
+    "original": "07-Pixel_art_inventory_sprite_sheet_63169d6a.jpg",
+    "source_sha256": "46de07eaff5f13941a4667f8c947eb38747c494594a76ba8ae8c9bf879a53480",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "731840737e3ed02ae3c02fb3863020267ce2d234787d724bc8b0e0d5dbe545dc",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C27",
+    "sheet": "REL.C.07",
+    "index": 7,
+    "quadrant": 3,
+    "name": "Vendas encantadas",
+    "original": "07-Pixel_art_inventory_sprite_sheet_63169d6a.jpg",
+    "source_sha256": "46de07eaff5f13941a4667f8c947eb38747c494594a76ba8ae8c9bf879a53480",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "99ff96d352e40eefaebb5a03b734ab924b2dfc700537693f12936463b2454e88",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C28",
+    "sheet": "REL.C.07",
+    "index": 7,
+    "quadrant": 4,
+    "name": "Botas del peregrino",
+    "original": "07-Pixel_art_inventory_sprite_sheet_63169d6a.jpg",
+    "source_sha256": "46de07eaff5f13941a4667f8c947eb38747c494594a76ba8ae8c9bf879a53480",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "bb493c2c1667f7bad2789c3afc3c7217fabdc9e41d96ec4e49f51d44412b964e",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C29",
+    "sheet": "REL.C.08",
+    "index": 12,
+    "quadrant": 1,
+    "name": "Sandalias del errante",
+    "original": "12-Inventory_sprite_sheet_pixel_art_db64703d.jpg",
+    "source_sha256": "588013f9d68e11c7db5f6e7b184b397940d3802337d81f75665de2d31fe206b4",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "817c609bc2614c9bce6d882f98ab83554f1d7512eda50c307dfd12fe394dfeaa",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C30",
+    "sheet": "REL.C.08",
+    "index": 12,
+    "quadrant": 2,
+    "name": "Botas de obsidiana",
+    "original": "12-Inventory_sprite_sheet_pixel_art_db64703d.jpg",
+    "source_sha256": "588013f9d68e11c7db5f6e7b184b397940d3802337d81f75665de2d31fe206b4",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "133d8816b2bc5ca930f8274d29af4889c35b016e8c1fd06bb448d7249fa06264",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C31",
+    "sheet": "REL.C.08",
+    "index": 12,
+    "quadrant": 3,
+    "name": "Instinto del superviviente",
+    "original": "12-Inventory_sprite_sheet_pixel_art_db64703d.jpg",
+    "source_sha256": "588013f9d68e11c7db5f6e7b184b397940d3802337d81f75665de2d31fe206b4",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "e7bfb64efa1d28a1b784a1d6461daffb070b190454c78817bddd84a505333531",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C32",
+    "sheet": "REL.C.08",
+    "index": 12,
+    "quadrant": 4,
+    "name": "Piedra del caminante",
+    "original": "12-Inventory_sprite_sheet_pixel_art_db64703d.jpg",
+    "source_sha256": "588013f9d68e11c7db5f6e7b184b397940d3802337d81f75665de2d31fe206b4",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "4383fa0745ed1d8dca14a8cb15b0691ce24cae081228b8fdc024a7e26c7c026d",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C33",
+    "sheet": "REL.C.09",
+    "index": 11,
+    "quadrant": 1,
+    "name": "Ancla de hierro",
+    "original": "11-Inventory_sprite_sheet_for_game_1cfa4d6d.jpg",
+    "source_sha256": "56c12c2c66074fd5cf20057e9f0eccd39b4b749a957eba9b9fe81f91f0cbad08",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "31356c67cbb662a254a383de48ca44235481be45b3255063c2bfefe1df2f4d51",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C34",
+    "sheet": "REL.C.09",
+    "index": 11,
+    "quadrant": 2,
+    "name": "Fragmento del tiempo",
+    "original": "11-Inventory_sprite_sheet_for_game_1cfa4d6d.jpg",
+    "source_sha256": "56c12c2c66074fd5cf20057e9f0eccd39b4b749a957eba9b9fe81f91f0cbad08",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "1ff820a30543111df70385838373e10000dbd0fbe6baf674ec69700034ccdc0d",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C35",
+    "sheet": "REL.C.09",
+    "index": 11,
+    "quadrant": 3,
+    "name": "Reloj de arena",
+    "original": "11-Inventory_sprite_sheet_for_game_1cfa4d6d.jpg",
+    "source_sha256": "56c12c2c66074fd5cf20057e9f0eccd39b4b749a957eba9b9fe81f91f0cbad08",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "4fd38bc76e69b06e231386c06767f0868117900753c4a6620a909a00396ca459",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        148,
+        77,
+        369,
+        435
+      ],
+      "bg": [
+        30.0,
+        35.0,
+        43.0
+      ],
+      "candidate": "piloto/C35-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/C35.pxo",
+      "png": "piloto/C35.png",
+      "runtime": "public/relics/C35.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 0
+    }
+  },
+  {
+    "id": "C36",
+    "sheet": "REL.C.09",
+    "index": 11,
+    "quadrant": 4,
+    "name": "Cristal de reserva",
+    "original": "11-Inventory_sprite_sheet_for_game_1cfa4d6d.jpg",
+    "source_sha256": "56c12c2c66074fd5cf20057e9f0eccd39b4b749a957eba9b9fe81f91f0cbad08",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "35df77c236f1a9bee4e7718182ebd5bbe1271470a53366dde41af102ae677336",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C37",
+    "sheet": "REL.C.10",
+    "index": 2,
+    "quadrant": 1,
+    "name": "Medallón del esfuerzo",
+    "original": "02-Pixel_art_inventory_sprite_sheet_75d67a97.jpg",
+    "source_sha256": "2e37f3ad0c45e86af6ea0c7b627a9884e20786e0df1e804c32129113b330ac4c",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "01f0658677576961e7d230f769804554b477f4c43af7203e62f9e6443d17feda",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C38",
+    "sheet": "REL.C.10",
+    "index": 2,
+    "quadrant": 2,
+    "name": "Glándula de víbora",
+    "original": "02-Pixel_art_inventory_sprite_sheet_75d67a97.jpg",
+    "source_sha256": "2e37f3ad0c45e86af6ea0c7b627a9884e20786e0df1e804c32129113b330ac4c",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "e0eb178b86bf7c36c64eb439f5d811257cfdea05ff8508abb20d7381371fa0fa",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C39",
+    "sheet": "REL.C.10",
+    "index": 2,
+    "quadrant": 3,
+    "name": "Ascua latente",
+    "original": "02-Pixel_art_inventory_sprite_sheet_75d67a97.jpg",
+    "source_sha256": "2e37f3ad0c45e86af6ea0c7b627a9884e20786e0df1e804c32129113b330ac4c",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "e4b447ad535e2711c42760f177f948566da533373835b17e2aaa749bc1c574bd",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C40",
+    "sheet": "REL.C.10",
+    "index": 2,
+    "quadrant": 4,
+    "name": "Cristal de escarcha",
+    "original": "02-Pixel_art_inventory_sprite_sheet_75d67a97.jpg",
+    "source_sha256": "2e37f3ad0c45e86af6ea0c7b627a9884e20786e0df1e804c32129113b330ac4c",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "b15a48826396370c1881ab76b966ab89e412df679a413208eec15835f6c92b25",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C41",
+    "sheet": "REL.C.11",
+    "index": 6,
+    "quadrant": 1,
+    "name": "Aguja contaminada",
+    "original": "06-Inventory_sprite_sheet_pixel_art_f01ffa9d.jpg",
+    "source_sha256": "a0ffd51fdabce5744940ed53a52fda13e34910ef1573e6b4ca791983d5c47c07",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "201eb4a94c459873e44be5c510bee37bf60b1ffb9688278ee7cc7903033cc9f9",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C42",
+    "sheet": "REL.C.11",
+    "index": 6,
+    "quadrant": 2,
+    "name": "Carbón maldito",
+    "original": "06-Inventory_sprite_sheet_pixel_art_f01ffa9d.jpg",
+    "source_sha256": "a0ffd51fdabce5744940ed53a52fda13e34910ef1573e6b4ca791983d5c47c07",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "8f7649b2ea5358cbff6a110536426a9bffc4872993b3c64a1c0e5d21b6914fc5",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C43",
+    "sheet": "REL.C.11",
+    "index": 6,
+    "quadrant": 3,
+    "name": "Bolsa remendada",
+    "original": "06-Inventory_sprite_sheet_pixel_art_f01ffa9d.jpg",
+    "source_sha256": "a0ffd51fdabce5744940ed53a52fda13e34910ef1573e6b4ca791983d5c47c07",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "2fc1d0ac4f197c899d54d33d23fcee4e7023117cb7f7b4feca3709e69fbc000d",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C44",
+    "sheet": "REL.C.11",
+    "index": 6,
+    "quadrant": 4,
+    "name": "Moneda del mercader",
+    "original": "06-Inventory_sprite_sheet_pixel_art_f01ffa9d.jpg",
+    "source_sha256": "a0ffd51fdabce5744940ed53a52fda13e34910ef1573e6b4ca791983d5c47c07",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "98571561c91ee375599821a9911930e29520a81e5090da9fff1fc10742083698",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C45",
+    "sheet": "REL.C.12",
+    "index": 3,
+    "quadrant": 1,
+    "name": "Llave oxidada",
+    "original": "03-Inventory_sprite_sheet_pixel_art_d460e171.jpg",
+    "source_sha256": "ed2b8e3312c1907b6636162e7695354e7bf9a88270e796746c0e32a5493354d4",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "4d7511ceacaf25776d77b60f9b99744880f23fde303a7b27cf717d45476bb8ac",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C46",
+    "sheet": "REL.C.12",
+    "index": 3,
+    "quadrant": 2,
+    "name": "Diario del explorador",
+    "original": "03-Inventory_sprite_sheet_pixel_art_d460e171.jpg",
+    "source_sha256": "ed2b8e3312c1907b6636162e7695354e7bf9a88270e796746c0e32a5493354d4",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "9a676e75b9046aee7009fc030efec5c2fe1a46002752bb0d011c917d68a0ea09",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C47",
+    "sheet": "REL.C.12",
+    "index": 3,
+    "quadrant": 3,
+    "name": "Lupa del aprendiz",
+    "original": "03-Inventory_sprite_sheet_pixel_art_d460e171.jpg",
+    "source_sha256": "ed2b8e3312c1907b6636162e7695354e7bf9a88270e796746c0e32a5493354d4",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "f64c6410449a931207ea2a0e688dc74bf577bbada45f4e80c8386b3ae6e34483",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C48",
+    "sheet": "REL.C.12",
+    "index": 3,
+    "quadrant": 4,
+    "name": "Página olvidada",
+    "original": "03-Inventory_sprite_sheet_pixel_art_d460e171.jpg",
+    "source_sha256": "ed2b8e3312c1907b6636162e7695354e7bf9a88270e796746c0e32a5493354d4",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "0994049dde23b805aa6602e98bd6d6cd640f11097bbdb4393d2bba84c1eb2f9f",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C49",
+    "sheet": "REL.M.01",
+    "index": 13,
+    "quadrant": 1,
+    "name": "Dado desgastado",
+    "original": "13-Create_inventory_item_sprite_sheet_787b7b54.jpg",
+    "source_sha256": "34eb03fb9e209904d64a3d93500130219ea71e4aa027e0e2f6a8804fa86db555",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "9638114e01eddd6775eb2e9a6f9d32e4f8938fb88f243bc1d44f790b49772f64",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "C50",
+    "sheet": "REL.M.01",
+    "index": 13,
+    "quadrant": 2,
+    "name": "Talismán del viajero",
+    "original": "13-Create_inventory_item_sprite_sheet_787b7b54.jpg",
+    "source_sha256": "34eb03fb9e209904d64a3d93500130219ea71e4aa027e0e2f6a8804fa86db555",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "8c5ccf16333c09d4e8fbfed13daab1a9058a36e54939c7085d9f66ea9a9f6714",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L01",
+    "sheet": "REL.L.01",
+    "index": 18,
+    "quadrant": 1,
+    "name": "Colmillo del Abismo",
+    "original": "18-Legendary_inventory_sprite_sheet_e4c03b78.jpg",
+    "source_sha256": "df2083870237a083ffb85bca18d95d68fc65be87e73ba5c693882578d59eb7b7",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "190a5be843a18ed58622c9d2e24a323796739de7974408e738ad6d11b8d3f6e1",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L02",
+    "sheet": "REL.L.01",
+    "index": 18,
+    "quadrant": 2,
+    "name": "Corona de la masacre",
+    "original": "18-Legendary_inventory_sprite_sheet_e4c03b78.jpg",
+    "source_sha256": "df2083870237a083ffb85bca18d95d68fc65be87e73ba5c693882578d59eb7b7",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "3f4078f2ebc6e4eb8a88987946f4ca5c7a2e4ec1eb7dd5b77b9fef6f5f5bed7b",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        41,
+        49,
+        471,
+        471
+      ],
+      "bg": [
+        16.0,
+        24.0,
+        39.0
+      ],
+      "candidate": "piloto/L02-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/L02.pxo",
+      "png": "piloto/L02.png",
+      "runtime": "public/relics/L02.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 1
+    }
+  },
+  {
+    "id": "L03",
+    "sheet": "REL.L.01",
+    "index": 18,
+    "quadrant": 3,
+    "name": "Veredicto final",
+    "original": "18-Legendary_inventory_sprite_sheet_e4c03b78.jpg",
+    "source_sha256": "df2083870237a083ffb85bca18d95d68fc65be87e73ba5c693882578d59eb7b7",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "74a6b3828d960718d75c5d0eedb7617aabf07c712dac4b60729ac4ae97edbe13",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L04",
+    "sheet": "REL.L.01",
+    "index": 18,
+    "quadrant": 4,
+    "name": "Espejo del caos",
+    "original": "18-Legendary_inventory_sprite_sheet_e4c03b78.jpg",
+    "source_sha256": "df2083870237a083ffb85bca18d95d68fc65be87e73ba5c693882578d59eb7b7",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "3b580f39267d446eab6c918cb93f70dab310d338269c36f2e46bd3becc5d19bd",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        43,
+        33,
+        467,
+        473
+      ],
+      "bg": [
+        18.0,
+        25.0,
+        39.0
+      ],
+      "candidate": "piloto/L04-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/L04.pxo",
+      "png": "piloto/L04.png",
+      "runtime": "public/relics/L04.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 1
+    }
+  },
+  {
+    "id": "L05",
+    "sheet": "REL.L.02",
+    "index": 17,
+    "quadrant": 1,
+    "name": "Filo del verdugo",
+    "original": "17-Pixel_art_inventory_sprite_sheet_08553ccd.jpg",
+    "source_sha256": "c5ffdf6d5118a2b6f581ee64f4eb4a996abd69c03e2dbd6f2d6b54cd5dcc11aa",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "a0409af33d7ea5a087e7e9095cad94c03969b0e860e06972dc710b60b36388c1",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L06",
+    "sheet": "REL.L.02",
+    "index": 17,
+    "quadrant": 2,
+    "name": "Corona del azar",
+    "original": "17-Pixel_art_inventory_sprite_sheet_08553ccd.jpg",
+    "source_sha256": "c5ffdf6d5118a2b6f581ee64f4eb4a996abd69c03e2dbd6f2d6b54cd5dcc11aa",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "2b45781a839e40092690bb6aa0adcd6385cf187e6350cfdc32904a5b8e21f963",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L07",
+    "sheet": "REL.L.02",
+    "index": 17,
+    "quadrant": 3,
+    "name": "Alma del depredador",
+    "original": "17-Pixel_art_inventory_sprite_sheet_08553ccd.jpg",
+    "source_sha256": "c5ffdf6d5118a2b6f581ee64f4eb4a996abd69c03e2dbd6f2d6b54cd5dcc11aa",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "2ed8e2ba8620d8254e8567dfbe89aea3abbd25706d67fee6685b662a6808cc7d",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L08",
+    "sheet": "REL.L.02",
+    "index": 17,
+    "quadrant": 4,
+    "name": "Corazón de adamantita",
+    "original": "17-Pixel_art_inventory_sprite_sheet_08553ccd.jpg",
+    "source_sha256": "c5ffdf6d5118a2b6f581ee64f4eb4a996abd69c03e2dbd6f2d6b54cd5dcc11aa",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "8c3a732d29bf9caec92d42d6782d053418dd9a607b947244ed3623ec79a223bd",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L09",
+    "sheet": "REL.L.03",
+    "index": 16,
+    "quadrant": 1,
+    "name": "Fortaleza eterna",
+    "original": "16-Legendary_inventory_sprite_sheet_0c767794.jpg",
+    "source_sha256": "2cf0b1c8c5c918341ea69151974808887f2bb454297ca7a9afb67a3a330314ee",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "1597634e3cdaac2a1160145d1afda97b3f24e209bbaa5f5b1b15fafe9dc96d05",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L10",
+    "sheet": "REL.L.03",
+    "index": 16,
+    "quadrant": 2,
+    "name": "Espejo de espinas",
+    "original": "16-Legendary_inventory_sprite_sheet_0c767794.jpg",
+    "source_sha256": "2cf0b1c8c5c918341ea69151974808887f2bb454297ca7a9afb67a3a330314ee",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "82ff581176764f40b5c1eddab56f69a2adfe75b950f47653e7a14d5eab32d10d",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L11",
+    "sheet": "REL.L.03",
+    "index": 16,
+    "quadrant": 3,
+    "name": "Corazón del Abismo",
+    "original": "16-Legendary_inventory_sprite_sheet_0c767794.jpg",
+    "source_sha256": "2cf0b1c8c5c918341ea69151974808887f2bb454297ca7a9afb67a3a330314ee",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "e7dc54fd9fa4b72afa8b9a0ae5f6951f2b86a786ad730e95d02415ce0953cbcf",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L12",
+    "sheet": "REL.L.03",
+    "index": 16,
+    "quadrant": 4,
+    "name": "Corona de la inmortalidad",
+    "original": "16-Legendary_inventory_sprite_sheet_0c767794.jpg",
+    "source_sha256": "2cf0b1c8c5c918341ea69151974808887f2bb454297ca7a9afb67a3a330314ee",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "f7358ffec077f45527ceada94c891fed07a0d7abd75031bfc39bcd78c8b79215",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L13",
+    "sheet": "REL.L.04",
+    "index": 14,
+    "quadrant": 1,
+    "name": "Alma insaciable",
+    "original": "14-Legendary_inventory_sprite_sheet_cdb46ad9.jpg",
+    "source_sha256": "8eb6243004275346ada897ae15ea396f59126fc6bb0cf22a279d104d21d61204",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "355507922cc039c75faae4a71fa49e259274cc9aab3baec6b8076cc74ec6f64c",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L14",
+    "sheet": "REL.L.04",
+    "index": 14,
+    "quadrant": 2,
+    "name": "Reloj sin agujas",
+    "original": "14-Legendary_inventory_sprite_sheet_cdb46ad9.jpg",
+    "source_sha256": "8eb6243004275346ada897ae15ea396f59126fc6bb0cf22a279d104d21d61204",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "8604dfb1c18c9ee0c9b32219084fdb0625cf4df42175e5ee852dcd36ffff02b3",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L15",
+    "sheet": "REL.L.04",
+    "index": 14,
+    "quadrant": 3,
+    "name": "Alas del vacío",
+    "original": "14-Legendary_inventory_sprite_sheet_cdb46ad9.jpg",
+    "source_sha256": "8eb6243004275346ada897ae15ea396f59126fc6bb0cf22a279d104d21d61204",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "e320d42c8169322a3350d63eed7d3551cae7fcde782d361db8b9ff69772e0b29",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L16",
+    "sheet": "REL.L.04",
+    "index": 14,
+    "quadrant": 4,
+    "name": "Cristal infinito",
+    "original": "14-Legendary_inventory_sprite_sheet_cdb46ad9.jpg",
+    "source_sha256": "8eb6243004275346ada897ae15ea396f59126fc6bb0cf22a279d104d21d61204",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "45db06ce2a49f9cf384c3eed5b7505dd277e035ef44ef737bbac7dce06c93a35",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L17",
+    "sheet": "REL.L.05",
+    "index": 15,
+    "quadrant": 1,
+    "name": "Fragmento de eternidad",
+    "original": "15-Legendary_inventory_sprite_sheet_32bdc8bb.jpg",
+    "source_sha256": "3888e97f561d540f0e7702bd979a1c8789b21b08744d1b0f0124dcf9f2ab8448",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "c8df34604a10813de73784ed11b62939ccff7ded7a2a23b9a40efc19b8a36fdf",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L18",
+    "sheet": "REL.L.05",
+    "index": 15,
+    "quadrant": 2,
+    "name": "Pacto de la eternidad",
+    "original": "15-Legendary_inventory_sprite_sheet_32bdc8bb.jpg",
+    "source_sha256": "3888e97f561d540f0e7702bd979a1c8789b21b08744d1b0f0124dcf9f2ab8448",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "e6a819917fb1d02d9a358b974f32d424056629baf63c4625d4eb7ff0a327dfa6",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L19",
+    "sheet": "REL.L.05",
+    "index": 15,
+    "quadrant": 3,
+    "name": "Corazón del titán",
+    "original": "15-Legendary_inventory_sprite_sheet_32bdc8bb.jpg",
+    "source_sha256": "3888e97f561d540f0e7702bd979a1c8789b21b08744d1b0f0124dcf9f2ab8448",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "73f1464c8a9d7d6825b357b8797a914bca4e37cc4f407b2927ee43058d88d92f",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L20",
+    "sheet": "REL.L.05",
+    "index": 15,
+    "quadrant": 4,
+    "name": "Grilletes del tiempo",
+    "original": "15-Legendary_inventory_sprite_sheet_32bdc8bb.jpg",
+    "source_sha256": "3888e97f561d540f0e7702bd979a1c8789b21b08744d1b0f0124dcf9f2ab8448",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "39e110d019ab947a1a2f16dfcb8897a91388251d38f013c3668589cf62f435b2",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L21",
+    "sheet": "REL.M.01",
+    "index": 13,
+    "quadrant": 3,
+    "name": "Mano de Midas",
+    "original": "13-Create_inventory_item_sprite_sheet_787b7b54.jpg",
+    "source_sha256": "34eb03fb9e209904d64a3d93500130219ea71e4aa027e0e2f6a8804fa86db555",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "2ded7a46ac46121f8405dc5a8b23be7f64fafed819c3dd548197e93afbad9e69",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "L22",
+    "sheet": "REL.M.01",
+    "index": 13,
+    "quadrant": 4,
+    "name": "Piedra de la trascendencia",
+    "original": "13-Create_inventory_item_sprite_sheet_787b7b54.jpg",
+    "source_sha256": "34eb03fb9e209904d64a3d93500130219ea71e4aa027e0e2f6a8804fa86db555",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "fe5f9297e3b308c5df77b339cba7ad6370bbbf42cb1a292c5aa7bd0fa867a459",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        41,
+        31,
+        471,
+        471
+      ],
+      "bg": [
+        28.0,
+        33.0,
+        37.0
+      ],
+      "candidate": "piloto/L22-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/L22.pxo",
+      "png": "piloto/L22.png",
+      "runtime": "public/relics/L22.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 1
+    }
+  },
+  {
+    "id": "R01",
+    "sheet": "REL.R.01",
+    "index": 24,
+    "quadrant": 1,
+    "name": "Máscara de furia",
+    "original": "24-Dark_fantasy_relic_inventory_spr…_d2ee8b2d.jpg",
+    "source_sha256": "a1a81659ac8d626e827a76630c40de5dadc831eea62fce732eed6a6c4fce739c",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "4262d1564fdb462a15e738e4837308485fd5b987a977852d2488d7e7c8f1e184",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        123,
+        77,
+        410,
+        451
+      ],
+      "bg": [
+        26.0,
+        32.0,
+        43.0
+      ],
+      "candidate": "piloto/R01-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/R01.pxo",
+      "png": "piloto/R01.png",
+      "runtime": "public/relics/R01.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 0
+    }
+  },
+  {
+    "id": "R02",
+    "sheet": "REL.R.01",
+    "index": 24,
+    "quadrant": 2,
+    "name": "Sangre de dragón",
+    "original": "24-Dark_fantasy_relic_inventory_spr…_d2ee8b2d.jpg",
+    "source_sha256": "a1a81659ac8d626e827a76630c40de5dadc831eea62fce732eed6a6c4fce739c",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "1fe664abdf5310a337d6e131410f99982c985355059315b79c03191479769c22",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        117,
+        77,
+        399,
+        440
+      ],
+      "bg": [
+        26.0,
+        32.0,
+        43.0
+      ],
+      "candidate": "piloto/R02-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/R02.pxo",
+      "png": "piloto/R02.png",
+      "runtime": "public/relics/R02.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 0
+    }
+  },
+  {
+    "id": "R03",
+    "sheet": "REL.R.01",
+    "index": 24,
+    "quadrant": 3,
+    "name": "Marca del verdugo",
+    "original": "24-Dark_fantasy_relic_inventory_spr…_d2ee8b2d.jpg",
+    "source_sha256": "a1a81659ac8d626e827a76630c40de5dadc831eea62fce732eed6a6c4fce739c",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "ee523a815297869deb92c5466d3c8dcfa5038646589436a3fbf45bb3d7abeefc",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R04",
+    "sheet": "REL.R.01",
+    "index": 24,
+    "quadrant": 4,
+    "name": "Pacto de sangre",
+    "original": "24-Dark_fantasy_relic_inventory_spr…_d2ee8b2d.jpg",
+    "source_sha256": "a1a81659ac8d626e827a76630c40de5dadc831eea62fce732eed6a6c4fce739c",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "e45c68a7a17dc8b1052b2cf2a5a75f3ec25b869209d7fd1e6a2980a49ce5a373",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R05",
+    "sheet": "REL.R.02",
+    "index": 19,
+    "quadrant": 1,
+    "name": "Eco arcano",
+    "original": "19-Pixel_art_inventory_sprite_sheet_3363fa12.jpg",
+    "source_sha256": "93b4d343bcca9597d21f400a7836dd6d8227ac27e3c2c554aaacace75775b36b",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "b157c3c53f9e3adf10b027a39adfc93aa6b6fb15a4f26f898a4449df02e69f4c",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R06",
+    "sheet": "REL.R.02",
+    "index": 19,
+    "quadrant": 2,
+    "name": "Emblema de la conquista",
+    "original": "19-Pixel_art_inventory_sprite_sheet_3363fa12.jpg",
+    "source_sha256": "93b4d343bcca9597d21f400a7836dd6d8227ac27e3c2c554aaacace75775b36b",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "300edf9e2c699dbf46e5f6e581fa6babcf7cef0f5252dbaf5d32259bb8930235",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R07",
+    "sheet": "REL.R.02",
+    "index": 19,
+    "quadrant": 3,
+    "name": "Ojo del tuerto",
+    "original": "19-Pixel_art_inventory_sprite_sheet_3363fa12.jpg",
+    "source_sha256": "93b4d343bcca9597d21f400a7836dd6d8227ac27e3c2c554aaacace75775b36b",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "8581d2adb31e2fa3a764b8bfa8e7174dff45a2b3dc6bb303f44df2e74c444623",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R08",
+    "sheet": "REL.R.02",
+    "index": 19,
+    "quadrant": 4,
+    "name": "Pulso de la fortuna",
+    "original": "19-Pixel_art_inventory_sprite_sheet_3363fa12.jpg",
+    "source_sha256": "93b4d343bcca9597d21f400a7836dd6d8227ac27e3c2c554aaacace75775b36b",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "eac2f391f8b4aa69617b54064a29091a8ab786efc8021cbc0ab51cf95f5eac71",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R09",
+    "sheet": "REL.R.03",
+    "index": 21,
+    "quadrant": 1,
+    "name": "Corazón carmesí",
+    "original": "21-Inventory_sprite_sheet_pixel_art_dd74325c.jpg",
+    "source_sha256": "ffa0199893752d1c4c37182f8f20e79165682c3dbf25970ddcd36525ecea757a",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "245fbbc46c116ab0d4bb21ed58c264a8b41b24ca442abd667479644975c60fb5",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R10",
+    "sheet": "REL.R.03",
+    "index": 21,
+    "quadrant": 2,
+    "name": "Reloj fracturado",
+    "original": "21-Inventory_sprite_sheet_pixel_art_dd74325c.jpg",
+    "source_sha256": "ffa0199893752d1c4c37182f8f20e79165682c3dbf25970ddcd36525ecea757a",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "44a45b6a3e6dbc0948a64b13446cbee8475e5c52438ec5e9197652fccba68991",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R11",
+    "sheet": "REL.R.03",
+    "index": 21,
+    "quadrant": 3,
+    "name": "Herida profunda",
+    "original": "21-Inventory_sprite_sheet_pixel_art_dd74325c.jpg",
+    "source_sha256": "ffa0199893752d1c4c37182f8f20e79165682c3dbf25970ddcd36525ecea757a",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "c464087984043824baaec68b61db615b3ba67affc92859d770dc6de01c7bc486",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R12",
+    "sheet": "REL.R.03",
+    "index": 21,
+    "quadrant": 4,
+    "name": "Espejo del verdugo",
+    "original": "21-Inventory_sprite_sheet_pixel_art_dd74325c.jpg",
+    "source_sha256": "ffa0199893752d1c4c37182f8f20e79165682c3dbf25970ddcd36525ecea757a",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "c3f0efa64c952397a16b5e447de91c0395cd2c4a4924136f7750c2305e5339f0",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R13",
+    "sheet": "REL.R.04",
+    "index": 25,
+    "quadrant": 1,
+    "name": "Piedra de muralla",
+    "original": "25-Pixel_art_inventory_sprite_sheet_66d3ff38.jpg",
+    "source_sha256": "45fbc99509d269cf8c09598ea2554054cd6101a0afd10e01b506cf7843926668",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "e4af2ef0b7606259b2c9e297c2c4bdab3424a87a1983a35735b0e472b8caa15a",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R14",
+    "sheet": "REL.R.04",
+    "index": 25,
+    "quadrant": 2,
+    "name": "Coraza del coloso",
+    "original": "25-Pixel_art_inventory_sprite_sheet_66d3ff38.jpg",
+    "source_sha256": "45fbc99509d269cf8c09598ea2554054cd6101a0afd10e01b506cf7843926668",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "d9b4618aeb76780e918df65230e4d07bbd2bd94181d24bcd6fa3255f87725644",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R15",
+    "sheet": "REL.R.04",
+    "index": 25,
+    "quadrant": 3,
+    "name": "Piel de erizo",
+    "original": "25-Pixel_art_inventory_sprite_sheet_66d3ff38.jpg",
+    "source_sha256": "45fbc99509d269cf8c09598ea2554054cd6101a0afd10e01b506cf7843926668",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "e4974c124fb0f41360f9a0d65a3a3a49390fc01526dc7277a9c04df65760837f",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R16",
+    "sheet": "REL.R.04",
+    "index": 25,
+    "quadrant": 4,
+    "name": "Último bastión",
+    "original": "25-Pixel_art_inventory_sprite_sheet_66d3ff38.jpg",
+    "source_sha256": "45fbc99509d269cf8c09598ea2554054cd6101a0afd10e01b506cf7843926668",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "ac9ca63e459e5f9bbbc0b868df13f1537cc409e75cb620ad9352ce74e9e72859",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R17",
+    "sheet": "REL.R.05",
+    "index": 23,
+    "quadrant": 1,
+    "name": "Cáliz de luz",
+    "original": "23-Pixel_art_inventory_sprite_sheet_ce8019de.jpg",
+    "source_sha256": "7fe9be32dd3c866d4846de2d14a6094c557a2964d025acc96a99f4acb2a31d7b",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "b944d4a9421db3c60af2f921b9fffb5f1b25e705a9fe97e1ec3664c085c919f6",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R18",
+    "sheet": "REL.R.05",
+    "index": 23,
+    "quadrant": 2,
+    "name": "Corazón del guardián",
+    "original": "23-Pixel_art_inventory_sprite_sheet_ce8019de.jpg",
+    "source_sha256": "7fe9be32dd3c866d4846de2d14a6094c557a2964d025acc96a99f4acb2a31d7b",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "458a76ef3f8fe8816d4499cd95ee54072543eb4ebcb4b3f8a0e24f9cd4a631d3",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R19",
+    "sheet": "REL.R.05",
+    "index": 23,
+    "quadrant": 3,
+    "name": "Raíz viva",
+    "original": "23-Pixel_art_inventory_sprite_sheet_ce8019de.jpg",
+    "source_sha256": "7fe9be32dd3c866d4846de2d14a6094c557a2964d025acc96a99f4acb2a31d7b",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "2954ab6cad60aa29fc42cbaf4185cd3f3c1da527772985e3b2725f1630b9cc81",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R20",
+    "sheet": "REL.R.05",
+    "index": 23,
+    "quadrant": 4,
+    "name": "Cáliz de médula",
+    "original": "23-Pixel_art_inventory_sprite_sheet_ce8019de.jpg",
+    "source_sha256": "7fe9be32dd3c866d4846de2d14a6094c557a2964d025acc96a99f4acb2a31d7b",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "30f8c9fb910561e08ae337b535a29fc1a0c8ff67750f061d7c2d9586b6da75e4",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R21",
+    "sheet": "REL.R.06",
+    "index": 28,
+    "quadrant": 1,
+    "name": "Alma devoradora",
+    "original": "28-Inventory_sprite_sheet_for_relics_cd995a99.jpg",
+    "source_sha256": "c4c03e92d2750f52f00b979befd8ce4b5538d4a1c04fed341f2211c4f45869bb",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "baf0157d8479a7e5c0b31c121eefaf51714199f4ed18814512952045fa514b0f",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R22",
+    "sheet": "REL.R.06",
+    "index": 28,
+    "quadrant": 2,
+    "name": "Sangre regenerativa",
+    "original": "28-Inventory_sprite_sheet_for_relics_cd995a99.jpg",
+    "source_sha256": "c4c03e92d2750f52f00b979befd8ce4b5538d4a1c04fed341f2211c4f45869bb",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "0a294c5fecbea0031ac2adb458a2c926368f625d1a3603788a249df4bbc01b76",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R23",
+    "sheet": "REL.R.06",
+    "index": 28,
+    "quadrant": 3,
+    "name": "Pacto del superviviente",
+    "original": "28-Inventory_sprite_sheet_for_relics_cd995a99.jpg",
+    "source_sha256": "c4c03e92d2750f52f00b979befd8ce4b5538d4a1c04fed341f2211c4f45869bb",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "db934d1797b1364af6c69b6c148b74e54ee50ad84f0e6a990e5f04a11b8e6160",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R24",
+    "sheet": "REL.R.06",
+    "index": 28,
+    "quadrant": 4,
+    "name": "Pluma de grifo",
+    "original": "28-Inventory_sprite_sheet_for_relics_cd995a99.jpg",
+    "source_sha256": "c4c03e92d2750f52f00b979befd8ce4b5538d4a1c04fed341f2211c4f45869bb",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "000900d102c5d9943d2e1c946b5c59cadc284e1314a2957a6097c27258cbfc32",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R25",
+    "sheet": "REL.R.07",
+    "index": 22,
+    "quadrant": 1,
+    "name": "Botas del espectro",
+    "original": "22-Pixel_inventory_sprite_sheet_c38ed06f.jpg",
+    "source_sha256": "83ea56656b9dd192a65b40f279985efb63c7fd1c3f80143a9b43dd461ca87eda",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "6f50f966405c9a144c18b9e7551e62955f466d4d801c2ec9686d996a21920bf3",
+    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "pilot": {
+      "crop": [
+        69,
+        72,
+        450,
+        466
+      ],
+      "bg": [
+        21.0,
+        27.0,
+        40.0
+      ],
+      "candidate": "piloto/R25-candidato.png",
+      "size": [
+        64,
+        64
+      ],
+      "pxo": "piloto/R25.pxo",
+      "png": "piloto/R25.png",
+      "runtime": "public/relics/R25.png",
+      "alphaVerified": true,
+      "exportMaxChannelDelta": 1
+    }
+  },
+  {
+    "id": "R26",
+    "sheet": "REL.R.07",
+    "index": 22,
+    "quadrant": 2,
+    "name": "Ancla del coloso",
+    "original": "22-Pixel_inventory_sprite_sheet_c38ed06f.jpg",
+    "source_sha256": "83ea56656b9dd192a65b40f279985efb63c7fd1c3f80143a9b43dd461ca87eda",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "a2171c364971df5139a23cd5a5b0aff6105c627fe084d2cf22431726d323f400",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R27",
+    "sheet": "REL.R.07",
+    "index": 22,
+    "quadrant": 3,
+    "name": "Brújula del vacío",
+    "original": "22-Pixel_inventory_sprite_sheet_c38ed06f.jpg",
+    "source_sha256": "83ea56656b9dd192a65b40f279985efb63c7fd1c3f80143a9b43dd461ca87eda",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "1a4a85af143b41a66067cb0a02bc6b195f52159bcfa2493712cee198cfdc918a",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R28",
+    "sheet": "REL.R.07",
+    "index": 22,
+    "quadrant": 4,
+    "name": "Reloj del amanecer",
+    "original": "22-Pixel_inventory_sprite_sheet_c38ed06f.jpg",
+    "source_sha256": "83ea56656b9dd192a65b40f279985efb63c7fd1c3f80143a9b43dd461ca87eda",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "9ae6cc6a9b96e328e5b930b940047e0400963b8f7bc29dfe3bc909001e1b7863",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R29",
+    "sheet": "REL.R.08",
+    "index": 27,
+    "quadrant": 1,
+    "name": "Cristal de concentración",
+    "original": "27-Inventory_sprite_sheet_for_relics_29a61023.jpg",
+    "source_sha256": "a10e11cbeccf77f5482f35eda471f9f91566ffd2a401937e369080194e67dce4",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "b896e1c7a5044a0d22e9f654fa600599bdb380cb6d81c72451f69d58e4b0908c",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R30",
+    "sheet": "REL.R.08",
+    "index": 27,
+    "quadrant": 2,
+    "name": "Semilla del tiempo",
+    "original": "27-Inventory_sprite_sheet_for_relics_29a61023.jpg",
+    "source_sha256": "a10e11cbeccf77f5482f35eda471f9f91566ffd2a401937e369080194e67dce4",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "60aca28bba95e20b4831577c9fc5f09d3fc5a70f39b5d069bb73940ff7e48268",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R31",
+    "sheet": "REL.R.08",
+    "index": 27,
+    "quadrant": 3,
+    "name": "Corazón del esfuerzo",
+    "original": "27-Inventory_sprite_sheet_for_relics_29a61023.jpg",
+    "source_sha256": "a10e11cbeccf77f5482f35eda471f9f91566ffd2a401937e369080194e67dce4",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "faa0ae33d955ac1f0b6ceeccd7bf42f394f006fd76f5344a292dc6595dd74eb2",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R32",
+    "sheet": "REL.R.08",
+    "index": 27,
+    "quadrant": 4,
+    "name": "Cristal de estasis",
+    "original": "27-Inventory_sprite_sheet_for_relics_29a61023.jpg",
+    "source_sha256": "a10e11cbeccf77f5482f35eda471f9f91566ffd2a401937e369080194e67dce4",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "4a6bd4f3cd8ecba96241aae7fd606ad0e0617275abd349dcd9a9f5699e584f98",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R33",
+    "sheet": "REL.R.09",
+    "index": 20,
+    "quadrant": 1,
+    "name": "Colmillo de la peste",
+    "original": "20-Pixel_inventory_sprite_sheet_a731b359.jpg",
+    "source_sha256": "6a52130e3116c6dc293744f1656e6b9d1dc938f459b93393c88d4fbbf88c72a6",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "2bfefe7efc5aa2864c161ece2ab33da1d0a0ad12ea4f67684d51d304fac69cad",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R34",
+    "sheet": "REL.R.09",
+    "index": 20,
+    "quadrant": 2,
+    "name": "Brasa eterna",
+    "original": "20-Pixel_inventory_sprite_sheet_a731b359.jpg",
+    "source_sha256": "6a52130e3116c6dc293744f1656e6b9d1dc938f459b93393c88d4fbbf88c72a6",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "df3249c97fbe6b138decc18735ecea467eb2e6f93fd83f8337d7ef42af0ed87d",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R35",
+    "sheet": "REL.R.09",
+    "index": 20,
+    "quadrant": 3,
+    "name": "Fragmento del invierno",
+    "original": "20-Pixel_inventory_sprite_sheet_a731b359.jpg",
+    "source_sha256": "6a52130e3116c6dc293744f1656e6b9d1dc938f459b93393c88d4fbbf88c72a6",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "412d60ed970757db0bcd723e4833b42235ba3e2413afa82cdfbaee096eda7bb5",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R36",
+    "sheet": "REL.R.09",
+    "index": 20,
+    "quadrant": 4,
+    "name": "Marca de la corrupción",
+    "original": "20-Pixel_inventory_sprite_sheet_a731b359.jpg",
+    "source_sha256": "6a52130e3116c6dc293744f1656e6b9d1dc938f459b93393c88d4fbbf88c72a6",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "ddaeab5087ba1335811100e5517762ebd36cadfbfc79f0557f2a90b44ad67a25",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R37",
+    "sheet": "REL.R.10",
+    "index": 26,
+    "quadrant": 1,
+    "name": "Bolsa sin fondo",
+    "original": "26-Inventory_sprite_sheet_for_game_578536e3.jpg",
+    "source_sha256": "72539bb1294d3ad10e8324f2c7ea2d451873c84194a9b700159d3a66740b88ba",
+    "quadrantBounds": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "quadrantSha256": "f1957a0fe83d98e394ea4f146df2e436e8710f629504560d7fb982255018de68",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R38",
+    "sheet": "REL.R.10",
+    "index": 26,
+    "quadrant": 2,
+    "name": "Lupa del tasador",
+    "original": "26-Inventory_sprite_sheet_for_game_578536e3.jpg",
+    "source_sha256": "72539bb1294d3ad10e8324f2c7ea2d451873c84194a9b700159d3a66740b88ba",
+    "quadrantBounds": [
+      512,
+      0,
+      1024,
+      512
+    ],
+    "quadrantSha256": "16643c4ca30744525dda042584b0c116f5e3976fa062c8df9b6a07385c5c5906",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R39",
+    "sheet": "REL.R.10",
+    "index": 26,
+    "quadrant": 3,
+    "name": "Dado trucado",
+    "original": "26-Inventory_sprite_sheet_for_game_578536e3.jpg",
+    "source_sha256": "72539bb1294d3ad10e8324f2c7ea2d451873c84194a9b700159d3a66740b88ba",
+    "quadrantBounds": [
+      0,
+      512,
+      512,
+      1024
+    ],
+    "quadrantSha256": "eb5d2efbebfd4b00c771c5ad87e623b16a1398b2e040b74972c4794bfdcff1d0",
+    "status": "auditado; pendiente de adaptación"
+  },
+  {
+    "id": "R40",
+    "sheet": "REL.R.10",
+    "index": 26,
+    "quadrant": 4,
+    "name": "Páginas del sabio",
+    "original": "26-Inventory_sprite_sheet_for_game_578536e3.jpg",
+    "source_sha256": "72539bb1294d3ad10e8324f2c7ea2d451873c84194a9b700159d3a66740b88ba",
+    "quadrantBounds": [
+      512,
+      512,
+      1024,
+      1024
+    ],
+    "quadrantSha256": "865da2b2ef67d234d966c21ecd76e48e6a188aa1de6cf8eaeba2ecacfd38961d",
+    "status": "auditado; pendiente de adaptación"
+  }
+]

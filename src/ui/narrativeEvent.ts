@@ -10,6 +10,7 @@ import { esc, ui } from './ctx';
 import { iconUrl } from './gameicons';
 import { NarrativeSubmission } from './narrativeSubmission';
 import { narrativeShell,narrativeHeading,narrativeCopy,narrativeOption } from './narrativePresentation';
+import { mountRelicBar } from './relicView';
 import './narrativeEvent.css';
 
 let instance='', container:HTMLElement|undefined, scene:Awaited<ReturnType<typeof createEventScene>>|undefined;
@@ -112,5 +113,6 @@ export function renderNarrativeEvent(run:RunState):boolean {
     panel.innerHTML=`${heading}${narrativeCopy(def.intro)}${prompt}<div class="narrative-options" aria-label="Decisiones" aria-busy="${submission.submitting}">${options.map(o=>narrativeOption(o.label,`data-act="narrativepick" data-instance="${esc(instance)}" data-id="${esc(o.id)}" ${o.disabled||!connected||!submission.canChoose(instance,o.id)?'disabled':''}`)).join('')}</div>
       <p class="narrative-status" role="status">${esc(status)}</p>`;
   }
+  mountRelicBar(run);
   return true;
 }

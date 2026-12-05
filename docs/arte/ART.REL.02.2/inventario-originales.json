@@ -1,0 +1,310 @@
+[
+  {
+    "index": 1,
+    "original": "Inventory_sprite_sheet_for_game_dc941eec.jpg",
+    "file": "01-Inventory_sprite_sheet_for_game_dc941eec.jpg",
+    "sha256": "461279e872877fb4ec6beee27ceb71995475a6f65267686ca0895ace812b5063",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 2,
+    "original": "Pixel_art_inventory_sprite_sheet_75d67a97.jpg",
+    "file": "02-Pixel_art_inventory_sprite_sheet_75d67a97.jpg",
+    "sha256": "2e37f3ad0c45e86af6ea0c7b627a9884e20786e0df1e804c32129113b330ac4c",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 3,
+    "original": "Inventory_sprite_sheet_pixel_art_d460e171.jpg",
+    "file": "03-Inventory_sprite_sheet_pixel_art_d460e171.jpg",
+    "sha256": "ed2b8e3312c1907b6636162e7695354e7bf9a88270e796746c0e32a5493354d4",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 4,
+    "original": "Four_relic_icons_sprite_sheet_e6ecd89c.jpg",
+    "file": "04-Four_relic_icons_sprite_sheet_e6ecd89c.jpg",
+    "sha256": "28ff7aa69aa42185b8d6ee4d09a1b6d486dd33d081c8675e787968581f4efcad",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 5,
+    "original": "Inventory_sprite_sheet_relics_8e0f5bce.jpg",
+    "file": "05-Inventory_sprite_sheet_relics_8e0f5bce.jpg",
+    "sha256": "42fff4ea33287384b69f88ec28deafd7de02bac178e2794b22c95282cbae4a44",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 6,
+    "original": "Inventory_sprite_sheet_pixel_art_f01ffa9d.jpg",
+    "file": "06-Inventory_sprite_sheet_pixel_art_f01ffa9d.jpg",
+    "sha256": "a0ffd51fdabce5744940ed53a52fda13e34910ef1573e6b4ca791983d5c47c07",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 7,
+    "original": "Pixel_art_inventory_sprite_sheet_63169d6a.jpg",
+    "file": "07-Pixel_art_inventory_sprite_sheet_63169d6a.jpg",
+    "sha256": "46de07eaff5f13941a4667f8c947eb38747c494594a76ba8ae8c9bf879a53480",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 8,
+    "original": "Inventory_sprite_sheet_for_relics_bb59c56d.jpg",
+    "file": "08-Inventory_sprite_sheet_for_relics_bb59c56d.jpg",
+    "sha256": "dcde2ab31f961ab0fd846444af665b2bd771cfce61873380a3cffef9590aa9f5",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 9,
+    "original": "Inventory_sprite_sheet_pixel_art_09c2ace9.jpg",
+    "file": "09-Inventory_sprite_sheet_pixel_art_09c2ace9.jpg",
+    "sha256": "121ffd1630008361742900525fc3a7b937722f88ed74c52bfd5f1ae44ee233b0",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 10,
+    "original": "Inventory_sprite_sheet_for_relics_936f8484.jpg",
+    "file": "10-Inventory_sprite_sheet_for_relics_936f8484.jpg",
+    "sha256": "d3487bec819570c617c3ead8ef96f39eccb4e158337d45527d4497070c25c9b6",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 11,
+    "original": "Inventory_sprite_sheet_for_game_1cfa4d6d.jpg",
+    "file": "11-Inventory_sprite_sheet_for_game_1cfa4d6d.jpg",
+    "sha256": "56c12c2c66074fd5cf20057e9f0eccd39b4b749a957eba9b9fe81f91f0cbad08",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 12,
+    "original": "Inventory_sprite_sheet_pixel_art_db64703d.jpg",
+    "file": "12-Inventory_sprite_sheet_pixel_art_db64703d.jpg",
+    "sha256": "588013f9d68e11c7db5f6e7b184b397940d3802337d81f75665de2d31fe206b4",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 13,
+    "original": "Create_inventory_item_sprite_sheet_787b7b54.jpg",
+    "file": "13-Create_inventory_item_sprite_sheet_787b7b54.jpg",
+    "sha256": "34eb03fb9e209904d64a3d93500130219ea71e4aa027e0e2f6a8804fa86db555",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 14,
+    "original": "Legendary_inventory_sprite_sheet_cdb46ad9.jpg",
+    "file": "14-Legendary_inventory_sprite_sheet_cdb46ad9.jpg",
+    "sha256": "8eb6243004275346ada897ae15ea396f59126fc6bb0cf22a279d104d21d61204",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 15,
+    "original": "Legendary_inventory_sprite_sheet_32bdc8bb.jpg",
+    "file": "15-Legendary_inventory_sprite_sheet_32bdc8bb.jpg",
+    "sha256": "3888e97f561d540f0e7702bd979a1c8789b21b08744d1b0f0124dcf9f2ab8448",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 16,
+    "original": "Legendary_inventory_sprite_sheet_0c767794.jpg",
+    "file": "16-Legendary_inventory_sprite_sheet_0c767794.jpg",
+    "sha256": "2cf0b1c8c5c918341ea69151974808887f2bb454297ca7a9afb67a3a330314ee",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 17,
+    "original": "Pixel_art_inventory_sprite_sheet_08553ccd.jpg",
+    "file": "17-Pixel_art_inventory_sprite_sheet_08553ccd.jpg",
+    "sha256": "c5ffdf6d5118a2b6f581ee64f4eb4a996abd69c03e2dbd6f2d6b54cd5dcc11aa",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 18,
+    "original": "Legendary_inventory_sprite_sheet_e4c03b78.jpg",
+    "file": "18-Legendary_inventory_sprite_sheet_e4c03b78.jpg",
+    "sha256": "df2083870237a083ffb85bca18d95d68fc65be87e73ba5c693882578d59eb7b7",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 19,
+    "original": "Pixel_art_inventory_sprite_sheet_3363fa12.jpg",
+    "file": "19-Pixel_art_inventory_sprite_sheet_3363fa12.jpg",
+    "sha256": "93b4d343bcca9597d21f400a7836dd6d8227ac27e3c2c554aaacace75775b36b",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 20,
+    "original": "Pixel_inventory_sprite_sheet_a731b359.jpg",
+    "file": "20-Pixel_inventory_sprite_sheet_a731b359.jpg",
+    "sha256": "6a52130e3116c6dc293744f1656e6b9d1dc938f459b93393c88d4fbbf88c72a6",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 21,
+    "original": "Inventory_sprite_sheet_pixel_art_dd74325c.jpg",
+    "file": "21-Inventory_sprite_sheet_pixel_art_dd74325c.jpg",
+    "sha256": "ffa0199893752d1c4c37182f8f20e79165682c3dbf25970ddcd36525ecea757a",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 22,
+    "original": "Pixel_inventory_sprite_sheet_c38ed06f.jpg",
+    "file": "22-Pixel_inventory_sprite_sheet_c38ed06f.jpg",
+    "sha256": "83ea56656b9dd192a65b40f279985efb63c7fd1c3f80143a9b43dd461ca87eda",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 23,
+    "original": "Pixel_art_inventory_sprite_sheet_ce8019de.jpg",
+    "file": "23-Pixel_art_inventory_sprite_sheet_ce8019de.jpg",
+    "sha256": "7fe9be32dd3c866d4846de2d14a6094c557a2964d025acc96a99f4acb2a31d7b",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 24,
+    "original": "Dark_fantasy_relic_inventory_spr…_d2ee8b2d.jpg",
+    "file": "24-Dark_fantasy_relic_inventory_spr…_d2ee8b2d.jpg",
+    "sha256": "a1a81659ac8d626e827a76630c40de5dadc831eea62fce732eed6a6c4fce739c",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 25,
+    "original": "Pixel_art_inventory_sprite_sheet_66d3ff38.jpg",
+    "file": "25-Pixel_art_inventory_sprite_sheet_66d3ff38.jpg",
+    "sha256": "45fbc99509d269cf8c09598ea2554054cd6101a0afd10e01b506cf7843926668",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 26,
+    "original": "Inventory_sprite_sheet_for_game_578536e3.jpg",
+    "file": "26-Inventory_sprite_sheet_for_game_578536e3.jpg",
+    "sha256": "72539bb1294d3ad10e8324f2c7ea2d451873c84194a9b700159d3a66740b88ba",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 27,
+    "original": "Inventory_sprite_sheet_for_relics_29a61023.jpg",
+    "file": "27-Inventory_sprite_sheet_for_relics_29a61023.jpg",
+    "sha256": "a10e11cbeccf77f5482f35eda471f9f91566ffd2a401937e369080194e67dce4",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  },
+  {
+    "index": 28,
+    "original": "Inventory_sprite_sheet_for_relics_cd995a99.jpg",
+    "file": "28-Inventory_sprite_sheet_for_relics_cd995a99.jpg",
+    "sha256": "c4c03e92d2750f52f00b979befd8ce4b5538d4a1c04fed341f2211c4f45869bb",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "JPEG"
+  }
+]

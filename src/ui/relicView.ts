@@ -1,0 +1,68 @@
+/** Presentación exclusivamente de lectura del inventario y los contadores de reliquias. */
+import { RELIC_CATALOG, type RelicDef } from '../core/relicCatalog';
+import { relicCount } from '../core/combat/relicEffects';
+import type { Unit } from '../core/state';
+import { heroMaxHp, type HeroSave, type RunState } from '../game/run';
+import { esc, tip, mine, ui } from './ctx';
+import './relicView.css';
+
+const rarity={common:'Común',rare:'Rara',legendary:'Legendaria'};
+const asset=(path:string)=>import.meta.env.BASE_URL+path;
+function currentUnit(run:RunState,h:HeroSave):Unit|undefined{return run.phase==='combat'?run.combat?.units.find(u=>u.owner===h.owner&&u.summoner===undefined):undefined;}
+/** Los valores se leen del motor, nunca se crean ni se reinician desde la interfaz. */
+function progress(r:RelicDef,h:HeroSave,run:RunState,u?:Unit):string[] {
+  const b=u?.relicBattle, p=h.relicProgress, out:string[]=[];
+  switch(r.id){
+    case 'L02':{const k=u?.relicKills??p?.kills??0;out.push(`Eliminaciones acumuladas: ${k}.`,`Bonificación actual: +${2*k} de daño.`);break;}
+    case 'L22':{const n=relicCount(h.relics);out.push(`Legendarias: ${n}.`,`Bonificación actual: +${n} PA, +${n} PM, +${10*n} vida máxima, +${2*n} daño directo.`);break;}
+    case 'L19':out.push(`Bonificación actual: +${Math.floor((u?.maxHp??heroMaxHp(h))/10)} de daño.`);break;
+    case 'R06':if(b)out.push(`Eliminaciones del combate: ${b.combatKills}.`,`Bonificación actual: +${b.combatKills} de daño.`);break;
+    case 'R08':if(b)out.push(`Crítico acumulado: +${b.criticalCharge}%.`);break;
+    case 'C11':if(b)out.push(`Oro acumulado: ${b.gold}/9.`);break;
+    case 'R05':if(b)out.push(`Hechizos de daño: ${b.castNumber}.`);break;
+    case 'R12':if(b)out.push(`Ataques directos: ${b.attacks}.`);break;
+    case 'R29':if(b)out.push(`Hechizos lanzados: ${b.spells}.`);break;
+    case 'R15':if(b)out.push(`Activaciones de reflejo en este turno: ${b.reflectStamp===run.combat?.relicTurnSerial?(b.reflectCount??0):0}/3.`);break;
+    case 'L18':if(b)out.push(`Turnos propios normales: ${b.normalTurns}.`);break;
+    case 'R25':if(b)out.push(`Casillas recorridas: ${b.walked}.`,b.moveBonus?'Activación utilizada este turno.':'Activación no utilizada este turno.');break;
+    case 'C35':if(b)out.push(`Turno propio: ${b.turns}.`);break;
+    case 'L20':if(b)out.push((b.turnSpells??0)>0?'Primer hechizo ya utilizado.':'Primer hechizo disponible.');break;
+    case 'C06':if(b)out.push(b.nextDamage?'Bonificación preparada.':'Bonificación aún no preparada.');break;
+    case 'C12':if(b)out.push(b.nextCrit?'Bonificación preparada.':'Bonificación aún no preparada.');break;
+    case 'C47':case 'C48':case 'C49':case 'R39':{const used=r.id==='C47'?p?.runeExtraZone:r.id==='C48'?p?.spellExtraZone:r.id==='C49'?p?.runeRerollZone:p?.relicRerollZone;out.push(used===run.zone?'Usada en esta zona.':'No utilizada en esta zona.');break;}
+  }
+  if(b&&r.when?.includes('1 vez por combate'))out.push(b.combat.includes(r.id)?'Activación utilizada en este combate.':'Activación no utilizada en este combate.');
+  if(b&&r.when?.includes('1 vez por turno')&&!['R25','R04','L04','L06'].includes(r.id))out.push(b.turn.includes(r.id)?'Activación utilizada este turno.':'Activación no utilizada este turno.');
+  if(b&&(r.id==='R04'||r.id==='L04'))out.push(b.turnDamageSpells>0?'Primer hechizo de daño ya iniciado.':'Primer hechizo de daño aún disponible.');
+  if(b&&r.id==='L06')out.push(b.turnAttacks>0?'Primer ataque del turno utilizado.':'Primer ataque del turno disponible.');
+  return out;
+}
+function icon(r:RelicDef,h:HeroSave,run:RunState,u?:Unit):string {
+  const detail=`<div class="relic-tip"><img src="${asset(r.art)}" alt=""><div><b>${esc(r.name)}</b><div class="relic-rarity ${r.rarity}">Reliquia ${rarity[r.rarity].toLowerCase()}</div></div><p>${esc(r.text)}</p>${r.when?`<p>${esc(r.when)}</p>`:''}${progress(r,h,run,u).map(s=>`<div class="good">${esc(s)}</div>`).join('')}</div>`;
+  return `<button type="button" class="relic-icon ${r.rarity}" data-relic-id="${r.id}" aria-label="${esc(r.name)}, ${rarity[r.rarity]}" ${tip(detail)}><img src="${asset(r.art)}" alt=""></button>`;
+}
+function icons(h:HeroSave,run:RunState,u?:Unit):string{return h.relics.map(id=>RELIC_CATALOG[id]).filter((r):r is RelicDef=>!!r).map(r=>icon(r,h,run,u)).join('');}
+export function relicGrid(h:HeroSave,run:RunState,u=currentUnit(run,h)):string {
+  const items=icons(h,run,u);return items?`<div class="relic-grid" aria-label="Reliquias de ${esc(h.name)}" data-relic-owner="${esc(h.owner)}">${items}</div>`:'<div class="dim sm">Todavía no tiene reliquias.</div>';
+}
+const scrollMemory=new Map<string,number>();
+let observer:ResizeObserver|undefined;
+export function mountRelicBar(run:RunState):void {
+  observer?.disconnect();
+  ui.root.querySelectorAll('.relic-bar').forEach(el=>el.remove());
+  const h=mine(run);if(run.arena||!h||h.relicV!==1||!h.relics.some(id=>RELIC_CATALOG[id]))return;
+  const parent=ui.root.querySelector('.rs-header')??ui.root.querySelector('.narrative-hud')??ui.root.querySelector('.combat-notices')??ui.root.querySelector(':scope > .bar');if(!parent)return;
+  const location=ui.root.querySelector<HTMLElement>(':scope > .bar > .zone, .combat-location');if(location)location.title=location.textContent?.trim()??'';
+  const wrapper=document.createElement('div');wrapper.className='relic-bar';wrapper.setAttribute('aria-label','Reliquias personales');
+  wrapper.innerHTML=`<button type="button" class="relic-arrow" aria-label="Reliquias anteriores" hidden>‹</button><div class="relic-strip">${icons(h,run,currentUnit(run,h))}</div><button type="button" class="relic-arrow" aria-label="Más reliquias" hidden>›</button>`;
+  if(parent.classList.contains('combat-notices')){
+    const messages=document.createElement('div');messages.className='relic-notices-copy';messages.tabIndex=0;messages.setAttribute('aria-label','Avisos del combate; desplázate para leer el texto completo');messages.append(...parent.childNodes);parent.append(messages,wrapper);
+  }else {const grow=parent.querySelector(':scope > .grow');if(grow)parent.insertBefore(wrapper,grow);else parent.append(wrapper);}
+  const strip=wrapper.querySelector<HTMLElement>('.relic-strip')!,left=wrapper.querySelector<HTMLButtonElement>('.relic-arrow')!,right=wrapper.querySelectorAll<HTMLButtonElement>('.relic-arrow')[1]!;
+  const key=`${run.code}:${h.owner}`;
+  function update(){const over=strip.scrollWidth>strip.clientWidth+1;left.hidden=right.hidden=!over;left.disabled=strip.scrollLeft<1;right.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1;}
+  strip.scrollLeft=scrollMemory.get(key)??0;strip.addEventListener('scroll',()=>{scrollMemory.set(key,strip.scrollLeft);update();},{passive:true});
+  wrapper.addEventListener('wheel',e=>{if(strip.scrollWidth<=strip.clientWidth+1)return;e.preventDefault();e.stopPropagation();strip.scrollLeft+=e.deltaX||e.deltaY;},{passive:false});
+  left.onclick=()=>strip.scrollBy({left:-Math.max(32,strip.clientWidth*.8)});right.onclick=()=>strip.scrollBy({left:Math.max(32,strip.clientWidth*.8)});
+  observer=new ResizeObserver(update);observer.observe(wrapper);update();
+}

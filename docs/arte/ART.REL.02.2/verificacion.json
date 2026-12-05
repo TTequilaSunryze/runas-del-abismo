@@ -1,0 +1,218 @@
+[
+  {
+    "id": "C01",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": true,
+    "maxChannelDelta": 0,
+    "exit": 0,
+    "bbox": [
+      4,
+      5,
+      60,
+      58
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  },
+  {
+    "id": "C20",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": true,
+    "maxChannelDelta": 0,
+    "exit": 0,
+    "bbox": [
+      7,
+      4,
+      56,
+      60
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  },
+  {
+    "id": "C35",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": true,
+    "maxChannelDelta": 0,
+    "exit": 0,
+    "bbox": [
+      14,
+      4,
+      49,
+      60
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  },
+  {
+    "id": "R01",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": true,
+    "maxChannelDelta": 0,
+    "exit": 0,
+    "bbox": [
+      10,
+      4,
+      53,
+      60
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  },
+  {
+    "id": "R02",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": true,
+    "maxChannelDelta": 0,
+    "exit": 0,
+    "bbox": [
+      10,
+      4,
+      54,
+      60
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  },
+  {
+    "id": "R25",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": false,
+    "maxChannelDelta": 1,
+    "exit": 0,
+    "bbox": [
+      5,
+      4,
+      59,
+      60
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  },
+  {
+    "id": "L02",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": false,
+    "maxChannelDelta": 1,
+    "exit": 0,
+    "bbox": [
+      4,
+      4,
+      60,
+      59
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  },
+  {
+    "id": "L04",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": false,
+    "maxChannelDelta": 1,
+    "exit": 0,
+    "bbox": [
+      6,
+      4,
+      59,
+      60
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  },
+  {
+    "id": "L22",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "exportRgbaExact": false,
+    "maxChannelDelta": 1,
+    "exit": 0,
+    "bbox": [
+      4,
+      4,
+      59,
+      60
+    ],
+    "stderr": "ERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Condition \"!actions.custom_samplers.has(function->arguments[j].tex_builtin)\" is true. Continuing.\r\n   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)\r\nERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\nERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.\r\n   at: connect (core/object/object.cpp:1562)\r\n"
+  }
+]

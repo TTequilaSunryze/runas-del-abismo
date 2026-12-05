@@ -129,9 +129,11 @@ const entries: readonly (readonly [RelicId, string, string, string?])[] = [
 ];
 /** Sólo se reutilizan iconos inequívocos; el resto comparte el soporte provisional existente. */
 const original: Partial<Record<RelicId,string>> = { C15:'corazon.png', L05:'hacha.png', L14:'reloj.png' };
+/** ART.REL.02.2: nueve recursos del piloto, el resto conserva el arte previo hasta aprobación. */
+const pilotArt = new Set<RelicId>(['C01','C20','C35','R01','R02','R25','L02','L04','L22']);
 export const RELIC_LIST: readonly RelicDef[] = entries.map(([id,name,text,when])=>({
   id,name,text,...(when?{when}:{}),rarity:id.startsWith('C')?'common':id.startsWith('R')?'rare':'legendary',
-  art:'icons/'+(original[id]??'runa_cristal.png'), provisional:!original[id],
+  art:pilotArt.has(id)?`relics/${id}.png`:'icons/'+(original[id]??'runa_cristal.png'), provisional:!pilotArt.has(id)&&!original[id],
 }));
 export const RELIC_CATALOG: Readonly<Record<string,RelicDef>> = Object.assign(Object.create(null),Object.fromEntries(RELIC_LIST.map(r=>[r.id,r])));
 
