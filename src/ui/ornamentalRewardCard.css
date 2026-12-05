@@ -1,0 +1,36 @@
+/* ART.REL.05 · Biblioteca ornamental de alta resolución. Solo la ilustración del objeto es pixel art. */
+.ornamental-card {
+  --orc-frame:url('/ui/rewards-ornamental/marco-comun.png');--orc-circle:url('/ui/rewards-ornamental/circulo-comun.png');--orc-accent:#d9c7a6;
+  position:relative;isolation:isolate;box-sizing:border-box;flex:none;width:var(--orc-width);height:var(--orc-height);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:36px var(--orc-art) 68px 15px minmax(0,1fr) 24px;align-items:center;
+  padding:58px 63px 58px;gap:2px;text-align:center;color:#f1e7d6;image-rendering:auto;
+  font:400 18px/1.35 var(--font-story);animation:orc-appear .45s ease-out both;
+}
+.ornamental-card[data-rarity=rare]{--orc-frame:url('/ui/rewards-ornamental/marco-raro.png');--orc-circle:url('/ui/rewards-ornamental/circulo-raro.png');--orc-accent:#a3d8f1;}
+.ornamental-card[data-rarity=legendary]{--orc-frame:url('/ui/rewards-ornamental/marco-legendario.png');--orc-circle:url('/ui/rewards-ornamental/circulo-legendario.png');--orc-accent:#f6cb86;}
+.ornamental-card::before{content:'';position:absolute;inset:5.5% 6.5%;z-index:-1;background:#17151a url('/ui/rewards-ornamental/textura.webp') center/cover no-repeat;clip-path:polygon(6% 0,94% 0,100% 5%,100% 95%,94% 100%,6% 100%,0 95%,0 5%);}
+.ornamental-card::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:var(--orc-frame) center/100% 100% no-repeat;transform:translateX(2.8%);}
+.orc-art{position:relative;display:grid;place-items:center;min-height:0;height:100%;isolation:isolate;}
+.orc-art::before{content:'';position:absolute;width:var(--orc-circle-size);height:var(--orc-circle-size);background:var(--orc-circle) center/contain no-repeat;opacity:.73;z-index:-1;}
+.ornamental-card[data-rarity=legendary] .orc-art::before{opacity:.57;}
+.orc-icon{display:block;width:var(--orc-icon);height:var(--orc-icon);object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 6px #050409c9);}
+#app .orc-category{margin:0;color:var(--orc-accent);font:500 17px/1.1 var(--font-story);text-transform:uppercase;letter-spacing:2px;text-shadow:0 2px 6px #000;}
+#app .orc-name{margin:0;color:#f6e5c4;font:500 var(--orc-name)/1.13 var(--font-story);align-self:stretch;display:grid;place-items:center;overflow-wrap:break-word;text-shadow:0 2px 6px #000;}
+.orc-separator{height:15px;width:100%;background:url('/ui/rewards-ornamental/separador.png') center/contain no-repeat;opacity:.85;}
+.orc-copy{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:0;min-width:0;overflow:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#ad8d58 #242027;padding:2px 2px;overflow-wrap:anywhere;}
+.orc-copy[data-overflow]{justify-content:flex-start;z-index:6;}
+.orc-copy:focus-visible{outline:2px solid #d9c7a6;}
+#app .orc-description{font:400 var(--orc-copy)/1.37 var(--font-story);color:#f3e9d8;margin:0;text-wrap:pretty;}
+#app .orc-condition{font:400 calc(var(--orc-copy) - 2px)/1.25 var(--font-story);color:#d5ba91;margin:0;text-wrap:pretty;}
+.orc-status{margin:0;color:#e3c18c;font:500 14px/1.1 var(--font-story);align-self:stretch;display:grid;place-items:center;}
+#app .ornamental-card .orc-select{position:absolute;inset:0;z-index:5;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;cursor:pointer;transform:none;}
+#app .orc-select::after{content:'';position:absolute;inset:0;background:url('/ui/rewards-ornamental/resplandor.png') center/100% 100% no-repeat;transform:translateX(1%) scaleX(1.025);mix-blend-mode:screen;opacity:0;transition:opacity .2s ease-out;pointer-events:none;}
+#app .ornamental-card[data-state=normal]:is(:hover,:focus-within) .orc-select::after{opacity:.68;}
+#app .ornamental-card[data-state=normal]:is(:hover,:focus-within) .orc-icon{filter:drop-shadow(0 3px 7px #050409) brightness(1.12);}
+#app .ornamental-card .orc-select:focus-visible{outline:2px solid #eee0be;outline-offset:3px;}
+#app .ornamental-card[data-state=selected] .orc-select::after{opacity:1;transition-duration:.08s;}
+#app .ornamental-card[data-state=selected] .orc-status{color:#ffe8b7;}
+.ornamental-card:is([data-state=locked],[data-state=unavailable],[data-state=acquired],[data-state=sold]){filter:saturate(.6);opacity:.69;}
+#app .ornamental-card .orc-select:disabled{cursor:default;}
+@keyframes orc-appear{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ornamental-card{animation:none;}#app .orc-select::after{transition:none;}}

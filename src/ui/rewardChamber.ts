@@ -12,6 +12,11 @@ import { offerKey2 } from '../game/runes2Loot';
 import { initialRunePending, pendingOf, type RunState } from '../game/run';
 import { mine, ui } from './ctx';
 import { iconUrl } from './gameicons';
+import { sfx } from '../audio/sfx';
+import type { Session } from '../game/session';
+
+/** Sólo bloqueo visual transitorio; el motor conserva su clave de oferta y validación. */
+const pendingRelicSelection=new WeakMap<Session,{key:string,id:string}>();
 
 const asset = (path: string) => import.meta.env.BASE_URL + path;
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, value?: string): HTMLElementTagNameMap[K] {
@@ -84,15 +89,36 @@ export function mountRewardChamber(run:RunState):void {
   const origin=run.room?.kind==='shrine'?'Santuario':run.room?.kind==='blessing'?'Sala de recompensas':postCombat?report?.kind==='boss'?'Jefe':report?.kind==='elite'?'Élite':'Victoria':'Expedición';
   if(kind==='relic'&&h){
     const o=h.relicOffers![0]!,key=relicOfferKey(o,h.relicOffers!.length);
-    title='Reliquia personal';subtitle=o.source==='start'?'Inicio de expedición':origin;
+    title='Reliquia personal';subtitle=({start:'Inicio de expedición',elite:'Recompensa de élite',boss:'Recompensa de jefe',event:'Acontecimiento',chest:'Tesoro'} as const)[o.source];
+    const session=ui.session;
+    const stored=session&&pendingRelicSelection.get(session);
+    if(session&&stored&&stored.key!==key)pendingRelicSelection.delete(session);
+    const active=stored?.key===key?stored:undefined;
+    const views:ReturnType<typeof masterCard>[]=[];
     cards=o.ids.flatMap(id=>{
       const r=RELIC_CATALOG[id];if(!r)return [];
-      const card=bindCard({id:r.id,name:r.name,variant:'relic',category:{common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity],art:asset(r.art),artNative:128,description:r.text,...(r.when?{conditions:[r.when]}:{}),detail:'Universal',actionLabel:'Obtener'},'relictake',r.id);
-      card.dataset.relicRarity=r.rarity;
-      card.querySelector<HTMLButtonElement>('.mc-action')!.dataset.offer=key;return [card];
+      const alreadyOwned=h.relics.includes(id);
+      const disconnected=!ui.session?.t.connected()||!ui.session.hostPresent();
+      const state=alreadyOwned?'acquired':active?active.id===id?'selected':'unavailable':disconnected?'unavailable':'normal';
+      const view=masterCard({id:r.id,name:r.name,variant:'relic',presentation:'ornamental',rarity:r.rarity,category:{common:'Común',rare:'Rara',legendary:'Legendaria'}[r.rarity],art:asset(r.art),artNative:64,description:r.text,...(r.when?{conditions:[r.when]}:{}),actionLabel:'Elegir',stateReason:alreadyOwned?'Ya posees esta reliquia':disconnected?'Esperando al anfitrión':undefined},state,chosen=>{
+        if(!session||ui.session!==session||pendingRelicSelection.has(session)||!session.t.connected()||!session.hostPresent())return;
+        const selection={key,id:chosen};pendingRelicSelection.set(session,selection);sfx.click();view.setState('selected');
+        for(const other of views)if(other!==view&&other.element.dataset.state==='normal')other.setState('unavailable');
+        for(const b of footerControls)if(b instanceof HTMLButtonElement)b.disabled=true;
+        const submit=()=>{
+          // Un redibujado cooperativo no debe cancelar una elección válida. La autoridad sigue en Session/relicAction.
+          const current=session.run&&mine(session.run),offer=current?.relicOffers?.[0];
+          if(ui.session!==session||!offer||relicOfferKey(offer,current!.relicOffers!.length)!==key){if(pendingRelicSelection.get(session)===selection)pendingRelicSelection.delete(session);return;}
+          session.act({a:'relic',op:'take',key,id:chosen});
+          // Una respuesta remota perdida permite reintentar la misma clave, nunca duplicar una obtención.
+          window.setTimeout(()=>{if(pendingRelicSelection.get(session)!==selection)return;pendingRelicSelection.delete(session);if(view.element.isConnected){for(const item of views)if(item.element.dataset.state==='selected'||item.element.dataset.state==='unavailable')item.setState('normal');for(const b of footerControls)if(b instanceof HTMLButtonElement)b.disabled=false;}else if(ui.session===session)ui.rerender();},2200);
+        };
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches)submit();else window.setTimeout(submit,280);
+      });
+      views.push(view);view.element.dataset.relicRarity=r.rarity;return [view.element];
     });
-    if(h.relics.includes('R39')&&h.relicProgress?.relicRerollZone!==run.zone)footerControls.push(control('Renovar oferta','relicreroll',false,key));
-    status=groupStatus()||'Elige 1 reliquia. Dura toda la expedición.';
+    if(h.relics.includes('R39')&&h.relicProgress?.relicRerollZone!==run.zone){const b=control('Renovar oferta','relicreroll',false,key);b.disabled=!!active;footerControls.push(b);}
+    status=groupStatus()||'La reliquia te acompañará durante toda la expedición.';
     if(o.exhausted.length)status+=' Catálogo de rareza agotado: no se ha sustituido esa opción.';
   }else if(kind==='rune'&&h){
     const source=markup(runeOfferRow2(run,false));
@@ -144,8 +170,9 @@ export function mountRewardChamber(run:RunState):void {
   }else return;
   if(kind&&report)ui.reportClosed=report.stamp; // sólo presentación; elimina el paso redundante de informe previo.
   const story=relic?.text??(run.phase==='room'?ui.root.querySelector('.stage-text')?.textContent:undefined);
-  const {element}=rewardStage({title,subtitle,summary,cards,status,footerControls,inspect:report?()=>reportDetails(run):story?()=>storyDetails(relic?.title??origin,story):undefined,inspectLabel:report?'Ver resumen':story?'Ver relato':undefined});
-  const overlay=node('div','modal rs-modal');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
+  const ornamental=kind==='relic'&&!!h;
+  const {element}=rewardStage({title,subtitle,summary,cards,status,footerControls,...(ornamental?{presentation:'ornamental',instruction:'Elige una reliquia'} as const:{}),inspect:report?()=>reportDetails(run):story?()=>storyDetails(relic?.title??origin,story):undefined,inspectLabel:report?'Ver resumen':story?'Ver relato':undefined});
+  const overlay=node('div',`modal rs-modal${ornamental?' ornamental-modal':''}`);overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
   overlay.append(element);ui.root.append(overlay);
   // El fondo no debe aceptar acciones por teclado mientras se elige una recompensa.
   for(const child of ui.root.children)if(child!==overlay && child instanceof HTMLElement)child.inert=true;

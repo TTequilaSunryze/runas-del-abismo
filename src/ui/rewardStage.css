@@ -84,3 +84,39 @@
   .reward-chamber .master-card[data-structure=fixed][data-rune-presentation] .mc-description { font-size:16px; line-height:1.15; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .rs-footer > .rs-button { min-height:28px; padding-block:0; }
 }
+
+/* El resto de cámaras conserva ART.UI.08.5. Este perfil sólo se solicita desde recompensas personales. */
+#app .rs-modal.ornamental-modal { background:#100e14; }
+#app .reward-chamber.ornamental-stage {
+  --orc-height:690px;--orc-width:502px;--orc-art:264px;--orc-icon:256px;--orc-circle-size:264px;--orc-name:28px;--orc-copy:20px;
+  width:100vw;height:100dvh;max-width:none;max-height:none;justify-self:stretch;align-self:stretch;padding:0 36px 18px;gap:6px;grid-template-rows:154px minmax(0,1fr) 64px;
+  background:#100e14 url('/ui/rewards-ornamental/fondo.webp') center/cover no-repeat;image-rendering:auto;
+}
+#app .ornamental-stage::before{display:none;}
+#app .ornamental-stage .rs-header,#app .ornamental-stage .rs-footer{background:none;border:0;position:relative;}
+#app .ornamental-stage .rs-header{justify-content:center;align-items:flex-end;padding:0;}
+#app .ornamental-stage .rs-heading{display:grid;justify-items:center;text-align:center;gap:4px;padding-top:68px;position:relative;}
+#app .ornamental-stage .rs-heading::before{content:'';position:absolute;left:50%;top:7px;width:440px;height:70px;transform:translateX(-50%);background:url('/ui/rewards-ornamental/encabezado.png') center/contain no-repeat;}
+#app .ornamental-stage .rs-title{font:500 36px/1.1 var(--font-story);color:#f4dfb6;text-shadow:0 2px 6px #000;letter-spacing:1px;}
+#app .ornamental-stage .rs-subtitle{font:400 18px/1.2 var(--font-story);color:#dbc5a2;margin:0;text-shadow:0 2px 4px #000;}
+#app .ornamental-stage .orc-instruction{font:400 17px/1.15 var(--font-story);color:#eee0c8;margin:0;text-shadow:0 2px 4px #000;}
+#app .ornamental-stage .rs-summary{position:absolute;left:0;top:20px;}
+#app .ornamental-stage .relic-bar{position:absolute;right:0;top:20px;width:min(380px,25vw);}
+#app .ornamental-stage .rs-choices{gap:26px;align-items:center;justify-content:center;overflow:visible;}
+#app .ornamental-stage .rs-footer{justify-content:center;gap:20px;text-align:center;padding:0;}
+#app .ornamental-stage .rs-status{font:400 16px/1.3 var(--font-story);color:#e4cda6;text-shadow:0 2px 5px #000;}
+#app .ornamental-stage .rs-footer button.rs-button,#app .ornamental-stage .rs-summary button.rs-button{font:500 15px/1.2 var(--font-story);}
+@media(max-height:780px){
+  #app .reward-chamber.ornamental-stage{--orc-height:534px;--orc-width:388px;--orc-art:202px;--orc-icon:192px;--orc-circle-size:202px;--orc-name:23px;--orc-copy:16px;grid-template-rows:118px minmax(0,1fr) 44px;padding:0 18px 10px;gap:3px;}
+  #app .ornamental-stage .rs-heading{padding-top:48px;gap:2px;}
+  #app .ornamental-stage .rs-heading::before{width:350px;height:48px;top:3px;}
+  #app .ornamental-stage .rs-title{font-size:29px;}
+  #app .ornamental-stage .rs-subtitle{font-size:15px;}
+  #app .ornamental-stage .orc-instruction{font-size:15px;}
+  #app .ornamental-stage .rs-choices{gap:16px;}
+  #app .ornamental-stage .ornamental-card{padding:43px 48px 48px;grid-template-rows:29px var(--orc-art) 56px 13px minmax(0,1fr) 20px;gap:1px;}
+  #app .ornamental-stage .orc-category{font-size:15px;}
+  #app .ornamental-stage .rs-status{font-size:14px;}
+}
+/* Las fuentes explícitas admiten más de tres: la tira, no la página, se desplaza. No deformar ni encoger cartas. */
+#app .ornamental-stage .rs-choices:has(> :nth-child(4)){justify-content:safe center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#ad8d58 #242027;}

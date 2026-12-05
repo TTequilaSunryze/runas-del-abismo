@@ -1,6 +1,7 @@
 /** Carta maestra ART.UI.08.1. Solo presentación: el consumidor aporta los datos y decide las acciones. */
 import './masterCard.css';
 import './cardStructure.css';
+import { ornamentalRewardCard } from './ornamentalRewardCard';
 
 export type CardVariant = 'spell' | 'rune-common' | 'rune-rare' | 'rune-legendary' | 'evolution' | 'relic' | 'consumable' | 'narrative';
 export type CardState = 'normal' | 'selected' | 'locked' | 'acquired' | 'sold' | 'unavailable';
@@ -35,6 +36,9 @@ export interface MasterCardData {
   /** Adaptación de densidad a espacios de revisión, sin cambiar la anatomía. */
   density?: 'compact';
   actionLabel?: string;
+  /** Perfil compartido de las recompensas ornamentales ART.REL.05. */
+  presentation?: 'ornamental';
+  rarity?: 'common' | 'rare' | 'legendary';
 }
 const STATE_TEXT: Record<CardState, string> = {
   normal: 'Disponible', selected: 'Seleccionada', locked: 'Bloqueada',
@@ -53,6 +57,7 @@ function picture(src: string, cls: string): HTMLImageElement {
 
 /** Un artículo legible incluso bloqueado. La acción es un botón nativo, no un div clicable. */
 export function masterCard(data: MasterCardData, initial: CardState = 'normal', onSelect?: (id: string, option?: number) => void) {
+  if(data.presentation==='ornamental')return ornamentalRewardCard(data,initial,onSelect);
   const card = element('article', 'master-card');
   card.dataset.structure = 'fixed';
   card.dataset.variant = data.variant;

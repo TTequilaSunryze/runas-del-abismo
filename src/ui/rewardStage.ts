@@ -12,6 +12,9 @@ export interface RewardStageView {
   footerControls?: readonly HTMLElement[];
   inspect?: () => void;
   inspectLabel?: string;
+  /** Perfil cinematográfico, compartido por futuras recompensas compatibles. */
+  presentation?: 'ornamental';
+  instruction?: string;
 }
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, value?: string): HTMLElementTagNameMap[K] {
@@ -27,11 +30,12 @@ function button(label: string, onPress: () => void, primary = false) {
 
 /** Las cartas y acciones proceden del consumidor. No se conceden ni consumen premios aquí. */
 export function rewardStage(view: RewardStageView) {
-  const stage = node('section', 'reward-chamber');
+  const stage = node('section', `reward-chamber${view.presentation==='ornamental'?' ornamental-stage':''}`);
   stage.setAttribute('aria-label', view.title);
   const header = node('header', 'rs-header');
   const heading = node('div', 'rs-heading');
   heading.append(node('h1', 'rs-title', view.title), node('p', 'rs-subtitle', view.subtitle));
+  if(view.instruction)heading.append(node('p','orc-instruction',view.instruction));
   const summary = node('div', 'rs-summary');
   for (const entry of view.summary) {
     const item = node('span', 'rs-received');

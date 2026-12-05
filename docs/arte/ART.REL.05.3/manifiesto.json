@@ -1,0 +1,566 @@
+[
+  {
+    "id": "A01",
+    "name": "marco-comun",
+    "original": "docs/arte/ART.REL.05.3/originales/A01-Fantasy_video_game_reward_card_e5413c16.jpg",
+    "sourceSha256": "8a764dded9c48e33461eadf6a10077529ac4ce6d3cd094ca4aa218b407276409",
+    "sourceSize": [
+      896,
+      1200
+    ],
+    "crop": [
+      50,
+      9,
+      896,
+      1200
+    ],
+    "master": "maestros/A01-marco-comun.png",
+    "masterSize": [
+      768,
+      1056
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A01.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/marco-comun.png",
+    "runtimeSize": [
+      640,
+      880
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "7db5c520805e3ddc8803248de774ef56d406c26258f2474148a8a9c74fb11ab3",
+    "masterSha256": "fa3a1f8dc59f0e645e908b66ced3046e64f77b714c18014c06d30d33e8be9195",
+    "pxoSha256": "d58176d21fd2a9107542e6fe01a4e6c5550d184f5f0c86e3de852b2468e55471",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 227973,
+    "function": "Marco de carta común",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A02",
+    "name": "marco-raro",
+    "original": "docs/arte/ART.REL.05.3/originales/A02-Card_frame_design_specs_c9e2911d.jpg",
+    "sourceSha256": "ff2f9e2c8d162ba9c9448a7900aca3a3a9336bf464457bf8736a409c6ce6b6d7",
+    "sourceSize": [
+      896,
+      1200
+    ],
+    "crop": [
+      42,
+      0,
+      896,
+      1200
+    ],
+    "master": "maestros/A02-marco-raro.png",
+    "masterSize": [
+      768,
+      1056
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A02.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/marco-raro.png",
+    "runtimeSize": [
+      640,
+      880
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "4fa3d2377059fa8e30e1d0be21c570ed434391c4310ab6640a1d41f374c3d2ee",
+    "masterSha256": "a959b70709b80b9e1aa3c95c191135385b666f1d2142d5d3d6843f6d5db6468a",
+    "pxoSha256": "f0d28505664221f2a3c9407bc9f816550236a1157707ced52b43ca4b381d9940",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 286001,
+    "function": "Marco de carta rara",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A03",
+    "name": "marco-legendario",
+    "original": "docs/arte/ART.REL.05.3/originales/A03-Legendary_game_reward_card_frame_621cc554.jpg",
+    "sourceSha256": "6471083c9cecfc8dbd732cd6b69db9c66480117c15bc9169e2e175fe4b92b4a9",
+    "sourceSize": [
+      896,
+      1200
+    ],
+    "crop": [
+      42,
+      0,
+      896,
+      1200
+    ],
+    "master": "maestros/A03-marco-legendario.png",
+    "masterSize": [
+      768,
+      1056
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A03.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/marco-legendario.png",
+    "runtimeSize": [
+      640,
+      880
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "3e258769c22ace7a69de9014eb898e6b2e48fa2fa5b1ddb22a0f1701a5c8f4ea",
+    "masterSha256": "a26b1720bd33669badb50b9c4cfcdeb7fe6f02eb5ecd1d5199565009e4265e42",
+    "pxoSha256": "73052e4ad663eab1c9ccdacb62f0fd197f9794e75a578e37d7f6c024c17b797b",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 291914,
+    "function": "Marco de carta legendaria",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A04",
+    "name": "resplandor",
+    "original": "docs/arte/ART.REL.05.3/originales/A04-Magical_card_selection_highlight…_8d54bdba.jpg",
+    "sourceSha256": "7077215e4fb6f3f7cc939ed10fd5d7a36ec591a6f54ad842509f7798d86c20a1",
+    "sourceSize": [
+      896,
+      1200
+    ],
+    "crop": [
+      15,
+      0,
+      896,
+      1200
+    ],
+    "master": "maestros/A04-resplandor.png",
+    "masterSize": [
+      768,
+      1056
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A04.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/resplandor.png",
+    "runtimeSize": [
+      640,
+      880
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "3797f14d31edd1072713756fd8bf3d73066f77c70b5d7bb640c79520c3f03e88",
+    "masterSha256": "2b4c6b5fa92486e1574561c9d1281803400d7b72a42120d9837bdc7ebdccb339",
+    "pxoSha256": "17100544addd54ce65903a975b8c657032e367c9fee9c97f4cfd5ef8237dcdda",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 365659,
+    "function": "Resplandor de interacción independiente de rareza",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A05",
+    "name": "textura",
+    "original": "docs/arte/ART.REL.05.3/originales/A05-Dark_fantasy_card_background_tex…_e26f7b92.jpg",
+    "sourceSha256": "a44be8b2ae2eaf62dc71ec14b39b817a5b06b23caec65ee0114b30ac86f5a32e",
+    "sourceSize": [
+      896,
+      1200
+    ],
+    "crop": [
+      0,
+      0,
+      896,
+      1200
+    ],
+    "master": "maestros/A05-textura.png",
+    "masterSize": [
+      896,
+      1200
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      255,
+      255
+    ],
+    "pxo": "maestros/A05.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/textura.webp",
+    "runtimeSize": [
+      896,
+      1200
+    ],
+    "runtimeFormat": "WEBP",
+    "runtimeSha256": "876367dc831706a39fc7073001ead57363d24f64809b79b30e4d842825f72949",
+    "masterSha256": "a921ef559a1b0de3ccb7c30758f6fab0abbf8469e63411c77c735952c3b04bbb",
+    "pxoSha256": "8f147e2510dbf17bf2dc45f57cf778b205fcad051de7757e207bd08c303593e3",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 0,
+    "runtimeBytes": 170876,
+    "function": "Textura interior de carta",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "opaco"
+  },
+  {
+    "id": "A06",
+    "name": "circulo-comun",
+    "original": "docs/arte/ART.REL.05.3/originales/A06-Arcane_sigil_for_video_game_7f9f6723.jpg",
+    "sourceSha256": "39ddb466fb2547ceb4c376a2aef1fb573a0acee1c6bf5c91d93710719fb1b560",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "crop": [
+      29,
+      27,
+      996,
+      996
+    ],
+    "master": "maestros/A06-circulo-comun.png",
+    "masterSize": [
+      896,
+      896
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A06.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/circulo-comun.png",
+    "runtimeSize": [
+      512,
+      512
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "653d42d8caa93e9864ea1248fa2ba59f9cb6c9ff7c15425fef90a5fe83236d90",
+    "masterSha256": "65a5f8bba3d1fd894a5bdd881392936257784166b40874fd988cb051b52639cb",
+    "pxoSha256": "51053be496e51cd6b248685cbed1adbb90bb50eed45ae053756978830433c0e7",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 357410,
+    "function": "Círculo arcano común",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A07",
+    "name": "circulo-raro",
+    "original": "docs/arte/ART.REL.05.3/originales/A07-Designing_rare_arcane_sigil_ca320d1a.jpg",
+    "sourceSha256": "5db4cab6c16fbc4e57b65c7ca79cd51a4d9e6be7bcd36fbb4cd9f44ec2c1209f",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "crop": [
+      25,
+      25,
+      994,
+      995
+    ],
+    "master": "maestros/A07-circulo-raro.png",
+    "masterSize": [
+      896,
+      896
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A07.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/circulo-raro.png",
+    "runtimeSize": [
+      512,
+      512
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "a9685e98144f39cbb18026282ffa7046d3cbfe3d9c1a52eee2e402f3ea4acf7b",
+    "masterSha256": "bc17e6e608e3e31de67b3fdcc2473a5fcfcad0fbad665658fe58e88e195bb6bb",
+    "pxoSha256": "9e45bbc348484c98d0ecca9e6ac9b077f83ed9f7624778b742eb1818aec0a54e",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 410599,
+    "function": "Círculo arcano raro",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A08",
+    "name": "circulo-legendario",
+    "original": "docs/arte/ART.REL.05.3/originales/A08-Designing_legendary_arcane_sigil_0919b131.jpg",
+    "sourceSha256": "6ca4bcb0f8632e1f92f73da9d68c71654ad18d62093ec886b29fa20c7d87fc21",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "crop": [
+      8,
+      5,
+      1017,
+      1013
+    ],
+    "master": "maestros/A08-circulo-legendario.png",
+    "masterSize": [
+      896,
+      896
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A08.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/circulo-legendario.png",
+    "runtimeSize": [
+      512,
+      512
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "4ba699206dda51b066fa3fe719c445b1f06bb70e6340e2eae377d41d8cbb91d9",
+    "masterSha256": "2d55382d553f6a154018bd3d246e60682615084c9ea1f4d92bb1e54262298771",
+    "pxoSha256": "5df8f074b279b4c1dd3ccf1b21992fd9bd229e41ab7ea3ea7c43fbf88b4f52a4",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 489369,
+    "function": "Círculo arcano legendario",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A09",
+    "name": "separador",
+    "original": "docs/arte/ART.REL.05.3/originales/A09-Designing_ornamental_horizontal_…_5a4acc4b.jpg",
+    "sourceSha256": "5acf1ebc28d530761aeec403a650dd3d32d2a3cc38e819d8046c5e59c01601e2",
+    "sourceSize": [
+      2928,
+      352
+    ],
+    "crop": [
+      50,
+      50,
+      2878,
+      302
+    ],
+    "master": "maestros/A09-separador.png",
+    "masterSize": [
+      2828,
+      252
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A09.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/separador.png",
+    "runtimeSize": [
+      1024,
+      91
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "5da1e7a93ab28d2679817578515bcd987cb41d384d64534bbe1a4427ae1bdea0",
+    "masterSha256": "42f91eca85c657d757ab80ac3de1052d39bbd81136cf59e70ff606ae6071d252",
+    "pxoSha256": "9dfbc298348bc66ce74fa82bf6232e0c96b12e89954a31efebee3dd1c94cda3f",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 57425,
+    "function": "Separador entre nombre y efecto",
+    "consumers": "masterCard: ornamentalRewardCard",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A10",
+    "name": "encabezado",
+    "original": "docs/arte/ART.REL.05.3/originales/A10-Ornamental_screen_title_decoration_ab97a308.jpg",
+    "sourceSha256": "928ead09b7950b1bc6a0ab7d0574150d04958c2567574a25f8c8ab5cf57f7270",
+    "sourceSize": [
+      2064,
+      512
+    ],
+    "crop": [
+      28,
+      13,
+      2064,
+      512
+    ],
+    "master": "maestros/A10-encabezado.png",
+    "masterSize": [
+      2036,
+      499
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A10.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/encabezado.png",
+    "runtimeSize": [
+      1024,
+      251
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "a78a92b3220a5b333ded68decf03253d671bf266ab913472a652d6c4a0a024eb",
+    "masterSha256": "e5210f9a9e9cd36cadfbf16f51b2458ea853ec7db31bb647cf5a18d8847fb228",
+    "pxoSha256": "1b65dceba4f809065b4c006621f1c37fa4519ba86ed9dbedb620f54627d82970",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 232724,
+    "function": "Ornamentación del encabezado",
+    "consumers": "rewardStage: ornamental",
+    "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A11",
+    "name": "fondo",
+    "original": "docs/arte/ART.REL.05.3/originales/A11-Dark_fantasy_game_background_f289c9d5.jpg",
+    "sourceSha256": "a1214b1127c2ba66fb5dd4989f5ec3830f12ab462c350f0cc615e89efc4171f9",
+    "sourceSize": [
+      1376,
+      768
+    ],
+    "crop": [
+      0,
+      0,
+      1376,
+      768
+    ],
+    "master": "maestros/A11-fondo.png",
+    "masterSize": [
+      1376,
+      768
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      255,
+      255
+    ],
+    "pxo": "maestros/A11.pxo",
+    "use": "cámara de recompensas",
+    "runtime": "public/ui/rewards-ornamental/fondo.webp",
+    "runtimeSize": [
+      1376,
+      768
+    ],
+    "runtimeFormat": "WEBP",
+    "runtimeSha256": "010a9477ad14f3b286ee87b05fe8c590185f4661b7f49ac1bdb60bb98275d92a",
+    "masterSha256": "857259b1ac53d5082846e4a54e1b2835e0a4bc00bb924503d54edb4e916d5166",
+    "pxoSha256": "5b586b350c38c726d07756b3c792eba7833411e4b752c3ba808a3631f68454a1",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 0,
+    "runtimeBytes": 132574,
+    "function": "Fondo panorámico de cámara",
+    "consumers": "rewardStage: ornamental",
+    "transparency": "opaco"
+  },
+  {
+    "id": "A12",
+    "name": "placa-rareza",
+    "original": "docs/arte/ART.REL.05.3/originales/A12-Designing_game_rarity_label_deco…_4601e993.jpg",
+    "sourceSha256": "670d496a7d61036885c263f6f3745000624fbbaa6fefafee0acdb95ed41a1e7b",
+    "sourceSize": [
+      2064,
+      512
+    ],
+    "crop": [
+      34,
+      36,
+      2064,
+      512
+    ],
+    "master": "maestros/A12-placa-rareza.png",
+    "masterSize": [
+      2030,
+      476
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A12.pxo",
+    "use": "reserva de biblioteca",
+    "runtime": "public/ui/rewards-ornamental/placa-rareza.png",
+    "runtimeSize": [
+      1024,
+      240
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "da285ab97480af279f27c6141e5cd30d4d79d9c1692c09111403b1cca767f787",
+    "masterSha256": "c873733422c9c61b4701a24ce0124cc87605fd3202d219700a6d0de00e79d93f",
+    "pxoSha256": "a24f8a59b368dc82b081874f0aec5d3d3df22284ee9500c0b74bb77c519c554d",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 268069,
+    "function": "Placa de rareza reservada para futuras interfaces",
+    "consumers": null,
+    "transparency": "RGBA real, transparencia total y parcial"
+  }
+]

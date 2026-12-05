@@ -28,6 +28,8 @@ Lora se sirve en local (peso 500 en `public/ui/fonts/lora-500-*.woff2` y 400 par
 
 **Excepción específica ART.EVT.01.2:** en el componente maestro de acontecimientos narrativos sin recuadro, la introducción y la continuación se leen en Lora Regular (400), y las decisiones y Continuar en Lora Medium (500), sobre la ilustración. Se mantienen los roles globales de Inter para HUD, avisos y consecuencias, y Pixelify para títulos. El resto de ART.001.T1 queda intacto.
 
+**Excepción específica ART.REL.05.3–05.5 (06/12/2026):** dirección artística autoriza la biblioteca ornamental de recompensas A01–A12 de alta resolución y la composición cinematográfica sobre fondo panorámico aprobado. Los marcos, círculos y ornamentos conservan su resolución y transparencia parcial; las ilustraciones de las recompensas siguen siendo pixel art y se escalan por vecino más cercano. En este perfil de carta y cámara se permite Lora Regular (400) para descripciones e instrucciones y Lora Medium (500) para nombres, encabezados, rareza e interacción. No altera los roles de las demás pantallas ni autoriza extender el perfil a runas o hechizos antes de su fase específica.
+
 ## Producción de recursos
 
 Reutiliza primero los recursos del juego y las bibliotecas [UI.01](UI.01/LEEME.md) y [UI.02](UI.02/LEEME.md). Pixelorama es la herramienta principal para crear y editar recursos de interfaz. Por cada recurso nuevo de interfaz, conserva el proyecto `.pxo` genuino, editable y verificable en Pixelorama, junto con su PNG exportado en la ruta que carga el juego. Si un bloqueo técnico impide cumplir la directiva, documenta qué falta y deja la parte afectada pendiente. No la sustituyas por un acabado genérico.
