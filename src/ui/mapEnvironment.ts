@@ -1,4 +1,4 @@
-/** ART.UI.08.7.2/3 — representación ambiental; el mapa semántico sigue siendo la única fuente de acciones. */
+/** ART.UI.08.7.2/3/5 — representación ambiental; el mapa semántico sigue siendo la única fuente de acciones. */
 import type { RunState, NodeKind } from '../game/run';
 import { MapCamera, type MapBounds, type MapCameraState, type MapPoint } from './mapCamera';
 import { composeMap, PLATFORM_SPAN, BOSS_SCALE } from './mapComposition';
@@ -15,7 +15,7 @@ const div=(cls:string)=>{const e=document.createElement('div');e.className=cls;r
 const text=(tag:'span'|'p'|'h2'|'summary',cls:string,value:string)=>{const e=document.createElement(tag);e.className=cls;e.textContent=value;return e;};
 const img=(id:string,cls:string)=>{const e=document.createElement('img');e.className=cls;e.src=SRC(id);e.alt='';e.draggable=false;return e;};
 
-interface VisualNode { button:HTMLButtonElement; artId:string; pos:MapPoint; left:number; top:number; width:number; height:number; west:MapPoint; east:MapPoint }
+interface VisualNode { button:HTMLButtonElement; artId:string; scale:number; pos:MapPoint; left:number; top:number; width:number; height:number; west:MapPoint; east:MapPoint }
 const approved:Partial<Record<NodeKind,string>>={combat:'combat',elite:'elite',forge:'forge',shrine:'sanctuary',treasure:'treasure',shop:'merchant',rest:'rest',event:'event',boss:'boss'};
 function assetId(kind:NodeKind,button:HTMLButtonElement) {
   // El nuevo mapa conserva la revelación de eventos de main y los formatos históricos.
@@ -57,7 +57,7 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
       const scale=PLATFORM_SPAN/Math.hypot(east.x-west.x,east.y-west.y)*(kind==='boss'?BOSS_SCALE:1);
       const left=pos.x-anchor.x*scale,top=pos.y-anchor.y*scale,width=a.size[0]!*scale,height=a.size[1]!*scale;
       const absolute=(p:MapPoint)=>({x:left+p.x*scale,y:top+p.y*scale});
-      const node:VisualNode={button,artId,pos,left,top,width,height,west:absolute(west),east:absolute(east)};all[col]!.push(node);
+      const node:VisualNode={button,artId,scale,pos,left,top,width,height,west:absolute(west),east:absolute(east)};all[col]!.push(node);
       const shade=img(artId,'map-diorama-shadow');place(shade,left+12,top+18,width,height);shadow.append(shade);
       button.classList.add('map-diorama');button.dataset.mapIndex=`${col}:${i}`;button.dataset.art=artId;
       button.dataset.surfaceX=String(pos.x);button.dataset.surfaceY=String(pos.y);button.dataset.artScale=String(scale);
@@ -71,7 +71,8 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
   }
   // R2: el grafo se consulta únicamente para estados y destinos posteriores.
   // No se crea ninguna geometría de arista, losa, guía ni LOD de puentes.
-  const consultation=mountMapNavigation(run,all,light,viewport);
+  // 08.7.5: el sello rúnico se intercala por profundidad con los dioramas (capa de localizaciones).
+  const consultation=mountMapNavigation(run,all,light,locations,viewport);
   const nodes=all.flat();
   const bounds:MapBounds={left:Math.min(...nodes.map(n=>n.left))-70,top:Math.min(...nodes.map(n=>n.top))-28,right:Math.max(...nodes.map(n=>n.left+n.width))+70,bottom:Math.max(...nodes.map(n=>n.top+n.height+205))};
   // Centrar las alternativas accesibles, no una columna lógica ni el jefe futuro.

@@ -1,0 +1,27 @@
+{
+  "source": "map_runic_seal_v2 (JPEG 1024x1024 recibido)",
+  "crop": [
+    33,
+    202,
+    990,
+    829
+  ],
+  "size": [
+    957,
+    627
+  ],
+  "center": [
+    478.27,
+    318.01
+  ],
+  "outer": [
+    450.72,
+    291.93
+  ],
+  "inner": [
+    319.77,
+    200.3
+  ],
+  "opaque_pixels": 204464,
+  "alpha_pixels": 226103
+}
