@@ -54,6 +54,10 @@ async function read(page) {
   });
 }
 
+async function waitVisible(page){
+  await page.waitForFunction(()=>{const fade=document.getElementById('fade');return !fade||(!fade.classList.contains('on')&&Number(getComputedStyle(fade).opacity)<.01);});
+}
+
 function checkGeometry(data,expected,overview=false) {
   assert.equal(data.nodes.length,expected.nodes);assert.deepEqual(data.edges,expected.edges);
   assert.deepEqual(data.nodes.filter(n=>n.action).map(n=>Number(n.id.split(':')[1])).sort(),[...expected.available].sort());
@@ -83,6 +87,7 @@ function checkGeometry(data,expected,overview=false) {
       for(const seed of seeds){
         const expected=await page.evaluate(seed=>window.visual0873.open(seed),seed);
         await page.waitForFunction(s=>document.querySelector('.map-environment')?.dataset.layoutSeed===String(s),expected.layoutSeed);
+        await waitVisible(page);
         await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('.map-environment img')].map(i=>i.decode()));});
         const initial=await read(page);checkGeometry(initial,expected);assert(initial.zoom>=.65&&initial.zoom<=.75,`zoom inicial ${initial.zoom}`);
         if(seed===47281||seed===complex[0]||seed===complex[1])await page.screenshot({path:path.join(out,`inicio_${seed}_${width}x${height}.png`)});
@@ -95,7 +100,7 @@ function checkGeometry(data,expected,overview=false) {
         if(seed===complex[0]||seed===complex[1]){
           const branch=await page.evaluate(()=>window.visual0873.branch());
           await page.waitForFunction(step=>document.querySelector('.map-current-ring')&&[...document.querySelectorAll('.map-diorama[data-act="node"]')].some(n=>n.dataset.mapIndex.startsWith(`${step}:`)),branch.step);
-          await page.waitForTimeout(380);
+          await waitVisible(page);await page.waitForTimeout(60);
           const focused=await read(page);checkGeometry(focused,{...expected,...branch});
           await page.screenshot({path:path.join(out,`bifurcacion_${seed}_${width}x${height}.png`)});
           results.at(-1).branch={step:branch.step,accesses:branch.available.length,zoom:focused.zoom};
