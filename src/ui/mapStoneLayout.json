@@ -1,0 +1,140 @@
+[
+  {
+    "id": "01",
+    "file": "floating_stone_01.png",
+    "size": [
+      194,
+      88
+    ],
+    "span": 96,
+    "anchors": {
+      "west": [
+        1.06,
+        26.53
+      ],
+      "east": [
+        193.34,
+        8.54
+      ],
+      "surface_center": [
+        97.2,
+        17.53
+      ]
+    }
+  },
+  {
+    "id": "02",
+    "file": "floating_stone_02.png",
+    "size": [
+      154,
+      94
+    ],
+    "span": 76,
+    "anchors": {
+      "west": [
+        0.84,
+        28.82
+      ],
+      "east": [
+        152.88,
+        9.51
+      ],
+      "surface_center": [
+        76.86,
+        19.16
+      ]
+    }
+  },
+  {
+    "id": "03",
+    "file": "floating_stone_03.png",
+    "size": [
+      186,
+      116
+    ],
+    "span": 92,
+    "anchors": {
+      "west": [
+        1.01,
+        36.15
+      ],
+      "east": [
+        185.49,
+        18.89
+      ],
+      "surface_center": [
+        93.25,
+        27.52
+      ]
+    }
+  },
+  {
+    "id": "04",
+    "file": "floating_stone_04.png",
+    "size": [
+      193,
+      88
+    ],
+    "span": 96,
+    "anchors": {
+      "west": [
+        0.92,
+        26.57
+      ],
+      "east": [
+        192.47,
+        8.55
+      ],
+      "surface_center": [
+        96.7,
+        17.56
+      ]
+    }
+  },
+  {
+    "id": "05",
+    "file": "floating_stone_05.png",
+    "size": [
+      197,
+      110
+    ],
+    "span": 96,
+    "anchors": {
+      "west": [
+        4.87,
+        26.68
+      ],
+      "east": [
+        196.47,
+        8.67
+      ],
+      "surface_center": [
+        100.67,
+        17.68
+      ]
+    }
+  },
+  {
+    "id": "06",
+    "file": "floating_stone_06.png",
+    "size": [
+      194,
+      88
+    ],
+    "span": 96,
+    "anchors": {
+      "west": [
+        1.06,
+        26.57
+      ],
+      "east": [
+        193.47,
+        8.55
+      ],
+      "surface_center": [
+        97.26,
+        17.56
+      ]
+    }
+  }
+]

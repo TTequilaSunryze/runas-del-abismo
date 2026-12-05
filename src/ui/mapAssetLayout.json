@@ -270,66 +270,6 @@
       ]
     }
   },
-  "bridges/bridge_master": {
-    "size": [
-      566,
-      103
-    ],
-    "anchors": {
-      "entry": [
-        21.23,
-        28.92
-      ],
-      "exit": [
-        545.79,
-        21.31
-      ],
-      "connector_center": [
-        283.51,
-        25.12
-      ]
-    }
-  },
-  "bridges/bridge_connector": {
-    "size": [
-      381,
-      153
-    ],
-    "anchors": {
-      "entry": [
-        20.69,
-        69.68
-      ],
-      "exit": [
-        369.39,
-        59.58
-      ],
-      "connector_center": [
-        195.04,
-        64.63
-      ]
-    }
-  },
-  "bridges/bridge_damaged": {
-    "size": [
-      566,
-      106
-    ],
-    "anchors": {
-      "entry": [
-        21.23,
-        28.91
-      ],
-      "exit": [
-        545.79,
-        21.3
-      ],
-      "connector_center": [
-        283.51,
-        25.11
-      ]
-    }
-  },
   "effects/runic_lighting": {
     "size": [
       384,

@@ -1,0 +1,3648 @@
+{
+  "seeds": [
+    1,
+    22,
+    33,
+    42,
+    45,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    47281
+  ],
+  "complex": [
+    1,
+    22,
+    33,
+    42,
+    45
+  ],
+  "samples": [
+    {
+      "seed": 1,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 2,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 3,
+      "nodes": 15,
+      "edges": 23,
+      "forks": 6,
+      "width": 3
+    },
+    {
+      "seed": 4,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 5,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 6,
+      "nodes": 15,
+      "edges": 25,
+      "forks": 6,
+      "width": 3
+    },
+    {
+      "seed": 7,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 8,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 9,
+      "nodes": 16,
+      "edges": 26,
+      "forks": 7,
+      "width": 4
+    },
+    {
+      "seed": 10,
+      "nodes": 15,
+      "edges": 21,
+      "forks": 4,
+      "width": 3
+    },
+    {
+      "seed": 11,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 12,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 13,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 14,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 15,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 16,
+      "nodes": 15,
+      "edges": 25,
+      "forks": 6,
+      "width": 3
+    },
+    {
+      "seed": 17,
+      "nodes": 15,
+      "edges": 20,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 18,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 19,
+      "nodes": 16,
+      "edges": 23,
+      "forks": 5,
+      "width": 4
+    },
+    {
+      "seed": 20,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 21,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 22,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 23,
+      "nodes": 15,
+      "edges": 21,
+      "forks": 5,
+      "width": 3
+    },
+    {
+      "seed": 24,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 5,
+      "width": 4
+    },
+    {
+      "seed": 25,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 26,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 27,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 28,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 29,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 5,
+      "width": 4
+    },
+    {
+      "seed": 30,
+      "nodes": 16,
+      "edges": 27,
+      "forks": 5,
+      "width": 4
+    },
+    {
+      "seed": 31,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 32,
+      "nodes": 15,
+      "edges": 21,
+      "forks": 5,
+      "width": 3
+    },
+    {
+      "seed": 33,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 34,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 7,
+      "width": 4
+    },
+    {
+      "seed": 35,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 7,
+      "width": 4
+    },
+    {
+      "seed": 36,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 7,
+      "width": 4
+    },
+    {
+      "seed": 37,
+      "nodes": 15,
+      "edges": 20,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 38,
+      "nodes": 15,
+      "edges": 20,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 39,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 40,
+      "nodes": 13,
+      "edges": 20,
+      "forks": 4,
+      "width": 3
+    },
+    {
+      "seed": 41,
+      "nodes": 16,
+      "edges": 24,
+      "forks": 6,
+      "width": 4
+    },
+    {
+      "seed": 42,
+      "nodes": 16,
+      "edges": 30,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 43,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 4,
+      "width": 4
+    },
+    {
+      "seed": 44,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 45,
+      "nodes": 16,
+      "edges": 29,
+      "forks": 8,
+      "width": 4
+    },
+    {
+      "seed": 46,
+      "nodes": 14,
+      "edges": 18,
+      "forks": 2,
+      "width": 4
+    },
+    {
+      "seed": 47,
+      "nodes": 13,
+      "edges": 16,
+      "forks": 2,
+      "width": 3
+    },
+    {
+      "seed": 48,
+      "nodes": 14,
+      "edges": 24,
+      "forks": 5,
+      "width": 4
+    }
+  ],
+  "results": [
+    {
+      "seed": 1,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.24267061015342173,
+      "connections": {
+        "stones": 523,
+        "gates": 30,
+        "gaps": 66,
+        "maxGap": 7.127622836766003,
+        "maxWorldGap": 356.30450893603177,
+        "empty": 0,
+        "underpasses": 2,
+        "connectionMs": 21.299999997019768,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "05": 21,
+          "01": 252,
+          "03": 23,
+          "06": 82,
+          "02": 111,
+          "04": 34
+        }
+      },
+      "branch": {
+        "step": 3,
+        "accesses": 4,
+        "zoom": 0.2581635686262818,
+        "connections": {
+          "stones": 523,
+          "gates": 30,
+          "gaps": 66,
+          "maxGap": 7.127622836766003,
+          "maxWorldGap": 356.30450893603177,
+          "empty": 0,
+          "underpasses": 2,
+          "connectionMs": 19.400000005960464,
+          "states": {
+            "walked": 2,
+            "discarded": 10,
+            "available": 4,
+            "blocked": 14
+          },
+          "variants": {
+            "05": 21,
+            "01": 252,
+            "03": 23,
+            "06": 82,
+            "02": 111,
+            "04": 34
+          }
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.2408966402205093,
+      "connections": {
+        "stones": 566,
+        "gates": 30,
+        "gaps": 75,
+        "maxGap": 9.362098656003148,
+        "maxWorldGap": 356.58360020870026,
+        "empty": 0,
+        "underpasses": 2,
+        "connectionMs": 19.399999998509884,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 152,
+          "03": 28,
+          "01": 272,
+          "06": 81,
+          "05": 17,
+          "04": 16
+        }
+      },
+      "branch": {
+        "step": 4,
+        "accesses": 4,
+        "zoom": 0.2561567914173314,
+        "connections": {
+          "stones": 566,
+          "gates": 30,
+          "gaps": 75,
+          "maxGap": 9.362098656003148,
+          "maxWorldGap": 356.58360020870026,
+          "empty": 0,
+          "underpasses": 2,
+          "connectionMs": 21.700000002980232,
+          "states": {
+            "walked": 3,
+            "discarded": 10,
+            "available": 4,
+            "blocked": 13
+          },
+          "variants": {
+            "01": 272,
+            "02": 153,
+            "03": 28,
+            "06": 80,
+            "05": 17,
+            "04": 16
+          }
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.24675355441825303,
+      "connections": {
+        "stones": 529,
+        "gates": 30,
+        "gaps": 81,
+        "maxGap": 8.829491354005675,
+        "maxWorldGap": 331.26249866510005,
+        "empty": 0,
+        "underpasses": 1,
+        "connectionMs": 16.5,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 130,
+          "01": 254,
+          "03": 27,
+          "06": 76,
+          "04": 20,
+          "05": 22
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.2411334196791099,
+      "connections": {
+        "stones": 549,
+        "gates": 30,
+        "gaps": 84,
+        "maxGap": 9.364751554202002,
+        "maxWorldGap": 355.4595099558311,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 6.700000002980232,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 139,
+          "01": 264,
+          "06": 87,
+          "04": 15,
+          "03": 21,
+          "05": 23
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 29,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 21,
+      "originalCrossings": 21,
+      "initialZoom": 0.72,
+      "minZoom": 0.24350462180153917,
+      "connections": {
+        "stones": 553,
+        "gates": 30,
+        "gaps": 35,
+        "maxGap": 8.871766056637789,
+        "maxWorldGap": 332.17353449327544,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 15.899999998509884,
+        "states": {
+          "blocked": 29
+        },
+        "variants": {
+          "02": 163,
+          "01": 266,
+          "05": 13,
+          "04": 26,
+          "06": 60,
+          "03": 25
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.24721628793525308,
+      "connections": {
+        "stones": 407,
+        "gates": 26,
+        "gaps": 70,
+        "maxGap": 8.966530132597551,
+        "maxWorldGap": 338.0368586518024,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 8.299999997019768,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 196,
+          "06": 64,
+          "02": 96,
+          "04": 22,
+          "05": 12,
+          "03": 17
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        3,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 6,
+      "originalCrossings": 6,
+      "initialZoom": 0.72,
+      "minZoom": 0.25980342319551947,
+      "connections": {
+        "stones": 286,
+        "gates": 28,
+        "gaps": 19,
+        "maxGap": 3.484995495265945,
+        "maxWorldGap": 213.71581035206063,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.5,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "02": 50,
+          "01": 138,
+          "04": 20,
+          "06": 47,
+          "03": 17,
+          "05": 14
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.24340803111359538,
+      "connections": {
+        "stones": 240,
+        "gates": 26,
+        "gaps": 11,
+        "maxGap": 2.5052746923426845,
+        "maxWorldGap": 219.52252622851293,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3.7000000029802322,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "01": 116,
+          "06": 33,
+          "04": 10,
+          "03": 19,
+          "02": 53,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 5,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.26299096768636787,
+      "connections": {
+        "stones": 140,
+        "gates": 24,
+        "gaps": 8,
+        "maxGap": 2.0619866455574307,
+        "maxWorldGap": 175.85860598251438,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.4000000059604645,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "01": 75,
+          "02": 24,
+          "06": 29,
+          "04": 6,
+          "03": 5,
+          "05": 1
+        }
+      }
+    },
+    {
+      "seed": 6,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.72,
+      "minZoom": 0.26494131666316073,
+      "connections": {
+        "stones": 379,
+        "gates": 28,
+        "gaps": 18,
+        "maxGap": 3.4331112992105624,
+        "maxWorldGap": 198.85226497708499,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 7.700000002980232,
+        "states": {
+          "blocked": 25
+        },
+        "variants": {
+          "01": 182,
+          "02": 93,
+          "06": 48,
+          "03": 17,
+          "05": 20,
+          "04": 19
+        }
+      }
+    },
+    {
+      "seed": 7,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.2402044157814476,
+      "connections": {
+        "stones": 224,
+        "gates": 26,
+        "gaps": 8,
+        "maxGap": 2.5142940121185617,
+        "maxWorldGap": 233.0377706142031,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.399999998509884,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "06": 29,
+          "02": 58,
+          "01": 108,
+          "05": 10,
+          "03": 8,
+          "04": 11
+        }
+      }
+    },
+    {
+      "seed": 8,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.24004206993212251,
+      "connections": {
+        "stones": 452,
+        "gates": 26,
+        "gaps": 41,
+        "maxGap": 6.719809357886781,
+        "maxWorldGap": 277.12158794088526,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 9.299999997019768,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 217,
+          "06": 60,
+          "03": 23,
+          "04": 24,
+          "02": 110,
+          "05": 18
+        }
+      }
+    },
+    {
+      "seed": 9,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 26,
+      "widths": [
+        1,
+        1,
+        4,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 9,
+      "originalCrossings": 9,
+      "initialZoom": 0.72,
+      "minZoom": 0.24499237208094884,
+      "connections": {
+        "stones": 394,
+        "gates": 30,
+        "gaps": 32,
+        "maxGap": 7.115208750371849,
+        "maxWorldGap": 355.33141352986735,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 10.300000004470348,
+        "states": {
+          "blocked": 26
+        },
+        "variants": {
+          "01": 190,
+          "03": 25,
+          "02": 86,
+          "04": 18,
+          "06": 60,
+          "05": 15
+        }
+      }
+    },
+    {
+      "seed": 10,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 21,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        2,
+        2,
+        3,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.2586600512036721,
+      "connections": {
+        "stones": 230,
+        "gates": 28,
+        "gaps": 8,
+        "maxGap": 2.328964865250807,
+        "maxWorldGap": 186.32907654235802,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.899999998509884,
+        "states": {
+          "blocked": 21
+        },
+        "variants": {
+          "04": 12,
+          "01": 111,
+          "05": 15,
+          "06": 39,
+          "02": 38,
+          "03": 15
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.24740891467690074,
+      "connections": {
+        "stones": 442,
+        "gates": 26,
+        "gaps": 48,
+        "maxGap": 6.959716237868207,
+        "maxWorldGap": 269.42070421173827,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5.699999995529652,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 213,
+          "06": 61,
+          "02": 102,
+          "05": 27,
+          "03": 24,
+          "04": 15
+        }
+      }
+    },
+    {
+      "seed": 12,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.24390983440073447,
+      "connections": {
+        "stones": 239,
+        "gates": 26,
+        "gaps": 8,
+        "maxGap": 2.9257447618225,
+        "maxWorldGap": 196.75724964330203,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.100000001490116,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "04": 8,
+          "03": 13,
+          "06": 33,
+          "01": 115,
+          "02": 65,
+          "05": 5
+        }
+      }
+    },
+    {
+      "seed": 13,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.24112807360897678,
+      "connections": {
+        "stones": 249,
+        "gates": 26,
+        "gaps": 11,
+        "maxGap": 7.070126139307309,
+        "maxWorldGap": 356.1305704420676,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "01": 120,
+          "02": 61,
+          "04": 11,
+          "03": 17,
+          "06": 31,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 14,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.2574175464750406,
+      "connections": {
+        "stones": 143,
+        "gates": 24,
+        "gaps": 5,
+        "maxGap": 2.2240792516973547,
+        "maxWorldGap": 228.33719247946433,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "06": 31,
+          "01": 69,
+          "02": 17,
+          "04": 9,
+          "05": 7,
+          "03": 10
+        }
+      }
+    },
+    {
+      "seed": 15,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.24580786706494262,
+      "connections": {
+        "stones": 222,
+        "gates": 26,
+        "gaps": 9,
+        "maxGap": 2.955359236083975,
+        "maxWorldGap": 219.09840609353532,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 4,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "04": 15,
+          "01": 107,
+          "02": 42,
+          "06": 35,
+          "05": 8,
+          "03": 15
+        }
+      }
+    },
+    {
+      "seed": 16,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.72,
+      "minZoom": 0.26010012968977636,
+      "connections": {
+        "stones": 368,
+        "gates": 28,
+        "gaps": 23,
+        "maxGap": 4.624750383227624,
+        "maxWorldGap": 215.42515378917756,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 10,
+        "states": {
+          "blocked": 25
+        },
+        "variants": {
+          "06": 58,
+          "02": 95,
+          "01": 177,
+          "03": 19,
+          "04": 10,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 17,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 15,
+      "edges": 20,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.242392632746608,
+      "connections": {
+        "stones": 309,
+        "gates": 28,
+        "gaps": 14,
+        "maxGap": 5.403766453803261,
+        "maxWorldGap": 326.50744076022653,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 8.5,
+        "states": {
+          "blocked": 20
+        },
+        "variants": {
+          "02": 79,
+          "01": 149,
+          "03": 16,
+          "05": 9,
+          "06": 42,
+          "04": 14
+        }
+      }
+    },
+    {
+      "seed": 18,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.25752669887511126,
+      "connections": {
+        "stones": 154,
+        "gates": 24,
+        "gaps": 8,
+        "maxGap": 2.0022531896444997,
+        "maxWorldGap": 192.47068072684831,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.1999999955296516,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "02": 32,
+          "01": 75,
+          "06": 27,
+          "05": 7,
+          "03": 7,
+          "04": 6
+        }
+      }
+    },
+    {
+      "seed": 19,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.24503465916499198,
+      "connections": {
+        "stones": 303,
+        "gates": 30,
+        "gaps": 22,
+        "maxGap": 7.1366777743615035,
+        "maxWorldGap": 337.1457813470583,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3.399999998509884,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "02": 72,
+          "01": 146,
+          "06": 49,
+          "03": 18,
+          "04": 12,
+          "05": 6
+        }
+      }
+    },
+    {
+      "seed": 47281,
+      "width": 1920,
+      "height": 1080,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.2425798748474473,
+      "connections": {
+        "stones": 317,
+        "gates": 30,
+        "gaps": 15,
+        "maxGap": 3.343688300717714,
+        "maxWorldGap": 243.4866166328175,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.7000000029802322,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "01": 153,
+          "04": 11,
+          "02": 71,
+          "06": 55,
+          "05": 8,
+          "03": 19
+        }
+      },
+      "reopenedStable": true
+    },
+    {
+      "seed": 1,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.19023278322951306,
+      "connections": {
+        "stones": 523,
+        "gates": 30,
+        "gaps": 66,
+        "maxGap": 7.127622836766003,
+        "maxWorldGap": 356.30450893603177,
+        "empty": 0,
+        "underpasses": 2,
+        "connectionMs": 20.899999998509884,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "05": 21,
+          "01": 252,
+          "03": 23,
+          "06": 82,
+          "02": 111,
+          "04": 34
+        }
+      },
+      "branch": {
+        "step": 3,
+        "accesses": 4,
+        "zoom": 0.20237792354497242,
+        "connections": {
+          "stones": 523,
+          "gates": 30,
+          "gaps": 66,
+          "maxGap": 7.127622836766003,
+          "maxWorldGap": 356.30450893603177,
+          "empty": 0,
+          "underpasses": 2,
+          "connectionMs": 19.299999997019768,
+          "states": {
+            "walked": 2,
+            "discarded": 10,
+            "available": 4,
+            "blocked": 14
+          },
+          "variants": {
+            "05": 21,
+            "01": 252,
+            "03": 23,
+            "06": 82,
+            "02": 111,
+            "04": 34
+          }
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.18884214413444486,
+      "connections": {
+        "stones": 566,
+        "gates": 30,
+        "gaps": 75,
+        "maxGap": 9.362098656003148,
+        "maxWorldGap": 356.58360020870026,
+        "empty": 0,
+        "underpasses": 2,
+        "connectionMs": 14.100000001490116,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 152,
+          "03": 28,
+          "01": 272,
+          "06": 81,
+          "05": 17,
+          "04": 16
+        }
+      },
+      "branch": {
+        "step": 4,
+        "accesses": 4,
+        "zoom": 0.2008047836680881,
+        "connections": {
+          "stones": 566,
+          "gates": 30,
+          "gaps": 75,
+          "maxGap": 9.362098656003148,
+          "maxWorldGap": 356.58360020870026,
+          "empty": 0,
+          "underpasses": 2,
+          "connectionMs": 14.299999997019768,
+          "states": {
+            "walked": 3,
+            "discarded": 10,
+            "available": 4,
+            "blocked": 13
+          },
+          "variants": {
+            "01": 272,
+            "02": 153,
+            "03": 28,
+            "06": 80,
+            "05": 17,
+            "04": 16
+          }
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.19343345862559333,
+      "connections": {
+        "stones": 529,
+        "gates": 30,
+        "gaps": 81,
+        "maxGap": 8.829491354005675,
+        "maxWorldGap": 331.26249866510005,
+        "empty": 0,
+        "underpasses": 1,
+        "connectionMs": 9.5,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 130,
+          "01": 254,
+          "03": 27,
+          "06": 76,
+          "04": 20,
+          "05": 22
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.72,
+      "minZoom": 0.18902775876405614,
+      "connections": {
+        "stones": 549,
+        "gates": 30,
+        "gaps": 84,
+        "maxGap": 9.364751554202002,
+        "maxWorldGap": 355.4595099558311,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5.899999998509884,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 139,
+          "01": 264,
+          "06": 87,
+          "04": 15,
+          "03": 21,
+          "05": 23
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 29,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 21,
+      "originalCrossings": 21,
+      "initialZoom": 0.72,
+      "minZoom": 0.19088657627419578,
+      "connections": {
+        "stones": 553,
+        "gates": 30,
+        "gaps": 35,
+        "maxGap": 8.871766056637789,
+        "maxWorldGap": 332.17353449327544,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 9,
+        "states": {
+          "blocked": 29
+        },
+        "variants": {
+          "02": 163,
+          "01": 266,
+          "05": 13,
+          "04": 26,
+          "06": 60,
+          "03": 25
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.193796201706747,
+      "connections": {
+        "stones": 407,
+        "gates": 26,
+        "gaps": 70,
+        "maxGap": 8.966530132597551,
+        "maxWorldGap": 338.0368586518024,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 4.799999997019768,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 196,
+          "06": 64,
+          "02": 96,
+          "04": 22,
+          "05": 12,
+          "03": 17
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        3,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 6,
+      "originalCrossings": 6,
+      "initialZoom": 0.72,
+      "minZoom": 0.2141738428318717,
+      "connections": {
+        "stones": 286,
+        "gates": 28,
+        "gaps": 19,
+        "maxGap": 3.484995495265945,
+        "maxWorldGap": 213.71581035206063,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "02": 50,
+          "01": 138,
+          "04": 20,
+          "06": 47,
+          "03": 17,
+          "05": 14
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.19081085752362278,
+      "connections": {
+        "stones": 240,
+        "gates": 26,
+        "gaps": 11,
+        "maxGap": 2.5052746923426845,
+        "maxWorldGap": 219.52252622851293,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3.100000001490116,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "01": 116,
+          "06": 33,
+          "04": 10,
+          "03": 19,
+          "02": 53,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 5,
+      "width": 1600,
+      "height": 900,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.21680155513991467,
+      "connections": {
+        "stones": 140,
+        "gates": 24,
+        "gaps": 8,
+        "maxGap": 2.0619866455574307,
+        "maxWorldGap": 175.85860598251438,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.1000000014901161,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "01": 75,
+          "02": 24,
+          "06": 29,
+          "04": 6,
+          "03": 5,
+          "05": 1
+        }
+      }
+    },
+    {
+      "seed": 6,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.72,
+      "minZoom": 0.21840936203516323,
+      "connections": {
+        "stones": 379,
+        "gates": 28,
+        "gaps": 18,
+        "maxGap": 3.4331112992105624,
+        "maxWorldGap": 198.85226497708499,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5.600000001490116,
+        "states": {
+          "blocked": 25
+        },
+        "variants": {
+          "01": 182,
+          "02": 93,
+          "06": 48,
+          "03": 17,
+          "05": 20,
+          "04": 19
+        }
+      }
+    },
+    {
+      "seed": 7,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.18829950000634488,
+      "connections": {
+        "stones": 224,
+        "gates": 26,
+        "gaps": 8,
+        "maxGap": 2.5142940121185617,
+        "maxWorldGap": 233.0377706142031,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.100000001490116,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "06": 29,
+          "02": 58,
+          "01": 108,
+          "05": 10,
+          "03": 8,
+          "04": 11
+        }
+      }
+    },
+    {
+      "seed": 8,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.1881722348927683,
+      "connections": {
+        "stones": 452,
+        "gates": 26,
+        "gaps": 41,
+        "maxGap": 6.719809357886781,
+        "maxWorldGap": 277.12158794088526,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5.100000001490116,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 217,
+          "06": 60,
+          "03": 23,
+          "04": 24,
+          "02": 110,
+          "05": 18
+        }
+      }
+    },
+    {
+      "seed": 9,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 26,
+      "widths": [
+        1,
+        1,
+        4,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 9,
+      "originalCrossings": 9,
+      "initialZoom": 0.72,
+      "minZoom": 0.1920528439001916,
+      "connections": {
+        "stones": 394,
+        "gates": 30,
+        "gaps": 32,
+        "maxGap": 7.115208750371849,
+        "maxWorldGap": 355.33141352986735,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 4.800000004470348,
+        "states": {
+          "blocked": 26
+        },
+        "variants": {
+          "01": 190,
+          "03": 25,
+          "02": 86,
+          "04": 18,
+          "06": 60,
+          "05": 15
+        }
+      }
+    },
+    {
+      "seed": 10,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 21,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        2,
+        2,
+        3,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.21323128260588117,
+      "connections": {
+        "stones": 230,
+        "gates": 28,
+        "gaps": 8,
+        "maxGap": 2.328964865250807,
+        "maxWorldGap": 186.32907654235802,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.6000000014901161,
+        "states": {
+          "blocked": 21
+        },
+        "variants": {
+          "04": 12,
+          "01": 111,
+          "05": 15,
+          "06": 39,
+          "02": 38,
+          "03": 15
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.72,
+      "minZoom": 0.19394720442258845,
+      "connections": {
+        "stones": 442,
+        "gates": 26,
+        "gaps": 48,
+        "maxGap": 6.959716237868207,
+        "maxWorldGap": 269.42070421173827,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 4.600000001490116,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 213,
+          "06": 61,
+          "02": 102,
+          "05": 27,
+          "03": 24,
+          "04": 15
+        }
+      }
+    },
+    {
+      "seed": 12,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.19120422792758657,
+      "connections": {
+        "stones": 239,
+        "gates": 26,
+        "gaps": 8,
+        "maxGap": 2.9257447618225,
+        "maxWorldGap": 196.75724964330203,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "04": 8,
+          "03": 13,
+          "06": 33,
+          "01": 115,
+          "02": 65,
+          "05": 5
+        }
+      }
+    },
+    {
+      "seed": 13,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.18902356790715708,
+      "connections": {
+        "stones": 249,
+        "gates": 26,
+        "gaps": 11,
+        "maxGap": 7.070126139307309,
+        "maxWorldGap": 356.1305704420676,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "01": 120,
+          "02": 61,
+          "04": 11,
+          "03": 17,
+          "06": 31,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 14,
+      "width": 1600,
+      "height": 900,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.21220700044210264,
+      "connections": {
+        "stones": 143,
+        "gates": 24,
+        "gaps": 5,
+        "maxGap": 2.2240792516973547,
+        "maxWorldGap": 228.33719247946433,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "06": 31,
+          "01": 69,
+          "02": 17,
+          "04": 9,
+          "05": 7,
+          "03": 10
+        }
+      }
+    },
+    {
+      "seed": 15,
+      "width": 1600,
+      "height": 900,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.19269212148068132,
+      "connections": {
+        "stones": 222,
+        "gates": 26,
+        "gaps": 9,
+        "maxGap": 2.955359236083975,
+        "maxWorldGap": 219.09840609353532,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.3999999985098839,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "04": 15,
+          "01": 107,
+          "02": 42,
+          "06": 35,
+          "05": 8,
+          "03": 15
+        }
+      }
+    },
+    {
+      "seed": 16,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.72,
+      "minZoom": 0.21441843841605052,
+      "connections": {
+        "stones": 368,
+        "gates": 28,
+        "gaps": 23,
+        "maxGap": 4.624750383227624,
+        "maxWorldGap": 215.42515378917756,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3.2999999970197678,
+        "states": {
+          "blocked": 25
+        },
+        "variants": {
+          "06": 58,
+          "02": 95,
+          "01": 177,
+          "03": 19,
+          "04": 10,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 17,
+      "width": 1600,
+      "height": 900,
+      "nodes": 15,
+      "edges": 20,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.1900148729694298,
+      "connections": {
+        "stones": 309,
+        "gates": 28,
+        "gaps": 14,
+        "maxGap": 5.403766453803261,
+        "maxWorldGap": 326.50744076022653,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.6999999955296516,
+        "states": {
+          "blocked": 20
+        },
+        "variants": {
+          "02": 79,
+          "01": 149,
+          "03": 16,
+          "05": 9,
+          "06": 42,
+          "04": 14
+        }
+      }
+    },
+    {
+      "seed": 18,
+      "width": 1600,
+      "height": 900,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.72,
+      "minZoom": 0.21229698227794574,
+      "connections": {
+        "stones": 154,
+        "gates": 24,
+        "gaps": 8,
+        "maxGap": 2.0022531896444997,
+        "maxWorldGap": 192.47068072684831,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.399999998509884,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "02": 32,
+          "01": 75,
+          "06": 27,
+          "05": 7,
+          "03": 7,
+          "04": 6
+        }
+      }
+    },
+    {
+      "seed": 19,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.19208599331901532,
+      "connections": {
+        "stones": 303,
+        "gates": 30,
+        "gaps": 22,
+        "maxGap": 7.1366777743615035,
+        "maxWorldGap": 337.1457813470583,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 4,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "02": 72,
+          "01": 146,
+          "06": 49,
+          "03": 18,
+          "04": 12,
+          "05": 6
+        }
+      }
+    },
+    {
+      "seed": 47281,
+      "width": 1600,
+      "height": 900,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.72,
+      "minZoom": 0.19016165459229661,
+      "connections": {
+        "stones": 317,
+        "gates": 30,
+        "gaps": 15,
+        "maxGap": 3.343688300717714,
+        "maxWorldGap": 243.4866166328175,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3.100000001490116,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "01": 153,
+          "04": 11,
+          "02": 71,
+          "06": 55,
+          "05": 8,
+          "03": 19
+        }
+      },
+      "reopenedStable": true
+    },
+    {
+      "seed": 1,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1377949563056044,
+      "connections": {
+        "stones": 523,
+        "gates": 30,
+        "gaps": 66,
+        "maxGap": 7.127622836766003,
+        "maxWorldGap": 356.30450893603177,
+        "empty": 0,
+        "underpasses": 2,
+        "connectionMs": 15,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "05": 21,
+          "01": 252,
+          "03": 23,
+          "06": 82,
+          "02": 111,
+          "04": 34
+        }
+      },
+      "branch": {
+        "step": 3,
+        "accesses": 4,
+        "zoom": 0.14659227846366302,
+        "connections": {
+          "stones": 523,
+          "gates": 30,
+          "gaps": 66,
+          "maxGap": 7.127622836766003,
+          "maxWorldGap": 356.30450893603177,
+          "empty": 0,
+          "underpasses": 2,
+          "connectionMs": 12.100000001490116,
+          "states": {
+            "walked": 2,
+            "discarded": 10,
+            "available": 4,
+            "blocked": 14
+          },
+          "variants": {
+            "05": 21,
+            "01": 252,
+            "03": 23,
+            "06": 82,
+            "02": 111,
+            "04": 34
+          }
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13678764804838042,
+      "connections": {
+        "stones": 566,
+        "gates": 30,
+        "gaps": 75,
+        "maxGap": 9.362098656003148,
+        "maxWorldGap": 356.58360020870026,
+        "empty": 0,
+        "underpasses": 2,
+        "connectionMs": 13,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 152,
+          "03": 28,
+          "01": 272,
+          "06": 81,
+          "05": 17,
+          "04": 16
+        }
+      },
+      "branch": {
+        "step": 4,
+        "accesses": 4,
+        "zoom": 0.1454527759188448,
+        "connections": {
+          "stones": 566,
+          "gates": 30,
+          "gaps": 75,
+          "maxGap": 9.362098656003148,
+          "maxWorldGap": 356.58360020870026,
+          "empty": 0,
+          "underpasses": 2,
+          "connectionMs": 11.5,
+          "states": {
+            "walked": 3,
+            "discarded": 10,
+            "available": 4,
+            "blocked": 13
+          },
+          "variants": {
+            "01": 272,
+            "02": 153,
+            "03": 28,
+            "06": 80,
+            "05": 17,
+            "04": 16
+          }
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1401133628329336,
+      "connections": {
+        "stones": 529,
+        "gates": 30,
+        "gaps": 81,
+        "maxGap": 8.829491354005675,
+        "maxWorldGap": 331.26249866510005,
+        "empty": 0,
+        "underpasses": 1,
+        "connectionMs": 9,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 130,
+          "01": 254,
+          "03": 27,
+          "06": 76,
+          "04": 20,
+          "05": 22
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 30,
+      "widths": [
+        1,
+        1,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "crossings": 24,
+      "originalCrossings": 24,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1369220978490024,
+      "connections": {
+        "stones": 549,
+        "gates": 30,
+        "gaps": 84,
+        "maxGap": 9.364751554202002,
+        "maxWorldGap": 355.4595099558311,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5.9000000059604645,
+        "states": {
+          "blocked": 30
+        },
+        "variants": {
+          "02": 139,
+          "01": 264,
+          "06": 87,
+          "04": 15,
+          "03": 21,
+          "05": 23
+        }
+      }
+    },
+    {
+      "seed": 45,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 29,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 21,
+      "originalCrossings": 21,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13826853074685239,
+      "connections": {
+        "stones": 553,
+        "gates": 30,
+        "gaps": 35,
+        "maxGap": 8.871766056637789,
+        "maxWorldGap": 332.17353449327544,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 7.399999998509884,
+        "states": {
+          "blocked": 29
+        },
+        "variants": {
+          "02": 163,
+          "01": 266,
+          "05": 13,
+          "04": 26,
+          "06": 60,
+          "03": 25
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.14037611547824094,
+      "connections": {
+        "stones": 407,
+        "gates": 26,
+        "gaps": 70,
+        "maxGap": 8.966530132597551,
+        "maxWorldGap": 338.0368586518024,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 7,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 196,
+          "06": 64,
+          "02": 96,
+          "04": 22,
+          "05": 12,
+          "03": 17
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        3,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 6,
+      "originalCrossings": 6,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.16854426246822393,
+      "connections": {
+        "stones": 286,
+        "gates": 28,
+        "gaps": 19,
+        "maxGap": 3.484995495265945,
+        "maxWorldGap": 213.71581035206063,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.899999998509884,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "02": 50,
+          "01": 138,
+          "04": 20,
+          "06": 47,
+          "03": 17,
+          "05": 14
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13821368393365022,
+      "connections": {
+        "stones": 240,
+        "gates": 26,
+        "gaps": 11,
+        "maxGap": 2.5052746923426845,
+        "maxWorldGap": 219.52252622851293,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3.0999999940395355,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "01": 116,
+          "06": 33,
+          "04": 10,
+          "03": 19,
+          "02": 53,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 5,
+      "width": 1280,
+      "height": 720,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.17061214259346147,
+      "connections": {
+        "stones": 140,
+        "gates": 24,
+        "gaps": 8,
+        "maxGap": 2.0619866455574307,
+        "maxWorldGap": 175.85860598251438,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.2999999970197678,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "01": 75,
+          "02": 24,
+          "06": 29,
+          "04": 6,
+          "03": 5,
+          "05": 1
+        }
+      }
+    },
+    {
+      "seed": 6,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.17187740740716573,
+      "connections": {
+        "stones": 379,
+        "gates": 28,
+        "gaps": 18,
+        "maxGap": 3.4331112992105624,
+        "maxWorldGap": 198.85226497708499,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 4.799999997019768,
+        "states": {
+          "blocked": 25
+        },
+        "variants": {
+          "01": 182,
+          "02": 93,
+          "06": 48,
+          "03": 17,
+          "05": 20,
+          "04": 19
+        }
+      }
+    },
+    {
+      "seed": 7,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13639458423124215,
+      "connections": {
+        "stones": 224,
+        "gates": 26,
+        "gaps": 8,
+        "maxGap": 2.5142940121185617,
+        "maxWorldGap": 233.0377706142031,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5.5,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "06": 29,
+          "02": 58,
+          "01": 108,
+          "05": 10,
+          "03": 8,
+          "04": 11
+        }
+      }
+    },
+    {
+      "seed": 8,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1363023998534141,
+      "connections": {
+        "stones": 452,
+        "gates": 26,
+        "gaps": 41,
+        "maxGap": 6.719809357886781,
+        "maxWorldGap": 277.12158794088526,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5.399999998509884,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 217,
+          "06": 60,
+          "03": 23,
+          "04": 24,
+          "02": 110,
+          "05": 18
+        }
+      }
+    },
+    {
+      "seed": 9,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 26,
+      "widths": [
+        1,
+        1,
+        4,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 9,
+      "originalCrossings": 9,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13911331571943433,
+      "connections": {
+        "stones": 394,
+        "gates": 30,
+        "gaps": 32,
+        "maxGap": 7.115208750371849,
+        "maxWorldGap": 355.33141352986735,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5.100000001490116,
+        "states": {
+          "blocked": 26
+        },
+        "variants": {
+          "01": 190,
+          "03": 25,
+          "02": 86,
+          "04": 18,
+          "06": 60,
+          "05": 15
+        }
+      }
+    },
+    {
+      "seed": 10,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 21,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        2,
+        2,
+        3,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.16780251400809024,
+      "connections": {
+        "stones": 230,
+        "gates": 28,
+        "gaps": 8,
+        "maxGap": 2.328964865250807,
+        "maxWorldGap": 186.32907654235802,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.5,
+        "states": {
+          "blocked": 21
+        },
+        "variants": {
+          "04": 12,
+          "01": 111,
+          "05": 15,
+          "06": 39,
+          "02": 38,
+          "03": 15
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 24,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1,
+        1
+      ],
+      "crossings": 18,
+      "originalCrossings": 18,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.14048549416827616,
+      "connections": {
+        "stones": 442,
+        "gates": 26,
+        "gaps": 48,
+        "maxGap": 6.959716237868207,
+        "maxWorldGap": 269.42070421173827,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 5,
+        "states": {
+          "blocked": 24
+        },
+        "variants": {
+          "01": 213,
+          "06": 61,
+          "02": 102,
+          "05": 27,
+          "03": 24,
+          "04": 15
+        }
+      }
+    },
+    {
+      "seed": 12,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13849862145443864,
+      "connections": {
+        "stones": 239,
+        "gates": 26,
+        "gaps": 8,
+        "maxGap": 2.9257447618225,
+        "maxWorldGap": 196.75724964330203,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.899999998509884,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "04": 8,
+          "03": 13,
+          "06": 33,
+          "01": 115,
+          "02": 65,
+          "05": 5
+        }
+      }
+    },
+    {
+      "seed": 13,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13691906220533734,
+      "connections": {
+        "stones": 249,
+        "gates": 26,
+        "gaps": 11,
+        "maxGap": 7.070126139307309,
+        "maxWorldGap": 356.1305704420676,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.8999999985098839,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "01": 120,
+          "02": 61,
+          "04": 11,
+          "03": 17,
+          "06": 31,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 14,
+      "width": 1280,
+      "height": 720,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        3,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.16699645440916466,
+      "connections": {
+        "stones": 143,
+        "gates": 24,
+        "gaps": 5,
+        "maxGap": 2.2240792516973547,
+        "maxWorldGap": 228.33719247946433,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "06": 31,
+          "01": 69,
+          "02": 17,
+          "04": 9,
+          "05": 7,
+          "03": 10
+        }
+      }
+    },
+    {
+      "seed": 15,
+      "width": 1280,
+      "height": 720,
+      "nodes": 14,
+      "edges": 18,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13957637589642,
+      "connections": {
+        "stones": 222,
+        "gates": 26,
+        "gaps": 9,
+        "maxGap": 2.955359236083975,
+        "maxWorldGap": 219.09840609353532,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 1.3999999985098839,
+        "states": {
+          "blocked": 18
+        },
+        "variants": {
+          "04": 15,
+          "01": 107,
+          "02": 42,
+          "06": 35,
+          "05": 8,
+          "03": 15
+        }
+      }
+    },
+    {
+      "seed": 16,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 25,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 12,
+      "originalCrossings": 12,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.16873674714232473,
+      "connections": {
+        "stones": 368,
+        "gates": 28,
+        "gaps": 23,
+        "maxGap": 4.624750383227624,
+        "maxWorldGap": 215.42515378917756,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3.600000001490116,
+        "states": {
+          "blocked": 25
+        },
+        "variants": {
+          "06": 58,
+          "02": 95,
+          "01": 177,
+          "03": 19,
+          "04": 10,
+          "05": 9
+        }
+      }
+    },
+    {
+      "seed": 17,
+      "width": 1280,
+      "height": 720,
+      "nodes": 15,
+      "edges": 20,
+      "widths": [
+        1,
+        1,
+        1,
+        4,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13763711319225158,
+      "connections": {
+        "stones": 309,
+        "gates": 28,
+        "gaps": 14,
+        "maxGap": 5.403766453803261,
+        "maxWorldGap": 326.50744076022653,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3,
+        "states": {
+          "blocked": 20
+        },
+        "variants": {
+          "02": 79,
+          "01": 149,
+          "03": 16,
+          "05": 9,
+          "06": 42,
+          "04": 14
+        }
+      }
+    },
+    {
+      "seed": 18,
+      "width": 1280,
+      "height": 720,
+      "nodes": 13,
+      "edges": 16,
+      "widths": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "crossings": 0,
+      "originalCrossings": 0,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.1670672656807802,
+      "connections": {
+        "stones": 154,
+        "gates": 24,
+        "gaps": 8,
+        "maxGap": 2.0022531896444997,
+        "maxWorldGap": 192.47068072684831,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 0.8999999985098839,
+        "states": {
+          "blocked": 16
+        },
+        "variants": {
+          "02": 32,
+          "01": 75,
+          "06": 27,
+          "05": 7,
+          "03": 7,
+          "04": 6
+        }
+      }
+    },
+    {
+      "seed": 19,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        4,
+        1,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13913732747303867,
+      "connections": {
+        "stones": 303,
+        "gates": 30,
+        "gaps": 22,
+        "maxGap": 7.1366777743615035,
+        "maxWorldGap": 337.1457813470583,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 3.1999999955296516,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "02": 72,
+          "01": 146,
+          "06": 49,
+          "03": 18,
+          "04": 12,
+          "05": 6
+        }
+      }
+    },
+    {
+      "seed": 47281,
+      "width": 1280,
+      "height": 720,
+      "nodes": 16,
+      "edges": 23,
+      "widths": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        1,
+        4,
+        1,
+        1
+      ],
+      "crossings": 3,
+      "originalCrossings": 3,
+      "initialZoom": 0.6872093023255814,
+      "minZoom": 0.13774343433714595,
+      "connections": {
+        "stones": 317,
+        "gates": 30,
+        "gaps": 15,
+        "maxGap": 3.343688300717714,
+        "maxWorldGap": 243.4866166328175,
+        "empty": 0,
+        "underpasses": 0,
+        "connectionMs": 2.399999998509884,
+        "states": {
+          "blocked": 23
+        },
+        "variants": {
+          "01": 153,
+          "04": 11,
+          "02": 71,
+          "06": 55,
+          "05": 8,
+          "03": 19
+        }
+      },
+      "reopenedStable": true
+    }
+  ]
+}

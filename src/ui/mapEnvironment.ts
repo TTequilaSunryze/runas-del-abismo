@@ -2,6 +2,7 @@
 import type { RunState, NodeKind } from '../game/run';
 import { MapCamera, type MapBounds, type MapCameraState, type MapPoint } from './mapCamera';
 import { composeMap, PLATFORM_SPAN, BOSS_SCALE } from './mapComposition';
+import { composeConnections, type Stone, type ConnectionState } from './mapConnections';
 import layout from './mapAssetLayout.json';
 import './mapEnvironment.css';
 
@@ -68,25 +69,46 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
       button.append(label);locations.append(button);
     }
   }
-  // Puentes provisionales: el mismo máster aprobado se repite a escala uniforme.
-  // Limitar su grosor evita que las aristas largas devoren el espacio negativo;
-  // no se introducen todavía variantes, reglas de tramos ni diseño definitivo.
-  const bridgeArt=art('bridges/bridge_master'),entry=point(bridgeArt.anchors.entry!),exit=point(bridgeArt.anchors.exit!);
-  const nativeAngle=Math.atan2(exit.y-entry.y,exit.x-entry.x), nativeLength=Math.hypot(exit.x-entry.x,exit.y-entry.y);
-  for(const [col,rows] of run.links.entries())for(const [i,targets] of rows.entries())for(const j of targets){
-    const a=all[col]?.[i],b=all[col+1]?.[j];if(!a||!b)continue;
-    const dx=b.west.x-a.east.x,dy=b.west.y-a.east.y;
-    const bridge=div('map-bridge');bridge.dataset.edge=`${col}:${i}-${col+1}:${j}`;
-    const distance=Math.hypot(dx,dy),count=Math.max(1,Math.ceil(distance/(nativeLength*.82)));
-    const scale=distance/(nativeLength*count),angle=Math.atan2(dy,dx)-nativeAngle;
-    for(let k=0;k<count;k++){
-      const segment=img('bridges/bridge_master','map-bridge-segment');
-      place(segment,a.east.x+dx*k/count-entry.x,a.east.y+dy*k/count-entry.y,bridgeArt.size[0]!,bridgeArt.size[1]!);
-      segment.style.transformOrigin=`${entry.x}px ${entry.y}px`;
-      segment.style.transform=`rotate(${angle}rad) scale(${scale})`;
-      bridge.append(segment);
+  // Las conexiones son una representación de las aristas existentes, nunca destinos clicables.
+  // Anchuras de Lora Medium 24 px medidas en el navegador (redondeadas hacia arriba).
+  // Si se revela un desconocido, sólo su envolvente textual se ajusta al nombre real.
+  const labelWidth:Record<string,number>={Enemigo:101,'Élite':90,Descanso:110,Comerciante:148,Santuario:112,Tesoro:90,Forja:90,Jefe:90,Desconocido:148,Acontecimiento:181,'Altar histórico':165,'Senda de sangre':186,'Pasaje secreto':163,Jaula:90};
+  const flat=all.flat(),stableWidth=Math.max(...flat.map(n=>n.pos.x+245))-Math.min(...flat.map(n=>n.pos.x-245))+260;
+  const stableHeight=Math.max(...flat.map(n=>n.pos.y+270))-Math.min(...flat.map(n=>n.pos.y-355))+350;
+  const labelScale=Math.max(1,.58/Math.min(1180/stableWidth,440/stableHeight));
+  const connectionStart=performance.now();
+  const planned=composeConnections(all.map(r=>r.map(n=>({...n,labelHalf:Math.ceil((labelWidth[n.button.querySelector('.map-diorama-name')?.textContent??'']??186)*labelScale/2)+12,labelBottom:Math.ceil(230*((n.east.x-n.west.x)/384)+6+51*labelScale+12),available:n.button.matches('.available,.selected,[data-act="node"]'),selectable:n.button.matches('[data-act="node"]'),sealed:n.button.classList.contains('sealed')}))),run.links,run.mapSeed??run.seed0??0,run.step,run.trail);
+  viewport.dataset.connectionMs=String(performance.now()-connectionStart);
+  const appendStone=(container:HTMLElement,s:Stone,state:ConnectionState)=>{
+    const tile=div(`map-stone state-${state}`);place(tile,s.left,s.top,s.width,s.height);
+    tile.dataset.variant=s.variant;tile.dataset.distance=String(s.distance);tile.dataset.centerX=String(s.x);tile.dataset.centerY=String(s.y);
+    tile.style.zIndex=String(Math.round(s.y+10000-(s.underpass?20000:0)));
+    if(s.underpass){tile.classList.add('map-stone-underpass');tile.dataset.underpass='true';}
+    tile.append(img(`bridges/stones/floating_stone_${s.variant}`,'map-stone-art'));
+    if(s.variant==='06')tile.append(img('bridges/stones/floating_stone_06_light','map-stone-light'));
+    container.append(tile);
+  };
+  for(const route of planned.routes){
+    const bridge=div('map-bridge');bridge.dataset.edge=route.id;bridge.dataset.state=route.state;bridge.dataset.start=route.start;bridge.dataset.end=route.end;bridge.dataset.gaps=String(route.gaps);bridge.dataset.length=String(route.length);
+    bridge.setAttribute('aria-hidden','true');for(const s of route.stones)appendStone(bridge,s,route.state);bridges.append(bridge);
+  }
+  for(const gate of planned.gateways){const group=div('map-bridge-gateway');group.dataset.gate=gate.id;group.dataset.edges=gate.edges.join(' ');group.setAttribute('aria-hidden','true');appendStone(group,gate.stone,gate.state);bridges.append(group);}
+  // La consulta de un destino destaca su camino real sin añadir clics ni cambiar
+  // los estados. En un cruce permite seguir una alternativa concreta del grafo.
+  const highlight=(id?:string)=>{
+    const selected=new Set(planned.routes.filter(r=>r.state==='available'&&`${r.col+1}:${r.to}`===id).map(r=>r.id));
+    for(const child of Array.from(bridges.children) as HTMLElement[]){
+      const edges=child.dataset.edge?[child.dataset.edge]:(child.dataset.edges?.split(' ')??[]);
+      const belongs=edges.some(e=>selected.has(e));
+      child.classList.toggle('map-connection-focus',selected.size>0&&belongs);
+      child.classList.toggle('map-connection-quiet',selected.size>0&&!belongs);
     }
-    bridges.append(bridge);
+  };
+  for(const n of all.flat())if(n.button.matches('[data-act="node"]')){
+    n.button.addEventListener('pointerenter',()=>highlight(n.button.dataset.mapIndex));
+    n.button.addEventListener('pointerleave',()=>highlight());
+    n.button.addEventListener('focus',()=>highlight(n.button.dataset.mapIndex));
+    n.button.addEventListener('blur',()=>highlight());
   }
   const nodes=all.flat();
   const bounds:MapBounds={left:Math.min(...nodes.map(n=>n.left))-70,top:Math.min(...nodes.map(n=>n.top))-28,right:Math.max(...nodes.map(n=>n.left+n.width))+70,bottom:Math.max(...nodes.map(n=>n.top+n.height+205))};

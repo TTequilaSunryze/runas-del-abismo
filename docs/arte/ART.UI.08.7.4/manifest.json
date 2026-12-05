@@ -1,0 +1,283 @@
+[
+  {
+    "id": "01",
+    "file": "floating_stone_01.png",
+    "source": "Create_stone_stepping_platform_a…_5c041fbd_2K.jpg",
+    "source_sha256": "57c83b6c4a02dd7a76c54c76bc6cb1d154c7077aec6dc253d063efaa35891614",
+    "sha256": "f31531cdeffc5667ae1dfd4358e77225378e3ac8218ff941b875441ae3457d22",
+    "size": [
+      194,
+      88
+    ],
+    "span": 96,
+    "anchors": {
+      "west": [
+        1.06,
+        26.53
+      ],
+      "east": [
+        193.34,
+        8.54
+      ],
+      "surface_center": [
+        97.2,
+        17.53
+      ]
+    },
+    "crop": [
+      278,
+      683,
+      1748,
+      1353
+    ],
+    "statistics": {
+      "key_rgb": [
+        15,
+        249,
+        3
+      ],
+      "transparent_core_pixels": 3401277,
+      "despill_edge_pixels": 8788,
+      "untouched_green_interior_pixels": 15423,
+      "green_core_remaining": 0,
+      "verified_isolated_holes_source": [],
+      "isolated_hole_pixels": 0
+    },
+    "final_despill": 1
+  },
+  {
+    "id": "02",
+    "file": "floating_stone_02.png",
+    "source": "unnamed.jpg",
+    "source_sha256": "fd37c7499a3910ba06182fea08e73756ff193f22fddd70b46130a8856c8e5377",
+    "sha256": "17b24873ab44d8b7cf1fbba6376b1dffaf6995eee2bb9933076be72503505a48",
+    "size": [
+      154,
+      94
+    ],
+    "span": 76,
+    "anchors": {
+      "west": [
+        0.84,
+        28.82
+      ],
+      "east": [
+        152.88,
+        9.51
+      ],
+      "surface_center": [
+        76.86,
+        19.16
+      ]
+    },
+    "crop": [
+      230,
+      341,
+      779,
+      677
+    ],
+    "statistics": {
+      "key_rgb": [
+        24,
+        233,
+        7
+      ],
+      "transparent_core_pixels": 914714,
+      "despill_edge_pixels": 4340,
+      "untouched_green_interior_pixels": 2528,
+      "green_core_remaining": 0,
+      "verified_isolated_holes_source": [],
+      "isolated_hole_pixels": 0
+    },
+    "final_despill": 1
+  },
+  {
+    "id": "03",
+    "file": "floating_stone_03.png",
+    "source": "Create_pixel_art_floating_stone_e99f6d2a_2K.jpg",
+    "source_sha256": "8da470f4e2290a24738644181534efa5a1ef11d48d4007d33bab39caaa35718d",
+    "sha256": "7d91a59c718f30870dda7b95062436fab000e7c9909839457410416161a08078",
+    "size": [
+      186,
+      116
+    ],
+    "span": 92,
+    "anchors": {
+      "west": [
+        1.01,
+        36.15
+      ],
+      "east": [
+        185.49,
+        18.89
+      ],
+      "surface_center": [
+        93.25,
+        27.52
+      ]
+    },
+    "crop": [
+      278,
+      598,
+      1747,
+      1519
+    ],
+    "statistics": {
+      "key_rgb": [
+        22,
+        247,
+        2
+      ],
+      "transparent_core_pixels": 3336590,
+      "despill_edge_pixels": 11742,
+      "untouched_green_interior_pixels": 19323,
+      "green_core_remaining": 0,
+      "verified_isolated_holes_source": [],
+      "isolated_hole_pixels": 0
+    },
+    "final_despill": 0
+  },
+  {
+    "id": "04",
+    "file": "floating_stone_04.png",
+    "source": "Create_cracked_stone_pixel_platform_5384ebc1_2K.jpg",
+    "source_sha256": "f80fd8fd037cde397dea67f99fd8109db1c82794b12ceb69dcea9151e2b3b1de",
+    "sha256": "a89e0a6ce645dd56f1f1ccec25e44105277320e9d81b67a2642aa96ab4f7dcd4",
+    "size": [
+      193,
+      88
+    ],
+    "span": 96,
+    "anchors": {
+      "west": [
+        0.92,
+        26.57
+      ],
+      "east": [
+        192.47,
+        8.55
+      ],
+      "surface_center": [
+        96.7,
+        17.56
+      ]
+    },
+    "crop": [
+      279,
+      683,
+      1747,
+      1352
+    ],
+    "statistics": {
+      "key_rgb": [
+        21,
+        239,
+        8
+      ],
+      "transparent_core_pixels": 3404272,
+      "despill_edge_pixels": 10830,
+      "untouched_green_interior_pixels": 11614,
+      "green_core_remaining": 0,
+      "verified_isolated_holes_source": [],
+      "isolated_hole_pixels": 0
+    },
+    "final_despill": 1
+  },
+  {
+    "id": "05",
+    "file": "floating_stone_05.png",
+    "source": "Create_vegetation-covered_stone_…_ee2317ea_2K.jpg",
+    "source_sha256": "b496730098e93b9d4c242a36cb435ee6187b3e37e74f595f2fd155758f43f1b0",
+    "sha256": "c89458b35dcf5d1fdc577c7131a98f979824d9cbba7098de038099ebf7cbc572",
+    "size": [
+      197,
+      110
+    ],
+    "span": 96,
+    "anchors": {
+      "west": [
+        4.87,
+        26.68
+      ],
+      "east": [
+        196.47,
+        8.67
+      ],
+      "surface_center": [
+        100.67,
+        17.68
+      ]
+    },
+    "crop": [
+      249,
+      682,
+      1747,
+      1519
+    ],
+    "statistics": {
+      "key_rgb": [
+        19,
+        237,
+        4
+      ],
+      "transparent_core_pixels": 3368409,
+      "despill_edge_pixels": 25004,
+      "untouched_green_interior_pixels": 144735,
+      "green_core_remaining": 0,
+      "verified_isolated_holes_source": [],
+      "isolated_hole_pixels": 0
+    },
+    "final_despill": 34
+  },
+  {
+    "id": "06",
+    "file": "floating_stone_06.png",
+    "source": "Create_pixel_art_stone_platform_688da017_2K.jpg",
+    "source_sha256": "de366808d6f368502f8fb26c1f4a8822dfd8d59accf044970ddfbbbf3b655503",
+    "sha256": "6c488971d55ca2849c39a55fd2e9f18fec891e6b16b282c535c0e649a7024d4e",
+    "size": [
+      194,
+      88
+    ],
+    "span": 96,
+    "anchors": {
+      "west": [
+        1.06,
+        26.57
+      ],
+      "east": [
+        193.47,
+        8.55
+      ],
+      "surface_center": [
+        97.26,
+        17.56
+      ]
+    },
+    "crop": [
+      278,
+      683,
+      1747,
+      1352
+    ],
+    "statistics": {
+      "key_rgb": [
+        18,
+        239,
+        6
+      ],
+      "transparent_core_pixels": 3402686,
+      "despill_edge_pixels": 11654,
+      "untouched_green_interior_pixels": 27535,
+      "green_core_remaining": 0,
+      "verified_isolated_holes_source": [],
+      "isolated_hole_pixels": 0
+    },
+    "final_despill": 0,
+    "light_mask": {
+      "file": "floating_stone_06_light.png",
+      "sha256": "081b9f824d8b06c897ef47ee434a9c5caea5b80d5062e2a6beaaf84cc5cdd834",
+      "derived_from": "floating_stone_06.png"
+    }
+  }
+]

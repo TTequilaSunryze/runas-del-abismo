@@ -13,8 +13,23 @@
 .map-layer-atmosphere-front { background: radial-gradient(ellipse at center,transparent 58%,rgba(10,8,17,.15) 100%); }
 .map-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; overflow: visible; }
 .map-world .map-env-layer { position: absolute; inset: auto; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
-.map-bridge, .map-bridge-segment, .map-current-ring { position: absolute; image-rendering: pixelated; pointer-events: none; }
-.map-bridge { left: 0; top: 0; width: 0; height: 0; overflow: visible; }
+.map-bridge, .map-bridge-gateway, .map-current-ring, .map-stone { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.map-bridge, .map-bridge-gateway { left: 0; top: 0; width: 0; height: 0; overflow: visible; }
+.map-world .map-layer-shadows { z-index: 0; }
+.map-world .map-layer-bridges { z-index: 1; }
+.map-world .map-layer-locations { z-index: 2; }
+.map-world .map-layer-lighting { z-index: 3; }
+.map-stone-art, .map-stone-light { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; pointer-events: none; }
+.map-stone-light { opacity: 0; }
+.map-stone.state-available .map-stone-light { opacity: .92; }
+.map-stone.state-walked .map-stone-art { filter: brightness(.91) saturate(.88); }
+.map-stone.state-walked .map-stone-light { opacity: .36; }
+.map-stone.state-blocked .map-stone-art { filter: brightness(.78) saturate(.77); }
+.map-stone.state-discarded .map-stone-art { filter: brightness(.59) saturate(.40); opacity: .86; }
+.map-connection-quiet .map-stone.state-available .map-stone-art { filter: brightness(.78); }
+.map-connection-quiet .map-stone.state-available .map-stone-light { opacity: .28; }
+.map-connection-focus .map-stone.state-available .map-stone-art { filter: brightness(1.09); }
+.map-stone-underpass { opacity: .76; }
 .map-diorama-shadow { position: absolute; image-rendering: pixelated; pointer-events: none; filter: brightness(0); opacity: .23; }
 #app .map-environment button.map-diorama { position: absolute; display: block; padding: 0; border: 0; border-image: none; border-radius: 0; background: transparent; box-shadow: none; transform: none; filter: none; opacity: 1; cursor: default; overflow: visible; font-family: MapLora, serif; color: #f0dfc0; transition: none; pointer-events: auto; }
 #app .map-environment button.map-diorama[data-act] { cursor: pointer; }
