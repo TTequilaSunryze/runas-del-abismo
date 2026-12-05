@@ -1,0 +1,1752 @@
+{
+  "phase": "ART.UI.08.7.1",
+  "source_folder": "C:\\Users\\rodri\\Downloads\\Mapa",
+  "status": "review",
+  "platform_surface_width_px": 384,
+  "assets": [
+    {
+      "id": "backgrounds/catacombs",
+      "source": "Pixel_art_underground_gothic_cat…_d9bad87f.jpg",
+      "archived_source": "ART.UI.08_RAW/Pixel_art_underground_gothic_cat…_d9bad87f.jpg",
+      "source_sha256": "0662a364fb312fe986e2fc003063c56a4476dacc51cf37e2d9f32a167a2ac430",
+      "source_size": [
+        1376,
+        768
+      ],
+      "source_bytes": 685783,
+      "method": "opaque",
+      "crop_xyxy": [
+        0,
+        0,
+        1376,
+        768
+      ],
+      "native_path": "map/backgrounds/catacombs.png",
+      "native_size": [
+        1376,
+        768
+      ],
+      "native_bytes": 1395771,
+      "game_path": "map/backgrounds/catacombs.png",
+      "game_size": [
+        1376,
+        768
+      ],
+      "game_bytes": 1395771,
+      "uniform_scale": 1,
+      "anchors_source": {},
+      "anchors_native": {},
+      "anchors_game": {},
+      "alpha": {}
+    },
+    {
+      "id": "dioramas/platform_master",
+      "source": "Floating_stone_platform_game_asset_e4c4781e.jpg",
+      "archived_source": "ART.UI.08_RAW/Floating_stone_platform_game_asset_e4c4781e.jpg",
+      "source_sha256": "ad20173d79c82bce2149f624eb993b18135db197262cd761fbe283d5078d2ead",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 516962,
+      "method": "green",
+      "crop_xyxy": [
+        118,
+        172,
+        906,
+        829
+      ],
+      "native_path": "native/dioramas/platform_master.png",
+      "native_size": [
+        788,
+        657
+      ],
+      "native_bytes": 620091,
+      "game_path": "map/dioramas/platform_master.png",
+      "game_size": [
+        398,
+        332
+      ],
+      "game_bytes": 201820,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "west": [
+          132,
+          390
+        ],
+        "east": [
+          892,
+          390
+        ],
+        "surface_center": [
+          512.0,
+          390.0
+        ],
+        "front": [
+          512,
+          541
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          14.0,
+          218.0
+        ],
+        "east": [
+          774.0,
+          218.0
+        ],
+        "surface_center": [
+          394.0,
+          218.0
+        ],
+        "front": [
+          394.0,
+          369.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          7.07,
+          110.16
+        ],
+        "east": [
+          390.93,
+          110.16
+        ],
+        "surface_center": [
+          199.0,
+          110.16
+        ],
+        "front": [
+          199.0,
+          186.47
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          19,
+          240,
+          8
+        ],
+        "transparent_core_pixels": 679329,
+        "despill_edge_pixels": 5897,
+        "untouched_green_interior_pixels": 14697,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.86
+    },
+    {
+      "id": "dioramas/combat",
+      "source": "Create_dark_fantasy_combat_arena_2d349549.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_dark_fantasy_combat_arena_2d349549.jpg",
+      "source_sha256": "3d9f4c0d629596b1618c598af972c0ee76a5af905dbfc2736bfdb1a73f0a6d2c",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 687716,
+      "method": "green",
+      "crop_xyxy": [
+        118,
+        34,
+        906,
+        979
+      ],
+      "native_path": "native/dioramas/combat.png",
+      "native_size": [
+        788,
+        945
+      ],
+      "native_bytes": 892311,
+      "game_path": "map/dioramas/combat.png",
+      "game_size": [
+        399,
+        479
+      ],
+      "game_bytes": 291355,
+      "uniform_scale": 0.5065963060686016,
+      "anchors_source": {
+        "west": [
+          132,
+          543
+        ],
+        "east": [
+          890,
+          543
+        ],
+        "surface_center": [
+          511.0,
+          543.0
+        ],
+        "front": [
+          512,
+          692
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          14.0,
+          509.0
+        ],
+        "east": [
+          772.0,
+          509.0
+        ],
+        "surface_center": [
+          393.0,
+          509.0
+        ],
+        "front": [
+          394.0,
+          658.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          7.09,
+          258.0
+        ],
+        "east": [
+          390.9,
+          258.0
+        ],
+        "surface_center": [
+          198.99,
+          258.0
+        ],
+        "front": [
+          199.5,
+          333.53
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          23,
+          231,
+          9
+        ],
+        "transparent_core_pixels": 543218,
+        "despill_edge_pixels": 16660,
+        "untouched_green_interior_pixels": 8176,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [
+          [
+            672,
+            263,
+            682,
+            278
+          ],
+          [
+            562,
+            135,
+            574,
+            150
+          ]
+        ],
+        "isolated_hole_pixels": 41,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.81
+    },
+    {
+      "id": "dioramas/elite",
+      "source": "Create_elite_combat_encounter_di…_344e2abe.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_elite_combat_encounter_di…_344e2abe.jpg",
+      "source_sha256": "5d90bbd0d7b6eb77a15d2fc89fa555ef55118d714c0a43c81c19db308dd695b3",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 696135,
+      "method": "green",
+      "crop_xyxy": [
+        118,
+        34,
+        906,
+        979
+      ],
+      "native_path": "native/dioramas/elite.png",
+      "native_size": [
+        788,
+        945
+      ],
+      "native_bytes": 912324,
+      "game_path": "map/dioramas/elite.png",
+      "game_size": [
+        399,
+        479
+      ],
+      "game_bytes": 298334,
+      "uniform_scale": 0.5065963060686016,
+      "anchors_source": {
+        "west": [
+          132,
+          543
+        ],
+        "east": [
+          890,
+          543
+        ],
+        "surface_center": [
+          511.0,
+          543.0
+        ],
+        "front": [
+          512,
+          692
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          14.0,
+          509.0
+        ],
+        "east": [
+          772.0,
+          509.0
+        ],
+        "surface_center": [
+          393.0,
+          509.0
+        ],
+        "front": [
+          394.0,
+          658.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          7.09,
+          258.0
+        ],
+        "east": [
+          390.9,
+          258.0
+        ],
+        "surface_center": [
+          198.99,
+          258.0
+        ],
+        "front": [
+          199.5,
+          333.53
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          28,
+          229,
+          10
+        ],
+        "transparent_core_pixels": 532501,
+        "despill_edge_pixels": 16085,
+        "untouched_green_interior_pixels": 9096,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [
+          [
+            672,
+            263,
+            682,
+            278
+          ],
+          [
+            570,
+            319,
+            579,
+            333
+          ],
+          [
+            562,
+            136,
+            573,
+            149
+          ],
+          [
+            400,
+            255,
+            410,
+            264
+          ]
+        ],
+        "isolated_hole_pixels": 66,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.81
+    },
+    {
+      "id": "dioramas/forge",
+      "source": "Create_medieval_blacksmith_forge…_974216cb.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_medieval_blacksmith_forge…_974216cb.jpg",
+      "source_sha256": "f1a79149e01296ea41dc28bc4da5521651eedb60adf5c479623bdb7a49b0fac2",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 707386,
+      "method": "green",
+      "crop_xyxy": [
+        117,
+        22,
+        911,
+        1024
+      ],
+      "native_path": "native/dioramas/forge.png",
+      "native_size": [
+        794,
+        1002
+      ],
+      "native_bytes": 1099438,
+      "game_path": "map/dioramas/forge.png",
+      "game_size": [
+        401,
+        506
+      ],
+      "game_bytes": 351746,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "west": [
+          132,
+          601
+        ],
+        "east": [
+          892,
+          601
+        ],
+        "surface_center": [
+          512.0,
+          601.0
+        ],
+        "front": [
+          512,
+          746
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          15.0,
+          579.0
+        ],
+        "east": [
+          775.0,
+          579.0
+        ],
+        "surface_center": [
+          395.0,
+          579.0
+        ],
+        "front": [
+          395.0,
+          724.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          7.58,
+          292.39
+        ],
+        "east": [
+          391.4,
+          292.39
+        ],
+        "surface_center": [
+          199.49,
+          292.39
+        ],
+        "front": [
+          199.49,
+          365.61
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          17,
+          235,
+          8
+        ],
+        "transparent_core_pixels": 443968,
+        "despill_edge_pixels": 8567,
+        "untouched_green_interior_pixels": 11765,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.82
+    },
+    {
+      "id": "dioramas/sanctuary",
+      "source": "Create_magical_sanctuary_diorama…_a0d6e335.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_magical_sanctuary_diorama…_a0d6e335.jpg",
+      "source_sha256": "7190aa03f9f6f191d49f568dd12d10614c1475cfe56911a63bd24bdff2c46353",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 726501,
+      "method": "green",
+      "crop_xyxy": [
+        118,
+        24,
+        906,
+        1024
+      ],
+      "native_path": "native/dioramas/sanctuary.png",
+      "native_size": [
+        788,
+        1000
+      ],
+      "native_bytes": 1028445,
+      "game_path": "map/dioramas/sanctuary.png",
+      "game_size": [
+        398,
+        505
+      ],
+      "game_bytes": 321028,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "west": [
+          132,
+          602
+        ],
+        "east": [
+          892,
+          602
+        ],
+        "surface_center": [
+          512.0,
+          602.0
+        ],
+        "front": [
+          512,
+          746
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          14.0,
+          578.0
+        ],
+        "east": [
+          774.0,
+          578.0
+        ],
+        "surface_center": [
+          394.0,
+          578.0
+        ],
+        "front": [
+          394.0,
+          722.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          7.07,
+          291.89
+        ],
+        "east": [
+          390.93,
+          291.89
+        ],
+        "surface_center": [
+          199.0,
+          291.89
+        ],
+        "front": [
+          199.0,
+          364.61
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          21,
+          236,
+          10
+        ],
+        "transparent_core_pixels": 524531,
+        "despill_edge_pixels": 13733,
+        "untouched_green_interior_pixels": 60309,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [
+          [
+            619,
+            353,
+            629,
+            368
+          ]
+        ],
+        "isolated_hole_pixels": 64,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.86
+    },
+    {
+      "id": "dioramas/treasure",
+      "source": "Create_ancient_treasure_chamber_…_e41cc3b8.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_ancient_treasure_chamber_…_e41cc3b8.jpg",
+      "source_sha256": "71a40a5864d63834bc35afe23ce5028ed13a8925cb85e5c6e83074b5abda7db9",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 707271,
+      "method": "green",
+      "crop_xyxy": [
+        118,
+        60,
+        906,
+        1024
+      ],
+      "native_path": "native/dioramas/treasure.png",
+      "native_size": [
+        788,
+        964
+      ],
+      "native_bytes": 965515,
+      "game_path": "map/dioramas/treasure.png",
+      "game_size": [
+        398,
+        487
+      ],
+      "game_bytes": 304436,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "west": [
+          132,
+          601
+        ],
+        "east": [
+          892,
+          601
+        ],
+        "surface_center": [
+          512.0,
+          601.0
+        ],
+        "front": [
+          512,
+          746
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          14.0,
+          541.0
+        ],
+        "east": [
+          774.0,
+          541.0
+        ],
+        "surface_center": [
+          394.0,
+          541.0
+        ],
+        "front": [
+          394.0,
+          686.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          7.07,
+          273.31
+        ],
+        "east": [
+          390.93,
+          273.31
+        ],
+        "surface_center": [
+          199.0,
+          273.31
+        ],
+        "front": [
+          199.0,
+          346.56
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          23,
+          228,
+          11
+        ],
+        "transparent_core_pixels": 553394,
+        "despill_edge_pixels": 12487,
+        "untouched_green_interior_pixels": 12175,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [
+          [
+            641,
+            160,
+            652,
+            173
+          ],
+          [
+            720,
+            247,
+            730,
+            257
+          ]
+        ],
+        "isolated_hole_pixels": 31,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.86
+    },
+    {
+      "id": "dioramas/merchant",
+      "source": "Create_merchant_shop_diorama_3cdc24b0.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_merchant_shop_diorama_3cdc24b0.jpg",
+      "source_sha256": "fceefe22d809245aabeac00a5b7d6cc131e8dfea0f88d3e3f43a8c2884a19395",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 771994,
+      "method": "green",
+      "crop_xyxy": [
+        118,
+        19,
+        908,
+        1024
+      ],
+      "native_path": "native/dioramas/merchant.png",
+      "native_size": [
+        790,
+        1005
+      ],
+      "native_bytes": 1092906,
+      "game_path": "map/dioramas/merchant.png",
+      "game_size": [
+        399,
+        508
+      ],
+      "game_bytes": 343586,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "west": [
+          132,
+          602
+        ],
+        "east": [
+          892,
+          602
+        ],
+        "surface_center": [
+          512.0,
+          602.0
+        ],
+        "front": [
+          512,
+          746
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          14.0,
+          583.0
+        ],
+        "east": [
+          774.0,
+          583.0
+        ],
+        "surface_center": [
+          394.0,
+          583.0
+        ],
+        "front": [
+          394.0,
+          727.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          7.07,
+          294.69
+        ],
+        "east": [
+          390.92,
+          294.69
+        ],
+        "surface_center": [
+          198.99,
+          294.69
+        ],
+        "front": [
+          198.99,
+          367.48
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          20,
+          226,
+          7
+        ],
+        "transparent_core_pixels": 470571,
+        "despill_edge_pixels": 10175,
+        "untouched_green_interior_pixels": 9791,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.85
+    },
+    {
+      "id": "dioramas/rest",
+      "source": "Miniature_adventurer_campsite_pi…_90d88c4a.jpg",
+      "archived_source": "ART.UI.08_RAW/Miniature_adventurer_campsite_pi…_90d88c4a.jpg",
+      "source_sha256": "cc7f809e3b9b88ccb70c03deb4319227815ddbcadc47b25c3ee2cd6105ffa890",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 815036,
+      "method": "green",
+      "crop_xyxy": [
+        52,
+        60,
+        962,
+        1024
+      ],
+      "native_path": "native/dioramas/rest.png",
+      "native_size": [
+        910,
+        964
+      ],
+      "native_bytes": 1102139,
+      "game_path": "map/dioramas/rest.png",
+      "game_size": [
+        398,
+        422
+      ],
+      "game_bytes": 269016,
+      "uniform_scale": 0.4378563283922463,
+      "anchors_source": {
+        "west": [
+          71,
+          503
+        ],
+        "east": [
+          948,
+          503
+        ],
+        "surface_center": [
+          509.5,
+          503.0
+        ],
+        "front": [
+          510,
+          751
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          19.0,
+          443.0
+        ],
+        "east": [
+          896.0,
+          443.0
+        ],
+        "surface_center": [
+          457.5,
+          443.0
+        ],
+        "front": [
+          458.0,
+          691.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          8.31,
+          193.93
+        ],
+        "east": [
+          391.88,
+          193.93
+        ],
+        "surface_center": [
+          200.09,
+          193.93
+        ],
+        "front": [
+          200.31,
+          302.49
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          21,
+          228,
+          6
+        ],
+        "transparent_core_pixels": 462975,
+        "despill_edge_pixels": 8399,
+        "untouched_green_interior_pixels": 16685,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.57
+    },
+    {
+      "id": "dioramas/unknown",
+      "source": "Create_dark_fantasy_gateway_diorama_61c92c62.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_dark_fantasy_gateway_diorama_61c92c62.jpg",
+      "source_sha256": "fe82809e5e2b93a90749023e737700d065d2a7c9a9d3bab246851f475d7784a8",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 726216,
+      "method": "green",
+      "crop_xyxy": [
+        118,
+        24,
+        906,
+        1024
+      ],
+      "native_path": "native/dioramas/unknown.png",
+      "native_size": [
+        788,
+        1000
+      ],
+      "native_bytes": 956307,
+      "game_path": "map/dioramas/unknown.png",
+      "game_size": [
+        398,
+        505
+      ],
+      "game_bytes": 305421,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "west": [
+          132,
+          601
+        ],
+        "east": [
+          892,
+          601
+        ],
+        "surface_center": [
+          512.0,
+          601.0
+        ],
+        "front": [
+          512,
+          746
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          14.0,
+          577.0
+        ],
+        "east": [
+          774.0,
+          577.0
+        ],
+        "surface_center": [
+          394.0,
+          577.0
+        ],
+        "front": [
+          394.0,
+          722.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          7.07,
+          291.38
+        ],
+        "east": [
+          390.93,
+          291.38
+        ],
+        "surface_center": [
+          199.0,
+          291.38
+        ],
+        "front": [
+          199.0,
+          364.61
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          26,
+          227,
+          9
+        ],
+        "transparent_core_pixels": 529663,
+        "despill_edge_pixels": 11837,
+        "untouched_green_interior_pixels": 2699,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [
+          [
+            731,
+            330,
+            740,
+            341
+          ]
+        ],
+        "isolated_hole_pixels": 10,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.86
+    },
+    {
+      "id": "dioramas/event",
+      "source": "Creating_fantasy_archive_diorama_05087fc7.jpg",
+      "archived_source": "ART.UI.08_RAW/Creating_fantasy_archive_diorama_05087fc7.jpg",
+      "source_sha256": "c7f4b626864504df92ef2884c42fa4589fe6592c6332668d3c7a35d8746d903b",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 831678,
+      "method": "green",
+      "crop_xyxy": [
+        106,
+        66,
+        918,
+        1024
+      ],
+      "native_path": "native/dioramas/event.png",
+      "native_size": [
+        812,
+        958
+      ],
+      "native_bytes": 1112965,
+      "game_path": "map/dioramas/event.png",
+      "game_size": [
+        410,
+        484
+      ],
+      "game_bytes": 349727,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "west": [
+          132,
+          603
+        ],
+        "east": [
+          892,
+          603
+        ],
+        "surface_center": [
+          512.0,
+          603.0
+        ],
+        "front": [
+          512,
+          746
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          26.0,
+          537.0
+        ],
+        "east": [
+          786.0,
+          537.0
+        ],
+        "surface_center": [
+          406.0,
+          537.0
+        ],
+        "front": [
+          406.0,
+          680.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          13.13,
+          271.3
+        ],
+        "east": [
+          396.87,
+          271.3
+        ],
+        "surface_center": [
+          205.0,
+          271.3
+        ],
+        "front": [
+          205.0,
+          343.55
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          21,
+          225,
+          7
+        ],
+        "transparent_core_pixels": 483186,
+        "despill_edge_pixels": 10213,
+        "untouched_green_interior_pixels": 18674,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.74
+    },
+    {
+      "id": "dioramas/boss",
+      "source": "Gothic_boss_entrance_diorama_00de15bb.jpg",
+      "archived_source": "ART.UI.08_RAW/Gothic_boss_entrance_diorama_00de15bb.jpg",
+      "source_sha256": "ceed5d5d82db4b03c97f86a60862f7f0ca38d58fd4d7a79565e2027524077ee6",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 871272,
+      "method": "green",
+      "crop_xyxy": [
+        114,
+        9,
+        906,
+        1024
+      ],
+      "native_path": "native/dioramas/boss.png",
+      "native_size": [
+        792,
+        1015
+      ],
+      "native_bytes": 1059755,
+      "game_path": "map/dioramas/boss.png",
+      "game_size": [
+        400,
+        513
+      ],
+      "game_bytes": 337413,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "west": [
+          132,
+          601
+        ],
+        "east": [
+          892,
+          601
+        ],
+        "surface_center": [
+          512.0,
+          601.0
+        ],
+        "front": [
+          512,
+          746
+        ]
+      },
+      "anchors_native": {
+        "west": [
+          18.0,
+          592.0
+        ],
+        "east": [
+          778.0,
+          592.0
+        ],
+        "surface_center": [
+          398.0,
+          592.0
+        ],
+        "front": [
+          398.0,
+          737.0
+        ]
+      },
+      "anchors_game": {
+        "west": [
+          9.09,
+          299.21
+        ],
+        "east": [
+          392.93,
+          299.21
+        ],
+        "surface_center": [
+          201.01,
+          299.21
+        ],
+        "front": [
+          201.01,
+          372.49
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          25,
+          218,
+          8
+        ],
+        "transparent_core_pixels": 492408,
+        "despill_edge_pixels": 12679,
+        "untouched_green_interior_pixels": 6080,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "normalized_surface_width": 383.84
+    },
+    {
+      "id": "bridges/bridge_master",
+      "source": "Modular_stone_bridge_pixel_art_773c0674.jpg",
+      "archived_source": "ART.UI.08_RAW/Modular_stone_bridge_pixel_art_773c0674.jpg",
+      "source_sha256": "cac4bc0321dcf9ab53d123f1b4e44d2f3e2ebcf350c52f7d68e07310d242fa25",
+      "source_size": [
+        1264,
+        848
+      ],
+      "source_bytes": 457288,
+      "method": "green",
+      "crop_xyxy": [
+        70,
+        308,
+        1190,
+        511
+      ],
+      "native_path": "native/bridges/bridge_master.png",
+      "native_size": [
+        1120,
+        203
+      ],
+      "native_bytes": 306424,
+      "game_path": "map/bridges/bridge_master.png",
+      "game_size": [
+        566,
+        103
+      ],
+      "game_bytes": 98428,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "entry": [
+          112,
+          365
+        ],
+        "exit": [
+          1150,
+          350
+        ],
+        "connector_center": [
+          631.0,
+          357.5
+        ]
+      },
+      "anchors_native": {
+        "entry": [
+          42.0,
+          57.0
+        ],
+        "exit": [
+          1080.0,
+          42.0
+        ],
+        "connector_center": [
+          561.0,
+          49.5
+        ]
+      },
+      "anchors_game": {
+        "entry": [
+          21.23,
+          28.92
+        ],
+        "exit": [
+          545.79,
+          21.31
+        ],
+        "connector_center": [
+          283.51,
+          25.12
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          22,
+          237,
+          11
+        ],
+        "transparent_core_pixels": 877194,
+        "despill_edge_pixels": 6064,
+        "untouched_green_interior_pixels": 3509,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      }
+    },
+    {
+      "id": "bridges/bridge_connector",
+      "source": "Design_modular_stone_bridge_conn…_f5ad3bdb.jpg",
+      "archived_source": "ART.UI.08_RAW/Design_modular_stone_bridge_conn…_f5ad3bdb.jpg",
+      "source_sha256": "0635d3c22020dc75556dce72227d32fe8de5f673b5941288a8d9fd3cea62bd2d",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 448898,
+      "method": "green",
+      "crop_xyxy": [
+        87,
+        377,
+        842,
+        680
+      ],
+      "native_path": "native/bridges/bridge_connector.png",
+      "native_size": [
+        755,
+        303
+      ],
+      "native_bytes": 284671,
+      "game_path": "map/bridges/bridge_connector.png",
+      "game_size": [
+        381,
+        153
+      ],
+      "game_bytes": 90628,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "entry": [
+          128,
+          515
+        ],
+        "exit": [
+          819,
+          495
+        ],
+        "connector_center": [
+          473.5,
+          505.0
+        ]
+      },
+      "anchors_native": {
+        "entry": [
+          41.0,
+          138.0
+        ],
+        "exit": [
+          732.0,
+          118.0
+        ],
+        "connector_center": [
+          386.5,
+          128.0
+        ]
+      },
+      "anchors_game": {
+        "entry": [
+          20.69,
+          69.68
+        ],
+        "exit": [
+          369.39,
+          59.58
+        ],
+        "connector_center": [
+          195.04,
+          64.63
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          39,
+          207,
+          8
+        ],
+        "transparent_core_pixels": 885393,
+        "despill_edge_pixels": 4808,
+        "untouched_green_interior_pixels": 4856,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      }
+    },
+    {
+      "id": "bridges/bridge_damaged",
+      "source": "Creating_deteriorated_stone_brid…_1a355341.jpg",
+      "archived_source": "ART.UI.08_RAW/Creating_deteriorated_stone_brid…_1a355341.jpg",
+      "source_sha256": "44991fa1a21f4ca204c97a0b748ba3bd71ab7a5c2cbe42bfc2d2bd0db0988b7f",
+      "source_size": [
+        1264,
+        848
+      ],
+      "source_bytes": 499001,
+      "method": "green",
+      "crop_xyxy": [
+        70,
+        308,
+        1190,
+        517
+      ],
+      "native_path": "native/bridges/bridge_damaged.png",
+      "native_size": [
+        1120,
+        209
+      ],
+      "native_bytes": 341253,
+      "game_path": "map/bridges/bridge_damaged.png",
+      "game_size": [
+        566,
+        106
+      ],
+      "game_bytes": 108407,
+      "uniform_scale": 0.5052631578947369,
+      "anchors_source": {
+        "entry": [
+          112,
+          365
+        ],
+        "exit": [
+          1150,
+          350
+        ],
+        "connector_center": [
+          631.0,
+          357.5
+        ]
+      },
+      "anchors_native": {
+        "entry": [
+          42.0,
+          57.0
+        ],
+        "exit": [
+          1080.0,
+          42.0
+        ],
+        "connector_center": [
+          561.0,
+          49.5
+        ]
+      },
+      "anchors_game": {
+        "entry": [
+          21.23,
+          28.91
+        ],
+        "exit": [
+          545.79,
+          21.3
+        ],
+        "connector_center": [
+          283.51,
+          25.11
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          20,
+          232,
+          14
+        ],
+        "transparent_core_pixels": 876851,
+        "despill_edge_pixels": 6717,
+        "untouched_green_interior_pixels": 11849,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [
+          [
+            1125,
+            465,
+            1136,
+            479
+          ]
+        ],
+        "isolated_hole_pixels": 25,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      }
+    },
+    {
+      "id": "effects/runic_lighting",
+      "source": "Create_magical_runic_illuminatio…_de53574b.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_magical_runic_illuminatio…_de53574b.jpg",
+      "source_sha256": "4a2b49529e45ef19117217c67cf232cec080415ccbdd4e71a8127c16cf45b7c8",
+      "source_size": [
+        1264,
+        848
+      ],
+      "source_bytes": 476544,
+      "method": "green",
+      "crop_xyxy": [
+        65,
+        329,
+        1207,
+        498
+      ],
+      "native_path": "native/effects/runic_lighting.png",
+      "native_size": [
+        1142,
+        169
+      ],
+      "native_bytes": 228471,
+      "game_path": "map/effects/runic_lighting.png",
+      "game_size": [
+        384,
+        57
+      ],
+      "game_bytes": 33945,
+      "uniform_scale": 0.3362521891418564,
+      "anchors_source": {
+        "center": [
+          636.0,
+          413.5
+        ]
+      },
+      "anchors_native": {
+        "center": [
+          571.0,
+          84.5
+        ]
+      },
+      "anchors_game": {
+        "center": [
+          192.0,
+          28.5
+        ]
+      },
+      "alpha": {
+        "key_rgb": [
+          20,
+          237,
+          10
+        ],
+        "transparent_core_pixels": 988670,
+        "despill_edge_pixels": 13833,
+        "untouched_green_interior_pixels": 38565,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 1,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      }
+    },
+    {
+      "id": "effects/selection_ring",
+      "source": "Create_magical_selection_ring_ov…_6a705d54.jpg",
+      "archived_source": "ART.UI.08_RAW/Create_magical_selection_ring_ov…_6a705d54.jpg",
+      "source_sha256": "27ba41c491539192d2c4f01d069bd355c99d52de366c9427374dbe407412d2d7",
+      "source_size": [
+        1024,
+        1024
+      ],
+      "source_bytes": 390480,
+      "method": "black",
+      "crop_xyxy": [
+        96,
+        253,
+        927,
+        744
+      ],
+      "native_path": "native/effects/selection_ring.png",
+      "native_size": [
+        831,
+        491
+      ],
+      "native_bytes": 322895,
+      "game_path": "map/effects/selection_ring.png",
+      "game_size": [
+        384,
+        227
+      ],
+      "game_bytes": 78753,
+      "uniform_scale": 0.4620938628158845,
+      "anchors_source": {
+        "center": [
+          511.5,
+          498.5
+        ]
+      },
+      "anchors_native": {
+        "center": [
+          415.5,
+          245.5
+        ]
+      },
+      "anchors_game": {
+        "center": [
+          192.0,
+          113.5
+        ]
+      },
+      "alpha": {
+        "black_noise_threshold": 7,
+        "glow_pixels": 126064
+      }
+    },
+    {
+      "id": "ui/ornamental_divider",
+      "source": "Design_dark_fantasy_title_divider_c5e9e9f4.jpg",
+      "archived_source": "ART.UI.08_RAW/Design_dark_fantasy_title_divider_c5e9e9f4.jpg",
+      "source_sha256": "4cdfa488fcb8c0a849802e851b16a2e015769e89eb1c6fb251bbca332b6aa324",
+      "source_size": [
+        1584,
+        672
+      ],
+      "source_bytes": 338642,
+      "method": "green",
+      "crop_xyxy": [
+        81,
+        282,
+        1502,
+        391
+      ],
+      "native_path": "native/ui/ornamental_divider.png",
+      "native_size": [
+        1421,
+        109
+      ],
+      "native_bytes": 86943,
+      "game_path": "map/ui/ornamental_divider.png",
+      "game_size": [
+        710,
+        54
+      ],
+      "game_bytes": 25335,
+      "uniform_scale": 0.5,
+      "anchors_source": {},
+      "anchors_native": {},
+      "anchors_game": {},
+      "alpha": {
+        "key_rgb": [
+          65,
+          169,
+          57
+        ],
+        "transparent_core_pixels": 1029667,
+        "despill_edge_pixels": 4515,
+        "untouched_green_interior_pixels": 0,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      }
+    },
+    {
+      "id": "ui/context_panel",
+      "source": "Design_dark_fantasy_UI_frame_4d87837e.jpg",
+      "archived_source": "ART.UI.08_RAW/Design_dark_fantasy_UI_frame_4d87837e.jpg",
+      "source_sha256": "76c5901ad5ed8244a97843baf0ca3a1c85432b53e404ebcd21077d86b3ee2a19",
+      "source_size": [
+        1264,
+        848
+      ],
+      "source_bytes": 533941,
+      "method": "green",
+      "crop_xyxy": [
+        76,
+        75,
+        1188,
+        776
+      ],
+      "native_path": "native/ui/context_panel.png",
+      "native_size": [
+        1112,
+        701
+      ],
+      "native_bytes": 918138,
+      "game_path": "map/ui/context_panel.png",
+      "game_size": [
+        556,
+        350
+      ],
+      "game_bytes": 275962,
+      "uniform_scale": 0.5,
+      "anchors_source": {},
+      "anchors_native": {},
+      "anchors_game": {},
+      "alpha": {
+        "key_rgb": [
+          29,
+          181,
+          23
+        ],
+        "transparent_core_pixels": 339088,
+        "despill_edge_pixels": 8451,
+        "untouched_green_interior_pixels": 0,
+        "green_core_remaining": 0,
+        "verified_isolated_holes_source": [],
+        "isolated_hole_pixels": 0,
+        "post_key_despill_pixels": 0,
+        "optimized_despill_pixels": 0,
+        "native_key_residual": 0,
+        "game_key_residual": 0
+      },
+      "nine_slice_native": {
+        "top": 96,
+        "right": 96,
+        "bottom": 96,
+        "left": 96
+      },
+      "nine_slice_game": {
+        "top": 48,
+        "right": 48,
+        "bottom": 48,
+        "left": 48
+      },
+      "center_alpha": 255
+    }
+  ]
+}

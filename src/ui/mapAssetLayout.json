@@ -1,0 +1,371 @@
+{
+  "backgrounds/catacombs": {
+    "size": [
+      1376,
+      768
+    ],
+    "anchors": {}
+  },
+  "dioramas/platform_master": {
+    "size": [
+      398,
+      332
+    ],
+    "anchors": {
+      "west": [
+        7.07,
+        110.16
+      ],
+      "east": [
+        390.93,
+        110.16
+      ],
+      "surface_center": [
+        199.0,
+        110.16
+      ],
+      "front": [
+        199.0,
+        186.47
+      ]
+    }
+  },
+  "dioramas/combat": {
+    "size": [
+      399,
+      479
+    ],
+    "anchors": {
+      "west": [
+        7.09,
+        258.0
+      ],
+      "east": [
+        390.9,
+        258.0
+      ],
+      "surface_center": [
+        198.99,
+        258.0
+      ],
+      "front": [
+        199.5,
+        333.53
+      ]
+    }
+  },
+  "dioramas/elite": {
+    "size": [
+      399,
+      479
+    ],
+    "anchors": {
+      "west": [
+        7.09,
+        258.0
+      ],
+      "east": [
+        390.9,
+        258.0
+      ],
+      "surface_center": [
+        198.99,
+        258.0
+      ],
+      "front": [
+        199.5,
+        333.53
+      ]
+    }
+  },
+  "dioramas/forge": {
+    "size": [
+      401,
+      506
+    ],
+    "anchors": {
+      "west": [
+        7.58,
+        292.39
+      ],
+      "east": [
+        391.4,
+        292.39
+      ],
+      "surface_center": [
+        199.49,
+        292.39
+      ],
+      "front": [
+        199.49,
+        365.61
+      ]
+    }
+  },
+  "dioramas/sanctuary": {
+    "size": [
+      398,
+      505
+    ],
+    "anchors": {
+      "west": [
+        7.07,
+        291.89
+      ],
+      "east": [
+        390.93,
+        291.89
+      ],
+      "surface_center": [
+        199.0,
+        291.89
+      ],
+      "front": [
+        199.0,
+        364.61
+      ]
+    }
+  },
+  "dioramas/treasure": {
+    "size": [
+      398,
+      487
+    ],
+    "anchors": {
+      "west": [
+        7.07,
+        273.31
+      ],
+      "east": [
+        390.93,
+        273.31
+      ],
+      "surface_center": [
+        199.0,
+        273.31
+      ],
+      "front": [
+        199.0,
+        346.56
+      ]
+    }
+  },
+  "dioramas/merchant": {
+    "size": [
+      399,
+      508
+    ],
+    "anchors": {
+      "west": [
+        7.07,
+        294.69
+      ],
+      "east": [
+        390.92,
+        294.69
+      ],
+      "surface_center": [
+        198.99,
+        294.69
+      ],
+      "front": [
+        198.99,
+        367.48
+      ]
+    }
+  },
+  "dioramas/rest": {
+    "size": [
+      398,
+      422
+    ],
+    "anchors": {
+      "west": [
+        8.31,
+        193.93
+      ],
+      "east": [
+        391.88,
+        193.93
+      ],
+      "surface_center": [
+        200.09,
+        193.93
+      ],
+      "front": [
+        200.31,
+        302.49
+      ]
+    }
+  },
+  "dioramas/unknown": {
+    "size": [
+      398,
+      505
+    ],
+    "anchors": {
+      "west": [
+        7.07,
+        291.38
+      ],
+      "east": [
+        390.93,
+        291.38
+      ],
+      "surface_center": [
+        199.0,
+        291.38
+      ],
+      "front": [
+        199.0,
+        364.61
+      ]
+    }
+  },
+  "dioramas/event": {
+    "size": [
+      410,
+      484
+    ],
+    "anchors": {
+      "west": [
+        13.13,
+        271.3
+      ],
+      "east": [
+        396.87,
+        271.3
+      ],
+      "surface_center": [
+        205.0,
+        271.3
+      ],
+      "front": [
+        205.0,
+        343.55
+      ]
+    }
+  },
+  "dioramas/boss": {
+    "size": [
+      400,
+      513
+    ],
+    "anchors": {
+      "west": [
+        9.09,
+        299.21
+      ],
+      "east": [
+        392.93,
+        299.21
+      ],
+      "surface_center": [
+        201.01,
+        299.21
+      ],
+      "front": [
+        201.01,
+        372.49
+      ]
+    }
+  },
+  "bridges/bridge_master": {
+    "size": [
+      566,
+      103
+    ],
+    "anchors": {
+      "entry": [
+        21.23,
+        28.92
+      ],
+      "exit": [
+        545.79,
+        21.31
+      ],
+      "connector_center": [
+        283.51,
+        25.12
+      ]
+    }
+  },
+  "bridges/bridge_connector": {
+    "size": [
+      381,
+      153
+    ],
+    "anchors": {
+      "entry": [
+        20.69,
+        69.68
+      ],
+      "exit": [
+        369.39,
+        59.58
+      ],
+      "connector_center": [
+        195.04,
+        64.63
+      ]
+    }
+  },
+  "bridges/bridge_damaged": {
+    "size": [
+      566,
+      106
+    ],
+    "anchors": {
+      "entry": [
+        21.23,
+        28.91
+      ],
+      "exit": [
+        545.79,
+        21.3
+      ],
+      "connector_center": [
+        283.51,
+        25.11
+      ]
+    }
+  },
+  "effects/runic_lighting": {
+    "size": [
+      384,
+      57
+    ],
+    "anchors": {
+      "center": [
+        192.0,
+        28.5
+      ]
+    }
+  },
+  "effects/selection_ring": {
+    "size": [
+      384,
+      227
+    ],
+    "anchors": {
+      "center": [
+        192.0,
+        113.5
+      ]
+    }
+  },
+  "ui/ornamental_divider": {
+    "size": [
+      710,
+      54
+    ],
+    "anchors": {}
+  },
+  "ui/context_panel": {
+    "size": [
+      556,
+      350
+    ],
+    "anchors": {}
+  }
+}

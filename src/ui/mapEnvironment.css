@@ -1,0 +1,48 @@
+@font-face {
+  font-family: MapLora;
+  src: url('/ui/fonts/lora-500-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+#app .cols > .main.ambient-map-host { position: relative; height: 100%; padding: 0; overflow: hidden; display: block; }
+.map-environment { position: absolute; inset: 0; overflow: hidden; background: #15121c; touch-action: none; user-select: none; cursor: grab; outline: none; }
+.map-environment.is-dragging, .map-environment.is-dragging .map-diorama { cursor: grabbing !important; }
+.map-env-layer { position: absolute; inset: 0; pointer-events: none; }
+.map-landscape { width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: pixelated; display: block; }
+.map-layer-atmosphere-back { background: linear-gradient(180deg,rgba(18,13,28,.12),transparent 30%,transparent 75%,rgba(16,12,23,.16)); }
+.map-layer-atmosphere-front { background: radial-gradient(ellipse at center,transparent 58%,rgba(10,8,17,.15) 100%); }
+.map-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; overflow: visible; }
+.map-world .map-env-layer { position: absolute; inset: auto; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
+.map-bridge, .map-current-ring { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.map-diorama-shadow { position: absolute; image-rendering: pixelated; pointer-events: none; filter: brightness(0); opacity: .16; }
+#app .map-environment button.map-diorama { position: absolute; display: block; padding: 0; border: 0; border-image: none; border-radius: 0; background: transparent; box-shadow: none; transform: none; filter: none; opacity: 1; cursor: default; overflow: visible; font-family: MapLora, serif; color: #f0dfc0; transition: none; pointer-events: auto; }
+#app .map-environment button.map-diorama[data-act] { cursor: pointer; }
+.map-diorama-image { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; pointer-events: none; }
+.map-diorama-caption { position: absolute; top: 100%; left: 50%; transform: translateX(-50%) scale(var(--map-caption-scale,1)); transform-origin: center top; width: max-content; max-width: 380px; display: flex; flex-direction: column; align-items: center; font: 500 24px/1.15 MapLora, serif; color: #f0dfc0; text-align: center; text-shadow: 1px 2px #100d15, -1px -1px #100d15, 0 0 6px #100d15; pointer-events: none; }
+.map-diorama-caption .map-state { font-size: 19px; color: #c5b8ab; }
+.map-diorama.available .map-state, .map-diorama.current .map-state { color: #86e9db; }
+#app .map-diorama[data-act]:hover .map-diorama-image { filter: brightness(1.13); }
+#app .map-diorama:focus-visible { outline: none; }
+#app .map-diorama:focus-visible .map-diorama-caption { outline: 2px solid #d6af79; outline-offset: 4px; }
+.map-diorama .map-voters { left: 50%; transform: translateX(-50%); top: 0; }
+.map-fixed-ui { position: absolute; inset: 0; z-index: 5; pointer-events: none; font-family: MapLora, serif; color: #f0dfc0; }
+.map-fixed-top { position: absolute; top: 14px; left: 20px; right: 66px; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.map-fixed-title { text-shadow: 0 2px 4px #09070c, 1px 1px #09070c; }
+#app .map-fixed-title h2 { font: 500 clamp(20px, 2vw, 32px)/1.2 MapLora, serif; color: #e6c691; margin: 0 0 5px; }
+#app .map-fixed-title .map-instruction { font: 500 14px/1.4 MapLora, serif; color: #e8dbbd; margin: 0; text-align: left; }
+.map-fixed-notices { max-width: min(440px, 44%); max-height: 65vh; overflow: auto; pointer-events: auto; }
+.map-fixed-bottom { position: absolute; bottom: 12px; left: 20px; right: 66px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.map-camera-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: auto; }
+.map-camera-controls { display: flex; align-items: center; gap: 4px; }
+#app .map-fixed-ui .map-camera-controls button, .map-help, .map-notes { border: 0; border-radius: 0; border-image: url('/map/ui/context_panel.png') 48 fill / 12px stretch; background: transparent; color: #e9c99b; padding: 9px 13px; font: 500 13px/1.25 MapLora, serif; box-shadow: none; }
+#app .map-camera-controls button:hover { color: #90e7d8; }
+.map-zoom-value { font-size: 13px; min-width: 40px; text-align: center; text-shadow: 1px 2px #0e0a12; }
+.map-help, .map-notes { max-width: min(420px, 70vw); position: relative; pointer-events: auto; }
+.map-help summary, .map-notes summary { cursor: pointer; }
+.map-help p { margin: 10px 0 0; color: #e6d9c1; }
+.map-fixed-bottom > :not(.map-camera-bar) { pointer-events: auto; }
+@media (max-width: 1350px) {
+  .map-fixed-top, .map-fixed-bottom { left: 12px; right: 55px; }
+  #app .map-fixed-title .map-instruction { font-size: 12px; }
+  #app .map-fixed-ui .map-camera-controls button, .map-help, .map-notes { padding: 7px 10px; font-size: 12px; }
+}

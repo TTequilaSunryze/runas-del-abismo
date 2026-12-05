@@ -22,6 +22,7 @@ import { esc, mine, store, tip, today, ui } from './ctx';
 import { itemIcon, spellIcon, spellTip } from './icons';
 import { gi, NODE_ART } from './gameicons';
 import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, modernRewardKind, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
+import { mountMapEnvironment } from './mapEnvironment';
 import { merchantWindow } from './merchantview';
 import { shopWindow } from './shopview';
 import { runeOfferRow } from './runes';
@@ -683,6 +684,8 @@ export function mapScreen(): void {
   ${run.heroes.length > 1 ? voteRow(run) : ''}
   ${s.isHost && pending ? `<div class="dim sm">${pending} jugador${pending > 1 ? 'es' : ''} aún eligiendo botín: los caminos se desbloquean cuando todos estén listos.</div>` : ''}
   ${pendingRows(run)}`);
+  const mapHost = ui.root.querySelector<HTMLElement>('.cols > .main');
+  if (mapHost) mountMapEnvironment(run, mapHost);
 }
 
 /** Quién ha votado qué camino (con su color) y botón del anfitrión para decidir ya. */
