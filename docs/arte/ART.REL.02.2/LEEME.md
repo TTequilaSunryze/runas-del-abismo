@@ -49,4 +49,4 @@ Pruebas solicitadas: `npx vitest run tests/relics.test.ts tests/core.test.ts tes
 
 Reproducción: `npm run dev -- --port 5194`; `node tools/arte/captura-art-rel-piloto.cjs` con Playwright disponible. La auditoría (`tools/arte/auditar-reliquias.py`) y la preparación (`preparar-reliquias-piloto.py`) son reproducibles; el segundo script sólo crea los 9 ORA candidatos. Guardarlos en Pixelorama antes de ejecutar `verificar-reliquias-piloto.py`, que reexporta y coteja. `RELIC_ZIP` y `PIXELORAMA_EXE` permiten usar instalaciones distintas.
 
-Los 103 restantes, con sus PXO, exportaciones definitivas y validación visual completa, quedan pendientes de la aprobación explícita. No se han modificado mecánicas ni catálogos ajenos.
+El 5 de diciembre de 2026 la dirección artística aprobó explícitamente los nueve pilotos y autorizó los 103 restantes, su integración y publicación. El piloto queda preservado sin modificar sus nueve PXO ni PNG; la continuación se documenta en [ART.REL.02.3](../ART.REL.02.3/LEEME.md).

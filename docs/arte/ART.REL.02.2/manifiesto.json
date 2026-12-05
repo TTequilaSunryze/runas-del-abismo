@@ -14,7 +14,7 @@
       512
     ],
     "quadrantSha256": "cdf282aae459b9f6e1d725dae661d4d7cc2a13b8edd0c19ea206405e13003abc",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         67,
@@ -37,6 +37,20 @@
       "runtime": "public/relics/C01.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 0
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/C01.pxo",
+      "runtime": "public/relics/C01.png",
+      "pxoSha256": "65c469a488db5e62e20a218dca0b1cf99761f4facc63b81038aab385c2ab6a03",
+      "pngSha256": "6635f9efede58dd6fc62c0f780bf628cf9ef529b67e2816448266162e0b0950a",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -54,7 +68,21 @@
       512
     ],
     "quadrantSha256": "ad7fc03a74889af36b214a6eb89be98047a58d90937486f29ba3a5ed41edc3b0",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C02.pxo",
+      "runtime": "public/relics/C02.png",
+      "pxoSha256": "c53bce7422e7f6a6a0bad69e8385711413bbae908e9d22f990880bfd1bc5bb9a",
+      "pngSha256": "7403933334ffac3a7bf11665ec8af3e46e1c55f838d1a35d603c22bd33804070",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C03",
@@ -71,7 +99,21 @@
       1024
     ],
     "quadrantSha256": "6176a6480153876482d1b1a49d0a9b03b6f17cca66051314a623091e83462194",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C03.pxo",
+      "runtime": "public/relics/C03.png",
+      "pxoSha256": "81a571b6a31a9088b90af97258b65b2286e5431d566cd6548318ee9812cfe217",
+      "pngSha256": "8d72ef48117d591e0db1c30d0589ba874afa69518f9c49cd1c4e7bbb5f7caa65",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C04",
@@ -88,7 +130,21 @@
       1024
     ],
     "quadrantSha256": "d31148a92ce186f08109745371804e4e628e2952dd8ad6bee135a79cc2fbcff4",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C04.pxo",
+      "runtime": "public/relics/C04.png",
+      "pxoSha256": "4793ff2c1eed4a5fb33b75c4386d2a45a091999fc64c38846bb56d80ac84bf9e",
+      "pngSha256": "341647bfee61a5c3bb40c1192a9e9f5bafb215a2d751c43c867bae78600ec102",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C05",
@@ -105,7 +161,21 @@
       512
     ],
     "quadrantSha256": "382d5bd6fd5113e1aaf1d2f3467deb0d8197a28d806afedc11d1cbc6ce2e0e07",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C05.pxo",
+      "runtime": "public/relics/C05.png",
+      "pxoSha256": "22a761c7a917f226df98eb3ea2852c9e2146c14258e5270aa3bca0206fa5d45f",
+      "pngSha256": "cf5dc241c5cd21e499786221b0aa7e427097ab30dca61cb6e9d4e455a50973d1",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C06",
@@ -122,7 +192,21 @@
       512
     ],
     "quadrantSha256": "57850ffd31ca4adfb9e8f566327f95d745d2b9ec835f67f23ba2336219252ea5",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C06.pxo",
+      "runtime": "public/relics/C06.png",
+      "pxoSha256": "0fb76c64bbb3f4d813f468e95ae64920e1ec825c1faaa1315966c69f76952312",
+      "pngSha256": "cb1975fdd7c3e508cc3dcf3d8d804e47efa71722bef6456da99694764f55d56c",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C07",
@@ -139,7 +223,21 @@
       1024
     ],
     "quadrantSha256": "df4523dddebfbdd582fce4501b3241e2b4fbfafa44ec30d65a7524f873f33d59",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C07.pxo",
+      "runtime": "public/relics/C07.png",
+      "pxoSha256": "106563f1aafe6e4fa44c27d4933ff6064476bfa23a0b14c759d503971936204f",
+      "pngSha256": "275a109abbb07ca81a936d814b78534203866e753d475f94beb862da6a38e782",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C08",
@@ -156,7 +254,21 @@
       1024
     ],
     "quadrantSha256": "8745ffd47a19f1b4c60903022fb5277443c17209e70dd73c558ff04f10aa5401",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C08.pxo",
+      "runtime": "public/relics/C08.png",
+      "pxoSha256": "a432ee0f51898a9c81e0f661517c856029a84732d9da0f48a11ff5fea74c8cf7",
+      "pngSha256": "6808627410ba3307cb2e3afb0eebec78190e0c731ef809764df7b67f28f360e6",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C09",
@@ -173,7 +285,21 @@
       512
     ],
     "quadrantSha256": "29bff21302e7a3ac3eec415529b130a05875ef86bf3411bdce76c9716eed6030",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C09.pxo",
+      "runtime": "public/relics/C09.png",
+      "pxoSha256": "881bd51068c3eaca1266cda303210874e81e9f3f886c527c34f6d622dd608c0d",
+      "pngSha256": "9903ac319246be82ada97f6c68a89fd906b767996546165bf1c80cecbf9a64c0",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C10",
@@ -190,7 +316,21 @@
       512
     ],
     "quadrantSha256": "c215d4b4d417ea9ec1c79ff898b3b569169dc29f3ab87b954cb50bec313f4709",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C10.pxo",
+      "runtime": "public/relics/C10.png",
+      "pxoSha256": "43eed879e79668219e9a2539710656a8e2af926cb0286cb51b5d6a08924600fb",
+      "pngSha256": "96e4205d389ac9501a1587200dbdc76fb311ba1ffd695923dee04d57d22430a5",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C11",
@@ -207,7 +347,21 @@
       1024
     ],
     "quadrantSha256": "966f3b03514958bde6b3a41e9a07dc584f19ebc12b26524f0145188d551d82c6",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C11.pxo",
+      "runtime": "public/relics/C11.png",
+      "pxoSha256": "4a99dc3c4f6c7faeef845854d958b8c7fe836a6ff978bdf7264201e310fb616f",
+      "pngSha256": "b68819424b0c717192aa65ac5098348438a3967d8de59e42749d6cf5ef8d17e3",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C12",
@@ -224,7 +378,21 @@
       1024
     ],
     "quadrantSha256": "9d9e7792ac249450204ba3fc3d027dbe708ed5103937acfa2606735598730910",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C12.pxo",
+      "runtime": "public/relics/C12.png",
+      "pxoSha256": "584cbffc909a1dc6eb54fbabf3e3495ad7892c320eceab3d719be35966ebe4af",
+      "pngSha256": "7b1c649233f087bb647df4d42feeceb4375288eee2fe0f0d0fc7efdb64398c8d",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C13",
@@ -241,7 +409,21 @@
       512
     ],
     "quadrantSha256": "05d52d8711142b7dfd3e056b6a930585bd83c424cfc053f0c1f308fd8c880c61",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C13.pxo",
+      "runtime": "public/relics/C13.png",
+      "pxoSha256": "86f375e531a73a18ea305debae98a523575f931cdcbcdaa23dc652668f034891",
+      "pngSha256": "755872a64bc3a1edfaf45732f212734e55486f3bd0886a9f4a215cc004f35995",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C14",
@@ -258,7 +440,21 @@
       512
     ],
     "quadrantSha256": "7f93c17397b365f9f102c700a3da10e9c4ead8f416f9d0844dd36446e59fd882",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C14.pxo",
+      "runtime": "public/relics/C14.png",
+      "pxoSha256": "cff19b8f4b3aade37e64320a03e0f57f7b6d1c33a450d80a49711711125b04a7",
+      "pngSha256": "f2f06a608fc3f0880b8875464bc559baa7b918970e43de7c3bb4114db2d16a3e",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C15",
@@ -275,7 +471,21 @@
       1024
     ],
     "quadrantSha256": "152a301645345981f3bad15c33ada3409e30eb8eff1541d0217bf38b128066a4",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C15.pxo",
+      "runtime": "public/relics/C15.png",
+      "pxoSha256": "bd166a84946639ca0cac1c0a206d2f64dafc0fe6414af0d2ee2ac24072a62568",
+      "pngSha256": "c4ff33293f54bdf38f70697319fc7ff5a568300841f7030db3891133a106f311",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C16",
@@ -292,7 +502,21 @@
       1024
     ],
     "quadrantSha256": "3632a905d6b533ddaa2fb8d645b4dee571ea6a9e0540f8a2d406cc969e6c8e5c",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C16.pxo",
+      "runtime": "public/relics/C16.png",
+      "pxoSha256": "81e5b487a1110057ddafb0f14245a1f85f9c61cdada580e64a7702223ebdf58c",
+      "pngSha256": "81fc77746b3112673c22199de81666f23915eb887da97f295f66003c73f1594f",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C17",
@@ -309,7 +533,21 @@
       512
     ],
     "quadrantSha256": "24b292592d99838d0e61e8fbd9e5c3b129704496096335d6826ff75c445d43b5",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C17.pxo",
+      "runtime": "public/relics/C17.png",
+      "pxoSha256": "bc65d398007af07e04290001354e9829fa3567b804fa899554daac320b184bec",
+      "pngSha256": "2c3e569ae7881eb17fe53c7d1ec14309d24004b1e45b1c2a0e317b8fd57c4ad0",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C18",
@@ -326,7 +564,21 @@
       512
     ],
     "quadrantSha256": "9fce1b893a46848d7a4fe186f44692f19eb7bb3d9dc65bc2b46cb61c3eaa2a2f",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C18.pxo",
+      "runtime": "public/relics/C18.png",
+      "pxoSha256": "34f5f42578a1cdbe51128c7ccb17c9f9272e293b36c206cb10cfc1df40bbead1",
+      "pngSha256": "17cd00b82e4ee63aba4187a66c71e8731c459b87a77e3f8b31ce2bd6281589a9",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C19",
@@ -343,7 +595,21 @@
       1024
     ],
     "quadrantSha256": "7bf4243dd61ab07f8464e0ab7c8921c0ad68241fe828b142bd778372feb2553a",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C19.pxo",
+      "runtime": "public/relics/C19.png",
+      "pxoSha256": "0c16b885d9d2ead205a3c9fec052e9bae1996c0eeea8a9516a6d3b3362fd11d6",
+      "pngSha256": "cbdeee7fd952412d9ce6e67cf728d29177bdcc03996015ba857ce2a4a4cab75d",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C20",
@@ -360,7 +626,7 @@
       1024
     ],
     "quadrantSha256": "f0cacd2222a7186c7b504a37ccdb506b3a289391f0a56c6b224b3e56fcbde3ec",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         138,
@@ -383,6 +649,20 @@
       "runtime": "public/relics/C20.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 0
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/C20.pxo",
+      "runtime": "public/relics/C20.png",
+      "pxoSha256": "bb320925e4b529a361b48e857c7208250fb4c116f526c5dc24c558d7f29845a6",
+      "pngSha256": "4ce265d55f37bc115ca3c2a31d83b0961d197cf28742d625adc8d3c0be42133f",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -400,7 +680,21 @@
       512
     ],
     "quadrantSha256": "3404c115ba27e5abb7c6e62b665aa8e7831c6fa70007420540a13e6a097f35d8",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C21.pxo",
+      "runtime": "public/relics/C21.png",
+      "pxoSha256": "6f29ce7bd8dbc4f37edef2785f8400b09419a66af1fa2e5cc280c6d24f4b4260",
+      "pngSha256": "37fded0f5400401060c0f7da1f70c8514e03a082c4c6ca2f074044adc4874986",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C22",
@@ -417,7 +711,21 @@
       512
     ],
     "quadrantSha256": "f78cbe4ece1177b49f9e918f08139553ee022686a388461b4ab21177534a0730",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C22.pxo",
+      "runtime": "public/relics/C22.png",
+      "pxoSha256": "5ada2c79298e0cd4b3cfed6a42bf3c275d737214dfc4cf1de146ba55197c1564",
+      "pngSha256": "1ff53023d8756dd38d1047f9ca524960a0f57b7e47d8c0bc3f4dea4724dca23a",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C23",
@@ -434,7 +742,21 @@
       1024
     ],
     "quadrantSha256": "4cfe9f410db1a64cfe67ab481a58eededd695678e32a612979edaa5c3b915b13",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C23.pxo",
+      "runtime": "public/relics/C23.png",
+      "pxoSha256": "2d294456e4ee758e9bd6a17e82bff8420fc441867a69e2cc3b6f3878d1b142de",
+      "pngSha256": "31c320778f88e7a59f437eb4759726176fb9b24110ea862629a4efd419fe0425",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C24",
@@ -451,7 +773,21 @@
       1024
     ],
     "quadrantSha256": "c416567028aea4dc404ecb977195363c0b7cce2afb3c680ccac76ca9800c7369",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C24.pxo",
+      "runtime": "public/relics/C24.png",
+      "pxoSha256": "4cea6be2f452be5d64aca70b269005544121960876e9d5ce8f775def676d76be",
+      "pngSha256": "b949c28b9009b31eb3c499bdb3a81649f193570a65fbf769748fbbcec821c9ed",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C25",
@@ -468,7 +804,21 @@
       512
     ],
     "quadrantSha256": "fee3f600b8c9dfa85aeb9f46fc0f6f4587ba6ad983ff28754dad5d4d0e71d369",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C25.pxo",
+      "runtime": "public/relics/C25.png",
+      "pxoSha256": "7e616efd124785c41c3bba9e2b0d15434e5dc2736177b8d86f83ce80802bc8ac",
+      "pngSha256": "77fce7f0a3f4823c68951685f2ed79c321278762104f61b14dd25d0010632fb2",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C26",
@@ -485,7 +835,21 @@
       512
     ],
     "quadrantSha256": "731840737e3ed02ae3c02fb3863020267ce2d234787d724bc8b0e0d5dbe545dc",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C26.pxo",
+      "runtime": "public/relics/C26.png",
+      "pxoSha256": "d73ff54153287cb3ef52431caaa9bc37d1c1c6a811d29d23a14c6d1b20decc24",
+      "pngSha256": "c233ab858ebd2880012db85b2c56df55bec5a0a7f8b459bdb4dd1f242befe600",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C27",
@@ -502,7 +866,21 @@
       1024
     ],
     "quadrantSha256": "99ff96d352e40eefaebb5a03b734ab924b2dfc700537693f12936463b2454e88",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C27.pxo",
+      "runtime": "public/relics/C27.png",
+      "pxoSha256": "c4a1e92d762596e53e41e74701e7f3463fad52bd9ce7ad753bd26e94023bd04a",
+      "pngSha256": "a29136fb903a23c6a01bdd87872bd8e99a1085b6e05b640d29be9a47e277915a",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C28",
@@ -519,7 +897,21 @@
       1024
     ],
     "quadrantSha256": "bb493c2c1667f7bad2789c3afc3c7217fabdc9e41d96ec4e49f51d44412b964e",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C28.pxo",
+      "runtime": "public/relics/C28.png",
+      "pxoSha256": "94f1d058d3ecbaa49591fa1733fe9464493eab57ffd2a0b6195340b95c73b8c3",
+      "pngSha256": "a0737f0ff8989c7041289e1d6666bf3c594370484a6596a2733abb84be100778",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C29",
@@ -536,7 +928,21 @@
       512
     ],
     "quadrantSha256": "817c609bc2614c9bce6d882f98ab83554f1d7512eda50c307dfd12fe394dfeaa",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C29.pxo",
+      "runtime": "public/relics/C29.png",
+      "pxoSha256": "fa38bf248ec9310a36251cd3af3245a942eb2beb3d40bb31577bb03f47cb7fa9",
+      "pngSha256": "777085b702b9200d5f1e0d6b423fb83907d6a420f4638335abda34ad9a3ba1be",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C30",
@@ -553,7 +959,21 @@
       512
     ],
     "quadrantSha256": "133d8816b2bc5ca930f8274d29af4889c35b016e8c1fd06bb448d7249fa06264",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C30.pxo",
+      "runtime": "public/relics/C30.png",
+      "pxoSha256": "7fe713ff49c8d0102721c90cd753e2a4a0a1748bb6a54f27291220a24a88ee5c",
+      "pngSha256": "685799f32800df6851dc1dd4d6fb3efd3924f74e6363ea80032be9754adb34db",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C31",
@@ -570,7 +990,21 @@
       1024
     ],
     "quadrantSha256": "e7bfb64efa1d28a1b784a1d6461daffb070b190454c78817bddd84a505333531",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C31.pxo",
+      "runtime": "public/relics/C31.png",
+      "pxoSha256": "505c56509bd280be962d04a68639210f0d2446d082fe19e6793db1701b9e561a",
+      "pngSha256": "6047015d487bc178a4a930e196d924336134ba6bb322ff7a77386dd3b8a9a314",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C32",
@@ -587,7 +1021,21 @@
       1024
     ],
     "quadrantSha256": "4383fa0745ed1d8dca14a8cb15b0691ce24cae081228b8fdc024a7e26c7c026d",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C32.pxo",
+      "runtime": "public/relics/C32.png",
+      "pxoSha256": "f59bbe8fcb68d4526dded1fc4e05900da7b03cb648d07309a2c3c5c6879ec8ce",
+      "pngSha256": "5888d9e96670984e76b022bdf338386d70546eb90d7fbc4f2489abf6a60c0b71",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C33",
@@ -604,7 +1052,21 @@
       512
     ],
     "quadrantSha256": "31356c67cbb662a254a383de48ca44235481be45b3255063c2bfefe1df2f4d51",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C33.pxo",
+      "runtime": "public/relics/C33.png",
+      "pxoSha256": "65fe68f94af50eadf106a02ede469e92c51c11f73bfbcc85c8547349385f113b",
+      "pngSha256": "00b1d3ed7638ffddade6ab8b4a266ac8a891575fa936370e3f0daf0d18b26527",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C34",
@@ -621,7 +1083,21 @@
       512
     ],
     "quadrantSha256": "1ff820a30543111df70385838373e10000dbd0fbe6baf674ec69700034ccdc0d",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C34.pxo",
+      "runtime": "public/relics/C34.png",
+      "pxoSha256": "36071db801231de371376a4ba29d51495cc03fe6f39b3b9d0f275c1894c55f11",
+      "pngSha256": "5786877659322ca4ab889b7060bd1bacaa83d062148405de8adb47fb437550ca",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C35",
@@ -638,7 +1114,7 @@
       1024
     ],
     "quadrantSha256": "4fd38bc76e69b06e231386c06767f0868117900753c4a6620a909a00396ca459",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         148,
@@ -661,6 +1137,20 @@
       "runtime": "public/relics/C35.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 0
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/C35.pxo",
+      "runtime": "public/relics/C35.png",
+      "pxoSha256": "b7f7d46b69f57065c3b143657f792e92921e0cc37fc6df83c8cfc3048d04d274",
+      "pngSha256": "ee5ccca0415bf3e5dca7ee70aa80af0f3241e6eccc952b7a30b9e54220f644b7",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -678,7 +1168,21 @@
       1024
     ],
     "quadrantSha256": "35df77c236f1a9bee4e7718182ebd5bbe1271470a53366dde41af102ae677336",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C36.pxo",
+      "runtime": "public/relics/C36.png",
+      "pxoSha256": "879576f3a5a9ebe4fc7b842016f8f9047d249b4c31eb81f768419fb778f6b11e",
+      "pngSha256": "79e8d334b52bdc6cf8d57740c44ccc168311f9bd91d0858d31ef5be3919e852e",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C37",
@@ -695,7 +1199,21 @@
       512
     ],
     "quadrantSha256": "01f0658677576961e7d230f769804554b477f4c43af7203e62f9e6443d17feda",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C37.pxo",
+      "runtime": "public/relics/C37.png",
+      "pxoSha256": "ff9413e5fe86da15e82f3453ec6b6533f1e05f4dd7451851bab16cb25214b2d9",
+      "pngSha256": "28daa21a77030fa9ff38e99c433e20f30bcea0f3389a5a8e936e836b78baf916",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C38",
@@ -712,7 +1230,21 @@
       512
     ],
     "quadrantSha256": "e0eb178b86bf7c36c64eb439f5d811257cfdea05ff8508abb20d7381371fa0fa",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C38.pxo",
+      "runtime": "public/relics/C38.png",
+      "pxoSha256": "36379f5c8862eb1d485e78f35cea7e9294ea6e777f07680859b60b67503c087d",
+      "pngSha256": "0901c682d6d5cb2f200d64f782616e8abede003560f4f9e83b36426a99442a78",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C39",
@@ -729,7 +1261,21 @@
       1024
     ],
     "quadrantSha256": "e4b447ad535e2711c42760f177f948566da533373835b17e2aaa749bc1c574bd",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C39.pxo",
+      "runtime": "public/relics/C39.png",
+      "pxoSha256": "2565158f13c20199e3bad2ff6eef030a32014a02322589fe268227df0081fcd3",
+      "pngSha256": "1e26e7db7560fe4e2e120c9257275e80b984621e649f4f9c62ff60454e62878f",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C40",
@@ -746,7 +1292,21 @@
       1024
     ],
     "quadrantSha256": "b15a48826396370c1881ab76b966ab89e412df679a413208eec15835f6c92b25",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C40.pxo",
+      "runtime": "public/relics/C40.png",
+      "pxoSha256": "e439e8ef0759507f6e8fb0dcf7dfa7aca62778b2242a722de45a69e60bcb0636",
+      "pngSha256": "8b94c162ea1eff0d2de0ba6b18cd0845f7bcbd1729a44f8e97748e18e6a56fee",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C41",
@@ -763,7 +1323,21 @@
       512
     ],
     "quadrantSha256": "201eb4a94c459873e44be5c510bee37bf60b1ffb9688278ee7cc7903033cc9f9",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C41.pxo",
+      "runtime": "public/relics/C41.png",
+      "pxoSha256": "8181f63139243e250a2b7de5ef27dc83cef14905ba18f1a074809a949f990daf",
+      "pngSha256": "e680628e38682af8fa2d2ef7b4976e804cdc729a40e415ea949879f2d0d58f0a",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C42",
@@ -780,7 +1354,21 @@
       512
     ],
     "quadrantSha256": "8f7649b2ea5358cbff6a110536426a9bffc4872993b3c64a1c0e5d21b6914fc5",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C42.pxo",
+      "runtime": "public/relics/C42.png",
+      "pxoSha256": "2c2e20c8b31bae88b946e169bc5d2ef84978da7d8c8f3b7919afeeca7de30c0d",
+      "pngSha256": "49dfbda373ca7e13cd9b3786d57f056eb6dd51f118f21c82e24f3d230a61ebc4",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C43",
@@ -797,7 +1385,21 @@
       1024
     ],
     "quadrantSha256": "2fc1d0ac4f197c899d54d33d23fcee4e7023117cb7f7b4feca3709e69fbc000d",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C43.pxo",
+      "runtime": "public/relics/C43.png",
+      "pxoSha256": "190bce4d3090f3e5934392d87e09ef2edd17be3b640cc3ef28b6d5f91079eca6",
+      "pngSha256": "5d6beae865d50490f65c1e04f608822858e16bb6ed25db45e646f3a4a0957302",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C44",
@@ -814,7 +1416,21 @@
       1024
     ],
     "quadrantSha256": "98571561c91ee375599821a9911930e29520a81e5090da9fff1fc10742083698",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C44.pxo",
+      "runtime": "public/relics/C44.png",
+      "pxoSha256": "125759ecbd8065f482a9e202eefdf6de333fdafc8a52fad7dffe0a1c065de75e",
+      "pngSha256": "2e90ab8ad95b754f13249de772d7d487ac691ccbb1d3be7c8aba4917bc2a879a",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C45",
@@ -831,7 +1447,21 @@
       512
     ],
     "quadrantSha256": "4d7511ceacaf25776d77b60f9b99744880f23fde303a7b27cf717d45476bb8ac",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C45.pxo",
+      "runtime": "public/relics/C45.png",
+      "pxoSha256": "c2eee3c1c7abb0b931a22e8cc7d6a99394dffdd893b13b9c9543b7e47e384c0d",
+      "pngSha256": "c2f8c0219da3e59885fb090ad1ba6b624a34dbe0edf8a4eb7ad9fd823bd1f090",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C46",
@@ -848,7 +1478,21 @@
       512
     ],
     "quadrantSha256": "9a676e75b9046aee7009fc030efec5c2fe1a46002752bb0d011c917d68a0ea09",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C46.pxo",
+      "runtime": "public/relics/C46.png",
+      "pxoSha256": "9f920ff3f4f15da379b97164a9de866442149f3227fb89a5cc0dcf93c64b00c0",
+      "pngSha256": "244e3c1f8e75433290e68a5cb6c3575bcd17ef4d34e7340eb9d584fcd5ce22fd",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C47",
@@ -865,7 +1509,21 @@
       1024
     ],
     "quadrantSha256": "f64c6410449a931207ea2a0e688dc74bf577bbada45f4e80c8386b3ae6e34483",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C47.pxo",
+      "runtime": "public/relics/C47.png",
+      "pxoSha256": "e7a2f10bd50c41a2d2fd99f4746fa0e232e0e9e9464e65d18d491dfec9ad1374",
+      "pngSha256": "3370ea528c4e79df309e494a1331f63e471adb6e1fb156b1ce989eef69804c40",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C48",
@@ -882,7 +1540,21 @@
       1024
     ],
     "quadrantSha256": "0994049dde23b805aa6602e98bd6d6cd640f11097bbdb4393d2bba84c1eb2f9f",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C48.pxo",
+      "runtime": "public/relics/C48.png",
+      "pxoSha256": "5b218357373513b4b743688ef3201caa00590dc46e8abec1fa156e273e89b21a",
+      "pngSha256": "87e25fe3fbe066ef7242a7f7327d76e533bb26dd7e74c5e764ea385a3b8a4e14",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C49",
@@ -899,7 +1571,21 @@
       512
     ],
     "quadrantSha256": "9638114e01eddd6775eb2e9a6f9d32e4f8938fb88f243bc1d44f790b49772f64",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C49.pxo",
+      "runtime": "public/relics/C49.png",
+      "pxoSha256": "43972a4360f4bce5dcb3e3cfc912f1787d236f447d92e5b2e2f8b62129aadb52",
+      "pngSha256": "dc5fada57832bce78616f1c56fcf6597b0030e33d09936ef67c1548137c7dbf0",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "C50",
@@ -916,7 +1602,21 @@
       512
     ],
     "quadrantSha256": "8c5ccf16333c09d4e8fbfed13daab1a9058a36e54939c7085d9f66ea9a9f6714",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/C50.pxo",
+      "runtime": "public/relics/C50.png",
+      "pxoSha256": "7b16a2b41f7ac12d14aaa453e0d25c5b2ec260baa9a1800ba646ea4bee639bbc",
+      "pngSha256": "d4e8b235a692cebdc9194e4a19c91a4d6ce00b6dea5acb15c88267481ff75608",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L01",
@@ -933,7 +1633,21 @@
       512
     ],
     "quadrantSha256": "190a5be843a18ed58622c9d2e24a323796739de7974408e738ad6d11b8d3f6e1",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L01.pxo",
+      "runtime": "public/relics/L01.png",
+      "pxoSha256": "6e747126332c41865a209f40f0965c913d27a29e2425afc2fcffedb83d84ddfc",
+      "pngSha256": "0f40733e756562017c84fdf91489f5485b8962cf8f084bfd0433924b710baaf2",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L02",
@@ -950,7 +1664,7 @@
       512
     ],
     "quadrantSha256": "3f4078f2ebc6e4eb8a88987946f4ca5c7a2e4ec1eb7dd5b77b9fef6f5f5bed7b",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         41,
@@ -973,6 +1687,20 @@
       "runtime": "public/relics/L02.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 1
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/L02.pxo",
+      "runtime": "public/relics/L02.png",
+      "pxoSha256": "0d60a540d82532e30bc766fd49f80cb4b28d933f29c9cb81e6fe0ccd21215b3e",
+      "pngSha256": "a25b54edf97036d9aaee39fae086465ea8797e71507e0548b45312db211a97ec",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -990,7 +1718,21 @@
       1024
     ],
     "quadrantSha256": "74a6b3828d960718d75c5d0eedb7617aabf07c712dac4b60729ac4ae97edbe13",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L03.pxo",
+      "runtime": "public/relics/L03.png",
+      "pxoSha256": "799b88ee50b14a346d132ffe302a36f1843197593c2babbc09f56fc9c6253aa7",
+      "pngSha256": "67efa82687f3c25354e22c810cd849c979a836981ac44d6792159a44e226f3d7",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L04",
@@ -1007,7 +1749,7 @@
       1024
     ],
     "quadrantSha256": "3b580f39267d446eab6c918cb93f70dab310d338269c36f2e46bd3becc5d19bd",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         43,
@@ -1030,6 +1772,20 @@
       "runtime": "public/relics/L04.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 1
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/L04.pxo",
+      "runtime": "public/relics/L04.png",
+      "pxoSha256": "a9ebd2be792ea77ef7307cca3d1fcdede7fde9434fbc088ba7e0ac8e174e4a95",
+      "pngSha256": "75e3c17d87f8ed838a2056e73b0ff3559e01cc68a1b1263e4afdd1008f3eb9dd",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -1047,7 +1803,21 @@
       512
     ],
     "quadrantSha256": "a0409af33d7ea5a087e7e9095cad94c03969b0e860e06972dc710b60b36388c1",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L05.pxo",
+      "runtime": "public/relics/L05.png",
+      "pxoSha256": "d18a74b20b5c09f92d306088f8d06436a8036a4a1716c5335a03c3c15707ed0f",
+      "pngSha256": "9d0c6fbbac9e66caa67c19f4f5fc1cba4b2b62c027b3fdcd2083d511e2352de3",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L06",
@@ -1064,7 +1834,21 @@
       512
     ],
     "quadrantSha256": "2b45781a839e40092690bb6aa0adcd6385cf187e6350cfdc32904a5b8e21f963",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L06.pxo",
+      "runtime": "public/relics/L06.png",
+      "pxoSha256": "34d6a9be9193232f58c2a051871c9a7d1421ad83835a535bd29cce454550ad4b",
+      "pngSha256": "a3615105babb5d88f0645ef0e4c2430d85628be9ba815f51df3c86cf369a2107",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L07",
@@ -1081,7 +1865,21 @@
       1024
     ],
     "quadrantSha256": "2ed8e2ba8620d8254e8567dfbe89aea3abbd25706d67fee6685b662a6808cc7d",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L07.pxo",
+      "runtime": "public/relics/L07.png",
+      "pxoSha256": "442a80e7e05aa3a76179768600d254d214080a0598554887406e61f98925ffc9",
+      "pngSha256": "28b6189872522028f7cc063ddcc42d76447aa595a45614de758f95ed922b6033",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L08",
@@ -1098,7 +1896,21 @@
       1024
     ],
     "quadrantSha256": "8c3a732d29bf9caec92d42d6782d053418dd9a607b947244ed3623ec79a223bd",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L08.pxo",
+      "runtime": "public/relics/L08.png",
+      "pxoSha256": "7c0c4d237b27c6426f7f36e8134558687fb62a2ec2ccd09e1de3027ac39a6e53",
+      "pngSha256": "014fbad580b0969b017b24419263d3f068621a10f10f0ef16ed6169c1e6c89a3",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L09",
@@ -1115,7 +1927,21 @@
       512
     ],
     "quadrantSha256": "1597634e3cdaac2a1160145d1afda97b3f24e209bbaa5f5b1b15fafe9dc96d05",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L09.pxo",
+      "runtime": "public/relics/L09.png",
+      "pxoSha256": "13c7b0aee565ec104d6b58d79fb7fe7ab0bd733cbe798703f6643cebbedb9402",
+      "pngSha256": "a1b5ea5e83a81537dcc7810e579438530ff995eef645cbcf366b71f1626a5640",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L10",
@@ -1132,7 +1958,21 @@
       512
     ],
     "quadrantSha256": "82ff581176764f40b5c1eddab56f69a2adfe75b950f47653e7a14d5eab32d10d",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L10.pxo",
+      "runtime": "public/relics/L10.png",
+      "pxoSha256": "acc1f11817285468d0117ccce418c85e1f6ba6f00472422ff2edaf0c3c0a227f",
+      "pngSha256": "3d49f1169b66c62000282a113245094ca437e7459cbc1c26c2eb8779df154d43",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L11",
@@ -1149,7 +1989,21 @@
       1024
     ],
     "quadrantSha256": "e7dc54fd9fa4b72afa8b9a0ae5f6951f2b86a786ad730e95d02415ce0953cbcf",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L11.pxo",
+      "runtime": "public/relics/L11.png",
+      "pxoSha256": "cb05ab2a226fd7d92a213b674b0322a749a1f505625906a759f4cea6ff85e3fe",
+      "pngSha256": "cfd3f80b86df2bad330907fe1305e970922b661e2346d0cfa8c2846b507590af",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L12",
@@ -1166,7 +2020,21 @@
       1024
     ],
     "quadrantSha256": "f7358ffec077f45527ceada94c891fed07a0d7abd75031bfc39bcd78c8b79215",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L12.pxo",
+      "runtime": "public/relics/L12.png",
+      "pxoSha256": "65e775f2955fdc853b1bcf898d7c34602da3a829770480a342108f60aedc1f80",
+      "pngSha256": "b06cc25335dd8a2ed32c9635dede34073681221016b2da7af128fe15fa3743c9",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L13",
@@ -1183,7 +2051,21 @@
       512
     ],
     "quadrantSha256": "355507922cc039c75faae4a71fa49e259274cc9aab3baec6b8076cc74ec6f64c",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L13.pxo",
+      "runtime": "public/relics/L13.png",
+      "pxoSha256": "e04ac6650b99cd97eb357a853136a86662964f3461f9b6af105cfcda07f98fab",
+      "pngSha256": "5d3423560c3d04545669c453f4d545b68fa94600583b2a16fa78d2119f52e293",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L14",
@@ -1200,7 +2082,21 @@
       512
     ],
     "quadrantSha256": "8604dfb1c18c9ee0c9b32219084fdb0625cf4df42175e5ee852dcd36ffff02b3",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L14.pxo",
+      "runtime": "public/relics/L14.png",
+      "pxoSha256": "e3409913ac4bec47a81b9dfd0a06322761a42e4f065aa4f5ff123801e1762a34",
+      "pngSha256": "e95414017370838d92e16ab2b9e93979f925164f26038324da81c465196212e3",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L15",
@@ -1217,7 +2113,21 @@
       1024
     ],
     "quadrantSha256": "e320d42c8169322a3350d63eed7d3551cae7fcde782d361db8b9ff69772e0b29",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L15.pxo",
+      "runtime": "public/relics/L15.png",
+      "pxoSha256": "c74dca9daeded78b5d90ef797ad2861b65d3a2aff9783bd32248a0524cc2dba0",
+      "pngSha256": "f4169f0c32eec93ffd144b4bb71d2981c980f4191244812042da80518887cd68",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L16",
@@ -1234,7 +2144,21 @@
       1024
     ],
     "quadrantSha256": "45db06ce2a49f9cf384c3eed5b7505dd277e035ef44ef737bbac7dce06c93a35",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L16.pxo",
+      "runtime": "public/relics/L16.png",
+      "pxoSha256": "5a5d4fa0de6bb96f8d3b9bd994cc41738d17790b7cdbf0048c46162920b58a99",
+      "pngSha256": "4a5a5017f82a35825aaf208276a4620acc5bd92adfc8c16fca4c62bc96792164",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L17",
@@ -1251,7 +2175,21 @@
       512
     ],
     "quadrantSha256": "c8df34604a10813de73784ed11b62939ccff7ded7a2a23b9a40efc19b8a36fdf",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L17.pxo",
+      "runtime": "public/relics/L17.png",
+      "pxoSha256": "541bb14fd5a76435b8023c65a84d394b917eedb38f57e2524720cfa83462c678",
+      "pngSha256": "a7f8d7dc1630e0a019d4e9fdd514f1273b953fdeba5ea44c2706cc965deca749",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L18",
@@ -1268,7 +2206,21 @@
       512
     ],
     "quadrantSha256": "e6a819917fb1d02d9a358b974f32d424056629baf63c4625d4eb7ff0a327dfa6",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L18.pxo",
+      "runtime": "public/relics/L18.png",
+      "pxoSha256": "000dd83aefd700c193bec47f1260839fa78eb555d8e3bfb486b780b5d94eac85",
+      "pngSha256": "d86a401c721bcf915018166279286e6176fe3ebe77e7593e2b89f96d615d950d",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L19",
@@ -1285,7 +2237,21 @@
       1024
     ],
     "quadrantSha256": "73f1464c8a9d7d6825b357b8797a914bca4e37cc4f407b2927ee43058d88d92f",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L19.pxo",
+      "runtime": "public/relics/L19.png",
+      "pxoSha256": "759f4fd7016a69d2b726327836da824713a3d5bd57dd386ac81c545d44a3889c",
+      "pngSha256": "c0a0925e083fe7ee0cb4b098c78ad44fda0a3360ff83a33378cd75b970b47bbe",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L20",
@@ -1302,7 +2268,21 @@
       1024
     ],
     "quadrantSha256": "39e110d019ab947a1a2f16dfcb8897a91388251d38f013c3668589cf62f435b2",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L20.pxo",
+      "runtime": "public/relics/L20.png",
+      "pxoSha256": "37e0da025720563d378413bd2a4ca9356d66c71ba0b6bbf53372c981e355e1f7",
+      "pngSha256": "a0322bb3e6239112c7b12a8bbd5c6dbae1d4d1fe34791193da11374f42d40c01",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L21",
@@ -1319,7 +2299,21 @@
       1024
     ],
     "quadrantSha256": "2ded7a46ac46121f8405dc5a8b23be7f64fafed819c3dd548197e93afbad9e69",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/L21.pxo",
+      "runtime": "public/relics/L21.png",
+      "pxoSha256": "853cf85350c3c127d5976c6733520d6fea36c2e57cf9cab6996e360567fd999d",
+      "pngSha256": "ebe76b4c2d6d4e106bcbd18239312eedbc759387405f107d0be3c81fa941f8f3",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "L22",
@@ -1336,7 +2330,7 @@
       1024
     ],
     "quadrantSha256": "fe5f9297e3b308c5df77b339cba7ad6370bbbf42cb1a292c5aa7bd0fa867a459",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         41,
@@ -1359,6 +2353,20 @@
       "runtime": "public/relics/L22.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 1
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/L22.pxo",
+      "runtime": "public/relics/L22.png",
+      "pxoSha256": "642f84364560c9fd6729a35f0ad4370d13eda4569a2b8ece188d1d732ec52681",
+      "pngSha256": "cebf553804f9a77ea4d4e37b28628546a6727c7a3c42b9735f6dc41e72bdcdbf",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -1376,7 +2384,7 @@
       512
     ],
     "quadrantSha256": "4262d1564fdb462a15e738e4837308485fd5b987a977852d2488d7e7c8f1e184",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         123,
@@ -1399,6 +2407,20 @@
       "runtime": "public/relics/R01.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 0
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/R01.pxo",
+      "runtime": "public/relics/R01.png",
+      "pxoSha256": "c9f1a5cfd402ad5bb84eea14419930835f7c21ff195564ff1a255b9073eb91ca",
+      "pngSha256": "79f16d65b4c4bf8128ed2d6c88b18396c2fc36bb524e1e5caa6e225741109285",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -1416,7 +2438,7 @@
       512
     ],
     "quadrantSha256": "1fe664abdf5310a337d6e131410f99982c985355059315b79c03191479769c22",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         117,
@@ -1439,6 +2461,20 @@
       "runtime": "public/relics/R02.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 0
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/R02.pxo",
+      "runtime": "public/relics/R02.png",
+      "pxoSha256": "5e99389fdf6803368e6910056247b68f8c0dffda9d31044defbb6ed3072b38d9",
+      "pngSha256": "ecdaa1027d4ad194b3b13eca4ce3a53833f5283c32fe25b4d777c4bbf2a6653b",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -1456,7 +2492,21 @@
       1024
     ],
     "quadrantSha256": "ee523a815297869deb92c5466d3c8dcfa5038646589436a3fbf45bb3d7abeefc",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R03.pxo",
+      "runtime": "public/relics/R03.png",
+      "pxoSha256": "0dd78da99e78f79c281fa130f9c0a49c3898f61d60e749cfa8d158bf68c71629",
+      "pngSha256": "ed506b355c55e9d5d50e9aeac4686fa7188abc48e98471b8912b762585cf82ce",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R04",
@@ -1473,7 +2523,21 @@
       1024
     ],
     "quadrantSha256": "e45c68a7a17dc8b1052b2cf2a5a75f3ec25b869209d7fd1e6a2980a49ce5a373",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R04.pxo",
+      "runtime": "public/relics/R04.png",
+      "pxoSha256": "1741d91d0d5afdd7ba1a6f1c98a20e2467bfa2291ad837407e5e319f23abeb09",
+      "pngSha256": "8baa50d98d45cf3d0fcd2d18ec5b35ca786873f5992e83d3f004af2cba9b68ac",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R05",
@@ -1490,7 +2554,21 @@
       512
     ],
     "quadrantSha256": "b157c3c53f9e3adf10b027a39adfc93aa6b6fb15a4f26f898a4449df02e69f4c",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R05.pxo",
+      "runtime": "public/relics/R05.png",
+      "pxoSha256": "44530d1d6bafa126cc7ded042dd3bab5ac18237ff8192662a4cb789219697dd6",
+      "pngSha256": "bbe17e36a25734b36b69885cd2210fc2c58100bcbd25e44b27021b34a7993089",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R06",
@@ -1507,7 +2585,21 @@
       512
     ],
     "quadrantSha256": "300edf9e2c699dbf46e5f6e581fa6babcf7cef0f5252dbaf5d32259bb8930235",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R06.pxo",
+      "runtime": "public/relics/R06.png",
+      "pxoSha256": "46c59ff3f7ad4f25c78c1fe996b3321476c08c0ac9e5e40ea27b11f8688a2e9b",
+      "pngSha256": "99356341aefaf3298f471092d22c0048007907bb1e450bbe9554ecc9c7fee0cc",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R07",
@@ -1524,7 +2616,21 @@
       1024
     ],
     "quadrantSha256": "8581d2adb31e2fa3a764b8bfa8e7174dff45a2b3dc6bb303f44df2e74c444623",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R07.pxo",
+      "runtime": "public/relics/R07.png",
+      "pxoSha256": "cc5258225662616f18c9e6baa3d4292ef45565c1f778d6c4b7fcfed0e88f5aed",
+      "pngSha256": "b20891b5e4d773339441efda15afc04d48587f42ed36d62f5514ffbf3a795771",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R08",
@@ -1541,7 +2647,21 @@
       1024
     ],
     "quadrantSha256": "eac2f391f8b4aa69617b54064a29091a8ab786efc8021cbc0ab51cf95f5eac71",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R08.pxo",
+      "runtime": "public/relics/R08.png",
+      "pxoSha256": "dd46d2154fec092743d6d8ab71eea907cd896dcb56056f7916bd83837821cffb",
+      "pngSha256": "c18bb6a9fe46cd5393f37ddb96e820aa70f8cd65c683541d6b41af37fa39e8e2",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R09",
@@ -1558,7 +2678,21 @@
       512
     ],
     "quadrantSha256": "245fbbc46c116ab0d4bb21ed58c264a8b41b24ca442abd667479644975c60fb5",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R09.pxo",
+      "runtime": "public/relics/R09.png",
+      "pxoSha256": "6c28bacbcba7ce6fd2b89488ebae6bd3b04d90c295114679ea5638c05faac335",
+      "pngSha256": "4bed9f82a591ac830470b2973170d90bd7b7ba53f57c5e92c3d2f3ac64dd7acb",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R10",
@@ -1575,7 +2709,21 @@
       512
     ],
     "quadrantSha256": "44a45b6a3e6dbc0948a64b13446cbee8475e5c52438ec5e9197652fccba68991",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R10.pxo",
+      "runtime": "public/relics/R10.png",
+      "pxoSha256": "646e0a862723b5af7323cc3e12727ba3fd90d9dd116291a9e8ec0d5445d02224",
+      "pngSha256": "85920605b96524ce89852d32c25902e915dc17d1092b7669b2a9d71d2a8afa18",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R11",
@@ -1592,7 +2740,21 @@
       1024
     ],
     "quadrantSha256": "c464087984043824baaec68b61db615b3ba67affc92859d770dc6de01c7bc486",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R11.pxo",
+      "runtime": "public/relics/R11.png",
+      "pxoSha256": "a8ad31defa425a40c860f4c02f4d4373e54df785c3f92b0851953a149971c947",
+      "pngSha256": "f9418d63d35dae5167a62c6f6797c2ddf65fdd452bf1b2c434697f095a3ea6b1",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R12",
@@ -1609,7 +2771,21 @@
       1024
     ],
     "quadrantSha256": "c3f0efa64c952397a16b5e447de91c0395cd2c4a4924136f7750c2305e5339f0",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R12.pxo",
+      "runtime": "public/relics/R12.png",
+      "pxoSha256": "5384131104ba3b3b1e57436fd5fc58ece28438c3523b77f431a6452a35ee9452",
+      "pngSha256": "c42d023550ae477faa0d262109b382388fced06ecfa41f02d2ffb201c7968f04",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R13",
@@ -1626,7 +2802,21 @@
       512
     ],
     "quadrantSha256": "e4af2ef0b7606259b2c9e297c2c4bdab3424a87a1983a35735b0e472b8caa15a",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R13.pxo",
+      "runtime": "public/relics/R13.png",
+      "pxoSha256": "17fed0bb92a2356a865ea32cdecfb035b7273c5cc6354479fa86d6678b0c813e",
+      "pngSha256": "ff787ff211d5650ab8c74f77c2057e882cbda3cd656d521dba1b0d79a79d3bf0",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R14",
@@ -1643,7 +2833,21 @@
       512
     ],
     "quadrantSha256": "d9b4618aeb76780e918df65230e4d07bbd2bd94181d24bcd6fa3255f87725644",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R14.pxo",
+      "runtime": "public/relics/R14.png",
+      "pxoSha256": "ee4cfcc60084ef01f92120b1be3dd6089c8ecb4e6f5c920b232d715e38a51b2a",
+      "pngSha256": "ac15f2a06119f080129c61058d5988f5677a4dab7715ce4cb2e2f99abd699865",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R15",
@@ -1660,7 +2864,21 @@
       1024
     ],
     "quadrantSha256": "e4974c124fb0f41360f9a0d65a3a3a49390fc01526dc7277a9c04df65760837f",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R15.pxo",
+      "runtime": "public/relics/R15.png",
+      "pxoSha256": "16856eedc739305da9f7b79a017c56840f7d133c82da0afaf8f3a70b16d9f2cf",
+      "pngSha256": "d727a10d1dfc4688527cb933969c3cb4855fd4396bd449852a763ace5eb4f81d",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R16",
@@ -1677,7 +2895,21 @@
       1024
     ],
     "quadrantSha256": "ac9ca63e459e5f9bbbc0b868df13f1537cc409e75cb620ad9352ce74e9e72859",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R16.pxo",
+      "runtime": "public/relics/R16.png",
+      "pxoSha256": "82a1ed686d2a8f684d2b4aa29bd2f8e955f26dc18cd285c8c7677f302e02b96d",
+      "pngSha256": "ca7d7ef27bc6cd12731e69fda3dfa0883ceb7cf74d6360ed1ca3ab12ed971a4b",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R17",
@@ -1694,7 +2926,21 @@
       512
     ],
     "quadrantSha256": "b944d4a9421db3c60af2f921b9fffb5f1b25e705a9fe97e1ec3664c085c919f6",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R17.pxo",
+      "runtime": "public/relics/R17.png",
+      "pxoSha256": "9f168a21739a2a71a726e9626f6e7c13c6c256a4bf464d0bc82af2cbde398530",
+      "pngSha256": "533db0c8025864df781cd6bda688154ccc5362a862b996cbdabc525f2fece8bc",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R18",
@@ -1711,7 +2957,21 @@
       512
     ],
     "quadrantSha256": "458a76ef3f8fe8816d4499cd95ee54072543eb4ebcb4b3f8a0e24f9cd4a631d3",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R18.pxo",
+      "runtime": "public/relics/R18.png",
+      "pxoSha256": "42b6ec4a98021f0d8243d8dbf9144c5f8a042d3f7030739147907a525a006e21",
+      "pngSha256": "9cc5ba3ae75ee7f16a478b42d51d0cb5682f29150df65e7bb3c94733447d549a",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R19",
@@ -1728,7 +2988,21 @@
       1024
     ],
     "quadrantSha256": "2954ab6cad60aa29fc42cbaf4185cd3f3c1da527772985e3b2725f1630b9cc81",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R19.pxo",
+      "runtime": "public/relics/R19.png",
+      "pxoSha256": "0cb64a76ada7fff3db359d3c80db71914258dcd691c91481c6457726a61aae19",
+      "pngSha256": "594d37fed0eb2645d8d6dc72fae6f512ddee6b9a2a48e16a56903a497e36d7f8",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R20",
@@ -1745,7 +3019,21 @@
       1024
     ],
     "quadrantSha256": "30f8c9fb910561e08ae337b535a29fc1a0c8ff67750f061d7c2d9586b6da75e4",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R20.pxo",
+      "runtime": "public/relics/R20.png",
+      "pxoSha256": "e4f5fc269a2fc29fccb0ed0fe2b1442c8e3816b3e8509a66720c3523e693de6b",
+      "pngSha256": "0cc677809fc5782adc28fc8c2794ced99ff058d716eb8434e8ab359a4a200f5d",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R21",
@@ -1762,7 +3050,21 @@
       512
     ],
     "quadrantSha256": "baf0157d8479a7e5c0b31c121eefaf51714199f4ed18814512952045fa514b0f",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R21.pxo",
+      "runtime": "public/relics/R21.png",
+      "pxoSha256": "97ccc49fb01782c221444b3589d1beb343ef59f4243537b090fb87736a578131",
+      "pngSha256": "bfc94b51d51a418d5be9e80e4492d7197b8304c6795dc8c646d699ee28f32c47",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R22",
@@ -1779,7 +3081,21 @@
       512
     ],
     "quadrantSha256": "0a294c5fecbea0031ac2adb458a2c926368f625d1a3603788a249df4bbc01b76",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R22.pxo",
+      "runtime": "public/relics/R22.png",
+      "pxoSha256": "0e0f871986a92252681a157ff2d2999b2ee8829dba493d222ac4c45d0e4715ca",
+      "pngSha256": "0643f8e8354f83245b256300120604f7976230e560f937c0c0abda49ada021b6",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R23",
@@ -1796,7 +3112,21 @@
       1024
     ],
     "quadrantSha256": "db934d1797b1364af6c69b6c148b74e54ee50ad84f0e6a990e5f04a11b8e6160",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R23.pxo",
+      "runtime": "public/relics/R23.png",
+      "pxoSha256": "42762b86be2f80be9a59ba1549207536350454440216bb2aa2231cef5a1ded1f",
+      "pngSha256": "a0376c487fc3ef1a9a9557161a63cd363544d10525e5e5ffb8144c78c24b9137",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R24",
@@ -1813,7 +3143,21 @@
       1024
     ],
     "quadrantSha256": "000900d102c5d9943d2e1c946b5c59cadc284e1314a2957a6097c27258cbfc32",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R24.pxo",
+      "runtime": "public/relics/R24.png",
+      "pxoSha256": "ea28e770eb464671610112d4e16a99d52ecac1f4dc88c48dc50988c2c38c92cc",
+      "pngSha256": "0c13d20bcb58d0115a8626423b7c8e391af8de8979126ac2ac04073fad014ffb",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R25",
@@ -1830,7 +3174,7 @@
       512
     ],
     "quadrantSha256": "6f50f966405c9a144c18b9e7551e62955f466d4d801c2ec9686d996a21920bf3",
-    "status": "piloto validado técnicamente; pendiente de aprobación visual",
+    "status": "definitivo validado; piloto aprobado",
     "pilot": {
       "crop": [
         69,
@@ -1853,6 +3197,20 @@
       "runtime": "public/relics/R25.png",
       "alphaVerified": true,
       "exportMaxChannelDelta": 1
+    },
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.2/piloto/R25.pxo",
+      "runtime": "public/relics/R25.png",
+      "pxoSha256": "4f803e95fe24e5ab2fa20365c63d950354d299dc94867294585bd754a8d11060",
+      "pngSha256": "4a517f3b84db8bf6e66e41a0958383558aefdf5e851c0f91d72ea691b48f3129",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
     }
   },
   {
@@ -1870,7 +3228,21 @@
       512
     ],
     "quadrantSha256": "a2171c364971df5139a23cd5a5b0aff6105c627fe084d2cf22431726d323f400",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R26.pxo",
+      "runtime": "public/relics/R26.png",
+      "pxoSha256": "f6b64d82d01a3eae8cb9f6e45561a2a950619f55080dffd720d3ab5a656372f0",
+      "pngSha256": "be8725e6a70a8f57b4f4be5ca857247b0d9ed5b33a6946744d9d2d94a8f9b5f9",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R27",
@@ -1887,7 +3259,21 @@
       1024
     ],
     "quadrantSha256": "1a4a85af143b41a66067cb0a02bc6b195f52159bcfa2493712cee198cfdc918a",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R27.pxo",
+      "runtime": "public/relics/R27.png",
+      "pxoSha256": "0e776dbadbe862edae9b340376702bc7d679893d1684c33355ee54c27c7d1cd1",
+      "pngSha256": "4e6458cbe9f5843675138c9731be48a64cf9bab556d320beeee7802515804ab3",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R28",
@@ -1904,7 +3290,21 @@
       1024
     ],
     "quadrantSha256": "9ae6cc6a9b96e328e5b930b940047e0400963b8f7bc29dfe3bc909001e1b7863",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R28.pxo",
+      "runtime": "public/relics/R28.png",
+      "pxoSha256": "865087cf3019c6d9da99014130f6d34fb4a0e7239ed3cda2e189bf4e9c6c60bd",
+      "pngSha256": "0fe7982cdce4ffb534951092eb9f5e2f86be5dde8ed84ff29212c01dacf5c0c0",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R29",
@@ -1921,7 +3321,21 @@
       512
     ],
     "quadrantSha256": "b896e1c7a5044a0d22e9f654fa600599bdb380cb6d81c72451f69d58e4b0908c",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R29.pxo",
+      "runtime": "public/relics/R29.png",
+      "pxoSha256": "58fbd2202b8508f54d2d8d84bd038eae75257453be3cd1741ad705d64f734794",
+      "pngSha256": "e64f2fc0612957a9b64d335b593a25643478cf730353b94d008d0aff19952139",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R30",
@@ -1938,7 +3352,21 @@
       512
     ],
     "quadrantSha256": "60aca28bba95e20b4831577c9fc5f09d3fc5a70f39b5d069bb73940ff7e48268",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R30.pxo",
+      "runtime": "public/relics/R30.png",
+      "pxoSha256": "f7c91f3f3917a31f88b6fb808011e8c36c8af81e370077875740ec5792e0eef0",
+      "pngSha256": "f95622be5ac6383da8c955bcb9a1cc81951786ade59ce1f4875b64d3accdf42e",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R31",
@@ -1955,7 +3383,21 @@
       1024
     ],
     "quadrantSha256": "faa0ae33d955ac1f0b6ceeccd7bf42f394f006fd76f5344a292dc6595dd74eb2",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R31.pxo",
+      "runtime": "public/relics/R31.png",
+      "pxoSha256": "467c62e9c03dce87ebd76f9b1deda4fa7ec390919656510719e35547d88a2e65",
+      "pngSha256": "a697b95ad0b41b854b5831c651dd616bc4b94145f7fae854d7e45dc562de0470",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R32",
@@ -1972,7 +3414,21 @@
       1024
     ],
     "quadrantSha256": "4a6bd4f3cd8ecba96241aae7fd606ad0e0617275abd349dcd9a9f5699e584f98",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R32.pxo",
+      "runtime": "public/relics/R32.png",
+      "pxoSha256": "5b3f76cd1dd9dc8e91364447746f685ef601df5c5767d2e26ab4ef55582f4b6a",
+      "pngSha256": "a16c3a0ca25e9cbed664657fa75cb72443d3ac14468184aa7a80a094fab644bf",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R33",
@@ -1989,7 +3445,21 @@
       512
     ],
     "quadrantSha256": "2bfefe7efc5aa2864c161ece2ab33da1d0a0ad12ea4f67684d51d304fac69cad",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R33.pxo",
+      "runtime": "public/relics/R33.png",
+      "pxoSha256": "5ccba18bdafa88113f2a0337a9940f669b1c4effd939e0f864da543351cd3568",
+      "pngSha256": "c6f09079d79808c432d00bc44fc33e26459cb1bc6c8c74b78e6a185773ee7f15",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R34",
@@ -2006,7 +3476,21 @@
       512
     ],
     "quadrantSha256": "df3249c97fbe6b138decc18735ecea467eb2e6f93fd83f8337d7ef42af0ed87d",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R34.pxo",
+      "runtime": "public/relics/R34.png",
+      "pxoSha256": "ed3713bd5fd08a0af9687e9362fe62ebe537bfb97e1be0f521d29e741b67040d",
+      "pngSha256": "8a7887f5311538796890cac0125da802f1aade67591e7abfb77c6fc4ec6dfa72",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R35",
@@ -2023,7 +3507,21 @@
       1024
     ],
     "quadrantSha256": "412d60ed970757db0bcd723e4833b42235ba3e2413afa82cdfbaee096eda7bb5",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R35.pxo",
+      "runtime": "public/relics/R35.png",
+      "pxoSha256": "0d194fc030edb94f65b9a1b2fa1177313d90ce743eeed3708c8db13361c2d49d",
+      "pngSha256": "b8842270d48631266c080a50cc5e5f2c77a0db2870c3632f347193f80bce6034",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R36",
@@ -2040,7 +3538,21 @@
       1024
     ],
     "quadrantSha256": "ddaeab5087ba1335811100e5517762ebd36cadfbfc79f0557f2a90b44ad67a25",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R36.pxo",
+      "runtime": "public/relics/R36.png",
+      "pxoSha256": "dc6648e122844da92d2c672bc908505a160f8c357d1dbc2fd4ebbf7e9794f07e",
+      "pngSha256": "f14e8b1db3b8d5377f858a443527c898531e553434bc253688fb83a1d1b32216",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R37",
@@ -2057,7 +3569,21 @@
       512
     ],
     "quadrantSha256": "f1957a0fe83d98e394ea4f146df2e436e8710f629504560d7fb982255018de68",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R37.pxo",
+      "runtime": "public/relics/R37.png",
+      "pxoSha256": "aec41e1c6d0d750253f1d4d9c2054c278cc682a43cc90f1693813abff697d38e",
+      "pngSha256": "3b9597f534d303feef1fec5cf36f9152900949ce36e0cbdc2ca88ce0e710ba95",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R38",
@@ -2074,7 +3600,21 @@
       512
     ],
     "quadrantSha256": "16643c4ca30744525dda042584b0c116f5e3976fa062c8df9b6a07385c5c5906",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R38.pxo",
+      "runtime": "public/relics/R38.png",
+      "pxoSha256": "f79b4c7f1f3c4532424f52c7b865f6a2091f3e472c1fa46bda0d7930a9c9dfc7",
+      "pngSha256": "728a064e7b3f30f6dd9082420b1da05debe3b431a29c72e7bd87093dd245ab24",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R39",
@@ -2091,7 +3631,21 @@
       1024
     ],
     "quadrantSha256": "eb5d2efbebfd4b00c771c5ad87e623b16a1398b2e040b74972c4794bfdcff1d0",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R39.pxo",
+      "runtime": "public/relics/R39.png",
+      "pxoSha256": "24025d9be48df87b4ff27d3b30656c2c3cd048e5e56e8d5f25ea57a1c1839055",
+      "pngSha256": "2aff5da63ff7ca1a4ce04d231b320751b54b4d9fb6a3547b0f7a9484f355df2e",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   },
   {
     "id": "R40",
@@ -2108,6 +3662,20 @@
       1024
     ],
     "quadrantSha256": "865da2b2ef67d234d966c21ecd76e48e6a188aa1de6cf8eaeba2ecacfd38961d",
-    "status": "auditado; pendiente de adaptación"
+    "status": "definitivo validado; adaptación masiva autorizada",
+    "final": {
+      "pxo": "docs/arte/ART.REL.02.3/maestros/R40.pxo",
+      "runtime": "public/relics/R40.png",
+      "pxoSha256": "28fa01f0a9b41bdc56aa8c318847d3d981c4575af25f2a06a1d5c8eafed20642",
+      "pngSha256": "eb906bb1a89ece483f89eb4b49419cb0bbf8be0665eba2ac887ed830bbf8ef5b",
+      "size": [
+        64,
+        64
+      ],
+      "layers": [
+        "Reliquia",
+        "Retoque"
+      ]
+    }
   }
 ]

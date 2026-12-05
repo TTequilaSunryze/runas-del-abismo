@@ -10,7 +10,6 @@ export interface RelicDef {
   /** duración, frecuencia o límite (segunda línea de la carta), si lo tiene */
   when?: string;
   art: string;
-  provisional: boolean;
 }
 
 const entries: readonly (readonly [RelicId, string, string, string?])[] = [
@@ -127,13 +126,10 @@ const entries: readonly (readonly [RelicId, string, string, string?])[] = [
   ["L21","Mano de Midas","Duplica el oro al acabar cada combate."],
   ["L22","Piedra de la trascendencia","Por cada reliquia legendaria tuya (esta incluida): +1 PA, +1 PM, +10 de vida máxima y +2 de daño directo."],
 ];
-/** Sólo se reutilizan iconos inequívocos; el resto comparte el soporte provisional existente. */
-const original: Partial<Record<RelicId,string>> = { C15:'corazon.png', L05:'hacha.png', L14:'reloj.png' };
-/** ART.REL.02.2: nueve recursos del piloto, el resto conserva el arte previo hasta aprobación. */
-const pilotArt = new Set<RelicId>(['C01','C20','C35','R01','R02','R25','L02','L04','L22']);
+/** ART.REL.02.3: cada ID apunta a su PNG definitivo, exportado desde su maestro editable. */
 export const RELIC_LIST: readonly RelicDef[] = entries.map(([id,name,text,when])=>({
   id,name,text,...(when?{when}:{}),rarity:id.startsWith('C')?'common':id.startsWith('R')?'rare':'legendary',
-  art:pilotArt.has(id)?`relics/${id}.png`:'icons/'+(original[id]??'runa_cristal.png'), provisional:!pilotArt.has(id)&&!original[id],
+  art:`relics/${id}.png`,
 }));
 export const RELIC_CATALOG: Readonly<Record<string,RelicDef>> = Object.assign(Object.create(null),Object.fromEntries(RELIC_LIST.map(r=>[r.id,r])));
 

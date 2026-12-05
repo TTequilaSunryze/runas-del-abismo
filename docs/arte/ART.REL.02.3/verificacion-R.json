@@ -1,0 +1,890 @@
+[
+  {
+    "id": "R03",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      8,
+      4,
+      56,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 0,
+    "pxoSha256": "0dd78da99e78f79c281fa130f9c0a49c3898f61d60e749cfa8d158bf68c71629",
+    "pngSha256": "ed506b355c55e9d5d50e9aeac4686fa7188abc48e98471b8912b762585cf82ce",
+    "exit": 0
+  },
+  {
+    "id": "R04",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      4,
+      4,
+      60,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 0,
+    "pxoSha256": "1741d91d0d5afdd7ba1a6f1c98a20e2467bfa2291ad837407e5e319f23abeb09",
+    "pngSha256": "8baa50d98d45cf3d0fcd2d18ec5b35ca786873f5992e83d3f004af2cba9b68ac",
+    "exit": 0
+  },
+  {
+    "id": "R05",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      10,
+      4,
+      54,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 0,
+    "pxoSha256": "44530d1d6bafa126cc7ded042dd3bab5ac18237ff8192662a4cb789219697dd6",
+    "pngSha256": "bbe17e36a25734b36b69885cd2210fc2c58100bcbd25e44b27021b34a7993089",
+    "exit": 0
+  },
+  {
+    "id": "R06",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      9,
+      4,
+      54,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 0,
+    "pxoSha256": "46c59ff3f7ad4f25c78c1fe996b3321476c08c0ac9e5e40ea27b11f8688a2e9b",
+    "pngSha256": "99356341aefaf3298f471092d22c0048007907bb1e450bbe9554ecc9c7fee0cc",
+    "exit": 0
+  },
+  {
+    "id": "R07",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      59,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 0,
+    "pxoSha256": "cc5258225662616f18c9e6baa3d4292ef45565c1f778d6c4b7fcfed0e88f5aed",
+    "pngSha256": "b20891b5e4d773339441efda15afc04d48587f42ed36d62f5514ffbf3a795771",
+    "exit": 0
+  },
+  {
+    "id": "R08",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      6,
+      4,
+      58,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "dd46d2154fec092743d6d8ab71eea907cd896dcb56056f7916bd83837821cffb",
+    "pngSha256": "c18bb6a9fe46cd5393f37ddb96e820aa70f8cd65c683541d6b41af37fa39e8e2",
+    "exit": 0
+  },
+  {
+    "id": "R09",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      11,
+      4,
+      52,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "6c28bacbcba7ce6fd2b89488ebae6bd3b04d90c295114679ea5638c05faac335",
+    "pngSha256": "4bed9f82a591ac830470b2973170d90bd7b7ba53f57c5e92c3d2f3ac64dd7acb",
+    "exit": 0
+  },
+  {
+    "id": "R10",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      8,
+      4,
+      56,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "646e0a862723b5af7323cc3e12727ba3fd90d9dd116291a9e8ec0d5445d02224",
+    "pngSha256": "85920605b96524ce89852d32c25902e915dc17d1092b7669b2a9d71d2a8afa18",
+    "exit": 0
+  },
+  {
+    "id": "R11",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      8,
+      4,
+      56,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "a8ad31defa425a40c860f4c02f4d4373e54df785c3f92b0851953a149971c947",
+    "pngSha256": "f9418d63d35dae5167a62c6f6797c2ddf65fdd452bf1b2c434697f095a3ea6b1",
+    "exit": 0
+  },
+  {
+    "id": "R12",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      58,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "5384131104ba3b3b1e57436fd5fc58ece28438c3523b77f431a6452a35ee9452",
+    "pngSha256": "c42d023550ae477faa0d262109b382388fced06ecfa41f02d2ffb201c7968f04",
+    "exit": 0
+  },
+  {
+    "id": "R13",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      7,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "17fed0bb92a2356a865ea32cdecfb035b7273c5cc6354479fa86d6678b0c813e",
+    "pngSha256": "ff787ff211d5650ab8c74f77c2057e882cbda3cd656d521dba1b0d79a79d3bf0",
+    "exit": 0
+  },
+  {
+    "id": "R14",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      6,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "ee4cfcc60084ef01f92120b1be3dd6089c8ecb4e6f5c920b232d715e38a51b2a",
+    "pngSha256": "ac15f2a06119f080129c61058d5988f5677a4dab7715ce4cb2e2f99abd699865",
+    "exit": 0
+  },
+  {
+    "id": "R15",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      4,
+      5,
+      60,
+      58
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "16856eedc739305da9f7b79a017c56840f7d133c82da0afaf8f3a70b16d9f2cf",
+    "pngSha256": "d727a10d1dfc4688527cb933969c3cb4855fd4396bd449852a763ace5eb4f81d",
+    "exit": 0
+  },
+  {
+    "id": "R16",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      7,
+      4,
+      56,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "82a1ed686d2a8f684d2b4aa29bd2f8e955f26dc18cd285c8c7677f302e02b96d",
+    "pngSha256": "ca7d7ef27bc6cd12731e69fda3dfa0883ceb7cf74d6360ed1ca3ab12ed971a4b",
+    "exit": 0
+  },
+  {
+    "id": "R17",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      7,
+      4,
+      56,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "9f168a21739a2a71a726e9626f6e7c13c6c256a4bf464d0bc82af2cbde398530",
+    "pngSha256": "533db0c8025864df781cd6bda688154ccc5362a862b996cbdabc525f2fece8bc",
+    "exit": 0
+  },
+  {
+    "id": "R18",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      59,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "42b6ec4a98021f0d8243d8dbf9144c5f8a042d3f7030739147907a525a006e21",
+    "pngSha256": "9cc5ba3ae75ee7f16a478b42d51d0cb5682f29150df65e7bb3c94733447d549a",
+    "exit": 0
+  },
+  {
+    "id": "R19",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      6,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "0cb64a76ada7fff3db359d3c80db71914258dcd691c91481c6457726a61aae19",
+    "pngSha256": "594d37fed0eb2645d8d6dc72fae6f512ddee6b9a2a48e16a56903a497e36d7f8",
+    "exit": 0
+  },
+  {
+    "id": "R20",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      9,
+      4,
+      54,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "e4f5fc269a2fc29fccb0ed0fe2b1442c8e3816b3e8509a66720c3523e693de6b",
+    "pngSha256": "0cc677809fc5782adc28fc8c2794ced99ff058d716eb8434e8ab359a4a200f5d",
+    "exit": 0
+  },
+  {
+    "id": "R21",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      8,
+      4,
+      56,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "97ccc49fb01782c221444b3589d1beb343ef59f4243537b090fb87736a578131",
+    "pngSha256": "bfc94b51d51a418d5be9e80e4492d7197b8304c6795dc8c646d699ee28f32c47",
+    "exit": 0
+  },
+  {
+    "id": "R22",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      7,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "0e0f871986a92252681a157ff2d2999b2ee8829dba493d222ac4c45d0e4715ca",
+    "pngSha256": "0643f8e8354f83245b256300120604f7976230e560f937c0c0abda49ada021b6",
+    "exit": 0
+  },
+  {
+    "id": "R23",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      58,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "42762b86be2f80be9a59ba1549207536350454440216bb2aa2231cef5a1ded1f",
+    "pngSha256": "a0376c487fc3ef1a9a9557161a63cd363544d10525e5e5ffb8144c78c24b9137",
+    "exit": 0
+  },
+  {
+    "id": "R24",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      8,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "ea28e770eb464671610112d4e16a99d52ecac1f4dc88c48dc50988c2c38c92cc",
+    "pngSha256": "0c13d20bcb58d0115a8626423b7c8e391af8de8979126ac2ac04073fad014ffb",
+    "exit": 0
+  },
+  {
+    "id": "R26",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      7,
+      4,
+      56,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "f6b64d82d01a3eae8cb9f6e45561a2a950619f55080dffd720d3ab5a656372f0",
+    "pngSha256": "be8725e6a70a8f57b4f4be5ca857247b0d9ed5b33a6946744d9d2d94a8f9b5f9",
+    "exit": 0
+  },
+  {
+    "id": "R27",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      58,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "0e776dbadbe862edae9b340376702bc7d679893d1684c33355ee54c27c7d1cd1",
+    "pngSha256": "4e6458cbe9f5843675138c9731be48a64cf9bab556d320beeee7802515804ab3",
+    "exit": 0
+  },
+  {
+    "id": "R28",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      59,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "865087cf3019c6d9da99014130f6d34fb4a0e7239ed3cda2e189bf4e9c6c60bd",
+    "pngSha256": "0fe7982cdce4ffb534951092eb9f5e2f86be5dde8ed84ff29212c01dacf5c0c0",
+    "exit": 0
+  },
+  {
+    "id": "R29",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      9,
+      4,
+      55,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "58fbd2202b8508f54d2d8d84bd038eae75257453be3cd1741ad705d64f734794",
+    "pngSha256": "e64f2fc0612957a9b64d335b593a25643478cf730353b94d008d0aff19952139",
+    "exit": 0
+  },
+  {
+    "id": "R30",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      6,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "f7c91f3f3917a31f88b6fb808011e8c36c8af81e370077875740ec5792e0eef0",
+    "pngSha256": "f95622be5ac6383da8c955bcb9a1cc81951786ade59ce1f4875b64d3accdf42e",
+    "exit": 0
+  },
+  {
+    "id": "R31",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      6,
+      4,
+      58,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "467c62e9c03dce87ebd76f9b1deda4fa7ec390919656510719e35547d88a2e65",
+    "pngSha256": "a697b95ad0b41b854b5831c651dd616bc4b94145f7fae854d7e45dc562de0470",
+    "exit": 0
+  },
+  {
+    "id": "R32",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      6,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "5b3f76cd1dd9dc8e91364447746f685ef601df5c5767d2e26ab4ef55582f4b6a",
+    "pngSha256": "a16c3a0ca25e9cbed664657fa75cb72443d3ac14468184aa7a80a094fab644bf",
+    "exit": 0
+  },
+  {
+    "id": "R33",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      58,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "5ccba18bdafa88113f2a0337a9940f669b1c4effd939e0f864da543351cd3568",
+    "pngSha256": "c6f09079d79808c432d00bc44fc33e26459cb1bc6c8c74b78e6a185773ee7f15",
+    "exit": 0
+  },
+  {
+    "id": "R34",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      7,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "ed3713bd5fd08a0af9687e9362fe62ebe537bfb97e1be0f521d29e741b67040d",
+    "pngSha256": "8a7887f5311538796890cac0125da802f1aade67591e7abfb77c6fc4ec6dfa72",
+    "exit": 0
+  },
+  {
+    "id": "R35",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      6,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "0d194fc030edb94f65b9a1b2fa1177313d90ce743eeed3708c8db13361c2d49d",
+    "pngSha256": "b8842270d48631266c080a50cc5e5f2c77a0db2870c3632f347193f80bce6034",
+    "exit": 0
+  },
+  {
+    "id": "R36",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      6,
+      4,
+      57,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "dc6648e122844da92d2c672bc908505a160f8c357d1dbc2fd4ebbf7e9794f07e",
+    "pngSha256": "f14e8b1db3b8d5377f858a443527c898531e553434bc253688fb83a1d1b32216",
+    "exit": 0
+  },
+  {
+    "id": "R37",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      58,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "aec41e1c6d0d750253f1d4d9c2054c278cc682a43cc90f1693813abff697d38e",
+    "pngSha256": "3b9597f534d303feef1fec5cf36f9152900949ce36e0cbdc2ca88ce0e710ba95",
+    "exit": 0
+  },
+  {
+    "id": "R38",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      59,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "f79b4c7f1f3c4532424f52c7b865f6a2091f3e472c1fa46bda0d7930a9c9dfc7",
+    "pngSha256": "728a064e7b3f30f6dd9082420b1da05debe3b431a29c72e7bd87093dd245ab24",
+    "exit": 0
+  },
+  {
+    "id": "R39",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      5,
+      4,
+      59,
+      60
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "24025d9be48df87b4ff27d3b30656c2c3cd048e5e56e8d5f25ea57a1c1839055",
+    "pngSha256": "2aff5da63ff7ca1a4ce04d231b320751b54b4d9fb6a3547b0f7a9484f355df2e",
+    "exit": 0
+  },
+  {
+    "id": "R40",
+    "size": [
+      64,
+      64
+    ],
+    "layers": [
+      "Reliquia",
+      "Retoque"
+    ],
+    "version": "v1.2.4-stable",
+    "bbox": [
+      4,
+      4,
+      60,
+      59
+    ],
+    "layerRgbaExact": true,
+    "opaqueAndAlphaExact": true,
+    "maxChannelDelta": 1,
+    "pxoSha256": "28fa01f0a9b41bdc56aa8c318847d3d981c4575af25f2a06a1d5c8eafed20642",
+    "pngSha256": "eb906bb1a89ece483f89eb4b49419cb0bbf8be0665eba2ac887ed830bbf8ef5b",
+    "exit": 0
+  }
+]
