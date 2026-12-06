@@ -69,4 +69,6 @@ Mediciones automáticas ([después](capturas/mediciones-despues.json), [antes](c
 - El aviso «Partida abandonada.» de la portada (primera captura de la revisión) pertenece al menú pixel y no se ha modificado.
 
 ## Commit y despliegue
-Ver el mensaje del commit de esta fase en `main` y la ejecución del flujo «Compilación y despliegue a GitHub Pages».
+- Commit de la fase: `a12431b` en `main` (sobre `84368b3`, sin trabajo ajeno pendiente de integrar).
+- Despliegue: ejecución `47678602782` de «Compilación y despliegue a GitHub Pages». Trabajos `build` (1 min 13 s) y `deploy` (11 s) correctos el 06/12/2026. Única anotación: el aviso genérico de GitHub sobre la retirada de Node 20 en las acciones.
+- No se ha podido abrir la web publicada desde el entorno de trabajo, que no tiene acceso a ese dominio. La verificación es el resultado del flujo de despliegue.
