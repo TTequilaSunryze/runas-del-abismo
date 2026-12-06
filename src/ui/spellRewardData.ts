@@ -10,23 +10,29 @@ import { iconUrl } from './gameicons';
 import type { MasterCardData } from './masterCard';
 
 const effective=(h:HeroSave,id:string)=>spellOf(heroSpec(h),id)??SPELLS[id]!;
-function rows(d:SpellDef){return spellRows(d).flatMap(([label,value]):[string,string][]=>{
+/** Proporción que usa el motor fuera del objetivo central (no se modifica la resolución). */
+const areaFraction=(d:SpellDef)=>d.range[1]===0||d.line||d.cone||d.special==='singularity'?1:(d.areaPct??(d.fullArea?1:.5));
+function accurateDamage(value:string,d:SpellDef){
+  return value.replace('50% al resto del área',`${Math.round(areaFraction(d)*100)}% al resto del área`)
+    .replace(/×(\d+) \(ida y vuelta\)/,(_,n)=>`· ${n} pasadas (desde la segunda, al 50%)`);
+}
+export function spellRewardRows(d:SpellDef){return spellRows(d).flatMap(([label,value]):[string,string][]=>{
   if(label==='Zona'&&d.special&&d.target==='cell'&&!d.summon&&!d.teleport&&!d.snare)return [];
   if(label==='Recarga')return [[label,d.cd?`${d.cd+1} turnos`:'Ninguna']];
-  return [[label==='Daño'&&d.special==='p2shot'?'Daño con bala':label,value]];
+  return [[label==='Daño'&&d.special==='p2shot'?'Daño con bala':label,label==='Daño'?accurateDamage(value,d):value]];
 });}
 function effects(d:SpellDef){return [...spellEffects(d),...(d.selfBuff2?.kind==='empower'?[`Ganas +${d.selfBuff2.stacks??1} de daño durante ${d.selfBuff2.turns} t.`]:[])];}
 /** Copia aislada y aplicación de la acción real: no consume una oferta ni avanza azar. */
 export function upgradePreview(h:HeroSave,spell:string,up:string){
   const before=effective(h,spell),copy=structuredClone(h);applySpellUpgrade(copy,spell,up);const after=effective(copy,spell);
-  const previous=new Map(rows(before)),next=new Map(rows(after));
+  const previous=new Map(spellRewardRows(before)),next=new Map(spellRewardRows(after));
   const comparison=[...new Set([...previous.keys(),...next.keys()])].filter(label=>previous.get(label)!==next.get(label)).map(label=>({label,before:previous.get(label)??'No tenía',after:next.get(label)??'Ya no tiene'}));
   const oldEffects=effects(before),newEffects=effects(after);
   const removed=oldEffects.filter(e=>!newEffects.includes(e)),added=newEffects.filter(e=>!oldEffects.includes(e));
   if(removed.length||added.length)comparison.push({label:'Efectos',before:removed.join(' · ')||'Sin efecto adicional',after:added.join(' · ')||'Sin efecto adicional'});
   return {before,after,comparison};
 }
-function detail(d:SpellDef){return [...rows(d).map(([label,value])=>`${label}: ${value}`),...effects(d),d.text];}
+function detail(d:SpellDef){return [...spellRewardRows(d).map(([label,value])=>`${label}: ${value}`),...effects(d),d.text];}
 
 export function spellRewardData(h:HeroSave,option:BossOption,index:number):MasterCardData{
   if(option.kind==='gold'||option.kind==='heal'){
@@ -45,5 +51,5 @@ export function spellRewardData(h:HeroSave,option:BossOption,index:number):Maste
   const copy=structuredClone(h);applyLearnedSpell(copy,option.id);const d=effective(copy,option.id),data=spellMasterData(d,{role:'Avanzado',sockets:null});
   const type=data.category.split(' · ').at(-1)??KIND_NAME[spellKind(d)];
   const conditions=[...(d.cd?[`Recarga: ${d.cd+1} turnos`]:[]),...(d.perTurn?[`Usos: ${d.perTurn} por turno`]:[]),...(d.los&&d.range[1]>1?['Necesita línea de visión']:[]),...(d.straight?['En línea recta']:[]),...(d.range[0]>=2?['No a objetivos adyacentes']:[]),...(d.range[1]===0?['Desde tu casilla']:[]),...(option.lv?[`Hasta ${option.lv} mejoras aleatorias al aprender.`]:[]),...(option.swap?['Requiere sustituir una habilidad aprendida.']:[]),...(option.keepLv?['Conserva las mejoras del hechizo sustituido mediante nuevas mejoras aleatorias.']:[])];
-  return {...data,presentation:'ornamental',category:'Hechizo avanzado',abilityType:type,conditions,metrics:data.metrics?.filter(m=>m.key!=='range'||d.range[1]>0),detail:undefined,actionLabel:'Aprender',fullDetails:detail(d)};
+  return {...data,presentation:'ornamental',category:'Hechizo avanzado',abilityType:type,conditions,metrics:data.metrics?.filter(m=>m.key!=='range'||d.range[1]>0).map(m=>m.key==='damage'&&m.detail?{...m,detail:accurateDamage(m.detail,d)}:m),detail:undefined,actionLabel:'Aprender',fullDetails:detail(d)};
 }

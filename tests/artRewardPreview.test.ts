@@ -3,7 +3,8 @@ import { newRun, heroSpec, applySpellUpgrade, rewardUpgradeChoices, runeSkills, 
 import { spellOf } from '../src/core/combat/engine';
 import { RUNES2, placeProblem } from '../src/core/runes2';
 import { socketRune2 } from '../src/game/runes2Loot';
-import { upgradePreview, spellRewardData } from '../src/ui/spellRewardData';
+import { upgradePreview, spellRewardData, spellRewardRows } from '../src/ui/spellRewardData';
+import { SPELLS } from '../src/core/classes/spells';
 import type { ClassId } from '../src/core/state';
 
 describe('Vista previa ornamental de mejoras',()=>{
@@ -35,5 +36,10 @@ describe('Vista previa ornamental de mejoras',()=>{
         expect(generate()).toBe(3+owned.length);expect(generate()).toBe(3+Number(owned.includes(ids[1]!)));
       }
     }
+  });
+  it('muestra la fracción de área efectiva sin confundirla con 50%',()=>{
+    const text=spellRewardRows(SPELLS.t_voluntad!).map(([k,v])=>`${k}: ${v}`).join(' ');
+    expect(text).toContain('75% al resto del área');
+    expect(text).not.toContain('50% al resto del área');
   });
 });
