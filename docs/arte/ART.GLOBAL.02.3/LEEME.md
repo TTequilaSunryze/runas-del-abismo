@@ -93,4 +93,7 @@ Capturas reales en Chromium a 1280 × 720 y 1920 × 1080 ([después](capturas/de
 - En las capturas, Inter y Pixelify Sans aparecen sustituidas porque el entorno de validación no tiene acceso a Google Fonts. Las conexiones rechazadas a Supabase durante las capturas son del propio juego en local y no afectan a la validación.
 
 ## 7. Commit y despliegue
-Se completa tras la publicación.
+- Commit de la fase: `251ef17` en `main`, sobre `ef1f1ed`. Se integró sin trabajo ajeno pendiente y sin ramas nuevas.
+- Despliegue: ejecución `47688123672` de «Compilación y despliegue a GitHub Pages», con `build` (1 min 8 s) y `deploy` (16 s) correctos el 06/12/2026.
+- La web publicada no es accesible desde el entorno de trabajo. La verificación es el resultado del flujo de despliegue.
+- Pendiente: aprobación visual de Rodrigo antes de iniciar ART.GLOBAL.03.
