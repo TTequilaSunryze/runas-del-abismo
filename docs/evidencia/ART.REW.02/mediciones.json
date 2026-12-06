@@ -1,0 +1,3170 @@
+[
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 1,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 2,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 3,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 4,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 18,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 332,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 646,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C04",
+        "x": 960,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 5,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 5,
+    "rows": [
+      {
+        "id": "C04",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C05",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 6,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 6,
+    "rows": [
+      {
+        "id": "C04",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C05",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C06",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 8,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 8,
+    "rows": [
+      {
+        "id": "C04",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C05",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C06",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "relic",
+    "n": 8,
+    "rows": [
+      {
+        "id": "C07",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C08",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 1,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 2,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 3,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 4,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 18,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 332,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 646,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_ruptura",
+        "x": 960,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_ruptura",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_presteza",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_ruptura",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_presteza",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_penetracion",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_ruptura",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_presteza",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_penetracion",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_brasa",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_contagio",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 1,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 2,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 3,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 4,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 18,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 332,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 646,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_bifurcada",
+        "x": 960,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_bifurcada",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_arrastre",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_bifurcada",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_arrastre",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_horizonte",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_bifurcada",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_arrastre",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_horizonte",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "spell",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 1,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 2,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 3,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 4,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 18,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 332,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 646,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 960,
+        "y": 125,
+        "w": 302,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 42,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 446,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 850,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "up",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 244,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_rebote",
+        "x": 648,
+        "y": 125,
+        "w": 388,
+        "h": 534,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 1,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 2,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 3,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 4,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 76,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 522,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 968,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C04",
+        "x": 1414,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 5,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 5,
+    "rows": [
+      {
+        "id": "C04",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C05",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 6,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 6,
+    "rows": [
+      {
+        "id": "C04",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C05",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C06",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 8,
+    "rows": [
+      {
+        "id": "C01",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C02",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C03",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 8,
+    "rows": [
+      {
+        "id": "C04",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C05",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C06",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "n": 8,
+    "rows": [
+      {
+        "id": "C07",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "C08",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 1,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 2,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 3,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 4,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 76,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 522,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 968,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_ruptura",
+        "x": 1414,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_ruptura",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_presteza",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_ruptura",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_presteza",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_penetracion",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_persecucion",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_sacrificio",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": true,
+        "inspect": true,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_ruptura",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_presteza",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_penetracion",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_brasa",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_contagio",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 1,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 2,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 3,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 4,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 76,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 522,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 968,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_bifurcada",
+        "x": 1414,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_bifurcada",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_arrastre",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_bifurcada",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_arrastre",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_horizonte",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_salto",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_bifurcada",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_arrastre",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_horizonte",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "spell",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_parabolica",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_anclaje",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 1,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 2,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 3,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 4,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 76,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 522,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 968,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 1414,
+        "y": 231,
+        "w": 430,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 5,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 6,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 181,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 709,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_perforante",
+        "x": 1237,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "up",
+    "n": 8,
+    "rows": [
+      {
+        "id": "r2_perforante",
+        "x": 445,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      },
+      {
+        "id": "r2_rebote",
+        "x": 973,
+        "y": 231,
+        "w": 502,
+        "h": 690,
+        "overflow": false,
+        "inspect": false,
+        "scroll": "hidden",
+        "name": true
+      }
+    ]
+  }
+]

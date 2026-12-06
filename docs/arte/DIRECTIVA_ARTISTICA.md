@@ -32,6 +32,8 @@ Lora se sirve en local (peso 500 en `public/ui/fonts/lora-500-*.woff2` y 400 par
 
 **Extensión ART.RUN.01 (06/12/2026):** se autoriza el mismo perfil ornamental y tipográfico para la cámara de runas, sobre el fondo A13 del Santuario Arcano. Las dimensiones, marcos, círculos y animaciones siguen siendo los de ART.REL.05; los iconos de runas se conservan sin cambios. No afecta al grimorio, al mercader ni a otras recompensas.
 
+**Extensión ART.RUN.02 / ART.SPELL.01–02 / ART.REW.01–02:** la directiva maestra autoriza A14 (Biblioteca del Abismo) y los medallones A15–A16, además de Lora en los perfiles de adquisición y mejora de hechizos y en el altar de engarce. Los hechizos usan el metal neutro sin etiqueta de rareza; A16 sustituye íntegramente A15 al seleccionar. Las cámaras de reliquias y runas conservan el perfil aprobado de una a tres cartas; cuatro tienen una retícula compacta y las ofertas mayores se paginan sin perder opciones. La consulta ampliada sustituye el desplazamiento interior de las cartas. Se mantienen los iconos originales y los demás roles tipográficos.
+
 ## Producción de recursos
 
 Reutiliza primero los recursos del juego y las bibliotecas [UI.01](UI.01/LEEME.md) y [UI.02](UI.02/LEEME.md). Pixelorama es la herramienta principal para crear y editar recursos de interfaz. Por cada recurso nuevo de interfaz, conserva el proyecto `.pxo` genuino, editable y verificable en Pixelorama, junto con su PNG exportado en la ruta que carga el juego. Si un bloqueo técnico impide cumplir la directiva, documenta qué falta y deja la parte afectada pendiente. No la sustituyas por un acabado genérico.

@@ -1,5 +1,7 @@
 # ART.RUN.01 — Santuario Arcano
 
+> Histórico de la fase aprobada. ART.RUN.02 y ART.REW.01–02 sustituyen el selector rectangular de destinos, la tira horizontal de ofertas y el desplazamiento interior de la carta. Para las pruebas y evidencias actuales véase [la directiva maestra](../ART.REW.02/LEEME.md); las capturas y mediciones de este documento se conservan como referencia histórica.
+
 ## Arte y recursos
 
 - Fondo A13 recibido del director: JPEG original de 1376 × 768 conservado byte a byte; sin reinterpretación, recorte del maestro ni generación. Máster PNG RGBA y proyecto editable auténtico Pixelorama 1.2.4 de dos capas (`Original adaptado`, `Retoque`); exportación nativa reabierta y verificada con diferencia RGBA cero. WebP runtime (179 390 bytes) con encuadre centrado abajo, círculo ritual visible. [Manifiesto y hashes](../ART.REL.05.3/manifiesto.json).

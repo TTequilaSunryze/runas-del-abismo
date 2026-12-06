@@ -109,6 +109,7 @@
 #app .ornamental-stage .rs-subtitle{font:400 18px/1.2 var(--font-story);color:#dbc5a2;margin:0;text-shadow:0 2px 4px #000;}
 #app .ornamental-stage .orc-instruction{font:400 17px/1.15 var(--font-story);color:#eee0c8;margin:0;text-shadow:0 2px 4px #000;}
 #app .ornamental-stage .rs-summary{position:absolute;left:0;top:20px;}
+#app .ornamental-stage .rs-header button.rs-character{position:absolute;right:0;top:20px;font:500 15px/1.2 var(--font-story);}
 #app .ornamental-stage .relic-bar{position:absolute;right:0;top:20px;width:min(380px,25vw);}
 #app .ornamental-stage .rs-choices{gap:26px;align-items:center;justify-content:center;overflow:visible;}
 #app .ornamental-stage .rs-footer{justify-content:center;gap:20px;text-align:center;padding:0;}
@@ -126,5 +127,30 @@
   #app .ornamental-stage .orc-category{font-size:15px;}
   #app .ornamental-stage .rs-status{font-size:14px;}
 }
-/* Las fuentes explícitas admiten más de tres: la tira, no la página, se desplaza. No deformar ni encoger cartas. */
-#app .ornamental-stage .rs-choices:has(> :nth-child(4)){justify-content:safe center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#ad8d58 #242027;}
+/* Cuatro cartas simultáneas, cinco o más en páginas de hasta tres: ninguna queda cortada. */
+#app .ornamental-stage[data-density=four]{--orc-width:min(430px,calc((100vw - 120px)/4));--orc-art:220px;--orc-icon:192px;--orc-circle-size:220px;--orc-name:25px;--orc-copy:18px;}
+#app .ornamental-stage[data-density=four] .rs-choices{gap:16px;}
+#app .ornamental-stage[data-density=four] .ornamental-card{padding-inline:48px;}
+#app .ornamental-stage .rs-page{display:flex;align-items:center;justify-content:center;gap:inherit;min-width:0;}
+#app .ornamental-stage .rs-page[hidden]{display:none;}
+#app .rs-pagination{display:flex;align-items:center;gap:8px;flex:none;color:#f0dfc0;font:500 15px/1.1 var(--font-story);}
+#app .rs-pagination button{min-width:40px;}
+@media(max-height:780px){
+  #app .ornamental-stage[data-density=four]{--orc-width:calc((100vw - 72px)/4);--orc-art:158px;--orc-icon:144px;--orc-circle-size:158px;--orc-name:21px;--orc-copy:16px;}
+  #app .ornamental-stage[data-density=four] .rs-choices{gap:12px;}
+  #app .ornamental-stage[data-density=four] .ornamental-card{padding-inline:38px;}
+}
+#app .reward-chamber.ornamental-stage[data-reward-kind=spell]{background-image:url('/ui/rewards-ornamental/fondo-biblioteca-abismo.webp');background-position:center bottom;}
+#app .ornamental-stage[data-reward-kind=spell]{--orc-art:205px;--orc-icon:144px;--orc-circle-size:205px;--orc-name:26px;--orc-copy:18px;}
+#app .ornamental-stage[data-reward-kind=spell] .ornamental-card{grid-template-rows:36px var(--orc-art) 80px 15px minmax(0,1fr) 37px;}
+#app .ornamental-stage[data-reward-kind=spell] .orc-name{align-content:center;gap:3px;}
+#app .ornamental-stage[data-reward-kind=spell] .orc-ability-type{font:500 17px/1.1 var(--font-story);color:#e2c28d;}
+#app .ornamental-stage[data-reward-kind=spell] .orc-upgrade-progress{width:100%;}
+#app .ornamental-stage[data-reward-kind=spell] .ornamental-card[data-upgrade] .orc-description{font-weight:500;color:#ffe4ae;}
+#app .ornamental-stage[data-reward-kind=spell][data-density=four]{--orc-art:184px;--orc-icon:120px;--orc-circle-size:184px;--orc-name:22px;--orc-copy:16px;}
+@media(max-height:780px){
+  #app .ornamental-stage[data-reward-kind=spell]{--orc-art:160px;--orc-icon:108px;--orc-circle-size:160px;--orc-name:22px;--orc-copy:15px;}
+  #app .ornamental-stage[data-reward-kind=spell] .ornamental-card{grid-template-rows:29px var(--orc-art) 76px 13px minmax(0,1fr) 33px;}
+  #app .ornamental-stage[data-reward-kind=spell] .orc-ability-type{font-size:15px;}
+  #app .ornamental-stage[data-reward-kind=spell][data-density=four]{--orc-art:140px;--orc-icon:96px;--orc-circle-size:140px;--orc-name:20px;--orc-copy:14px;}
+}

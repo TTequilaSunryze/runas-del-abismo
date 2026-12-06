@@ -233,16 +233,19 @@ function render(events: GameEvent[]): void {
   if (ui.screen === 'lobby' && want !== 'lobby' && run && !run.arena) descendFx();
   ui.screen = want;
   const immersive=ui.root.classList.contains('narrative-mode');
+  // La escena narrativa se reutiliza entre renderizados; retirar sólo la cámara anterior.
+  if(immersive){ui.root.querySelector('.rs-modal')?.remove();for(const child of ui.root.children)if(child instanceof HTMLElement)child.inert=false;}
   setMenuScene(want === 'combat'||immersive ? null : want === 'lobby' ? lobbyScene() : runScene(run!, want));
   setSceneHeat(run?.phase === 'room' && run.room?.kind === 'forge' ? run.room.heat / HEAT_MAX : run?.phase === 'event' && eventDef(run)?.scene === 'abyssforge' ? 0.35 : 0);
   document.body.classList.toggle('menu-dim', want === 'lobby' && ui.lobbyStage === 'hero');
   setCombatBg(want === 'combat' ? run?.zone ?? null : null);
   // ficha del personaje por encima de cualquier pantalla
   document.getElementById('statsmodal')?.remove();
-  if (ui.statsOpen && run&&!immersive) ui.root.insertAdjacentHTML('beforeend', statsModal(run));
   document.getElementById('gotmodal')?.remove();
   if (ui.got&&!immersive) ui.root.insertAdjacentHTML('beforeend', gotModal(ui.got));
-  if (run&&!immersive) { mountRewardChamber(run); mountSpellRewards(run); mountRuneRewards(run); mountEvolutionRewards(run); }
+  const narrativeReward=immersive&&!!run?.event?.v2?.participants.find(p=>p.owner===ui.myId)?.receipt?.continued;
+  if (run&&(!immersive||narrativeReward)) { mountRewardChamber(run); mountSpellRewards(run); mountRuneRewards(run); mountEvolutionRewards(run); }
+  if(ui.statsOpen&&run&&(!immersive||narrativeReward)){ui.root.insertAdjacentHTML('beforeend',statsModal(run));const stats=document.getElementById('statsmodal');if(stats&&ui.root.querySelector('.rs-modal'))for(const child of ui.root.children)if(child instanceof HTMLElement)child.inert=child!==stats;}
   if(run&&!immersive)mountRelicBar(run);
   document.getElementById('mapmodal')?.remove();
   if (ui.mapOpen && run && !immersive && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
@@ -828,11 +831,11 @@ document.addEventListener('click', (e) => { if (pressed) { pressed = false; e.st
 document.addEventListener('contextmenu', (e) => { if (Date.now() - lastTouch < 1000 && (e.target as HTMLElement).closest('[data-tip]')) e.preventDefault(); });
 document.addEventListener('scroll', () => hideTip(), { passive: true, capture: true });
 document.addEventListener('focusin', (e) => {
-  const control = (e.target as HTMLElement).closest<HTMLElement>(':is(.hsel-spell, .map-room, .relic-icon)[data-tip]');
+  const control = (e.target as HTMLElement).closest<HTMLElement>(':is(.hsel-spell, .map-room, .relic-icon, .rune-altar-medallion, .rune-altar-rune)[data-tip]');
   if (control) showTip(control);
 });
 document.addEventListener('focusout', (e) => {
-  if ((e.target as HTMLElement).closest('.hsel-spell, .map-room, .relic-icon')) hideTip();
+  if ((e.target as HTMLElement).closest('.hsel-spell, .map-room, .relic-icon, .rune-altar-medallion, .rune-altar-rune')) hideTip();
 });
 document.addEventListener('mouseover', (e) => {
   // barra de turnos → tablero: al señalar una tarjeta, su casilla se enciende con un anillo

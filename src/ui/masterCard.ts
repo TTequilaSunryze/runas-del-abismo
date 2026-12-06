@@ -32,7 +32,7 @@ export interface MasterCardData {
   conditions?: readonly string[];
   detail?: string;
   progress?: string;
-  progressTrack?: { current: number; total: number };
+  progressTrack?: { current: number; total: number; offered?: number };
   slots?: readonly { label: string; name?: string; art?: string }[];
   options?: readonly { label: string; hint: string }[];
   stateReason?: string;
@@ -44,6 +44,12 @@ export interface MasterCardData {
   rarity?: 'common' | 'rare' | 'legendary';
   /** Aviso opcional cuando el texto completo requiere desplazamiento local. */
   overflowHint?: string;
+  /** Nombre de una mejora ofrecida y comparación efectiva calculada por el motor. */
+  upgradeName?: string;
+  abilityType?: string;
+  comparison?: readonly {label:string; before:string; after:string}[];
+  /** Información secundaria para consulta ampliada. */
+  fullDetails?: readonly string[];
 }
 const STATE_TEXT: Record<CardState, string> = {
   normal: 'Disponible', selected: 'Seleccionada', locked: 'Bloqueada',

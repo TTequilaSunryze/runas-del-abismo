@@ -104,7 +104,7 @@ export function activateRuneRewardChoice(session:Session|null,index:number,key:s
   if(!choice||choice.key!==key||!choice.available.length)return undefined;
   const single=choice.available.length===1?choice.available[0]:undefined;
   ui.r2pick=index;ui.r2target=single?.id??'';ui.rerender();
-  ui.root.querySelector<HTMLButtonElement>(single?'.rs-modal [data-act=r2confirm], .r2artcompact [data-act=r2confirm]':'.rs-modal [data-act=r2target]:not([disabled]), .r2artcompact [data-act=r2target]:not([disabled])')?.focus({preventScroll:true});
+  ui.root.querySelector<HTMLButtonElement>(single?'.rs-modal [data-act=r2confirm], .r2artcompact [data-act=r2confirm]':'.rs-modal [data-act=r2target]:not([disabled]):not([aria-disabled=true]), .r2artcompact [data-act=r2target]:not([disabled])')?.focus({preventScroll:true});
   return 'target';
 }
 

@@ -1,0 +1,23 @@
+/* ART.RUN.02: el medallón completo cambia de imagen, no hay una segunda capa metálica. */
+#app .rune-altar-targets{width:min(920px,58vw);max-height:100%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px;align-content:safe center;align-items:start;padding:8px;scrollbar-width:thin;scrollbar-color:#ad8d58 #242027;}
+#app .rune-altar-target{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;min-width:0;color:#f0dfc0;}
+#app .ornamental-stage button.rune-altar-medallion{position:relative;width:158px;height:158px;display:grid;place-items:center;isolation:isolate;background:url('/ui/rewards-ornamental/medallon-hechizo.png') center/contain no-repeat!important;border:0!important;border-image:none!important;border-radius:0;padding:0;box-shadow:none!important;cursor:pointer;transform:none;image-rendering:auto;}
+#app .ornamental-stage button.rune-altar-medallion[aria-pressed=true]{background-image:url('/ui/rewards-ornamental/resplandor-medallon.png')!important;}
+#app .rune-altar-medallion:not([aria-disabled=true]):is(:hover,:focus-visible){filter:brightness(1.24);}
+#app .rune-altar-medallion:focus-visible{outline:2px solid #ffe4a0;outline-offset:3px;}
+#app .rune-altar-medallion[aria-disabled=true]{filter:grayscale(.8) brightness(.66);cursor:default;}
+#app .rune-altar-spell{width:88px;height:88px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px #000);}
+#app .rune-altar-name{font:500 19px/1.12 var(--font-story);min-height:43px;display:grid;place-items:center;margin:0;text-shadow:0 2px 4px #000;}
+#app .rune-altar-status{font:400 15px/1.15 var(--font-story);color:#e5cda6;margin:0;min-height:34px;text-shadow:0 2px 3px #000;}
+#app .rune-altar-target[data-state=selected] .rune-altar-status{color:#ffe2a1;font-weight:600;}
+#app .rune-altar-target[data-state=blocked] .rune-altar-status{color:#edbdad;}
+#app .rune-altar-runes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%;min-height:25px;}
+#app .rune-altar-rune{width:28px;height:28px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 2px 3px #000);}
+@media(max-height:780px){
+  #app .rune-altar-targets{width:min(760px,58vw);gap:8px 12px;}
+  #app .ornamental-stage button.rune-altar-medallion{width:135px;height:135px;}
+  #app .rune-altar-spell{width:64px;height:64px;}
+  #app .rune-altar-name{font-size:16px;min-height:35px;}
+  #app .rune-altar-status{font-size:13px;min-height:28px;}
+  #app .rune-altar-rune{width:28px;height:28px;}
+}

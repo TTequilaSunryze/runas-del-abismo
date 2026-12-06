@@ -1,0 +1,3666 @@
+[
+  {
+    "w": 1280,
+    "kind": "relic",
+    "count": 112,
+    "rows": [
+      {
+        "id": "C01",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C02",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C03",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C04",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C05",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C06",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C07",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C08",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C09",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C10",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C11",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C12",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C13",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C14",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C15",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C16",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C17",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C18",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C19",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C20",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C21",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C22",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C23",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C24",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C25",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C26",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C27",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C28",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C29",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C30",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C31",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C32",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C33",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C34",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C35",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C36",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C37",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C38",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C39",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C40",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C41",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C42",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C43",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C44",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C45",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C46",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C47",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C48",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C49",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C50",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R01",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R02",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R03",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R04",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R05",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R06",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R07",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R08",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R09",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R10",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R11",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R12",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R13",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R14",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R15",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R16",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R17",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R18",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R19",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R20",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R21",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R22",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R23",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R24",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R25",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R26",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R27",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R28",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R29",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R30",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R31",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R32",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R33",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R34",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R35",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R36",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R37",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R38",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R39",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R40",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L01",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L02",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L03",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L04",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L05",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L06",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L07",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L08",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L09",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L10",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L11",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L12",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L13",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L14",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L15",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L16",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L17",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L18",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L19",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L20",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L21",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L22",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      }
+    ]
+  },
+  {
+    "w": 1280,
+    "kind": "rune",
+    "count": 90,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_persecucion",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_sacrificio",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_ruptura",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_expansion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_persistencia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_repulsion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_presteza",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_penetracion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_balsamo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_brasa",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_fragmentacion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_perforacion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_reflejo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_contagio",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_metralla",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_supernova",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_persistencia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_volatil",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_espacial",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_penetracion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_resonancia",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_doblepulso",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_refugio",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_protectora",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_fortaleza",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_persistencia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_orbita",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_gemela",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_aceleracion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_rebote",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_refraccion",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_gravedad",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_singularidad",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_supernova",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_filo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_herida",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_doble",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_persistencia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_espejismo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_legion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_veloz",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_residual",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_noche",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_colmillo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_carniceria",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_devoradora",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_tendones",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_arrolladora",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_depredador",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_adaptativa",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_corrupta",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_aberrante",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_extendida",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_compartida",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_exorcismo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_pura",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_transmutacion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_gemela",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_extensa",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_voraz",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_procesion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_aerodinamica",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_inercia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_infinita",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_preciso",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_doble",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_fragmentacion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_vigilancia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_cepo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_prohibida",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_brasa",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_espectral",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_incendio",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_foco",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_amplificada",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_fragmento",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_ligero",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_onda",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_estela",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_perforante",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_propulsora",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_replica",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_reserva",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_tactica",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_pura",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_catalizador",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_residual",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_trifusion",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_eco",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "relic",
+    "count": 112,
+    "rows": [
+      {
+        "id": "C01",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C02",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C03",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C04",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C05",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C06",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C07",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C08",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C09",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C10",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C11",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C12",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C13",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C14",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C15",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C16",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C17",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C18",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C19",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C20",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C21",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C22",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C23",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C24",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C25",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C26",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C27",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C28",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C29",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C30",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C31",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C32",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C33",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C34",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C35",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C36",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C37",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C38",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C39",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C40",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C41",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C42",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C43",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C44",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C45",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C46",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C47",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C48",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C49",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "C50",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R01",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R02",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R03",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R04",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R05",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R06",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R07",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R08",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R09",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R10",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R11",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R12",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R13",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R14",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R15",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R16",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R17",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R18",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R19",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R20",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R21",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R22",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R23",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R24",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R25",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R26",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R27",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R28",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R29",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R30",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R31",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R32",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R33",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R34",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R35",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R36",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R37",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R38",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R39",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "R40",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L01",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L02",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L03",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L04",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L05",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L06",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L07",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L08",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L09",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L10",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L11",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L12",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L13",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L14",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L15",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L16",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L17",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L18",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L19",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L20",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L21",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "L22",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      }
+    ]
+  },
+  {
+    "w": 1920,
+    "kind": "rune",
+    "count": 90,
+    "rows": [
+      {
+        "id": "r2_verdugo",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_persecucion",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_sacrificio",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_ruptura",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_expansion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_persistencia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_repulsion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_presteza",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_penetracion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_balsamo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_brasa",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_fragmentacion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_perforacion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_reflejo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_contagio",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_metralla",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_supernova",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_persistencia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_volatil",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_espacial",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_penetracion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_resonancia",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_doblepulso",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_refugio",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_protectora",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_a_fortaleza",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_persistencia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_orbita",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_gemela",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_aceleracion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_rebote",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_refraccion",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_gravedad",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_singularidad",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_t_supernova",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_filo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_herida",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_doble",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_persistencia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_espejismo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_legion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_veloz",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_residual",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_s_noche",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_colmillo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_carniceria",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_devoradora",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_tendones",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_arrolladora",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_depredador",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_adaptativa",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_corrupta",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_b_aberrante",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_extendida",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_compartida",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_exorcismo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_pura",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_transmutacion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_gemela",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_extensa",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_voraz",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_k2_procesion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_aerodinamica",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_inercia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_infinita",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_preciso",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_doble",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_fragmentacion",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_vigilancia",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_cepo",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_r2_prohibida",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_brasa",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_espectral",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_incendio",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_foco",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_amplificada",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_fragmento",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_ligero",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_onda",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_z2_estela",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_perforante",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_propulsora",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_replica",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_reserva",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_tactica",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_pura",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_catalizador",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_residual",
+        "overflow": false,
+        "inspect": false,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_p_trifusion",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      },
+      {
+        "id": "r2_eco",
+        "overflow": true,
+        "inspect": true,
+        "title": true,
+        "bottom": true,
+        "within": true,
+        "scroll": "hidden"
+      }
+    ]
+  }
+]

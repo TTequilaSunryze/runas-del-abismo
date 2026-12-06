@@ -4,13 +4,14 @@ import { masterCard } from './masterCard';
 import { advanceBar, itemHtml, modernRewardKind, swapPanel } from './panels';
 import { runeOfferRow2, runeRewardChoice, rewardSkills } from './runes2';
 import { runeOrnamentalCard } from './runeMasterCard';
+import { runeAltar } from './runeAltar';
 import { EVOLUTIONS_PER_RUN } from '../core/evolutions';
 import { CLASSES } from '../core/classes/classes';
 import { RELIC_EVENTS } from '../content/relics';
 import { RELIC_CATALOG } from '../core/relicCatalog';
 import { relicOfferKey } from '../game/relicLoot';
 import { offerKey2 } from '../game/runes2Loot';
-import { initialRunePending, pendingOf, type RunState } from '../game/run';
+import { eventDef, initialRunePending, pendingOf, type RunState } from '../game/run';
 import { mine, ui } from './ctx';
 import { iconUrl } from './gameicons';
 import { sfx } from '../audio/sfx';
@@ -87,7 +88,7 @@ export function mountRewardChamber(run:RunState):void {
   const pending=h?pendingOf(run,h):[];
   const ownStash=!!h&&(run.stash??[]).some(it=>!it.owner||it.owner===h.owner);
   const groupStatus=()=>run.heroes.filter(x=>x.owner!==h?.owner).map(x=>`${x.name}: ${pendingOf(run,x).length?'eligiendo':'elección resuelta'}`).join(' · ');
-  const origin=run.room?.kind==='shrine'?'Santuario':run.room?.kind==='blessing'?'Sala de recompensas':postCombat?report?.kind==='boss'?'Jefe':report?.kind==='elite'?'Élite':'Victoria':'Expedición';
+  const origin=run.room?.kind==='shrine'?'Santuario':run.room?.kind==='blessing'?'Sala de recompensas':run.phase==='event'?(eventDef(run)?.title??'Acontecimiento'):postCombat?report?.kind==='boss'?'Jefe':report?.kind==='elite'?'Élite':'Victoria':'Expedición';
   if(kind==='relic'&&h){
     const o=h.relicOffers![0]!,key=relicOfferKey(o,h.relicOffers!.length);
     title='Reliquia personal';subtitle=({start:'Inicio de expedición',elite:'Recompensa de élite',boss:'Recompensa de jefe',event:'Acontecimiento',chest:'Tesoro'} as const)[o.source];
@@ -132,13 +133,13 @@ export function mountRewardChamber(run:RunState):void {
     else {
       const choice=runeRewardChoice(run,ui.r2pick);
       const targets=section.querySelector<HTMLElement>('.r2compact-targets');
-      if(choice&&targets){cards=[runeOrnamentalCard(choice.rune,{skills:rewardSkills(h)}).element,targets];}
+      if(choice&&targets){cards=[runeOrnamentalCard(choice.rune,{skills:rewardSkills(h)}).element,runeAltar(choice.targets,ui.r2target,choice.key)];}
       else {section.querySelector('header')?.remove();footer?.remove();cards=[section];}
     }
     if(choices&&h.relicV===1&&h.relics.includes('C49')&&h.runeOffers![0]!.src!=='shop'&&h.relicProgress?.runeRerollZone!==run.zone)footerControls.push(control('Renovar oferta','runereroll',false,offerKey2(h.runeOffers![0]!,h.runeOffers!.length)));
     status=status||groupStatus()||'Elige 1 runa y su habilidad. Se aplica al confirmar.';
   }else if(kind==='spell'&&h){
-    title='Recompensa de hechizos';subtitle=`${origin} · ${CLASSES[h.cls].name}`;
+    title=h.bossOffer!.every(o=>o.kind==='up')?'Mejora de hechizo':h.bossOffer!.every(o=>o.kind==='spell')?'Adquisición de hechizos':'Recompensas de hechizos';subtitle=`${origin} · ${CLASSES[h.cls].name}`;
     const swap=ui.swapPick>=0?swapPanel(h):'';
     if(swap){
       title='Sustituir habilidad';const panel=markup(swap);const cancel=panel.querySelector<HTMLButtonElement>('[data-act=swapcancel]');
@@ -175,10 +176,11 @@ export function mountRewardChamber(run:RunState):void {
     footerControls=[markup(advanceBar(run,label))];
   }else return;
   if(kind&&report)ui.reportClosed=report.stamp; // sólo presentación; elimina el paso redundante de informe previo.
-  const story=relic?.text??(run.phase==='room'?ui.root.querySelector('.stage-text')?.textContent:undefined);
-  const ornamental=(kind==='relic'||kind==='rune')&&!!h;
-  const {element}=rewardStage({title,subtitle,summary,cards,status,footerControls,...(ornamental?{presentation:'ornamental',...(kind==='rune'?{ornamentalBackground:'rune',instruction:title==='Elegir hechizo'?'Elige el hechizo destinatario':'Elige una runa'}:{instruction:'Elige una reliquia'})} as const:{}),inspect:report?()=>reportDetails(run):story?()=>storyDetails(relic?.title??origin,story):undefined,inspectLabel:report?'Ver resumen':story?'Ver relato':undefined});
+  const story=relic?.text??(run.phase==='event'?eventDef(run)?.text:run.phase==='room'?ui.root.querySelector('.stage-text')?.textContent:undefined);
+  const ornamental=(kind==='relic'||kind==='rune'||kind==='spell')&&!!h;
+  const {element}=rewardStage({title,subtitle,summary,cards,status,footerControls,...(ornamental?{presentation:'ornamental',ornamentalBackground:kind==='spell'?'spell':kind==='rune'?'rune':'relic',instruction:kind==='rune'?(title==='Elegir hechizo'?'Elige el hechizo destinatario':'Elige una runa'):kind==='spell'?'Elige una carta · Clic derecho o I para consultar':'Elige una reliquia',offerIdentity:JSON.stringify([run.code,h?.owner,kind,kind==='spell'?h?.bossOffer:kind==='rune'?h?.runeOffers?.[0]:h?.relicOffers?.[0]])} as const:{}),inspect:report?()=>reportDetails(run):story?()=>storyDetails(relic?.title??origin,story):undefined,inspectLabel:report?'Ver resumen':story?'Ver relato':undefined});
   const overlay=node('div',`modal rs-modal${ornamental?' ornamental-modal':''}`);overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
+  if(kind==='spell'){const character=control('Ver personaje','stats');character.classList.add('rs-character');element.querySelector('.rs-header')?.append(character);}
   overlay.append(element);ui.root.append(overlay);
   // El fondo no debe aceptar acciones por teclado mientras se elige una recompensa.
   for(const child of ui.root.children)if(child!==overlay && child instanceof HTMLElement)child.inert=true;

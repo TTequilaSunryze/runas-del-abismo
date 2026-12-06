@@ -26,7 +26,10 @@ import { masterCard } from './masterCard';
 import { RELIC_CATALOG } from '../core/relicCatalog';
 import { relicGrid } from './relicView';
 import { spellMasterData } from './spellMasterCard';
+import { spellRewardData } from './spellRewardData';
 import { frontVolume } from './frontArt';
+import { sfx } from '../audio/sfx';
+import type { Session } from '../game/session';
 
 const RAR = ['ir0', 'ir1', 'ir2', 'ir3'];
 
@@ -203,13 +206,31 @@ function bossCard(h: HeroSave, o: BossOption, i: number, pilot: boolean): string
   return `<div class="lootcard rewardskill r2"><div class="rewardart">${spellIcon(next)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Mejora: ${g?.icon ?? '✨'} ${esc((g ?? m)?.name ?? o.up)}</div></div></div><div class="sm">${esc((g ?? m)?.text ?? '')}</div><div class="dim sm">Ahora: ${now.ap} PA · ${esc(spellSummary(now))}</div><div class="good sm">Después: ${next.ap} PA · ${esc(spellSummary(next))}</div><div class="dim sm">Nivel del hechizo: ${lvl + 1} → ${lvl + 2} de ${MAX_SPELL_UPS + 1}</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
 }
 
-/** Monta las cartas aprobadas conservando la acción delegada de la recompensa. */
+const pendingSpellSelection=new WeakMap<Session,{key:string,index:number}>();
+/** Monta las cartas aprobadas conservando la acción del anfitrión y la sustitución de habilidad. */
 export function mountSpellRewards(run: RunState): void {
   const h = mine(run);
   if (!h?.bossOffer) return;
+  const session=ui.session,key=JSON.stringify([run.code,h.owner,h.bossOffer]);
+  const stored=session&&pendingSpellSelection.get(session);if(session&&stored&&stored.key!==key)pendingSpellSelection.delete(session);
+  const pending=stored?.key===key?stored:undefined;
+  const views:ReturnType<typeof masterCard>[]=[];
   for (const placeholder of ui.root.querySelectorAll<HTMLElement>('[data-master-spell-option]')) {
     const i = Number(placeholder.dataset.masterSpellOption), o = h.bossOffer[i];
     if (!o) continue;
+    if(placeholder.closest('.ornamental-stage')){
+      const state=pending?(pending.index===i?'selected':'unavailable'):!session?.hostPresent()||!session.t.connected()?'unavailable':'normal';
+      const card=masterCard(spellRewardData(h,o,i),state,()=>{
+        if(!session||ui.session!==session||pendingSpellSelection.has(session)||!session.hostPresent()||!session.t.connected())return;
+        const selection={key,index:i};pendingSpellSelection.set(session,selection);sfx.click();card.setState('selected');for(const v of views)if(v!==card)v.setState('unavailable');
+        const submit=()=>{const current=session.run&&mine(session.run);if(ui.session!==session||!current?.bossOffer||JSON.stringify([session.run!.code,current.owner,current.bossOffer])!==key){pendingSpellSelection.delete(session);return;}
+          if(o.kind==='spell'&&(skillsFull(current)||o.swap)){pendingSpellSelection.delete(session);ui.swapPick=i;ui.rerender();return;}
+          session.act({a:'bossreward',idx:i});window.setTimeout(()=>{if(pendingSpellSelection.get(session)===selection){pendingSpellSelection.delete(session);if(ui.session===session)ui.rerender();}},2200);
+        };if(matchMedia('(prefers-reduced-motion: reduce)').matches)submit();else window.setTimeout(submit,280);
+      });
+      views.push(card);const button=card.element.querySelector<HTMLButtonElement>('.orc-select')!;button.dataset.spellPick=String(i);
+      placeholder.replaceWith(card.element);continue;
+    }
     if (o.kind === 'gold' || o.kind === 'heal') {
       const gold = o.kind === 'gold';
       const card = masterCard({id:`fallback-${i}`,variant:'spell',name:gold?'Oro':'Curación',category:'Recompensa alternativa',art:iconUrl(gold?'oro':'curacion'),artNative:128,description:gold?`Recibes ${o.amount} de oro.`:'Recuperas el 50% de tu vida máxima.',density:window.innerHeight<=780?'compact':undefined,actionLabel:'Elegir'},'normal',()=>{});
@@ -368,7 +389,7 @@ export function modernRewardKind(run: RunState): 'rune' | 'evolution' | 'spell' 
   if (h?.runeOffers?.length) return h.runeOffers[0]?.sys===2?'rune':undefined;
   if (h?.boonOffer) return undefined;
   if (h?.evoOffer?.length) return 'evolution';
-  if (h?.bossOffer && redesignOf(h)) return 'spell';
+  if (h?.bossOffer) return 'spell';
   return undefined;
 }
 export const pendingRows = (run: RunState): string => {

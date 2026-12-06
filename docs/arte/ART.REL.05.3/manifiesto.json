@@ -609,5 +609,140 @@
     "function": "Fondo panorámico del Santuario Arcano",
     "consumers": "rewardStage: ornamental (rune)",
     "transparency": "opaco"
+  },
+  {
+    "id": "A14",
+    "name": "fondo-biblioteca-abismo",
+    "original": "docs/arte/ART.REL.05.3/originales/A14-fondo-biblioteca-abismo.jpg",
+    "sourceSha256": "de9d628cd46d6a331b2c670a961ccb6b4bd9d40262d18057d522b793740f3098",
+    "sourceSize": [
+      1376,
+      768
+    ],
+    "crop": [
+      0,
+      0,
+      1376,
+      768
+    ],
+    "master": "maestros/A14-fondo-biblioteca-abismo.png",
+    "masterSize": [
+      1376,
+      768
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      255,
+      255
+    ],
+    "pxo": "maestros/A14.pxo",
+    "use": "spell",
+    "runtime": "public/ui/rewards-ornamental/fondo-biblioteca-abismo.webp",
+    "runtimeSize": [
+      1376,
+      768
+    ],
+    "runtimeFormat": "WEBP",
+    "runtimeSha256": "ca052d20780b89ac9b20553e058842c2b8e92b86b44c8650119a326566f88548",
+    "masterSha256": "608012b27d4f9ed2ede940e6bc969343610472f299c11e7745efc12e978c9ea8",
+    "pxoSha256": "753909636d8065c241fbfdda6d5111fc79b9a9fc284338b8d7f086ca6d2afd2e",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 0,
+    "runtimeBytes": 142416,
+    "consumers": "rewardStage"
+  },
+  {
+    "id": "A15",
+    "name": "medallon-hechizo",
+    "original": "docs/arte/ART.REL.05.3/originales/A15-medallon-hechizo.jpg",
+    "sourceSha256": "d81d82dbf78adb6434336e3efe06149a48b5e818edbe67063f3417adee603fe2",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "crop": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "master": "maestros/A15-medallon-hechizo.png",
+    "masterSize": [
+      1024,
+      1024
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A15.pxo",
+    "use": "medallón normal",
+    "runtime": "public/ui/rewards-ornamental/medallon-hechizo.png",
+    "runtimeSize": [
+      1024,
+      1024
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "2a402c7e22bc5a0f04afcd587012a606c50c13945a3078daf397c109cd17d913",
+    "masterSha256": "2a402c7e22bc5a0f04afcd587012a606c50c13945a3078daf397c109cd17d913",
+    "pxoSha256": "b515453242dedcb696eec27c9130c479f9af1918ef9b0f7c55066dbecc18cd51",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 987186,
+    "consumers": "altar y cartas de hechizo"
+  },
+  {
+    "id": "A16",
+    "name": "resplandor-medallon",
+    "original": "docs/arte/ART.REL.05.3/originales/A16-resplandor-medallon.jpg",
+    "sourceSha256": "5f924a3f7f96e1dbbc5cfd6ef147f2643f986b80ed58a019f73f71d39a28b7c5",
+    "sourceSize": [
+      1024,
+      1024
+    ],
+    "crop": [
+      0,
+      0,
+      1024,
+      1024
+    ],
+    "master": "maestros/A16-resplandor-medallon.png",
+    "masterSize": [
+      1024,
+      1024
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "pxo": "maestros/A16.pxo",
+    "use": "variante iluminada completa",
+    "runtime": "public/ui/rewards-ornamental/resplandor-medallon.png",
+    "runtimeSize": [
+      1024,
+      1024
+    ],
+    "runtimeFormat": "PNG",
+    "runtimeSha256": "0c5f903704fef8024adcc4af37a2c3cbd32e54cf0e5589c4f39a0832a14c7a02",
+    "masterSha256": "0c5f903704fef8024adcc4af37a2c3cbd32e54cf0e5589c4f39a0832a14c7a02",
+    "pxoSha256": "d33efcfd78814dcba2cb5e138d2c10a9bf5c87229f2f9227c4513628a62ab60c",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 1,
+    "runtimeBytes": 1186994,
+    "consumers": "altar y cartas de hechizo"
   }
 ]
