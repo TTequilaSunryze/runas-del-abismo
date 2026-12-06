@@ -1,22 +1,24 @@
 import {describe,it,expect} from 'vitest';
 import {PLAYABLE} from '../src/core/classes/classes';
-import {UNKNOWN_ROOM_WEIGHTS,EVENT_RARITY_WEIGHTS,resolveUnknown,resolveEventRarity,expeditionNodeId,type UnknownRoomKind} from '../src/game/expeditionMap';
+import {UNKNOWN_ROOM_WEIGHTS,UNKNOWN_ROOM_WEIGHTS_NO_TREASURE,EVENT_RARITY_WEIGHTS,resolveUnknown,resolveEventRarity,expeditionNodeId,type UnknownRoomKind} from '../src/game/expeditionMap';
 import {allPaths} from '../src/game/map';
 import {chooseNode,finishFight,leaveNode,metaAction,migrateRun,newRun,revealedMapKind,setRoomSource,type RunState} from '../src/game/run';
 import {type RoomDef} from '../src/game/salas';
 import {ENEMIES} from '../src/content/enemies';
 
-function seedFor(kind:UnknownRoomKind):number {
-  for(let rng=0;rng<10000;rng++)if(resolveUnknown({rng})===kind)return rng;
+/** MAP.SIN_TESORO: las expediciones nuevas resuelven con la tabla sin tesoro; `legacy` simula una partida anterior. */
+function seedFor(kind:UnknownRoomKind,noTreasure=true):number {
+  for(let rng=0;rng<10000;rng++)if(resolveUnknown({rng},noTreasure)===kind)return rng;
   throw Error('Resultado no encontrado');
 }
-function fixture(cls=PLAYABLE[0]!,kind:UnknownRoomKind='rest'){
+function fixture(cls=PLAYABLE[0]!,kind:UnknownRoomKind='rest',legacy=false){
   const run=newRun('UNKNOWN',496,[{owner:'h',name:'Hero',cls,routes:['base']}]);
+  if(legacy)delete run.noTreasure;
   // Escenario focalizado: las dos recompensas iniciales ya se han seleccionado.
   const h=run.heroes[0]!;h.relicOffers=[];h.runeOffers=[];
   const path=allPaths({layers:run.map,links:run.links})[0]!;
   const depth=path.findIndex((i,l)=>run.map[l]![i]==='event'),index=path[depth]!;
-  run.step=depth;run.at=path[depth-1]!;run.trail=path.slice(0,depth);run.rng=seedFor(kind);
+  run.step=depth;run.at=path[depth-1]!;run.trail=path.slice(0,depth);run.rng=seedFor(kind,!legacy);
   return {run,h,depth,index,id:expeditionNodeId(run.zone,depth,index)};
 }
 const clone=(r:RunState):RunState=>JSON.parse(JSON.stringify(r));
@@ -39,9 +41,17 @@ describe('VS.MAP.02.02 · salas desconocidas',()=>{
     sample(UNKNOWN_ROOM_WEIGHTS,()=>resolveUnknown(box),20000);
     sample(EVENT_RARITY_WEIGHTS,()=>resolveEventRarity(box),10000);
   });
+  it('MAP.SIN_TESORO: la cuota del tesoro pasa a acontecimiento y nunca sale un cofre en expediciones nuevas',()=>{
+    expect(UNKNOWN_ROOM_WEIGHTS_NO_TREASURE).toEqual({event:68,combat:12,treasure:0,shop:6,rest:5,shrine:5,forge:4});
+    const box={rng:20261206};
+    for(let i=0;i<20000;i++)expect(resolveUnknown(box,true)).not.toBe('treasure');
+    const run=newRun('SINTESORO',496,[{owner:'h',name:'Hero',cls:PLAYABLE[0]!,routes:['base']}]);
+    expect(run.noTreasure).toBe(1);
+    expect(run.map.flat()).not.toContain('treasure');
+  });
   for(const cls of PLAYABLE)it(`los siete resultados se abren, guardan y recargan con ${cls}`,()=>{
-    for(const kind of Object.keys(UNKNOWN_ROOM_WEIGHTS) as UnknownRoomKind[]){
-      const {run,depth,index,id}=fixture(cls,kind);
+    for(const [kind,legacy] of (Object.keys(UNKNOWN_ROOM_WEIGHTS) as UnknownRoomKind[]).map((k):[UnknownRoomKind,boolean]=>[k,k==='treasure'])){
+      const {run,depth,index,id}=fixture(cls,kind,legacy);
       const graph=JSON.stringify([run.map,run.links]);
       const before=run.rng;
       expect(revealedMapKind(run,depth,index)).toBe('event');
@@ -81,7 +91,8 @@ describe('VS.MAP.02.02 · salas desconocidas',()=>{
     expect(run.mapRewards?.[id]).toBe(true);
   });
   it('cofre, bonificación de entrada y combate no entregan dos veces',()=>{
-    const {run,h,depth,index,id}=fixture(PLAYABLE[0]!, 'treasure');
+    // Cofre: sólo en partidas anteriores a MAP.SIN_TESORO, que conservan sus reglas.
+    const {run,h,depth,index,id}=fixture(PLAYABLE[0]!, 'treasure', true);
     h.relics=['C46'];const gold=h.gold;
     chooseNode(run,index);expect(h.gold).toBe(gold+3);
     expect(metaAction(run,h.owner,{a:'room',op:'open'})).toBeNull();

@@ -119,8 +119,8 @@ export const CATACOMB_RARE: NarrativeEvent[] = [
     intro: 'Un arquitecto espectral traza planos sobre las paredes con un dedo luminoso. Las galerías se mueven a su voluntad. «Estas Catacumbas son mi obra inacabada», dice. «Puedo cambiarla para vosotros».' }, [
     s('pasadizo', 'Abrir un pasadizo oculto', 'El arquitecto traza una línea en la pared y la piedra se aparta, dejando un nuevo pasadizo.', [], {
       problem: (run) => linkCandidates(run).length ? undefined : 'mapa', apply: (run) => { addLink(run); return 'El arquitecto traza una línea en la pared y la piedra se aparta, dejando un nuevo pasadizo.'; } }),
-    s('camara', 'Reconstruir una cámara', 'El arquitecto redibuja una cámara más adelante. Donde esperaban enemigos, ahora aguarda un tesoro.', [], {
-      problem: (run) => treasureCandidates(run).length ? undefined : 'mapa', apply: (run) => { makeTreasure(run); return 'El arquitecto redibuja una cámara más adelante. Donde esperaban enemigos, ahora aguarda un tesoro.'; } }),
+    s('camara', 'Reconstruir una cámara', 'El arquitecto redibuja una cámara más adelante. Donde esperaban enemigos, ahora aguarda otra cosa.', [], {
+      problem: (run) => treasureCandidates(run).length ? undefined : 'mapa', apply: (run) => { makeTreasure(run); return `El arquitecto redibuja una cámara más adelante. Donde esperaban enemigos, ahora aguarda ${run.noTreasure === 1 ? 'una sala desconocida' : 'un tesoro'}.`; } }),
     s('planos', 'Estudiar los planos', 'Los planos os revelan lo que aguarda en varias galerías que aún no habéis pisado.', [], {
       problem: (run) => revealable(run).length ? undefined : 'mapa', apply: (run) => { reveal(run, 3); return 'Los planos os revelan lo que aguarda en varias galerías que aún no habéis pisado.'; } }),
     s('ayudar', 'Ayudar a completar su obra', 'Trabajáis junto al arquitecto hasta completar su obra. Os paga con su propio material.', [rune('rare'), esc(2)],

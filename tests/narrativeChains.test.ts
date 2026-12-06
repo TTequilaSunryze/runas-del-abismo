@@ -1,7 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {NARRATIVE_EVENTS,type NarrativeEvent} from '../src/content/narrativeEvents';
 import {CATACOMB_CHAINS,chainJournal,futureUnknowns,chainCanAppear} from '../src/game/narrativeChains';
-import {EXPEDITION_PROFILES,validateExpeditionMap,resolveUnknown,resolveEventRarity,type EventRarity} from '../src/game/expeditionMap';
+import {EXPEDITION_PROFILES,profileWithoutTreasure,validateExpeditionMap,resolveUnknown,resolveEventRarity,type EventRarity} from '../src/game/expeditionMap';
 import {allPaths} from '../src/game/map';
 import {chooseNode,leaveNode,advanceZone,newRun,migrateRun,revealedMapKind,type RunState} from '../src/game/run';
 import {decideEvent,settleEvent2,selectNarrativeEvent,type EventDecision} from '../src/game/events2';
@@ -112,7 +112,7 @@ describe('VS.MAP.02.04 · infraestructura sin contenido nuevo',()=>{
     expect(paid.heroes.map(h=>h.escofinas??0)).toEqual([ore[0]!+7,ore[1]]);
     expect(paid.mapRewards?.[chain.reserved.id]).toBe(true);
     expect(JSON.stringify([paid.map,paid.links])).toBe(graph);
-    expect(validateExpeditionMap({layers:paid.map,links:paid.links},EXPEDITION_PROFILES[0]!)).toEqual([]);
+    expect(validateExpeditionMap({layers:paid.map,links:paid.links},paid.noTreasure?profileWithoutTreasure(EXPEDITION_PROFILES[0]!):EXPEDITION_PROFILES[0]!)).toEqual([]);
     expect(chainJournal(paid,'h')[0]?.status).toBe('completed');
     expect(selectNarrativeEvent(paid,rarityOf(id))).toBeUndefined();
   });

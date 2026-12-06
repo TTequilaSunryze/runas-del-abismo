@@ -230,6 +230,11 @@ export interface RunState extends RngBox {
   chainV?: 1;
   /** VS.MAP.02.11: catálogo exclusivo en las nuevas expediciones de Catacumbas. */
   catacombCatalogV?: 1;
+  /**
+   * MAP.SIN_TESORO (06/12/2026): expedición creada sin salas del tesoro. Su cuota en el mapa y en la resolución de
+   * las desconocidas pasa a salas desconocidas/acontecimientos. Las partidas guardadas sin la marca conservan sus reglas.
+   */
+  noTreasure?: 1;
   narrativeChains?: NarrativeChain[];
   mapSeed?: number;
   mapResolved?: Record<string,NodeKind>;
@@ -428,7 +433,7 @@ function setMap(run: RunState): void {
     (run.mapPast??={})[run.zone-1]={seed:run.mapSeed,map:run.map,links:run.links,trail:run.trail};
   }
   const m = run.mapV===1
-    ? generateExpeditionMap({rng:run.mapSeed=seedFrom(`vs-map:${run.seed0??run.rng}:${run.zone}`)},run.zone,run.mods.includes('sin_descanso'))
+    ? generateExpeditionMap({rng:run.mapSeed=seedFrom(`vs-map:${run.seed0??run.rng}:${run.zone}`)},run.zone,run.mods.includes('sin_descanso'),run.noTreasure===1)
     : makeMap(run, run.mods);
   run.map = m.layers; run.links = m.links; run.at = -1; run.trail = [];
 }
@@ -487,7 +492,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
   if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; run.initialRuneGate = true; }
-  if(rhythm&&!opts.legacyMap){run.mapV=1;run.chainV=1;run.catacombCatalogV=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
+  if(rhythm&&!opts.legacyMap){run.mapV=1;run.chainV=1;run.catacombCatalogV=1;run.noTreasure=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
   if (rhythm && !daily) {
     if(!run.catacombCatalogV)run.catacombEventV = 1; // Sólo el perfil histórico conserva ese catálogo.
     run.merchantV = 1;
@@ -1481,7 +1486,7 @@ export function resolveNode(run: RunState, node: NodeKind): NodeKind {
   if (run.arena) return node;
   if(run.mapV===1){
     if(node!=='event')return node;
-    const result=resolveUnknown(run);
+    const result=resolveUnknown(run,run.noTreasure===1);
     // Los acontecimientos que ya concedieron una llave conservan su desenlace histórico.
     if(!officialCatacombCatalog(run)&&result==='event'&&!followUps(run).length&&secretOpen(run)&&!run.flags.includes(`g4_camara_${run.zone}`))return 'vault';
     return result==='rest'&&run.mods.includes('sin_descanso')?'combat':result;

@@ -360,7 +360,7 @@ export function applyFx(run: RunState, h: HeroSave, fx: Fx, ctx: FxCtx): void {
     }
     case 'reveal': note(`${reveal(run, fx.n)} salas reveladas`); break;
     case 'mapLink': note(addLink(run) ? 'Nuevo pasadizo abierto' : 'Sin cambios en el mapa'); break;
-    case 'mapTreasure': note(makeTreasure(run) ? 'Un combate posterior se convierte en tesoro' : 'Sin cambios en el mapa'); break;
+    case 'mapTreasure': note(makeTreasure(run) ? `Un combate posterior se convierte en ${run.noTreasure === 1 ? 'una sala desconocida' : 'tesoro'}` : 'Sin cambios en el mapa'); break;
   }
   nextEventPick(run, h);
 }
@@ -504,7 +504,7 @@ export function addLink(run: RunState): boolean {
   cur.sort((a, b) => a - b);
   return true;
 }
-/** Combates normales posteriores y alcanzables que pueden convertirse en tesoro. */
+/** Combates normales posteriores y alcanzables que pueden convertirse en tesoro (o en desconocida, sin tesoros). */
 export function treasureCandidates(run: RunState): { depth: number; index: number }[] {
   return reachableNodes(run).filter((n) => run.map[n.depth]?.[n.index] === 'combat' && !run.mapResolved?.[expeditionNodeId(run.zone, n.depth, n.index)]);
 }
@@ -512,7 +512,8 @@ export function makeTreasure(run: RunState): boolean {
   const list = treasureCandidates(run);
   if (!list.length) return false;
   const n = pick(run, list);
-  run.map[n.depth]![n.index] = 'treasure';
+  // MAP.SIN_TESORO: en las expediciones sin salas del tesoro, la cámara reconstruida es una sala desconocida.
+  run.map[n.depth]![n.index] = run.noTreasure === 1 ? 'event' : 'treasure';
   return true;
 }
 

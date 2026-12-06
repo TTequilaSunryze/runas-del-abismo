@@ -15,6 +15,11 @@ export const EXPEDITION_PROFILES: readonly ExpeditionProfile[] = [
   {rooms:11,combat:[4,6],unknown:[3,5],elites:[0,2],opening:0,services:{shop:1,treasure:1,shrine:1,forge:1}},
 ];
 export const UNKNOWN_ROOM_WEIGHTS = {event:60,combat:12,treasure:8,shop:6,rest:5,shrine:5,forge:4} as const;
+/**
+ * MAP.SIN_TESORO: en las expediciones creadas sin salas del tesoro (`RunState.noTreasure`), la cuota del tesoro
+ * (8 de 100) pasa a acontecimiento. Las expediciones anteriores conservan UNKNOWN_ROOM_WEIGHTS.
+ */
+export const UNKNOWN_ROOM_WEIGHTS_NO_TREASURE = {event:68,combat:12,treasure:0,shop:6,rest:5,shrine:5,forge:4} as const;
 /** Preparada para el catálogo de acontecimientos de la siguiente fase; no inventa eventos. */
 export const EVENT_RARITY_WEIGHTS = {common:65,rare:30,legendary:5} as const;
 export type UnknownRoomKind = keyof typeof UNKNOWN_ROOM_WEIGHTS;
@@ -29,7 +34,16 @@ function weightedKind<K extends string>(box:RngBox,weights:Readonly<Record<K,num
   for(const kind of Object.keys(weights) as K[])if((r-=weights[kind])<0)return kind;
   return last;
 }
-export const resolveUnknown=(box:RngBox):UnknownRoomKind=>weightedKind(box,UNKNOWN_ROOM_WEIGHTS,'forge');
+export const resolveUnknown=(box:RngBox,noTreasure=false):UnknownRoomKind=>weightedKind(box,noTreasure?UNKNOWN_ROOM_WEIGHTS_NO_TREASURE:UNKNOWN_ROOM_WEIGHTS,'forge');
+/**
+ * MAP.SIN_TESORO: perfil sin salas del tesoro. Cada sala del tesoro del perfil se sustituye por una sala desconocida
+ * (que, al resolverse, es casi siempre un acontecimiento); el máximo de desconocidas por ruta crece en la misma cantidad
+ * para que la sustitución no deje mapas sin solución.
+ */
+export function profileWithoutTreasure(p:ExpeditionProfile):ExpeditionProfile {
+  const t=p.services.treasure;
+  return {...p,unknown:[p.unknown[0],p.unknown[1]+t],services:{...p.services,treasure:0}};
+}
 /** Rareza objetivo para el futuro catálogo; no asigna artificialmente rareza a eventos antiguos. */
 export const resolveEventRarity=(box:RngBox):EventRarity=>weightedKind(box,EVENT_RARITY_WEIGHTS,'legendary');
 /** Validador independiente: verifica estructura, rutas completas y acceso sin élites. */
@@ -67,10 +81,11 @@ export function validateExpeditionMap(m:ActMap,p:ExpeditionProfile):string[] {
 /** Las filas de riesgo garantizan las cuotas mínimas; las de elección reparten los servicios.
  * Los cruces entre combate y desconocida de dos filas conservan el presupuesto de ruta.
  */
-function candidate(box:RngBox,p:ExpeditionProfile,noOptionalRest:boolean):ActMap {
+function candidate(box:RngBox,p:ExpeditionProfile,noOptionalRest:boolean,extraUnknown=0):ActMap {
   const fixedC=p.combat[0],fixedE=p.unknown[0],flex=p.rooms-2-fixedC-fixedE;
   if(flex<1||p.opening>fixedC)throw new Error('VS.MAP: presupuesto de salas incompatible');
-  const serviceList=shuffle(box,SERVICES.flatMap(k=>Array.from({length:p.services[k]},()=>k)));
+  // MAP.SIN_TESORO: las plazas del tesoro se reparten como salas desconocidas en las mismas filas de elección.
+  const serviceList:MapKind[]=shuffle(box,[...SERVICES.flatMap(k=>Array.from({length:p.services[k]},():MapKind=>k)),...Array.from({length:extraUnknown},():MapKind=>'event')]);
   if(serviceList.length<flex||serviceList.length>flex*3)throw new Error('VS.MAP: presupuesto de servicios incompatible');
   const rows:MapKind[][]=Array.from({length:flex},()=>[]);
   serviceList.forEach((k,i)=>rows[i%flex]!.push(k));
@@ -80,7 +95,8 @@ function candidate(box:RngBox,p:ExpeditionProfile,noOptionalRest:boolean):ActMap
     const row=rows[risk[(i+1)%flex]!]!;if(row.length<4)row.push('combat');
   }
   for(let i=0;i<Math.min(p.unknown[1]-fixedE,flex);i++){
-    const row=rows[risk[i]!]!;if(row.length<4&&rand(box)<.6)row.push('event');
+    // Sin tesoro, una fila que ya ofrece una desconocida no repite la misma alternativa.
+    const row=rows[risk[i]!]!;if(row.length<4&&rand(box)<.6&&!(extraUnknown&&row.includes('event')))row.push('event');
   }
   // Toda fila de servicios tiene alternativas, incluso sin afectar cuotas de combate.
   for(const row of rows)if(row.length===1)row.push(noOptionalRest?'combat':'rest');
@@ -99,9 +115,10 @@ function candidate(box:RngBox,p:ExpeditionProfile,noOptionalRest:boolean):ActMap
   const links=layers.slice(0,-1).map((row,l)=>row.map((_,i)=>coupled.has(l)?[i]:layers[l+1]!.map((_,j)=>j)));
   return {layers,links};
 }
-export function generateExpeditionMap(box:RngBox,zone:number,noOptionalRest=false):ActMap {
-  const p=EXPEDITION_PROFILES[zone];if(!p)throw new Error(`VS.MAP: zona ${zone+1} no configurada`);
+export function generateExpeditionMap(box:RngBox,zone:number,noOptionalRest=false,noTreasure=false):ActMap {
+  const base=EXPEDITION_PROFILES[zone];if(!base)throw new Error(`VS.MAP: zona ${zone+1} no configurada`);
+  const p=noTreasure?profileWithoutTreasure(base):base,extra=noTreasure?base.services.treasure:0;
   let errors:string[]=[];
-  for(let i=0;i<MAP_ATTEMPTS;i++){const m=candidate(box,p,noOptionalRest);errors=validateExpeditionMap(m,p);if(!errors.length)return m;}
+  for(let i=0;i<MAP_ATTEMPTS;i++){const m=candidate(box,p,noOptionalRest,extra);errors=validateExpeditionMap(m,p);if(!errors.length)return m;}
   throw new Error(`VS.MAP: zona ${zone+1} sin solución en ${MAP_ATTEMPTS} intentos: ${errors.join('; ')}`);
 }
