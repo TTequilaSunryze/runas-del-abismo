@@ -23,6 +23,7 @@ import { itemIcon, spellIcon, spellTip } from './icons';
 import { gi, NODE_ART } from './gameicons';
 import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, modernRewardKind, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
 import { mountMapEnvironment } from './mapEnvironment';
+import { ornButtonClass } from './ornamental';
 import { merchantWindow } from './merchantview';
 import { shopWindow } from './shopview';
 import { runeOfferRow } from './runes';
@@ -342,12 +343,12 @@ export function metaPanel(): string {
 
 function accountPanel(front = false): string {
   const a = currentAccount();
-  return `<div class="panel">${front ? '' : '<h3>Cuenta</h3>'}${ui.acctMsg ? `<div class="pill sm" role="status" tabindex="-1">${esc(ui.acctMsg)}</div>` : ''}
-  ${a ? `<p>Has entrado como <b>${esc(a.name)}</b> <span class="dim sm">(${esc(a.email)})</span>.</p><div class="dim sm">Tu progreso (ecos, mejoras, maestrías, logros y Salón) se guarda en la cuenta y te sigue a cualquier dispositivo. Tus amigos pueden retar a tu equipo buscando “${esc(a.name)}”.</div><p><button data-act="logout" ${ui.busy ? 'disabled' : ''}>Cerrar sesión</button></p>`
+  return `<div class="panel${front ? ' orn-frame' : ''}">${front ? '' : '<h3>Cuenta</h3>'}${ui.acctMsg ? `<div class="pill sm" role="status" tabindex="-1">${esc(ui.acctMsg)}</div>` : ''}
+  ${a ? `<p>Has entrado como <b>${esc(a.name)}</b> <span class="dim sm">(${esc(a.email)})</span>.</p><div class="dim sm">Tu progreso (ecos, mejoras, maestrías, logros y Salón) se guarda en la cuenta y te sigue a cualquier dispositivo. Tus amigos pueden retar a tu equipo buscando “${esc(a.name)}”.</div><p><button class="${front ? ornButtonClass('sec') : ''}" data-act="logout" ${ui.busy ? 'disabled' : ''}>Cerrar sesión</button></p>`
     : `<div class="dim sm">Opcional. Sin cuenta, tu progreso vive solo en este navegador. Con cuenta se guarda en la nube; al entrar por primera vez se une con lo que ya tengas aquí.</div>
     <div class="form"><label>Email <input id="acemail" type="email" autocomplete="email" value="${esc(ui.acEmail)}"></label><label>Contraseña <input id="acpass" type="password" autocomplete="current-password" minlength="6"></label>
     <label>Nombre de cuenta <span class="dim sm">(solo al crearla; así te encuentran tus amigos)</span> <input id="acname" maxlength="14" value="${esc(ui.acName || ui.me.name.replace(/[^A-Za-z0-9_ñÑáéíóúÁÉÍÓÚ-]/g, ''))}"></label></div>
-    <div class="row"><button class="pri" data-act="login" ${ui.busy ? 'disabled' : ''}>Entrar</button><button data-act="signup" ${ui.busy ? 'disabled' : ''}>Crear cuenta</button></div>`}</div>`;
+    <div class="row"><button class="pri${front ? ` ${ornButtonClass('pri')}` : ''}" data-act="login" ${ui.busy ? 'disabled' : ''}>Entrar</button><button class="${front ? ornButtonClass('sec') : ''}" data-act="signup" ${ui.busy ? 'disabled' : ''}>Crear cuenta</button></div>`}</div>`;
 }
 
 /** Ficha de un héroe guardado. */
@@ -375,10 +376,12 @@ function frontProfile(refined: boolean): string {
   const emblemId = m.cosmetics?.eq?.emblem;
   const emblem = refined && emblemId ? shopItem(emblemId)?.name : emblemOf(m);
   const portrait = `<img src="${unitPortraitUrl(ui.me.cls, 'hero', 0, currentLook(m, ui.me.cls).skin)}" alt="">`;
-  return `<button class="raw fprofile" data-act="front" data-id="account">${refined ? `<span class="fportrait">${portrait}</span>` : portrait}<span><b>${emblem && !refined ? `${emblem} ` : ''}${esc(acct?.name ?? ui.me.name)}${refined && emblem ? ` · ${esc(emblem)}` : ''}</b><small>${title ? esc(title) : acct ? 'Haz clic para cambiar de cuenta' : 'Sin cuenta · haz clic para entrar'}</small></span></button>`;
+  return `<button class="raw fprofile${refined ? ' orn-row' : ''}" data-act="front" data-id="account">${refined ? `<span class="fportrait">${portrait}</span>` : portrait}<span><b>${emblem && !refined ? `${emblem} ` : ''}${esc(acct?.name ?? ui.me.name)}${refined && emblem ? ` · ${esc(emblem)}` : ''}</b><small>${title ? esc(title) : acct ? 'Haz clic para cambiar de cuenta' : 'Sin cuenta · haz clic para entrar'}</small></span></button>`;
 }
 
-const backBtn = (to = 'menu', refined = false): string => `<button class="raw fback" data-act="front" data-id="${to}" aria-label="Volver">${refined ? `<img src="${frontArt}art-ui-02/flecha-izquierda.png" width="32" height="32" alt="">` : '↩'}</button>`;
+const backBtn = (to = 'menu', refined = false): string => refined
+  ? `<button class="fback ${ornButtonClass('sec')}" data-act="front" data-id="${to}" aria-label="Volver">← Volver</button>`
+  : `<button class="raw fback" data-act="front" data-id="${to}" aria-label="Volver">↩</button>`;
 
 /** Portada: menú principal estilo Slay the Spire II sobre la cueva rúnica; el resto de pantallas, con el fondo oscurecido. */
 export function homeScreen(msg: string): void {
@@ -397,45 +400,45 @@ export function homeScreen(msg: string): void {
   if (ui.front === 'menu') {
     body = `<div class="fstack"><h1 class="flogo"><img src="${frontArt}art-ui-02-1/logotipo.png" width="368" height="178" alt="Runas del Abismo"></h1>
     <nav class="fmenu" aria-label="Menú principal">
-      ${saved ? `<button class="raw fitem pri" data-act="${saved.act}" ${tip(esc(saved.text))}>Continuar</button>` : ''}
-      <button class="raw fitem ${saved ? '' : 'pri'}" data-act="front" data-id="play">Jugar</button>
-      ${saved ? `<button class="raw fitem danger" data-act="abandon" ${ui.abandonArmed ? 'data-confirming' : ''}>${ui.abandonArmed ? '¿Seguro? Pulsa otra vez' : 'Abandonar partida'}</button>` : ''}
-      <button class="raw fitem" data-act="front" data-id="multi">Multijugador</button>
-      <button class="raw fitem" data-act="front" data-id="settings">Ajustes</button>
-      <button class="raw fitem" data-act="front" data-id="account">${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</button>
+      ${saved ? `<button class="fitem ${ornButtonClass('pri', 'lg')}" data-act="${saved.act}" ${tip(esc(saved.text))}>Continuar</button>` : ''}
+      <button class="fitem ${ornButtonClass(saved ? 'sec' : 'pri', 'lg')}" data-act="front" data-id="play">Jugar</button>
+      ${saved ? `<button class="fitem ${ornButtonClass('danger', 'lg')}" data-act="abandon" ${ui.abandonArmed ? 'data-confirming' : ''}>${ui.abandonArmed ? '¿Seguro? Pulsa otra vez' : 'Abandonar partida'}</button>` : ''}
+      <button class="fitem ${ornButtonClass('sec', 'lg')}" data-act="front" data-id="multi">Multijugador</button>
+      <button class="fitem ${ornButtonClass('sec', 'lg')}" data-act="front" data-id="settings">Ajustes</button>
+      <button class="fitem ${ornButtonClass('sec', 'lg')}" data-act="front" data-id="account">${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</button>
     </nav></div>`;
   } else if (ui.front === 'play') {
     const d = dailyOf(today());
     body = `<div class="fhead">${backBtn('menu', true)}<h2>Elegir expedición</h2></div>
     <div class="fcards playportals">
-      <button class="raw fcard" data-act="abyssgo"><span class="portalart expedition" aria-hidden="true"></span><span class="fkick">EXPEDICIÓN</span><b>Adentrarse en el Abismo</b>
+      <button class="raw fcard orn-frame" data-act="abyssgo"><span class="portalart expedition" aria-hidden="true"></span><span class="fkick">EXPEDICIÓN</span><b>Adentrarse en el Abismo</b>
         <p>Prepara a tu héroe y desciende hasta los guardianes del Abismo.</p>
-        <small>${maxAscOf() > 0 ? `Ascensión desbloqueada: ${maxAscOf()}` : 'Gana una expedición para desbloquear la ascensión'}</small><span class="portalcta">Iniciar expedición</span></button>
-      <button class="raw fcard daily" data-act="dailygo"><span class="portalart challenge" aria-hidden="true"></span><span class="fkick">RETO DEL DÍA · ${today()}</span><b>Reto del día</b>
+        <small>${maxAscOf() > 0 ? `Ascensión desbloqueada: ${maxAscOf()}` : 'Gana una expedición para desbloquear la ascensión'}</small><span class="portalcta ${ornButtonClass('pri')}">Iniciar expedición</span></button>
+      <button class="raw fcard daily orn-frame" data-act="dailygo"><span class="portalart challenge" aria-hidden="true"></span><span class="fkick">RETO DEL DÍA · ${today()}</span><b>Reto del día</b>
         <p>Semilla compartida · Ascensión 3. Compite en la clasificación diaria.</p>
-        <small>${d.mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)?.name ?? id)).join(' · ')}</small><span class="portalcta">Aceptar desafío</span></button>
+        <small>${d.mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)?.name ?? id)).join(' · ')}</small><span class="portalcta ${ornButtonClass('sec')}">Aceptar desafío</span></button>
     </div>`;
   } else if (ui.front === 'multi') {
     const fr = currentAccount() ? friendsStatus().filter((f) => f.online && f.room) : [];
     body = `<div class="fhead">${backBtn('menu', true)}<h2>Multijugador</h2></div>
     <div class="fpanel multi-panel">
-      <div class="panel form multi-name"><label for="name">Tu nombre</label><input id="name" maxlength="14" value="${esc(ui.me.name)}"></div>
+      <div class="panel form multi-name orn-frame"><label for="name">Tu nombre</label><input id="name" maxlength="14" value="${esc(ui.me.name)}"></div>
       <div class="multi-actions">
-        <section class="panel"><h3>Crear sala</h3><p class="dim">Serás el anfitrión. Comparte el código de 4 letras.</p><button class="pri" data-act="create">Crear sala</button></section>
-        <section class="panel"><h3>Unirse a una sala</h3><label for="code">Código del anfitrión</label><div class="row"><input id="code" maxlength="4" placeholder="ABCD" class="codein"><button class="pri" data-act="join">Unirse</button></div></section>
+        <section class="panel orn-frame"><h3>Crear sala</h3><p class="dim">Serás el anfitrión. Comparte el código de 4 letras.</p><button class="${ornButtonClass('pri')}" data-act="create">Crear sala</button></section>
+        <section class="panel orn-frame"><h3>Unirse a una sala</h3><label for="code">Código del anfitrión</label><div class="row"><input id="code" maxlength="4" placeholder="ABCD" class="codein"><button class="${ornButtonClass('pri')}" data-act="join">Unirse</button></div></section>
       </div>
-      ${fr.length ? `<div class="panel"><h3>Amigos jugando</h3>${fr.map((f) => `<div class="row"><b>${esc(f.name)}</b><span class="dim sm">sala ${esc(f.room)}</span><span class="grow"></span><button class="mini pri" data-act="joinfriend" data-id="${esc(f.room)}">Unirme</button></div>`).join('')}</div>` : ''}
+      ${fr.length ? `<div class="panel orn-frame"><h3>Amigos jugando</h3>${fr.map((f) => `<div class="row orn-row"><b>${esc(f.name)}</b><span class="dim sm">sala ${esc(f.room)}</span><span class="grow"></span><button class="mini ${ornButtonClass('pri', 'sm')}" data-act="joinfriend" data-id="${esc(f.room)}">Unirme</button></div>`).join('')}</div>` : ''}
     </div>`;
   } else if (ui.front === 'settings') {
     body = `<div class="fhead">${backBtn('menu', true)}<h2>Ajustes</h2></div>
     <div class="fpanel">
-      <div class="panel"><h3>Sonido</h3><div class="row">${frontVolume()}<span class="dim sm">Música y efectos</span></div></div>
-      <div class="panel"><h3>Ayuda</h3><div class="row"><button data-act="tuto">Ver el tutorial otra vez</button></div></div>
+      <div class="panel orn-frame"><h3>Sonido</h3><div class="row">${frontVolume()}<span class="dim sm">Música y efectos</span></div></div>
+      <div class="panel orn-frame"><h3>Ayuda</h3><div class="row"><button class="${ornButtonClass('sec')}" data-act="tuto">Ver el tutorial otra vez</button></div></div>
       ${creatorBox(m)}
     </div>`;
   } else {
     body = `<div class="fhead">${backBtn('menu', true)}<h2>${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</h2></div>
-    <div class="fpanel">${accountPanel(true)}${acct ? '<div class="panel dim sm">Para cambiar de cuenta, cierra la sesión y entra con otra. Para salir del juego, cierra esta pestaña: tu progreso ya está guardado.</div>' : ''}</div>`;
+    <div class="fpanel">${accountPanel(true)}${acct ? '<div class="panel orn-frame dim sm">Para cambiar de cuenta, cierra la sesión y entra con otra. Para salir del juego, cierra esta pestaña: tu progreso ya está guardado.</div>' : ''}</div>`;
   }
   const tutorial = tutorialHtml(refined);
   ui.root.innerHTML = `<div data-front="${ui.front}" class="front front-${ui.front}${refined ? ' front-art' : ''}" ${refined && tutorial ? 'inert' : ''}>${frontProfile(refined)}<div class="fvol">${refined ? frontVolume() : volumeControl()}</div>
@@ -462,14 +465,14 @@ export function tutorialHtml(refined = false): string {
   if (meta().seenTutorial || ui.tutorial < 0) return '';
   const st = TUTORIAL[ui.tutorial];
   if (!st) return '';
-  return `<div class="modal${refined ? ' front-art' : ''}" role="dialog" aria-modal="true" aria-labelledby="front-tutorial-title"><div class="panel"><div class="dim sm">Tutorial ${ui.tutorial + 1}/${TUTORIAL.length}</div><h2 id="front-tutorial-title">${esc(st.title)}</h2><p>${esc(st.text)}</p>
-  <div class="row"><button class="mini" data-act="tutoskip">Saltar</button><span class="grow"></span><button class="pri" data-act="tutonext">${ui.tutorial + 1 >= TUTORIAL.length ? '¡A jugar!' : 'Siguiente →'}</button></div></div></div>`;
+  return `<div class="modal${refined ? ' front-art' : ''}" role="dialog" aria-modal="true" aria-labelledby="front-tutorial-title"><div class="panel${refined ? ' orn-frame orn-dialog' : ''}"><div class="dim sm">Tutorial ${ui.tutorial + 1}/${TUTORIAL.length}</div><h2 id="front-tutorial-title">${esc(st.title)}</h2><p>${esc(st.text)}</p>
+  <div class="row"><button class="mini${refined ? ` ${ornButtonClass('sec', 'sm')}` : ''}" data-act="tutoskip">Saltar</button><span class="grow"></span><button class="pri${refined ? ` ${ornButtonClass('pri')}` : ''}" data-act="tutonext">${ui.tutorial + 1 >= TUTORIAL.length ? '¡A jugar!' : 'Siguiente →'}</button></div></div></div>`;
 }
 
 /** Barra de maestría: nivel, experiencia y cuánto falta para el siguiente nivel. */
 function masteryBar(cls: ClassId): string {
   const p = masteryProgress(cls);
-  return `<span class="mbar" ${tip(p.next ? `<b>Maestría ${p.lv}/5</b><div class="sm">${p.xp}/${p.next} de experiencia: faltan ${p.next - p.xp} para el nivel ${p.lv + 1}.</div><div class="sm good">Nivel ${p.lv + 1}: ${esc(masteryText(cls, p.lv))}</div>` : '<b>Maestría máxima</b>')}><i style="width:${p.pct}%"></i><b>Maestría ${p.lv}/5${p.next ? ` · ${p.pct}%` : ''}</b></span><span class="dim sm mnext">${p.next ? `Faltan ${p.next - p.xp} exp para el nivel ${p.lv + 1}` : 'Maestría máxima'}</span>`;
+  return `<span class="mbar orn-mbar" ${tip(p.next ? `<b>Maestría ${p.lv}/5</b><div class="sm">${p.xp}/${p.next} de experiencia: faltan ${p.next - p.xp} para el nivel ${p.lv + 1}.</div><div class="sm good">Nivel ${p.lv + 1}: ${esc(masteryText(cls, p.lv))}</div>` : '<b>Maestría máxima</b>')}><i style="width:${p.pct}%;--pct:${p.pct}"></i><b>Maestría ${p.lv}/5${p.next ? ` · ${p.pct}%` : ''}</b></span><span class="dim sm mnext">${p.next ? `Faltan ${p.next - p.xp} exp para el nivel ${p.lv + 1}` : 'Maestría máxima'}</span>`;
 }
 
 /** Ficha emergente de un modificador: efecto, riesgo, ecos e incompatibilidades. */
@@ -481,7 +484,7 @@ function modTip(id: string, why: string | null): string {
 function modsSummary(list: readonly string[], host: boolean): string {
   if (!list.length) return host ? '<div class="dim sm">Sin modificadores: expedición normal.</div>' : '';
   const bonus = Math.round(list.reduce((n, id) => n + modEcos(id), 0) * 100);
-  return `<div class="modsum"><b>Activos:</b> ${list.map((id) => `<span class="chip r2" ${tip(modTip(id, null))}>${esc(modDef(id)?.name ?? id)}</span>`).join(' ')} <span class="good">+${bonus}% de ecos</span>${host ? ' <button class="mini" data-act="modsclear">Quitar todos</button>' : ''}</div>`;
+  return `<div class="modsum"><b>Activos:</b> ${list.map((id) => `<span class="chip r2" ${tip(modTip(id, null))}>${esc(modDef(id)?.name ?? id)}</span>`).join(' ')} <span class="good">+${bonus}% de ecos</span>${host ? ` <button class="mini ${ornButtonClass('danger', 'sm')}" data-act="modsclear">Quitar todos</button>` : ''}</div>`;
 }
 
 /**
@@ -524,26 +527,26 @@ function difficultyCard(): string {
   const s = ui.session!, players = s.lobby();
   if (!s.isHost) {
     const hp = players.find((p) => p.host);
-    return hp ? `<div class="hsel-diff"><b>${hp.daily ? 'Reto del día' : `Ascensión ${hp.asc}`}</b><span class="sm">${hp.daily ? 'Semilla compartida' : hp.mods.length ? `${hp.mods.length} modificador(es)` : 'Expedición normal'}</span></div>` : '';
+    return hp ? `<div class="hsel-diff orn-row"><b>${hp.daily ? 'Reto del día' : `Ascensión ${hp.asc}`}</b><span class="sm">${hp.daily ? 'Semilla compartida' : hp.mods.length ? `${hp.mods.length} modificador(es)` : 'Expedición normal'}</span></div>` : '';
   }
   const asc = ui.daily ? 3 : ui.asc;
-  return `<div class="hsel-diff">
-    <span class="hsel-asc">${asc}</span>
+  return `<div class="hsel-diff orn-row">
+    <span class="hsel-asc" aria-hidden="true">${asc}</span>
     <div class="grow"><b>${ui.daily ? `Reto del día · ${today()}` : asc ? `Ascensión ${asc}` : 'Expedición normal'}</b>
       <div class="sm">${ui.daily ? dailyOf(today()).mods.map((id) => esc(DAILY_MODS.find((x) => x.id === id)!.name)).join(' + ') : esc(ASCENSION[asc] ?? '')}${!ui.daily && maxAscOf() < 1 ? '<span class="hsel-requirement">Bloqueada · Gana una partida para desbloquear la ascensión 1.</span>' : ''}</div></div>
-    ${ui.daily ? '' : `<button class="mini" aria-label="Bajar ascensión" data-act="ascdown" ${asc <= 0 ? 'disabled' : ''}>−</button><button class="mini" aria-label="Subir ascensión" data-act="ascup" ${asc >= maxAscOf() ? 'disabled' : ''}>+</button><button class="mini" data-act="overlay" data-id="mods">Modificadores${ui.mods.length ? ` (${ui.mods.length})` : ''}</button>`}
+    ${ui.daily ? '' : `<button class="mini hsel-step ${ornButtonClass('sec', 'sm')}" aria-label="Bajar ascensión" data-act="ascdown" ${asc <= 0 ? 'disabled' : ''}>−</button><button class="mini hsel-step ${ornButtonClass('sec', 'sm')}" aria-label="Subir ascensión" data-act="ascup" ${asc >= maxAscOf() ? 'disabled' : ''}>+</button><button class="mini ${ornButtonClass('sec')}" data-act="overlay" data-id="mods">Modificadores${ui.mods.length ? ` (${ui.mods.length})` : ''}</button>`}
     ${s.t.kind === 'online' ? `<label class="sm"><input type="checkbox" data-act="dailytoggle" ${ui.daily ? 'checked' : ''}> Reto del día</label>` : ''}
   </div>`;
 }
 
 /** Capa con el fondo oscurecido: habilidades del héroe o modificadores. */
 function lobbyOverlay(): string {
-  if (ui.overlay === 'kit') return `<div class="fover"><div class="fover-box"><div class="row"><h2>Habilidades · ${esc(CLASSES[ui.me.cls].name)}</h2><span class="grow"></span><button class="pri" data-act="overlay" data-id="">Listo</button></div>${kitPanel(ui.me.cls)}</div></div>`;
-  if (ui.overlay === 'mods') return `<div class="fover"><div class="fover-box"><div class="row"><h2>Modificadores de expedición</h2><span class="grow"></span><button class="pri" data-act="overlay" data-id="">Listo</button></div>
+  if (ui.overlay === 'kit') return `<div class="fover"><div class="fover-box orn-frame"><div class="orn-frame-body orn-scroll"><div class="row"><h2>Habilidades · ${esc(CLASSES[ui.me.cls].name)}</h2><span class="grow"></span><button class="${ornButtonClass('pri')}" data-act="overlay" data-id="">Listo</button></div>${kitPanel(ui.me.cls)}</div></div></div>`;
+  if (ui.overlay === 'mods') return `<div class="fover"><div class="fover-box orn-frame"><div class="orn-frame-body orn-scroll"><div class="row"><h2>Modificadores de expedición</h2><span class="grow"></span><button class="${ornButtonClass('pri')}" data-act="overlay" data-id="">Listo</button></div>
     <div class="dim sm">Opcionales, hasta ${MAX_MODS}. Más riesgo, más ecos.</div>
     <div class="chips">${DAILY_MODS.map((m) => { const on = ui.mods.includes(m.id), why = on ? null : ui.mods.length >= MAX_MODS ? `Ya tienes ${MAX_MODS} activos` : modConflict(m.id, ui.mods);
-      return `<button class="chip modchip t${m.tier ?? 2} ${on ? 'r2 sel' : ''}" data-act="mod" data-id="${m.id}" aria-pressed="${on}" ${why ? 'disabled' : ''} ${tip(modTip(m.id, why))}>${esc(m.name)}${on ? ' · Activo' : ''} <span class="risk">${'●'.repeat(m.tier ?? 2)}</span></button>`; }).join('')}</div>
-    ${modsSummary(ui.mods, true)}</div></div>`;
+      return `<button class="chip modchip orn-row t${m.tier ?? 2} ${on ? 'r2 sel' : ''}" data-act="mod" data-id="${m.id}" aria-pressed="${on}" ${why ? 'disabled' : ''} ${tip(modTip(m.id, why))}>${esc(m.name)}${on ? ' · Activo' : ''} <span class="risk">${'●'.repeat(m.tier ?? 2)}</span></button>`; }).join('')}</div>
+    ${modsSummary(ui.mods, true)}</div></div></div>`;
   return '';
 }
 
@@ -566,28 +569,28 @@ function heroSelectScreen(): void {
   ui.root.innerHTML = `<div class="hsel front-art">
     <div class="hsel-bg ${art ? 'has-art' : ''}">${art ? `<img class="hsel-art" src="${artUrl(art)}" alt="">` : `<span class="hsel-sprite" style="background-image:url(${unitPortraitUrl(me.cls, 'hero', 0, currentLook(m, me.cls).skin)})"></span>`}</div>
     <header class="hsel-header" ${inert}>
-      <button class="raw fback" data-act="home" aria-label="Volver al menú"><img src="${frontArt}art-ui-02/flecha-izquierda.png" width="32" height="32" alt=""></button>
+      <button class="fback ${ornButtonClass('sec')}" data-act="home" aria-label="Volver al menú">← Volver</button>
       ${lobbyPlayers()}
     </header>
-    <section class="hsel-card" aria-labelledby="hsel-name" ${inert}>
+    <section class="hsel-card orn-frame" aria-labelledby="hsel-name" ${inert}><div class="orn-frame-body orn-scroll">
       <h1 id="hsel-name">${esc(cls.name)}</h1>
-      <dl class="hsel-stats">${stats.map(([label, icon, value]) => `<div><dt><img src="${artUrl(`icons/${icon}.png`)}" alt="">${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+      <dl class="hsel-stats">${stats.map(([label, icon, value]) => `<div class="orn-row"><dt><img src="${artUrl(`icons/${icon}.png`)}" alt="">${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
       <p>${esc(CLASS_STORY[me.cls] ?? 'Un superviviente que ha aprendido a desafiar al Abismo.')}</p>
       ${passive ? `<div class="hsel-passive"><b>Pasiva · ${esc(passive.name)}</b><span>${esc(passive.text)}</span></div>` : ''}
       <div class="hsel-kit">${kit.map((id) => {
         const spell = SPELLS[id];
-        return spell ? `<span class="hsel-spell" data-spell="${esc(id)}" tabindex="0" ${tip(spellTip(spell))}>${spellIcon(spell, false)}<span>${esc(spell.name)}</span></span>` : '';
+        return spell ? `<span class="hsel-spell orn-row" data-spell="${esc(id)}" tabindex="0" ${tip(spellTip(spell))}>${spellIcon(spell, false)}<span>${esc(spell.name)}</span></span>` : '';
       }).join('')}
-        ${redesign ? '' : '<button class="mini" data-act="overlay" data-id="kit">Cambiar habilidades</button>'}</div>
+        ${redesign ? '' : `<button class="mini ${ornButtonClass('sec', 'sm')}" data-act="overlay" data-id="kit">Cambiar habilidades</button>`}</div>
       ${masteryBar(me.cls)}
-    </section>
+    </div></section>
     <div class="hsel-footer" ${inert}>
       <div class="hsel-roster" role="group" aria-label="Héroes">${PLAYABLE.map((id) => {
         const mates = players.filter((p) => p.id !== ui.myId && p.cls === id);
         const name = CLASSES[id].name, state = heroTileState(id), por = HERO_PORTRAIT[id], on = id === me.cls;
-        return `<button class="raw hsel-tile ${on ? 'on' : ''} ${state}" data-act="cls" data-id="${id}" ${state === 'locked' ? 'disabled' : ''} aria-pressed="${on}" aria-label="${esc(name)}${state === 'locked' ? ' · Bloqueado' : ''}"><img src="${por ? artUrl(por) : unitPortraitUrl(id, 'hero', 0)}" alt="" draggable="false"><b class="hframe-name">${esc(name)}</b>${state === 'locked' ? '<em class="hsel-locked">Bloqueado</em>' : state === 'new' ? '<em class="hframe-new">Nuevo</em>' : ''}${mates.length ? `<i>${mates.length}</i>` : ''}</button>`;
+        return `<button class="raw hsel-tile orn-row ${on ? 'on' : ''} ${state}" data-act="cls" data-id="${id}" ${state === 'locked' ? 'disabled' : ''} aria-pressed="${on}" aria-label="${esc(name)}${state === 'locked' ? ' · Bloqueado' : ''}"><img src="${por ? artUrl(por) : unitPortraitUrl(id, 'hero', 0)}" alt="" draggable="false"><b class="hframe-name">${esc(name)}</b>${state === 'locked' ? '<em class="hsel-locked">Bloqueado</em>' : state === 'new' ? '<em class="hframe-new">Nuevo</em>' : ''}${mates.length ? `<i>${mates.length}</i>` : ''}</button>`;
       }).join('')}</div>
-      <div class="hsel-controls">${difficultyCard()}<button class="pri" data-act="herook">Confirmar héroe</button></div>
+      <div class="hsel-controls">${difficultyCard()}<button class="${ornButtonClass('pri', 'lg')}" data-act="herook">Confirmar héroe</button></div>
     </div>
     ${lobbyOverlay()}
   </div>`;

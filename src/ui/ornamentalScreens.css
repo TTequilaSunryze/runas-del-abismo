@@ -1,0 +1,263 @@
+/* =========================================================================================================
+   ART.GLOBAL.03 · Aplicación de los componentes C01–C07 a menús, selección de héroe, inventarios, resumen de
+   combate y ventanas emergentes. Sólo composición y tipografía (Lora); los componentes viven en
+   ornamentalComponents.css y no se redefinen aquí. Escenarios, ilustraciones y pixel art no cambian.
+   ========================================================================================================= */
+
+/* ---- Tipografía ornamental en la portada, sus pantallas y la selección de héroe ------------------------ */
+#app .front-art.front-art { --head: var(--font-story); }
+#app .front-art :is(h1, h2, h3):not(.flogo) { font-family: var(--font-story); font-weight: 500; letter-spacing: .02em; }
+#app .front-art :is(p, label, .dim, .sm, small, input) { font-family: var(--font-story); }
+
+/* ---- Menú principal ------------------------------------------------------------------------------------- */
+#app .front-art .fmenu { width: 316px; gap: 8px; margin-top: 24px; }
+#app .front-art .fmenu .fitem { width: 100%; }
+@media (min-height: 900px) { #app .front-art.front-menu .fmenu { gap: 12px; } }
+/* Perfil: placa C06 con el retrato original en un medallón B02; nombre, título y emblema intactos. */
+#app .front-art .fprofile.orn-row {
+  display: flex; align-items: center; gap: 12px; top: 8px;
+  min-height: 58px; max-width: 440px;
+  padding: 2px 16px 2px 4px !important;
+  color: var(--orn-ink); text-align: left; cursor: pointer;
+}
+#app .front-art .fprofile.orn-row .fportrait {
+  width: 52px; height: 52px; flex: 0 0 52px;
+  background: url('/ui/ornamental-global/medallon-normal.png') center / 100% 100% no-repeat;
+  image-rendering: auto;
+}
+#app .front-art .fprofile.orn-row:is(:hover, :focus-visible) .fportrait { background-image: url('/ui/ornamental-global/medallon-hover.png'); }
+#app .front-art .fprofile.orn-row .fportrait img { width: 34px; height: 34px; image-rendering: pixelated; }
+#app .front-art .fprofile.orn-row b { font: 500 19px/1.15 var(--font-story); color: #f6e7c8; }
+#app .front-art .fprofile.orn-row small { font: 400 14px/1.3 var(--font-story); color: var(--orn-ink-dim); text-shadow: none; }
+
+/* ---- Cabeceras, paneles y formularios de las pantallas del menú --------------------------------------- */
+#app .front-art .fhead { display: flex; align-items: center; gap: 16px; margin-top: 76px; }
+#app .front-art .fhead h2 { font: 500 clamp(28px, 2.3vw, 40px)/1.1 var(--font-story); color: #f6e7c8; text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 0, 0, .8); }
+#app .front-art .panel.orn-frame { padding: 10px 14px; overflow-wrap: break-word; }
+#app .front-art .panel.orn-frame h3 { font: 500 22px/1.2 var(--font-story); color: var(--orn-gold); margin: 0 0 8px; }
+#app .front-art .panel.orn-frame :is(.dim, .sm, p) { font: 400 16px/1.45 var(--font-story); color: var(--orn-ink-dim); }
+#app .front-art .panel.orn-frame .row { gap: 10px; flex-wrap: wrap; align-items: center; }
+#app .front-art .panel.orn-frame :is(input:not([type='range'], [type='checkbox'])) {
+  font: 400 17px/1.3 var(--font-story); color: var(--orn-ink); background: #120f14;
+  border: 1px solid #8a6a43; border-radius: 0; padding: 7px 10px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8);
+}
+#app .front-art .panel.orn-frame :is(input:not([type='range'], [type='checkbox'])):focus-visible { outline: none; border-color: #ffe4a0; box-shadow: 0 0 0 1px #ffe4a0, 0 0 8px rgba(255, 214, 140, .5); }
+#app .front-art .panel.orn-frame .form label { font: 500 16px/1.3 var(--font-story); color: var(--orn-ink); }
+#app .front-art .fmsg { font: 500 16px/1.3 var(--font-story); }
+
+/* ---- Selección de expedición y reto diario -------------------------------------------------------------- */
+#app .front-play .playportals .fcard.orn-frame {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 6px 10px 8px !important; text-align: left; cursor: pointer; color: var(--orn-ink);
+}
+#app .front-play .fcard.orn-frame .portalart {
+  width: 100%; height: clamp(180px, 30vh, 316px); align-self: stretch;
+  border-style: solid; border-color: transparent;
+  border-width: calc(41px * var(--orn-row-s));
+  border-image: url('/ui/ornamental-global/c/fila-normal.webp') 41 / calc(41px * var(--orn-row-s)) stretch;
+  background-clip: padding-box;
+}
+#app .front-play .fcard.orn-frame:is(:hover, :focus-visible) .portalart { border-image-source: url('/ui/ornamental-global/c/fila-seleccionado.webp'); }
+#app .front-play .fcard.orn-frame .fkick { font: 500 clamp(13px, .95vw, 16px)/1.2 var(--font-story); color: var(--orn-gold); letter-spacing: .16em; margin-top: 4px; }
+#app .front-play .fcard.orn-frame b { font: 500 clamp(26px, 2.05vw, 36px)/1.1 var(--font-story); color: #f6e7c8; text-shadow: 0 2px 0 #000; }
+#app .front-play .fcard.orn-frame p { font: 400 clamp(16px, 1.1vw, 19px)/1.45 var(--font-story); color: var(--orn-ink); margin: 0; }
+#app .front-play .fcard.orn-frame small { font: 500 clamp(15px, 1vw, 17px)/1.35 var(--font-story); color: var(--orn-gold); }
+#app .front-play .fcard.orn-frame .portalcta { margin-top: auto; align-self: flex-start; }
+#app .front-play .fcard.orn-frame:hover .portalcta.orn-btn { --orn-skin: url('/ui/ornamental-global/c/boton-secundario-hover.webp'); --orn-skin-c: url('/ui/ornamental-global/c/boton-secundario-hover-centro.webp'); }
+#app .front-play .fcard.orn-frame:hover .portalcta.orn-btn.pri { --orn-skin: url('/ui/ornamental-global/c/boton-principal-hover.webp'); --orn-skin-c: url('/ui/ornamental-global/c/boton-principal-hover-centro.webp'); }
+#app .front-play .fcard.orn-frame:active .portalcta.orn-btn { --orn-skin: url('/ui/ornamental-global/c/boton-secundario-pulsado.webp'); --orn-skin-c: url('/ui/ornamental-global/c/boton-secundario-pulsado-centro.webp'); }
+#app .front-play .fcard.orn-frame:active .portalcta.orn-btn.pri { --orn-skin: url('/ui/ornamental-global/c/boton-principal-pulsado.webp'); --orn-skin-c: url('/ui/ornamental-global/c/boton-principal-pulsado-centro.webp'); }
+#app .front-play .fcard.orn-frame:focus-visible { outline: none !important; filter: var(--orn-focus) !important; }
+#app .front-play .fcard.orn-frame:hover { outline: none !important; }
+
+/* ---- Multijugador, ajustes y cuenta ---------------------------------------------------------------------- */
+#app .front-multi .multi-actions { gap: 16px; }
+#app .front-art .fpanel { gap: 14px; }
+#app .front-multi .multi-actions .panel.orn-frame { align-content: start; }
+#app .front-art .panel.orn-frame .orn-row { padding: 4px 10px; display: flex; align-items: center; gap: 10px; }
+
+/* ---- Ventanas de confirmación: tutorial y diálogos del menú ----------------------------------------------- */
+#app .modal .panel.orn-dialog { width: min(620px, 92vw); padding: 12px 18px; }
+#app .modal .panel.orn-dialog h2 { font: 500 28px/1.15 var(--font-story); color: #f6e7c8; margin: 4px 0 8px; }
+#app .modal .panel.orn-dialog p { font: 400 18px/1.5 var(--font-story); color: var(--orn-ink); }
+#app .modal .panel.orn-dialog .dim { font: 500 14px/1.2 var(--font-story); color: var(--orn-gold); letter-spacing: .14em; text-transform: uppercase; }
+#app .modal .panel.orn-dialog .row { gap: 12px; align-items: center; margin-top: 10px; }
+
+/* ---- Selección de héroe -------------------------------------------------------------------------------- */
+#app .hsel.front-art.front-art { --tile-w: clamp(84px, 6.9vw, 132px); padding-block: 10px; gap: 8px; }
+#app .hsel .hsel-header .fback { align-self: center; }
+#app .hsel .hsel-card.orn-frame { padding: 4px 4px 6px 12px !important; display: flex; flex-direction: column; width: min(640px, 49vw); overflow: visible; }
+#app .hsel .hsel-card.orn-frame > .orn-frame-body { display: flex; flex-direction: column; gap: 6px; padding-right: 6px; }
+#app .hsel .hsel-card.orn-frame > .orn-frame-body > * { flex-shrink: 0; }
+#app .hsel .hsel-card.orn-frame h1 { font: 500 clamp(30px, 2.7vw, 46px)/1.05 var(--font-story); color: #f6e7c8; text-shadow: 0 2px 0 #000, 0 0 14px rgba(0, 0, 0, .8); margin: 0; }
+#app .hsel .hsel-card.orn-frame .orn-frame-body > p { font: 400 clamp(15px, 1.05vw, 18px)/1.45 var(--font-story); color: var(--orn-ink); margin: 0; }
+#app .hsel .hsel-stats { gap: 5px; }
+#app .hsel .hsel-stats > .orn-row { --s: .22; padding: 1px 0 2px !important; display: grid; justify-items: center; align-content: center; min-width: 0; }
+#app .hsel .hsel-stats dt { font: 500 clamp(12px, .82vw, 14px)/1.15 var(--font-story); color: var(--orn-ink-dim); display: grid; justify-items: center; gap: 2px; text-align: center; }
+#app .hsel .hsel-stats dd { font: 500 clamp(17px, 1.2vw, 21px)/1.1 var(--font-story); color: #f6e7c8; margin: 0; }
+#app .hsel .hsel-stats img { width: 20px; height: 20px; }
+#app .hsel .hsel-passive { padding: 0 2px; display: grid; gap: 1px; }
+#app .hsel .hsel-passive b { font: 500 clamp(16px, 1.1vw, 19px)/1.25 var(--font-story); color: var(--orn-gold); }
+#app .hsel .hsel-passive span { font: 400 clamp(14px, .98vw, 17px)/1.4 var(--font-story); color: var(--orn-ink); }
+#app .hsel .hsel-kit { gap: 6px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+#app .hsel .hsel-spell.orn-row {
+  --s: .24;
+  display: flex; align-items: center; gap: 6px; padding: 2px 6px !important; min-height: 44px;
+  font: 500 clamp(13px, .9vw, 15px)/1.15 var(--font-story); color: var(--orn-ink);
+  /* Los nombres se parten sólo entre palabras: nunca «Transmutaci ón». */
+  overflow-wrap: normal; word-break: normal; hyphens: manual; min-width: 0;
+}
+#app .hsel .hsel-spell.orn-row > span:last-child { min-width: 0; }
+#app .hsel .hsel-spell.orn-row:focus-visible { outline: none !important; }
+#app .hsel .hsel-kit > .orn-btn { grid-column: 1 / -1; justify-self: start; }
+/* Barra de maestría: marco B04 reutilizado con el relleno B04 en bronce (sin recurso nuevo). */
+#app .hsel .orn-mbar {
+  position: relative; display: block; height: 30px; margin-top: 2px;
+  border-style: solid; border-color: transparent; border-width: 0;
+  border-image: url('/ui/ornamental-global/vida-marco.png') 0 132 0 132 fill / 0 calc(30px * 1.375) stretch;
+  background: none; border-radius: 0;
+}
+#app .hsel .orn-mbar i {
+  position: absolute; left: calc(30px * 1.21); top: calc(30px * .23); bottom: calc(30px * .17);
+  width: calc((100% - 30px * 2.38) * var(--pct, 0) / 100) !important; max-width: calc(100% - 30px * 2.38);
+  background: url('/ui/ornamental-global/vida-relleno.png') left center / auto 100% repeat-x;
+  filter: sepia(1) saturate(1.5) hue-rotate(-8deg) brightness(1.05); border-radius: 0; box-shadow: none;
+}
+#app .hsel .orn-mbar b { position: relative; display: block; text-align: center; font: 500 15px/30px var(--font-story); color: #f6e7c8; text-shadow: 0 1px 0 #000, 0 0 5px #000; }
+#app .hsel .mnext { font: 400 14px/1.3 var(--font-story); color: var(--orn-ink-dim); }
+/* Selector inferior: retratos originales en marcos C06; el seleccionado lleva el marco dorado. */
+#app .hsel .hsel-tile.orn-row { --s: .22; padding: 0 !important; overflow: hidden; display: grid; }
+#app .hsel .hsel-tile.orn-row img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+#app .hsel .hsel-tile.orn-row .hframe-name {
+  inset: auto 0 0; padding: 6px 1px 3px; background: linear-gradient(transparent, rgba(10, 8, 12, .92) 34%);
+  font: 500 clamp(12px, .86vw, 15px)/1.05 var(--font-story) !important; color: var(--orn-ink);
+  /* Nombre completo, partido sólo entre palabras: sin puntos suspensivos. */
+  display: block !important; overflow: visible !important; text-overflow: clip !important; white-space: normal !important;
+  -webkit-line-clamp: unset !important; overflow-wrap: normal; word-break: normal; letter-spacing: 0;
+}
+#app .hsel .hsel-tile.orn-row.on .hframe-name { color: #ffe9bd; background: linear-gradient(transparent, rgba(46, 30, 12, .95) 40%); }
+#app .hsel .hsel-tile.orn-row:hover:not(:disabled) { outline: none !important; }
+#app .hsel .hsel-tile.orn-row.on { box-shadow: 0 0 14px rgba(233, 194, 122, .45) !important; }
+/* Ascensión y modificadores. */
+#app .hsel .hsel-diff.orn-row { display: flex; align-items: center; gap: 8px; padding: 2px 10px !important; }
+#app .hsel .hsel-diff b { font: 500 17px/1.2 var(--font-story); color: #f6e7c8; }
+#app .hsel .hsel-diff .sm { font: 400 14px/1.3 var(--font-story); color: var(--orn-ink-dim); }
+#app .hsel .hsel-asc {
+  flex: 0 0 46px; height: 46px; display: grid; place-items: center;
+  border: 0 !important; border-image: none !important;
+  background: url('/ui/ornamental-global/medallon-normal.png') center / 100% 100% no-repeat !important;
+  font: 500 20px/1 var(--font-story); color: #ffe9bd; text-shadow: 0 1px 0 #000;
+}
+#app .hsel .hsel-step.orn-btn { min-width: calc(var(--orn-btn-h) * 1.72) !important; padding: 0 !important; font-size: 22px !important; }
+#app .hsel .hsel-controls { align-items: center; }
+#app .hsel .hsel-controls > .orn-btn { min-width: 200px !important; }
+#app .hsel .fover-box.orn-frame { padding: 8px 6px 8px 14px !important; max-height: 84vh; overflow: visible; display: flex; flex-direction: column; }
+#app .hsel .fover-box.orn-frame > .orn-frame-body { padding-right: 8px; }
+#app .hsel .fover-box h2 { font: 500 26px/1.2 var(--font-story); color: #f6e7c8; }
+#app .hsel .modchip.orn-row { --s: .24; padding: 4px 12px !important; font: 500 15px/1.2 var(--font-story); color: var(--orn-ink); min-height: 40px; }
+#app .hsel .modchip.orn-row:disabled { cursor: default; }
+#app .hsel .modchip .risk { color: #e58a6e; }
+#app .hsel .modsum { font: 400 15px/1.4 var(--font-story); }
+
+/* ---- Inventarios y paneles laterales -------------------------------------------------------------------- */
+#app > .cols > .side.orn-frame {
+  width: clamp(500px, 34vw, 620px) !important;
+  padding: 4px 6px 6px !important;
+  gap: 6px; flex-direction: column; overflow: visible;
+}
+#app .side.orn-frame .side-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; }
+#app .side.orn-frame .tabs.orn-tabs { display: flex; gap: 4px; border: 0; padding: 0 2px; }
+#app .side.orn-frame .tabs .orn-tab { min-width: 0 !important; }
+/* Con cinco pestañas (expediciones con equipo), las no seleccionadas que tienen icono muestran sólo el icono;
+   el rótulo sigue en el árbol de accesibilidad y en el tooltip del icono. */
+#app .side.orn-frame .orn-tabs-many .orn-tab:not(.on):has(img) .orn-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#app .side.orn-frame .orn-tabs-many .orn-tab:not(.on):has(img) { flex: 0 0 auto; min-width: calc(var(--orn-tab-h) * 1.9) !important; }
+#app .side.orn-frame .tabbody {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column; gap: 8px; padding: 6px 4px 6px 2px;
+  font-family: var(--font-story); color: var(--orn-ink);
+}
+#app .side.orn-frame .tabbody .lbl { font: 500 14px/1.3 var(--font-story); color: var(--orn-gold); letter-spacing: .14em; text-transform: uppercase; margin-top: 4px; }
+#app .side.orn-frame .tabbody .lbl .dim { letter-spacing: .02em; text-transform: none; color: var(--orn-ink-dim); }
+#app .side.orn-frame .tabbody :is(.sm, .dim) { font-family: var(--font-story); }
+#app .side.orn-frame .tabbody .dim.sm { color: var(--orn-ink-dim); font-size: 14px; line-height: 1.45; }
+/* Filas de hechizos y runas (C06). */
+#app .side.orn-frame .spells { display: flex; flex-direction: column; gap: 6px; }
+#app .side.orn-frame .srow.orn-row { display: flex; align-items: center; gap: 10px; padding: 4px 8px !important; min-height: 58px; cursor: default; }
+#app .side.orn-frame .srow.orn-row b { font: 500 16px/1.2 var(--font-story); color: #f6e7c8; }
+#app .side.orn-frame .srow.orn-row .sm { font: 400 14px/1.4 var(--font-story); color: var(--orn-ink); }
+#app .side.orn-frame .srow.orn-row .dim.sm { color: var(--orn-gold); font-size: 13.5px; }
+#app .side.orn-frame .srow.orn-row .sicon { flex: 0 0 auto; }
+#app .side.orn-frame .r2stones { display: flex; flex-wrap: wrap; gap: 3px; max-width: 152px; justify-content: flex-end; align-content: center; }
+#app .side.orn-frame .r2stones .runestone { width: 34px; height: 34px; min-width: 34px; padding: 0; }
+#app .side.orn-frame .r2stones .rune-art { width: 30px; height: 30px; }
+/* Reliquias (C06): icono pixel art original sin marco, nombre, rareza, efecto y contadores. */
+#app .side.orn-frame .relic-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#app .relic-entry.orn-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: start; padding: 4px 8px !important; }
+#app .relic-entry-art { width: 48px; height: 48px; image-rendering: pixelated; object-fit: contain; filter: drop-shadow(0 1px 1px #000); }
+#app .relic-entry-copy { display: grid; gap: 1px; min-width: 0; }
+#app .relic-entry-name { font: 500 16px/1.2 var(--font-story); color: #f6e7c8; }
+#app .relic-entry .relic-rarity { font: 500 12.5px/1.2 var(--font-story); letter-spacing: .12em; text-transform: uppercase; }
+#app .relic-entry :is(.relic-entry-text, .relic-entry-when, .relic-entry-count) { margin: 0; font: 400 14px/1.4 var(--font-story); color: var(--orn-ink); }
+#app .relic-entry .relic-entry-when { color: var(--orn-ink-dim); font-style: italic; }
+#app .relic-entry .relic-entry-count { color: #b7dca0; }
+#app .orn-empty { padding: 10px 4px; }
+/* Grupo (C06 por integrante): retrato de datos, vida B04 y reliquias sin marcos pixel. */
+#app .side.orn-frame .member.orn-row { padding: 6px 10px !important; display: grid; gap: 6px; }
+#app .side.orn-frame .member.orn-row .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#app .side.orn-frame .member.orn-row b { font: 500 17px/1.2 var(--font-story); }
+#app .side .relic-grid { grid-template-columns: repeat(auto-fill, 44px); gap: 6px; max-height: none; overflow: visible; }
+#app .side .relic-grid .relic-icon { width: 44px; height: 44px; min-width: 44px; padding: 0; background: none; border: 0; }
+#app .side .relic-grid .relic-icon::before { content: none; }
+#app .side .relic-grid .relic-icon img { width: 40px; height: 40px; filter: drop-shadow(0 1px 1px #000); }
+#app .side .relic-grid .relic-icon:is(:hover, :focus-visible) img { filter: drop-shadow(0 0 3px rgba(255, 214, 150, .85)) drop-shadow(0 1px 1px #000); }
+#app .side .relic-grid .relic-icon:focus-visible { outline: none; }
+/* Equipo y mochila: casillas con marco C06; los iconos de los objetos siguen en pixel art. */
+#app .side.orn-frame .cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#app .side.orn-frame .cells .cell { --orn-skin: url('/ui/ornamental-global/c/fila-normal.webp'); --s: .26;
+  width: 100%; aspect-ratio: 1; height: auto; border-style: solid !important; border-color: transparent !important;
+  border-width: calc(41px * var(--s)) !important; border-image: var(--orn-skin) 41 fill / calc(41px * var(--s)) stretch !important;
+  background: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; display: grid; place-items: center; }
+#app .side.orn-frame .cells .cell:is(:hover, :focus-visible):not(:disabled) { --orn-skin: url('/ui/ornamental-global/c/fila-hover.webp'); outline: none; }
+#app .side.orn-frame .cells .cell.sel { --orn-skin: url('/ui/ornamental-global/c/fila-seleccionado.webp'); }
+#app .side.orn-frame .cells .cell:focus-visible { filter: var(--orn-focus); }
+#app .side.orn-frame .cells .cell.empty { opacity: 1; filter: none; }
+#app .side.orn-frame .slotbox small { font: 400 12.5px/1.2 var(--font-story); color: var(--orn-ink-dim); }
+#app .side.orn-frame .detail.orn-row { padding: 8px 10px !important; display: grid; gap: 8px; }
+#app .side.orn-frame .detail .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+#app .side.orn-frame .stats.orn-row { font: 500 14px/1.3 var(--font-story); padding: 4px 10px !important; display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--orn-ink); }
+#app .side.orn-frame .stats.orn-row .pill { background: none; border: 0; padding: 0; }
+
+/* ---- Ficha del personaje (ventana emergente) ------------------------------------------------------------ */
+#app #statsmodal .panel.orn-frame { padding: 8px 6px 8px 14px !important; max-height: 88vh; overflow: visible; display: flex; flex-direction: column; font-family: var(--font-story); }
+#app #statsmodal .panel.orn-frame > .orn-frame-body { padding-right: 8px; }
+#app #statsmodal .panel.orn-frame h2 { font: 500 28px/1.2 var(--font-story); color: #f6e7c8; }
+#app #statsmodal .stabs.orn-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
+#app #statsmodal .stabs .orn-tab { flex: 0 1 auto; }
+#app #statsmodal .stattab :is(th, td) { font-family: var(--font-story); }
+
+/* ---- Resumen de combate --------------------------------------------------------------------------------- */
+#app .rs-summary-modal .reward-chamber.rs-combat-summary { font-family: var(--font-story); }
+#app .rs-combat-summary :is(.rs-title, .rs-subtitle, .rs-status, .rs-received, .rs-received span) { font-family: var(--font-story) !important; }
+#app .rs-combat-summary .rs-title { font-weight: 500 !important; font-size: clamp(26px, 2vw, 36px) !important; color: #f6e7c8; letter-spacing: .02em; }
+#app .reward-chamber.rs-combat-summary.orn-frame { background-image: none !important; }
+#app .rs-combat-summary :is(.rs-header, .rs-footer) { background: none !important; border-color: rgba(201, 160, 98, .35) !important; }
+#app .rs-combat-summary .rs-choices { background: none !important; }
+#app .rs-combat-summary .relic-icon { width: 36px; height: 36px; min-width: 36px; padding: 0; background: none; border: 0; }
+#app .rs-combat-summary .relic-icon::before { content: none; }
+#app .rs-combat-summary .relic-icon img { width: 34px; height: 34px; filter: drop-shadow(0 1px 1px #000); }
+#app .rs-combat-summary .rs-received { font-size: clamp(15px, 1.05vw, 18px); color: var(--orn-ink); }
+#app .rs-combat-summary .rs-empty.orn-frame { padding: 16px 30px !important; display: grid; justify-items: center; gap: 8px; max-width: 760px; }
+#app .rs-combat-summary .rs-empty h2 { font: 500 clamp(24px, 1.8vw, 32px)/1.2 var(--font-story); color: #f6e7c8; }
+#app .rs-combat-summary .rs-empty p { font: 400 clamp(16px, 1.1vw, 19px)/1.5 var(--font-story); color: var(--orn-ink); text-align: center; }
+dialog.orn-report-dialog.orn-frame { width: min(640px, 92vw); max-height: 86vh; padding: 8px 14px !important; color: var(--orn-ink); overflow: visible; }
+dialog.orn-report-dialog::backdrop { background: rgba(8, 5, 12, .78); }
+dialog.orn-report-dialog .orn-report-sheet { max-height: calc(86vh - 120px); overflow: auto; padding: 4px 6px 4px 2px; font-family: var(--font-story); }
+dialog.orn-report-dialog .mc-detail-title { font: 500 28px/1.2 var(--font-story); color: #f6e7c8; margin: 4px 0 8px; }
+dialog.orn-report-dialog .orn-report-heading { font: 500 14px/1.3 var(--font-story); color: var(--orn-gold); letter-spacing: .14em; text-transform: uppercase; margin: 12px 0 6px; }
+dialog.orn-report-dialog .orn-report-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+dialog.orn-report-dialog .orn-report-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 10px !important; min-height: 40px; }
+dialog.orn-report-dialog .orn-report-label { font: 400 16px/1.35 var(--font-story); color: var(--orn-ink); }
+dialog.orn-report-dialog .orn-report-value { font: 500 16px/1.35 var(--font-story); color: #f6e7c8; text-align: right; }
+dialog.orn-report-dialog .orn-report-item { display: block; }
+dialog.orn-report-dialog > .orn-btn { display: flex; width: max-content; margin: 10px auto 2px !important; }

@@ -1,0 +1,47 @@
+abyss_archive_phase_b.test.ts | los hitos se completan al alcanzar su porcentaje de colecció | AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts | entrar en una expedición registra zona, historia de zona e h | AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts | pactos y presagios: encuentro al verlos y compleción al gana | AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts | secretos de combate: Relámpago y Intocables al ganar un élit | AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts | un combate normal no da Intocables, y una baja lo impide en  | AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts | Al límite: héroe por debajo del 10% que sigue en pie al gana | AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts | final de partida: victoria y derrota desbloquean su final; l | AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts | registra solo al jugador de la partida y no interrumpe con e | AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts | conserva ecos, mejoras, maestría y logros al registrar y cob | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | un enemigo que aparece queda descubierto, una sola vez por c | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | derrotar a un enemigo lo estudia y se cuenta una vez aunque  | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | documentado tras varias derrotas en combates distintos; reca | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | registra la muerte aunque llegue en el mismo cambio en que a | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | hechizos y bendiciones que tienes quedan descubiertos; lanza | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | una reliquia encontrada queda descubierta una vez; solo regi | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | no da ecos ni cambia el resultado de la partida | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | nunca interrumpe la partida: estado raro = sin cambios y sin | AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts | conserva ecos, mejoras, maestría y logros al jugar y cobrar  | AssertionError: expected 'event' to be 'combat' // Object.is equality
+contracts.test.ts | derrotar enemigos en combate avanza los contratos de caza un | TypeError: Cannot read properties of null (reading 'units')
+contracts.test.ts | lanzar hechizos con tu héroe avanza el contrato de su clase; | TypeError: Cannot read properties of null (reading 'units')
+contracts.test.ts | runas de la partida (antes reliquias), eventos resueltos y j | AssertionError: expected +0 to be 1 // Object.is equality
+deploy.test.ts | fase de colocación: zona, intercambio y arranque | TypeError: Cannot read properties of null (reading 'deploy')
+events2.test.ts | anfitrión e invitado confirman un aporte, recuperan el recib | AssertionError: expected undefined to be 'g4_carto_refugio' // Object.is equality
+fullrun.test.ts | recorre las 4 zonas, registra el Archivo de cada uno sin alt | AssertionError: expected 'map' to be 'won' // Object.is equality
+fullrun.test.ts | una partida perdida también registra y cobra una sola vez | AssertionError: expected 'map' to be 'lost' // Object.is equality
+g4_rutas.test.ts | el mapa solo muestra la leyenda; la Senda de sangre sale det | AssertionError: expected 0 to be greater than 20
+g4_rutas.test.ts | la Cámara Rúnica: con la llave de la zona, el siguiente «?»  | AssertionError: expected 'map' to be 'event' // Object.is equality
+g4_rutas.test.ts | robarle el mapa al cartógrafo: llave ahora, cazarrecompensas | AssertionError: expected 'g4_cartografo' to be 'g4_cazarrecompensas' // Object.is equality
+mods.test.ts | sin modificadores la expedición es la de siempre | AssertionError: expected '{"version":9,"eventV":"c15193ce-cba5-…' to be '{"version":9,"eventV":"8f9a3376-33eb-…' // Object.is equality
+mods.test.ts | enemigos reforzados empiezan con escudo; riesgo creciente su | TypeError: Cannot read properties of null (reading 'units')
+reglas_zona.test.ts | el «?» es un evento la mayoría de las veces | AssertionError: expected 125 to be greater than 130
+ritmo.test.ts | el perfil oficial genera exactamente los mismos mapas que an | AssertionError: expected '470f1889' to be '66dfc137' // Object.is equality
+rooms.test.ts | la Forja del Abismo sale detrás de un «?» (como mucho una po | AssertionError: expected 0 to be greater than 3
+rooms.test.ts | forja: recalibrar, desguazar, templar y el calor endurece el | AssertionError: expected 'map' to be 'room' // Object.is equality
+rooms.test.ts | descanso: cada uno elige descansar o meditar | AssertionError: expected undefined to be 'rest' // Object.is equality
+run.test.ts | de 1 a 4 jugadores y por distintas rutas del mapa, siempre l | AssertionError: expected undefined to be truthy
+runas.test.ts | las ocho clases eligen runas en cada oferta y terminan la ex | AssertionError: expected [ 'won', 'lost' ] to include 'event'
+salas_creadas.test.ts | las salas de evento sustituyen a un evento del mapa y pagan  | AssertionError: expected 0 to be greater than 0
+sim.test.ts | partidas con las clases nuevas terminan sin atascos (3 y 4 j | AssertionError: expected [ 'won', 'lost' ] to include 'map'
+specialEvents.test.ts | a lo largo de muchas expediciones salen especiales, como muc | AssertionError: expected 0 to be greater than 0
+specials.test.ts | desde la partida: un jefe ganado sin bajas completa su desaf | TypeError: Cannot read properties of undefined (reading 'completed')
+telemetry.test.ts | solo escala a los enemigos: aliados, héroes, campeones y muñ | AssertionError: expected 4.199999999999999 to be less than or equal to 1
+v4.test.ts | jaula: el aliado lucha con el grupo y no cuenta para perder | AssertionError: expected 'map' to be 'combat' // Object.is equality
+v4.test.ts | el modificador sin descanso quita las hogueras | AssertionError: expected [ 'combat', 'combat', 'elite', …(13) ] to not include 'rest'
+v4.test.ts | con el Abismo la partida sigue tras la zona 3 | AssertionError: expected 3 to be 2 // Object.is equality
+v5.test.ts | el anfitrión espera a que todos elijan y pulsen Listo | AssertionError: expected [ 'a', 'b' ] to deeply equal [ 'b' ]
+v9.test.ts | 6 hechizos únicos y 10 bendiciones por clase, solo suyos | AssertionError: zorro: expected [ 'zb_esencia', 'zb_danza', …(7) ] to have a length of 10 but got 9

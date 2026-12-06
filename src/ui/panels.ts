@@ -10,8 +10,9 @@ import { BLESSINGS, BOON_MODS } from '../core/boonmods';
 import { MAX_SPELL_UPS, UPGRADES, tuned } from '../core/upgrades';
 import { SOULS_PER_ARMOR, SOUL_ARMOR, spellOf } from '../core/combat/engine';
 import { runeOfferRow, runeStone, runesTab } from './runes';
+import { spellbook2 } from './runes2';
 import { consequences, secretOpen } from '../content/branching';
-import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, revealedMapKind, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, revealedMapKind, runes2, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
 import { expeditionNodeId } from '../game/expeditionMap';
 import { EVOLUTIONS } from '../core/evolutions';
 import { evolutionMasterCard, reconcileEvolution } from './evolutionMasterCard';
@@ -24,11 +25,11 @@ import { NODE_ART, iconUrl } from './gameicons';
 import { rangeText, spellRows, spellSummary } from './spellicons';
 import { masterCard } from './masterCard';
 import { RELIC_CATALOG } from '../core/relicCatalog';
-import { relicGrid } from './relicView';
+import { relicGrid, relicList } from './relicView';
 import { spellMasterData } from './spellMasterCard';
 import { spellRewardData } from './spellRewardData';
 import { frontVolume } from './frontArt';
-import { medal, ornamentalIcon, ornamentalInlineIcon, ornamentalSeparator, type OrnamentalIcon } from './ornamental';
+import { medal, ornButtonClass, ornamentalIcon, ornamentalInlineIcon, ornamentalSeparator, type OrnamentalIcon } from './ornamental';
 import { sfx } from '../audio/sfx';
 import type { Session } from '../game/session';
 
@@ -120,7 +121,7 @@ export function cell(it: Item | undefined, attrs: string, h?: HeroSave, slot?: S
 function statsLine(h: HeroSave): string {
   const u = heroSpec(h);
   const res = !FEATURES.resistances ? '' : (Object.entries(u.resist) as Array<[string, number]>).filter(([, v]) => v).map(([k, v]) => `${{ fire: 'fuego', ice: 'hielo', poison: 'veneno', shadow: 'sombra', holy: 'sagrado' }[k]} ${v}%`).join(', ');
-  return `<div class="stats sm"><span>❤️ ${u.maxHp}</span><span>🛡️ ${u.armor}</span><span ${tip(schoolOf(h.cls) === 'magic' ? 'Clase mágica: suma su Daño mágico y su Daño (físico y mágico) a cada golpe' : 'Clase física: suma su Daño físico y su Daño (físico y mágico) a cada golpe')}>⚔️ +${u.power + ((schoolOf(h.cls) === 'magic' ? u.powerMagic : u.powerPhys) ?? 0)} ${schoolOf(h.cls) === 'magic' ? 'mág.' : 'fís.'}</span><span>🎯 ${u.crit}%</span><span class="pill">PA ${u.maxAp}</span><span class="blu">PM ${u.maxMp}</span><span>⏱️ ${u.initiative}</span></div>${res ? `<div class="sm dim">Resistencias: ${res}</div>` : ''}`;
+  return `<div class="stats sm orn-row"><span>❤️ ${u.maxHp}</span><span>🛡️ ${u.armor}</span><span ${tip(schoolOf(h.cls) === 'magic' ? 'Clase mágica: suma su Daño mágico y su Daño (físico y mágico) a cada golpe' : 'Clase física: suma su Daño físico y su Daño (físico y mágico) a cada golpe')}>⚔️ +${u.power + ((schoolOf(h.cls) === 'magic' ? u.powerMagic : u.powerPhys) ?? 0)} ${schoolOf(h.cls) === 'magic' ? 'mág.' : 'fís.'}</span><span>🎯 ${u.crit}%</span><span class="pill">PA ${u.maxAp}</span><span class="blu">PM ${u.maxMp}</span><span>⏱️ ${u.initiative}</span></div>${res ? `<div class="sm dim">Resistencias: ${res}</div>` : ''}`;
 }
 
 function gearTab(run: RunState, h: HeroSave, selling: boolean): string {
@@ -134,14 +135,16 @@ function gearTab(run: RunState, h: HeroSave, selling: boolean): string {
   <div class="cells">${SLOTS.map((sl) => `<div class="slotbox" data-eslot="${sl}">${cell(h.equip[sl], `data-act="selitem" data-id="slot:${sl}"${h.equip[sl] ? ` data-drag="slot:${sl}"` : ''}`, undefined, sl, ui.selItem === `slot:${sl}`)}<small>${SLOT_NAME[sl]}</small></div>`).join('')}</div></div>
   <div class="dropzone" data-drop="bag"><div class="lbl">Mochila <span class="dim">${h.bag.length}/${BAG_SIZE}</span> <span class="dim sm dzhint">· suelta aquí para quitar</span></div>
   <div class="cells">${Array.from({ length: BAG_SIZE }, (_, i) => cell(h.bag[i], h.bag[i] ? `data-act="selitem" data-id="bag:${i}" data-drag="bag:${i}" data-dslot="${h.bag[i]!.slot}"` : 'disabled', h, undefined, bagIdx === i)).join('')}</div></div>
-  ${selIt ? `<div class="detail"><div class="row"><div class="cell ${RAR[selIt.rarity]} big">${itemIcon(selIt)}</div><div>${itemHtml(selIt)}</div></div>${kind === 'bag' ? diffHtml(selIt, h) : ''}
+  ${selIt ? `<div class="detail orn-row"><div class="row"><div class="cell ${RAR[selIt.rarity]} big">${itemIcon(selIt)}</div><div>${itemHtml(selIt)}</div></div>${kind === 'bag' ? diffHtml(selIt, h) : ''}
     <div class="acts">${kind === 'bag'
-      ? `<button class="pri" data-act="equip" data-id="${bagIdx}">Equipar</button>${others.map((o) => `<button data-act="give" data-id="${bagIdx}" data-to="${esc(o.owner)}">Dar a ${esc(o.name)}</button>`).join('')}${selling ? `<button data-act="sell" data-id="${bagIdx}">Vender +${Math.floor(PRICE[selIt.rarity] / 2)} 💰</button>` : ''}<button data-act="drop" data-id="${bagIdx}">Tirar</button>`
-      : `<button data-act="unequip" data-id="${key}">Quitar (a la mochila)</button>`}</div></div>`
+      ? `<button class="pri ${ornButtonClass('pri', 'sm')}" data-act="equip" data-id="${bagIdx}">Equipar</button>${others.map((o) => `<button class="${ornButtonClass('sec', 'sm')}" data-act="give" data-id="${bagIdx}" data-to="${esc(o.owner)}">Dar a ${esc(o.name)}</button>`).join('')}${selling ? `<button class="${ornButtonClass('sec', 'sm')}" data-act="sell" data-id="${bagIdx}">Vender +${Math.floor(PRICE[selIt.rarity] / 2)} 💰</button>` : ''}<button class="${ornButtonClass('danger', 'sm')}" data-act="drop" data-id="${bagIdx}">Tirar</button>`
+      : `<button class="${ornButtonClass('sec', 'sm')}" data-act="unequip" data-id="${key}">Quitar (a la mochila)</button>`}</div></div>`
     : '<div class="dim sm hint">Pasa el ratón por un objeto para ver sus datos. Arrástralo entre la mochila y el equipo para ponértelo o quitártelo, o haz clic para ver más opciones (dárselo a un compañero, venderlo en la tienda…).</div>'}`;
 }
 
 function spellsTab(h: HeroSave): string {
+  // Sistema Rúnico 2.0: runas por hechizo, sin el antiguo límite global de 4 espacios.
+  if (runes2(h)) return spellbook2(h);
   const unit = heroSpec(h);
   const all = unit.spells.filter((sp) => sp.charges === undefined);
   const runes = h.runes ?? [];
@@ -149,11 +152,11 @@ function spellsTab(h: HeroSave): string {
   <div class="runeslots small">${runes.map((id) => runeStone(id, 'data-act="tab" data-id="runas"')).join('') || '<span class="dim sm">Sin runas</span>'}</div>
   <div class="lbl">Tus hechizos <span class="dim sm">(con runas aplicadas)</span></div>
   <div class="spells">${all.map((sp) => { const d = spellOf(unit, sp.id) ?? tuned(SPELLS[sp.id]!, { ups: h.ups[sp.id] }); const ups = (h.ups[sp.id] ?? []).map((u) => UPGRADES[u]?.icon ?? '').join('');
-    return `<div class="srow" ${tip(spellTip(d))}>${spellIcon(d)}<span class="grow">${esc(d.name)} ${ups}</span></div>`; }).join('')}</div>`;
+    return `<div class="srow orn-row" ${tip(spellTip(d))}>${spellIcon(d)}<span class="grow">${esc(d.name)} ${ups}</span><span class="dim sm">${d.ap} PA</span></div>`; }).join('')}</div>`;
 }
 /** Inventario pasivo personal: no hay ranuras ni acciones de intercambio. */
 function relicsTab(h:HeroSave,run:RunState):string {
-  return `<div class="lbl">Reliquias personales · ${h.relics.filter(id=>RELIC_CATALOG[id]).length}</div><div class="sm dim">Activas durante esta expedición.</div>${h.relicExhausted?.length?'<div class="sm dim">Alguna rareza se ha agotado; sin recompensa alternativa.</div>':''}${relicGrid(h,run)}`;
+  return `<div class="lbl">Reliquias personales · ${h.relics.filter(id=>RELIC_CATALOG[id]).length}</div><div class="sm dim">Activas durante esta expedición.</div>${h.relicExhausted?.length?'<div class="sm dim">Alguna rareza se ha agotado; sin recompensa alternativa.</div>':''}${relicList(h,run)}`;
 }
 
 /** Indicador de almas del Carcelero (cuentan en toda la partida). */
@@ -164,7 +167,7 @@ export function soulsHtml(h: HeroSave): string {
 }
 
 function groupTab(run: RunState): string {
-  return run.heroes.map((h, i) => `<div class="member"><div class="row"><b class="p${i % 4}">${esc(h.name)}</b><span class="dim sm">${CLASSES[h.cls].name}</span><span class="grow"></span><span class="pill sm">💰 ${h.gold}</span>${escofinas(h)}</div>${soulsHtml(h)}
+  return run.heroes.map((h, i) => `<div class="member orn-row"><div class="row"><b class="p${i % 4}">${esc(h.name)}</b><span class="dim sm">${CLASSES[h.cls].name}</span><span class="grow"></span><span class="pill sm">💰 ${h.gold}</span>${escofinas(h)}</div>${soulsHtml(h)}
     <div class="dim sm">${h.routes.map((r) => findRoute(h.cls, r)?.name).join(' + ')}</div>${hpBar(h.hp, heroMaxHp(h))}
     <div class="runeslots tiny">${(h.runes ?? []).map((id) => runeStone(id, 'tabindex="-1"')).join('')}</div>
     ${h.relicV===1?`<div class="lbl">Reliquias</div>${relicGrid(h,run)}`:''}
@@ -175,10 +178,10 @@ function groupTab(run: RunState): string {
 export function sidePanel(run: RunState, selling = false): string {
   const h = mine(run);
   // Fase 2.0: sin equipamiento no hay pestaña de equipo (la ficha abre en hechizos)
-  const tabs = ([['equipo', `${ornamentalInlineIcon('mochila')} Equipo`], ['hechizos', `${ornamentalInlineIcon('grimorio')} Hechizos`], ['runas', `${ornamentalInlineIcon('runas')} Runas`], ['reliquias','Reliquias'], ['grupo', `${ornamentalInlineIcon('grupo')} Grupo`]] as Array<[typeof ui.tab, string]>).filter(([id]) => (id !== 'equipo' || !gearless(run))&&(id!=='reliquias'||h?.relicV===1));
+  const tabs = ([['equipo', `${ornamentalInlineIcon('mochila')}<span class="orn-tab-label">Equipo</span>`], ['hechizos', `${ornamentalInlineIcon('grimorio')}<span class="orn-tab-label">Hechizos</span>`], ['runas', `${ornamentalInlineIcon('runas')}<span class="orn-tab-label">Runas</span>`], ['reliquias','<span class="orn-tab-label">Reliquias</span>'], ['grupo', `${ornamentalInlineIcon('grupo')}<span class="orn-tab-label">Grupo</span>`]] as Array<[typeof ui.tab, string]>).filter(([id]) => (id !== 'equipo' || !gearless(run))&&(id!=='reliquias'||h?.relicV===1));
   const tab = h ? (ui.tab === 'equipo' && gearless(run) ? 'hechizos' : ui.tab) : 'grupo';
-  return `<aside class="side"><div class="tabs">${tabs.map(([id, name]) => `<button class="${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'}>${name}</button>`).join('')}<button class="sq sideclose" data-act="side" ${tip('Cerrar')}>✕</button></div>
-  <div class="tabbody">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : tab==='reliquias'?relicsTab(h,run):gearTab(run, h, selling)}</div></aside>`;
+  return `<aside class="side orn-frame"><div class="side-head"><span class="orn-kicker">${h ? `Ficha de ${esc(h.name)}` : 'Expedición'}</span><button class="sideclose ${ornButtonClass('sec', 'sm')}" data-act="side" aria-label="Cerrar la ficha">Cerrar</button></div><div class="tabs orn-tabs${tabs.length > 4 ? ' orn-tabs-many' : ''}" role="tablist">${tabs.map(([id, name]) => `<button class="orn-tab ${tab === id ? 'on' : ''}" role="tab" aria-selected="${tab === id}" data-act="tab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'}>${name}</button>`).join('')}</div>
+  <div class="tabbody orn-scroll" role="tabpanel">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : tab==='reliquias'?relicsTab(h,run):gearTab(run, h, selling)}</div></aside>`;
 }
 
 /** Medallones del borde derecho: abren el equipo, los hechizos, las runas o el grupo por encima del juego. */
@@ -473,25 +476,25 @@ export function statsModal(run: RunState): string {
   const me = mine(run);
   const h = run.heroes.find((x) => x.owner === ui.statsOf) ?? me ?? run.heroes[0];
   if (!h) return '';
-  const tabs = `<div class="tabs stabs">${run.heroes.map((x, i) => `<button class="${ui.statsOf !== '*' && x === h ? 'on' : ''}" data-act="statsof" data-id="${esc(x.owner)}"><span class="p${i % 4}">${esc(x.name)}</span>${x === me ? ' (tú)' : ''}</button>`).join('')}${run.heroes.length > 1 ? `<button class="${ui.statsOf === '*' ? 'on' : ''}" data-act="statsof" data-id="*">👥 Comparar grupo</button>` : ''}</div>`;
+  const tabs = `<div class="tabs stabs orn-tabs">${run.heroes.map((x, i) => `<button class="orn-tab ${ui.statsOf !== '*' && x === h ? 'on' : ''}" data-act="statsof" data-id="${esc(x.owner)}"><span class="p${i % 4}">${esc(x.name)}</span>${x === me ? ' (tú)' : ''}</button>`).join('')}${run.heroes.length > 1 ? `<button class="orn-tab ${ui.statsOf === '*' ? 'on' : ''}" data-act="statsof" data-id="*">${ornamentalInlineIcon('grupo')} Comparar grupo</button>` : ''}</div>`;
   const passive = (x: HeroSave): string => { const p = redesignOf(x)?.passive ?? CLASS_PASSIVE[x.cls]; return p ? `<div class="passive"><b>${p.icon} Pasiva: ${esc(p.name)}</b><div class="sm">${esc(p.text)}</div></div>` : ''; };
   if (ui.statsOf === '*') {
     const all = run.heroes.map((x) => ({ x, rows: statBreakdown(x) }));
     const keys = all[0]!.rows.map((r) => r.key);
-    return `<div class="modal" id="statsmodal"><div class="panel wide">
-    <div class="row"><h2>👥 Comparar grupo</h2><span class="grow"></span><button class="mini" data-act="stats">Cerrar ✕</button></div>${tabs}
+    return `<div class="modal" id="statsmodal"><div class="panel wide orn-frame"><div class="orn-frame-body orn-scroll">
+    <div class="row"><h2>Comparar grupo</h2><span class="grow"></span><button class="mini ${ornButtonClass('sec', 'sm')}" data-act="stats">Cerrar</button></div>${tabs}
     <table class="stattab cmp"><tr><th>Estadística</th>${all.map(({ x }, i) => `<th class="p${i % 4}">${esc(x.name)}<div class="dim sm">${esc(CLASSES[x.cls].name)}</div></th>`).join('')}</tr>
     ${keys.map((k) => { const vals = all.map(({ x, rows }) => { const r = rows.find((y) => y.key === k)!; return { r, x }; }); const best = Math.max(...vals.map((v) => v.r.total)); return `<tr><td>${esc(vals[0]!.r.name)}</td>${vals.map(({ r, x }) => `<td class="${r.total === best && vals.length > 1 ? 'good' : ''}"><b>${k === 'hp' ? `${x.hp}/${r.total}` : r.total}</b></td>`).join('')}</tr>`; }).join('')}
     <tr><td>Oro · Escofinas</td>${all.map(({ x }) => `<td>💰 ${x.gold} · 🔔 ${x.escofinas ?? 0}</td>`).join('')}</tr>
     </table>
     <div class="cards c${Math.min(4, run.heroes.length)}">${all.map(({ x }) => `<div class="panel">${passive(x)}<div class="lbl">Bendiciones</div>${x.boons.filter((b) => BLESSINGS[b]).map((b) => `<div class="sm good" ${tip(esc(BLESSINGS[b]!.text))}>${BLESSINGS[b]!.icon} ${esc(BLESSINGS[b]!.name)}</div>`).join('') || '<div class="dim sm">Ninguna</div>'}<div class="lbl">Habilidades</div><div class="chips">${heroSpec(x).spells.filter((sp) => sp.charges === undefined).map((sp) => { const d = tuned(SPELLS[sp.id]!, sp); return `<span class="chip" ${tip(spellTip(d))}>${spellIcon(d, false)}</span>`; }).join('')}</div></div>`).join('')}</div>
-    </div></div>`;
+    </div></div></div>`;
   }
   const rows = statBreakdown(h);
   const spec = heroSpec(h);
   const pat = patronBonus(h.boons);
-  return `<div class="modal" id="statsmodal"><div class="panel wide">
-  <div class="row"><h2>📊 ${esc(h.name)}</h2><span class="dim">${esc(CLASSES[h.cls].name)} · ${esc(findRoute(h.cls, h.routes[0] ?? '')?.name ?? '')}</span><span class="grow"></span><button class="mini" data-act="stats">Cerrar ✕</button></div>${tabs}${passive(h)}
+  return `<div class="modal" id="statsmodal"><div class="panel wide orn-frame"><div class="orn-frame-body orn-scroll">
+  <div class="row"><h2>${esc(h.name)}</h2><span class="dim">${esc(CLASSES[h.cls].name)} · ${esc(findRoute(h.cls, h.routes[0] ?? '')?.name ?? '')}</span><span class="grow"></span><button class="mini ${ornButtonClass('sec', 'sm')}" data-act="stats">Cerrar</button></div>${tabs}${passive(h)}
   <table class="stattab"><tr><th>Estadística</th><th>Base</th><th>Modificadores</th><th>Total</th></tr>
   ${rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="dim">${r.base}</td><td class="sm">${r.parts.map(([n, v]) => `<span class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '+' : ''}${v} ${esc(n)}</span>`).join(' · ') || '<span class="dim">—</span>'}</td><td><b>${r.key === 'hp' ? `${h.hp}/${r.total}` : r.total}</b></td></tr>`).join('')}
   </table>
@@ -504,7 +507,7 @@ export function statsModal(run: RunState): string {
     ${Object.keys(pat.counts).some((id) => !PATRONS[id]!.noSet) ? `<div class="lbl">Bendiciones</div>${Object.entries(pat.counts).filter(([id]) => !PATRONS[id]!.noSet).map(([id, n]) => { const p = PATRONS[id]!; return `<div class="sm ${n >= 2 ? 'good' : 'dim'}">${p.icon} ${esc(p.name)} ${n}/3 · ${n >= 3 ? esc(p.threeText) : n >= 2 ? esc(p.twoText) : `con 2: ${esc(p.twoText)}`}</div>`; }).join('')}` : ''}
     ${h.boons.some((b) => BOON_MODS[b]) ? `<div class="lbl">Hechizos mejorados</div>${h.boons.filter((b) => BOON_MODS[b]).map((b) => `<div class="sm" ${tip(esc(BOON_MODS[b]!.text))}>✨ ${esc(BOON_MODS[b]!.name)} <span class="dim">(${esc(SPELLS[BOON_MODS[b]!.target]!.name)})</span></div>`).join('')}` : ''}
     ${(spec.traits ?? []).filter((t) => !Object.values(BLESSINGS).some((b) => b.trait === t)).length ? `<div class="lbl">Efectos especiales</div>${(spec.traits ?? []).filter((t) => !Object.values(BLESSINGS).some((b) => b.trait === t)).map((t) => `<div class="sm">${esc(TRAIT_LABEL[t] ?? t)}</div>`).join('')}` : ''}</div>
-  </div></div></div>`;
+  </div></div></div></div>`;
 }
 const TRAIT_LABEL: Record<string, string> = { venom: 'Tus venenos aplican 1 carga más', ignite: 'Todo tu daño quema', execute: 'Tus críticos hacen el doble', mender: 'Curas y escudos +30%', guard: 'Empiezas cada turno con escudo', thorns: 'Devuelves el 30% del daño cuerpo a cuerpo', regen: 'Te regeneras cada turno', enrage: '+40% de daño con poca vida' };
 

@@ -68,17 +68,37 @@ function skillRow(h: HeroSave, unit: ReturnType<typeof heroSpec>, id: string, op
   const action = !pick ? '' : can
     ? `<button class="mini pri" data-act="r2target" data-id="${esc(id)}">Engarzar aquí</button>`
     : `<span class="sm dim">${esc(problem!)}</span>`;
-  return `<div class="srow rspell r2row ${pick ? (can ? 'r2ok' : 'off') : changed.length ? 'mod' : ''} ${opts.target === id ? 'sel' : ''}">
+  return `<div class="srow rspell r2row orn-row ${pick ? (can ? 'r2ok' : 'off') : changed.length ? 'mod' : ''} ${opts.target === id ? 'sel' : ''}">
     <span ${tip(detail)}>${spellIcon(d)}</span>
     <div class="grow"><b>${esc(d.name)}</b> <span class="dim sm">${d.ap} PA · ${range}</span><div class="sm">${esc(spellSummary(d))}</div></div>
     <span class="r2stones">${stones}</span>${action}</div>`;
+}
+
+/**
+ * ART.GLOBAL.03 — inventario de hechizos del Sistema Rúnico 2.0 en filas C06: nombre, coste, alcance, efecto y
+ * las runas engarzadas (cantidad variable, sin límite fijo). Los hechizos que no admiten runas no muestran engarce.
+ * Sólo lectura: la gestión del engarce sigue en el Grimorio (pestaña Runas) y en las recompensas.
+ */
+export function spellbook2(h: HeroSave): string {
+  const unit = heroSpec(h);
+  const runic = new Set(runeSkills(h).map((sk) => sk.id));
+  const rows = unit.spells.filter((sp) => sp.charges === undefined).map((sp) => {
+    if (runic.has(sp.id)) return skillRow(h, unit, sp.id);
+    const d = spellOf(unit, sp.id);
+    if (!d) return '';
+    const range = d.range[1] === 0 ? 'sobre ti' : `${d.range[0]}-${d.range[1]}`;
+    return `<div class="srow rspell r2row orn-row"><span ${tip(spellTip(d))}>${spellIcon(d)}</span><div class="grow"><b>${esc(d.name)}</b> <span class="dim sm">${d.ap} PA · ${range}</span><div class="sm">${esc(spellSummary(d))}</div></div><span class="r2stones sm dim">Sin engarces</span></div>`;
+  }).join('');
+  return `<div class="lbl">Hechizos <span class="dim sm">· con sus runas engarzadas</span></div>
+  <div class="spells r2grim">${rows || '<div class="dim sm">No tienes hechizos.</div>'}</div>
+  <div class="dim sm">Pasa el cursor o el foco por un icono para ver la ficha completa. Las runas se gestionan en la pestaña Runas.</div>`;
 }
 
 /** Grimorio: las habilidades del héroe con sus runas. Con `pick`, indica dónde puede ir esa runa y por qué no en el resto. */
 export function grimoire(h: HeroSave, opts: { pick?: Rune2Def; target?: string } = {}): string {
   const unit = heroSpec(h);
   const rows = runeSkills(h).map((sk) => skillRow(h, unit, sk.id, opts)).join('');
-  return `<div class="lbl">📖 Grimorio <span class="dim sm">· Runas engarzadas</span></div>
+  return `<div class="lbl">Grimorio <span class="dim sm">· Runas engarzadas</span></div>
   <div class="spells r2grim">${rows || '<div class="dim sm">No tienes habilidades que admitan runas.</div>'}</div>
   ${opts.pick ? '' : '<div class="dim sm">Cada habilidad admite varias runas, sin ranuras fijas: de Modificación (propiedades) y de Transformación (comportamiento), siempre que sus efectos sean compatibles y no se repita la misma runa. Las runas se consiguen en recompensas, tesoros, eventos y la tienda.</div>'}`;
 }

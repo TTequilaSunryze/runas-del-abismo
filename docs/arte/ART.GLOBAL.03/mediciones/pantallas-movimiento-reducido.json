@@ -1,0 +1,316 @@
+[
+ {
+  "name": "portada-sin-expedicion",
+  "viewport": "1280x720",
+  "file": "portada-sin-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 3,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-zorro",
+  "viewport": "1280x720",
+  "file": "heroe-zorro-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-hechizos-solo",
+  "viewport": "1280x720",
+  "file": "inv-hechizos-solo-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "resumen-combate",
+  "viewport": "1280x720",
+  "file": "resumen-combate-1280.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 0,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "resumen-combate-detalle",
+  "viewport": "1280x720",
+  "file": "resumen-combate-detalle-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 3,
+    "C06": 6,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "errores",
+  "viewport": "1280x720",
+  "errors": []
+ },
+ {
+  "name": "portada-sin-expedicion",
+  "viewport": "1920x1080",
+  "file": "portada-sin-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 3,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-zorro",
+  "viewport": "1920x1080",
+  "file": "heroe-zorro-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-hechizos-solo",
+  "viewport": "1920x1080",
+  "file": "inv-hechizos-solo-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "resumen-combate",
+  "viewport": "1920x1080",
+  "file": "resumen-combate-1920.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 0,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "resumen-combate-detalle",
+  "viewport": "1920x1080",
+  "file": "resumen-combate-detalle-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 3,
+    "C06": 6,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "errores",
+  "viewport": "1920x1080",
+  "errors": []
+ }
+]

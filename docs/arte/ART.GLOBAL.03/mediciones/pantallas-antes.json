@@ -1,0 +1,2670 @@
+[
+ {
+  "name": "tutorial-modal",
+  "viewport": "1280x720",
+  "file": "tutorial-modal-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-sin-expedicion",
+  "viewport": "1280x720",
+  "file": "portada-sin-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "seleccion-expedicion",
+  "viewport": "1280x720",
+  "file": "seleccion-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": null,
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "reto-diario-hover",
+  "viewport": "1280x720",
+  "file": "reto-diario-hover-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": null,
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "seleccion-expedicion-teclado",
+  "viewport": "1280x720",
+  "file": "seleccion-expedicion-teclado-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": null,
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "multijugador",
+  "viewport": "1280x720",
+  "file": "multijugador-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "ajustes",
+  "viewport": "1280x720",
+  "file": "ajustes-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": null,
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "cuenta",
+  "viewport": "1280x720",
+  "file": "cuenta-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-teclado",
+  "viewport": "1280x720",
+  "file": "portada-teclado-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-hover",
+  "viewport": "1280x720",
+  "file": "portada-hover-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-zorro",
+  "viewport": "1280x720",
+  "file": "heroe-zorro-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-esferas",
+  "viewport": "1280x720",
+  "file": "heroe-esferas-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-acechador",
+  "viewport": "1280x720",
+  "file": "heroe-acechador-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-carcelero",
+  "viewport": "1280x720",
+  "file": "heroe-carcelero-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-barbaro",
+  "viewport": "1280x720",
+  "file": "heroe-barbaro-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-arquitecto",
+  "viewport": "1280x720",
+  "file": "heroe-arquitecto-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-pistolero",
+  "viewport": "1280x720",
+  "file": "heroe-pistolero-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-arquero",
+  "viewport": "1280x720",
+  "file": "heroe-arquero-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-ascension",
+  "viewport": "1280x720",
+  "file": "heroe-ascension-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-confirmar-hover",
+  "viewport": "1280x720",
+  "file": "heroe-confirmar-hover-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-modificadores",
+  "viewport": "1280x720",
+  "file": "heroe-modificadores-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [
+    "button.raw.hsel-tile«Acechador de Sombras» ∩ button.mini«Quitar todos»",
+    "button.raw.hsel-tile«Carcelero de Almas» ∩ button.mini«Quitar todos»",
+    "button.raw.hsel-tile«Bárbaro Desatado» ∩ button.mini«Quitar todos»"
+   ],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-con-expedicion",
+  "viewport": "1280x720",
+  "file": "portada-con-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-confirmar-abandono",
+  "viewport": "1280x720",
+  "file": "portada-confirmar-abandono-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-hechizos-solo",
+  "viewport": "1280x720",
+  "file": "inv-hechizos-solo-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-pestana-hover",
+  "viewport": "1280x720",
+  "file": "inv-pestana-hover-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-hechizos-runas",
+  "viewport": "1280x720",
+  "file": "inv-hechizos-runas-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-runas-vacio",
+  "viewport": "1280x720",
+  "file": "inv-runas-vacio-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.empty«+»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.empty«+»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.empty«+»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal.on«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-runas-muchas",
+  "viewport": "1280x720",
+  "file": "inv-runas-muchas-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Verdugo · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Persecución · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Sacrificio · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Ruptura · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Reserva · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Recarga táctica · Transfor»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Alquimia pura · Transforma»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Presteza · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Catalizador · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal.on«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-reliquias-vacio",
+  "viewport": "1280x720",
+  "file": "inv-reliquias-vacio-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 0,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Hechizos»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»",
+    "button.sq.sideclose«✕» ∩ button.orn-medal«Hechizos»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-reliquias-30",
+  "viewport": "1280x720",
+  "file": "inv-reliquias-30-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 30,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.relic-icon.legendary«Corona de la masacre, Lege» ∩ button.«Hechizos»",
+    "button.relic-icon.legendary«Fortaleza eterna, Legendar» ∩ button.«Hechizos»",
+    "button.relic-icon.legendary«Cristal infinito, Legendar» ∩ button.«Hechizos»",
+    "button.relic-icon.legendary«Cristal infinito, Legendar» ∩ button.«Runas»",
+    "button.relic-icon.common«Colmillo de lobo, Común» ∩ button.«Runas»",
+    "button.relic-icon.common«Colmillo de lobo, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Espina del gigante, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Corazón de piedra, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Corazón de piedra, Común» ∩ button.«Grupo»",
+    "button.relic-icon.common«Raíz medicinal, Común» ∩ button.relic-arrow«›»",
+    "button.relic-icon.common«Raíz medicinal, Común» ∩ button.«Grupo»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.relic-arrow«›»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.«Grupo»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.sq.sideclose«✕»",
+    "button.relic-icon.rare«Alma devoradora, Rara» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-icon.rare«Reloj del amanecer, Rara» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-icon.rare«Fragmento del invierno, Ra» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-icon.legendary«Corona de la masacre, Lege» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-arrow«›» ∩ button.«Grupo»",
+    "button.relic-arrow«›» ∩ button.sq.sideclose«✕»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Cristal de reserva, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Bolsa remendada, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.rare«Alma devoradora, Rara»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.rare«Reloj del amanecer, Rara»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.legendary«Cristal infinito, Legendar»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Colmillo de lobo, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Sandalias del errante, Com»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Cristal de reserva, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Sandalias del errante, Com»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Coraza del coloso, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.legendary«Fortaleza eterna, Legendar»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Raíz medicinal, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-reliquias-30-desplazado",
+  "viewport": "1280x720",
+  "file": "inv-reliquias-30-desplazado-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.relic-icon.legendary«Corona de la masacre, Lege» ∩ button.«Hechizos»",
+    "button.relic-icon.legendary«Fortaleza eterna, Legendar» ∩ button.«Hechizos»",
+    "button.relic-icon.legendary«Cristal infinito, Legendar» ∩ button.«Hechizos»",
+    "button.relic-icon.legendary«Cristal infinito, Legendar» ∩ button.«Runas»",
+    "button.relic-icon.common«Colmillo de lobo, Común» ∩ button.«Runas»",
+    "button.relic-icon.common«Colmillo de lobo, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Espina del gigante, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Corazón de piedra, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Corazón de piedra, Común» ∩ button.«Grupo»",
+    "button.relic-icon.common«Raíz medicinal, Común» ∩ button.relic-arrow«›»",
+    "button.relic-icon.common«Raíz medicinal, Común» ∩ button.«Grupo»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.relic-arrow«›»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.«Grupo»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.sq.sideclose«✕»",
+    "button.relic-icon.rare«Alma devoradora, Rara» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-icon.rare«Reloj del amanecer, Rara» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-icon.rare«Fragmento del invierno, Ra» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-icon.legendary«Corona de la masacre, Lege» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-arrow«›» ∩ button.«Grupo»",
+    "button.relic-arrow«›» ∩ button.sq.sideclose«✕»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Cristal de reserva, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Bolsa remendada, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.rare«Alma devoradora, Rara»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.rare«Reloj del amanecer, Rara»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.legendary«Cristal infinito, Legendar»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Colmillo de lobo, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Sandalias del errante, Com»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Cristal de reserva, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Sandalias del errante, Com»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Coraza del coloso, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.legendary«Fortaleza eterna, Legendar»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Raíz medicinal, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-grupo-coop2",
+  "viewport": "1280x720",
+  "file": "inv-grupo-coop2-1280.png",
+  "info": {
+   "players": 2,
+   "relics": 4,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Moneda de la fortuna, Comú»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Amuleto del guardián, Comú»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Semilla de savia, Común»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-grupo-coop4",
+  "viewport": "1280x720",
+  "file": "inv-grupo-coop4-1280.png",
+  "info": {
+   "players": 4,
+   "relics": 12,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Espina del gigante, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Corazón de piedra, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Raíz medicinal, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Cristal de reserva, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Bolsa remendada, Común»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Talismán del viajero, Comú»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-mochila-equipo",
+  "viewport": "1280x720",
+  "file": "inv-mochila-equipo-1280.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": true
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Grupo»",
+    "button.map-room.future«EnemigoFutura» ∩ button.sq.sideclose«✕»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "confirmar-abandonar-expedicion",
+  "viewport": "1280x720",
+  "file": "confirmar-abandonar-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Grupo»",
+    "button.map-room.future«EnemigoFutura» ∩ button.sq.sideclose«✕»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "resumen-combate",
+  "viewport": "1280x720",
+  "file": "resumen-combate-1280.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.orn-medal«Abandonar la expedición» ∩ button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Hechizos»",
+    "button.map-room.future«SantuarioFutura» ∩ button.rs-button.rs-primary«Continuar»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "resumen-combate-detalle",
+  "viewport": "1280x720",
+  "file": "resumen-combate-detalle-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.orn-medal«Abandonar la expedición» ∩ button.map-room.future«EnemigoFutura»",
+    "button.map-room.available«EnemigoDisponible» ∩ button.mc-inspect«Cerrar resumen»",
+    "button.map-room.future«EnemigoFutura» ∩ button.mc-inspect«Cerrar resumen»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Hechizos»",
+    "button.map-room.future«SantuarioFutura» ∩ button.rs-button.rs-primary«Continuar»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "errores",
+  "viewport": "1280x720",
+  "errors": []
+ },
+ {
+  "name": "tutorial-modal",
+  "viewport": "1920x1080",
+  "file": "tutorial-modal-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-sin-expedicion",
+  "viewport": "1920x1080",
+  "file": "portada-sin-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "seleccion-expedicion",
+  "viewport": "1920x1080",
+  "file": "seleccion-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": null,
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "reto-diario-hover",
+  "viewport": "1920x1080",
+  "file": "reto-diario-hover-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": null,
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "seleccion-expedicion-teclado",
+  "viewport": "1920x1080",
+  "file": "seleccion-expedicion-teclado-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": null,
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "multijugador",
+  "viewport": "1920x1080",
+  "file": "multijugador-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "ajustes",
+  "viewport": "1920x1080",
+  "file": "ajustes-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": null,
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "cuenta",
+  "viewport": "1920x1080",
+  "file": "cuenta-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-teclado",
+  "viewport": "1920x1080",
+  "file": "portada-teclado-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-hover",
+  "viewport": "1920x1080",
+  "file": "portada-hover-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-zorro",
+  "viewport": "1920x1080",
+  "file": "heroe-zorro-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-esferas",
+  "viewport": "1920x1080",
+  "file": "heroe-esferas-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-acechador",
+  "viewport": "1920x1080",
+  "file": "heroe-acechador-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-carcelero",
+  "viewport": "1920x1080",
+  "file": "heroe-carcelero-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-barbaro",
+  "viewport": "1920x1080",
+  "file": "heroe-barbaro-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-arquitecto",
+  "viewport": "1920x1080",
+  "file": "heroe-arquitecto-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-pistolero",
+  "viewport": "1920x1080",
+  "file": "heroe-pistolero-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-arquero",
+  "viewport": "1920x1080",
+  "file": "heroe-arquero-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-ascension",
+  "viewport": "1920x1080",
+  "file": "heroe-ascension-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-confirmar-hover",
+  "viewport": "1920x1080",
+  "file": "heroe-confirmar-hover-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "heroe-modificadores",
+  "viewport": "1920x1080",
+  "file": "heroe-modificadores-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": "\"Pixelify Portada\"",
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-con-expedicion",
+  "viewport": "1920x1080",
+  "file": "portada-con-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "portada-confirmar-abandono",
+  "viewport": "1920x1080",
+  "file": "portada-confirmar-abandono-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "\"Pixelify Portada\"",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-hechizos-solo",
+  "viewport": "1920x1080",
+  "file": "inv-hechizos-solo-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-pestana-hover",
+  "viewport": "1920x1080",
+  "file": "inv-pestana-hover-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-hechizos-runas",
+  "viewport": "1920x1080",
+  "file": "inv-hechizos-runas-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-runas-vacio",
+  "viewport": "1920x1080",
+  "file": "inv-runas-vacio-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.empty«+»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.empty«+»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal.on«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-runas-muchas",
+  "viewport": "1920x1080",
+  "file": "inv-runas-muchas-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Reserva · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Recarga táctica · Transfor»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Alquimia pura · Transforma»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Presteza · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Catalizador · Modificación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Reacción residual · Transf»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.runestone.rune2-token«Trifusión · Transformación»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal.on«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-reliquias-vacio",
+  "viewport": "1920x1080",
+  "file": "inv-reliquias-vacio-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 0,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»",
+    "button.«Grupo» ∩ button.orn-medal«Hechizos»",
+    "button.sq.sideclose«✕» ∩ button.orn-medal«Hechizos»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-reliquias-30",
+  "viewport": "1920x1080",
+  "file": "inv-reliquias-30-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 30,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.relic-icon.common«Corazón de piedra, Común» ∩ button.«Hechizos»",
+    "button.relic-icon.common«Raíz medicinal, Común» ∩ button.«Hechizos»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.«Hechizos»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.«Runas»",
+    "button.relic-icon.common«Cristal de reserva, Común» ∩ button.«Runas»",
+    "button.relic-icon.common«Cristal de reserva, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Bolsa remendada, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Talismán del viajero, Comú» ∩ button.relic-arrow«›»",
+    "button.relic-icon.common«Talismán del viajero, Comú» ∩ button.«Grupo»",
+    "button.relic-icon.rare«Ojo del tuerto, Rara» ∩ button.«Grupo»",
+    "button.relic-icon.rare«Ojo del tuerto, Rara» ∩ button.sq.sideclose«✕»",
+    "button.relic-icon.legendary«Corona de la masacre, Lege» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-arrow«›» ∩ button.«Grupo»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Talismán del viajero, Comú»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Ojo del tuerto, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Coraza del coloso, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Fragmento del invierno, Ra»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.legendary«Corona de la masacre, Lege»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.legendary«Fortaleza eterna, Legendar»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Espina del gigante, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Corazón de piedra, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Raíz medicinal, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Bolsa remendada, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Talismán del viajero, Comú»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Ojo del tuerto, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Reloj del amanecer, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Fragmento del invierno, Ra»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.legendary«Corona de la masacre, Lege»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-reliquias-30-desplazado",
+  "viewport": "1920x1080",
+  "file": "inv-reliquias-30-desplazado-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.relic-icon.common«Corazón de piedra, Común» ∩ button.«Hechizos»",
+    "button.relic-icon.common«Raíz medicinal, Común» ∩ button.«Hechizos»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.«Hechizos»",
+    "button.relic-icon.common«Sandalias del errante, Com» ∩ button.«Runas»",
+    "button.relic-icon.common«Cristal de reserva, Común» ∩ button.«Runas»",
+    "button.relic-icon.common«Cristal de reserva, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Bolsa remendada, Común» ∩ button.on«Reliquias»",
+    "button.relic-icon.common«Talismán del viajero, Comú» ∩ button.relic-arrow«›»",
+    "button.relic-icon.common«Talismán del viajero, Comú» ∩ button.«Grupo»",
+    "button.relic-icon.rare«Ojo del tuerto, Rara» ∩ button.«Grupo»",
+    "button.relic-icon.rare«Ojo del tuerto, Rara» ∩ button.sq.sideclose«✕»",
+    "button.relic-icon.legendary«Corona de la masacre, Lege» ∩ button.map-room.future«TesoroFutura»",
+    "button.relic-arrow«›» ∩ button.«Grupo»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Talismán del viajero, Comú»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Ojo del tuerto, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Coraza del coloso, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Fragmento del invierno, Ra»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.legendary«Corona de la masacre, Lege»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.legendary«Fortaleza eterna, Legendar»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Espina del gigante, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Corazón de piedra, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Raíz medicinal, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Bolsa remendada, Común»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.common«Talismán del viajero, Comú»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Ojo del tuerto, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Reloj del amanecer, Rara»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.rare«Fragmento del invierno, Ra»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.relic-icon.legendary«Corona de la masacre, Lege»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«DesconocidoFutura» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": null,
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-grupo-coop2",
+  "viewport": "1920x1080",
+  "file": "inv-grupo-coop2-1920.png",
+  "info": {
+   "players": 2,
+   "relics": 4,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.orn-medal«Abandonar la expedición» ∩ button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Reliquias»",
+    "button.map-room.future«EnemigoFutura» ∩ button.on«Grupo»",
+    "button.map-room.future«EnemigoFutura» ∩ button.sq.sideclose«✕»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Hechizos»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.map-room.future«TesoroFutura» ∩ button.relic-icon.common«Semilla de savia, Común»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-grupo-coop4",
+  "viewport": "1920x1080",
+  "file": "inv-grupo-coop4-1920.png",
+  "info": {
+   "players": 4,
+   "relics": 12,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.rare«Alma devoradora, Rara»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.rare«Reloj del amanecer, Rara»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Amuleto del guardián, Comú»",
+    "button.map-room.future«EnemigoFutura» ∩ button.relic-icon.common«Semilla de savia, Común»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "inv-mochila-equipo",
+  "viewport": "1920x1080",
+  "file": "inv-mochila-equipo-1920.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": true
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.orn-medal«Abandonar la expedición» ∩ button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Runas»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Reliquias»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Grupo»",
+    "button.map-room.future«EnemigoFutura» ∩ button.sq.sideclose«✕»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal.on«Equipo y mochila»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Hechizos»",
+    "button.map-room.future«TesoroFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«TesoroFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«TesoroFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«TesoroFutura» ∩ button.cell.empty«»",
+    "button.cell.empty«» ∩ button.orn-medal.on«Equipo y mochila»",
+    "button.cell.empty«» ∩ button.orn-medal«Hechizos»",
+    "button.cell.empty«» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.cell.empty«» ∩ button.orn-medal«Grupo»",
+    "button.cell.empty«» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "confirmar-abandonar-expedicion",
+  "viewport": "1920x1080",
+  "file": "confirmar-abandonar-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.danger.orn-armed«¿Seguro? Pulsa otra vez» ∩ button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Runas»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Reliquias»",
+    "button.map-room.future«EnemigoFutura» ∩ button.«Grupo»",
+    "button.map-room.future«EnemigoFutura» ∩ button.sq.sideclose«✕»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal.on«Equipo y mochila»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Hechizos»",
+    "button.map-room.future«TesoroFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«TesoroFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«TesoroFutura» ∩ button.cell.empty«»",
+    "button.map-room.future«TesoroFutura» ∩ button.cell.empty«»",
+    "button.cell.empty«» ∩ button.orn-medal.on«Equipo y mochila»",
+    "button.cell.empty«» ∩ button.orn-medal«Hechizos»",
+    "button.cell.empty«» ∩ button.orn-medal«Runas: espacios, sinergias»",
+    "button.cell.empty«» ∩ button.orn-medal«Grupo»",
+    "button.cell.empty«» ∩ button.orn-medal«Grupo»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": "\"Pixelify Sans\"",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "resumen-combate",
+  "viewport": "1920x1080",
+  "file": "resumen-combate-1920.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.orn-medal«Abandonar la expedición» ∩ button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Hechizos»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "resumen-combate-detalle",
+  "viewport": "1920x1080",
+  "file": "resumen-combate-detalle-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«TesoroFutura»",
+    "button.map-room.future«SantuarioFutura»",
+    "button.map-room.future«EnemigoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«DesconocidoFutura»",
+    "button.map-room.future«ForjaFutura»",
+    "button.map-room.future«ComercianteFutura»",
+    "button.map-room.future«ÉliteFutura»",
+    "button.map-room.future«DescansoFutura»",
+    "button.map-room.future«JefeFutura»"
+   ],
+   "overlaps": [
+    "button.orn-medal«Abandonar la expedición» ∩ button.map-room.future«EnemigoFutura»",
+    "button.map-room.available«EnemigoDisponible» ∩ button.mc-inspect«Cerrar resumen»",
+    "button.map-room.future«EnemigoFutura» ∩ button.mc-inspect«Cerrar resumen»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Hechizos»",
+    "button.map-room.future«EnemigoFutura» ∩ button.orn-medal«Runas: espacios, sinergias»"
+   ],
+   "fonts": {
+    "boton": "Inter",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 0,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 0
+   }
+  }
+ },
+ {
+  "name": "errores",
+  "viewport": "1920x1080",
+  "errors": []
+ }
+]

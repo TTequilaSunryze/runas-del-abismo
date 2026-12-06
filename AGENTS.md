@@ -57,9 +57,17 @@ Reglas:
 Lee y aplica la [directiva ART.001](docs/arte/DIRECTIVA_ARTISTICA.md) antes de diseñar, implementar o revisar
 cualquier cambio visible en el juego. Rige en todo el repositorio. Desde ART.GLOBAL.02 establece dos familias
 complementarias de fantasía oscura: **interfaz ornamental de alta definición** (marcos, botones, paneles,
-medallones, barras, cartelas, tooltips; bibliotecas A01–A16 y B01–B10, tipografía Lora) y **pixel art** (personajes,
+medallones, barras, cartelas, tooltips; bibliotecas A01–A16 y B01–B11, tipografía Lora) y **pixel art** (personajes,
 enemigos, escenarios, iconos de hechizos, runas, reliquias y objetos). Las instrucciones anidadas pueden
 concretar su aplicación, pero deben respetar su alcance y sus criterios de validación.
+
+**Componentes ornamentales C01–C07 (ART.GLOBAL.03):** botones, pestañas, marcos, filas y barras de desplazamiento de
+la interfaz ornamental se construyen sólo con las clases globales de `src/ui/ornamentalComponents.css`:
+`.orn-btn` (C02; `.pri` → C01 acción principal; `.danger` → C03 destructiva; tamaños `.orn-sm`/`.orn-lg`),
+`.orn-tab` (C04), `.orn-frame` (C05, con el contenido desplazable en `.orn-frame-body`), `.orn-row` (C06) y
+`.orn-scroll` (C07). Usa `ornButton`/`ornButtonClass` de `src/ui/ornamental.ts`. No crees pieles de botón o marco
+por pantalla ni vuelvas a los botones pixel o con degradados web en las superficies migradas; la composición por
+pantalla va en `src/ui/ornamentalScreens.css`. Normas completas en ART.001 («Componentes ornamentales C01–C07»).
 
 **Producción basada en imágenes originales aprobadas:** en todas las fases artísticas, aplica la
 [directiva permanente de producción](.agents/skills/rda-pixelorama-art/SKILL.md#2-producción-basada-en-imágenes-originales-aprobadas).

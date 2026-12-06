@@ -10,12 +10,40 @@ HTML, CSS, SVG y Canvas son tecnologías permitidas si el resultado visible cump
 
 **Prevalece sobre cualquier punto anterior de esta directiva que la contradiga.** Runas del Abismo usa dos familias gráficas complementarias:
 
-- **Interfaz ornamental de alta definición:** marcos, botones, paneles, medallones, barras, separadores, controles de navegación, cartelas, cámaras de recompensas, tooltips y desplegables. Su biblioteca común son A01–A16 (`public/ui/rewards-ornamental`) y B01–B10 (`public/ui/ornamental-global`, B09 descartado). Estos recursos **no se convierten a pixel art**. Se escalan de forma proporcional y suave, sin deformar remates ni esquinas: bandas y paneles con `border-image` y remates fijos, y ornamentos centrales superpuestos.
+- **Interfaz ornamental de alta definición:** marcos, botones, paneles, medallones, barras, separadores, controles de navegación, cartelas, cámaras de recompensas, tooltips y desplegables. Su biblioteca común son A01–A16 (`public/ui/rewards-ornamental`), B01–B11 (`public/ui/ornamental-global`, B09 descartado) y los componentes C01–C07 (`public/ui/ornamental-global/c`, ver más abajo). Estos recursos **no se convierten a pixel art**. Se escalan de forma proporcional y suave, sin deformar remates ni esquinas: bandas y paneles con `border-image` y remates fijos, y ornamentos centrales superpuestos.
 - **Pixel art:** personajes, enemigos, escenarios existentes, iconos de hechizos, runas y reliquias, objetos y consumibles, y recursos de combate aprobados. Se muestran a escala entera con vecino más cercano, también dentro de marcos y medallones ornamentales.
 - **Tipografía:** Lora es la tipografía principal de las interfaces ornamentales: Medium (500) para títulos, nombres, cifras de la banda e interacción; Regular (400) para descripciones, instrucciones y tooltips. Se usa a través de `--font-story`, sin alias por pantalla. ART.001.T1 sigue rigiendo en las pantallas y HUD pixel que no se hayan migrado, como el combate de ART.UI.07. El logotipo original no cambia.
 - **ART.UI.02.1** se conserva para los componentes que todavía la necesitan. Ningún recurso histórico se elimina.
 - **Siguen prohibidos** la apariencia de aplicación web, los contenedores rectangulares innecesarios, los degradados CSS como sustituto de material y los emojis como iconos definitivos. La iluminación arcana se reserva a los estados. Cada pantalla se valida a 1280 × 720 y 1920 × 1080 con capturas reales.
 - La normativa desarrollada está en [ART.GLOBAL.02/NORMATIVA_ARTISTICA_GLOBAL.md](ART.GLOBAL.02/NORMATIVA_ARTISTICA_GLOBAL.md). Una pantalla ajena al mapa no se rediseña estructuralmente sin una propuesta visual previa aprobada por el director.
+
+## Componentes ornamentales C01–C07 (ART.GLOBAL.03, originales aprobados por el director)
+
+Biblioteca común de controles y contenedores de la familia ornamental. Recursos de ejecución en
+`public/ui/ornamental-global/c/`, generados por `tools/arte/preparar-art-global-03.py` desde los originales
+(`docs/arte/ART.GLOBAL.03/originales`, maestros PNG + PXO y manifiesto en la misma carpeta). Reglas en
+`src/ui/ornamentalComponents.css`; marcado común en `src/ui/ornamental.ts` (`ornButton`, `ornButtonClass`).
+
+| Clase | Recurso | Uso obligatorio |
+| --- | --- | --- |
+| `.orn-btn.pri` | C01 botón principal | La acción principal de cada pantalla o ventana (Continuar, Jugar sin partida activa, Confirmar héroe, Entrar, Siguiente). Una por grupo de acciones. |
+| `.orn-btn` | C02 botón secundario | Acciones secundarias, navegación (Volver, Cerrar), modificadores y pasos de selectores. |
+| `.orn-btn.danger` | C03 botón de peligro | Acciones destructivas o irreversibles (Abandonar partida, Tirar, Quitar todos) y su estado armado de confirmación. |
+| `.orn-tab` (+ `.orn-tabs`) | C04 pestaña | Navegación entre vistas de un mismo panel. Seleccionada con `.on`, `aria-selected` o `aria-pressed`. Iconos B07/B11 con `ornamentalInlineIcon`. |
+| `.orn-frame` | C05 marco maestro | Inventarios, paneles de menú, cartas de expedición, ventanas emergentes. El marco nunca es el contenedor que se desplaza: el contenido largo va en `.orn-frame-body.orn-scroll`. |
+| `.orn-row` | C06 marco de elemento | Filas de inventario (hechizos, runas, reliquias, integrantes), casillas de objetos, estadísticas, retratos del selector. Estados: `:hover`/`:focus-within`, `.on`/`.sel` (dorado), `.off`/`aria-disabled`. |
+| `.orn-scroll` | C07 desplazamiento | Todo contenedor desplazable ornamental. No declarar `scrollbar-width` ni `scrollbar-color` en él (Chromium ignoraría la barra ornamental). |
+
+Normas:
+- Los componentes se escalan suave (no `pixelated`) y nunca se deforman: remates, rombos, crestas y ornamentos
+  centrales tienen tamaño proporcional a la altura del componente; sólo se estiran tramos lisos.
+- Botones y pestañas tienen altura fija (`--orn-btn-h`, `--orn-tab-h`; tamaños `.orn-sm` y `.orn-lg`): el rótulo
+  va en una sola línea y el ancho crece con él. Los estados comparten geometría: no hay desplazamientos al interactuar.
+- El foco visible es el halo dorado `--orn-focus` que sigue la silueta; nunca un rectángulo.
+- Los estados deshabilitados de C01–C04 y C06 están derivados de su normal; el hover de C06 lleva +10 % de contraste.
+- El pixel art (iconos de hechizos, runas, reliquias, objetos, retratos e ilustraciones) se coloca dentro de C05/C06
+  a su escala, sin marcos pixel añadidos.
+- No se escriben variantes por pantalla de estos componentes: las pantallas sólo componen (`src/ui/ornamentalScreens.css`).
 
 ## Criterios de arte e interfaz
 

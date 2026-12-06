@@ -43,6 +43,16 @@ function icon(r:RelicDef,h:HeroSave,run:RunState,u?:Unit):string {
   return `<button type="button" class="relic-icon ${r.rarity}" data-relic-id="${r.id}" aria-label="${esc(r.name)}, ${rarity[r.rarity]}" ${tip(detail)}><img src="${asset(r.art)}" alt=""></button>`;
 }
 function icons(h:HeroSave,run:RunState,u?:Unit):string{return h.relics.map(id=>RELIC_CATALOG[id]).filter((r):r is RelicDef=>!!r).map(r=>icon(r,h,run,u)).join('');}
+/**
+ * ART.GLOBAL.03 — inventario de reliquias en filas C06: icono original (pixel art), nombre, rareza, efecto,
+ * condición y contadores leídos del motor. Cantidad variable, sin ranuras vacías ni límite de inventario.
+ */
+export function relicList(h:HeroSave,run:RunState,u=currentUnit(run,h)):string {
+  const owned=h.relics.map(id=>RELIC_CATALOG[id]).filter((r):r is RelicDef=>!!r);
+  if(!owned.length)return '<div class="orn-empty orn-meta">Todavía no tienes reliquias. Las conseguirás en tesoros, élites, jefes y acontecimientos.</div>';
+  return `<ul class="relic-list" aria-label="Reliquias de ${esc(h.name)}">${owned.map(r=>{const counters=progress(r,h,run,u);
+    return `<li class="relic-entry orn-row" data-relic-id="${r.id}"><img class="relic-entry-art" src="${asset(r.art)}" alt=""><div class="relic-entry-copy"><b class="relic-entry-name">${esc(r.name)}</b><span class="relic-rarity ${r.rarity}">${rarity[r.rarity]}</span><p class="relic-entry-text">${esc(r.text)}</p>${r.when?`<p class="relic-entry-when">${esc(r.when)}</p>`:''}${counters.map(c=>`<p class="relic-entry-count">${esc(c)}</p>`).join('')}</div></li>`;}).join('')}</ul>`;
+}
 export function relicGrid(h:HeroSave,run:RunState,u=currentUnit(run,h)):string {
   const items=icons(h,run,u);return items?`<div class="relic-grid" aria-label="Reliquias de ${esc(h.name)}" data-relic-owner="${esc(h.owner)}">${items}</div>`:'<div class="dim sm">Todavía no tiene reliquias.</div>';
 }

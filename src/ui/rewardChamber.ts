@@ -44,10 +44,12 @@ function empty(title: string, text: string, icon: string) {
   const el=node('section','rs-empty'); const image=node('img',''); image.src=iconUrl(icon); image.alt='';
   el.append(image,node('h2','',title),node('p','',text)); return el;
 }
-function showDetails(title:string,sheet:HTMLElement,closeLabel:string) {
+function showDetails(title:string,sheet:HTMLElement,closeLabel:string,ornamental=false) {
   const focus=document.activeElement;
-  const dialog=node('dialog','mc-detail-dialog'); dialog.setAttribute('aria-label',title);
-  const close=node('button','mc-inspect',closeLabel); close.type='button'; close.onclick=()=>dialog.close();
+  // ART.GLOBAL.03: el resumen del combate usa el marco maestro C05, el botón C02 y el desplazamiento C07.
+  const dialog=node('dialog',`mc-detail-dialog${ornamental?' orn-report-dialog orn-frame':''}`); dialog.setAttribute('aria-label',title);
+  if(ornamental)sheet.classList.add('orn-scroll');
+  const close=node('button',`mc-inspect${ornamental?' orn-btn':''}`,closeLabel); close.type='button'; close.onclick=()=>dialog.close();
   dialog.append(sheet,close); dialog.addEventListener('close',()=>{dialog.remove();if(focus instanceof HTMLElement && focus.isConnected)focus.focus();},{once:true});
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
   document.body.append(dialog);dialog.showModal();close.focus();
@@ -56,18 +58,31 @@ function storyDetails(title:string,text:string) {
   const sheet=node('section','mc-detail-sheet');sheet.append(node('h2','mc-detail-title',title),node('p','mc-story-text',text));
   showDetails(title,sheet,'Cerrar relato');
 }
+/** Fila C06 del resumen: etiqueta y valor (mismos datos que el informe del motor, sin recalcular nada). */
+function reportRow(label:string,value:string,cls=''):HTMLElement {
+  const row=node('li',`orn-row orn-report-row${cls?` ${cls}`:''}`); row.append(node('span','orn-report-label',label),node('b','orn-report-value',value)); return row;
+}
 function reportDetails(run:RunState) {
   const r=run.report; if(!r)return;
   const h=mine(run);
-  const sheet=node('section','mc-detail-sheet'); sheet.append(node('h2','mc-detail-title',r.title??'Resumen del combate'));
-  if(r.outro) sheet.append(node('p','',r.outro));
-  sheet.append(node('p','',`${r.turns} rondas · ${r.gold} de oro para cada héroe`));
-  const loot=node('ul','');
-  for(const entry of r.loot.filter(l=>!h||l.owner===h.owner)) loot.append(node('li','',`${entry.name}: ${entry.text}`));
-  for(const entry of r.items.filter(i=>!h||i.owner===h.owner)) { const li=node('li',''); li.innerHTML=itemHtml(entry.item,true); loot.append(li); }
-  sheet.append(loot,node('h3','',`Daño del grupo · ${r.damage.reduce((sum,hero)=>sum+hero.dmg,0)}`));
-  for(const hero of r.damage)sheet.append(node('p','',`${hero.name}: ${hero.dmg} de daño`));
-  showDetails('Resumen del combate',sheet,'Cerrar resumen');
+  const sheet=node('section','mc-detail-sheet orn-report-sheet'); sheet.append(node('h2','mc-detail-title',r.title??'Resumen del combate'));
+  if(r.outro) sheet.append(node('p','mc-story-text',r.outro));
+  const stats=node('ul','orn-report-list');
+  stats.append(reportRow('Rondas',String(r.turns)),reportRow('Oro del combate',`${r.gold} para cada héroe`));
+  sheet.append(stats);
+  const ownLoot=r.loot.filter(l=>!h||l.owner===h.owner), ownItems=r.items.filter(i=>!h||i.owner===h.owner);
+  if(ownLoot.length||ownItems.length){
+    sheet.append(node('h3','orn-report-heading','Botín'));
+    const loot=node('ul','orn-report-list');
+    for(const entry of ownLoot) loot.append(reportRow(entry.name,entry.text));
+    for(const entry of ownItems) { const li=node('li','orn-row orn-report-row orn-report-item'); li.innerHTML=itemHtml(entry.item,true); loot.append(li); }
+    sheet.append(loot);
+  }
+  sheet.append(node('h3','orn-report-heading',`Daño del grupo · ${r.damage.reduce((sum,hero)=>sum+hero.dmg,0)}`));
+  const damage=node('ul','orn-report-list');
+  for(const hero of r.damage)damage.append(reportRow(hero.name,`${hero.dmg} de daño`));
+  sheet.append(damage);
+  showDetails('Resumen del combate',sheet,'Cerrar resumen',true);
 }
 
 /** Los símbolos de las estadísticas son los pictogramas existentes, no ilustraciones de las reliquias. */
@@ -166,8 +181,9 @@ export function mountRewardChamber(run:RunState):void {
     if(ui.session?.isHost){const b=control('Cerrar votación','resolve');b.disabled=!Object.keys(votes).length;footerControls.push(b);}
   }else if(report&&ui.reportClosed!==report.stamp){
     title='Victoria';subtitle=`${origin} · Recompensas automáticas`;
-    cards=[empty('Botín recibido','El oro y los objetos automáticos ya se han concedido. Las elecciones pendientes se resuelven por separado.','oro')];
-    status='Todos los hallazgos, en el resumen.';footerControls=[control('Continuar','report',true)];
+    const card=empty('Botín recibido','El oro y los objetos automáticos ya se han concedido. Las elecciones pendientes se resuelven por separado.','oro');card.classList.add('orn-frame');cards=[card];
+    const go=control('Continuar','report',true);go.classList.add('orn-btn','pri');
+    status='Todos los hallazgos, en el resumen.';footerControls=[go];
   }else if(!ownStash&&!pending.length&&!initialRunePending(run).length&&(run.phase==='room'&&(run.room?.kind==='shrine'||run.room?.kind==='blessing')||run.phase==='map'&&run.zoneClear)){
     // La espera conserva el control original: sólo el anfitrión avanza cuando corresponde.
     title='Recompensas elegidas';subtitle=origin;status=groupStatus()||'Sin elecciones personales pendientes';
@@ -179,7 +195,10 @@ export function mountRewardChamber(run:RunState):void {
   const story=relic?.text??(run.phase==='event'?eventDef(run)?.text:run.phase==='room'?ui.root.querySelector('.stage-text')?.textContent:undefined);
   const ornamental=(kind==='relic'||kind==='rune'||kind==='spell')&&!!h;
   const {element}=rewardStage({title,subtitle,summary,cards,status,footerControls,...(ornamental?{presentation:'ornamental',ornamentalBackground:kind==='spell'?'spell':kind==='rune'?'rune':'relic',instruction:kind==='rune'?(title==='Elegir hechizo'?'Elige el hechizo destinatario':'Elige una runa'):kind==='spell'?'Elige una carta · Clic derecho o I para consultar':'Elige una reliquia',offerIdentity:JSON.stringify([run.code,h?.owner,kind,kind==='spell'?h?.bossOffer:kind==='rune'?h?.runeOffers?.[0]:h?.relicOffers?.[0]])} as const:{}),inspect:report?()=>reportDetails(run):story?()=>storyDetails(relic?.title??origin,story):undefined,inspectLabel:report?'Ver resumen':story?'Ver relato':undefined});
-  const overlay=node('div',`modal rs-modal${ornamental?' ornamental-modal':''}`);overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
+  // ART.GLOBAL.03: sólo el resumen de victoria adopta C01/C02/C05; las cámaras aprobadas no cambian.
+  const summaryOnly=!kind&&!relic&&!!report&&ui.reportClosed!==report.stamp&&title==='Victoria';
+  if(summaryOnly){element.classList.add('rs-combat-summary','orn-frame');element.querySelector<HTMLButtonElement>('.rs-summary .rs-button')?.classList.add('orn-btn','orn-sm');}
+  const overlay=node('div',`modal rs-modal${ornamental?' ornamental-modal':''}${summaryOnly?' rs-summary-modal':''}`);overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
   if(kind==='spell'){const character=control('Ver personaje','stats');character.classList.add('rs-character');element.querySelector('.rs-header')?.append(character);}
   overlay.append(element);ui.root.append(overlay);
   // El fondo no debe aceptar acciones por teclado mientras se elige una recompensa.

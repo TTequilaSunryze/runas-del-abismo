@@ -1,0 +1,348 @@
+/* =========================================================================================================
+   ART.GLOBAL.03 · Componentes ornamentales globales C01–C07 (familia ornamental HD de ART.001).
+   Originales aprobados por el director; piezas de ejecución en public/ui/ornamental-global/c/
+   (tools/arte/preparar-art-global-03.py, manifiesto en docs/arte/ART.GLOBAL.03/manifiesto.json).
+
+   Reglas de uso (también en DIRECTIVA_ARTISTICA.md · «Componentes ornamentales C01–C07»):
+   - Los recursos se escalan suave (no `pixelated`) y nunca se deforman: los remates y los ornamentos
+     centrales o laterales tienen tamaño fijo proporcional a la altura; sólo se estira el tramo liso.
+   - Botón (.orn-btn) y pestaña (.orn-tab) tienen altura fija (--orn-btn-h, --orn-tab-h): el texto no se
+     parte en dos líneas y el ancho crece con el rótulo. Estados: normal, hover, pulsado (:active),
+     deshabilitado (:disabled / aria-disabled) y, en la pestaña, seleccionado (.on / aria-selected /
+     aria-pressed). Las imágenes de todos los estados comparten geometría: no hay saltos al interactuar.
+   - Variantes del botón: C02 por defecto, .pri → C01 (acción principal), .danger → C03 (acción destructiva).
+   - Marco maestro (.orn-frame, C05): nueve cortes con relleno; los rombos laterales y la muesca superior son
+     piezas independientes en ::before/::after. El marco no se desplaza: el contenido largo va en un hijo
+     .orn-frame-body.orn-scroll (si el marco fuese el contenedor desplazable, recortaría sus propios ornamentos). Fila (.orn-row, C06): nueve cortes simples; estados .on/.sel
+     (seleccionada), :hover/:focus-within, .off/[aria-disabled=true] (deshabilitada).
+   - Desplazamiento (.orn-scroll, C07): barra ornamental en Chromium/WebKit; Firefox usa los colores del
+     sistema con el tono del bronce.
+   - El foco visible es un halo dorado que sigue la silueta (drop-shadow), nunca un rectángulo.
+   ========================================================================================================= */
+:root {
+  --orn-btn-h: clamp(44px, 3.05vw, 56px);
+  --orn-tab-h: clamp(40px, 2.6vw, 46px);
+  --orn-frame-s: .36;
+  --orn-row-s: .30;
+  --orn-scroll-w: 16px;
+  --orn-ink: #f3e6cc;
+  --orn-ink-dim: #d9c7a6;
+  --orn-gold: #e9c27a;
+  --orn-focus: drop-shadow(0 0 1.5px #ffe4a0) drop-shadow(0 0 6px rgba(255, 214, 140, .7));
+}
+@media (min-width: 1700px) and (min-height: 1000px) {
+  :root { --orn-frame-s: .44; --orn-row-s: .34; --orn-scroll-w: 18px; }
+}
+
+/* ---- C01 · C02 · C03 · Botones ------------------------------------------------------------------------- */
+:is(#app, body) .orn-btn.orn-btn.orn-btn {
+  --orn-skin: url('/ui/ornamental-global/c/boton-secundario-normal.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-secundario-normal-centro.webp');
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  box-sizing: border-box;
+  height: var(--orn-btn-h) !important;
+  min-height: var(--orn-btn-h) !important;
+  max-height: var(--orn-btn-h) !important;
+  min-width: calc(var(--orn-btn-h) * 221 / 128) !important;
+  margin: 0 !important;
+  padding: 0 calc(var(--orn-btn-h) * .46) !important;
+  border-style: solid !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  border-image: var(--orn-skin) 0 54 0 54 fill / 0 calc(var(--orn-btn-h) * 54 / 128) stretch !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  outline: none !important;
+  image-rendering: auto !important;
+  font: 500 calc(var(--orn-btn-h) * .37)/1 var(--font-story) !important;
+  letter-spacing: .02em !important;
+  color: var(--orn-ink);
+  text-shadow: 0 1px 0 #000, 0 0 6px rgba(0, 0, 0, .9);
+  white-space: nowrap !important;
+  text-decoration: none;
+  cursor: pointer;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none;
+  font-variant-ligatures: no-common-ligatures;
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--orn-btn-h) * 77 / 128);
+  transform: translateX(-50%);
+  background: var(--orn-skin-c) center / 100% 100% no-repeat;
+  pointer-events: none;
+  display: block;
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn::before { content: none; display: none; }
+:is(#app, body) .orn-btn.orn-btn.orn-btn:is(:hover, .is-hover):not(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-secundario-hover.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-secundario-hover-centro.webp');
+  color: #fff3dc;
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn:is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-secundario-pulsado.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-secundario-pulsado-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn.pri {
+  --orn-skin: url('/ui/ornamental-global/c/boton-principal-normal.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-principal-normal-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn.pri:is(:hover, .is-hover):not(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-principal-hover.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-principal-hover-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn.pri:is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-principal-pulsado.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-principal-pulsado-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn.danger {
+  --orn-skin: url('/ui/ornamental-global/c/boton-peligro-normal.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-peligro-normal-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn.danger:is(:hover, .is-hover, [data-confirming], .armed):not(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-peligro-hover.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-peligro-hover-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn.danger:is(:active, .is-active):not(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-peligro-pulsado.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-peligro-pulsado-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn:is(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-secundario-deshabilitado.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-secundario-deshabilitado-centro.webp');
+  color: #a99d8b;
+  cursor: default;
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn.pri:is(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-principal-deshabilitado.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-principal-deshabilitado-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn.danger:is(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/boton-peligro-deshabilitado.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/boton-peligro-deshabilitado-centro.webp');
+}
+:is(#app, body) .orn-btn.orn-btn.orn-btn:focus-visible { outline: none !important; filter: var(--orn-focus) !important; }
+/* Tamaños: compacto para filas y paneles; grande para la portada. La altura sigue fija en cada caso. */
+:is(#app, body) .orn-btn.orn-btn.orn-btn.orn-sm { --orn-btn-h: clamp(36px, 2.45vw, 44px); }
+:is(#app, body) .orn-btn.orn-btn.orn-btn.orn-lg { --orn-btn-h: clamp(50px, 3.5vw, 62px); }
+.orn-btn img { width: 1.2em; height: 1.2em; object-fit: contain; }
+
+/* ---- C04 · Pestañas ------------------------------------------------------------------------------------ */
+:is(#app, body) .orn-tab.orn-tab.orn-tab {
+  --orn-skin: url('/ui/ornamental-global/c/pestana-normal.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/pestana-normal-cresta.webp');
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  box-sizing: border-box;
+  flex: 1 1 0;
+  height: var(--orn-tab-h) !important;
+  min-height: var(--orn-tab-h) !important;
+  max-height: var(--orn-tab-h) !important;
+  min-width: calc(var(--orn-tab-h) * 170 / 96) !important;
+  margin: 0 !important;
+  padding: 0 calc(var(--orn-tab-h) * .36) !important;
+  border-style: solid !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  border-image: var(--orn-skin) 0 45 0 45 fill / 0 calc(var(--orn-tab-h) * 45 / 96) stretch !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  image-rendering: auto !important;
+  font: 500 calc(var(--orn-tab-h) * .36)/1 var(--font-story) !important;
+  letter-spacing: .02em !important;
+  color: var(--orn-ink-dim);
+  text-shadow: 0 1px 0 #000, 0 0 5px rgba(0, 0, 0, .9);
+  white-space: nowrap !important;
+  cursor: pointer;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none;
+}
+:is(#app, body) .orn-tab.orn-tab.orn-tab::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--orn-tab-h) * 80 / 96);
+  transform: translateX(-50%);
+  background: var(--orn-skin-c) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:is(#app, body) .orn-tab.orn-tab.orn-tab:is(:hover, .is-hover):not(:disabled, [aria-disabled='true'], .on, [aria-selected='true'], [aria-pressed='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/pestana-hover.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/pestana-hover-cresta.webp');
+  color: var(--orn-ink);
+}
+:is(#app, body) .orn-tab.orn-tab.orn-tab:is(.on, [aria-selected='true'], [aria-pressed='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/pestana-seleccionado.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/pestana-seleccionado-cresta.webp');
+  color: #ffe9bd;
+}
+:is(#app, body) .orn-tab.orn-tab.orn-tab:is(:disabled, [aria-disabled='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/pestana-deshabilitado.webp');
+  --orn-skin-c: url('/ui/ornamental-global/c/pestana-deshabilitado-cresta.webp');
+  color: #8f8576;
+  cursor: default;
+}
+:is(#app, body) .orn-tab.orn-tab.orn-tab:focus-visible { outline: none !important; filter: var(--orn-focus) !important; }
+:is(#app, body) .orn-tab.orn-tab.orn-tab img.orn-gi { height: 1.45em; width: auto; vertical-align: middle; filter: drop-shadow(0 0 1px rgba(255, 238, 205, .6)) drop-shadow(0 1px 1px rgba(0, 0, 0, .9)); }
+.orn-tabs { display: flex; align-items: flex-end; gap: 4px; }
+
+/* ---- C05 · Marco maestro de inventarios ---------------------------------------------------------------- */
+:is(#app, body) .orn-frame.orn-frame {
+  --s: var(--orn-frame-s);
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: calc(70px * var(--s)) calc(77px * var(--s)) !important;
+  border-image: url('/ui/ornamental-global/c/marco-inventario.webp') 70 77 fill / calc(70px * var(--s)) calc(77px * var(--s)) stretch !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .55) !important;
+  image-rendering: auto !important;
+  color: var(--orn-ink);
+}
+:is(#app, body) .orn-frame.orn-frame::before {
+  content: '';
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: auto;
+  top: calc(-70px * var(--s));
+  left: 50%;
+  width: calc(44px * var(--s));
+  height: calc(70px * var(--s));
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: url('/ui/ornamental-global/c/marco-inventario-muesca.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+:is(#app, body) .orn-frame.orn-frame::after {
+  content: '';
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: calc(-70px * var(--s)) calc(-77px * var(--s));
+  border: 0;
+  background:
+    url('/ui/ornamental-global/c/marco-inventario-rombo-izq.webp') left center / calc(46px * var(--s)) calc(96px * var(--s)) no-repeat,
+    url('/ui/ornamental-global/c/marco-inventario-rombo-der.webp') right center / calc(46px * var(--s)) calc(96px * var(--s)) no-repeat;
+  pointer-events: none;
+}
+
+/* Un marco C05 nunca es él mismo el contenedor que se desplaza: el desplazamiento recortaría al área de relleno
+   sus rombos y su muesca. El contenido desplazable va en .orn-frame-body (con .orn-scroll). */
+.orn-frame-body { min-height: 0; max-height: 100%; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }
+
+/* ---- C06 · Filas y marcos de elementos de inventario --------------------------------------------------- */
+:is(#app, body) .orn-row.orn-row {
+  --orn-skin: url('/ui/ornamental-global/c/fila-normal.webp');
+  --s: var(--orn-row-s);
+  box-sizing: border-box;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: calc(41px * var(--s)) !important;
+  border-image: var(--orn-skin) 41 fill / calc(41px * var(--s)) stretch !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  image-rendering: auto !important;
+  color: var(--orn-ink);
+  transition: none;
+}
+:is(#app, body) .orn-row.orn-row::before { content: none; display: none; }
+:is(#app, body) .orn-row.orn-row:is(:hover, :focus-within, .is-hover):not(.off, [aria-disabled='true'], :disabled) {
+  --orn-skin: url('/ui/ornamental-global/c/fila-hover.webp');
+}
+:is(#app, body) .orn-row.orn-row.orn-row.orn-row:is(.on, .sel, [aria-pressed='true'], [aria-selected='true']) {
+  --orn-skin: url('/ui/ornamental-global/c/fila-seleccionado.webp');
+}
+:is(#app, body) .orn-row.orn-row.orn-row.orn-row:is(.off, [aria-disabled='true'], :disabled) {
+  --orn-skin: url('/ui/ornamental-global/c/fila-deshabilitado.webp');
+  color: #a99d8b;
+}
+:is(#app, body) .orn-row.orn-row:focus-visible { outline: none !important; filter: var(--orn-focus) !important; }
+
+/* ---- C07 · Barra de desplazamiento --------------------------------------------------------------------- */
+.orn-scroll { scrollbar-gutter: stable; }
+.orn-scroll::-webkit-scrollbar { width: var(--orn-scroll-w); height: var(--orn-scroll-w); background: transparent; }
+.orn-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.orn-scroll::-webkit-scrollbar-corner { background: transparent; }
+.orn-scroll::-webkit-scrollbar-track {
+  background:
+    url('/ui/ornamental-global/c/desplazamiento-pista-arriba.webp') top / 100% auto no-repeat,
+    url('/ui/ornamental-global/c/desplazamiento-pista-abajo.webp') bottom / 100% auto no-repeat,
+    url('/ui/ornamental-global/c/desplazamiento-pista-centro.webp') center / 100% 100% no-repeat;
+}
+.orn-scroll::-webkit-scrollbar-thumb {
+  min-height: calc(var(--orn-scroll-w) * 3.4);
+  border: solid transparent;
+  border-width: calc(var(--orn-scroll-w) * .1) calc(var(--orn-scroll-w) * 17 / 96);
+  background:
+    url('/ui/ornamental-global/c/desplazamiento-tirador-normal-rombo.webp') center / 100% auto no-repeat,
+    url('/ui/ornamental-global/c/desplazamiento-tirador-normal-arriba.webp') top / 100% auto no-repeat,
+    url('/ui/ornamental-global/c/desplazamiento-tirador-normal-abajo.webp') bottom / 100% auto no-repeat,
+    url('/ui/ornamental-global/c/desplazamiento-tirador-normal-centro.webp') center / 100% 100% no-repeat;
+  background-clip: padding-box;
+  background-origin: padding-box;
+}
+.orn-scroll::-webkit-scrollbar-thumb:hover {
+  background-image:
+    url('/ui/ornamental-global/c/desplazamiento-tirador-hover-rombo.webp'),
+    url('/ui/ornamental-global/c/desplazamiento-tirador-hover-arriba.webp'),
+    url('/ui/ornamental-global/c/desplazamiento-tirador-hover-abajo.webp'),
+    url('/ui/ornamental-global/c/desplazamiento-tirador-hover-centro.webp');
+}
+.orn-scroll::-webkit-scrollbar-thumb:active {
+  background-image:
+    url('/ui/ornamental-global/c/desplazamiento-tirador-pulsado-rombo.webp'),
+    url('/ui/ornamental-global/c/desplazamiento-tirador-pulsado-arriba.webp'),
+    url('/ui/ornamental-global/c/desplazamiento-tirador-pulsado-abajo.webp'),
+    url('/ui/ornamental-global/c/desplazamiento-tirador-pulsado-centro.webp');
+}
+/* La lámina C07 es vertical: las barras horizontales (poco frecuentes) usan el bronce liso del tirador. */
+.orn-scroll::-webkit-scrollbar-track:horizontal { background: #17131a; }
+.orn-scroll::-webkit-scrollbar-thumb:horizontal { min-width: 40px; border: 3px solid #17131a; background: #8c6c43; }
+/* Chromium ignora ::-webkit-scrollbar si se declara scrollbar-width o scrollbar-color: aquí quedan en auto. */
+:is(#app, body) .orn-scroll.orn-scroll { scrollbar-width: auto; scrollbar-color: auto; }
+@supports not selector(::-webkit-scrollbar) {
+  :is(#app, body) .orn-scroll.orn-scroll { scrollbar-width: thin; scrollbar-color: #9c7a4c #1a161c; }
+}
+
+/* ---- Tipografía ornamental compartida ------------------------------------------------------------------ */
+.orn-title { font: 500 clamp(22px, 1.75vw, 32px)/1.1 var(--font-story); color: #f6e7c8; letter-spacing: .02em; text-shadow: 0 2px 0 #000, 0 0 10px rgba(0, 0, 0, .8); margin: 0; }
+.orn-kicker { font: 500 clamp(13px, .9vw, 16px)/1.2 var(--font-story); color: var(--orn-gold); letter-spacing: .14em; text-transform: uppercase; }
+.orn-text { font: 400 clamp(15px, 1.05vw, 18px)/1.45 var(--font-story); color: var(--orn-ink); }
+.orn-meta { font: 500 clamp(13px, .9vw, 15px)/1.3 var(--font-story); color: var(--orn-ink-dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .orn-btn, .orn-tab, .orn-row, .orn-frame { animation: none !important; transition: none !important; }
+}

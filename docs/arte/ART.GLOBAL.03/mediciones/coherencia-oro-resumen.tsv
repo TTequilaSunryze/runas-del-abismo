@@ -1,0 +1,20 @@
+8	combat	Alaric	resumen=+45	real=+75	botin=+30	DISCREPANCIA (el botín en oro no se suma al resumen)
+8	combat	Brisa	resumen=+45	real=+45	botin=+0	COHERENTE
+8	elite	Alaric	resumen=+81	real=+96	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+8	elite	Brisa	resumen=+81	real=+96	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+11	combat	Alaric	resumen=+45	real=+45	botin=+0	COHERENTE
+11	combat	Brisa	resumen=+45	real=+45	botin=+0	COHERENTE
+11	elite	Alaric	resumen=+81	real=+111	botin=+30	DISCREPANCIA (el botín en oro no se suma al resumen)
+11	elite	Brisa	resumen=+81	real=+96	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+23	combat	Alaric	resumen=+45	real=+60	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+23	combat	Brisa	resumen=+45	real=+60	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+23	elite	Alaric	resumen=+81	real=+96	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+23	elite	Brisa	resumen=+81	real=+111	botin=+30	DISCREPANCIA (el botín en oro no se suma al resumen)
+31	combat	Alaric	resumen=+45	real=+60	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+31	combat	Brisa	resumen=+45	real=+100	botin=+55	DISCREPANCIA (el botín en oro no se suma al resumen)
+31	elite	Alaric	resumen=+81	real=+96	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+31	elite	Brisa	resumen=+81	real=+96	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+44	combat	Alaric	resumen=+45	real=+60	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+44	combat	Brisa	resumen=+45	real=+60	botin=+15	DISCREPANCIA (el botín en oro no se suma al resumen)
+44	elite	Alaric	resumen=+81	real=+111	botin=+30	DISCREPANCIA (el botín en oro no se suma al resumen)
+44	elite	Brisa	resumen=+81	real=+111	botin=+30	DISCREPANCIA (el botín en oro no se suma al resumen)

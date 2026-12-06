@@ -1,0 +1,1346 @@
+{
+ "fase": "ART.GLOBAL.03",
+ "maestros": [
+  {
+   "id": "C01.normal",
+   "family": "C01",
+   "state": "normal",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C01-boton-principal-normal.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "63e4fcd3ca1772d96cb9bf3199dbd8fbee09c4889f590dfd01c0a877f4ff98e9",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C01-boton-principal-normal.pxo",
+   "pxoSha256": "94ea92df19866d1ac306c7ad18a807b07f5fbf1073fefb76b32379d6324926fb",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C01.hover",
+   "family": "C01",
+   "state": "hover",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C01-boton-principal-hover.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "7ab03b85069e7d50515dee95a58f1f652416bb6c68a9ee99c96d01d4208fbb3d",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C01-boton-principal-hover.pxo",
+   "pxoSha256": "54f6c61ab737198468339cec41169c63824954ea1c1eedac9257a17757cff877",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C01.pulsado",
+   "family": "C01",
+   "state": "pulsado",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C01-boton-principal-pulsado.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "5a314b9dc60284c3d9c746a54383e189cc8b128b9cbfd0dcfa7081022e262faf",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C01-boton-principal-pulsado.pxo",
+   "pxoSha256": "82a71da5d141dc531d362255ae899f9d8020edaf0ddbcc62699ed90a809b7b9a",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C02.normal",
+   "family": "C02",
+   "state": "normal",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C02-boton-secundario-normal.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "647a8261259a1638f9de7da05ed098f989a2323007589d9a1e004b1806607e9e",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C02-boton-secundario-normal.pxo",
+   "pxoSha256": "b5d02db89a3ba88e2486886ec7d2b3cbb1e3470caf54839df1c836c697dcb94d",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C02.hover",
+   "family": "C02",
+   "state": "hover",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C02-boton-secundario-hover.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "a1ec060c8404c39e3a651c089bdd5da556dd058e8738e2a402dc0dc2273ad940",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C02-boton-secundario-hover.pxo",
+   "pxoSha256": "26a500fb707f967dac1f72df00ecfda7dadbe045e1ba05069892091e7a6ed3eb",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C02.pulsado",
+   "family": "C02",
+   "state": "pulsado",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C02-boton-secundario-pulsado.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "f93021c0dac0cb5642eac5eaa7b1326af95f972de4a04a35bcc23452333fa69b",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C02-boton-secundario-pulsado.pxo",
+   "pxoSha256": "bef11aee32b3afbc2c38b7b3c7dd97cb859d84fe471f4e153113f05a98b718b1",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C03.normal",
+   "family": "C03",
+   "state": "normal",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C03-boton-peligro-normal.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "9b5d6a000918ddfaff6d993f79992352be77696e28e8229229072f2f26d68e2b",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C03-boton-peligro-normal.pxo",
+   "pxoSha256": "9c7132a345a46309f3547a2e892462979414abd780a017ae888f02f446ade7ca",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C03.hover",
+   "family": "C03",
+   "state": "hover",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C03-boton-peligro-hover.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "6d0aeae10ec1ea81104d923805111884be40db8775b494d45b8fa36022af3b5f",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C03-boton-peligro-hover.pxo",
+   "pxoSha256": "36ba4cc7bf066613344e6586c186db9dc9431f1331bec6ec3f9a46c36d5db3f1",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C03.pulsado",
+   "family": "C03",
+   "state": "pulsado",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C01-C03-botones-original.jpg",
+   "sourceSha256": "d514ff95063e67d72245ccd14484e1fbd02eb453d7f9f629e24e6b0bee6ce189",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C03-boton-peligro-pulsado.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "27b8d66d9626c5850ba34aabc5d35e7eaebfe447d418d29e509951ae3e2bf5ae",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C03-boton-peligro-pulsado.pxo",
+   "pxoSha256": "9107de6b29c33609639ad1301c7c9d634fe634280c298fd5c9e970f378a8d4c6",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C04.normal",
+   "family": "C04",
+   "state": "normal",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C04-pestanas-original.jpg",
+   "sourceSha256": "d6aecea19d96bc9dfdde52f40540e53775f7d364a102bb01558d2c715705a6b2",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C04-pestana-normal.png",
+   "masterSize": [
+    890,
+    266
+   ],
+   "masterSha256": "42133ffd070f352b82e8355e8cb6ef310828d08b0eda79b42845e450fedacac1",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C04-pestana-normal.pxo",
+   "pxoSha256": "935049c7252b2b79093d275e6267887d8f0887f9f4d517f37c4d05a52d6c36cb",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C04.seleccionado",
+   "family": "C04",
+   "state": "seleccionado",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C04-pestanas-original.jpg",
+   "sourceSha256": "d6aecea19d96bc9dfdde52f40540e53775f7d364a102bb01558d2c715705a6b2",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C04-pestana-seleccionado.png",
+   "masterSize": [
+    890,
+    266
+   ],
+   "masterSha256": "323aba052f47a1919441acd5935a8cc653d1ad091748ae203b341f6a28e45a7d",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C04-pestana-seleccionado.pxo",
+   "pxoSha256": "6a6e70dfddabaf53dd24fd4dfd33f064abeb18cc1b7b2da7db3e529b3456ba64",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C04.hover",
+   "family": "C04",
+   "state": "hover",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C04-pestanas-original.jpg",
+   "sourceSha256": "d6aecea19d96bc9dfdde52f40540e53775f7d364a102bb01558d2c715705a6b2",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C04-pestana-hover.png",
+   "masterSize": [
+    890,
+    266
+   ],
+   "masterSha256": "8b236d6363f2fffa368ef13cdb06d2418e01a8f9bb559429bb002a2702c90295",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C04-pestana-hover.pxo",
+   "pxoSha256": "4fcd8b21d742d500c9737613959f1bae433b2da0e32eabc27fdb03da58c4d3a2",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C05.normal",
+   "family": "C05",
+   "state": "normal",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C05-marco-maestro-original.jpg",
+   "sourceSha256": "cab3ee6f7b6a5691057331f8be5bf2c0e77e50791b18f0c89054eb65e4bc7c92",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C05-marco-inventario-normal.png",
+   "masterSize": [
+    687,
+    1273
+   ],
+   "masterSha256": "67c31eb3372cecf0d7671950689ba84abec9bffdbf813904ea700d7c52048804",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C05-marco-inventario-normal.pxo",
+   "pxoSha256": "9f6d3a3b13df7809f0bda53624d503e8627fa675589d5afabe9b7010858cbca1",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C06.normal",
+   "family": "C06",
+   "state": "normal",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C06-filas-original.jpg",
+   "sourceSha256": "4f079d8dab502f9e5eaa6a2a615cdf23b6e1cdde6c6c776481cbac3ebf2d3855",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-normal.png",
+   "masterSize": [
+    890,
+    233
+   ],
+   "masterSha256": "d4fb7701b50c95082789db3a49dd35a54efad128dcbbd2c1d4ffea2426e33cd7",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-normal.pxo",
+   "pxoSha256": "0f5362c6e544a8840bf9b607a2efde4d3ba7b71ca1a4a3b1349c9b51d4ce74d0",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C06.hover",
+   "family": "C06",
+   "state": "hover",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C06-filas-original.jpg",
+   "sourceSha256": "4f079d8dab502f9e5eaa6a2a615cdf23b6e1cdde6c6c776481cbac3ebf2d3855",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-hover.png",
+   "masterSize": [
+    890,
+    233
+   ],
+   "masterSha256": "3baa4cb408d38ce90b29b49e997ee53f30b0f5e60a3ca38a986e8fce9bd70b5c",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-hover.pxo",
+   "pxoSha256": "abdc8aa171025e3f7772a298456c453e4b78467ad05fc5e778233cae5c2c0f03",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C06.seleccionado",
+   "family": "C06",
+   "state": "seleccionado",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C06-filas-original.jpg",
+   "sourceSha256": "4f079d8dab502f9e5eaa6a2a615cdf23b6e1cdde6c6c776481cbac3ebf2d3855",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-seleccionado.png",
+   "masterSize": [
+    890,
+    233
+   ],
+   "masterSha256": "f662f7dab56994cdf2bc2e91275e599ff0d8a8dcecca1ec3e2dc330868242576",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-seleccionado.pxo",
+   "pxoSha256": "286307063d5524bd43289bd156b31176360f3573fb6274892eda632a7b8637c3",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C07.pista",
+   "family": "C07",
+   "state": "pista",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C07-desplazamiento-original.jpg",
+   "sourceSha256": "82627d5c353e27d353a79f29b09d861ae7b267add06183379458a1f7efa48750",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C07-desplazamiento-pista.png",
+   "masterSize": [
+    189,
+    889
+   ],
+   "masterSha256": "e3297d06ba0f41f8d2f9ee3672d90fa6bc88d41e583c6dc8bd57ae3b3ddaf166",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C07-desplazamiento-pista.pxo",
+   "pxoSha256": "56abfae50d4b2bf9cf464cc90e00520e1975f12121b8bee30fc1b907300a59e5",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C07.tirador-normal",
+   "family": "C07",
+   "state": "tirador-normal",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C07-desplazamiento-original.jpg",
+   "sourceSha256": "82627d5c353e27d353a79f29b09d861ae7b267add06183379458a1f7efa48750",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C07-desplazamiento-tirador-normal.png",
+   "masterSize": [
+    107,
+    280
+   ],
+   "masterSha256": "79995ce66f3972c03b697a18d5bc764fc29fa1c070e52a6babf323a6d892735e",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C07-desplazamiento-tirador-normal.pxo",
+   "pxoSha256": "957d75ef277734b38d7df809dd4fae9336c8b60da743a9d762194515ba019b04",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C07.tirador-hover",
+   "family": "C07",
+   "state": "tirador-hover",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C07-desplazamiento-original.jpg",
+   "sourceSha256": "82627d5c353e27d353a79f29b09d861ae7b267add06183379458a1f7efa48750",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C07-desplazamiento-tirador-hover.png",
+   "masterSize": [
+    107,
+    280
+   ],
+   "masterSha256": "d68addeab112349dd42c9e4d6ab355debd6f7ef06a4b708e8303416df52304c1",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C07-desplazamiento-tirador-hover.pxo",
+   "pxoSha256": "cf4ed34d6fdf2accbcfd595b2a954627089e4048ebbe73f91656ee85e080e82b",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C07.tirador-pulsado",
+   "family": "C07",
+   "state": "tirador-pulsado",
+   "derived": null,
+   "original": "docs/arte/ART.GLOBAL.03/originales/C07-desplazamiento-original.jpg",
+   "sourceSha256": "82627d5c353e27d353a79f29b09d861ae7b267add06183379458a1f7efa48750",
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C07-desplazamiento-tirador-pulsado.png",
+   "masterSize": [
+    107,
+    280
+   ],
+   "masterSha256": "26fe42bb6d9248e626b01df7b411330fbdc12ffa563272dd3f63b50f80e92f73",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C07-desplazamiento-tirador-pulsado.pxo",
+   "pxoSha256": "86426bf46bbc8eaa0021e3cffd1c4631e3924412025b70e281170e86d6e0a472",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C01.deshabilitado",
+   "family": "C01",
+   "state": "deshabilitado",
+   "derived": "C01.normal",
+   "original": null,
+   "sourceSha256": null,
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C01-boton-principal-deshabilitado.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "dffad0c6c5cd9e7b2e26c846d3a9a918db670d8f77ef546e475eeb55c321dacc",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C01-boton-principal-deshabilitado.pxo",
+   "pxoSha256": "6a01a4026c732794439a833ff169ace2915a61a86dc8333bab4ac32ed89e7896",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C02.deshabilitado",
+   "family": "C02",
+   "state": "deshabilitado",
+   "derived": "C02.normal",
+   "original": null,
+   "sourceSha256": null,
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C02-boton-secundario-deshabilitado.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "a7f321886c85576def9e806653e8b1d6aa5a6641ee3eab42ae0eb2cc38209b6d",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C02-boton-secundario-deshabilitado.pxo",
+   "pxoSha256": "82374488df8602258747c23aac27be3dca5e143dbc038aa4e68dd0c91b2f2989",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C03.deshabilitado",
+   "family": "C03",
+   "state": "deshabilitado",
+   "derived": "C03.normal",
+   "original": null,
+   "sourceSha256": null,
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C03-boton-peligro-deshabilitado.png",
+   "masterSize": [
+    400,
+    185
+   ],
+   "masterSha256": "73a55aa03025188409f784ea44b969d59776421f9ad8416b1f8e875c413f224e",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C03-boton-peligro-deshabilitado.pxo",
+   "pxoSha256": "46e50942aa4b61abb25200b9ec73a1b60c5634e72b9702c77ec2981813814b1f",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C04.deshabilitado",
+   "family": "C04",
+   "state": "deshabilitado",
+   "derived": "C04.normal",
+   "original": null,
+   "sourceSha256": null,
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C04-pestana-deshabilitado.png",
+   "masterSize": [
+    890,
+    266
+   ],
+   "masterSha256": "24fb1dff23fab275155b1bcabbb8d1f462eab890e2e17da1f0820b2e97ef05d8",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C04-pestana-deshabilitado.pxo",
+   "pxoSha256": "412cb9e37f00450e7fcf6edb601a71b3d9ecb33f797758d40b96019eb28a0d96",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C06.deshabilitado",
+   "family": "C06",
+   "state": "deshabilitado",
+   "derived": "C06.normal",
+   "original": null,
+   "sourceSha256": null,
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-deshabilitado.png",
+   "masterSize": [
+    890,
+    233
+   ],
+   "masterSha256": "c919e881fa66556761717226442f8b438703bcc50686402bc2ec6160a1ec3769",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-deshabilitado.pxo",
+   "pxoSha256": "2c8cef1b939b4b25c4c36c8196b252577a89623a035b685130ea4fdfb7e1bf38",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "C06.hover-contraste",
+   "family": "C06",
+   "state": "hover-contraste",
+   "derived": "C06.hover",
+   "original": null,
+   "sourceSha256": null,
+   "master": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-hover-contraste.png",
+   "masterSize": [
+    890,
+    233
+   ],
+   "masterSha256": "8b390f1897a7a3389905e5046ed54a99bb09e3aa45ae6adf78a35eeba2dc1e14",
+   "pxo": "docs/arte/ART.GLOBAL.03/maestros/C06-fila-inventario-hover-contraste.pxo",
+   "pxoSha256": "0d1fdc17381cb8e24b11b4c485d911483c556f35ad2954659bc3ee9e9727d53f",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  }
+ ],
+ "ejecucion": [
+  {
+   "file": "public/ui/ornamental-global/c/boton-principal-normal.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C01.normal",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 9984,
+   "sha256": "c6727b986c6a81c5995f6ce186eb8bb9cb1b8ab49749f1aac16a001721366f97"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-principal-normal-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C01.normal",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 4584,
+   "sha256": "6ce993b8a5e0ad03fd145d7cc6b1f2cd1e8cab950820cd65a54d8b94231c393e"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-principal-hover.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C01.hover",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 11294,
+   "sha256": "8e32a19510d485b0726b199e5f8ca9944f4b2b31707433008684d205c9528039"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-principal-hover-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C01.hover",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 5048,
+   "sha256": "494d7e57aa0f8efdfb80ced0fc444e35d2ed565235c733737944e64ad5aa15d9"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-principal-pulsado.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C01.pulsado",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 7376,
+   "sha256": "28ca33b6b68a715d43ccb1e484a79cb70e9edd0a0d05e4426822a14808ee5d41"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-principal-pulsado-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C01.pulsado",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 3664,
+   "sha256": "fa1f11777cae59d0d7558d9474503bb77504d9240ec5bf44026335fd5a29dd5b"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-principal-deshabilitado.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C01.deshabilitado",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 6908,
+   "sha256": "fe5acc8a350daa8ac58ec7c1e3055aa9afce8cbdb158f0aed1c38e108febe688"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-principal-deshabilitado-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C01.deshabilitado",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 3336,
+   "sha256": "17a592d729d332e391a161ff08c9da6d102b5b1602c1ef478ed30cc9c87cf2fd"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-secundario-normal.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C02.normal",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 8394,
+   "sha256": "af5721036eb2850452e2bee416ec889c4bd22cbb39b7a23c9d07c4d1cb26d88e"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-secundario-normal-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C02.normal",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 4054,
+   "sha256": "9c66ddf7aec0692106be076afa048db5a57dd3035d30ca254dc44f6c0611a3d1"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-secundario-hover.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C02.hover",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 11188,
+   "sha256": "ec60dfd047b98917ab32f423e0d23e36dfcf9f707b6720302bd1d52acc297c92"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-secundario-hover-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C02.hover",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 4834,
+   "sha256": "44b9bef4c0c845b565b741fab08cfccab3d3ba6fca7c845422a1d4e485db9b46"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-secundario-pulsado.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C02.pulsado",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 6854,
+   "sha256": "d052d0bd4560660e47222fbc7519ed45eead3251315941737a06a0b898a39639"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-secundario-pulsado-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C02.pulsado",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 3518,
+   "sha256": "b14964bde6278e7b7d91b90b2263e9605758a09b0bebc50208994767c60e4df6"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-secundario-deshabilitado.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C02.deshabilitado",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 5954,
+   "sha256": "0fefe423a41b1fa2dc6a9477ac5e940e63bd62f03c2d93ab3be173e631b65fa2"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-secundario-deshabilitado-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C02.deshabilitado",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 2984,
+   "sha256": "3b1d3f49822d8c80ee4e0447878c228daa92c868db063ac66203e9e1dab2ae02"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-peligro-normal.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C03.normal",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 10340,
+   "sha256": "11961f6eb91cab9fbc2f45c42f5aa49990dcc660bcdd911e9b714491a4429aa5"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-peligro-normal-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C03.normal",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 4350,
+   "sha256": "d562295377841379a510ae1faa441bc477045dafe9c11c15f1912a113a6ce201"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-peligro-hover.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C03.hover",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 10546,
+   "sha256": "ed3e8f49c0c25ad6fe1f30bbd1e02b96be51d0592346ea4ba4d260b3d7204be4"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-peligro-hover-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C03.hover",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 4474,
+   "sha256": "90116d9e728916f02bc8943e3f2b7a233dca487e6c76616eca4e5bdb231e3023"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-peligro-pulsado.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C03.pulsado",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 7554,
+   "sha256": "c97083e0ab22dc53ac167163bf2b03e94d17696273c7244c8cad307746d84fb4"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-peligro-pulsado-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C03.pulsado",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 3334,
+   "sha256": "5d028e4c589ffe3f1da27ba960605cb00515286b60444bd2c28aa47f65507df5"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-peligro-deshabilitado.webp",
+   "size": [
+    221,
+    128
+   ],
+   "source": "C03.deshabilitado",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 7446,
+   "sha256": "c0e5a7128aec65c2586176a979e40b529d7122e0c0c24fb2178184ccbf5805f2"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/boton-peligro-deshabilitado-centro.webp",
+   "size": [
+    77,
+    128
+   ],
+   "source": "C03.deshabilitado",
+   "use": "ornamento central superpuesto (::after)",
+   "bytes": 3280,
+   "sha256": "6089016814be26fde8fb4f26848aa7e234b0cdc0abdb315d907ed5ecb572dabd"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/pestana-normal.webp",
+   "size": [
+    257,
+    96
+   ],
+   "source": "C04.normal",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 6028,
+   "sha256": "5d901da9031ed77d943b3376f22ddc955ddb39f3504fa6cd0f19ab65888f4d01"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/pestana-normal-cresta.webp",
+   "size": [
+    80,
+    96
+   ],
+   "source": "C04.normal",
+   "use": "cresta central superpuesta (::after)",
+   "bytes": 2356,
+   "sha256": "e41ea2781e80db406ea40c2707a799146056ac8f7309a857493a6cbf6323a8b6"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/pestana-seleccionado.webp",
+   "size": [
+    257,
+    96
+   ],
+   "source": "C04.seleccionado",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 7620,
+   "sha256": "00ae38787bbe5eb2b4f1169b0da41851d5bfcbfff540603790a36e60d8a70875"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/pestana-seleccionado-cresta.webp",
+   "size": [
+    80,
+    96
+   ],
+   "source": "C04.seleccionado",
+   "use": "cresta central superpuesta (::after)",
+   "bytes": 2698,
+   "sha256": "926fcd7f7d4b381f32c59e89cc555866505d3b3fc5c5ffe1a28a392d7fe05547"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/pestana-hover.webp",
+   "size": [
+    257,
+    96
+   ],
+   "source": "C04.hover",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 7680,
+   "sha256": "343edc7f631b3fa7455d0f944d2e97be19d3f43ac23a9f312da893c2d6e66165"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/pestana-hover-cresta.webp",
+   "size": [
+    80,
+    96
+   ],
+   "source": "C04.hover",
+   "use": "cresta central superpuesta (::after)",
+   "bytes": 2676,
+   "sha256": "d50b7a7aa07bffa62a448d2070ce0be713c76bb3b9a0881e1df023da8e3a53d7"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/pestana-deshabilitado.webp",
+   "size": [
+    257,
+    96
+   ],
+   "source": "C04.deshabilitado",
+   "use": "border-image 0 L 0 R fill / stretch",
+   "bytes": 4326,
+   "sha256": "96e7c9601297979db0225ec5f60edfb9c6dcec329bf28b69401bacb43b9a21a0"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/pestana-deshabilitado-cresta.webp",
+   "size": [
+    80,
+    96
+   ],
+   "source": "C04.deshabilitado",
+   "use": "cresta central superpuesta (::after)",
+   "bytes": 1892,
+   "sha256": "df4eeb4afc383fad2300c621972bdfc905fd54d19d7107462c34cde26663096f"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/marco-inventario.webp",
+   "size": [
+    320,
+    566
+   ],
+   "source": "C05.normal",
+   "use": "border-image de nueve cortes con relleno",
+   "bytes": 36370,
+   "sha256": "b6f12cdee77d876000b9a877d9863df4958fd4a74ab8c32cc848ddf6fb0d1909"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/marco-inventario-rombo-izq.webp",
+   "size": [
+    46,
+    96
+   ],
+   "source": "C05.normal",
+   "use": "rombo lateral izquierdo superpuesto",
+   "bytes": 2750,
+   "sha256": "d38201d51af3fba905dccc01f62613c39f114bd3a1d4526a578d07223d16c842"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/marco-inventario-rombo-der.webp",
+   "size": [
+    46,
+    96
+   ],
+   "source": "C05.normal",
+   "use": "rombo lateral derecho superpuesto",
+   "bytes": 2622,
+   "sha256": "3fa6f955b06785250d5388e6743300a6686f0c8ec41650d655b9af865d06d149"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/marco-inventario-muesca.webp",
+   "size": [
+    44,
+    70
+   ],
+   "source": "C05.normal",
+   "use": "muesca central del filete superior",
+   "bytes": 966,
+   "sha256": "e874aeafda517857402fa3432fbddc30e23ef8ea09712f8720a8dcdfdab4310a"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/fila-normal.webp",
+   "size": [
+    451,
+    118
+   ],
+   "source": "C06.normal",
+   "use": "border-image de nueve cortes con relleno",
+   "bytes": 8432,
+   "sha256": "47037e0820edd9bdd1d244d91e2a672a17aacd0a18730edcf1bb59a7b2e4e1e3"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/fila-hover.webp",
+   "size": [
+    451,
+    118
+   ],
+   "source": "C06.hover",
+   "use": "border-image de nueve cortes con relleno",
+   "bytes": 11722,
+   "sha256": "6de03ff14fa099af452d51c78e32bfc3e2b2bf4c0d841e5b0f499c71e68b4d57"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/fila-seleccionado.webp",
+   "size": [
+    451,
+    118
+   ],
+   "source": "C06.seleccionado",
+   "use": "border-image de nueve cortes con relleno",
+   "bytes": 11488,
+   "sha256": "5b6bf3acbc62b9f2755fcda8f3ad1c6c72fa06ef70549e9cc086c5bcb975b170"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/fila-deshabilitado.webp",
+   "size": [
+    451,
+    118
+   ],
+   "source": "C06.deshabilitado",
+   "use": "border-image de nueve cortes con relleno",
+   "bytes": 5248,
+   "sha256": "ac6bc1b4613a81b6610a470e950cc240d1019ada884eb934ca389a0f603b1257"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-pista-arriba.webp",
+   "size": [
+    48,
+    17
+   ],
+   "source": "C07.pista",
+   "use": "remate superior",
+   "bytes": 470,
+   "sha256": "6b98f05b7c70240c5375bfac66de167acc1131154baf1fe6d13b69ece2ccd072"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-pista-abajo.webp",
+   "size": [
+    48,
+    17
+   ],
+   "source": "C07.pista",
+   "use": "remate inferior",
+   "bytes": 618,
+   "sha256": "4b5432c0eb6f25cf699fa70254c84adfe28e19efd05e42d12e2cedf7f9799c23"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-pista-centro.webp",
+   "size": [
+    48,
+    192
+   ],
+   "source": "C07.pista",
+   "use": "tramo estirable",
+   "bytes": 1776,
+   "sha256": "c16613ad6403944e90a19016e3033e5d0ef2eb841cd8f23622bf2bc67496a284"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-normal-arriba.webp",
+   "size": [
+    31,
+    14
+   ],
+   "source": "C07.tirador-normal",
+   "use": "remate superior",
+   "bytes": 380,
+   "sha256": "459caa03bd7d2201dc56b935818de39d727dc61fe70b3c6e6e3d079c3ca25e40"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-normal-abajo.webp",
+   "size": [
+    31,
+    14
+   ],
+   "source": "C07.tirador-normal",
+   "use": "remate inferior",
+   "bytes": 436,
+   "sha256": "fd1efcab3f22c00ed29b2aa11185f2d9e2110934460eacde904a0ce14de3d2b1"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-normal-centro.webp",
+   "size": [
+    31,
+    41
+   ],
+   "source": "C07.tirador-normal",
+   "use": "tramo estirable sin rombo",
+   "bytes": 518,
+   "sha256": "d6a61dae569ba76ce485bb6aaafe069764e0da3c82db8203b2d44a830553d35e"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-normal-rombo.webp",
+   "size": [
+    31,
+    18
+   ],
+   "source": "C07.tirador-normal",
+   "use": "rombo central superpuesto",
+   "bytes": 392,
+   "sha256": "8896dd266cffe9725971c2dd5e27883212661cfcc11dfd507007cd51021da80d"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-hover-arriba.webp",
+   "size": [
+    31,
+    14
+   ],
+   "source": "C07.tirador-hover",
+   "use": "remate superior",
+   "bytes": 488,
+   "sha256": "bbf36d46fe1d443e2661bc91a1547a9e31d0a3ff4a33fc7fa452c50cfe66c7dd"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-hover-abajo.webp",
+   "size": [
+    31,
+    14
+   ],
+   "source": "C07.tirador-hover",
+   "use": "remate inferior",
+   "bytes": 448,
+   "sha256": "188703a26b610a4a7c512cb22b60ee8ce3545647911206c259d76700e17cf67e"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-hover-centro.webp",
+   "size": [
+    31,
+    41
+   ],
+   "source": "C07.tirador-hover",
+   "use": "tramo estirable sin rombo",
+   "bytes": 640,
+   "sha256": "b71765525c57c8c17f3990c5a2152a4eb021709185ec2d3c71d4797f103fa8c1"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-hover-rombo.webp",
+   "size": [
+    31,
+    18
+   ],
+   "source": "C07.tirador-hover",
+   "use": "rombo central superpuesto",
+   "bytes": 426,
+   "sha256": "fb17276138c2b21c407d17b6e25f7a16d0167877c216aeaf39c77ca393565bc8"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-pulsado-arriba.webp",
+   "size": [
+    31,
+    14
+   ],
+   "source": "C07.tirador-pulsado",
+   "use": "remate superior",
+   "bytes": 380,
+   "sha256": "8fbe38df7340b6c051e2be9730fb3f60128a22cc6ce51a2f561f324013116b80"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-pulsado-abajo.webp",
+   "size": [
+    31,
+    14
+   ],
+   "source": "C07.tirador-pulsado",
+   "use": "remate inferior",
+   "bytes": 356,
+   "sha256": "4dde4e9599401717b2dbc3d8f127b22f9f5d056a470e7d357276e2426e7cb235"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-pulsado-centro.webp",
+   "size": [
+    31,
+    41
+   ],
+   "source": "C07.tirador-pulsado",
+   "use": "tramo estirable sin rombo",
+   "bytes": 524,
+   "sha256": "ec9acee33ebaba05657930248e200a75b61bd06868580e4c81bf9ca7a12a984f"
+  },
+  {
+   "file": "public/ui/ornamental-global/c/desplazamiento-tirador-pulsado-rombo.webp",
+   "size": [
+    31,
+    18
+   ],
+   "source": "C07.tirador-pulsado",
+   "use": "rombo central superpuesto",
+   "bytes": 404,
+   "sha256": "24279181f79a346461b6cc6732574cbd108b507560a14a2e688d90bb22499a62"
+  }
+ ],
+ "cortes": {
+  "boton-principal": {
+   "height": 128,
+   "cap": 54,
+   "width": 221,
+   "center": 77
+  },
+  "boton-secundario": {
+   "height": 128,
+   "cap": 54,
+   "width": 221,
+   "center": 77
+  },
+  "boton-peligro": {
+   "height": 128,
+   "cap": 54,
+   "width": 221,
+   "center": 77
+  },
+  "pestana": {
+   "height": 96,
+   "cap": 45,
+   "width": 257,
+   "center": 80
+  },
+  "marco-inventario": {
+   "k": 0.5,
+   "size": [
+    320,
+    566
+   ],
+   "slice": {
+    "top": 70,
+    "side": 77,
+    "bottom": 70
+   },
+   "side": [
+    46,
+    96
+   ],
+   "notch": [
+    44,
+    70
+   ]
+  },
+  "fila-inventario": {
+   "size": [
+    451,
+    118
+   ],
+   "slice": 41
+  },
+  "desplazamiento": {
+   "track": 48,
+   "thumb": 31,
+   "channel": 37
+  }
+ }
+}
