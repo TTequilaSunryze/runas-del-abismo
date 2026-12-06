@@ -11,14 +11,20 @@ import './ornamental.css';
 /** Raíz de los recursos de ejecución de la biblioteca ornamental. */
 export const ORNAMENTAL = `${import.meta.env.BASE_URL}ui/ornamental-global/`;
 
-/** Iconos ornamentales de alta definición de la lámina B07. */
-export type OrnamentalIcon = 'sonido' | 'silencio' | 'acercar' | 'alejar' | 'centrar' | 'recorrido' | 'ayuda' | 'runas';
+/** Iconos ornamentales de alta definición: lámina B07 (navegación y cámara) y lámina B11 (ART.GLOBAL.02.3:
+ *  mapa, ficha del héroe, abandonar expedición, grimorio, grupo y mochila). */
+export type OrnamentalIcon = 'sonido' | 'silencio' | 'acercar' | 'alejar' | 'centrar' | 'recorrido' | 'ayuda' | 'runas'
+  | 'mapa' | 'ficha' | 'abandonar' | 'grimorio' | 'grupo' | 'mochila';
 
 export const ornamentalIconUrl = (name: OrnamentalIcon): string => `${ORNAMENTAL}icono-${name}.png`;
 
-/** Icono B07 (alta definición, escalado suave) para un medallón. */
+/** Icono ornamental B07/B11 (alta definición, escalado suave) para un medallón. */
 export const ornamentalIcon = (name: OrnamentalIcon): string =>
-  `<img class="orn-icon" src="${ornamentalIconUrl(name)}" alt="" draggable="false">`;
+  `<img class="orn-icon" data-orn-icon="${name}" src="${ornamentalIconUrl(name)}" alt="" draggable="false">`;
+
+/** Icono ornamental en línea con el texto (pestañas de la ficha). */
+export const ornamentalInlineIcon = (name: OrnamentalIcon): string =>
+  `<img class="gi orn-gi" src="${ornamentalIconUrl(name)}" alt="" draggable="false">`;
 
 /** Icono pixel art aprobado dentro de un medallón: se conserva a escala entera y nítida. */
 export const pixelMedalIcon = (src: string): string =>

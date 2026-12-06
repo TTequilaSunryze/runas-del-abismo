@@ -150,6 +150,18 @@
 .orn-medal .orn-icon { width: 56%; height: 56%; object-fit: contain; pointer-events: none; image-rendering: auto; filter: var(--icon-fx); }
 .orn-medal .orn-icon.pixel { width: 32px; height: 32px; image-rendering: pixelated; filter: brightness(1.22) contrast(1.08) drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(255, 214, 150, .35)); }
 .orn-medal:is(:hover, :focus-visible):not(:disabled) .orn-icon { filter: var(--icon-fx) brightness(1.15); }
+/* ART.GLOBAL.02.3 · iconos B11 (ilustraciones a color): sin realce de brillo, para no alterar colores ni
+   materiales; sólo sombra de separación y mayor tamaño interior para su legibilidad. */
+.orn-medal .orn-icon:is([data-orn-icon='mapa'], [data-orn-icon='ficha'], [data-orn-icon='abandonar'], [data-orn-icon='grimorio'], [data-orn-icon='grupo'], [data-orn-icon='mochila']) {
+  width: 68%;
+  height: 68%;
+  /* Filo de luz cálido alrededor de la silueta (no altera los colores del icono): separa el acero
+     gris del yelmo, la puerta, el libro y el grupo del interior oscuro del medallón. */
+  filter: drop-shadow(0 0 1px rgba(255, 238, 205, .8)) drop-shadow(0 0 3px rgba(255, 214, 150, .38)) drop-shadow(0 1px 2px rgba(0, 0, 0, .9));
+}
+.orn-medal:is(:hover, :focus-visible):not(:disabled) .orn-icon:is([data-orn-icon='mapa'], [data-orn-icon='ficha'], [data-orn-icon='abandonar'], [data-orn-icon='grimorio'], [data-orn-icon='grupo'], [data-orn-icon='mochila']) {
+  filter: brightness(1.12) drop-shadow(0 0 1px rgba(255, 242, 214, .95)) drop-shadow(0 0 5px rgba(255, 220, 160, .6)) drop-shadow(0 1px 2px rgba(0, 0, 0, .9));
+}
 .orn-medal.off .orn-icon { opacity: .55; }
 
 /* ---------- Carril lateral ---------- */
@@ -457,3 +469,6 @@ body #tip#tip#tip :is(.sm, small, p, div) { font-family: var(--font-story); }
 
 /* Confirmación de abandono dentro de la banda: mismo texto y acción, tipografía de la familia. */
 #app > .bar.orn-band .orn-armed { font: 500 14px/1.1 var(--font-story); white-space: nowrap; padding: 6px 12px; }
+
+/* ART.GLOBAL.02.3: iconos B11/B07 en las pestañas de la ficha, algo mayores que el texto para su lectura. */
+#app .side .tabs img.gi.orn-gi { height: 1.5em; width: auto; vertical-align: -0.38em; filter: drop-shadow(0 0 1px rgba(255, 238, 205, .6)) drop-shadow(0 1px 1px rgba(0, 0, 0, .9)); }

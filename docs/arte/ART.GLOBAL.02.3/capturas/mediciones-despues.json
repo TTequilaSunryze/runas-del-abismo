@@ -1,0 +1,1138 @@
+[
+ {
+  "name": "mapa-z1-solo-5reliquias",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-5reliquias-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 1,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "relicLook": {
+    "img": "48x48",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-votos",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop2-votos-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "relicLook": {
+    "img": "48x48",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-15reliquias",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop4-15reliquias-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 4,
+   "relics": 15
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 15,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "relicLook": {
+    "img": "48x48",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z2-solo-historico",
+  "viewport": "1280x720",
+  "file": "mapa-z2-solo-historico-1280.png",
+  "info": {
+   "zone": 1,
+   "step": 1,
+   "players": 1,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 60,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 116,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": null,
+    "caption": null,
+    "tip": null,
+    "zoom": null
+   },
+   "relicLook": {
+    "img": "48x48",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "mapa",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-equipo",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-equipo-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 1,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Equipo y mochila=>icono-mochila.png",
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "relicLook": {
+    "img": "48x48",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "33x33",
+     "medal": 48,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "mochila",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "38x38",
+     "medal": 56,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "b11-estados",
+  "viewport": "1280x720",
+  "tabs": [
+   "Equipo=>icono-mochila.png",
+   "Hechizos=>icono-grimorio.png",
+   "Runas=>icono-runas.png",
+   "Reliquias=>-",
+   "Grupo=>icono-grupo.png",
+   "✕=>-"
+  ],
+  "tipRail": "Grupo",
+  "errors": []
+ },
+ {
+  "name": "mapa-z1-solo-5reliquias",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-5reliquias-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 1,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 144,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "relicLook": {
+    "img": "64x64",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-votos",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop2-votos-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 144,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "relicLook": {
+    "img": "64x64",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-15reliquias",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop4-15reliquias-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 4,
+   "relics": 15
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 144,
+    "icons": 15,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "relicLook": {
+    "img": "64x64",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z2-solo-historico",
+  "viewport": "1920x1080",
+  "file": "mapa-z2-solo-historico-1920.png",
+  "info": {
+   "zone": 1,
+   "step": 1,
+   "players": 1,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 80,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 152,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": null,
+    "caption": null,
+    "tip": null,
+    "zoom": null
+   },
+   "relicLook": {
+    "img": "64x64",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "mapa",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-equipo",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-equipo-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 1,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 144,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Equipo y mochila=>icono-mochila.png",
+    "Hechizos=>icono-grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>icono-grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "relicLook": {
+    "img": "64x64",
+    "gap": 8,
+    "startsAtStripLeft": 0,
+    "background": "none|rgba(0, 0, 0, 0)",
+    "border": "0px/none",
+    "before": "none",
+    "rendering": "pixelated",
+    "rowBg": "none|rgba(0, 0, 0, 0)"
+   },
+   "b11": [
+    {
+     "icon": "ficha",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "abandonar",
+     "natural": "160x160",
+     "shown": "44x44",
+     "medal": 64,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "mochila",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grimorio",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    },
+    {
+     "icon": "grupo",
+     "natural": "160x160",
+     "shown": "49x49",
+     "medal": 72,
+     "centered": true,
+     "inside": true,
+     "loaded": true
+    }
+   ],
+   "oldPixelNav": [],
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "b11-estados",
+  "viewport": "1920x1080",
+  "tabs": [
+   "Equipo=>icono-mochila.png",
+   "Hechizos=>icono-grimorio.png",
+   "Runas=>icono-runas.png",
+   "Reliquias=>-",
+   "Grupo=>icono-grupo.png",
+   "✕=>-"
+  ],
+  "tipRail": "Grupo",
+  "errors": []
+ }
+]

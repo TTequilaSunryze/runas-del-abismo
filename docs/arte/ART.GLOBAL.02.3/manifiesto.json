@@ -1,0 +1,300 @@
+{
+ "fase": "ART.GLOBAL.02.3",
+ "lamina": "B11",
+ "iconos": [
+  {
+   "id": "B11.01",
+   "name": "mapa",
+   "function": "Mapa del acto",
+   "original": "docs/arte/ART.GLOBAL.02.3/originales/B11-iconos-navegacion-original.jpg",
+   "sourceSha256": "40ee3dffc0fbbe8e087c0cf1ca4d78dc0f9f763d4ae02e0c5dc08c6fbbee8368",
+   "sourceSize": [
+    1264,
+    848
+   ],
+   "crop": [
+    48,
+    40,
+    426,
+    397
+   ],
+   "iconSize": [
+    378,
+    357
+   ],
+   "aspect": 1.0588,
+   "master": "docs/arte/ART.GLOBAL.02.3/maestros/B11.01-mapa.png",
+   "masterSize": [
+    430,
+    430
+   ],
+   "masterSha256": "05ec1b25e471668318518ddfc2514325a991d62165c174e0f4f9058480996c42",
+   "fill": 0.88,
+   "pxo": "docs/arte/ART.GLOBAL.02.3/maestros/B11.01.pxo",
+   "pxoSha256": "67b650a652c15f3ac971595e438fa83c626b0dc14335b29df0c781b60bb1abd7",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "runtime": "public/ui/ornamental-global/icono-mapa.png",
+   "runtimeSize": [
+    160,
+    160
+   ],
+   "runtimeBytes": 33891,
+   "runtimeSha256": "dfeff77da4adb5c22e328eb63a226a8c86dbfa7aa3d6a52fcd09ee61459d4b26",
+   "alphaExtrema": [
+    0,
+    255
+   ],
+   "transparency": "fondo exterior transparente con borde suave; oscuros internos opacos"
+  },
+  {
+   "id": "B11.02",
+   "name": "ficha",
+   "function": "Ficha del héroe",
+   "original": "docs/arte/ART.GLOBAL.02.3/originales/B11-iconos-navegacion-original.jpg",
+   "sourceSha256": "40ee3dffc0fbbe8e087c0cf1ca4d78dc0f9f763d4ae02e0c5dc08c6fbbee8368",
+   "sourceSize": [
+    1264,
+    848
+   ],
+   "crop": [
+    522,
+    27,
+    747,
+    394
+   ],
+   "iconSize": [
+    225,
+    367
+   ],
+   "aspect": 0.6131,
+   "master": "docs/arte/ART.GLOBAL.02.3/maestros/B11.02-ficha.png",
+   "masterSize": [
+    417,
+    417
+   ],
+   "masterSha256": "d122ef4e09ca19255c51852c092902e1d0d76fe971b4013ce4756c8301eaa12a",
+   "fill": 0.88,
+   "pxo": "docs/arte/ART.GLOBAL.02.3/maestros/B11.02.pxo",
+   "pxoSha256": "c357679d790e19817f519eaa23c8e145fee80b56f80bb0c6422c2692dd0b45f6",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "runtime": "public/ui/ornamental-global/icono-ficha.png",
+   "runtimeSize": [
+    160,
+    160
+   ],
+   "runtimeBytes": 27271,
+   "runtimeSha256": "c4e51144512d8b6968e0b8d25d3c141222b8abb9d562e32099137394d1633120",
+   "alphaExtrema": [
+    0,
+    255
+   ],
+   "transparency": "fondo exterior transparente con borde suave; oscuros internos opacos"
+  },
+  {
+   "id": "B11.03",
+   "name": "abandonar",
+   "function": "Abandonar expedición",
+   "original": "docs/arte/ART.GLOBAL.02.3/originales/B11-iconos-navegacion-original.jpg",
+   "sourceSha256": "40ee3dffc0fbbe8e087c0cf1ca4d78dc0f9f763d4ae02e0c5dc08c6fbbee8368",
+   "sourceSize": [
+    1264,
+    848
+   ],
+   "crop": [
+    883,
+    27,
+    1232,
+    392
+   ],
+   "iconSize": [
+    349,
+    365
+   ],
+   "aspect": 0.9562,
+   "master": "docs/arte/ART.GLOBAL.02.3/maestros/B11.03-abandonar.png",
+   "masterSize": [
+    415,
+    415
+   ],
+   "masterSha256": "bfa34f4b89f8c3477bd68c8af656c9511bc7a46602a7d1550bd2d5b5785906e8",
+   "fill": 0.88,
+   "pxo": "docs/arte/ART.GLOBAL.02.3/maestros/B11.03.pxo",
+   "pxoSha256": "602e5b324b6fd142f49e4f794abab82747786d6b856046f94604b891f5ae69ac",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "runtime": "public/ui/ornamental-global/icono-abandonar.png",
+   "runtimeSize": [
+    160,
+    160
+   ],
+   "runtimeBytes": 31472,
+   "runtimeSha256": "2ed67fe15e42ab64fbf40a8e697a75ba1eba145783397be5a8205ad4e5395afe",
+   "alphaExtrema": [
+    0,
+    255
+   ],
+   "transparency": "fondo exterior transparente con borde suave; oscuros internos opacos"
+  },
+  {
+   "id": "B11.04",
+   "name": "grimorio",
+   "function": "Grimorio (hechizos)",
+   "original": "docs/arte/ART.GLOBAL.02.3/originales/B11-iconos-navegacion-original.jpg",
+   "sourceSha256": "40ee3dffc0fbbe8e087c0cf1ca4d78dc0f9f763d4ae02e0c5dc08c6fbbee8368",
+   "sourceSize": [
+    1264,
+    848
+   ],
+   "crop": [
+    88,
+    456,
+    371,
+    800
+   ],
+   "iconSize": [
+    283,
+    344
+   ],
+   "aspect": 0.8227,
+   "master": "docs/arte/ART.GLOBAL.02.3/maestros/B11.04-grimorio.png",
+   "masterSize": [
+    391,
+    391
+   ],
+   "masterSha256": "4441cca9f0f79d526327804e0b095f45ee3db3ae00c94b7749788123f92dbf18",
+   "fill": 0.88,
+   "pxo": "docs/arte/ART.GLOBAL.02.3/maestros/B11.04.pxo",
+   "pxoSha256": "9ffebe8d9e575f1d53457aaa6b0e1da1d60aa8abeb00faec1ccad14b96a5aa4c",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "runtime": "public/ui/ornamental-global/icono-grimorio.png",
+   "runtimeSize": [
+    160,
+    160
+   ],
+   "runtimeBytes": 40615,
+   "runtimeSha256": "7a30160895b5dd4f9be0f7831898d72faa25d4f1c0b2fcccc9765e6ab1aa8bb7",
+   "alphaExtrema": [
+    0,
+    255
+   ],
+   "transparency": "fondo exterior transparente con borde suave; oscuros internos opacos"
+  },
+  {
+   "id": "B11.05",
+   "name": "grupo",
+   "function": "Grupo",
+   "original": "docs/arte/ART.GLOBAL.02.3/originales/B11-iconos-navegacion-original.jpg",
+   "sourceSha256": "40ee3dffc0fbbe8e087c0cf1ca4d78dc0f9f763d4ae02e0c5dc08c6fbbee8368",
+   "sourceSize": [
+    1264,
+    848
+   ],
+   "crop": [
+    461,
+    465,
+    811,
+    813
+   ],
+   "iconSize": [
+    350,
+    348
+   ],
+   "aspect": 1.0057,
+   "master": "docs/arte/ART.GLOBAL.02.3/maestros/B11.05-grupo.png",
+   "masterSize": [
+    398,
+    398
+   ],
+   "masterSha256": "f79d75363579e91fd2ddcc15887d19ec415c4b6c87c139bfd0b9b5378cad3b34",
+   "fill": 0.88,
+   "pxo": "docs/arte/ART.GLOBAL.02.3/maestros/B11.05.pxo",
+   "pxoSha256": "5c6f784377fac9ccd23098d6138c0825d602061f56b451861242c9eb339ce085",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "runtime": "public/ui/ornamental-global/icono-grupo.png",
+   "runtimeSize": [
+    160,
+    160
+   ],
+   "runtimeBytes": 41294,
+   "runtimeSha256": "9d89fc276583b7a6383a40a0e7b92ba69160dddb485269d045d0f4a6c486c261",
+   "alphaExtrema": [
+    0,
+    255
+   ],
+   "transparency": "fondo exterior transparente con borde suave; oscuros internos opacos"
+  },
+  {
+   "id": "B11.06",
+   "name": "mochila",
+   "function": "Mochila (equipo)",
+   "original": "docs/arte/ART.GLOBAL.02.3/originales/B11-iconos-navegacion-original.jpg",
+   "sourceSha256": "40ee3dffc0fbbe8e087c0cf1ca4d78dc0f9f763d4ae02e0c5dc08c6fbbee8368",
+   "sourceSize": [
+    1264,
+    848
+   ],
+   "crop": [
+    879,
+    453,
+    1212,
+    795
+   ],
+   "iconSize": [
+    333,
+    342
+   ],
+   "aspect": 0.9737,
+   "master": "docs/arte/ART.GLOBAL.02.3/maestros/B11.06-mochila.png",
+   "masterSize": [
+    389,
+    389
+   ],
+   "masterSha256": "d5a56ed9f159ed7c5f37524b04356026fdf52e4725928e759b936a85fd399c66",
+   "fill": 0.88,
+   "pxo": "docs/arte/ART.GLOBAL.02.3/maestros/B11.06.pxo",
+   "pxoSha256": "9381d44ec6b17c573fd2f9244ef55a48701216bd225e0fc2e005fcaff80f75a3",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "runtime": "public/ui/ornamental-global/icono-mochila.png",
+   "runtimeSize": [
+    160,
+    160
+   ],
+   "runtimeBytes": 42004,
+   "runtimeSha256": "77a57ed3e5d2de8d7d2627da1dcbe9f890c128ed12d0f27e58b80da1ebc83daf",
+   "alphaExtrema": [
+    0,
+    255
+   ],
+   "transparency": "fondo exterior transparente con borde suave; oscuros internos opacos"
+  }
+ ]
+}

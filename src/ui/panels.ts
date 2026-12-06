@@ -20,7 +20,7 @@ import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { esc, mine, tip, ui } from './ctx';
 import { paceOf } from '../game/pace';
 import { itemIcon, spellIcon, spellTip } from './icons';
-import { NODE_ART, gi, iconUrl } from './gameicons';
+import { NODE_ART, iconUrl } from './gameicons';
 import { rangeText, spellRows, spellSummary } from './spellicons';
 import { masterCard } from './masterCard';
 import { RELIC_CATALOG } from '../core/relicCatalog';
@@ -28,7 +28,7 @@ import { relicGrid } from './relicView';
 import { spellMasterData } from './spellMasterCard';
 import { spellRewardData } from './spellRewardData';
 import { frontVolume } from './frontArt';
-import { medal, ornamentalIcon, ornamentalIconUrl, ornamentalSeparator, pixelMedalIcon } from './ornamental';
+import { medal, ornamentalIcon, ornamentalInlineIcon, ornamentalSeparator, type OrnamentalIcon } from './ornamental';
 import { sfx } from '../audio/sfx';
 import type { Session } from '../game/session';
 
@@ -49,12 +49,12 @@ export function sysButtons(inCombat = ui.screen === 'combat'): string {
     const common = `${s?.run && !s.run.arena && !initialRunePending(s.run).length ? control('map', 'hud_art_mapa', 'Mapa del acto (M)') : ''}${s?.run && !s.run.arena ? control('stats', 'hud_art_libro', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger">${warn}</button>` : control('leave', 'hud_art_salir', 'Abandonar la expedición')}`;
     return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${control('isoview', 'hud_art_ojo', 'Vista isométrica o plana (I)', !!ui.board?.iso)}${common}`;
   }
-  // ART.GLOBAL.02: medallones B02 con los iconos aprobados (mapa, ficha, abandonar).
-  const control = (act: string, icon: string, label: string) => medal(`data-act="${act}" aria-label="${label}" ${tip(`<b>${label}</b>`)}`, pixelMedalIcon(iconUrl(icon)));
+  // ART.GLOBAL.02.3: medallones B02 con los iconos ornamentales B11 (mapa, ficha, abandonar).
+  const control = (act: string, icon: OrnamentalIcon, label: string) => medal(`data-act="${act}" aria-label="${label}" ${tip(`<b>${label}</b>`)}`, ornamentalIcon(icon));
   const run = s?.run;
   // En la pantalla de mapa con escenario, el propio escenario es el mapa: no se superpone el tablero histórico.
   const sceneMap = !!run && run.phase === 'map' && run.zone === 0;
-  return `${run && !run.arena && !initialRunePending(run).length && !sceneMap ? control('map', 'mapa', 'Mapa del acto (M)') : ''}${run && !run.arena ? control('stats', 'ficha', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger orn-armed">${warn}</button>` : control('leave', 'salir', 'Abandonar la expedición')}`;
+  return `${run && !run.arena && !initialRunePending(run).length && !sceneMap ? control('map', 'mapa', 'Mapa del acto (M)') : ''}${run && !run.arena ? control('stats', 'ficha', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger orn-armed">${warn}</button>` : control('leave', 'abandonar', 'Abandonar la expedición')}`;
 }
 
 export function hpBar(hp: number, max: number, shield = 0): string {
@@ -175,7 +175,7 @@ function groupTab(run: RunState): string {
 export function sidePanel(run: RunState, selling = false): string {
   const h = mine(run);
   // Fase 2.0: sin equipamiento no hay pestaña de equipo (la ficha abre en hechizos)
-  const tabs = ([['equipo', `${gi('mochila')} Equipo`], ['hechizos', `${gi('grimorio')} Hechizos`], ['runas', `<img class="gi orn-gi" src="${ornamentalIconUrl('runas')}" alt=""> Runas`], ['reliquias','Reliquias'], ['grupo', `${gi('grupo')} Grupo`]] as Array<[typeof ui.tab, string]>).filter(([id]) => (id !== 'equipo' || !gearless(run))&&(id!=='reliquias'||h?.relicV===1));
+  const tabs = ([['equipo', `${ornamentalInlineIcon('mochila')} Equipo`], ['hechizos', `${ornamentalInlineIcon('grimorio')} Hechizos`], ['runas', `${ornamentalInlineIcon('runas')} Runas`], ['reliquias','Reliquias'], ['grupo', `${ornamentalInlineIcon('grupo')} Grupo`]] as Array<[typeof ui.tab, string]>).filter(([id]) => (id !== 'equipo' || !gearless(run))&&(id!=='reliquias'||h?.relicV===1));
   const tab = h ? (ui.tab === 'equipo' && gearless(run) ? 'hechizos' : ui.tab) : 'grupo';
   return `<aside class="side"><div class="tabs">${tabs.map(([id, name]) => `<button class="${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'}>${name}</button>`).join('')}<button class="sq sideclose" data-act="side" ${tip('Cerrar')}>✕</button></div>
   <div class="tabbody">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : tab==='reliquias'?relicsTab(h,run):gearTab(run, h, selling)}</div></aside>`;
@@ -184,7 +184,7 @@ export function sidePanel(run: RunState, selling = false): string {
 /** Medallones del borde derecho: abren el equipo, los hechizos, las runas o el grupo por encima del juego. */
 export function sideRail(run: RunState): string {
   const h = mine(run);
-  const items = ([['equipo', pixelMedalIcon(iconUrl('mochila')), 'Equipo y mochila'], ['hechizos', pixelMedalIcon(iconUrl('grimorio')), 'Hechizos'], ['runas', ornamentalIcon('runas'), 'Runas: espacios, sinergias y habilidades modificadas'], ['grupo', pixelMedalIcon(iconUrl('grupo')), 'Grupo']] as Array<[typeof ui.tab, string, string]>).filter(([id]) => id !== 'equipo' || !gearless(run));
+  const items = ([['equipo', ornamentalIcon('mochila'), 'Equipo y mochila'], ['hechizos', ornamentalIcon('grimorio'), 'Hechizos'], ['runas', ornamentalIcon('runas'), 'Runas: espacios, sinergias y habilidades modificadas'], ['grupo', ornamentalIcon('grupo'), 'Grupo']] as Array<[typeof ui.tab, string, string]>).filter(([id]) => id !== 'equipo' || !gearless(run));
   return `<nav class="siderail orn-rail">${items.map(([id, icon, name]) => medal(`data-act="sidetab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'} ${tip(`<b>${name}</b>`)} aria-label="${name}" aria-pressed="${ui.sideOpen && (h ? ui.tab : 'grupo') === id}"`, icon, ui.sideOpen && (h ? ui.tab : 'grupo') === id ? 'on' : '')).join('')}</nav>`;
 }
 
