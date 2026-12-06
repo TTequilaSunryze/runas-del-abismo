@@ -137,3 +137,10 @@ hoja. También con movimiento reducido (`mediciones/pantallas-movimiento-reducid
 - A 1280 × 720 los rombos laterales del marco C05 miden unos 16 × 34 px y se perciben como un detalle discreto.
 - Para el director: valorar el ancho de la ficha lateral, las pestañas sólo con icono en el caso de cinco y el
   aclarado técnico del tirador C07.
+
+## 10. Publicación
+
+- Commit en `main`: `958b04e` (sobre `a8eec81`, sin cambios ajenos pendientes; sin ramas nuevas).
+- Despliegue de GitHub Pages: ejecución `47693372906`, *build* y *deploy* correctos.
+- **Comprobación de la web publicada: no realizada.** Este entorno no puede acceder al sitio publicado (el proxy lo
+  bloquea), así que el despliegue se confirma por el resultado de la ejecución, no por una visita a la web.
