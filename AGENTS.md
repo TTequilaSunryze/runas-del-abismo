@@ -55,8 +55,10 @@ Reglas:
 ## Directiva artística obligatoria ART.001
 
 Lee y aplica la [directiva ART.001](docs/arte/DIRECTIVA_ARTISTICA.md) antes de diseñar, implementar o revisar
-cualquier cambio visible en el juego. Rige en todo el repositorio y exige que el resultado completo, incluida
-la interfaz y su tipografía, sea pixel art de fantasía oscura gótica. Las instrucciones anidadas pueden
+cualquier cambio visible en el juego. Rige en todo el repositorio. Desde ART.GLOBAL.02 establece dos familias
+complementarias de fantasía oscura: **interfaz ornamental de alta definición** (marcos, botones, paneles,
+medallones, barras, cartelas, tooltips; bibliotecas A01–A16 y B01–B10, tipografía Lora) y **pixel art** (personajes,
+enemigos, escenarios, iconos de hechizos, runas, reliquias y objetos). Las instrucciones anidadas pueden
 concretar su aplicación, pero deben respetar su alcance y sus criterios de validación.
 
 **Producción basada en imágenes originales aprobadas:** en todas las fases artísticas, aplica la

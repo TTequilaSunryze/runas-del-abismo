@@ -5,6 +5,7 @@ import { composeMap, PLATFORM_SPAN, BOSS_SCALE } from './mapComposition';
 import { mountMapNavigation } from './mapNavigation';
 import layout from './mapAssetLayout.json';
 import './mapEnvironment.css';
+import { medalElement, ornamentalIcon } from './ornamental';
 
 interface ArtLayout { size: number[]; anchors: Record<string,number[]> }
 const ASSETS: Record<string,ArtLayout> = layout;
@@ -78,7 +79,10 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
   // Centrar las alternativas accesibles, no una columna lógica ni el jefe futuro.
   const current=all[Math.min(run.step,all.length-1)]??all[0]!;
   const accessible=current.filter(n=>n.button.matches('.available,.selected,[data-act="node"]'));
-  const focus=accessible.length?accessible:current;
+  // ART.GLOBAL.02: la sala de procedencia también entra en el encuadre inicial para que la interfaz
+  // fija (cartela, votos, controles) nunca tape el último paso recorrido.
+  const origin=run.step>0?all[run.step-1]?.[run.trail?.[run.step-1]??-1]:undefined;
+  const focus=[...(accessible.length?accessible:current),...(origin?[origin]:[])];
   const focusBounds:MapBounds={left:Math.min(...focus.map(n=>n.left)),right:Math.max(...focus.map(n=>n.left+n.width)),top:Math.min(...focus.map(n=>n.top)),bottom:Math.max(...focus.map(n=>n.top+n.height+65))};
   const target={x:(focusBounds.left+focusBounds.right)/2,y:(focusBounds.top+focusBounds.bottom)/2};
   // Al inicio, abre el encuadre hacia la expedición sin apartar la sala accesible.
@@ -86,10 +90,11 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
   // Interfaz fija: se trasladan los controles reales sin reescribir sus acciones.
   const ui=div('map-fixed-ui');ui.dataset.layer='interface';const topFixed=div('map-fixed-top'),bottom=div('map-fixed-bottom');
   const notice=div('map-fixed-notices');const notes=document.createElement('details');notes.className='map-notes';notes.append(text('summary','','Relato y avisos'));
+  // ART.GLOBAL.02: cartela única con el nombre de la zona, su progreso y la instrucción de navegación.
   const title=legacy.querySelector('h2')?.textContent??'Las Catacumbas Olvidadas';
-  const titleBlock=div('map-fixed-title');titleBlock.append(text('h2','',title));
+  const titleBlock=div('map-fixed-title map-zone-cartela');titleBlock.append(text('h2','',title));
   const oldLegend=Array.from(legacy.querySelectorAll('.map-legend span')).map(e=>e.textContent?.trim()??'').filter(Boolean);
-  const help=document.createElement('details');help.className='map-help';help.append(text('summary','','Ayuda del mapa'),text('p','','Arrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sala accesible para elegirla. Las flechas desplazan la cámara si el mapa tiene el foco.'),text('p','',`Tipos presentes: ${oldLegend.join(' · ')}`));
+  const help=document.createElement('details');help.className='map-help';const helpSummary=document.createElement('summary');helpSummary.className='orn-medal';helpSummary.setAttribute('aria-label','Ayuda del mapa');helpSummary.dataset.tip='<b>Ayuda del mapa</b>';helpSummary.innerHTML=ornamentalIcon('ayuda');help.append(helpSummary,text('p','','Arrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sala accesible para elegirla. Las flechas desplazan la cámara si el mapa tiene el foco.'),text('p','',`Tipos presentes: ${oldLegend.join(' · ')}`));
   help.append(consultation);
   topFixed.append(titleBlock,notice);
   for(const child of Array.from(host.children)){
@@ -100,17 +105,20 @@ export function mountMapEnvironment(run:RunState, host:HTMLElement):void {
     else notes.append(child);
   }
   if(notes.children.length>1)notice.prepend(notes);
+  // B06: el contenido de los desplegables se consulta en un panel de nueve cortes.
+  for(const d of [help,notes]){const panel=div('orn-panel map-panel');panel.append(...Array.from(d.children).filter(c=>c.tagName!=='SUMMARY'));d.append(panel);}
   const cameraBar=div('map-camera-bar');const controls=div('map-camera-controls');
-  const control=(label:string,tooltip:string,fn:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',tooltip);b.title=tooltip;b.addEventListener('click',fn);controls.append(b);return b;};
-  const zoomLabel=text('span','map-zoom-value','');
+  // ART.GLOBAL.02: medallones B02 con los iconos B07; mismas funciones de cámara y porcentaje visible.
+  const zoomLabel=text('span','map-zoom-value','');zoomLabel.setAttribute('aria-live','polite');
   let camera:MapCamera;
-  control('−','Alejar mapa',()=>camera.zoomBy(1/1.2));controls.append(zoomLabel);control('+','Acercar mapa',()=>camera.zoomBy(1.2));
-  control('Centrar','Centrar en posición actual',()=>camera.recenter());control('Recorrido completo','Ver recorrido completo',()=>camera.overview());
+  controls.append(medalElement('Alejar mapa','alejar',()=>camera.zoomBy(1/1.2)),zoomLabel,medalElement('Acercar mapa','acercar',()=>camera.zoomBy(1.2)),
+    medalElement('Centrar en posición actual','centrar',()=>camera.recenter()),medalElement('Ver recorrido completo','recorrido',()=>camera.overview()));
   cameraBar.append(controls,help);bottom.prepend(cameraBar);ui.append(topFixed,bottom);
   legacy.replaceWith(viewport);host.append(ui);host.classList.add('ambient-map-host');
   const key=`${run.code}|${run.zone}|${run.mapSeed??run.seed0??0}|${JSON.stringify(run.map)}|${JSON.stringify(run.links)}`;
   const previous=memory?.key===key?memory:undefined;
-  const detailSpan=focusBounds.bottom-focusBounds.top+82;
+  // Rótulos de dos líneas bajo cada sala: se reservan en el encuadre de detalle.
+  const detailSpan=focusBounds.bottom-focusBounds.top+150;
   camera=new MapCamera(viewport,world,bounds,target,(state,min)=>{memory={key,step:run.step,state};zoomLabel.textContent=`${Math.round(state.zoom*100)}%`;viewport.dataset.minZoom=String(min);},previous?.state,!!previous&&previous.step!==run.step,detailSpan);
   active=camera;
 }

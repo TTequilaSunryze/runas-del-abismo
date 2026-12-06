@@ -1,9 +1,4 @@
-@font-face {
-  font-family: MapLora;
-  src: url('/ui/fonts/lora-500-latin.woff2') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
+/* ART.GLOBAL.02: Lora llega por el rol centralizado --font-story (sin alias propio). */
 #app .cols > .main.ambient-map-host { position: relative; height: 100%; padding: 0; overflow: hidden; display: block; }
 .map-environment { position: absolute; inset: 0; overflow: hidden; background: #15121c; touch-action: none; user-select: none; cursor: grab; outline: none; }
 .map-environment.is-dragging, .map-environment.is-dragging .map-diorama { cursor: grabbing !important; }
@@ -58,10 +53,10 @@
   .map-nav-particle, .map-nav-pulse { display: none; }
 }
 .map-diorama-shadow { position: absolute; image-rendering: pixelated; pointer-events: none; filter: brightness(0); opacity: .23; }
-#app .map-environment button.map-diorama { position: absolute; display: block; padding: 0; border: 0; border-image: none; border-radius: 0; background: transparent; box-shadow: none; transform: none; filter: none; opacity: 1; cursor: default; overflow: visible; font-family: MapLora, serif; color: #f0dfc0; transition: none; pointer-events: auto; }
+#app .map-environment button.map-diorama { position: absolute; display: block; padding: 0; border: 0; border-image: none; border-radius: 0; background: transparent; box-shadow: none; transform: none; filter: none; opacity: 1; cursor: default; overflow: visible; font-family: var(--font-story); color: #f0dfc0; transition: none; pointer-events: auto; }
 #app .map-environment button.map-diorama[data-act] { cursor: pointer; }
 .map-diorama-image { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; pointer-events: none; }
-.map-diorama-caption { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%) scale(var(--map-caption-scale,1)); transform-origin: center top; width: max-content; max-width: 310px; display: flex; flex-direction: column; align-items: center; font: 500 24px/1.15 MapLora, serif; color: #f0dfc0; text-align: center; text-shadow: 1px 2px #100d15, -1px -1px #100d15, 0 0 6px #100d15; pointer-events: none; }
+.map-diorama-caption { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%) scale(var(--map-caption-scale,1)); transform-origin: center top; width: max-content; max-width: 310px; display: flex; flex-direction: column; align-items: center; font: 500 24px/1.15 var(--font-story); color: #f0dfc0; text-align: center; text-shadow: 1px 2px #100d15, -1px -1px #100d15, 0 0 6px #100d15; pointer-events: none; }
 .map-diorama-caption .map-state { font-size: 19px; color: #c5b8ab; }
 .map-diorama-image { transition: filter .45s ease; }
 /* Luminosidad por estado (valores iniciales de ART.UI.08.7.5). */
@@ -83,24 +78,55 @@
 #app .map-diorama:focus-visible { outline: none; }
 #app .map-diorama:focus-visible .map-diorama-name { text-decoration: underline; text-underline-offset: 4px; color: #fff0cf; }
 .map-diorama .map-voters { left: 50%; transform: translateX(-50%); top: 0; }
-.map-fixed-ui { position: absolute; inset: 0; z-index: 5; pointer-events: none; font-family: MapLora, serif; color: #f0dfc0; }
-.map-fixed-top { position: absolute; top: 14px; left: 20px; right: 66px; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
-.map-fixed-title { text-shadow: 0 2px 4px #09070c, 1px 1px #09070c; }
-#app .map-fixed-title h2 { font: 500 clamp(20px, 2vw, 32px)/1.2 MapLora, serif; color: #e6c691; margin: 0 0 5px; }
-#app .map-fixed-title .map-instruction { font: 500 14px/1.4 MapLora, serif; color: #e8dbbd; margin: 0; text-align: left; }
-.map-fixed-notices { max-width: min(440px, 44%); max-height: 65vh; overflow: auto; pointer-events: auto; }
-.map-fixed-bottom { position: absolute; bottom: 12px; left: 20px; right: 66px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.map-fixed-ui { position: absolute; inset: 0; z-index: 5; pointer-events: none; font-family: var(--font-story); color: #f0dfc0; }
+.map-fixed-top { position: absolute; top: calc(var(--relic-row-h, 0px) + 10px); left: 20px; right: calc(var(--rail-medal) + 26px); display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+/* Cartela de zona (A12): nombre en la placa; progreso e instrucción sobre el escenario, sin caja. */
+.map-zone-cartela { display: flex; flex-direction: column; align-items: center; gap: 2px; text-shadow: 0 2px 4px #09070c, 1px 1px #09070c; width: clamp(380px, 29vw, 540px); }
+/* La instrucción se ciñe al ancho de la placa: no invade los avisos centrales en cooperativo. */
+#app .map-zone-cartela .map-instruction-text { max-width: 92%; }
+#app .map-zone-cartela h2 {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: clamp(380px, 29vw, 540px);
+  aspect-ratio: 1024 / 240;
+  margin: 0;
+  padding: 0 18% 2px;
+  background: url('/ui/rewards-ornamental/placa-rareza.png') center / 100% 100% no-repeat;
+  font: 500 clamp(19px, 1.45vw, 27px)/1.1 var(--font-story);
+  color: #f3dfb4;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 #1a120c, 0 0 6px #0b080f;
+}
+#app .map-zone-cartela .map-instruction { display: flex; flex-direction: column; align-items: center; gap: 1px; margin: 0; text-align: center; font: 400 clamp(14px, 1vw, 17px)/1.35 var(--font-story); color: #eadfc6; }
+#app .map-zone-cartela .map-zone-progress { font: 500 clamp(14px, .95vw, 17px)/1.2 var(--font-story); color: #d9b979; letter-spacing: .06em; text-transform: uppercase; }
+#app .map-zone-cartela .map-instruction-sep { display: none; }
+.map-fixed-notices { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: min(440px, 40%); max-height: 62vh; overflow: auto; pointer-events: auto; scrollbar-width: thin; }
+.map-fixed-bottom { position: absolute; bottom: 12px; left: 20px; right: calc(var(--rail-medal) + 26px); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .map-camera-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: auto; }
 .map-camera-controls { display: flex; align-items: center; gap: 4px; }
-#app .map-fixed-ui .map-camera-controls button, .map-help, .map-notes { border: 0; border-radius: 0; border-image: url('/map/ui/context_panel.png') 48 fill / 12px stretch; background: transparent; color: #e9c99b; padding: 9px 13px; font: 500 13px/1.25 MapLora, serif; box-shadow: none; }
-#app .map-camera-controls button:hover { color: #90e7d8; }
-.map-zoom-value { font-size: 13px; min-width: 40px; text-align: center; text-shadow: 1px 2px #0e0a12; }
-.map-help, .map-notes { max-width: min(420px, 70vw); position: relative; pointer-events: auto; }
-.map-help summary, .map-notes summary { cursor: pointer; }
-.map-help p { margin: 10px 0 0; color: #e6d9c1; }
+.map-zoom-value { min-width: 48px; text-align: center; font: 500 clamp(14px, 1vw, 17px)/1 var(--font-story); color: #f0dfc0; text-shadow: 0 1px 0 #0b080f, 0 0 4px #0b080f; font-variant-numeric: tabular-nums; }
+/* Ayuda y relato: el resumen es un acceso discreto; el contenido se abre en el panel B06. */
+.map-help, .map-notes { position: relative; pointer-events: auto; border: 0; background: none; padding: 0; }
+.map-help > summary, .map-notes > summary { list-style: none; cursor: pointer; }
+.map-help > summary::-webkit-details-marker, .map-notes > summary::-webkit-details-marker { display: none; }
+.map-notes > summary { font: 500 clamp(14px, 1vw, 17px)/1.3 var(--font-story); color: #e6c691; text-shadow: 0 1px 0 #0b080f, 0 0 5px #0b080f; text-align: right; padding: 4px 2px; }
+.map-notes > summary::after { content: ' ▾'; color: #b99a6b; }
+.map-notes[open] > summary::after { content: ' ▴'; }
+.map-notes > summary:hover, .map-notes > summary:focus-visible { color: #fff0cf; outline: none; text-decoration: underline; text-underline-offset: 4px; }
+.map-panel { padding: 18px 22px; width: min(420px, 38vw); max-height: 52vh; overflow: auto; scrollbar-width: thin; }
+.map-notes .map-panel { margin-top: 4px; }
+.map-help .map-panel { position: absolute; left: 0; bottom: calc(100% + 8px); width: min(440px, 60vw); }
+.map-panel p { margin: 0 0 8px; color: #e6d9c1; }
+#app .map-panel :is(.panel, .note) { border: 0; border-image: none; background: none; box-shadow: none; padding: 0; margin: 0 0 8px; font: 400 15px/1.45 var(--font-story); color: #e6d9c1; }
 .map-fixed-bottom > :not(.map-camera-bar) { pointer-events: auto; }
-@media (max-width: 1350px) {
-  .map-fixed-top, .map-fixed-bottom { left: 12px; right: 55px; }
-  #app .map-fixed-title .map-instruction { font-size: 12px; }
-  #app .map-fixed-ui .map-camera-controls button, .map-help, .map-notes { padding: 7px 10px; font-size: 12px; }
-}
+/* Votación cooperativa sobre el escenario: texto en Lora, sin franja rectangular. */
+#app .map-fixed-bottom .map-vote-row { border: 0; border-image: none; background: rgba(12, 9, 16, .55); box-shadow: none; padding: 6px 10px; font: 500 15px/1.3 var(--font-story); }
+/* Desplegable compatible (Ecos de las Catacumbas): mismo acceso discreto y panel B06 al abrirse. */
+#app .map-fixed-notices .chain-journal { border: 0; border-image: none; background: none; box-shadow: none; padding: 0; text-align: right; }
+#app .map-fixed-notices .chain-journal > summary { list-style: none; cursor: pointer; font: 500 clamp(14px, 1vw, 17px)/1.3 var(--font-story); color: #e6c691; text-shadow: 0 1px 0 #0b080f, 0 0 5px #0b080f; padding: 4px 2px; }
+#app .map-fixed-notices .chain-journal > summary::-webkit-details-marker { display: none; }
+#app .map-fixed-notices .chain-journal[open] > .chain-entries { position: static; border: 0; background: none; box-sizing: border-box; margin-top: 4px; padding: 18px 22px; width: min(420px, 38vw); max-height: 48vh; overflow: auto; text-align: left; border-image: url('/ui/ornamental-global/panel-consulta.png') 75 fill / 20px round; font: 400 15px/1.45 var(--font-story); color: #e6d9c1; }
+#app .map-fixed-notices .chain-entries h3 { font: 500 18px/1.25 var(--font-story); color: #e6c691; margin: 0 0 2px; }
+#app .map-fixed-notices .chain-entries .chain-status { font: 500 13px/1.2 var(--font-story); color: #d9b979; letter-spacing: .04em; }

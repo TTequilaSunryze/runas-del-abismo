@@ -1,0 +1,16 @@
+[
+ {
+  "viewport": "1280x720",
+  "errors": [
+   "InvalidStateError: Failed to execute 'postMessage' on 'BroadcastChannel': Channel is closed"
+  ],
+  "screen": "combat"
+ },
+ {
+  "viewport": "1920x1080",
+  "errors": [
+   "InvalidStateError: Failed to execute 'postMessage' on 'BroadcastChannel': Channel is closed"
+  ],
+  "screen": "combat"
+ }
+]

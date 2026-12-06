@@ -1,0 +1,1272 @@
+[
+ {
+  "name": "mapa-z1-solo-inicio",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-inicio-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 0,
+   "players": 1,
+   "relics": 0
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-1reliquia",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-1reliquia-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 1,
+   "relics": 1
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [
+    "texto recortado: zone «Zona 1 · Las Catacumbas Olvida»"
+   ],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-6reliquias",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-6reliquias-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 1,
+   "relics": 6
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [
+    "TesoroFutura ∩ map-notes"
+   ],
+   "overflow": [
+    "texto recortado: zone «Zona 1 · Las Catacumbas Olvida»"
+   ],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-12reliquias",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-12reliquias-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 3,
+   "players": 1,
+   "relics": 12
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [
+    "texto recortado: zone «Zona 1 · Las Catacumbas Olvida»"
+   ],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-30reliquias-avanzado",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-30reliquias-avanzado-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 5,
+   "players": 1,
+   "relics": 30
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [
+    "ForjaDescartada ∩ map-camera-bar",
+    "ComercianteCompletada ∩ bar"
+   ],
+   "overflow": [
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon legendary",
+    "bar>IMG",
+    "texto recortado: zone «Zona 1 · Las Catacumbas Olvida»"
+   ],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-votos",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop2-votos-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 6
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [
+    "texto recortado: zone «Zona 1 · Las Catacumbas Olvida»"
+   ],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-votos",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop4-votos-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 4,
+   "relics": 12
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [
+    "texto recortado: zone «Zona 1 · Las Catacumbas Olvida»"
+   ],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-desconexion",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop2-desconexion-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 1
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [
+    "texto recortado: zone «Zona 1 · Las Catacumbas Olvida»"
+   ],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": true
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-anfitrion-ausente",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop4-anfitrion-ausente-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 4,
+   "relics": 6
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [
+    "EnemigoCompletada ∩ row"
+   ],
+   "overflow": [
+    "texto recortado: zone «Zona 1 · Las Catacumbas Olvida»"
+   ],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z2-solo",
+  "viewport": "1280x720",
+  "file": "mapa-z2-solo-1280.png",
+  "info": {
+   "zone": 1,
+   "step": 1,
+   "players": 1,
+   "relics": 6
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [
+    "texto recortado: zone «Zona 2 · El Bosque Corrompido»"
+   ],
+   "zoneNameCount": 2,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": false,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": null,
+    "tip": null,
+    "zoom": null
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z3-coop2",
+  "viewport": "1280x720",
+  "file": "mapa-z3-coop2-1280.png",
+  "info": {
+   "zone": 2,
+   "step": 2,
+   "players": 2,
+   "relics": 12
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [
+    "texto recortado: zone «Zona 3 · Las Ruinas de Ceniza»"
+   ],
+   "zoneNameCount": 2,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": false,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": null,
+    "tip": null,
+    "zoom": null
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z4-solo",
+  "viewport": "1280x720",
+  "file": "mapa-z4-solo-1280.png",
+  "info": {
+   "zone": 3,
+   "step": 3,
+   "players": 1,
+   "relics": 30
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon common",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon rare",
+    "bar>IMG",
+    "bar>relic-icon legendary",
+    "bar>IMG"
+   ],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "r": 1280,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": false,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": null,
+    "tip": null,
+    "zoom": null
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-inicio",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-inicio-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 0,
+   "players": 1,
+   "relics": 0
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-1reliquia",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-1reliquia-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 1,
+   "relics": 1
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-6reliquias",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-6reliquias-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 1,
+   "relics": 6
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-12reliquias",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-12reliquias-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 3,
+   "players": 1,
+   "relics": 12
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-30reliquias-avanzado",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-30reliquias-avanzado-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 5,
+   "players": 1,
+   "relics": 30
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-votos",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop2-votos-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 6
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [
+    "EnemigoFutura ∩ bar"
+   ],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-votos",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop4-votos-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 4,
+   "relics": 12
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-desconexion",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop2-desconexion-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 1
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [
+    "EnemigoFutura ∩ bar"
+   ],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": true
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-anfitrion-ausente",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop4-anfitrion-ausente-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 4,
+   "relics": 6
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 3,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2.",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": true,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": "MapLora",
+    "tip": null,
+    "zoom": "MapLora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z2-solo",
+  "viewport": "1920x1080",
+  "file": "mapa-z2-solo-1920.png",
+  "info": {
+   "zone": 1,
+   "step": 1,
+   "players": 1,
+   "relics": 6
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 2,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": false,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": null,
+    "tip": null,
+    "zoom": null
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z3-coop2",
+  "viewport": "1920x1080",
+  "file": "mapa-z3-coop2-1920.png",
+  "info": {
+   "zone": 2,
+   "step": 2,
+   "players": 2,
+   "relics": 12
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 2,
+   "zoneWhere": [
+    "SPAN.zone",
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": false,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": null,
+    "tip": null,
+    "zoom": null
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z4-solo",
+  "viewport": "1920x1080",
+  "file": "mapa-z4-solo-1920.png",
+  "info": {
+   "zone": 3,
+   "step": 3,
+   "players": 1,
+   "relics": 30
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "r": 1920,
+    "b": 48
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": false,
+   "mapButton": true,
+   "notices": [],
+   "rail": [
+    "Hechizos=>ecos.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>✧",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": null,
+    "cartela": null,
+    "caption": null,
+    "tip": null,
+    "zoom": null
+   },
+   "emojiInBar": false
+  }
+ }
+]

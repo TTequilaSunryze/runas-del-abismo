@@ -20,7 +20,7 @@ import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { esc, mine, tip, ui } from './ctx';
 import { paceOf } from '../game/pace';
 import { itemIcon, spellIcon, spellTip } from './icons';
-import { NODE_ART, iconUrl } from './gameicons';
+import { NODE_ART, gi, iconUrl } from './gameicons';
 import { rangeText, spellRows, spellSummary } from './spellicons';
 import { masterCard } from './masterCard';
 import { RELIC_CATALOG } from '../core/relicCatalog';
@@ -28,6 +28,7 @@ import { relicGrid } from './relicView';
 import { spellMasterData } from './spellMasterCard';
 import { spellRewardData } from './spellRewardData';
 import { frontVolume } from './frontArt';
+import { medal, ornamentalIcon, ornamentalIconUrl, ornamentalSeparator, pixelMedalIcon } from './ornamental';
 import { sfx } from '../audio/sfx';
 import type { Session } from '../game/session';
 
@@ -40,30 +41,55 @@ export function volumeControl(): string {
 
 export function sysButtons(inCombat = ui.screen === 'combat'): string {
   const s = ui.session;
-  // Mismos controles pixel en combate y fuera de él: pictogramas aprobados y el deslizador de tirador cuadrado del menú
-  const control = (act: string, icon: string, label: string, pressed?: boolean) =>
-    `<button class="sq${pressed === true ? ' on' : pressed === false ? ' off' : ''}" data-act="${act}" aria-label="${label}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${tip(label)}><img class="combat-icon" src="${iconUrl(icon)}" alt=""></button>`;
   const warn = s?.isHost && s.t.kind === 'online' ? '¿Seguro? Termina para todos' : '¿Seguro? Pulsa otra vez';
-  const common = `${s?.run && !s.run.arena && !initialRunePending(s.run).length ? control('map', 'hud_art_mapa', 'Mapa del acto (M)') : ''}${s?.run && !s.run.arena ? control('stats', 'hud_art_libro', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger">${warn}</button>` : control('leave', 'hud_art_salir', 'Abandonar la expedición')}`;
-  if (inCombat) return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${control('isoview', 'hud_art_ojo', 'Vista isométrica o plana (I)', !!ui.board?.iso)}${common}`;
-  return common;
+  // Combate: se conservan los controles pixel aprobados en ART.UI.07 (sólo el volumen se unifica).
+  if (inCombat) {
+    const control = (act: string, icon: string, label: string, pressed?: boolean) =>
+      `<button class="sq${pressed === true ? ' on' : pressed === false ? ' off' : ''}" data-act="${act}" aria-label="${label}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${tip(label)}><img class="combat-icon" src="${iconUrl(icon)}" alt=""></button>`;
+    const common = `${s?.run && !s.run.arena && !initialRunePending(s.run).length ? control('map', 'hud_art_mapa', 'Mapa del acto (M)') : ''}${s?.run && !s.run.arena ? control('stats', 'hud_art_libro', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger">${warn}</button>` : control('leave', 'hud_art_salir', 'Abandonar la expedición')}`;
+    return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${control('isoview', 'hud_art_ojo', 'Vista isométrica o plana (I)', !!ui.board?.iso)}${common}`;
+  }
+  // ART.GLOBAL.02: medallones B02 con los iconos aprobados (mapa, ficha, abandonar).
+  const control = (act: string, icon: string, label: string) => medal(`data-act="${act}" aria-label="${label}" ${tip(`<b>${label}</b>`)}`, pixelMedalIcon(iconUrl(icon)));
+  const run = s?.run;
+  // En la pantalla de mapa con escenario, el propio escenario es el mapa: no se superpone el tablero histórico.
+  const sceneMap = !!run && run.phase === 'map' && run.zone === 0;
+  return `${run && !run.arena && !initialRunePending(run).length && !sceneMap ? control('map', 'mapa', 'Mapa del acto (M)') : ''}${run && !run.arena ? control('stats', 'ficha', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger orn-armed">${warn}</button>` : control('leave', 'salir', 'Abandonar la expedición')}`;
 }
 
 export function hpBar(hp: number, max: number, shield = 0): string {
   const total = Math.max(max, hp + shield);
-  return `<span class="hp"><i style="width:${Math.max(0, Math.min(100, (hp / total) * 100))}%"></i>${shield ? `<u style="left:${(hp / total) * 100}%;width:${Math.min(100, (shield / total) * 100)}%"></u>` : ''}<b>${hp}/${max}${shield ? ` <span class="shv">+${shield}🛡</span>` : ''}${max - hp > 0 ? ` <span class="miss">(−${max - hp})</span>` : ''}</b></span>`;
+  const life = Math.max(0, Math.min(100, (hp / total) * 100));
+  // B04: marco independiente; los rellenos se recortan por ancho dentro del hueco interior.
+  return `<span class="orn-hp" role="img" aria-label="Vida ${hp} de ${max}${shield ? `, escudo ${shield}` : ''}"><span class="orn-hp-slot"><i class="orn-hp-life" style="width:${life}%"></i>${shield ? `<i class="orn-hp-shield" style="left:${life}%;width:${Math.min(100 - life, (shield / total) * 100)}%"></i>` : ''}</span><b>${hp}/${max}${shield ? ` <span class="shv">+${shield}</span>` : ''}${max - hp > 0 ? ` <span class="miss">(−${max - hp})</span>` : ''}</b></span>`;
 }
 
 /** Escofinas de Eco (siempre a la vista). */
-export const escofinas = (h: HeroSave): string => `<span class="pill esc" ${tip('<b>🔔 Escofinas de Eco</b><div class="sm">Se consiguen desguazando objetos en la Forja, meditando en el descanso o con el Pacto de los Ecos. En la Forja, 3 Escofinas = una mejora de hechizo a elegir.</div>')}>🔔 ${h.escofinas ?? 0}</span>`;
+export const escofinas = (h: HeroSave): string => `<span class="orn-count esc" ${tip('<b>Escofinas de Eco</b><div class="sm">Se consiguen desguazando objetos en la Forja, meditando en el descanso o con el Pacto de los Ecos. En la Forja, 3 Escofinas = una mejora de hechizo a elegir.</div>')}><img src="${iconUrl('escofinas')}" alt="">${h.escofinas ?? 0}</span>`;
+
+/** Oro del héroe local, con el icono aprobado. */
+const goldCount = (h: HeroSave): string => `<span class="orn-count gold" ${tip('<b>Oro</b>')} aria-label="Oro: ${h.gold}"><img src="${iconUrl('oro')}" alt="">${h.gold}</span>`;
 
 export function topBar(run: RunState): string {
   const h = mine(run);
-  if (run.arena) return `<div class="bar"><span class="zone">🏟️ Duelo: ${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}</span><span class="grow"></span>${sysButtons()}</div>`;
+  const online = ui.session!.t.kind === 'online';
+  if (run.arena) return `<div class="bar orn-band"><div class="orn-group orn-place"><span class="zone">Duelo: ${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}</span></div><span class="grow"></span><div class="orn-group orn-system">${sysButtons()}</div></div>`;
   const merchant = run.phase === 'shop' && !!run.merchant;
-  return `<div class="bar">${!merchant || ui.session!.t.kind === 'online' ? `<b class="code-s">${esc(run.code)}</b>` : ''}<span class="zone">Zona ${run.zone + 1} · ${esc(zoneOf(run).name)}</span>
-  ${h ? `${merchant ? '' : `<span class="pill">💰 ${h.gold}</span>`}${escofinas(h)}${hpBar(h.hp, heroMaxHp(h))}` : '<span class="dim">Espectador</span>'}
-  ${ui.notice ? `<span class="bad">${esc(ui.notice)}</span>` : ''}${!ui.session!.t.connected() ? '<span class="bad">⚠ Conexión perdida: reconectando…</span>' : !ui.session!.hostPresent() ? '<span class="bad">Anfitrión desconectado</span>' : ''}<span class="grow"></span>${sysButtons()}</div>`;
+  // ART.GLOBAL.02: el identificador sólo hace falta para unirse a una partida en línea.
+  const place = `<div class="orn-group orn-place">${online ? `<b class="code-s" ${tip('<b>Código de la expedición</b><div class="sm">Compártelo para que otros jugadores se unan.</div>')}>${esc(run.code)}</b>` : ''}<span class="zone">Zona ${run.zone + 1} · ${esc(zoneOf(run).name)}</span></div>`;
+  const wealth = h ? `<div class="orn-group orn-wealth">${merchant ? '' : goldCount(h)}${escofinas(h)}</div>` : '';
+  const life = h ? `<div class="orn-group orn-life">${hpBar(h.hp, heroMaxHp(h))}</div>` : '<div class="orn-group orn-life"><span class="dim">Espectador</span></div>';
+  return `<div class="bar orn-band">${place}${ornamentalSeparator}${wealth}${wealth ? ornamentalSeparator : ''}${life}<span class="grow"></span><div class="orn-group orn-system">${sysButtons()}</div></div>${noticeStack()}`;
+}
+
+/** B08: avisos transitorios y de conexión fuera de la banda, con los mismos textos y condiciones. */
+function noticeStack(): string {
+  const s = ui.session!;
+  const items = [
+    ui.notice ? `<div class="orn-notice">${esc(ui.notice)}</div>` : '',
+    !s.t.connected() ? '<div class="orn-notice alert">Conexión perdida: reconectando…</div>' : !s.hostPresent() ? '<div class="orn-notice alert">Anfitrión desconectado</div>' : '',
+  ].join('');
+  return items ? `<div class="orn-notices" role="status" aria-live="polite">${items}</div>` : '';
 }
 
 /** Qué cambia si me pongo `it` en lugar de lo que llevo en esa ranura. */
@@ -149,17 +175,17 @@ function groupTab(run: RunState): string {
 export function sidePanel(run: RunState, selling = false): string {
   const h = mine(run);
   // Fase 2.0: sin equipamiento no hay pestaña de equipo (la ficha abre en hechizos)
-  const tabs = ([['equipo', '🎒 Equipo'], ['hechizos', '✨ Hechizos'], ['runas', '✧ Runas'], ['reliquias','Reliquias'], ['grupo', '👥 Grupo']] as Array<[typeof ui.tab, string]>).filter(([id]) => (id !== 'equipo' || !gearless(run))&&(id!=='reliquias'||h?.relicV===1));
+  const tabs = ([['equipo', `${gi('mochila')} Equipo`], ['hechizos', `${gi('grimorio')} Hechizos`], ['runas', `<img class="gi orn-gi" src="${ornamentalIconUrl('runas')}" alt=""> Runas`], ['reliquias','Reliquias'], ['grupo', `${gi('grupo')} Grupo`]] as Array<[typeof ui.tab, string]>).filter(([id]) => (id !== 'equipo' || !gearless(run))&&(id!=='reliquias'||h?.relicV===1));
   const tab = h ? (ui.tab === 'equipo' && gearless(run) ? 'hechizos' : ui.tab) : 'grupo';
   return `<aside class="side"><div class="tabs">${tabs.map(([id, name]) => `<button class="${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'}>${name}</button>`).join('')}<button class="sq sideclose" data-act="side" ${tip('Cerrar')}>✕</button></div>
   <div class="tabbody">${tab === 'grupo' || !h ? groupTab(run) : tab === 'hechizos' ? spellsTab(h) : tab === 'runas' ? runesTab(h, run.phase !== 'combat') : tab==='reliquias'?relicsTab(h,run):gearTab(run, h, selling)}</div></aside>`;
 }
 
-/** Iconos del borde derecho: abren el equipo, los hechizos o el grupo como panel por encima del juego. */
+/** Medallones del borde derecho: abren el equipo, los hechizos, las runas o el grupo por encima del juego. */
 export function sideRail(run: RunState): string {
   const h = mine(run);
-  const items = ([['equipo', '🎒', 'Equipo y mochila'], ['hechizos', '✨', 'Hechizos'], ['runas', '✧', 'Runas: espacios, sinergias y habilidades modificadas'], ['grupo', '👥', 'Grupo']] as Array<[typeof ui.tab, string, string]>).filter(([id]) => id !== 'equipo' || !gearless(run));
-  return `<nav class="siderail">${items.map(([id, icon, name]) => `<button class="sq ${ui.sideOpen && (h ? ui.tab : 'grupo') === id ? 'on' : ''}" data-act="sidetab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'} ${tip(`<b>${name}</b>`)} aria-label="${name}">${icon}</button>`).join('')}</nav>`;
+  const items = ([['equipo', pixelMedalIcon(iconUrl('mochila')), 'Equipo y mochila'], ['hechizos', pixelMedalIcon(iconUrl('grimorio')), 'Hechizos'], ['runas', ornamentalIcon('runas'), 'Runas: espacios, sinergias y habilidades modificadas'], ['grupo', pixelMedalIcon(iconUrl('grupo')), 'Grupo']] as Array<[typeof ui.tab, string, string]>).filter(([id]) => id !== 'equipo' || !gearless(run));
+  return `<nav class="siderail orn-rail">${items.map(([id, icon, name]) => medal(`data-act="sidetab" data-id="${id}" ${h || id === 'grupo' ? '' : 'disabled'} ${tip(`<b>${name}</b>`)} aria-label="${name}" aria-pressed="${ui.sideOpen && (h ? ui.tab : 'grupo') === id}"`, icon, ui.sideOpen && (h ? ui.tab : 'grupo') === id ? 'on' : '')).join('')}</nav>`;
 }
 
 /** Carta del piloto de recompensas tras el combate. */

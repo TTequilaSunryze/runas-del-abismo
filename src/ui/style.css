@@ -2510,7 +2510,7 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 /* Los PNJ del asentamiento (.npc) son botones invisibles sobre su sprite: no llevan marco de botón. */
 #app :is(button:not(.spellreward-button, .lootcard, .pick, .evcard, .fcard, .hsel-tile, .hero-tile, .bldg, .npc,
   :where(.combatmode :is(#info, #hud, .czoom, .crail, .cwin, .cturns) button),
-  .kpick, .kslot, .runestone, .cell, .sbtn), .btnlike, .portalcta, .wbuy) {
+  .kpick, .kslot, .runestone, .cell, .sbtn, .orn-medal), .btnlike, .portalcta, .wbuy) {
   --control-skin: var(--ui-button);
   border: 2px solid transparent;
   border-image: var(--control-skin) 6 fill / 6px stretch;

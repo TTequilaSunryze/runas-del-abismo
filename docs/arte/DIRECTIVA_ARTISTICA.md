@@ -6,6 +6,17 @@ Todo lo que el jugador ve en Runas del Abismo debe ser **pixel art de fantasía 
 
 HTML, CSS, SVG y Canvas son tecnologías permitidas si el resultado visible cumple la directiva. Conserva la semántica y las capacidades de interacción de los controles. Aplica ART.001 en todo el repositorio a cambios visuales futuros y a correcciones graduales autorizadas.
 
+## Dirección híbrida ART.GLOBAL.02 (decisión del director, 06/12/2026)
+
+**Prevalece sobre cualquier punto anterior de esta directiva que la contradiga.** Runas del Abismo usa dos familias gráficas complementarias:
+
+- **Interfaz ornamental de alta definición:** marcos, botones, paneles, medallones, barras, separadores, controles de navegación, cartelas, cámaras de recompensas, tooltips y desplegables. Su biblioteca común son A01–A16 (`public/ui/rewards-ornamental`) y B01–B10 (`public/ui/ornamental-global`, B09 descartado). Estos recursos **no se convierten a pixel art**. Se escalan de forma proporcional y suave, sin deformar remates ni esquinas: bandas y paneles con `border-image` y remates fijos, y ornamentos centrales superpuestos.
+- **Pixel art:** personajes, enemigos, escenarios existentes, iconos de hechizos, runas y reliquias, objetos y consumibles, y recursos de combate aprobados. Se muestran a escala entera con vecino más cercano, también dentro de marcos y medallones ornamentales.
+- **Tipografía:** Lora es la tipografía principal de las interfaces ornamentales: Medium (500) para títulos, nombres, cifras de la banda e interacción; Regular (400) para descripciones, instrucciones y tooltips. Se usa a través de `--font-story`, sin alias por pantalla. ART.001.T1 sigue rigiendo en las pantallas y HUD pixel que no se hayan migrado, como el combate de ART.UI.07. El logotipo original no cambia.
+- **ART.UI.02.1** se conserva para los componentes que todavía la necesitan. Ningún recurso histórico se elimina.
+- **Siguen prohibidos** la apariencia de aplicación web, los contenedores rectangulares innecesarios, los degradados CSS como sustituto de material y los emojis como iconos definitivos. La iluminación arcana se reserva a los estados. Cada pantalla se valida a 1280 × 720 y 1920 × 1080 con capturas reales.
+- La normativa desarrollada está en [ART.GLOBAL.02/NORMATIVA_ARTISTICA_GLOBAL.md](ART.GLOBAL.02/NORMATIVA_ARTISTICA_GLOBAL.md). Una pantalla ajena al mapa no se rediseña estructuralmente sin una propuesta visual previa aprobada por el director.
+
 ## Criterios de arte e interfaz
 
 - Usa siluetas y contornos definidos por píxeles, detalles en grupos de píxeles y rampas discretas de color para materiales, luz y efectos. La paleta base es `#15121C`, `#25202B`, `#795532`, `#D4A45E` y `#F0DFC0`. Usa colores adicionales de los recursos existentes cuando ayuden a comunicar una función y mantengan la coherencia del conjunto.

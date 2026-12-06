@@ -395,7 +395,7 @@ body:has(#app.combatmode) #tip { font: var(--type-body); font-variant-ligatures:
 #app.combatmode .timeline .tl { border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / 11px stretch; }
 #app.combatmode .timeline .tl.on { border-image: url('/ui/art-ui-02/retrato-seleccionado.png') 11 / 11px stretch; box-shadow: none; }
 #app.combatmode .cturns .hud-heading { border-image: var(--hud-inset-art) 11 / 11px stretch; }
-#app.combatmode :is(#info,#hud,.czoom,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn) {
+#app.combatmode :is(#info,#hud,.czoom,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn, .orn-medal) {
   --skin: var(--hud-button-art);
   border-image: var(--skin) 3 6 fill / 6px 12px repeat stretch;
   border-radius: 0; background: none; box-shadow: none; filter: none;

@@ -232,6 +232,8 @@ function render(events: GameEvent[]): void {
   // al descender desde la sala: fundido a negro (y vídeo de entrada, si lo hay)
   if (ui.screen === 'lobby' && want !== 'lobby' && run && !run.arena) descendFx();
   ui.screen = want;
+  // ART.GLOBAL.02: perfil de pantalla para los componentes compartidos (banda, reliquias, cartela).
+  ui.root.dataset.screen = want;
   const immersive=ui.root.classList.contains('narrative-mode');
   // La escena narrativa se reutiliza entre renderizados; retirar sólo la cámara anterior.
   if(immersive){ui.root.querySelector('.rs-modal')?.remove();for(const child of ui.root.children)if(child instanceof HTMLElement)child.inert=false;}
@@ -248,7 +250,7 @@ function render(events: GameEvent[]): void {
   if(ui.statsOpen&&run&&(!immersive||narrativeReward)){ui.root.insertAdjacentHTML('beforeend',statsModal(run));const stats=document.getElementById('statsmodal');if(stats&&ui.root.querySelector('.rs-modal'))for(const child of ui.root.children)if(child instanceof HTMLElement)child.inert=child!==stats;}
   if(run&&!immersive)mountRelicBar(run);
   document.getElementById('mapmodal')?.remove();
-  if (ui.mapOpen && run && !immersive && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
+  if (ui.mapOpen && run && !immersive && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal') && !ui.root.querySelector('.map-environment')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {
     const k = `${run.code}:${run.daily}:${run.zone}:${run.step}:${run.phase}`;
     if (k !== submitted) { submitted = k; void submitDaily({ day: run.daily, code: run.code, names: run.heroes.map((h) => h.name).join(', ').slice(0, 60), players: run.heroes.length, score: dailyScore(run), won: run.phase === 'won', zone: dailyZone(run) }); }
@@ -633,7 +635,7 @@ document.addEventListener('click', (e) => {
     case 'bars': ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); break;
     case 'side': ui.sideOpen = !ui.sideOpen; lastKey = ''; render([]); break;
     case 'sidetab': if (ui.sideOpen && ui.tab === id) ui.sideOpen = false; else { ui.tab = id as typeof ui.tab; ui.sideOpen = true; } lastKey = ''; render([]); break;
-    case 'map': if (s?.run && initialRunePending(s.run).length) break; ui.mapOpen = !ui.mapOpen; lastKey = ''; render([]); break;
+    case 'map': if (s?.run && initialRunePending(s.run).length) break; if (sceneMapActive()) break; ui.mapOpen = !ui.mapOpen; lastKey = ''; render([]); break;
     case 'stats': ui.statsOpen = !ui.statsOpen; lastKey = ''; render([]); break;
     case 'mod': ui.mods = ui.mods.includes(id) ? ui.mods.filter((x) => x !== id) : ui.mods.length < MAX_MODS && !modConflict(id, ui.mods) ? [...ui.mods, id] : ui.mods; publish(); render([]); break;
     case 'modsclear': ui.mods = []; publish(); render([]); break;
@@ -769,7 +771,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const s = ui.session;
-  if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && !initialRunePending(s.run).length && (e.key === 'm' || e.key === 'M' || (e.key === 'Escape' && ui.mapOpen))) { ui.mapOpen = e.key === 'Escape' ? false : !ui.mapOpen; lastKey = ''; render([]); return; }
+  if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && !initialRunePending(s.run).length && (e.key === 'm' || e.key === 'M' || (e.key === 'Escape' && ui.mapOpen)) && !(sceneMapActive() && !ui.mapOpen)) { ui.mapOpen = e.key === 'Escape' ? false : !ui.mapOpen; lastKey = ''; render([]); return; }
   if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && (e.key === 's' || e.key === 'S' || (e.key === 'Escape' && ui.statsOpen))) { ui.statsOpen = e.key === 'Escape' ? false : !ui.statsOpen; lastKey = ''; render([]); return; }
   if (ui.screen === 'combat' && (e.target as HTMLElement).tagName !== 'INPUT' && (e.key === 'i' || e.key === 'I') && ui.board) { ui.board.setIso(!ui.board.iso); lastKey = ''; render([]); return; }
   if (ui.screen === 'combat' && (e.target as HTMLElement).tagName !== 'INPUT' && (e.key === 'v' || e.key === 'V')) { ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); return; }
@@ -793,6 +795,11 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 'e' || e.key === 'E' || e.key === ' ') { e.preventDefault(); s.act({ a: 'end' }); }
   else if (e.key === 'Escape') ui.board?.select(null);
 });
+
+/** El escenario ambiental ya es el mapa: el tablero histórico no se superpone (ART.GLOBAL.02). */
+function sceneMapActive(): boolean {
+  return ui.screen === 'map' && !!ui.root.querySelector('.map-environment');
+}
 
 // ---------- ayuda flotante ----------
 const tipEl = document.createElement('div');

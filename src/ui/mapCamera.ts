@@ -8,6 +8,8 @@ const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(ma
 export class MapCamera {
   private center: MapPoint;
   private zoom = 1;
+  /** El jugador ya desplazó o amplió la cámara: no se le vuelve a encuadrar automáticamente. */
+  private touched = false;
   private minZoom = .1;
   private readonly maxZoom = 2;
   private frame = { x: 0, y: 0, width: 1, height: 1 };
@@ -36,12 +38,12 @@ export class MapCamera {
     viewport.addEventListener('wheel', this.wheel, { ...opts, passive: false });
     viewport.addEventListener('click', this.click, { ...opts, capture: true });
     viewport.addEventListener('keydown', this.key, opts);
-    this.resize = new ResizeObserver(() => {
-      const overview = Math.abs(this.zoom - this.minZoom) < .001;
-      this.measure(); if (overview) this.zoom = this.minZoom;
-      this.draw(false);
-    });
+    this.touched = !!previous && !recenter;
+    this.resize = new ResizeObserver(() => this.relayout());
     this.resize.observe(viewport);
+    // La interfaz fija (cartela, avisos, votos, controles) también cambia el espacio libre.
+    viewport.parentElement?.querySelectorAll('.map-fixed-top,.map-fixed-bottom').forEach((el) => this.resize.observe(el));
+    window.addEventListener('rda-hud-layout', () => this.relayout(), opts);
     this.disconnect = new MutationObserver(() => { if (!viewport.isConnected) this.dispose(); });
     this.disconnect.observe(document.getElementById('app') ?? document.body, { childList: true, subtree: true });
   }
@@ -54,12 +56,23 @@ export class MapCamera {
     const title=this.viewport.parentElement?.querySelector('.map-fixed-title')?.getBoundingClientRect();
     const controls=this.viewport.parentElement?.querySelector('.map-fixed-bottom')?.getBoundingClientRect();
     const left=20,right=78;
-    const top=Math.max(Math.min(105,h*.17),title?Math.min(h*.35,title.bottom-vr.top+12):0);
+    // ART.GLOBAL.02: la fila de reliquias flota sobre el escenario y también se reserva.
+    const relics=document.querySelector('#app > .relic-row')?.getBoundingClientRect();
+    const top=Math.max(Math.min(105,h*.17),title?Math.min(h*.42,title.bottom-vr.top+12):0,relics?relics.bottom-vr.top+8:0);
     const bottom=Math.max(86,controls?Math.min(h*.45,vr.bottom-controls.top+12):0);
     this.frame = { x: left, y: top, width: Math.max(1, w-left-right), height: Math.max(1, h-top-bottom) };
     this.minZoom = Math.min(1, this.frame.width / (this.bounds.right-this.bounds.left+120), this.frame.height / (this.bounds.bottom-this.bounds.top+120));
   }
 
+  /** Recalcula el espacio libre; si el jugador aún no ha movido la cámara, vuelve a encuadrar las salas accesibles. */
+  private relayout() {
+    if (!this.viewport.isConnected) return;
+    const overview = Math.abs(this.zoom - this.minZoom) < .001;
+    this.measure();
+    if (!this.touched && !overview) { this.center = { ...this.target }; this.zoom = this.detailZoom(); }
+    else if (overview) this.zoom = this.minZoom;
+    this.draw(false);
+  }
   private detailZoom() { return clamp(Math.min(.72, this.frame.width / 1720, this.frame.height / this.detailSpan), this.minZoom, this.maxZoom); }
   private midpoint(): MapPoint { return {x:(this.bounds.left+this.bounds.right)/2, y:(this.bounds.top+this.bounds.bottom)/2}; }
   private screenCenter(): MapPoint { return {x:this.frame.x+this.frame.width/2,y:this.frame.y+this.frame.height/2}; }
@@ -79,9 +92,9 @@ export class MapCamera {
   }
 
   recenter(resetZoom = true) { this.center={...this.target}; this.zoom=resetZoom||this.zoom<=this.minZoom+.001?this.detailZoom():Math.min(this.zoom,this.detailZoom());this.draw(true); }
-  overview() { this.center=this.midpoint();this.zoom=this.minZoom;this.draw(true); }
+  overview() { this.touched=true;this.center=this.midpoint();this.zoom=this.minZoom;this.draw(true); }
   zoomBy(factor: number, at = this.screenCenter()) {
-    const next=clamp(this.zoom*factor,this.minZoom,this.maxZoom);const c=this.screenCenter();
+    this.touched=true;const next=clamp(this.zoom*factor,this.minZoom,this.maxZoom);const c=this.screenCenter();
     const anchor={x:this.center.x+(at.x-c.x)/this.zoom,y:this.center.y+(at.y-c.y)/this.zoom};
     this.center={x:anchor.x-(at.x-c.x)/next,y:anchor.y-(at.y-c.y)/next};this.zoom=next;this.draw(false);
   }
@@ -95,7 +108,7 @@ export class MapCamera {
     if(e.buttons===0&&e.pointerType==='mouse'){this.up(e);return;}
     const dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(!p.dragged&&Math.hypot(dx,dy)<6)return;
-    if(!p.dragged){p.dragged=true;this.viewport.setPointerCapture(e.pointerId);this.viewport.classList.add('is-dragging');}
+    if(!p.dragged){p.dragged=true;this.touched=true;this.viewport.setPointerCapture(e.pointerId);this.viewport.classList.add('is-dragging');}
     this.center={x:p.start.x-dx/this.zoom,y:p.start.y-dy/this.zoom};this.draw(false);e.preventDefault();
   };
   private up = (e:PointerEvent) => {
@@ -112,7 +125,7 @@ export class MapCamera {
   private key = (e:KeyboardEvent) => {
     if(e.target!==this.viewport)return;
     const delta:Record<string,MapPoint>={ArrowLeft:{x:-90,y:0},ArrowRight:{x:90,y:0},ArrowUp:{x:0,y:-90},ArrowDown:{x:0,y:90}};
-    if(delta[e.key]){const p=delta[e.key]!;this.center={x:this.center.x+p.x/this.zoom,y:this.center.y+p.y/this.zoom};this.draw(false);e.preventDefault();}
+    if(delta[e.key]){const p=delta[e.key]!;this.touched=true;this.center={x:this.center.x+p.x/this.zoom,y:this.center.y+p.y/this.zoom};this.draw(false);e.preventDefault();}
     else if(e.key==='+'||e.key==='='){this.zoomBy(1.2);e.preventDefault();}
     else if(e.key==='-'){this.zoomBy(1/1.2);e.preventDefault();}
     else if(e.key==='Home'){this.recenter();e.preventDefault();}

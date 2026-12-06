@@ -1,5 +1,7 @@
 # ART.GLOBAL.01 · Normativa artística global (dirección híbrida)
 
+> **Superada por [ART.GLOBAL.02](../ART.GLOBAL.02/NORMATIVA_ARTISTICA_GLOBAL.md)** (06/12/2026): el director resolvió D1–D5 y la dirección híbrida se incorporó a ART.001. Este documento se conserva como antecedente.
+
 **Estado: propuesta documental pendiente de aprobación de Rodrigo.** Esta normativa no modifica [ART.001](../DIRECTIVA_ARTISTICA.md), [ART.UI.CARD.001](../ART_UI_CARD_001.md) ni la skill `rda-pixelorama-art`. Hoy ART.001 exige que todo lo visible sea pixel art y admite la estética ornamental sólo como excepción, perfil por perfil (ART.REL.05.3–05.5, ART.RUN.01, ART.RUN.02 / ART.SPELL.01–02 / ART.REW.01–02). Mientras Rodrigo no apruebe incorporar esta normativa a ART.001, cada nueva interfaz ornamental necesita su propia autorización, como hasta ahora.
 
 Referencia visual aprobada: las cámaras de reliquias (A11), runas (A13) y hechizos (A14), con la biblioteca A01–A16 ([galería](galeria/01-ornamental.png)).

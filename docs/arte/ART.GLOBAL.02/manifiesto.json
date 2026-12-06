@@ -1,0 +1,987 @@
+{
+ "fase": "ART.GLOBAL.02",
+ "maestros": [
+  {
+   "id": "B01",
+   "name": "banda-superior",
+   "function": "Banda superior ornamental (barra de expedición)",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B01-banda-superior-original.jpg",
+   "sourceSha256": "85239d7326ebbc4dd7dea394d3803a59376d84d8fbbb7412846c0d9ddedbcf18",
+   "sourceSize": [
+    2928,
+    352
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B01-banda-superior.png",
+   "masterSize": [
+    2928,
+    352
+   ],
+   "masterSha256": "837fae4e123199716226a161034869d8c95932b73cccdd2c5edc3f35ed902f47",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B01.pxo",
+   "pxoSha256": "d00032a3e65b5c60f673bd17a0ddf18714e055ab4ff1bb799366ac6b0f87a099",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B02a",
+   "name": "medallon-normal",
+   "function": "Medallón de acción: estado normal",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B02a-medallon-normal-original.jpg",
+   "sourceSha256": "026162549193459861c7f9cc4901e7ad3c98839180a59834de7f18d6a0e1f2b7",
+   "sourceSize": [
+    2048,
+    2048
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B02a-medallon-normal.png",
+   "masterSize": [
+    2048,
+    2048
+   ],
+   "masterSha256": "80a21a11fcf9a0689be46a42f7135d27d37e367b63f8d9955deb7629adb9ab57",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B02a.pxo",
+   "pxoSha256": "72d5162b5c8043ab00752d2a2cf8301155fd765f35b484d9aaf3a6a3a34ed88d",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B02b",
+   "name": "medallon-hover",
+   "function": "Medallón de acción: estado hover / foco",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B02b-medallon-hover-original.jpg",
+   "sourceSha256": "4c1f345522e42b7bf9b873c910c289ed7f83a9a2833be98c95eed00469cfc09e",
+   "sourceSize": [
+    2048,
+    2048
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B02b-medallon-hover.png",
+   "masterSize": [
+    2048,
+    2048
+   ],
+   "masterSha256": "3cedc54296e256f71f023f0a08c079751889bfe9e253ef3c2cd8b48d68179f48",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B02b.pxo",
+   "pxoSha256": "7642a026138b39ccc48a9ba7620014b1d0e61fa8a65e43d68344ce2964d4e5d5",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B02c",
+   "name": "medallon-seleccionado",
+   "function": "Medallón de acción: estado seleccionado / activo",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B02c-medallon-seleccionado-original.jpg",
+   "sourceSha256": "ee61e5c1e53e45634c3f8b242045426b873d5a9ade2f9fdbc1fe7ff06785019a",
+   "sourceSize": [
+    2048,
+    2048
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B02c-medallon-seleccionado.png",
+   "masterSize": [
+    2048,
+    2048
+   ],
+   "masterSha256": "bc7010aeeafc5c1bf8fbc88af6064031b071dae043cbf7636120f7b0099f7699",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B02c.pxo",
+   "pxoSha256": "b7a71fa72c9bac8166e539e72d7fcf382c591c93366bc66a2889114d04fe6f81",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B04a",
+   "name": "vida-marco",
+   "function": "Marco de la barra de vida y escudo",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B04a-vida-marco-original.jpg",
+   "sourceSha256": "1b40e42679992c97fad21db9bfbdbb92d9478f6319acbb1ec2a576535adb9651",
+   "sourceSize": [
+    2928,
+    352
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B04a-vida-marco.png",
+   "masterSize": [
+    2928,
+    352
+   ],
+   "masterSha256": "1b78094e72e51375d9469dd9175ef2eb1dfd6dbef8979da6dd4bb2186bea2cfa",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B04a.pxo",
+   "pxoSha256": "0a99842e0e109b34d6c0ce7ba53ef60787678f125b197ab8574795516e9b8800",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B04b",
+   "name": "vida-relleno",
+   "function": "Relleno de vida actual (carmesí)",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B04b-vida-relleno-original.jpg",
+   "sourceSha256": "85711e78d4aee6047106f67eb268723cd44c8a18af338b7cd2b690509ee5cfdc",
+   "sourceSize": [
+    5856,
+    704
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B04b-vida-relleno.png",
+   "masterSize": [
+    5856,
+    704
+   ],
+   "masterSha256": "3967658651a55fdf7fe80803a95f735943a8fa1f82a18dafd86cea1078d23a1d",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B04b.pxo",
+   "pxoSha256": "c94d7fd75c76b3260ec690dcb6f07133748b35e425ee76d3237bab66de32ada0",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    255,
+    255
+   ]
+  },
+  {
+   "id": "B04c",
+   "name": "escudo-relleno",
+   "function": "Relleno de escudo (azul)",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B04c-escudo-relleno-original.jpg",
+   "sourceSha256": "6e2d8e0a97e38d5209e666f8462591a3ea1a26d17ebe507297897f6f30ff769d",
+   "sourceSize": [
+    2928,
+    352
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B04c-escudo-relleno.png",
+   "masterSize": [
+    2928,
+    352
+   ],
+   "masterSha256": "d4cb071f1246937531114bfb257ee9d0f9904bca62a1f17c1e1296ad838ddd78",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B04c.pxo",
+   "pxoSha256": "c3fc0666899402ea6aac0cf51b643042159fb6a5f3a4a4e1ac304bb6952df445",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    255,
+    255
+   ]
+  },
+  {
+   "id": "B05a",
+   "name": "volumen-pista",
+   "function": "Pista del control de volumen",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B05a-volumen-pista-original.jpg",
+   "sourceSha256": "c80b3c73dbb11a726e32d2b49019b141ce7a990ac7568526cd64d41da88eea2f",
+   "sourceSize": [
+    2928,
+    352
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B05a-volumen-pista.png",
+   "masterSize": [
+    2894,
+    184
+   ],
+   "masterSha256": "ea1abd7057243dad53664d77b4727af503cd4a49cb60eb302e02ee44c7684338",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B05a.pxo",
+   "pxoSha256": "2c04fe174ed4b91b62da49678f008192cc18508958fd659ddc53fc0167b262da",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B05b",
+   "name": "volumen-tirador",
+   "function": "Tirador del control de volumen",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B05b-volumen-tirador-original.jpg",
+   "sourceSha256": "622c4c40e14d1d0f18a3e83145d725fa84f24297420105f8558b92cbed60a97b",
+   "sourceSize": [
+    848,
+    1264
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B05b-volumen-tirador.png",
+   "masterSize": [
+    843,
+    1259
+   ],
+   "masterSha256": "cdb8aac184010ab748327c2d099b2bd6f15da9f55f7e9eb9f5b901478fc67595",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B05b.pxo",
+   "pxoSha256": "75bb6220210f00023e1eecff9402f3e8fd29c81935d90e57265b9a9ce15752b3",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B06",
+   "name": "panel-consulta",
+   "function": "Panel de consulta de nueve cortes (tooltips y desplegables)",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B06-panel-consulta-original.jpg",
+   "sourceSha256": "2804bd1cf0a41c34c01f6ac0f999bcdf4d05e853b311ef0749af5078a82c26bc",
+   "sourceSize": [
+    1264,
+    848
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B06-panel-consulta.png",
+   "masterSize": [
+    1264,
+    848
+   ],
+   "masterSha256": "b5ecd654e99a70dc7e2f07fc679ea006806efb84e3a22ae6f73b7559ad7c3f2d",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B06.pxo",
+   "pxoSha256": "d16e00b611c91d3cb5214d3f7da4f3d67fdf649114d615ab2dd7ff7fe008e73e",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B07",
+   "name": "iconos-navegacion",
+   "function": "Lámina de iconos ornamentales de navegación",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-iconos-navegacion.png",
+   "masterSize": [
+    1376,
+    768
+   ],
+   "masterSha256": "333a7d119fd5e1d8b5b7f75463bc9d81155ca5d046b38f98dd579f3c6338c03b",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07.pxo",
+   "pxoSha256": "c440aaf89555c6c6292d69afd615370bd347aad55627529a5276c8df99df20f3",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    255,
+    255
+   ]
+  },
+  {
+   "id": "B07-sonido",
+   "name": "icono-sonido",
+   "function": "Icono de navegación: sonido",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-sonido.png",
+   "masterSize": [
+    301,
+    301
+   ],
+   "masterSha256": "93e50313b15cbedd3ce6af8b77630f15e9cd4008a0f1fe94b9745f790ec2aecf",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07-sonido.pxo",
+   "pxoSha256": "258c7ba790a9dd6e5e19822e6eb01348ebd4f115e86a7550c8d14bf4095c4c6b",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B07-silencio",
+   "name": "icono-silencio",
+   "function": "Icono de navegación: silencio",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-silencio.png",
+   "masterSize": [
+    301,
+    301
+   ],
+   "masterSha256": "29cf98647c1b16f83bc77204dc65a6f41cae0dcd770c05dfe763f9b2068acb3d",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07-silencio.pxo",
+   "pxoSha256": "e063f47a3970c4603cc375e0d28e46f100938bab26ba269fe88918e224cd42c1",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B07-acercar",
+   "name": "icono-acercar",
+   "function": "Icono de navegación: acercar",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-acercar.png",
+   "masterSize": [
+    306,
+    306
+   ],
+   "masterSha256": "c7cd9484254624d663ceac8e23ebca65e5ef4c93be2266188751ab8d005a5a66",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07-acercar.pxo",
+   "pxoSha256": "9ecf1e467ac356dd00f4105dc7ec5323127b17f196e14edcef74bc24219278b0",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B07-alejar",
+   "name": "icono-alejar",
+   "function": "Icono de navegación: alejar",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-alejar.png",
+   "masterSize": [
+    307,
+    307
+   ],
+   "masterSha256": "ada837f6a1ed34e6269039fbc0670c25c63fdce0ba1c111e67f002a59fb0f88f",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07-alejar.pxo",
+   "pxoSha256": "940633939c7947a3bb500f4c386acc7152dff365ee6b049bba98cdb6e068251a",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B07-centrar",
+   "name": "icono-centrar",
+   "function": "Icono de navegación: centrar",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-centrar.png",
+   "masterSize": [
+    318,
+    318
+   ],
+   "masterSha256": "4b6a3233cab66fc53b0859bd4fbf4485f0dd762114da5ec6a50274589ac40e3d",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07-centrar.pxo",
+   "pxoSha256": "c550d9433efd53f6618121105c23a5ce3ab3efcd74372d01a56aaa7d6df389e4",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B07-recorrido",
+   "name": "icono-recorrido",
+   "function": "Icono de navegación: recorrido",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-recorrido.png",
+   "masterSize": [
+    302,
+    302
+   ],
+   "masterSha256": "dd03924ab027dc3413b8e2168283307c03cee6918a075a0c0c96ad41a57fbb7d",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07-recorrido.pxo",
+   "pxoSha256": "65b2e7a315460282e7f010ff77d9bf70e368bc07a161d5e72ec6a18ce95d23a3",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B07-ayuda",
+   "name": "icono-ayuda",
+   "function": "Icono de navegación: ayuda",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-ayuda.png",
+   "masterSize": [
+    315,
+    315
+   ],
+   "masterSha256": "e705a38b3e93f46f52576ee8b81982d3d9ff3f9b2a5449f806efa685423bc9b9",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07-ayuda.pxo",
+   "pxoSha256": "4c2c4ff4d7e8299a1a38ac3570c113d263650edc9a441cb883136135d45ae9e5",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B07-runas",
+   "name": "icono-runas",
+   "function": "Icono de navegación: runas",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B07-iconos-navegacion-original.jpg",
+   "sourceSha256": "50dd064b0e73f852feb205a03bcb43abb8c8a8afe56af35a13c8fbb25c8df626",
+   "sourceSize": [
+    1376,
+    768
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B07-runas.png",
+   "masterSize": [
+    359,
+    359
+   ],
+   "masterSha256": "f16e118550d013d5a67e5cc1bfaf3c8e485f0d09df540d4dcb45c8a7abbace59",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B07-runas.pxo",
+   "pxoSha256": "0de2b1ffcf619bddaf98ad38e488601927a2cc8687543b87dc17b0f360cc76e3",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B08",
+   "name": "cartela-aviso",
+   "function": "Cartela de avisos y alertas",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B08-cartela-aviso-original.jpg",
+   "sourceSha256": "2f5f33c600ec3dcdcd01a08c92f2fea01281534d9f118446e9b0d9f0516510d1",
+   "sourceSize": [
+    2928,
+    352
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B08-cartela-aviso.png",
+   "masterSize": [
+    2928,
+    352
+   ],
+   "masterSha256": "b79bbdf3c03f8ab04d68291de6cdb2ed2ea73f4f4a7a1ec4dd48fab9fae8cd88",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B08.pxo",
+   "pxoSha256": "019001f0527a38f9b7a9bd51adf99b8e2cadb5096756417df661de21c825fc11",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "id": "B10",
+   "name": "separador-vertical",
+   "function": "Separador vertical entre grupos de la banda",
+   "original": "docs/arte/ART.GLOBAL.02/originales/B10-separador-vertical-original.jpg",
+   "sourceSha256": "cf7dfef16ba89ad140a614430faf7fa4a3f9a663787cdd991105952f93e9c193",
+   "sourceSize": [
+    512,
+    2064
+   ],
+   "master": "docs/arte/ART.GLOBAL.02/maestros/B10-separador-vertical.png",
+   "masterSize": [
+    196,
+    2064
+   ],
+   "masterSha256": "fbf00b97bd1cbbacb56394a0e4416b059889c7688a5861f9c3e97fc9e5806c88",
+   "pxo": "docs/arte/ART.GLOBAL.02/maestros/B10.pxo",
+   "pxoSha256": "3697e5e26332f477937d3ada2b292d9981905af379c812119d603bfc97f18f83",
+   "pxoVersion": 8,
+   "pxoLayers": [
+    "Original adaptado",
+    "Retoque"
+   ],
+   "pxoRoundTripMaxDelta": 0,
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  }
+ ],
+ "ejecucion": [
+  {
+   "file": "public/ui/ornamental-global/banda.png",
+   "size": [
+    480,
+    144
+   ],
+   "source": "B01",
+   "use": "topBar: banda ornamental compuesta (border-image)",
+   "bytes": 104501,
+   "sha256": "41fae4b1e5f5f6ab69baa255fdf2ae75b664460405eafc64c9909f1e6bb14b1b",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/banda-centro.png",
+   "size": [
+    104,
+    144
+   ],
+   "source": "B01",
+   "use": "ornamento central superpuesto",
+   "bytes": 12756,
+   "sha256": "e455a821913a5de830aae5a5b676c0f95da221d162bf376a560f4a83f7ecfa92",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/medallon-normal.png",
+   "size": [
+    192,
+    192
+   ],
+   "source": "B02a",
+   "use": "sysButtons, sideRail, controles de cámara, silencio (anillo normalizado 160/192)",
+   "bytes": 39039,
+   "sha256": "84a2a69055d4d055bc3fffa384b51936eb2ae5b110355429d45210966b245521",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/medallon-hover.png",
+   "size": [
+    192,
+    192
+   ],
+   "source": "B02b",
+   "use": "sysButtons, sideRail, controles de cámara, silencio (anillo normalizado 160/192)",
+   "bytes": 41846,
+   "sha256": "fbdf4666f87017632b6caf6fb210eba11076b5ff1856108d5afb17674388cb9f",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/medallon-seleccionado.png",
+   "size": [
+    192,
+    192
+   ],
+   "source": "B02c",
+   "use": "sysButtons, sideRail, controles de cámara, silencio (anillo normalizado 160/192)",
+   "bytes": 40457,
+   "sha256": "00ed67e578b9141a261d270fdd8aad4b15f0c3d270de80d0ab5ae0da8f102d6c",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/vida-marco.png",
+   "size": [
+    281,
+    96
+   ],
+   "source": "B04a",
+   "use": "hpBar: marco independiente del relleno (border-image)",
+   "bytes": 47244,
+   "sha256": "5ed9e43bb71cb0b4a80aec8e2caa23fca30c801f855f9b0b9fe2cc3e8930584a",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/vida-marco-centro.png",
+   "size": [
+    69,
+    96
+   ],
+   "source": "B04a",
+   "use": "ornamento central superpuesto",
+   "bytes": 6638,
+   "sha256": "c5d9e9d74b221a865e16c6e526efb115b800a5b528d8e95a3962732d5ccd3560",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/vida-relleno.png",
+   "size": [
+    399,
+    48
+   ],
+   "source": "B04b",
+   "use": "hpBar: relleno recortado por ancho, repetición horizontal",
+   "bytes": 25450,
+   "sha256": "4ba76ea2a868ca7dab830eb7117d8d1728841135fb66d6417f20afc088f3184a",
+   "alphaExtrema": [
+    255,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/escudo-relleno.png",
+   "size": [
+    399,
+    48
+   ],
+   "source": "B04c",
+   "use": "hpBar: relleno recortado por ancho, repetición horizontal",
+   "bytes": 35520,
+   "sha256": "07e6312d4e5be4bd25ba3cd8cafa0a3120cf846628b44c7690416e00d4f2f686",
+   "alphaExtrema": [
+    255,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/volumen-pista.png",
+   "size": [
+    167,
+    48
+   ],
+   "source": "B05a",
+   "use": "frontVolume: pista del deslizador (border-image)",
+   "bytes": 14827,
+   "sha256": "620ade5e4a71ac899a3d6f6330c11e1bca8fe201bd2e3a655af37ada367d31ed",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/volumen-tirador.png",
+   "size": [
+    64,
+    96
+   ],
+   "source": "B05b",
+   "use": "frontVolume: tirador del deslizador",
+   "bytes": 11329,
+   "sha256": "375625c896aa2a6e42c3af24da678dd97992464d295d94b9c4b39159ef8edef9",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/panel-consulta.png",
+   "size": [
+    632,
+    424
+   ],
+   "source": "B06",
+   "use": "tooltips y desplegables: border-image de nueve cortes",
+   "bytes": 290790,
+   "sha256": "755d0f6418ab9551b819e5385666f3429015fe6fc19285f66e61fc21beef3b1b",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/icono-sonido.png",
+   "size": [
+    128,
+    128
+   ],
+   "source": "B07-sonido",
+   "use": "icono ornamental dentro de medallón B02",
+   "bytes": 22926,
+   "sha256": "7259b74e0276fda1bd5d3de5418da1e4ce93d453e9a4b861779233342b282052",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/icono-silencio.png",
+   "size": [
+    128,
+    128
+   ],
+   "source": "B07-silencio",
+   "use": "icono ornamental dentro de medallón B02",
+   "bytes": 28994,
+   "sha256": "525f39b18d23465e562be7734f81ee833f36e658df53ec63889f32a4f340ca7c",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/icono-acercar.png",
+   "size": [
+    128,
+    128
+   ],
+   "source": "B07-acercar",
+   "use": "icono ornamental dentro de medallón B02",
+   "bytes": 22950,
+   "sha256": "e09ebf176a1550bdd1f3b093d982947fbcb55c72258393a6ed3c90a8c8ea6202",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/icono-alejar.png",
+   "size": [
+    128,
+    128
+   ],
+   "source": "B07-alejar",
+   "use": "icono ornamental dentro de medallón B02",
+   "bytes": 22462,
+   "sha256": "5aeb4598f2ed312863425f92fb65055de40abedcd90733c2ec1eac583ec5039f",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/icono-centrar.png",
+   "size": [
+    128,
+    128
+   ],
+   "source": "B07-centrar",
+   "use": "icono ornamental dentro de medallón B02",
+   "bytes": 19110,
+   "sha256": "181e71b5780794602ec91f957d0e1061ea42ccd6171e13af7260e37da46b924c",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/icono-recorrido.png",
+   "size": [
+    128,
+    128
+   ],
+   "source": "B07-recorrido",
+   "use": "icono ornamental dentro de medallón B02",
+   "bytes": 23671,
+   "sha256": "28745e1a976b93e5ad0d78569de9fb9698504e36781c121ae377771ea1c23d70",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/icono-ayuda.png",
+   "size": [
+    128,
+    128
+   ],
+   "source": "B07-ayuda",
+   "use": "icono ornamental dentro de medallón B02",
+   "bytes": 20137,
+   "sha256": "92a210131ca3b7743995f8b9fed54fe26f9adc5a7dbfa9d32453f0fcd7229c6b",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/icono-runas.png",
+   "size": [
+    128,
+    128
+   ],
+   "source": "B07-runas",
+   "use": "icono ornamental dentro de medallón B02",
+   "bytes": 23721,
+   "sha256": "1aaec9f7a8fc29079dbd95ec06005840bb7e72caa7bb9d06383dfe0d9c40cfbc",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/aviso.png",
+   "size": [
+    481,
+    128
+   ],
+   "source": "B08",
+   "use": "cartela de avisos y alertas (border-image)",
+   "bytes": 101903,
+   "sha256": "9d8d856089cd6393f90114bb94813a6818952b6da512cd86cfcd2c402c6448ba",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/aviso-centro.png",
+   "size": [
+    92,
+    128
+   ],
+   "source": "B08",
+   "use": "ornamento central superpuesto",
+   "bytes": 10865,
+   "sha256": "c9aaa24d234ebbc1aa68af1351537170fb96a04b66994b3a0c5ba7a3aa88867d",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "public/ui/ornamental-global/separador-vertical.png",
+   "size": [
+    27,
+    288
+   ],
+   "source": "B10",
+   "use": "topBar: separador entre grupos",
+   "bytes": 8604,
+   "sha256": "2c5833c13feb949b0ed9cf6bc1dc3d084ea1ea4434b9a3f93253c7f5e42cacfe",
+   "alphaExtrema": [
+    0,
+    255
+   ]
+  }
+ ],
+ "cortes": {
+  "banda": {
+   "height": 144,
+   "left": 227,
+   "tile": 26,
+   "right": 227
+  },
+  "vida-marco": {
+   "height": 96,
+   "left": 132,
+   "tile": 17,
+   "right": 132
+  },
+  "volumen-pista": {
+   "height": 48,
+   "left": 75,
+   "tile": 17,
+   "right": 75
+  },
+  "aviso": {
+   "height": 128,
+   "left": 229,
+   "tile": 23,
+   "right": 229
+  }
+ }
+}

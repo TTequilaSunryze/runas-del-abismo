@@ -31,6 +31,8 @@ Como pauta inicial de dibujo (adaptable al tamaño): planifica 3–5 valores dis
 
 ## Contraejemplo explícito: ART.UI.06.1, iconos del mapa
 
+> **Actualización ART.GLOBAL.01/02:** los PNG publicados `public/icons/mapa_<id>.png` son hoy la revisión v2 aprobada por el director (ART.UI.06.2, 03/12/2026). Lo que sigue describe el borrador histórico ART.UI.06.1 (sus PXO en `docs/arte/ART.UI.06.1/`), que continúa siendo el contraejemplo de calidad.
+
 El director considera que **hay que rehacer los iconos del mapa**. No son un estándar aprobado y no se reutilizarán como referencia artística. Se conservan hasta que una tarea específica autorice sustituirlos. Inspecciona `docs/arte/ART.UI.06.1/LEEME.md`, `docs/arte/ART.UI.06.1/producir.py`, `docs/evidencia/ART.UI.06.1/historico-1280.png` y `historico-1920.png` (capturas reales según documentación). Sus 13 PNG `public/icons/mapa_<id>.png` y PXO `docs/arte/ART.UI.06.1/mapa_<id>.pxo` son 32×32. El PXO de `mapa_shop` comprobado tiene capas Silueta, Material, Luz y versión 8. El proceso de exportación correcto no evita los siguientes problemas observables:
 
 - `mapa_shop.png`: bolsa con masa marrón plana, medallón circular amarillo, nudo y reflejo lineal; usa solo cuatro colores opacos (`#795532`, `#D4A45E`, `#15121C`, `#F0DFC0`). No se distinguen pliegues de cuero ni volumen del saco. En captura de 1920 el motivo es reconocible pero parece un pictograma plano.
@@ -54,3 +56,7 @@ Puntúa 0 = deficiente/ausente, 1 = parcial/necesita corrección, 2 = sólido y 
 | Integridad técnica | PXO genuino editable y PNG exportado cotejado; tamaño, anclaje, alpha, corte/repetición cuando apliquen, procedencia y licencia verificados. |
 
 Si una captura de evaluación es un montaje, identificarlo; la validación real en el juego sigue pendiente hasta poder realizarla. Ninguna puntuación permite integrar sin aprobación explícita.
+
+## Biblioteca ornamental global (ART.GLOBAL.02)
+
+Los originales B01–B08 y B10 del director (`docs/arte/ART.GLOBAL.02/originales`) y sus recursos de ejecución en `public/ui/ornamental-global` son la referencia para banda superior, medallones, vida y escudo, volumen, paneles de consulta, avisos y separadores. Son de alta definición y no se convierten a pixel art. Su adaptación es sólo técnica: desmatizado, recorte, troceado en remates y tramo, y normalización de geometría de estados. Véanse `docs/arte/ART.GLOBAL.02/LEEME.md` y `tools/arte/preparar-art-global-02.py`.

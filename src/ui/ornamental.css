@@ -1,0 +1,412 @@
+/* ART.GLOBAL.02 — familia ornamental de alta definición (originales B01–B10 del director).
+   Una sola biblioteca para todas las pantallas. Los cortes de border-image proceden de
+   docs/arte/ART.GLOBAL.02/manifiesto.json («cortes»): los remates nunca se estiran,
+   sólo se repite el tramo liso; los ornamentos centrales se superponen sin deformarse.
+   Los iconos pixel art siguen a escala entera y nítida (R1); los ornamentales se escalan suave. */
+
+:root {
+  --band-h: clamp(52px, 3.75vw, 72px);           /* 52 px a 1280 × 720, 72 px a 1920 × 1080 */
+  --medal: clamp(48px, 3.4vw, 64px);
+  --rail-medal: clamp(56px, 3.9vw, 72px);
+  --relic-cell: 40px;                             /* icono de 32 px (½ escala entera) */
+  --hp-h: clamp(26px, 1.9vw, 36px);
+  --vol-h: clamp(16px, 1.15vw, 22px);
+  --orn-text: #f0dfc0;
+  --orn-gold: #e6c691;
+  --orn-shadow: 0 1px 0 #0b080f, 0 0 4px #0b080f;
+}
+@media (min-width: 1700px) and (min-height: 1000px) {
+  :root { --relic-cell: 72px; }                   /* icono de 64 px (escala 1) */
+}
+
+/* ---------- B01 · banda superior ---------- */
+#app > .bar.orn-band {
+  position: relative;
+  z-index: 7;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--band-h);
+  min-height: var(--band-h);
+  margin: 0;
+  padding: 0 calc(var(--band-h) * 1.14);
+  gap: clamp(8px, .8vw, 14px);
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  border-image: url('/ui/ornamental-global/banda.png') 0 227 0 227 fill / 0 calc(var(--band-h) * 1.576) round;
+  background: transparent;
+  box-shadow: 0 6px 12px rgba(5, 3, 8, .45);
+  font: 500 15px/1.2 var(--font-story);
+  color: var(--orn-text);
+  text-shadow: var(--orn-shadow);
+}
+#app > .bar.orn-band::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 104 / 144;
+  transform: translateX(-50%);
+  background: url('/ui/ornamental-global/banda-centro.png') center / contain no-repeat;
+  pointer-events: none;
+}
+#app > .bar.orn-band > .grow { flex: 1 1 0; min-width: 0; }
+.orn-group { display: flex; align-items: center; gap: clamp(6px, .6vw, 10px); min-width: 0; flex: none; }
+.orn-group.orn-place { flex: 0 1 auto; }
+#app > .bar.orn-band .zone {
+  font: 500 clamp(15px, 1.05vw, 19px)/1.2 var(--font-story);
+  color: var(--orn-gold);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#app > .bar.orn-band .code-s {
+  font: 500 13px/1 var(--font-story);
+  color: #cdbfa8;
+  letter-spacing: .04em;
+}
+#app > .bar.orn-band .dim { font: 400 14px var(--font-story); color: #cdbfa8; }
+/* El nombre de zona vive en la cartela del mapa: una sola aparición por pantalla. */
+#app[data-screen='map'] > .bar.orn-band .orn-place .zone { display: none; }
+#app[data-screen='map'] > .bar.orn-band .orn-place:not(:has(.code-s)) + .orn-sep { display: none; }
+
+/* B10 · separador vertical discreto entre grupos */
+.orn-sep {
+  flex: none;
+  display: block;
+  width: calc(var(--band-h) * .2);
+  height: calc(var(--band-h) * .74);
+  background: url('/ui/ornamental-global/separador-vertical.png') center / contain no-repeat;
+  opacity: .9;
+}
+
+/* Contadores sin caja: icono pixel aprobado a escala entera + cifra en Lora. */
+.orn-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 clamp(15px, 1.05vw, 19px)/1 var(--font-story);
+  color: var(--orn-text);
+  white-space: nowrap;
+}
+.orn-count img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+
+/* ---------- B02 · medallones de acción ---------- */
+#app .orn-medal.orn-medal,
+.orn-medal.orn-medal {
+  --m: var(--medal);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--m);
+  height: var(--m);
+  min-width: var(--m);
+  min-height: var(--m);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  border-image: none;
+  background: url('/ui/ornamental-global/medallon-normal.png') center / 100% 100% no-repeat;
+  box-shadow: none;
+  clip-path: none;
+  filter: none;
+  transform: none;
+  transition: none;
+  color: var(--orn-text);
+  image-rendering: auto;
+  cursor: pointer;
+  outline: none;
+}
+#app .orn-medal.orn-medal:is(:hover, :focus-visible):not(:disabled) {
+  background-image: url('/ui/ornamental-global/medallon-hover.png');
+}
+#app .orn-medal.orn-medal.on {
+  background-image: url('/ui/ornamental-global/medallon-seleccionado.png');
+}
+/* Pulsado y deshabilitado: derivados técnicos del estado normal (no entregados como originales). */
+#app .orn-medal.orn-medal:active:not(:disabled) { filter: brightness(.82); transform: scale(.95); }
+#app .orn-medal.orn-medal:disabled { filter: grayscale(.85) brightness(.62); cursor: default; opacity: 1; }
+#app .orn-medal.orn-medal:focus-visible { filter: drop-shadow(0 0 4px #ffe4a0); }
+/* Interior del anillo ≈ 46 % del medallón (anillo de 160 px en un lienzo de 192 px). */
+.orn-medal .orn-icon { width: 50%; height: 50%; object-fit: contain; pointer-events: none; image-rendering: auto; }
+.orn-medal .orn-icon.pixel { width: 32px; height: 32px; image-rendering: pixelated; }
+.orn-medal.off .orn-icon { opacity: .55; }
+
+/* ---------- Carril lateral ---------- */
+#app .siderail.orn-rail {
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  align-items: center;
+}
+#app .siderail.orn-rail .orn-medal { --m: var(--rail-medal); }
+/* En el mapa la fila de reliquias flota sobre el escenario: el carril empieza debajo de ella. */
+#app[data-screen='map']:has(.map-environment) .siderail.orn-rail { top: calc(var(--relic-row-h, 0px) + 8px); }
+#app .siderail.orn-rail .orn-medal .orn-icon.pixel { width: 32px; height: 32px; }
+
+/* ---------- B04 · vida y escudo ---------- */
+.orn-hp {
+  --h: var(--hp-h);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--h);
+  width: calc(var(--h) * 8.2);
+  min-width: calc(var(--h) * 6.4);
+  border: 0;
+  border-image: url('/ui/ornamental-global/vida-marco.png') 0 132 0 132 fill / 0 calc(var(--h) * 1.375) round;
+  background: none;
+}
+.orn-hp::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 69 / 96;
+  transform: translateX(-50%);
+  background: url('/ui/ornamental-global/vida-marco-centro.png') center / contain no-repeat;
+  pointer-events: none;
+}
+/* Hueco interior medido sobre el marco: el relleno se recorta, el marco nunca se deforma. */
+.orn-hp-slot {
+  position: absolute;
+  left: calc(var(--h) * 1.21);
+  right: calc(var(--h) * 1.17);
+  top: calc(var(--h) * .21);
+  bottom: calc(var(--h) * .15);
+  overflow: hidden;
+  background: #120e14;
+}
+.orn-hp-life, .orn-hp-shield {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-position: left center;
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+}
+.orn-hp-life { left: 0; background-image: url('/ui/ornamental-global/vida-relleno.png'); }
+.orn-hp-shield { background-image: url('/ui/ornamental-global/escudo-relleno.png'); opacity: .92; }
+.orn-hp > b {
+  position: relative;
+  z-index: 1;
+  font: 500 clamp(12px, .9vw, 16px)/1 var(--font-story);
+  color: #fff3dc;
+  text-shadow: 0 1px 0 #0b080f, 0 0 3px #0b080f, 0 0 6px #0b080f;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.orn-hp > b .shv { color: #b8dcff; }
+.orn-hp > b .miss { color: #e0b3a8; }
+/* Ficha de grupo: misma barra con la altura base de 1280. */
+.member .orn-hp { --h: 26px; width: 100%; max-width: 260px; margin: 4px 0; }
+
+/* ---------- B05 · volumen ---------- */
+.vol.orn-volume { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+#app .vol.orn-volume .orn-medal.orn-medal { --m: var(--medal); min-width: var(--m); }
+/* Combate (ART.UI.07): el control unificado se ajusta a la altura de la franja superior del HUD. */
+#app.combatmode .vol.orn-volume .orn-medal.orn-medal { --m: clamp(38px, 2.6vw, 48px); }
+#app.combatmode .vol.orn-volume .orn-vol-track { --vh: clamp(14px, 1vw, 18px); }
+.orn-vol-track {
+  --vh: var(--vol-h);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--vh) * 7);
+  height: var(--vh);
+  border-image: url('/ui/ornamental-global/volumen-pista.png') 0 75 0 75 fill / 0 calc(var(--vh) * 1.5625) round;
+}
+#app .vol.orn-volume .orn-vol-track input[type='range'],
+.orn-vol-track input[type='range'] {
+  position: absolute;
+  left: calc(var(--vh) * .9);
+  right: calc(var(--vh) * .9);
+  top: -8px;
+  bottom: -8px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.orn-vol-track input[type='range']::-webkit-slider-runnable-track { height: 100%; background: transparent; border: 0; }
+.orn-vol-track input[type='range']::-moz-range-track { height: 100%; background: transparent; border: 0; }
+.orn-vol-track input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: calc(var(--vh) * 1.15);
+  height: calc(var(--vh) * 1.72);
+  margin-top: calc((var(--vh) + 16px - var(--vh) * 1.72) / 2);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: url('/ui/ornamental-global/volumen-tirador.png') center / contain no-repeat;
+}
+.orn-vol-track input[type='range']::-moz-range-thumb {
+  width: calc(var(--vh) * 1.15);
+  height: calc(var(--vh) * 1.72);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: url('/ui/ornamental-global/volumen-tirador.png') center / contain no-repeat;
+}
+.orn-vol-track input[type='range']:is(:hover, :focus-visible)::-webkit-slider-thumb { filter: brightness(1.25) drop-shadow(0 0 3px #ffd78a); }
+.orn-vol-track input[type='range']:is(:hover, :focus-visible)::-moz-range-thumb { filter: brightness(1.25) drop-shadow(0 0 3px #ffd78a); }
+.orn-vol-track input[type='range']:disabled { cursor: default; }
+.orn-vol-track input[type='range']:disabled::-webkit-slider-thumb { filter: grayscale(.9) brightness(.6); }
+.orn-vol-track input[type='range']:disabled::-moz-range-thumb { filter: grayscale(.9) brightness(.6); }
+.orn-vol-track:has(input:disabled) { filter: saturate(.4) brightness(.75); }
+.orn-vol-track input[type='range']:focus-visible { outline: none; }
+.orn-vol-track:has(input:focus-visible) { filter: drop-shadow(0 0 3px #ffe4a0); }
+
+/* ---------- B06 · panel de consulta (nueve cortes) ---------- */
+/* Tooltip global: triple id para imponerse a las variantes heredadas por pantalla
+   (portada, mapa, combate) sin reescribirlas; sólo cambia la presentación. */
+body #tip#tip#tip {
+  box-sizing: border-box;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 0;
+  border-image: url('/ui/ornamental-global/panel-consulta.png') 75 fill / 20px round;
+  background: none;
+  box-shadow: 0 10px 24px rgba(4, 2, 7, .55);
+  color: #efe2c8;
+  font: 400 15px/1.45 var(--font-story);
+  text-shadow: none;
+  image-rendering: auto;
+}
+body #tip#tip#tip b { font: 500 16px/1.25 var(--font-story); color: var(--orn-gold); }
+body #tip#tip#tip :is(.sm, small, p, div) { font-family: var(--font-story); }
+
+/* Desplegables y paneles de consulta compatibles. */
+.orn-panel {
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  border-image: url('/ui/ornamental-global/panel-consulta.png') 75 fill / 20px round;
+  background: none;
+  box-shadow: 0 10px 24px rgba(4, 2, 7, .5);
+  color: #efe2c8;
+  font: 400 15px/1.45 var(--font-story);
+}
+
+/* ---------- B08 · cartela de avisos ---------- */
+.orn-notices {
+  position: absolute;
+  z-index: 60;
+  top: calc(var(--band-h) + var(--relic-row-h, 0px) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+}
+.orn-notice {
+  --h: clamp(56px, 4.2vw, 80px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--h);
+  min-width: calc(var(--h) * 6);
+  max-width: 100%;
+  padding: 0 calc(var(--h) * 1.45);
+  border-image: url('/ui/ornamental-global/aviso.png') 0 229 0 229 fill / 0 calc(var(--h) * 1.789) round;
+  font: 500 clamp(14px, 1vw, 18px)/1.25 var(--font-story);
+  color: var(--orn-text);
+  text-shadow: var(--orn-shadow);
+  text-align: center;
+  white-space: nowrap;
+}
+.orn-notice { position: relative; isolation: isolate; }
+.orn-notice::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 92 / 128;
+  transform: translateX(-50%);
+  background: url('/ui/ornamental-global/aviso-centro.png') center / contain no-repeat;
+  pointer-events: none;
+}
+.orn-notice.alert { color: #ffbfae; }
+.orn-notice.alert::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  background: #c8463b;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px #ff6a50;
+}
+
+/* ---------- Fila independiente de reliquias ---------- */
+#app > .relic-bar.relic-row {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: calc(var(--relic-cell) + 8px);
+  margin: 0;
+  padding: 4px calc(var(--band-h) * 1.14);
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+/* En el mapa la fila flota sobre el escenario, sin fondo; la cámara reserva su espacio. */
+#app[data-screen='map']:has(.map-environment) > .relic-bar.relic-row { position: absolute; left: 0; right: 0; top: var(--band-h); }
+#app > .relic-row .relic-strip { pointer-events: auto; gap: 4px; flex: 1 1 auto; }
+#app > .relic-row .relic-icon { width: var(--relic-cell); height: var(--relic-cell); min-width: var(--relic-cell); background: rgba(16, 12, 20, .72); }
+#app > .relic-row .relic-icon img { width: calc(var(--relic-cell) - 8px); height: calc(var(--relic-cell) - 8px); }
+#app > .relic-row .relic-icon:hover { background: rgba(48, 37, 53, .85); }
+#app > .relic-row .relic-arrow {
+  pointer-events: auto;
+  flex: none;
+  width: 22px;
+  min-width: 22px;
+  height: var(--relic-cell);
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  color: var(--orn-gold);
+  font: 500 28px/1 var(--font-story);
+  text-shadow: var(--orn-shadow);
+}
+#app > .relic-row .relic-arrow:disabled { color: #6f6458; }
+
+/* Confirmación de abandono dentro de la banda: mismo texto y acción, tipografía de la familia. */
+#app > .bar.orn-band .orn-armed { font: 500 14px/1.1 var(--font-story); white-space: nowrap; padding: 6px 12px; }

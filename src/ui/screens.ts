@@ -678,7 +678,7 @@ export function mapScreen(): void {
   ${run.nextOmen ? `<div class="panel sm">Próximo combate: ${OMENS.find((o) => o.id === run.nextOmen)?.icon} <b>${esc(OMENS.find((o) => o.id === run.nextOmen)?.name ?? '')}</b></div>` : ''}
   ${blessingBar(run)}
   ${run.zoneClear ? `<div class="panel note zoneclear"><h3>👑 Zona ${run.zone + 1} superada</h3><div class="sm">Elegid primero la runa del jefe. Al descender, podréis elegir vuestra recompensa del jefe.</div>${advanceBar(run, `Descender a la Zona ${run.zone + 2} →`)}</div>` : ''}
-  <div class="map-instruction">Zona ${run.zone + 1}/${lastZone(run) + 1} · ${run.heroes.length > 1 ? 'Votad la siguiente sala. Gana la mayoría; si hay empate, decide el anfitrión.' : 'Elige la siguiente sala.'}</div>
+  <div class="map-instruction"><span class="map-zone-progress">Zona ${run.zone + 1} de ${lastZone(run) + 1}</span><span class="map-instruction-sep" aria-hidden="true"> · </span><span class="map-instruction-text">${run.heroes.length > 1 ? 'Votad la siguiente sala. Gana la mayoría; si hay empate, decide el anfitrión.' : 'Elige la siguiente sala.'}</span></div>
   ${journal}
   ${mapSvg(run, true)}
   ${run.heroes.length > 1 ? voteRow(run) : ''}

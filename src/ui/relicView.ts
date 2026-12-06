@@ -5,6 +5,7 @@ import type { Unit } from '../core/state';
 import { heroMaxHp, type HeroSave, type RunState } from '../game/run';
 import { esc, tip, mine, ui } from './ctx';
 import './relicView.css';
+import { announceHudLayout } from './ornamental';
 
 const rarity={common:'Común',rare:'Rara',legendary:'Legendaria'};
 const asset=(path:string)=>import.meta.env.BASE_URL+path;
@@ -47,22 +48,37 @@ export function relicGrid(h:HeroSave,run:RunState,u=currentUnit(run,h)):string {
 }
 const scrollMemory=new Map<string,number>();
 let observer:ResizeObserver|undefined;
+/** Altura de la fila de reliquias para las capas que se colocan debajo (avisos, cartela y cámara del mapa). */
+function setRowHeight(px:number):void {
+  const prev=ui.root.style.getPropertyValue('--relic-row-h');
+  ui.root.style.setProperty('--relic-row-h',`${px}px`);
+  if(prev!==`${px}px`)announceHudLayout();
+}
 export function mountRelicBar(run:RunState):void {
   observer?.disconnect();
   ui.root.querySelectorAll('.relic-bar').forEach(el=>el.remove());
-  const h=mine(run);if(run.arena||!h||h.relicV!==1||!h.relics.some(id=>RELIC_CATALOG[id]))return;
-  const parent=ui.root.querySelector('.rs-header')??ui.root.querySelector('.narrative-hud')??ui.root.querySelector('.combat-notices')??ui.root.querySelector(':scope > .bar');if(!parent)return;
-  const location=ui.root.querySelector<HTMLElement>(':scope > .bar > .zone, .combat-location');if(location)location.title=location.textContent?.trim()??'';
+  const h=mine(run);
+  // ART.GLOBAL.02: sin reliquias la fila desaparece por completo y no reserva espacio.
+  if(run.arena||!h||h.relicV!==1||!h.relics.some(id=>RELIC_CATALOG[id])){setRowHeight(0);return;}
+  const parent=ui.root.querySelector('.rs-header')??ui.root.querySelector('.narrative-hud')??ui.root.querySelector('.combat-notices')??ui.root.querySelector(':scope > .bar');if(!parent){setRowHeight(0);return;}
+  const location=ui.root.querySelector<HTMLElement>(':scope > .bar .zone, .combat-location');if(location)location.title=location.textContent?.trim()??'';
   const wrapper=document.createElement('div');wrapper.className='relic-bar';wrapper.setAttribute('aria-label','Reliquias personales');
   wrapper.innerHTML=`<button type="button" class="relic-arrow" aria-label="Reliquias anteriores" hidden>‹</button><div class="relic-strip">${icons(h,run,currentUnit(run,h))}</div><button type="button" class="relic-arrow" aria-label="Más reliquias" hidden>›</button>`;
+  const row=parent.parentElement===ui.root&&parent.classList.contains('bar');
   if(parent.classList.contains('combat-notices')){
     const messages=document.createElement('div');messages.className='relic-notices-copy';messages.tabIndex=0;messages.setAttribute('aria-label','Avisos del combate; desplázate para leer el texto completo');messages.append(...parent.childNodes);parent.append(messages,wrapper);
+  }else if(row){
+    // Fila horizontal propia, inmediatamente debajo de la banda superior: sin bandeja ni casillas vacías.
+    wrapper.classList.add('relic-row');wrapper.setAttribute('role','region');
+    const after=parent.nextElementSibling?.classList.contains('orn-notices')?parent.nextElementSibling:parent;
+    after.after(wrapper);
   }else {const grow=parent.querySelector(':scope > .grow');if(grow)parent.insertBefore(wrapper,grow);else parent.append(wrapper);}
   const strip=wrapper.querySelector<HTMLElement>('.relic-strip')!,left=wrapper.querySelector<HTMLButtonElement>('.relic-arrow')!,right=wrapper.querySelectorAll<HTMLButtonElement>('.relic-arrow')[1]!;
   const key=`${run.code}:${h.owner}`;
-  function update(){const over=strip.scrollWidth>strip.clientWidth+1;left.hidden=right.hidden=!over;left.disabled=strip.scrollLeft<1;right.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1;}
+  function update(){const over=strip.scrollWidth>strip.clientWidth+1;left.hidden=right.hidden=!over;left.disabled=strip.scrollLeft<1;right.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1;setRowHeight(row?wrapper.offsetHeight:0);}
   strip.scrollLeft=scrollMemory.get(key)??0;strip.addEventListener('scroll',()=>{scrollMemory.set(key,strip.scrollLeft);update();},{passive:true});
   wrapper.addEventListener('wheel',e=>{if(strip.scrollWidth<=strip.clientWidth+1)return;e.preventDefault();e.stopPropagation();strip.scrollLeft+=e.deltaX||e.deltaY;},{passive:false});
   left.onclick=()=>strip.scrollBy({left:-Math.max(32,strip.clientWidth*.8)});right.onclick=()=>strip.scrollBy({left:Math.max(32,strip.clientWidth*.8)});
   observer=new ResizeObserver(update);observer.observe(wrapper);update();
 }
+
