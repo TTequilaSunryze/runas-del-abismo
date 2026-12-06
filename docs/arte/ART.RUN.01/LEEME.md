@@ -33,5 +33,6 @@ Capturas de Chromium real en una partida desechable local; no son mockups. Los m
 - `tests/runas2SinLimite.test.ts`, `tests/runas2.test.ts`, `tests/merchant.test.ts`: 41/41 pasan.
 - Suite general sobre la base inmediata `0f2ed1a` y esta integración: 1087 pruebas, 1038 pasan, 47 fallan, 2 omitidas; mismas 47 pruebas por nombre exacto y el mismo fallo de carga de `iso.test.ts`. Cero diferencias. No se corrigen fallos históricos de acontecimientos ni de otras fases. [Comparación](pruebas-comparadas.json).
 - Herramientas: `preparar-fondo-runas.py` (preparación ORA y verificación del PXO guardado en Pixelorama), `captura-art-run-01.cjs` (runtime local), `comparar-runas-ornamentales.py` (montajes documentales).
+- Publicación: commit de implementación `5cd0653`, [GitHub Actions #233](https://github.com/TTequilaSunryze/runas-del-abismo/actions/runs/47647449060) finalizado con éxito. Los 13 recursos publicados coinciden con sus SHA-256. Se reanudó una expedición desechable del motor mediante su instantánea local desde la [versión pública](https://ttequilasunryze.github.io/runas-del-abismo/), se abrió el Santuario, se eligió destino y se confirmó el engarce sin errores. [Captura runtime de producción](../../evidencia/ART.RUN.01/publicado-1280.png).
 
 Pendiente exclusivamente de valoración artística de la nueva cámara. No se inicia otra fase.
