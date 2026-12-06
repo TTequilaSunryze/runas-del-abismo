@@ -18,11 +18,12 @@ export function ornamentalRewardCard(data:MasterCardData,initial:CardState,onSel
   if(data.detail)copy.append(el('p','orc-condition',data.detail));
   const status=el('p','orc-status');status.id=uid+'-status';
   const select=el('button','orc-select');select.type='button';select.setAttribute('aria-label',`${data.actionLabel??'Elegir'}: ${data.name}`);select.setAttribute('aria-describedby',`${category.id} ${copy.id} ${status.id}`);
-  let state=initial;
-  function setState(next:CardState){state=next;card.dataset.state=next;status.textContent=labels[next]+((next==='locked'||next==='unavailable')&&data.stateReason?` · ${data.stateReason}`:'');select.disabled=!onSelect||next!=='normal';select.setAttribute('aria-pressed',String(next==='selected'));}
+  let state=initial,overflow=false;
+  function updateStatus(){status.textContent=[labels[state],(state==='locked'||state==='unavailable')?data.stateReason:undefined,overflow?data.overflowHint:undefined].filter(Boolean).join(' · ');}
+  function setState(next:CardState){state=next;card.dataset.state=next;updateStatus();select.disabled=!onSelect||next!=='normal';select.setAttribute('aria-pressed',String(next==='selected'));}
   select.addEventListener('click',()=>{if(state==='normal')onSelect?.(data.id);});
   // La consulta íntegra vive en la propia carta. Si una futura familia desborda, se puede recorrer con teclado sin expandirla.
-  const checkOverflow=()=>{const overflow=copy.scrollHeight>copy.clientHeight+1;copy.toggleAttribute('data-overflow',overflow);if(overflow){copy.tabIndex=0;copy.setAttribute('aria-label',`Efecto completo: ${data.name}`);}else{copy.removeAttribute('tabindex');copy.removeAttribute('aria-label');}};
+  const checkOverflow=()=>{overflow=copy.scrollHeight>copy.clientHeight+1;copy.toggleAttribute('data-overflow',overflow);if(overflow){copy.tabIndex=0;copy.setAttribute('aria-label',`Efecto completo: ${data.name}`);}else{copy.removeAttribute('tabindex');copy.removeAttribute('aria-label');}if(data.overflowHint)updateStatus();};
   const observer=new ResizeObserver(checkOverflow);void document.fonts.ready.then(()=>{if(card.isConnected)checkOverflow();});
   card.append(category,art,name,separator,copy,status,select);observer.observe(copy);
   // No retener observadores después de salir de la cámara.

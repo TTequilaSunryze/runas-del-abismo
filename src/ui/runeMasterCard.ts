@@ -27,6 +27,27 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, value?
   return el;
 }
 
+/** ART.RUN.01: datos de runa sobre el mismo perfil ornamental, sin duplicar la carta. */
+export function runeOrnamentalCard(r:Rune2Def,ctx:RuneCardContext={},onSelect?:(id:string)=>void,label?:string){
+  const functional=runeCompatibility(r,ctx.skills??catalog),available=functional.filter(s=>!s.problem);
+  const single=available.length===1?available[0]:undefined;
+  const conditions=[`${SLOT_NAME2[r.slot]} · ${CATEGORY_NAME[r.category]}`,
+    ...(r.requires?.length?['Necesita habilidad '+r.requires.map(t=>TAG_NAME[t]).join(' y ')]:[]),
+    ...(r.requiresAny?.length?['Necesita habilidad '+r.requiresAny.map(t=>TAG_NAME[t]).join(' o ')]:[]),
+    ...(r.excludes?.length?['No admite habilidad '+r.excludes.map(t=>TAG_NAME[t]).join(' o ')]:[]),
+  ];
+  if(r.category==='exclusive'&&!single){
+    const known=runeCompatibility(r,catalog);
+    if(known.length)conditions.push('Exclusiva de '+known.map(s=>`${s.def.name} (${CLASSES[s.cls as ClassId]?.name??s.cls})`).join(' · '));
+  }
+  if(ctx.skills&&single){const previous=single.slots?.[r.slot];conditions.push(`${single.def.name} · ${single.replace?'Sustituye '+(RUNES2[previous??'']?.name??previous):'Ranura libre'}`);}
+  else if(ctx.skills&&available.length>1)conditions.push(`${available.length} destinos · ${available.filter(s=>s.available).length} libres · ${available.filter(s=>s.replace).length} ocupados`);
+  const state=ctx.state??(ctx.skills&&!available.length?'locked':'normal');
+  const actionLabel=single?single.replace?'Sustituir runa':'Engarzar runa':available.length>1?'Elegir hechizo':'Elegir runa';
+  const result=masterCard({id:r.id,name:r.name,category:label?`${label} · ${RARITY2_NAME[r.rarity]}`:RARITY2_NAME[r.rarity],variant:`rune-${r.rarity}`,presentation:'ornamental',rarity:r.rarity,art:import.meta.env.BASE_URL+`icons/runes2/${r.id}.png`,artNative:128,description:r.text,conditions,actionLabel,stateReason:ctx.skills&&!available.length?'Sin destino':undefined,overflowHint:'Desplaza ↓'},state,onSelect);
+  result.element.dataset.runePresentation='ornamental';if(!onSelect)result.element.dataset.readonly='true';return result;
+}
+
 export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?: (id: string) => void) {
   const functional = runeCompatibility(r, ctx.skills ?? catalog);
   const exclusive = r.category === 'exclusive';

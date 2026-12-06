@@ -11,7 +11,9 @@ import { offerKey2, rejectGold } from '../game/runes2Loot';
 import { esc, mine, tip, ui } from './ctx';
 import { spellIcon, spellTip } from './icons';
 import { spellSummary } from './spellicons';
-import { runeCompatibility, runeMasterCard } from './runeMasterCard';
+import { runeCompatibility, runeMasterCard, runeOrnamentalCard } from './runeMasterCard';
+import { sfx } from '../audio/sfx';
+import type { Session } from '../game/session';
 import './runeRewardArt.css';
 
 const runeArt = (r: Rune2Def): string => `<img class="rune-art" src="${import.meta.env.BASE_URL}icons/runes2/${r.id}.png" alt="">`;
@@ -77,7 +79,7 @@ export function grimoire(h: HeroSave, opts: { pick?: Rune2Def; target?: string }
   ${opts.pick ? '' : '<div class="dim sm">Cada habilidad tiene dos ranuras: una de Modificación (propiedades) y una de Transformación (comportamiento). Las runas se consiguen en recompensas, tesoros, eventos y la tienda.</div>'}`;
 }
 
-const rewardSkills = (h: HeroSave) => runeSkills(h).map(sk => ({ ...sk, cls:h.cls, slots:h.skillRunes?.[sk.id] }));
+export const rewardSkills = (h: HeroSave) => runeSkills(h).map(sk => ({ ...sk, cls:h.cls, slots:h.skillRunes?.[sk.id] }));
 
 /** Revalidación de la opción pendiente y los destinos reales, sin modificar la expedición. */
 export function runeRewardChoice(run: RunState, index: number) {
@@ -88,12 +90,24 @@ export function runeRewardChoice(run: RunState, index: number) {
   return { rune, key:offerKey2(o,h.runeOffers!.length), targets:runeCompatibility(rune,rewardSkills(h)).filter(sk=>!sk.problem) };
 }
 
+/** Única transición del primer paso: misma validación y misma acción que el flujo previo. */
+export function activateRuneRewardChoice(session:Session|null,index:number,key:string|undefined){
+  const choice=session?.run&&runeRewardChoice(session.run,index);
+  if(!choice||choice.key!==key||!choice.targets.length)return undefined;
+  const single=choice.targets.length===1?choice.targets[0]:undefined;
+  if(single?.available){session?.act({a:'rune',op:'apply',idx:index,spell:single.id,replace:false,offer:choice.key});return 'apply';}
+  ui.r2pick=index;ui.r2target=single?.id??'';ui.rerender();
+  ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2target], .rs-modal [data-act=r2target], .rs-modal [data-act=r2back], .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
+  return 'target';
+}
+
 function replacementCard(r: Rune2Def, label: string): string {
   return `<section class="r2compact-rune"><p>${label} · ${RARITY2_NAME[r.rarity]}</p>${runeArt(r)}<strong>${esc(r.name)}</strong><div>${esc(r.text)}</div></section>`;
 }
 
 let visibleOffer = '';
 let revealedOffer = '';
+const pendingRuneSelection=new WeakMap<Session,{key:string,index:number}>();
 
 /** Las cartas son la confirmación de los engarces libres; sólo una pérdida exige otro paso. */
 export function runeOfferRow2(run: RunState, modal = false): string {
@@ -140,14 +154,34 @@ export function mountRuneRewards(run: RunState): void {
   if (!placeholders.length) return;
   const reveal = revealedOffer !== visibleOffer;
   const skills = rewardSkills(h);
+  const session=ui.session,key=offerKey2(o,h.runeOffers!.length);
+  const pending=session&&pendingRuneSelection.get(session);
+  if(session&&pending&&pending.key!==key)pendingRuneSelection.delete(session);
+  const active=pending?.key===key?pending:undefined;
+  const views:ReturnType<typeof runeOrnamentalCard>[]=[];
+  const setFooter=(disabled:boolean)=>{for(const b of ui.root.querySelectorAll<HTMLButtonElement>('.ornamental-stage[data-reward-kind=rune] .rs-footer button'))b.disabled=disabled;};
   for (const placeholder of placeholders) {
     const index = Number(placeholder.dataset.runeCardOption), r = RUNES2[o.runes[index] ?? ''];
     if (!r) continue;
+    if(placeholder.closest('.ornamental-stage[data-reward-kind=rune]')){
+      const compatible=runeCompatibility(r,skills).some(s=>!s.problem),disconnected=!session?.t.connected()||!session.hostPresent();
+      const state=!compatible?'locked':active?active.index===index?'selected':'unavailable':disconnected?'unavailable':'normal';
+      const view=runeOrnamentalCard(r,{skills,state},()=>{
+        if(!session||ui.session!==session||pendingRuneSelection.has(session)||!session.t.connected()||!session.hostPresent())return;
+        const selection={key,index};pendingRuneSelection.set(session,selection);sfx.click();view.setState('selected');
+        for(const other of views)if(other!==view&&other.element.dataset.state==='normal')other.setState('unavailable');setFooter(true);
+        const finish=()=>{if(pendingRuneSelection.get(session)!==selection)return;pendingRuneSelection.delete(session);if(ui.session===session)ui.rerender();};
+        const submit=()=>{if(ui.session!==session||!session.run||runeRewardChoice(session.run,index)?.key!==key){finish();return;}const result=activateRuneRewardChoice(session,index,key);if(result==='apply')window.setTimeout(finish,2200);else{pendingRuneSelection.delete(session);if(!result&&ui.session===session)ui.rerender();}};
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches)submit();else window.setTimeout(submit,280);
+      });
+      views.push(view);const button=view.element.querySelector<HTMLButtonElement>('.orc-select')!;button.dataset.runePick=String(index);button.dataset.offer=key;placeholder.replaceWith(view.element);continue;
+    }
     const view = runeMasterCard(r,{skills,reveal},()=>{});
     const button = view.element.querySelector<HTMLButtonElement>('.mc-action')!;
     if (button.getAttribute('aria-disabled') === 'true') button.disabled = true;
     else { button.dataset.act = 'r2pick'; button.dataset.id = String(index); button.dataset.offer=offerKey2(o,h.runeOffers!.length); }
     placeholder.replaceWith(view.element);
   }
+  if(active)setFooter(true);
   revealedOffer = visibleOffer;
 }

@@ -2,6 +2,8 @@
 
 **Dirección artística:** A01–A12 de ART.REL.05.2 aprobados y suministrados en `Interfaz Reliquias`; autorización de adaptación, integración y publicación el 06/12/2026. La puesta en producción se somete a la revisión artística final del director. No se inicia la adaptación de runas ni se toca el balance.
 
+**Extensión posterior:** [ART.RUN.01](../ART.RUN.01/LEEME.md) incorpora A13 al manifiesto compartido y reutiliza la cámara ornamental para runas, sin modificar la cámara de reliquias ni sus recursos A01–A12. Esta memoria conserva los resultados históricos de ART.REL.05.
+
 ## 1. Auditoría y recursos
 
 El punto de partida es la cámara de ART.UI.08.5 y ART.REL.02.3, compartida por distintas recompensas, con `rewardStage`, `masterCard` y `mountRewardChamber`. Las 112 ilustraciones personales ya verificadas se mantienen byte por byte y se leen desde `RELIC_CATALOG`. La escena de La Fuente olvidada (ART.EVT.01.2/02.01) sirve de referencia de composición cinematográfica sin panel opaco y uso de Lora. Se conserva la semántica y jerarquía de rareza de los marcos aprobados ART.UI.02.1, sin confundir su acabado pixel con la nueva excepción ornamental de alta resolución.

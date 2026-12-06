@@ -31,7 +31,7 @@ import { esc, mine, params, randomText, store, today, ui } from './ctx';
 import { BAG_SIZE, PRICE } from '../core/items/items';
 import { archive, drainArchiveNotices, recordArchive, type ArchiveNotice } from '../game/archive';
 import { openTelemetry } from './telemetry';
-import { runeRewardChoice, mountRuneRewards } from './runes2';
+import { runeRewardChoice, mountRuneRewards, activateRuneRewardChoice } from './runes2';
 import { requestEvolution } from './evolutionMasterCard';
 import { AUTO_END_KEY, TEMPO } from '../game/pace';
 import { grantUnlocks, kitFor, resetKit, setKitSlot } from '../game/shop';
@@ -469,18 +469,13 @@ document.addEventListener('click', (e) => {
     case 'runef': { const [k, v] = id.split(':') as ['fam' | 'rar' | 'kind', string]; ui.runeF = { ...ui.runeF, [k]: ui.runeF[k] === v ? '' : v }; homeScreen(''); break; }
     // La confirmación del engarce libre es el propio botón; sustituir exige confirmar la pérdida.
     case 'r2pick': {
-      const idx=Number(id), choice=s?.run && runeRewardChoice(s.run,idx);
-      if (!choice || choice.key!==el.dataset.offer || !choice.targets.length) break;
-      const single=choice.targets.length===1 ? choice.targets[0] : undefined;
-      if (single?.available) { s?.act({a:'rune',op:'apply',idx,spell:single.id,replace:false,offer:choice.key}); break; }
-      ui.r2pick=idx; ui.r2target=single?.id ?? ''; lastKey=''; render([]);
-      ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2target], .rs-modal [data-act=r2back], .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
+      activateRuneRewardChoice(s,Number(id),el.dataset.offer);
       break;
     }
     case 'r2back': {
       const previous = ui.r2pick;
       ui.r2pick = -1; ui.r2target = ''; lastKey = ''; render([]);
-      ui.root.querySelector<HTMLButtonElement>(`.rs-modal [data-act=r2pick][data-id="${previous}"], .r2artchoose [data-act=r2pick][data-id="${previous}"]`)?.focus({ preventScroll: true });
+      ui.root.querySelector<HTMLButtonElement>(`.rs-modal [data-rune-pick="${previous}"], .rs-modal [data-act=r2pick][data-id="${previous}"], .r2artchoose [data-act=r2pick][data-id="${previous}"]`)?.focus({ preventScroll: true });
       break;
     }
     case 'r2target': {

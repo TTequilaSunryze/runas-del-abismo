@@ -513,7 +513,7 @@
     "exportMaxVisibleDelta": 0,
     "runtimeBytes": 132574,
     "function": "Fondo panorámico de cámara",
-    "consumers": "rewardStage: ornamental",
+    "consumers": "rewardStage: ornamental (relic)",
     "transparency": "opaco"
   },
   {
@@ -562,5 +562,52 @@
     "function": "Placa de rareza reservada para futuras interfaces",
     "consumers": null,
     "transparency": "RGBA real, transparencia total y parcial"
+  },
+  {
+    "id": "A13",
+    "name": "fondo-santuario-arcano",
+    "original": "docs/arte/ART.REL.05.3/originales/A13-fondo-santuario-arcano.jpg",
+    "sourceSha256": "a8a72e75b7019ab7f875ab356afbadff9d5042f84c5546d51a441213a5dade38",
+    "sourceSize": [
+      1376,
+      768
+    ],
+    "crop": [
+      0,
+      0,
+      1376,
+      768
+    ],
+    "master": "maestros/A13-fondo-santuario-arcano.png",
+    "masterSize": [
+      1376,
+      768
+    ],
+    "format": "PNG RGBA",
+    "alphaExtrema": [
+      255,
+      255
+    ],
+    "pxo": "maestros/A13.pxo",
+    "use": "cámara ornamental de runas",
+    "runtime": "public/ui/rewards-ornamental/fondo-santuario-arcano.webp",
+    "runtimeSize": [
+      1376,
+      768
+    ],
+    "runtimeFormat": "WEBP",
+    "runtimeSha256": "a93f56ecdde08a8c731d95ba87dcfee78ba20c951a7bf1537f13f8db16273d20",
+    "masterSha256": "9e8b6e136503d9b2a045231244f5f1439a3165b42d5e33dc6523f62ec1d5a007",
+    "pxoSha256": "f2390fb1d7ec687d3fd2eb2293f88d11f87d44fa70099a1bd9672a573cca8ec4",
+    "pixeloramaVersion": "v1.2.4-stable",
+    "layers": [
+      "Original adaptado",
+      "Retoque"
+    ],
+    "exportMaxVisibleDelta": 0,
+    "runtimeBytes": 179390,
+    "function": "Fondo panorámico del Santuario Arcano",
+    "consumers": "rewardStage: ornamental (rune)",
+    "transparency": "opaco"
   }
 ]

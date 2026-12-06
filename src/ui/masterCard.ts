@@ -39,6 +39,8 @@ export interface MasterCardData {
   /** Perfil compartido de las recompensas ornamentales ART.REL.05. */
   presentation?: 'ornamental';
   rarity?: 'common' | 'rare' | 'legendary';
+  /** Aviso opcional cuando el texto completo requiere desplazamiento local. */
+  overflowHint?: string;
 }
 const STATE_TEXT: Record<CardState, string> = {
   normal: 'Disponible', selected: 'Seleccionada', locked: 'Bloqueada',

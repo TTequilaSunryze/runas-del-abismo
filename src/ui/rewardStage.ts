@@ -14,6 +14,8 @@ export interface RewardStageView {
   inspectLabel?: string;
   /** Perfil cinematográfico, compartido por futuras recompensas compatibles. */
   presentation?: 'ornamental';
+  /** La misma cámara utiliza el panorama aprobado de su familia. */
+  ornamentalBackground?: 'rune' | 'relic';
   instruction?: string;
 }
 
@@ -31,6 +33,7 @@ function button(label: string, onPress: () => void, primary = false) {
 /** Las cartas y acciones proceden del consumidor. No se conceden ni consumen premios aquí. */
 export function rewardStage(view: RewardStageView) {
   const stage = node('section', `reward-chamber${view.presentation==='ornamental'?' ornamental-stage':''}`);
+  if(view.ornamentalBackground)stage.dataset.rewardKind=view.ornamentalBackground;
   stage.setAttribute('aria-label', view.title);
   const header = node('header', 'rs-header');
   const heading = node('div', 'rs-heading');

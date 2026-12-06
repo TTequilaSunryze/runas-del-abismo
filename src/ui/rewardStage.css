@@ -93,6 +93,14 @@
   background:#100e14 url('/ui/rewards-ornamental/fondo.webp') center/cover no-repeat;image-rendering:auto;
 }
 #app .ornamental-stage::before{display:none;}
+#app .reward-chamber.ornamental-stage[data-reward-kind=rune]{background-image:url('/ui/rewards-ornamental/fondo-santuario-arcano.webp');background-position:center bottom;}
+/* El destino sigue siendo un control de engarce, no otra familia de carta. */
+#app .ornamental-stage[data-reward-kind=rune] .r2compact-targets{width:min(560px,45vw);max-height:100%;overflow:auto;align-content:center;}
+#app .ornamental-stage[data-reward-kind=rune] .r2compact-target{font:500 17px/1.25 var(--font-story);}
+#app .ornamental-stage[data-reward-kind=rune] .r2compact-target small{font:400 14px/1.25 var(--font-story);}
+#app .ornamental-stage[data-reward-kind=rune] .ornamental-card[data-readonly] .orc-select::after{opacity:0;}
+#app .ornamental-stage[data-reward-kind=rune] .ornamental-card[data-readonly] .orc-icon{filter:drop-shadow(0 3px 6px #050409c9);}
+#app .ornamental-stage[data-reward-kind=rune] .orc-copy > *{flex:none;}
 #app .ornamental-stage .rs-header,#app .ornamental-stage .rs-footer{background:none;border:0;position:relative;}
 #app .ornamental-stage .rs-header{justify-content:center;align-items:flex-end;padding:0;}
 #app .ornamental-stage .rs-heading{display:grid;justify-items:center;text-align:center;gap:4px;padding-top:68px;position:relative;}
