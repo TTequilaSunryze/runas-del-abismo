@@ -8,7 +8,7 @@
   --band-h: clamp(52px, 3.75vw, 72px);           /* 52 px a 1280 × 720, 72 px a 1920 × 1080 */
   --medal: clamp(48px, 3.4vw, 64px);
   --rail-medal: clamp(56px, 3.9vw, 72px);
-  --relic-cell: 48px;                             /* icono de 32 px (½ escala entera) */
+  --relic-cell: 48px;                             /* icono de reliquia: 48 × 48 px a 1280 × 720 (ART.GLOBAL.02.2) */
   --hp-h: clamp(28px, 2vw, 38px);
   --vol-h: clamp(18px, 1.3vw, 26px);
   --orn-text: #f0dfc0;
@@ -19,7 +19,7 @@
   --icon-fx: brightness(1.75) contrast(1.15) saturate(1.1) drop-shadow(0 0 1px #000) drop-shadow(0 0 4px rgba(255, 220, 160, .45));
 }
 @media (min-width: 1700px) and (min-height: 1000px) {
-  :root { --relic-cell: 80px; }                   /* icono de 64 px (escala 1) */
+  :root { --relic-cell: 64px; }                   /* 64 × 64 px a 1920 × 1080 (escala 1 del original) */
 }
 
 /* ---------- B01 · banda superior ---------- */
@@ -385,13 +385,16 @@ body #tip#tip#tip :is(.sm, small, p, div) { font-family: var(--font-story); }
 }
 
 /* ---------- Fila independiente de reliquias ---------- */
+/* ART.GLOBAL.02.2 (decisión del director): el icono original de cada reliquia se muestra directamente
+   sobre el escenario, sin marcos, discos, fondos ni bordes. La rareza se consulta en el panel B06. */
 #app > .relic-bar.relic-row {
   position: relative;
   z-index: 6;
   flex: none;
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: flex-start;
+  gap: 8px;
   box-sizing: border-box;
   width: 100%;
   max-width: none;
@@ -404,43 +407,38 @@ body #tip#tip#tip :is(.sm, small, p, div) { font-family: var(--font-story); }
 }
 /* En el mapa la fila flota sobre el escenario, sin fondo; la cámara reserva su espacio. */
 #app[data-screen='map']:has(.map-environment) > .relic-bar.relic-row { position: absolute; left: 0; right: 0; top: var(--band-h); }
-#app > .relic-row .relic-strip { pointer-events: auto; gap: 4px; flex: 1 1 auto; }
-/* ART.GLOBAL.02.1: marcos ornamentales compactos por rareza con los círculos aprobados A06–A08
-   (sin redibujar). Disco oscuro de legibilidad detrás del icono; el icono pixel no cambia. */
+#app > .relic-row .relic-strip { pointer-events: auto; display: flex; justify-content: flex-start; gap: 8px; flex: 1 1 auto; }
 #app > .relic-row .relic-icon {
-  --relic-ring: url('/ui/rewards-ornamental/circulo-comun.png');
   position: relative;
-  isolation: isolate;
+  display: block;
+  flex: none;
   width: var(--relic-cell);
   height: var(--relic-cell);
   min-width: var(--relic-cell);
+  min-height: var(--relic-cell);
+  margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   border-image: none;
-  background: radial-gradient(circle, rgba(10, 7, 14, .88) 0 56%, rgba(10, 7, 14, .55) 62%, transparent 70%);
+  background: none;
   box-shadow: none;
+  outline: none;
 }
-#app > .relic-row .relic-icon.rare { --relic-ring: url('/ui/rewards-ornamental/circulo-raro.png'); }
-#app > .relic-row .relic-icon.legendary { --relic-ring: url('/ui/rewards-ornamental/circulo-legendario.png'); }
-#app > .relic-row .relic-icon::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: 0;
-  border-image: none;
-  background: var(--relic-ring) center / 100% 100% no-repeat;
-  /* El círculo arcano es translúcido: se intensifica para que el anillo de rareza se lea sobre el escenario. */
-  filter: brightness(1.7) saturate(1.35) drop-shadow(0 0 1px #000);
-  pointer-events: none;
+#app > .relic-row .relic-icon::before { content: none; display: none; }
+#app > .relic-row .relic-icon img {
+  display: block;
+  width: var(--relic-cell);
+  height: var(--relic-cell);
+  object-fit: contain;
+  image-rendering: pixelated;
+  /* Sombra mínima para separar la silueta del escenario; no es un marco ni un fondo. */
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .85));
 }
-#app > .relic-row .relic-icon.legendary::before { filter: brightness(1.55) saturate(1.4) drop-shadow(0 0 1px #000) drop-shadow(0 0 4px rgba(255, 196, 96, .55)); }
-#app > .relic-row .relic-icon.rare::before { filter: brightness(1.75) saturate(1.45) drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(110, 190, 255, .45)); }
-#app > .relic-row .relic-icon img { width: calc(var(--relic-cell) - 16px); height: calc(var(--relic-cell) - 16px); image-rendering: pixelated; }
-#app > .relic-row .relic-icon:hover { background: radial-gradient(circle, rgba(52, 38, 58, .92) 0 56%, rgba(10, 7, 14, .55) 62%, transparent 70%); }
-#app > .relic-row .relic-icon:hover::before { filter: brightness(2.1) saturate(1.4) drop-shadow(0 0 1px #000) drop-shadow(0 0 5px rgba(255, 228, 160, .6)); }
-#app > .relic-row .relic-icon:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffe4a0, 0 0 10px 2px rgba(255, 214, 140, .6); }
+/* Hover y foco: realce transitorio del propio icono (sin borde ni recuadro permanente). */
+#app > .relic-row .relic-icon:hover img { filter: brightness(1.18) drop-shadow(0 1px 1px rgba(0, 0, 0, .85)) drop-shadow(0 0 5px rgba(255, 228, 160, .65)); }
+#app > .relic-row .relic-icon:focus-visible { outline: none; box-shadow: none; }
+#app > .relic-row .relic-icon:focus-visible img { filter: brightness(1.22) drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #ffe4a0) drop-shadow(0 0 7px rgba(255, 214, 140, .85)); }
 #app > .relic-row .relic-arrow {
   pointer-events: auto;
   flex: none;
