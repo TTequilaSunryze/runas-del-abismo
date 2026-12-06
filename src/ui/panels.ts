@@ -15,7 +15,7 @@ import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, he
 import { expeditionNodeId } from '../game/expeditionMap';
 import { EVOLUTIONS } from '../core/evolutions';
 import { evolutionMasterCard, reconcileEvolution } from './evolutionMasterCard';
-import { RUNES2, resolveSkillTrace } from '../core/runes2';
+import { RUNES2, resolveSkillTrace, skillRuneIds } from '../core/runes2';
 import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { esc, mine, tip, ui } from './ctx';
 import { paceOf } from '../game/pace';
@@ -219,7 +219,7 @@ export function mountSpellRewards(run: RunState): void {
     }
     const d = SPELLS[o.kind === 'spell' ? o.id : o.spell]!;
     const have = [...h.boons.filter(b => BOON_MODS[b]?.target === d.id), ...(h.ups[d.id] ?? [])];
-    const sockets = h.skillRunes?.[d.id] ?? {};
+    const sockets = skillRuneIds(h.skillRunes?.[d.id]);
     const before = resolveSkillTrace(tuned(d, { ups: have }), sockets, h.cls, h.evolutions ?? []).spell;
     const resolved = resolveSkillTrace(o.kind === 'up' ? tuned(d, { ups: [...have, o.up] }) : d, sockets, h.cls, h.evolutions ?? []);
     const notes: string[] = [];

@@ -63,7 +63,7 @@ describe('selección táctica en el tablero', () => {
 
   it('resuelve el alcance de Paso kitsune con la runa equipada', () => {
     const { s, u } = arena('zorro', [p(6, 2)], [], (h) => {
-      h.skillRunes = { z2_paso: { mod: 'r2_z2_ligero' } };
+      h.skillRunes = { z2_paso: ['r2_z2_ligero'] };
     });
     const def = spellOf(u, 'z2_paso')!;
     expect(aimRange(u, def)).toBe(4);
@@ -193,7 +193,7 @@ describe('Alquimia espiritual',()=>{
 describe('runas aprobadas de la Hechicera', () => {
   it('Brasa eterna alarga la Quemadura y Fuego espectral se propaga sin recursión', () => {
     const { foes, use } = arena('zorro', [p(3, 2), p(4, 2), p(5, 2)], [], (h) => {
-      h.skillRunes = { z2_llama: { mod: 'r2_z2_brasa', tf: 'r2_z2_espectral' } };
+      h.skillRunes = { z2_llama: ['r2_z2_brasa', 'r2_z2_espectral'] };
     });
     const [a, b, c] = foes;
     expect(use('z2_llama', a!.pos).ok).toBe(true);
@@ -207,7 +207,7 @@ describe('runas aprobadas de la Hechicera', () => {
   });
   it('Incendio solo se activa tras aplicar la primera Quemadura con éxito', () => {
     const { foes, use } = arena('zorro', [p(2, 2), p(3, 2), p(4, 2), p(5, 2)], [], (h) => {
-      h.skillRunes = { z2_llama: { tf: 'r2_z2_incendio' } };
+      h.skillRunes = { z2_llama: ['r2_z2_incendio'] };
     });
     foes[0]!.traits = ['ignifugo'];
     use('z2_llama', foes[0]!.pos);
@@ -219,7 +219,7 @@ describe('runas aprobadas de la Hechicera', () => {
   });
   it('Esencia y Dualidad descuentan un solo tic de Combustión y conservan un residuo no reutilizable', () => {
     const { foes, use } = arena('zorro', undefined, [], (h) => {
-      h.skillRunes = { z2_transmutacion: { mod: 'r2_z2_foco', tf: 'r2_z2_amplificada' } };
+      h.skillRunes = { z2_transmutacion: ['r2_z2_foco', 'r2_z2_amplificada'] };
     });
     const t = foes[0]!;
     t.statuses.burn = { turns: 3, stacks: 2 };
@@ -230,7 +230,7 @@ describe('runas aprobadas de la Hechicera', () => {
   });
   it('Alquimia prohibida valida dos estados distintos y cuenta dos éxitos con una devolución de PA', () => {
     const { s, u, foes, use } = arena('zorro', undefined, [], (h) => {
-      h.skillRunes = { z2_transmutacion: { tf: 'r2_z2_fragmento' } };
+      h.skillRunes = { z2_transmutacion: ['r2_z2_fragmento'] };
     });
     const t = foes[0]!, ap = u.ap;
     t.statuses = { burn: { turns: 2, stacks: 1 }, slow: { turns: 2, stacks: 1 } };
@@ -248,10 +248,10 @@ describe('runas aprobadas de la Hechicera', () => {
   });
   it('Rastro ralentiza origen y destino y Nueve caminos da un paso libre tras el primer éxito', () => {
     const targets = [p(1, 1), p(2, 2), p(3, 1)];
-    const rare = arena('zorro', targets, [], (h) => { h.skillRunes = { z2_paso: { tf: 'r2_z2_onda' } }; });
+    const rare = arena('zorro', targets, [], (h) => { h.skillRunes = { z2_paso: ['r2_z2_onda'] }; });
     const step = rare.use('z2_paso', p(3, 2));
     expect(step.ok && step.events.filter((ev) => ev.t === 'status' && ev.kind === 'slow')).toHaveLength(3);
-    const { u, foes, use } = arena('zorro', targets, [], (h) => { h.skillRunes = { z2_paso: { tf: 'r2_z2_estela' } }; });
+    const { u, foes, use } = arena('zorro', targets, [], (h) => { h.skillRunes = { z2_paso: ['r2_z2_estela'] }; });
     expect(use('z2_nueve_caminos', p(1, 3)).ok).toBe(false);
     expect(use('z2_paso', p(3, 2)).ok).toBe(true);
     expect(use('z2_nueve_caminos', p(3, 3)).ok).toBe(false);

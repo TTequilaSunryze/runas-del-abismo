@@ -5,7 +5,8 @@ import { BOON_MODS } from '../core/boonmods';
 import { RARITY2_CSS, RARITY2_NAME, RUNES2, SLOT_NAME2 } from '../core/runes2';
 import { UPGRADES } from '../core/upgrades';
 import { merchantProblem, merchantSockets, type MerchantOffer, type MerchantPurchase } from '../game/merchant';
-import { heroMaxHp, POTION_HEAL, replaceRunes, type HeroSave, type RunState } from '../game/run';
+import { heroMaxHp, POTION_HEAL, replaceRunes, runeSkills, type HeroSave, type RunState } from '../game/run';
+import { runeTargetList } from './runes2';
 import { esc, mine } from './ctx';
 import { iconUrl } from './gameicons';
 import { advanceBar } from './panels';
@@ -14,17 +15,26 @@ const TABS = { rune: 'Runas', provision: 'Provisiones', service: 'Servicios' } a
 let tab: keyof typeof TABS = 'rune';
 let visit = '';
 let expanded = -1;
+/** Hechizo elegido como destino de la runa desplegada (solo interfaz: el anfitrión valida al comprar). */
+let target = '';
 let stock: number[] = [];
 
 export function merchantTab(id: string): void {
   if (Object.hasOwn(TABS, id)) {
     tab = id as keyof typeof TABS;
     expanded = -1;
+    target = '';
   }
 }
 
 export function merchantExpand(index: number): void {
   expanded = expanded === index ? -1 : index;
+  target = '';
+}
+
+/** Selecciona (o deselecciona) el hechizo de destino de la runa desplegada. */
+export function merchantTarget(spell: string): void {
+  target = target === spell ? '' : spell;
 }
 
 function purchaseButton(action: MerchantPurchase, label: string): string {
@@ -46,10 +56,20 @@ function card(run: RunState, h: HeroSave, offer: MerchantOffer & { product: Excl
       rarity = RARITY2_CSS[r.rarity];
       type = `${RARITY2_NAME[r.rarity]} · ${SLOT_NAME2[r.slot]}`;
       body = r.text;
-      if (expanded === index && !problem) choices = merchantSockets(h, r.id).map(({ spell, replace }) =>
-        purchaseButton({ ...action, target: spell, replace }, replace
-          ? `${SPELLS[spell]!.name} · sustituir ${RUNES2[replace]?.name ?? replace}`
-          : `Engarzar en ${SPELLS[spell]!.name}`)).join('');
+      if (expanded === index && !problem) {
+        // Todos los hechizos que admiten runas; los que no pueden recibirla, deshabilitados con su motivo.
+        const sockets = merchantSockets(h, r.id);
+        const skills = runeSkills(h);
+        const targets = sockets.flatMap(({ spell, problem: reason }) => {
+          const def = skills.find((s) => s.id === spell)?.def;
+          return def ? [{ id: spell, def, cls: h.cls, slots: h.skillRunes?.[spell], problem: reason, available: !reason }] : [];
+        });
+        if (!targets.some((t) => t.id === target && t.available)) target = targets.filter((t) => t.available).length === 1 ? targets.find((t) => t.available)!.id : '';
+        const confirm = target
+          ? purchaseButton({ ...action, target }, 'Comprar y engarzar')
+          : `<button class="pri" disabled>Comprar y engarzar</button>`;
+        choices = `${runeTargetList(targets, target, 'merchanttarget', String(index))}<div class="merchant-confirm">${confirm}</div>`;
+      }
       break;
     }
     case 'provision':
@@ -104,13 +124,13 @@ export function merchantWindow(run: RunState): string {
   const inv = run.merchant!;
   const h = mine(run);
   const key = JSON.stringify([run.code, inv.nonce, h?.owner]);
-  if (visit !== key) { visit = key; tab = 'rune'; expanded = -1; stock = []; }
+  if (visit !== key) { visit = key; tab = 'rune'; expanded = -1; target = ''; stock = []; }
   const base = import.meta.env.BASE_URL;
   const offers = h ? inv.offers[h.owner] ?? [] : [];
   // El stock confirmado por el anfitrión activa el gesto visual de compra.
   const purchase = offers.findIndex((offer, index) => stock[index] > offer.left);
   stock = offers.map((offer) => offer.left);
-  if (purchase === expanded && purchase !== -1) expanded = -1;
+  if (purchase === expanded && purchase !== -1) { expanded = -1; target = ''; }
   const cards = h ? offers.flatMap((offer, index) => {
     const product = offer.product;
     if (product.kind === 'intel') return [];

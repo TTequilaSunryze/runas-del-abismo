@@ -184,7 +184,7 @@ describe('habilidades avanzadas', () => {
 });
 
 describe('runas exclusivas', () => {
-  const rs = (sr: Record<string, { mod?: string; tf?: string }>) => (h: HeroSave): void => { h.skillRunes = sr; };
+  const rs = (sr: Record<string, string[]>) => (h: HeroSave): void => { h.skillRunes = sr; };
   it('las 9 son exclusivas de la Tejedora y de su habilidad', () => {
     const ex = Object.values(RUNES2).filter((r) => r.classes?.includes('esferas'));
     expect(ex).toHaveLength(9);
@@ -194,41 +194,41 @@ describe('runas exclusivas', () => {
     }
   });
   it('Pulso: Persistencia astral (+1 turno), Gemela (dos esferas) y Órbita (junto a ella, con escudo)', () => {
-    const { c, u } = arena({ tweak: rs({ o2_pulso: { mod: 'r2_t_persistencia', tf: 'r2_t_gemela' } }) });
+    const { c, u } = arena({ tweak: rs({ o2_pulso: ['r2_t_persistencia', 'r2_t_gemela'] }) });
     use(c, u, 'o2_pulso', { x: 3, y: 3 });
     expect(orbsOfOwner(c, u.id).map((m) => m.turns)).toEqual([4]);
     use(c, u, 'o2_pulso', { x: 9, y: 4 } as Pos);
-    const { c: c2, u: u2, foes } = arena({ foes: [{ x: 4, y: 2 }], tweak: rs({ o2_pulso: { tf: 'r2_t_gemela' } }) });
+    const { c: c2, u: u2, foes } = arena({ foes: [{ x: 4, y: 2 }], tweak: rs({ o2_pulso: ['r2_t_gemela'] }) });
     use(c2, u2, 'o2_pulso', foes[0]!.pos);
     expect(orbs(c2, u2)).toHaveLength(2);
-    const { c: c3, u: u3, foes: f3 } = arena({ foes: [{ x: 4, y: 2 }], tweak: rs({ o2_pulso: { tf: 'r2_t_orbita' } }) });
+    const { c: c3, u: u3, foes: f3 } = arena({ foes: [{ x: 4, y: 2 }], tweak: rs({ o2_pulso: ['r2_t_orbita'] }) });
     u3.shield = 0;
     use(c3, u3, 'o2_pulso', f3[0]!.pos);
     expect(orbs(c3, u3)).toEqual(['1,2']);
     expect(u3.shield).toBe(ASTRAL.orbitShield);
   });
   it('Impulso: Aceleración (+2), Rebote (rebota) y Refracción (rayos perpendiculares)', () => {
-    const { c, u } = arena({ tweak: rs({ o2_impulso: { mod: 'r2_t_aceleracion' } }) });
+    const { c, u } = arena({ tweak: rs({ o2_impulso: ['r2_t_aceleracion'] }) });
     orb(c, u, { x: 1, y: 1 });
     use(c, u, 'o2_impulso', { x: 7, y: 1 });
     expect(orbs(c, u)).toEqual(['7,1']);
-    const { c: c2, u: u2 } = arena({ tweak: rs({ o2_impulso: { tf: 'r2_t_rebote' } }) });
+    const { c: c2, u: u2 } = arena({ tweak: rs({ o2_impulso: ['r2_t_rebote'] }) });
     orb(c2, u2, { x: 9, y: 1 });
     use(c2, u2, 'o2_impulso', { x: 11, y: 1 });
     expect(orbs(c2, u2)).toEqual(['9,1']); // 2 hasta el borde, rebota y vuelve 2
-    const { c: c3, u: u3, foes } = arena({ foes: [{ x: 4, y: 3 }], tweak: rs({ o2_impulso: { tf: 'r2_t_refraccion' } }) });
+    const { c: c3, u: u3, foes } = arena({ foes: [{ x: 4, y: 3 }], tweak: rs({ o2_impulso: ['r2_t_refraccion'] }) });
     orb(c3, u3, { x: 1, y: 1 });
     const hp = foes[0]!.hp;
     use(c3, u3, 'o2_impulso', { x: 4, y: 1 });
     expect(hp - foes[0]!.hp).toBe(H(ASTRAL.refractDmg));
   });
   it('Colapso: Gravedad (+1 de radio), Singularidad (no consume) y Supernova (estallan las cercanas)', () => {
-    const { c, u, foes } = arena({ foes: [{ x: 7, y: 2 }], tweak: rs({ o2_colapso: { mod: 'r2_t_gravedad', tf: 'r2_t_singularidad' } }) });
+    const { c, u, foes } = arena({ foes: [{ x: 7, y: 2 }], tweak: rs({ o2_colapso: ['r2_t_gravedad', 'r2_t_singularidad'] }) });
     orb(c, u, { x: 4, y: 2 });
     use(c, u, 'o2_colapso', { x: 4, y: 2 });
     expect(foes[0]!.pos).toEqual({ x: 6, y: 2 });
     expect(orbs(c, u)).toEqual(['4,2']);
-    const { c: c2, u: u2, foes: f2 } = arena({ foes: [{ x: 7, y: 4 }], tweak: rs({ o2_colapso: { tf: 'r2_t_supernova' } }) });
+    const { c: c2, u: u2, foes: f2 } = arena({ foes: [{ x: 7, y: 4 }], tweak: rs({ o2_colapso: ['r2_t_supernova'] }) });
     orb(c2, u2, { x: 4, y: 2 }); orb(c2, u2, { x: 6, y: 3 });
     const hp = f2[0]!.hp;
     use(c2, u2, 'o2_colapso', { x: 4, y: 2 });

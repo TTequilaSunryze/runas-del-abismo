@@ -120,7 +120,7 @@ export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
   ${(u.traits ?? []).some((t) => TRAIT_TEXT[t]) ? `<div class="lbl">Rasgos</div>${(u.traits ?? []).filter((t) => TRAIT_TEXT[t]).map((t) => `<div class="sm">· ${esc(TRAIT_TEXT[t]!)}</div>`).join('')}` : ''}
   ${spells.length ? `<div class="lbl">Habilidades</div><div class="uspells">${spells.map((d) => {
     const slots = u.runeSlots?.[d.id];
-    return `<span class="inspect-spell" ${tip(spellTip(d, slots ? combatRuneDetails(slots) : ''))}>${spellIcon(d, false)}${u.runeSlots ? `<span class="inspect-rune-slots">${combatRuneSlots(slots ?? {})}</span>` : ''}</span>`;
+    return `<span class="inspect-spell" ${tip(spellTip(d, slots ? combatRuneDetails(slots) : ''))}>${spellIcon(d, false)}${u.runeSlots ? `<span class="inspect-rune-slots">${combatRuneSlots(slots)}</span>` : ''}</span>`;
   }).join('')}</div>` : ''}
   ${runes.length ? `<div class="lbl">Runas</div><div class="sm">${runes.map((id) => RUNES[id] ? `<span class="rr${RUNES[id]!.rarity}t" ${tip(`<b>${esc(RUNES[id]!.name)}</b><div class="sm">${esc(RUNES[id]!.text)}</div>`)}>${esc(RUNES[id]!.name)}</span>` : '').join(' · ')}</div>` : ''}
   ${run&&hero?.relicV===1?`<div class="lbl">Reliquias</div>${relicGrid(hero,run,u)}`:''}

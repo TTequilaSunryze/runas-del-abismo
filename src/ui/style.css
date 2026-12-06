@@ -2199,6 +2199,9 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 .mutation-card small { font:10px/1.15 var(--body); }
 .mutation-card:disabled { opacity:.6; }
 .mutation-card[aria-pressed=true] { border-color:#ffc597; background:#572d34; }
+/* VS.HERO.01: beneficio exacto de la parte elegida antes de confirmar (la tarjeta solo lleva el resumen) */
+.mutation-detail { min-height:30px; margin:5px 1px 0; color:#f0dfc0; font:11px/1.3 var(--body); overflow-wrap:anywhere; }
+.mutation-detail b { color:#ffaf8c; }
 .mutation-actions { display:flex; justify-content:flex-end; gap:5px; margin-top:5px; }
 .mutation-actions button { padding:3px 6px; border:1px solid #8c6050; border-radius:0; color:#f0dfc0; background:#382530; font:12px var(--head); }
 .mutation-actions [data-act="mutationconfirm"]:not(:disabled) { background:#742c35; border-color:#f18a65; }

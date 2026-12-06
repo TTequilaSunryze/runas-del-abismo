@@ -52,7 +52,10 @@ async function state(page,mode){
       const rune=page.locator(`.reward-chamber [data-act=r2pick][data-id="${initial.idx}"]`);
       await rune.waitFor();assert.equal(await page.locator('.reward-chamber [data-act=r2skip]').count(),0);
       await shot(page,'runa-inicial',width,height);await rune.focus();await page.keyboard.press('Enter');
-      await page.waitForFunction(async f=>{const h=(await import('/src/ui/ctx.ts')).ui.session.run.heroes[0];return !h.runeOffers.length&&h.skillRunes[f.target][f.slot]===f.id;},initial);
+      // Sistema Rúnico 2.0 sin límite: elegir la runa muestra los hechizos; el engarce se confirma con «Engarzar».
+      await page.locator(`.reward-chamber [data-act=r2target][data-id="${initial.target}"]`).click();
+      await page.locator('.reward-chamber [data-act=r2confirm]:not([disabled])').click();
+      await page.waitForFunction(async f=>{const h=(await import('/src/ui/ctx.ts')).ui.session.run.heroes[0];return !h.runeOffers.length&&(h.skillRunes[f.target]??[]).includes(f.id);},initial);
       await state(page,'spells');await page.locator('.reward-chamber [data-act=bossreward]').first().waitFor();
       await shot(page,'hechizos',width,height);assert.equal(await page.locator('#victorymodal').count(),0);
       await page.getByRole('button',{name:'Ver resumen'}).click();await page.locator('.mc-detail-dialog[open]').waitFor();await page.screenshot({path:`${out}/resumen-${width}.png`});await page.getByRole('button',{name:'Cerrar resumen'}).click();

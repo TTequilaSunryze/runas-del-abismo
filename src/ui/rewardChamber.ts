@@ -4,7 +4,6 @@ import { masterCard } from './masterCard';
 import { advanceBar, itemHtml, modernRewardKind, swapPanel } from './panels';
 import { runeOfferRow2, runeRewardChoice, rewardSkills } from './runes2';
 import { runeOrnamentalCard } from './runeMasterCard';
-import { RUNES2 } from '../core/runes2';
 import { EVOLUTIONS_PER_RUN } from '../core/evolutions';
 import { CLASSES } from '../core/classes/classes';
 import { RELIC_EVENTS } from '../content/relics';
@@ -131,14 +130,9 @@ export function mountRewardChamber(run:RunState):void {
     if(footer)for(const button of footer.querySelectorAll<HTMLButtonElement>('button')){button.classList.add('rs-button');footerControls.push(button);}
     if(choices)cards=Array.from(choices.children) as HTMLElement[];
     else {
-      const choice=runeRewardChoice(run,ui.r2pick),selected=choice?.targets.find(sk=>sk.id===ui.r2target&&sk.replace);
-      const old=selected&&choice?RUNES2[selected.slots?.[choice.rune.slot]??'']:undefined;
+      const choice=runeRewardChoice(run,ui.r2pick);
       const targets=section.querySelector<HTMLElement>('.r2compact-targets');
-      if(choice&&old&&selected){
-        cards=[runeOrnamentalCard(old,{},undefined,'Anterior').element,runeOrnamentalCard(choice.rune,{},undefined,'Nueva').element];
-        subtitle=selected.def.name+' · '+subtitle;
-        status=section.querySelector('.r2compact-warning')?.textContent??'';
-      }else if(choice&&targets){cards=[runeOrnamentalCard(choice.rune,{skills:rewardSkills(h)}).element,targets];}
+      if(choice&&targets){cards=[runeOrnamentalCard(choice.rune,{skills:rewardSkills(h)}).element,targets];}
       else {section.querySelector('header')?.remove();footer?.remove();cards=[section];}
     }
     if(choices&&h.relicV===1&&h.relics.includes('C49')&&h.runeOffers![0]!.src!=='shop'&&h.relicProgress?.runeRerollZone!==run.zone)footerControls.push(control('Renovar oferta','runereroll',false,offerKey2(h.runeOffers![0]!,h.runeOffers!.length)));
@@ -183,7 +177,7 @@ export function mountRewardChamber(run:RunState):void {
   if(kind&&report)ui.reportClosed=report.stamp; // sólo presentación; elimina el paso redundante de informe previo.
   const story=relic?.text??(run.phase==='room'?ui.root.querySelector('.stage-text')?.textContent:undefined);
   const ornamental=(kind==='relic'||kind==='rune')&&!!h;
-  const {element}=rewardStage({title,subtitle,summary,cards,status,footerControls,...(ornamental?{presentation:'ornamental',...(kind==='rune'?{ornamentalBackground:'rune',instruction:title==='Sustituir runa'?'Confirma la sustitución':title==='Elegir hechizo'?'Elige el hechizo destinatario':'Elige una runa'}:{instruction:'Elige una reliquia'})} as const:{}),inspect:report?()=>reportDetails(run):story?()=>storyDetails(relic?.title??origin,story):undefined,inspectLabel:report?'Ver resumen':story?'Ver relato':undefined});
+  const {element}=rewardStage({title,subtitle,summary,cards,status,footerControls,...(ornamental?{presentation:'ornamental',...(kind==='rune'?{ornamentalBackground:'rune',instruction:title==='Elegir hechizo'?'Elige el hechizo destinatario':'Elige una runa'}:{instruction:'Elige una reliquia'})} as const:{}),inspect:report?()=>reportDetails(run):story?()=>storyDetails(relic?.title??origin,story):undefined,inspectLabel:report?'Ver resumen':story?'Ver relato':undefined});
   const overlay=node('div',`modal rs-modal${ornamental?' ornamental-modal':''}`);overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',title);
   overlay.append(element);ui.root.append(overlay);
   // El fondo no debe aceptar acciones por teclado mientras se elige una recompensa.

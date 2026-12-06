@@ -12,7 +12,7 @@ import { alchemyDeath, foxVisual } from './alchemy';
 import { ballisticVisual, ballisticsTurn, intercept, isBallistic } from './ballistics';
 import { capturePrisonVisual, prisonDeath, soulMercy, soulShieldBreak } from './prison';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
-import { captureMutationVisual, castMutation, isMetamorph, mutationKill, mutationLevel, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
+import { captureMutationVisual, castMutation, healsOnHit, isMetamorph, META as MUTATION_META, mutationDamage, mutationKill, mutationLevel, mutationProblem, mutationRetaliate, mutationSpell, mutationSurvive, mutationTurnStart, type MutationContext, type MutationOpts } from './metamorphosis';
 import { captureShadowVisual, shadowVisual, castEcho, clearEchoes, echoProblem, echoTurnStart, echoesOf, isEchoUnit, type ShadowContext, type ShadowOpts } from './shadowEchoes';
 import { castDrum, drumAfterHit, drumDef, drumProblem, CLASSIC_GUN_SHOTS, type CastOpts, type DrumCtx } from './drum';
 import { captureAstralVisual, astralProblem, astralStep, astralTurnStart, castAstral, isAstralUnit, orbsOfOwner, pulseSpawn, type AstralCtx } from './astral';
@@ -2877,7 +2877,8 @@ const MCTX: MutationContext = {
     casting = u.id;
     castingSchool = u.team === 'hero' ? schoolOf(u.kind) : null;
     try {
-      const base=raw+(direct?dmgFlat(u,t):0);
+      // VS.HERO.01: +4 de Brazos y el porcentaje de Avatar (con la vida del momento) en cada golpe a un enemigo
+      const base=mutationDamage(u,t,raw+(direct?dmgFlat(u,t):0));
       const ownCast=relicCasting?.caster===u;
       const hit=direct&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>rand(s)*100<u.crit+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
       const crit = hit?.crit??(!!direct && u.crit > 0 && rand(s) * 100 < u.crit);
@@ -2889,6 +2890,8 @@ const MCTX: MutationContext = {
         e.at ??= { ...t.pos };
         landedHit = true;
       }
+      // Pasiva del Bárbaro: 4 PV por golpe válido a un enemigo (una vez por golpe; curar no golpea, así que no se encadena)
+      if (landedHit && alive(u) && healsOnHit(u, t)) heal(u, MUTATION_META.hitHeal, ev);
       return landedHit;
     } finally { casting = previous; castingSchool = school; }
   },

@@ -29,16 +29,44 @@
 #app .r2compact-targets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 #app .r2compact-target { display:flex; align-items:center; text-align:left; gap:9px; min-height:62px; padding:10px; color:#f0dfc0; font:var(--type-body-lg); border:8px solid transparent; border-image:url('/ui/art-ui-02-1/secundario-normal.png') 6 fill / 12px stretch; background:none; }
 #app .r2compact-target:hover, #app .r2compact-target:focus-visible { border-image-source:url('/ui/art-ui-02-1/principal-hover.png'); outline:2px solid #d4a45e; }
-#app .r2compact-target .sicon, #app .r2compact-destination .sicon { width:48px; height:48px; flex:none; border:0; border-image:url('/ui/art-ui-02-1/cuadrado-normal.png') 6 / 6px stretch; background:#100d15; box-shadow:none; }
+#app .r2compact-target .sicon { width:48px; height:48px; flex:none; border:0; border-image:url('/ui/art-ui-02-1/cuadrado-normal.png') 6 / 6px stretch; background:#100d15; box-shadow:none; }
 #app .r2compact-target span:not(.sicon) { display:grid; gap:4px; }
 #app .r2compact-target small { color:#bcdacb; font-size:14px; }
-#app .r2compact-destination { display:flex; align-items:center; justify-content:center; gap:8px; text-align:center; font-size:19px; }
-#app .r2compact-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-#app .r2compact-rune { display:grid; justify-items:center; align-content:start; text-align:center; gap:6px; padding:14px; color:#f0dfc0; background:#15121c; border:0 solid transparent; border-image:url('/ui/art-ui-02-1/marco-secundario.png') 11 fill / 12px stretch; }
-#app .r2compact-rune p { font-size:15px; color:#d4a45e; margin:0; }
-#app .r2compact-rune strong { font-size:20px; }
-#app .r2compact-rune .rune-art { width:128px; height:128px; }
-#app .r2compact-warning { text-align:center; color:#ffb39e; font-weight:700; margin:3px 0; }
+/* Sistema Rúnico 2.0 sin límite: destino elegido, destinos bloqueados con su motivo y runas que ya lleva cada uno. */
+#app .r2compact-target > span:not(.sicon):not(.r2target-runes) { flex:1 1 auto; min-width:0; }
+#app .r2compact-target[aria-pressed=true] { border-image-source:url('/ui/art-ui-02-1/secundario-selected.png'); outline:2px solid #ffe4a0; }
+#app .r2compact-target[aria-pressed=true] small { color:#ffe4b2; }
+#app .r2compact-target:disabled { cursor:default; opacity:1; filter:none; border-image-source:url('/ui/art-ui-02-1/secundario-disabled.png'); color:#c5b8a9; outline:0; }
+#app .r2compact-target:disabled .sicon { border-image-source:url('/ui/art-ui-02-1/cuadrado-disabled.png'); filter:grayscale(.65) brightness(.78); }
+#app .r2compact-target:disabled small { color:#efc3ad; overflow-wrap:anywhere; }
+#app .r2compact-target:disabled .r2target-runes { filter:grayscale(.4) brightness(.85); }
+#app .r2compact-target:disabled small::before { content:'✕ '; }
+#app .r2target-runes { display:grid; grid-template-columns:repeat(3,22px); gap:3px; flex:none; align-self:center; }
+#app .r2target-rune { display:block; box-sizing:border-box; width:22px; height:22px; border:1px solid #795532; background:#15121c; }
+#app .r2target-rune.rr3 { border-color:#8657af; }
+#app .r2target-rune.rr5 { border-color:#d6a251; }
+#app .r2target-rune .rune-art { display:block; width:100%; height:100%; image-rendering:pixelated; }
+#app .r2artoffer > .r2artactions button:disabled { border-image-source:url('/ui/art-ui-02-1/principal-disabled.png'); color:#c5b8a9; cursor:default; }
+/* Mercader: la misma lista de destinos dentro de su panel de elección, en UNA fila junto a «Comprar y engarzar»
+   para no empujar «Salir de la tienda» fuera de 1280×720. El nombre de la runa sigue para lectores de pantalla (la
+   carta elegida ya está resaltada) y el motivo de cada destino bloqueado se lee en el propio destino. */
+#app .merchant-choices:has(.r2compact-targets) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"list confirm"; align-items:center; gap:8px;
+}
+#app .merchant-choices:has(.r2compact-targets) > strong {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; padding:0;
+}
+#app .merchant-choices .r2compact-targets { grid-area:list; display:flex; gap:5px; min-width:0; }
+#app .merchant-choices .r2compact-target { flex:1 1 auto; min-width:0; min-height:48px; gap:5px; padding:2px 4px; border-width:6px; font:var(--type-body); line-height:1.12; }
+#app .merchant-choices .r2compact-target:not(:disabled) { flex:0 0 auto; }
+#app .merchant-choices .r2compact-target:disabled { flex:1 1 0; }
+#app .merchant-choices .r2compact-target .sicon { width:32px; height:32px; }
+#app .merchant-choices .r2compact-target span:not(.sicon) { gap:1px; }
+#app .merchant-choices .r2compact-target strong { font-size:14px; }
+#app .merchant-choices .r2compact-target small { font-size:12.5px; line-height:1.12; }
+#app .merchant-choices .r2target-runes { display:none; }
+#app .merchant-choices .merchant-confirm { grid-area:confirm; display:flex; justify-content:flex-end; }
+#app .merchant-choices .merchant-confirm button { max-width:124px; line-height:1.1; }
 body .rewardstage-inner:has(> .r2artoffer) { width:min(1248px,100%); overflow:visible; }
 @media(max-height:780px) {
   #app .panel.r2artoffer { gap:5px; padding:10px 16px; }

@@ -244,7 +244,7 @@ describe('habilidades avanzadas', () => {
 });
 
 describe('runas exclusivas', () => {
-  const withRunes = (sr: Record<string, { mod?: string; tf?: string }>) => (h: HeroSave): void => { h.skillRunes = sr; };
+  const withRunes = (sr: Record<string, string[]>) => (h: HeroSave): void => { h.skillRunes = sr; };
   it('las 9 son exclusivas del Arquitecto y de su habilidad', () => {
     const ex = Object.values(RUNES2).filter((r) => r.category === 'exclusive' && r.classes?.includes('arquitecto'));
     expect(ex).toHaveLength(9);
@@ -255,7 +255,7 @@ describe('runas exclusivas', () => {
     }
   });
   it('Persistencia +1 turno; Volátil daña al desaparecer el nodo', () => {
-    const { c, u, foes } = arena({ foes: [{ x: 2, y: 3 }], tweak: withRunes({ a2_inscripcion: { mod: 'r2_a_persistencia', tf: 'r2_a_volatil' } }) });
+    const { c, u, foes } = arena({ foes: [{ x: 2, y: 3 }], tweak: withRunes({ a2_inscripcion: ['r2_a_persistencia', 'r2_a_volatil'] }) });
     node(c, u, { x: 2, y: 2 });
     expect(nodesOf(c, u.id)[0]!.turns).toBe(4);
     const hp = foes[0]!.hp;
@@ -264,7 +264,7 @@ describe('runas exclusivas', () => {
     expect(hp - foes[0]!.hp).toBe(H(CIRCUIT.volatileDmg));
   });
   it('Arquitectura viviente conserva la marca y serializa sus dos cargas por turno', () => {
-    const { c, u } = arena({ tweak: (h) => { h.skillRunes = { a2_inscripcion: { mod: 'r2_a_persistencia', tf: 'r2_a_espacial' } }; h.evolutions = ['a2_nucleo']; } });
+    const { c, u } = arena({ tweak: (h) => { h.skillRunes = { a2_inscripcion: ['r2_a_persistencia', 'r2_a_espacial'] }; h.evolutions = ['a2_nucleo']; } });
     const origin = { x: 1, y: 1 }, other = { x: 3, y: 1 }, first = { x: 1, y: 3 }, second = { x: 2, y: 3 };
     node(c, u, origin); node(c, u, other);
     const mark = nodesOf(c, u.id)[0]!;
@@ -300,7 +300,7 @@ describe('runas exclusivas', () => {
   });
   it('Arquitectura viviente reemplaza el ID guardado y aparece como legendaria en ofertas', () => {
     const run = arqRun(), h = run.heroes[0]!;
-    h.skillRunes = { a2_inscripcion: { tf: 'r2_a_espacial' } };
+    h.skillRunes = { a2_inscripcion: ['r2_a_espacial'] };
     expect(heroSpec(h).spells.some((slot) => slot.id === 'a2_recolocar')).toBe(true);
     expect(RUNES2.r2_a_espacial).toMatchObject({ name: 'Arquitectura viviente', rarity: 'legendary' });
     expect(RUNE2_LIST.some((r) => r.name === 'Espacial')).toBe(false);
@@ -309,20 +309,20 @@ describe('runas exclusivas', () => {
     expect(makeOffer2({ rng: 1 }, h, runeSkills(h), 'final', { min: 'legendary', exclude: candidates }).runes).toEqual(['r2_a_espacial']);
   });
   it('Resonancia alcanza a los pegados a la red; Doble pulso repite al 50%; Penetración ignora 2 de armadura', () => {
-    const { c, u, foes } = arena({ foes: [{ x: 2, y: 0 }], tweak: withRunes({ a2_lanza: { tf: 'r2_a_resonancia', mod: 'r2_a_penetracion' } }) });
+    const { c, u, foes } = arena({ foes: [{ x: 2, y: 0 }], tweak: withRunes({ a2_lanza: ['r2_a_resonancia', 'r2_a_penetracion'] }) });
     foes[0]!.armor = 2;
     node(c, u, { x: 1, y: 1 }); node(c, u, { x: 4, y: 1 });
     const hp = foes[0]!.hp; reset(u);
     expect(cast(c, u.id, 'a2_lanza', { x: 1, y: 1 }).ok).toBe(true);
     expect(hp - foes[0]!.hp).toBe(H(CIRCUIT.lanceNet + CIRCUIT.geoBonus));
-    const { c: c2, u: u2, foes: f2 } = arena({ foes: [{ x: 2, y: 1 }], tweak: withRunes({ a2_lanza: { tf: 'r2_a_doblepulso' } }) });
+    const { c: c2, u: u2, foes: f2 } = arena({ foes: [{ x: 2, y: 1 }], tweak: withRunes({ a2_lanza: ['r2_a_doblepulso'] }) });
     node(c2, u2, { x: 1, y: 1 }); node(c2, u2, { x: 4, y: 1 });
     const hp2 = f2[0]!.hp; reset(u2);
     expect(cast(c2, u2.id, 'a2_lanza', { x: 1, y: 1 }).ok).toBe(true);
     expect(hp2 - f2[0]!.hp).toBe(H(8) + H(8) / 2);
   });
   it('Refugio limpia un estado; Protectora da escudo al cruzar un conductor; Fortaleza potencia la Lanza (máx. +6)', () => {
-    const { c, u, allies, foes } = arena({ allies: [{ x: 2, y: 4 }], foes: [{ x: 9, y: 5 }], tweak: withRunes({ a2_bastion: { mod: 'r2_a_refugio', tf: 'r2_a_fortaleza' } }) });
+    const { c, u, allies, foes } = arena({ allies: [{ x: 2, y: 4 }], foes: [{ x: 9, y: 5 }], tweak: withRunes({ a2_bastion: ['r2_a_refugio', 'r2_a_fortaleza'] }) });
     u.statuses.poison = { turns: 2, stacks: 1 };
     u.shield = 0; reset(u);
     expect(cast(c, u.id, 'a2_bastion', u.pos).ok).toBe(true);
@@ -330,7 +330,7 @@ describe('runas exclusivas', () => {
     // Fortaleza: el escudo queda atribuido; lo que absorba (25%, máx. +6) potencia la siguiente Lanza
     expect(u.bastionLeft).toBe(8);
     void allies; void foes;
-    const { c: c2, u: u2, allies: a2 } = arena({ allies: [{ x: 2, y: 4 }], tweak: withRunes({ a2_bastion: { tf: 'r2_a_protectora' } }) });
+    const { c: c2, u: u2, allies: a2 } = arena({ allies: [{ x: 2, y: 4 }], tweak: withRunes({ a2_bastion: ['r2_a_protectora'] }) });
     node(c2, u2, { x: 2, y: 1 }); node(c2, u2, { x: 2, y: 5 });
     const b = a2[0]!; b.shield = 0;
     c2.turn = c2.order.indexOf(b.id); b.mp = 5;
@@ -384,7 +384,7 @@ describe('progresión de habilidades', () => {
     expect(o.some((x) => x.kind === 'spell')).toBe(true);
     learn(h, 'a2_pulso', 'a2_sobrecarga', 'a2_ciudadela');
     expect(skillsOf(h)).toHaveLength(REDESIGNS.arquitecto!.maxSkills);
-    h.skillRunes = { a2_ciudadela: { mod: 'r2_verdugo' } };
+    h.skillRunes = { a2_ciudadela: ['r2_verdugo'] };
     h.bossOffer = [{ kind: 'spell', id: 'a2_sello' }];
     expect(metaAction(run, 'a', { a: 'bossreward', idx: 0 })).toMatch(/sustituir/);
     expect(metaAction(run, 'a', { a: 'bossreward', idx: 0, replace: 'a2_lanza' })).toMatch(/aprendidas/);
@@ -441,7 +441,7 @@ describe('cooperativo', () => {
   afterEach(() => { host.leave(); cli.leave(); vi.useRealTimers(); });
   it('sincroniza la posición y rechaza confirmaciones repetidas tras recuperar la partida', () => {
     const run = newRun('ROOM', 12, [P('h', 'zorro'), P('c')]);
-    run.heroes[1]!.skillRunes = { a2_inscripcion: { tf: 'r2_a_espacial' } };
+    run.heroes[1]!.skillRunes = { a2_inscripcion: ['r2_a_espacial'] };
     const { state: combat } = createCombat({ seed: 5, w: 10, h: 6, obstacles: [], units: [
       heroSpec(run.heroes[1]!, { x: 0, y: 2 }), heroSpec(run.heroes[0]!, { x: 0, y: 4 }), makeEnemy('esqueleto', { x: 7, y: 2 })
     ] });

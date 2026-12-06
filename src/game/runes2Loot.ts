@@ -3,7 +3,7 @@
 // Todo se valida aquí (lo llama metaAction en el anfitrión): la interfaz solo propone.
 import { pick, rand, type RngBox } from '../core/rng';
 import type { SpellDef } from '../core/classes/spells';
-import { RUNE2_LIST, RUNES2, placeProblem, runeProblem, type Rarity2, type Rune2Def, type RuneCategory, type SkillRunes } from '../core/runes2';
+import { RUNE2_LIST, RUNES2, placeProblem, skillRuneIds, type Rarity2, type Rune2Def, type RuneCategory, type SkillRunes } from '../core/runes2';
 import type { RuneOffer, RuneSource } from './runeLoot';
 
 /** Lo que necesita un héroe del 2.0 (subconjunto de HeroSave). */
@@ -24,13 +24,13 @@ export const OFFER2_SIZE = 3;
 /** Oro por rechazar una recompensa de runa completa. */
 export const rejectGold = (zone: number): number => 10 + 5 * zone;
 
-/** ¿Encaja la runa en alguna habilidad del héroe? (sin contar la habilidad que ya la lleve) */
+/** ¿Se puede engarzar la runa ahora en alguna habilidad del héroe? (sin repetir id, sin choques ni runas anuladas) */
 export function fitsSkills(h: Pick<Rune2Holder, 'cls' | 'skillRunes'>, skills: readonly SkillView[], r: Rune2Def): boolean {
-  return skills.some((sk) => !runeProblem(r, sk.def, h.cls) && h.skillRunes?.[sk.id]?.[r.slot] !== r.id);
+  return skills.some((sk) => !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id]));
 }
 /** Habilidades del héroe en las que puede ir la runa (para el Grimorio y la elección de la recompensa). */
 export function compatibleSkills(h: Pick<Rune2Holder, 'cls' | 'skillRunes'>, skills: readonly SkillView[], r: Rune2Def): SkillView[] {
-  return skills.filter((sk) => !runeProblem(r, sk.def, h.cls) && h.skillRunes?.[sk.id]?.[r.slot] !== r.id);
+  return skills.filter((sk) => !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id]));
 }
 
 function weighted<T extends string>(box: RngBox, entries: Array<[T, number]>): T | null {
@@ -77,19 +77,25 @@ export function makeOffer2(box: RngBox, h: Pick<Rune2Holder, 'cls' | 'skillRunes
   return { src, runes: out, sys: 2, nonce: box.rng,...(opts.min==='rare'||opts.min==='legendary'?{min:opts.min}:{}) };
 }
 
-/** Acciones de runas del 2.0. */
+/**
+ * Acciones de runas del 2.0. `replace` solo existe para reconocer y rechazar a un cliente anterior que pida sustituir:
+ * las runas ya no se sustituyen.
+ */
 export type Rune2Action =
   | { op: 'apply'; idx: number; spell: string; replace?: boolean; offer?: string }
   | { op: 'skip'; offer?: string };
+
+/** Motivo con el que el anfitrión rechaza las sustituciones de runas (clientes anteriores). */
+export const NO_RUNE_REPLACE = 'Las runas ya no se sustituyen: elige un hechizo donde encaje';
 
 /** Identifica la recompensa visible incluso si hay varias en cola. */
 export const offerKey2 = (offer: RuneOffer, queued: number): string =>
   [offer.nonce ?? '', offer.src, offer.runes.join(','), queued].join(':');
 
 /**
- * Aplica la primera oferta pendiente: la runa elegida va a la ranura que declara de la habilidad elegida. Con la ranura
- * ocupada hace falta `replace` (la sustituida se pierde solo entonces). Rechazar la oferta da un poco de oro.
- * Cancelar una selección es cosa de la interfaz: no llega aquí y no consume nada.
+ * Aplica la primera oferta pendiente: la runa elegida se añade al final de las runas de la habilidad elegida. Si no
+ * puede ir (repite id, no encaja, choca o anularía otra), se rechaza sin consumir la oferta ni tocar las runas.
+ * Rechazar la oferta da un poco de oro. Cancelar una selección es cosa de la interfaz: no llega aquí y no consume nada.
  */
 export function runeAction2(h: Rune2Holder, a: Rune2Action, skills: readonly SkillView[], zone: number): string | null {
   const offer = h.runeOffers?.[0];
@@ -100,21 +106,25 @@ export function runeAction2(h: Rune2Holder, a: Rune2Action, skills: readonly Ski
     h.gold += rejectGold(zone);
     return null;
   }
-  const id = offer.runes[a.idx], r = id ? RUNES2[id] : undefined;
-  const err = socketRune2(h, r, a.spell, skills, a.replace === true);
+  if (a.replace === true) return NO_RUNE_REPLACE;
+  const id = Number.isSafeInteger(a.idx) ? offer.runes[a.idx] : undefined, r = id ? RUNES2[id] : undefined;
+  const err = socketRune2(h, r, a.spell, skills);
   if (err) return err;
   h.runeOffers!.shift();
   return null;
 }
 
-/** Valida y aplica el engarce sin crear ni consumir recompensas. */
-export function socketRune2(h: Rune2Holder, r: Rune2Def | undefined, spell: string, skills: readonly SkillView[], replace: boolean): string | null {
+/**
+ * Valida y aplica el engarce sin crear ni consumir recompensas. Solo añade: nunca quita ni sustituye una runa.
+ * Quien llama cobra o consume la oferta únicamente si devuelve null.
+ */
+export function socketRune2(h: Rune2Holder, r: Rune2Def | undefined, spell: string, skills: readonly SkillView[]): string | null {
   if (!r) return 'Opción no válida';
   const sk = skills.find((x) => x.id === spell);
   if (!sk) return 'No tienes esa habilidad';
-  const err = placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id], replace);
+  const err = placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id]);
   if (err) return err;
   const sr = (h.skillRunes ??= {});
-  sr[sk.id] = { ...(sr[sk.id] ?? {}), [r.slot]: r.id };
+  sr[sk.id] = [...skillRuneIds(sr[sk.id]), r.id];
   return null;
 }

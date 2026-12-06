@@ -54,6 +54,9 @@ body .r2workbench .r2reject { padding: 3px; border: 0; background: transparent; 
 .combat-rune-slot { display: grid; place-items: center; width: 15px; height: 15px; border: 1px solid #ae814b; background: #33291f; }
 .combat-rune-slot.empty { border-color: #635044; background: #14101ac4; }
 .combat-rune-slot.empty::after { content: ''; width: 4px; height: 4px; border: 1px solid #795532; transform: rotate(45deg); }
+/* Más de dos runas en una habilidad: la segunda pieza cuenta las demás (la lista completa está en el tooltip). */
+.combat-rune-slot.more { border-color: #d4a45e; background: #15121c; color: #f0dfc0; font: 700 9px/1 var(--font-title); font-style: normal; }
+.r2stones { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 136px; }
 @media(max-width:620px) {
   body .r2workbench .r2choices .runecard { font-size: 11px; }
   body .r2workbench .r2preview { padding-inline: 6px; }
