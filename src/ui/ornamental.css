@@ -8,15 +8,18 @@
   --band-h: clamp(52px, 3.75vw, 72px);           /* 52 px a 1280 × 720, 72 px a 1920 × 1080 */
   --medal: clamp(48px, 3.4vw, 64px);
   --rail-medal: clamp(56px, 3.9vw, 72px);
-  --relic-cell: 40px;                             /* icono de 32 px (½ escala entera) */
-  --hp-h: clamp(26px, 1.9vw, 36px);
-  --vol-h: clamp(16px, 1.15vw, 22px);
+  --relic-cell: 48px;                             /* icono de 32 px (½ escala entera) */
+  --hp-h: clamp(28px, 2vw, 38px);
+  --vol-h: clamp(18px, 1.3vw, 26px);
   --orn-text: #f0dfc0;
   --orn-gold: #e6c691;
-  --orn-shadow: 0 1px 0 #0b080f, 0 0 4px #0b080f;
+  --orn-shadow: 0 1px 0 #000, 0 0 3px #000, 0 0 8px rgba(0, 0, 0, .85);
+  /* Separación de medallones e iconos respecto al fondo (ART.GLOBAL.02.1). */
+  --medal-fx: drop-shadow(0 0 1.5px rgba(0, 0, 0, .95)) drop-shadow(0 0 6px rgba(230, 188, 120, .22));
+  --icon-fx: brightness(1.75) contrast(1.15) saturate(1.1) drop-shadow(0 0 1px #000) drop-shadow(0 0 4px rgba(255, 220, 160, .45));
 }
 @media (min-width: 1700px) and (min-height: 1000px) {
-  :root { --relic-cell: 72px; }                   /* icono de 64 px (escala 1) */
+  :root { --relic-cell: 80px; }                   /* icono de 64 px (escala 1) */
 }
 
 /* ---------- B01 · banda superior ---------- */
@@ -91,11 +94,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font: 500 clamp(15px, 1.05vw, 19px)/1 var(--font-story);
-  color: var(--orn-text);
+  font: 500 clamp(17px, 1.2vw, 22px)/1 var(--font-story);
+  color: #fff3dc;
+  text-shadow: var(--orn-shadow);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.orn-count img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+.orn-count img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; filter: brightness(1.2) drop-shadow(0 0 1px #000) drop-shadow(0 0 4px rgba(255, 210, 140, .35)); }
 
 /* ---------- B02 · medallones de acción ---------- */
 #app .orn-medal.orn-medal,
@@ -117,7 +122,7 @@
   background: url('/ui/ornamental-global/medallon-normal.png') center / 100% 100% no-repeat;
   box-shadow: none;
   clip-path: none;
-  filter: none;
+  filter: var(--medal-fx);
   transform: none;
   transition: none;
   color: var(--orn-text);
@@ -132,12 +137,19 @@
   background-image: url('/ui/ornamental-global/medallon-seleccionado.png');
 }
 /* Pulsado y deshabilitado: derivados técnicos del estado normal (no entregados como originales). */
-#app .orn-medal.orn-medal:active:not(:disabled) { filter: brightness(.82); transform: scale(.95); }
+#app .orn-medal.orn-medal:active:not(:disabled) { filter: var(--medal-fx) brightness(.82); transform: scale(.95); }
 #app .orn-medal.orn-medal:disabled { filter: grayscale(.85) brightness(.62); cursor: default; opacity: 1; }
-#app .orn-medal.orn-medal:focus-visible { filter: drop-shadow(0 0 4px #ffe4a0); }
+/* Foco accesible circular, sin rectángulo exterior: anillo claro que sigue la silueta del medallón. */
+#app .orn-medal.orn-medal:focus-visible,
+#app summary.orn-medal.orn-medal:focus-visible {
+  outline: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #ffe4a0, 0 0 12px 3px rgba(255, 214, 140, .6);
+}
 /* Interior del anillo ≈ 46 % del medallón (anillo de 160 px en un lienzo de 192 px). */
-.orn-medal .orn-icon { width: 50%; height: 50%; object-fit: contain; pointer-events: none; image-rendering: auto; }
-.orn-medal .orn-icon.pixel { width: 32px; height: 32px; image-rendering: pixelated; }
+.orn-medal .orn-icon { width: 56%; height: 56%; object-fit: contain; pointer-events: none; image-rendering: auto; filter: var(--icon-fx); }
+.orn-medal .orn-icon.pixel { width: 32px; height: 32px; image-rendering: pixelated; filter: brightness(1.22) contrast(1.08) drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(255, 214, 150, .35)); }
+.orn-medal:is(:hover, :focus-visible):not(:disabled) .orn-icon { filter: var(--icon-fx) brightness(1.15); }
 .orn-medal.off .orn-icon { opacity: .55; }
 
 /* ---------- Carril lateral ---------- */
@@ -206,16 +218,16 @@
 .orn-hp > b {
   position: relative;
   z-index: 1;
-  font: 500 clamp(12px, .9vw, 16px)/1 var(--font-story);
-  color: #fff3dc;
-  text-shadow: 0 1px 0 #0b080f, 0 0 3px #0b080f, 0 0 6px #0b080f;
+  font: 500 clamp(14px, 1.02vw, 18px)/1 var(--font-story);
+  color: #fff6e6;
+  text-shadow: 0 1px 0 #000, -1px 0 0 #000, 1px 0 0 #000, 0 -1px 0 #000, 0 0 5px #000;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.orn-hp > b .shv { color: #b8dcff; }
-.orn-hp > b .miss { color: #e0b3a8; }
+.orn-hp > b .shv { color: #cbe6ff; }
+.orn-hp > b .miss { color: #f2c4b8; }
 /* Ficha de grupo: misma barra con la altura base de 1280. */
-.member .orn-hp { --h: 26px; width: 100%; max-width: 260px; margin: 4px 0; }
+.member .orn-hp { --h: 28px; width: 100%; max-width: 260px; margin: 4px 0; }
 
 /* ---------- B05 · volumen ---------- */
 .vol.orn-volume { display: inline-flex; align-items: center; gap: 6px; flex: none; }
@@ -228,9 +240,11 @@
   position: relative;
   display: inline-block;
   flex: none;
-  width: calc(var(--vh) * 7);
+  width: calc(var(--vh) * 6.6);
   height: var(--vh);
   border-image: url('/ui/ornamental-global/volumen-pista.png') 0 75 0 75 fill / 0 calc(var(--vh) * 1.5625) round;
+  /* ART.GLOBAL.02.1: la pista oscura se perdía sobre fondos oscuros; se aclara y se perfila sin redibujarla. */
+  filter: brightness(1.55) contrast(1.1) drop-shadow(0 0 1px rgba(255, 226, 170, .65)) drop-shadow(0 1px 2px #000);
 }
 #app .vol.orn-volume .orn-vol-track input[type='range'],
 .orn-vol-track input[type='range'] {
@@ -255,17 +269,17 @@
 .orn-vol-track input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: calc(var(--vh) * 1.15);
-  height: calc(var(--vh) * 1.72);
-  margin-top: calc((var(--vh) + 16px - var(--vh) * 1.72) / 2);
+  width: calc(var(--vh) * 1.3);
+  height: calc(var(--vh) * 1.95);
+  margin-top: calc((var(--vh) + 16px - var(--vh) * 1.95) / 2);
   border: 0;
   border-radius: 0;
   box-shadow: none;
   background: url('/ui/ornamental-global/volumen-tirador.png') center / contain no-repeat;
 }
 .orn-vol-track input[type='range']::-moz-range-thumb {
-  width: calc(var(--vh) * 1.15);
-  height: calc(var(--vh) * 1.72);
+  width: calc(var(--vh) * 1.3);
+  height: calc(var(--vh) * 1.95);
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -276,9 +290,11 @@
 .orn-vol-track input[type='range']:disabled { cursor: default; }
 .orn-vol-track input[type='range']:disabled::-webkit-slider-thumb { filter: grayscale(.9) brightness(.6); }
 .orn-vol-track input[type='range']:disabled::-moz-range-thumb { filter: grayscale(.9) brightness(.6); }
-.orn-vol-track:has(input:disabled) { filter: saturate(.4) brightness(.75); }
+/* Silenciado: se distingue por la desaturación, pero sigue siendo visible y localizable. */
+.orn-vol-track:has(input:disabled) { filter: brightness(1.2) saturate(.45) drop-shadow(0 0 1px rgba(255, 226, 170, .45)) drop-shadow(0 1px 2px #000); }
+#app .vol.orn-volume .orn-vol-track input[type='range']:disabled { opacity: 1; }
 .orn-vol-track input[type='range']:focus-visible { outline: none; }
-.orn-vol-track:has(input:focus-visible) { filter: drop-shadow(0 0 3px #ffe4a0); }
+.orn-vol-track:has(input:focus-visible) { filter: brightness(1.55) drop-shadow(0 0 2px #ffe4a0) drop-shadow(0 0 6px rgba(255, 214, 140, .7)); }
 
 /* ---------- B06 · panel de consulta (nueve cortes) ---------- */
 /* Tooltip global: triple id para imponerse a las variantes heredadas por pantalla
@@ -389,9 +405,42 @@ body #tip#tip#tip :is(.sm, small, p, div) { font-family: var(--font-story); }
 /* En el mapa la fila flota sobre el escenario, sin fondo; la cámara reserva su espacio. */
 #app[data-screen='map']:has(.map-environment) > .relic-bar.relic-row { position: absolute; left: 0; right: 0; top: var(--band-h); }
 #app > .relic-row .relic-strip { pointer-events: auto; gap: 4px; flex: 1 1 auto; }
-#app > .relic-row .relic-icon { width: var(--relic-cell); height: var(--relic-cell); min-width: var(--relic-cell); background: rgba(16, 12, 20, .72); }
-#app > .relic-row .relic-icon img { width: calc(var(--relic-cell) - 8px); height: calc(var(--relic-cell) - 8px); }
-#app > .relic-row .relic-icon:hover { background: rgba(48, 37, 53, .85); }
+/* ART.GLOBAL.02.1: marcos ornamentales compactos por rareza con los círculos aprobados A06–A08
+   (sin redibujar). Disco oscuro de legibilidad detrás del icono; el icono pixel no cambia. */
+#app > .relic-row .relic-icon {
+  --relic-ring: url('/ui/rewards-ornamental/circulo-comun.png');
+  position: relative;
+  isolation: isolate;
+  width: var(--relic-cell);
+  height: var(--relic-cell);
+  min-width: var(--relic-cell);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  border-image: none;
+  background: radial-gradient(circle, rgba(10, 7, 14, .88) 0 56%, rgba(10, 7, 14, .55) 62%, transparent 70%);
+  box-shadow: none;
+}
+#app > .relic-row .relic-icon.rare { --relic-ring: url('/ui/rewards-ornamental/circulo-raro.png'); }
+#app > .relic-row .relic-icon.legendary { --relic-ring: url('/ui/rewards-ornamental/circulo-legendario.png'); }
+#app > .relic-row .relic-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0;
+  border-image: none;
+  background: var(--relic-ring) center / 100% 100% no-repeat;
+  /* El círculo arcano es translúcido: se intensifica para que el anillo de rareza se lea sobre el escenario. */
+  filter: brightness(1.7) saturate(1.35) drop-shadow(0 0 1px #000);
+  pointer-events: none;
+}
+#app > .relic-row .relic-icon.legendary::before { filter: brightness(1.55) saturate(1.4) drop-shadow(0 0 1px #000) drop-shadow(0 0 4px rgba(255, 196, 96, .55)); }
+#app > .relic-row .relic-icon.rare::before { filter: brightness(1.75) saturate(1.45) drop-shadow(0 0 1px #000) drop-shadow(0 0 3px rgba(110, 190, 255, .45)); }
+#app > .relic-row .relic-icon img { width: calc(var(--relic-cell) - 16px); height: calc(var(--relic-cell) - 16px); image-rendering: pixelated; }
+#app > .relic-row .relic-icon:hover { background: radial-gradient(circle, rgba(52, 38, 58, .92) 0 56%, rgba(10, 7, 14, .55) 62%, transparent 70%); }
+#app > .relic-row .relic-icon:hover::before { filter: brightness(2.1) saturate(1.4) drop-shadow(0 0 1px #000) drop-shadow(0 0 5px rgba(255, 228, 160, .6)); }
+#app > .relic-row .relic-icon:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffe4a0, 0 0 10px 2px rgba(255, 214, 140, .6); }
 #app > .relic-row .relic-arrow {
   pointer-events: auto;
   flex: none;

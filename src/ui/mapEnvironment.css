@@ -36,7 +36,7 @@
 @keyframes map-nav-particle { 0%,100% { opacity: 0; transform: translateY(0); } 20% { opacity: .62; } 80% { opacity: .26; } 100% { transform: translateY(var(--particle-rise,-36px)); } }
 /* Despertar (≈820 ms): luz → color → sello → pulso → partículas → estabilización. No bloquea la interacción. */
 .map-diorama.nav-awakening .map-diorama-image { animation: map-awaken-room var(--map-awaken-ms) ease-out var(--awaken-delay,0ms) both; }
-@keyframes map-awaken-room { 0% { filter: brightness(.05) saturate(0); } 35% { filter: brightness(.78) saturate(.22); } 56% { filter: brightness(1) saturate(1); } 70% { filter: brightness(1.09) saturate(1.04); } 100% { filter: brightness(1) saturate(1); } }
+@keyframes map-awaken-room { 0% { filter: brightness(.42) saturate(.3); } 35% { filter: brightness(.78) saturate(.22); } 56% { filter: brightness(1) saturate(1); } 70% { filter: brightness(1.09) saturate(1.04); } 100% { filter: brightness(1) saturate(1); } }
 .map-nav-seal.nav-awakening { animation: map-awaken-seal var(--map-awaken-ms) ease-out var(--awaken-delay,0ms) both; }
 @keyframes map-awaken-seal { 0%,38% { opacity: 0; filter: brightness(1); } 60% { opacity: 1; filter: brightness(1.6); } 78% { opacity: .96; filter: brightness(1.14); } 100% { opacity: .92; filter: brightness(1); } }
 .map-nav-effect.nav-awakening .map-nav-pulse { animation: map-awaken-pulse var(--map-awaken-ms) ease-out var(--awaken-delay,0ms) both; }
@@ -60,8 +60,9 @@
 .map-diorama-caption .map-state { font-size: 19px; color: #c5b8ab; }
 .map-diorama-image { transition: filter .45s ease; }
 /* Luminosidad por estado (valores iniciales de ART.UI.08.7.5). */
-.map-diorama[data-nav-state="future"] .map-diorama-image { filter: brightness(.05) saturate(.7); }
-.map-diorama[data-nav-state="future"].nav-preview .map-diorama-image { filter: brightness(.5) saturate(.85); }
+/* ART.GLOBAL.02.1: futuras reconocibles (silueta y detalle), frías y desaturadas; nunca tan vivas como las disponibles. */
+.map-diorama[data-nav-state="future"] .map-diorama-image { filter: brightness(.42) saturate(.3) contrast(1.06); }
+.map-diorama[data-nav-state="future"].nav-preview .map-diorama-image { filter: brightness(.66) saturate(.7); }
 #app .map-diorama[data-nav-state="available"].nav-engaged .map-diorama-image { filter: brightness(1.15); }
 .map-diorama[data-nav-state="completed"] .map-diorama-image { filter: brightness(.85); }
 .map-diorama[data-nav-state="discarded"] .map-diorama-image { filter: brightness(.05) saturate(.12); }
@@ -81,9 +82,11 @@
 .map-fixed-ui { position: absolute; inset: 0; z-index: 5; pointer-events: none; font-family: var(--font-story); color: #f0dfc0; }
 .map-fixed-top { position: absolute; top: calc(var(--relic-row-h, 0px) + 10px); left: 20px; right: calc(var(--rail-medal) + 26px); display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
 /* Cartela de zona (A12): nombre en la placa; progreso e instrucción sobre el escenario, sin caja. */
-.map-zone-cartela { display: flex; flex-direction: column; align-items: center; gap: 2px; text-shadow: 0 2px 4px #09070c, 1px 1px #09070c; width: clamp(380px, 29vw, 540px); }
+.map-zone-cartela { display: flex; flex-direction: column; align-items: center; gap: 0; text-shadow: 0 2px 4px #09070c, 1px 1px #09070c; width: clamp(380px, 29vw, 540px); }
 /* La instrucción se ciñe al ancho de la placa: no invade los avisos centrales en cooperativo. */
-#app .map-zone-cartela .map-instruction-text { max-width: 92%; }
+/* ART.GLOBAL.02.1: la instrucción ocupa el ancho de la cartela; en una línea cuando cabe y,
+   si es larga (votación cooperativa), repartida en líneas equilibradas. */
+#app .map-zone-cartela .map-instruction-text { max-width: 100%; text-wrap: balance; }
 #app .map-zone-cartela h2 {
   box-sizing: border-box;
   display: grid;
@@ -99,14 +102,16 @@
   white-space: nowrap;
   text-shadow: 0 1px 0 #1a120c, 0 0 6px #0b080f;
 }
-#app .map-zone-cartela .map-instruction { display: flex; flex-direction: column; align-items: center; gap: 1px; margin: 0; text-align: center; font: 400 clamp(14px, 1vw, 17px)/1.35 var(--font-story); color: #eadfc6; }
-#app .map-zone-cartela .map-zone-progress { font: 500 clamp(14px, .95vw, 17px)/1.2 var(--font-story); color: #d9b979; letter-spacing: .06em; text-transform: uppercase; }
+#app .map-zone-cartela .map-instruction { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin: 8px 0 0; text-align: center; font: 400 clamp(15px, 1.05vw, 18px)/1.35 var(--font-story); color: #f1e6cf; text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 10px rgba(0, 0, 0, .8); }
+#app .map-zone-cartela .map-zone-progress { font: 500 clamp(14px, .95vw, 17px)/1.2 var(--font-story); color: #e8c886; letter-spacing: .08em; text-transform: uppercase; }
 #app .map-zone-cartela .map-instruction-sep { display: none; }
 .map-fixed-notices { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: min(440px, 40%); max-height: 62vh; overflow: auto; pointer-events: auto; scrollbar-width: thin; }
 .map-fixed-bottom { position: absolute; bottom: 12px; left: 20px; right: calc(var(--rail-medal) + 26px); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .map-camera-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: auto; }
-.map-camera-controls { display: flex; align-items: center; gap: 4px; }
-.map-zoom-value { min-width: 48px; text-align: center; font: 500 clamp(14px, 1vw, 17px)/1 var(--font-story); color: #f0dfc0; text-shadow: 0 1px 0 #0b080f, 0 0 4px #0b080f; font-variant-numeric: tabular-nums; }
+.map-camera-controls { display: flex; align-items: center; gap: 6px; }
+/* ART.GLOBAL.02.1: superficie de interacción ≥ 52 px y misma ubicación. */
+#app .map-camera-bar .orn-medal.orn-medal { --m: clamp(52px, 3.6vw, 64px); }
+.map-zoom-value { min-width: 52px; text-align: center; font: 500 clamp(16px, 1.15vw, 20px)/1 var(--font-story); color: #fff3dc; text-shadow: 0 1px 0 #000, 0 0 4px #000, 0 0 10px rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
 /* Ayuda y relato: el resumen es un acceso discreto; el contenido se abre en el panel B06. */
 .map-help, .map-notes { position: relative; pointer-events: auto; border: 0; background: none; padding: 0; }
 .map-help > summary, .map-notes > summary { list-style: none; cursor: pointer; }

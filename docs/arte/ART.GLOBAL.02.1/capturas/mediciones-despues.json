@@ -1,0 +1,1118 @@
+[
+ {
+  "name": "mapa-z1-solo-0reliquias",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-0reliquias-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 0,
+   "players": 1,
+   "relics": 0
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": null,
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-1reliquia",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-1reliquia-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 1,
+   "relics": 1
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 1,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-5reliquias",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-5reliquias-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 1,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-15reliquias",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-15reliquias-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 3,
+   "players": 1,
+   "relics": 15
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 15,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-30reliquias-avanzado",
+  "viewport": "1280x720",
+  "file": "mapa-z1-solo-30reliquias-avanzado-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 5,
+   "players": 1,
+   "relics": 30
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 30,
+    "scrollable": true,
+    "arrows": 2
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-5reliquias-votos",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop2-5reliquias-votos-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-15reliquias-votos",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop4-15reliquias-votos-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 4,
+   "relics": 15
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 15,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-30reliquias-desconexion",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop2-30reliquias-desconexion-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 30
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 52,
+    "w": 1280,
+    "h": 56,
+    "r": 1280,
+    "b": 108,
+    "icons": 30,
+    "scrollable": true,
+    "arrows": 2
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [
+    "Conexión perdida: reconectando…"
+   ],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-0reliquias-anfitrion-ausente",
+  "viewport": "1280x720",
+  "file": "mapa-z1-coop4-0reliquias-anfitrion-ausente-1280.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 4,
+   "relics": 0
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1280x720",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 52,
+    "r": 1280,
+    "b": 52
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [
+    "Invitación enviada a Brisa",
+    "Anfitrión desconectado"
+   ],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "interaccion",
+  "viewport": "1280x720",
+  "keyboard": [
+   "button.map-room[Sala 1: Enemigo, Completada]",
+   "button.map-room[Sala 2: Enemigo, Votado]",
+   "button.map-room[Sala 3: Enemigo, Futura]",
+   "button.map-room[Sala 3: Tesoro, Futura]",
+   "button.map-room[Sala 3: Santuario, Futura]",
+   "button.map-room[Sala 4: Enemigo, Futura]",
+   "button.map-room[Sala 5: Desconocido, Futura]",
+   "button.map-room[Sala 6: Desconocido, Futura]",
+   "button.map-room[Sala 7: Forja, Futura]",
+   "button.map-room[Sala 7: Comerciante, Futura]",
+   "button.map-room[Sala 7: Élite, Futura]",
+   "button.map-room[Sala 8: Descanso, Futura]",
+   "button.map-room[Sala 9: Jefe, Futura]",
+   "summary.[]",
+   "button.orn-medal[Alejar mapa]",
+   "button.orn-medal[Acercar mapa]",
+   "button.orn-medal[Centrar en posición actual]",
+   "button.orn-medal[Ver recorrido completo]",
+   "summary.orn-medal[Ayuda del mapa]",
+   "summary.[]",
+   "button.pri[mapgo]",
+   "button.orn-medal[Hechizos]",
+   "button.orn-medal[Runas: espacios, sinergias y habilidades modificadas]",
+   "button.orn-medal[Grupo]",
+   "body.has-menubg[]",
+   "button.orn-medal[Ficha del personaje (S)]",
+   "button.orn-medal[Silenciar el sonido]",
+   "input.[Volumen de la música]",
+   "button.orn-medal[Abandonar la expedición]",
+   "button.relic-icon[Colmillo de lobo, Común]",
+   "button.relic-icon[Espina del gigante, Común]",
+   "button.relic-icon[Corazón de piedra, Común]",
+   "button.relic-icon[Raíz medicinal, Común]",
+   "button.relic-icon[Sandalias del errante, Común]"
+  ],
+  "motion": {
+   "reduce": true,
+   "running": 0
+  },
+  "focusInfo": {
+   "el": "orn-medal",
+   "outline": "none",
+   "ring": "rgb(255, 228, 160) 0px 0px 0px 2px, rgba",
+   "radius": "50%"
+  },
+  "errors": []
+ },
+ {
+  "name": "mapa-z1-solo-0reliquias",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-0reliquias-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 0,
+   "players": 1,
+   "relics": 0
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": null,
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-1reliquia",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-1reliquia-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 1,
+   "relics": 1
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 88,
+    "r": 1920,
+    "b": 160,
+    "icons": 1,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-5reliquias",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-5reliquias-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 1,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 88,
+    "r": 1920,
+    "b": 160,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-15reliquias",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-15reliquias-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 3,
+   "players": 1,
+   "relics": 15
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 88,
+    "r": 1920,
+    "b": 160,
+    "icons": 15,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-solo-30reliquias-avanzado",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-solo-30reliquias-avanzado-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 5,
+   "players": 1,
+   "relics": 30
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 88,
+    "r": 1920,
+    "b": 160,
+    "icons": 30,
+    "scrollable": true,
+    "arrows": 2
+   },
+   "code": false,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-5reliquias-votos",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop2-5reliquias-votos-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 5
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 88,
+    "r": 1920,
+    "b": 160,
+    "icons": 5,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-15reliquias-votos",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop4-15reliquias-votos-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 2,
+   "players": 4,
+   "relics": 15
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 88,
+    "r": 1920,
+    "b": 160,
+    "icons": 15,
+    "scrollable": false,
+    "arrows": 0
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop2-30reliquias-desconexion",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop2-30reliquias-desconexion-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 2,
+   "relics": 30
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": {
+    "x": 0,
+    "y": 72,
+    "w": 1920,
+    "h": 88,
+    "r": 1920,
+    "b": 160,
+    "icons": 30,
+    "scrollable": true,
+    "arrows": 2
+   },
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [
+    "Conexión perdida: reconectando…"
+   ],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "mapa-z1-coop4-0reliquias-anfitrion-ausente",
+  "viewport": "1920x1080",
+  "file": "mapa-z1-coop4-0reliquias-anfitrion-ausente-1920.png",
+  "info": {
+   "zone": 0,
+   "step": 1,
+   "players": 4,
+   "relics": 0
+  },
+  "errors": [],
+  "m": {
+   "viewport": "1920x1080",
+   "overlaps": [],
+   "passive": [],
+   "overflow": [],
+   "zoneNameCount": 1,
+   "zoneWhere": [
+    "H2."
+   ],
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 72,
+    "r": 1920,
+    "b": 72
+   },
+   "relicRow": null,
+   "code": true,
+   "legacyModal": false,
+   "mapButton": false,
+   "notices": [
+    "Invitación enviada a Brisa",
+    "Anfitrión desconectado"
+   ],
+   "rail": [
+    "Hechizos=>grimorio.png",
+    "Runas: espacios, sinergias y habilidades modificadas=>icono-runas.png",
+    "Grupo=>grupo.png"
+   ],
+   "fonts": {
+    "bar": "Lora",
+    "cartela": "Lora",
+    "caption": "Lora",
+    "tip": null,
+    "zoom": "Lora"
+   },
+   "emojiInBar": false
+  }
+ },
+ {
+  "name": "interaccion",
+  "viewport": "1920x1080",
+  "keyboard": [
+   "button.map-room[Sala 1: Enemigo, Completada]",
+   "button.map-room[Sala 2: Enemigo, Votado]",
+   "button.map-room[Sala 3: Enemigo, Futura]",
+   "button.map-room[Sala 3: Tesoro, Futura]",
+   "button.map-room[Sala 3: Santuario, Futura]",
+   "button.map-room[Sala 4: Enemigo, Futura]",
+   "button.map-room[Sala 5: Desconocido, Futura]",
+   "button.map-room[Sala 6: Desconocido, Futura]",
+   "button.map-room[Sala 7: Forja, Futura]",
+   "button.map-room[Sala 7: Comerciante, Futura]",
+   "button.map-room[Sala 7: Élite, Futura]",
+   "button.map-room[Sala 8: Descanso, Futura]",
+   "button.map-room[Sala 9: Jefe, Futura]",
+   "summary.[]",
+   "button.orn-medal[Alejar mapa]",
+   "button.orn-medal[Acercar mapa]",
+   "button.orn-medal[Centrar en posición actual]",
+   "button.orn-medal[Ver recorrido completo]",
+   "summary.orn-medal[Ayuda del mapa]",
+   "summary.[]",
+   "button.pri[mapgo]",
+   "button.orn-medal[Hechizos]",
+   "button.orn-medal[Runas: espacios, sinergias y habilidades modificadas]",
+   "button.orn-medal[Grupo]",
+   "body.has-menubg[]",
+   "button.orn-medal[Ficha del personaje (S)]",
+   "button.orn-medal[Silenciar el sonido]",
+   "input.[Volumen de la música]",
+   "button.orn-medal[Abandonar la expedición]",
+   "button.relic-icon[Colmillo de lobo, Común]",
+   "button.relic-icon[Espina del gigante, Común]",
+   "button.relic-icon[Corazón de piedra, Común]",
+   "button.relic-icon[Raíz medicinal, Común]",
+   "button.relic-icon[Sandalias del errante, Común]"
+  ],
+  "motion": {
+   "reduce": true,
+   "running": 0
+  },
+  "focusInfo": {
+   "el": "orn-medal",
+   "outline": "none",
+   "ring": "rgb(255, 228, 160) 0px 0px 0px 2px, rgba",
+   "radius": "50%"
+  },
+  "errors": []
+ }
+]

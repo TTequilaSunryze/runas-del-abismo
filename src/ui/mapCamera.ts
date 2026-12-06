@@ -58,9 +58,16 @@ export class MapCamera {
     const left=20,right=78;
     // ART.GLOBAL.02: la fila de reliquias flota sobre el escenario y también se reserva.
     const relics=document.querySelector('#app > .relic-row')?.getBoundingClientRect();
-    const top=Math.max(Math.min(105,h*.17),title?Math.min(h*.42,title.bottom-vr.top+12):0,relics?relics.bottom-vr.top+8:0);
+    const topBase=Math.max(Math.min(105,h*.17),relics?relics.bottom-vr.top+8:0);
     const bottom=Math.max(86,controls?Math.min(h*.45,vr.bottom-controls.top+12):0);
-    this.frame = { x: left, y: top, width: Math.max(1, w-left-right), height: Math.max(1, h-top-bottom) };
+    // ART.GLOBAL.02.1: la cartela sólo ocupa la esquina superior izquierda. Se comparan dos espacios
+    // libres (debajo de la cartela o a su derecha) y se usa el que permite más detalle.
+    const below={x:left,y:Math.max(topBase,title?Math.min(h*.42,title.bottom-vr.top+12):0)};
+    const beside={x:Math.max(left,title?Math.min(w*.4,title.right-vr.left+16):0),y:topBase};
+    const frameOf=(o:{x:number;y:number})=>({x:o.x,y:o.y,width:Math.max(1,w-o.x-right),height:Math.max(1,h-o.y-bottom)});
+    const score=(f:{width:number;height:number})=>Math.min(f.width/1720,f.height/this.detailSpan);
+    const a=frameOf(below),b=frameOf(beside);
+    this.frame = score(b)>score(a)?b:a;
     this.minZoom = Math.min(1, this.frame.width / (this.bounds.right-this.bounds.left+120), this.frame.height / (this.bounds.bottom-this.bounds.top+120));
   }
 
