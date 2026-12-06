@@ -63,7 +63,7 @@ export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
     learnable: ['b2_mandibula', 'b2_salto', 'b2_espinas', 'b2_rugido', 'b2_hemorragia', 'b2_catastrofe'],
     maxSkills: 6,
     trait: 'metamorfosis',
-    passive: { name: 'Instinto de supervivencia', icon: '◆', text: 'Al rematar recuperas 2 PV por región mutada. Con una mutación, el primer impacto cuerpo a cuerpo de tu turno recupera 2 PV.' },
+    passive: { name: 'Instinto de supervivencia', icon: '◆', text: 'Cada golpe que asestas a un enemigo te cura 4 PV desde el inicio del combate, sin superar tu vida máxima. Al rematar recuperas además 2 PV por parte sacrificada.' },
   },
   acechador: {
     cls: 'acechador',

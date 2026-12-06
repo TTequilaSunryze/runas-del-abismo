@@ -43,7 +43,7 @@ describe('Metamorfosis abisal', () => {
     expect(heroSpec(h).spells.map((sp) => sp.id)).toContain('b_tajo');
   });
 
-  it('valida PA, vida, escudo, turno y requisito de Corazón de forma atómica', () => {
+  it('valida PA, vida, escudo, parte ya sacrificada y requisito de Corazón de forma atómica', () => {
     const { use, u, turn } = arena();
     u.shield = 15;
     expect(use('sacrificio', u.pos, 'corazon').ok).toBe(false);
@@ -51,9 +51,11 @@ describe('Metamorfosis abisal', () => {
     expect([u.ap,u.hp,u.shield]).toEqual([20,60,15]);
     expect(use('sacrificio',u.pos,'brazos').ok).toBe(true);
     expect([u.ap,u.hp,u.shield]).toEqual([19,54,15]);
-    expect(use('sacrificio',u.pos,'piernas').ok).toBe(false);
+    // VS.HERO.01: sin límite por turno, pero cada parte una sola vez por combate
+    expect(use('sacrificio',u.pos,'piernas').ok).toBe(true);
+    expect(use('sacrificio',u.pos,'brazos').ok).toBe(false);
     turn(); u.hp = 6;
-    expect(use('sacrificio',u.pos,'piernas').ok).toBe(false);
+    expect(use('sacrificio',u.pos,'torso').ok).toBe(false);
     expect([u.ap,u.hp]).toEqual([20,6]);
   });
 
@@ -65,27 +67,27 @@ describe('Metamorfosis abisal', () => {
     }
     expect(mutationCount(u)).toBe(4);
     expect(isAvatar(u)).toBe(true);
-    expect(u.hp).toBe(32);
-    expect(u.mp).toBe(u.maxMp + 1);
+    expect(u.hp).toBe(36);
+    expect([u.maxAp, u.maxMp, u.mp]).toEqual([8, 5, 5]);
     expect(heroSpec(h).metamorphosis).toBeUndefined();
     expect(JSON.parse(JSON.stringify(u)).metamorphosis.levels).toEqual(u.metamorphosis!.levels);
   });
 
-  it('comparte la geometría de Garras con la previsualización y cura una vez por turno', () => {
+  it('comparte la geometría de Garras con la previsualización y cura 4 PV por golpe', () => {
     const { c, u, foes, use } = arena(undefined, [pos(3,2),pos(4,2),pos(3,3)]);
     use('sacrificio',u.pos,'brazos');
     const def = mutationSpell(u, spellOf(u,'b2_desgarrar')!);
-    expect(mutationCells(c,u,def,foes[0]!.pos)).toEqual([pos(3,2),pos(4,2)]);
-    expect(use('desgarrar',foes[0]!.pos).ok).toBe(true);
-    expect(foes.map((f) => f.hp)).toEqual([130,130,150]);
-    expect(u.hp).toBe(56);
-    use('desgarrar',foes[0]!.pos);
-    expect(u.hp).toBe(56);
-    u.metamorphosis!.levels = { brazos:1,piernas:1,torso:1,corazon:1 };
     expect(mutationCells(c,u,def,foes[0]!.pos)).toEqual([pos(3,2),pos(4,2),pos(3,3),pos(3,1)]);
+    expect(use('desgarrar',foes[0]!.pos).ok).toBe(true);
+    // 20 de Desgarrar + 4 de Brazos en las tres casillas ocupadas; tres golpes curan 12 (tope en la vida máxima)
+    expect(foes.map((f) => f.hp)).toEqual([126,126,126]);
+    expect(u.hp).toBe(60);
+    u.hp = 40;
+    use('desgarrar',foes[0]!.pos);
+    expect(u.hp).toBe(52);
   });
 
-  it('permite atravesar solo con Piernas, da PM de Cazador y daña al atravesar en Avatar', () => {
+  it('permite atravesar solo con Piernas y da PM de Cazador (Avatar ya no daña al atravesar)', () => {
     const { c,u,foes,use } = arena((h) => { h.evolutions = ['b2_cazador']; });
     expect(chargePlan(c,u,pos(4,2))).toBeNull();
     u.metamorphosis = { levels: { brazos:1,piernas:2,torso:1,corazon:1 } };
@@ -93,7 +95,7 @@ describe('Metamorfosis abisal', () => {
     const mp = u.mp;
     expect(use('embestida',pos(5,2)).ok).toBe(true);
     expect(u.pos).toEqual(pos(4,2));
-    expect(foes.map((f) => f.hp)).toEqual([142,136,150]);
+    expect(foes.map((f) => f.hp)).toEqual([150,132,150]);
     expect(u.mp).toBe(mp + 1);
     expect(use('embestida',pos(5,2)).ok).toBe(false);
   });
@@ -147,13 +149,17 @@ describe('Metamorfosis abisal', () => {
     u.metamorphosis = { levels:{ brazos:1 }};
     u.hp = 30;
     foes[0]!.armor = 2;
+    // 20 + 4 de Brazos − 2 de armadura + 2 de Colmillo; dos golpes (objetivo y detrás) curan 8
     expect(use('desgarrar',foes[0]!.pos).ok).toBe(true);
-    expect(foes[0]!.hp).toBe(130);
+    expect(foes[0]!.hp).toBe(126);
     expect(foes[1]!.statuses.bleed?.turns).toBe(2);
+    expect(u.hp).toBe(38);
     foes[0]!.hp = 1;
     use('mandibula',foes[0]!.pos);
-    expect(u.hp).toBe(50);
-    expect(foes[1]!.hp).toBe(98);
+    // golpes (+4 cada uno), remate (+2), Hambre (+8) y Mandíbula (+8), con tope en la vida máxima
+    expect(u.hp).toBe(60);
+    // Mandíbula 24 + 4 y Hambre 8 + 4 sobre el enemigo de detrás
+    expect(foes[1]!.hp).toBe(86);
   });
 
   it('previsualiza Salto, consume Hemorragia una vez y calcula Catástrofe por región', () => {
@@ -164,9 +170,11 @@ describe('Metamorfosis abisal', () => {
     expect(mutationCells(c,u,leap,pos(3,2))).toContainEqual(foes[0]!.pos);
     expect(use('hemorragia').ok).toBe(true);
     expect(use('salto',pos(3,2)).ok).toBe(true);
-    expect(foes.map((f) => f.hp)).toEqual([138,138,150]);
+    // Salto: 12 de aterrizaje + 4 de Brazos
+    expect(foes.map((f) => f.hp)).toEqual([134,134,150]);
     expect(use('catastrofe').ok).toBe(true);
-    expect(foes.map((f) => f.hp)).toEqual([94,106,150]);
+    // Catástrofe: 24 + 8 por dos partes + 4 de Brazos; Hemorragia suma 12 al primer golpe directo
+    expect(foes.map((f) => f.hp)).toEqual([86,98,150]);
     expect(u.metamorphosis.blood).toBeUndefined();
   });
 

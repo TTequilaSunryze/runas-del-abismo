@@ -78,8 +78,13 @@ export interface MetamorphosisState {
   thorns?: boolean;
   titan?: boolean;
   heartAp?: boolean;
+  /** VS.HERO.01: Avatar del Abismo ya despertado en este combate (sus +2 PA máximos se aplican una sola vez) */
+  avatar?: boolean;
+  /** VS.HERO.01: ya se devolvieron los 2 PA por sacrificar las cuatro partes en un mismo turno */
+  fullSacrifice?: boolean;
   retaliation?: { round: number; count: number };
-  turn?: { stamp: string; melee?: boolean; hunger?: boolean; devour?: boolean; hunter?: number };
+  /** Estado del turno en curso. `sacrificed`: partes sacrificadas este turno; `melee` es de guardados anteriores. */
+  turn?: { stamp: string; melee?: boolean; hunger?: boolean; devour?: boolean; hunter?: number; sacrificed?: MutationRegion[] };
 }
 
 export type SoulKind = 'vital' | 'atormentada' | 'protectora';

@@ -12,7 +12,7 @@ import { enemyOptions } from './editor';
 import { canRooms, canTest, isCreatorAccount } from '../game/meta';
 import type { ClassId } from '../core/state';
 import { SPELLS } from '../core/classes/spells';
-import { isAvatar, isMetamorph, MUTATIONS, mutationCount, mutationOption, mutationSpell, REGIONS } from '../core/combat/metamorphosis';
+import { avatarDamagePct, isAvatar, isMetamorph, META as MUTATION_META, MUTATIONS, mutationCount, mutationOption, mutationSpell, REGIONS, sacrificedThisTurn } from '../core/combat/metamorphosis';
 import { castProblem, MAG_MAX, apCost, current, furyCrit, furyPower, getUnit, scytheBonus, spellOf } from '../core/combat/engine';
 import { archerShotInfo, resourcePips, specialtyPanel } from './classCombatHud';
 import { marksOf } from '../core/combat/marks';
@@ -529,32 +529,42 @@ function healthPreview(c: CombatState, me: Unit, board: Board, myTurn: boolean):
 function metamorphPanel(c: CombatState, me: Unit, board: Board, myTurn: boolean): string {
   const def = spellOf(me, 'b2_sacrificio')!;
   const selecting = myTurn && !c.over && !c.deploy && board.sel === def.id;
-  const avatar = isAvatar(me), count = mutationCount(me);
+  const avatar = isAvatar(me), count = mutationCount(me), ap = apCost(me, def.id, c);
+  const thisTurn = sacrificedThisTurn(c, me), bonus = avatarDamagePct(me);
+  // VS.HERO.01: el jugador ve antes de confirmar el coste completo y el beneficio exacto de cada parte
+  const avatarText = `<b>Avatar del Abismo</b><br>Se despierta al sacrificar las cuatro partes, en uno o varios turnos, y dura hasta el final del combate.<br>· +${MUTATION_META.avatarAp} PA máximos.<br>· +${MUTATION_META.avatarStep}% de daño por cada 10% de vida máxima que te falta (ahora: +${bonus}%).<br>· Conservas los beneficios de las cuatro fracturas.`;
   const options = REGIONS.map((region) => {
     const effects = MUTATIONS[region];
     const { cost, level, reason } = mutationOption(me, def, region);
-    const blocked = reason === 'Requiere dos regiones mutadas';
+    const blocked = reason === 'Requiere dos partes sacrificadas';
     const disabled = castProblem(c, me, def, me.pos, { region });
     const details = level ? effects.upgrade : effects.hint;
-    const state = level === 2 ? 'Nivel II' : level === 1 ? 'Mutada' : blocked ? 'Bloqueada' : 'Sin mutar';
+    const state = level === 2 ? 'Nivel II' : level === 1 ? 'Fractura' : blocked ? 'Bloqueada' : 'Intacta';
     const image = `<img src="${regionArt(region)}" alt="">`;
+    const total = !level && thisTurn === REGIONS.length - 1 && !me.metamorphosis?.fullSacrifice ? `<br><b>Sacrificio total:</b> recuperas ${MUTATION_META.fullSacrificeAp} PA.` : '';
     return {
       slot: `<span class="mutation-slot ${level ? 'is-mutated' : ''} ${level === 2 ? 'is-upgraded' : ''} ${blocked ? 'is-locked' : ''}"
-        ${tip(`<b>${effects.form}</b><br>${effects.hint}${reason ? '<br>' + reason : ''}`)}>${image}<span>${effects.name}</span><small>${state}</small></span>`,
+        ${tip(`<b>${effects.form}</b> · ${effects.name}<br>${level ? 'Fractura activa hasta el final del combate.' : `Coste: ${ap} PA y ${cost} PV.`}<br>${effects.hint}${reason && !level ? '<br>' + reason : ''}`)}>${image}<span>${effects.name}</span><small>${state}</small></span>`,
       card: `<button type="button" class="mutation-card" data-act="mutationpick" data-id="${region}" aria-pressed="${board.mutationPicked === region}"
-        ${disabled ? 'disabled' : ''}>${image}<strong>${effects.name}</strong><b>${cost} PV</b><small>${disabled ?? details}</small></button>`,
+        ${disabled ? 'disabled' : ''} ${tip(`<b>${effects.name} · ${ap} PA y ${cost} PV</b><br>${details}${total}`)}>${image}<strong>${effects.name}</strong><b>${level && disabled ? 'Fractura activa' : `${ap} PA · ${cost} PV`}</b><small>${disabled ? (blocked ? 'Requiere 2 partes' : level ? 'Ya sacrificada' : disabled) : level ? 'Nivel II' : effects.short}</small></button>`,
+      detail: `<b>${effects.name} · ${ap} PA y ${cost} PV:</b> ${details}${total.replace('<br>', ' ')}`,
     };
   });
   const selected = board.mutationPicked;
   const canConfirm = !!selected && !castProblem(c, me, def, me.pos, { region: selected });
+  const picked = selected ? options[REGIONS.indexOf(selected)] : undefined;
+  const summary = avatar
+    ? `<img src="${regionArt('avatar')}" alt=""> Avatar · +${bonus}% de daño`
+    : `${count}/4 partes sacrificadas${thisTurn ? ` · ${thisTurn} este turno` : ''}`;
   return `<section class="class-mechanic hud-frame mutation-panel ${avatar ? 'is-avatar' : ''}" aria-label="Metamorfosis abisal">
-    ${selecting ? `<div class="mutation-picker"><div class="mutation-picker-head"><strong>Sacrificio</strong><span>${apCost(me, def.id, c)} PA</span></div>
+    ${selecting ? `<div class="mutation-picker"><div class="mutation-picker-head"><strong>Sacrificio</strong><span>${ap} PA · no acaba el turno</span></div>
       <div class="mutation-options">${options.map((x) => x.card).join('')}</div>
-      <div class="mutation-actions"><button type="button" data-act="mutationcancel">Cancelar</button><button type="button" data-act="mutationconfirm" ${canConfirm ? '' : 'disabled'}>Confirmar mutación</button></div>
+      <p class="mutation-detail">${picked ? picked.detail : 'Elige una parte para ver exactamente lo que obtienes.'}</p>
+      <div class="mutation-actions"><button type="button" data-act="mutationcancel">Cancelar</button><button type="button" data-act="mutationconfirm" ${canConfirm ? '' : 'disabled'}>Confirmar sacrificio</button></div>
     </div>` : ''}
     <header><strong>Metamorfosis abisal</strong><span>${count}/4</span></header>
     <div class="mutation-slots">${options.map((x) => x.slot).join('')}</div>
-    <small>${avatar ? `<img src="${regionArt('avatar')}" alt=""> Avatar del Abismo` : `${count}/4 regiones transformadas`}</small>
+    <small ${tip(avatarText)}>${summary}</small>
   </section>`;
 }
 

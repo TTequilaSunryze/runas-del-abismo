@@ -4,11 +4,17 @@ import { captureRuneResults, heroDmg } from './circuits';
 import { alive, dist, inBounds, isFree, same, unitAt } from './grid';
 import { relicSpellShield,relicSpellHealing,relicWalk,relicThreshold } from './relicEffects';
 
+/**
+ * VS.HERO.01 · Sacrificios del Bárbaro Desatado. Cada parte del cuerpo se sacrifica una sola vez por combate (1 PA y
+ * `cost` PV), sin límite por turno, y su fractura dura hasta el final del combate. `hint` es el beneficio exacto que
+ * se obtiene (lo muestran el selector y los tooltips), `short` su resumen para la tarjeta del selector; `upgrade`, el del segundo nivel que permite la runa Evolución
+ * aberrante (mecánica de la runa, sin cambios).
+ */
 export const MUTATIONS = {
-  brazos: { name: 'Brazos', form: 'Garras abisales', cost: 6, hint: 'Los golpes alcanzan detrás del objetivo.', upgrade: 'Alcance cuerpo a cuerpo de hasta 2 casillas.' },
-  piernas: { name: 'Piernas', form: 'Tendones depredadores', cost: 6, hint: '+1 PM por turno. Embestida atraviesa enemigos.', upgrade: 'Mantienes +1 PM por turno y puedes atravesar enemigos con Embestida.' },
-  torso: { name: 'Torso', form: 'Coraza de espinas', cost: 6, hint: 'El primer golpe cuerpo a cuerpo de cada ronda recibe represalia.', upgrade: 'Hasta dos represalias por ronda.' },
-  corazon: { name: 'Corazón', form: 'Núcleo abisal', cost: 10, hint: 'Con las cuatro regiones, activa Avatar del Abismo.', upgrade: 'En forma Avatar, recupera 2 PA una vez por combate.' },
+  brazos: { name: 'Brazos', form: 'Garras abisales', cost: 6, short: '+4 de daño · golpes en cruz', hint: '+4 de daño en todos tus golpes. Desgarrar y Mandíbula también alcanzan los dos costados y la casilla detrás del objetivo.', upgrade: 'Alcance cuerpo a cuerpo de hasta 2 casillas.' },
+  piernas: { name: 'Piernas', form: 'Tendones depredadores', cost: 6, short: '+2 PM máximos · atraviesa', hint: '+2 PM máximos, disponibles al instante. Embestida atraviesa enemigos.', upgrade: 'Mantienes +2 PM máximos y Embestida atraviesa enemigos.' },
+  torso: { name: 'Torso', form: 'Coraza de espinas', cost: 6, short: 'Represalia cuerpo a cuerpo', hint: 'El primer golpe cuerpo a cuerpo de cada ronda recibe represalia.', upgrade: 'Hasta dos represalias por ronda.' },
+  corazon: { name: 'Corazón', form: 'Núcleo abisal', cost: 6, short: 'Cuatro partes: Avatar', hint: 'Requiere dos partes sacrificadas. Con las cuatro, despierta Avatar del Abismo.', upgrade: 'En forma Avatar, recupera 2 PA una vez por combate.' },
 } as const;
 export const REGIONS = Object.keys(MUTATIONS) as MutationRegion[];
 export const isRegion = (region: unknown): region is MutationRegion => typeof region === 'string' && REGIONS.some((id) => id === region);
@@ -17,12 +23,46 @@ export const isMetamorph = (u: Unit): boolean => !!u.traits?.includes('metamorfo
 export const mutationLevel = (u: Unit, region: MutationRegion): number => u.metamorphosis?.levels[region] ?? 0;
 export const mutationCount = (u: Unit): number => REGIONS.filter((region) => mutationLevel(u, region)).length;
 export const isAvatar = (u: Unit): boolean => mutationCount(u) === REGIONS.length;
+/** Partes sacrificadas durante el turno en curso del Bárbaro (para la devolución de PA del sacrificio total). */
+export const sacrificedThisTurn = (s: CombatState, u: Unit): number => {
+  const turn = u.metamorphosis?.turn;
+  return turn?.stamp === s.round + ':' + s.turn ? turn.sacrificed?.length ?? 0 : 0;
+};
 const stateOf = (u: Unit): MetamorphosisState => u.metamorphosis ??= { levels: {} };
 const nearby = (s: CombatState, u: Unit, at: Pos, radius: number): Unit[] =>
   s.units.filter((t) => alive(t) && t.team !== u.team && dist(at, t.pos) <= radius);
 
-export const META = { meleeHeal: 2, killHeal: 2, retaliate: 5, avatarShield: 4, leapDamage: 6,
-  leapRadius: 1, roarRadius: 2, roarShield: 4, roarCap: 12, bloodCost: 5, bloodDamage: 6, catastropheBonus: 2 } as const;
+/**
+ * Parámetros del Bárbaro. VS.HERO.01: `hitHeal` PV por golpe a un enemigo (pasiva), `armsDamage` daño plano de Brazos,
+ * `legsMp` PM máximos de Piernas, `fullSacrificeAp` PA al sacrificar las cuatro partes en un mismo turno,
+ * `avatarAp` PA máximos de Avatar y `avatarStep` % de daño de Avatar por cada 10 % de vida máxima que falta.
+ */
+export const META = { hitHeal: 4, killHeal: 2, retaliate: 5, leapDamage: 6, armsDamage: 4, legsMp: 2, fullSacrificeAp: 2,
+  avatarAp: 2, avatarStep: 5, leapRadius: 1, roarRadius: 2, roarShield: 4, roarCap: 12, bloodCost: 5, bloodDamage: 6, catastropheBonus: 2 } as const;
+
+/**
+ * Avatar del Abismo: +5 % de daño por cada 10 % completo de vida máxima que falta (100 % → 0, 90 % → +5, 10 % → +45).
+ * Se calcula con la vida del momento: sube al perder vida y baja al recuperarla. Fuera de Avatar, 0.
+ */
+export function avatarDamagePct(u: Unit): number {
+  if (!isAvatar(u) || u.maxHp <= 0) return 0;
+  const missingTenths = Math.floor((Math.max(0, u.maxHp - Math.max(0, u.hp)) * 10) / u.maxHp);
+  return missingTenths * META.avatarStep;
+}
+
+/**
+ * Daño de un golpe del Bárbaro a un enemigo con sus fracturas: primero el daño plano de Brazos y después el porcentaje
+ * de Avatar. A aliados u otros objetivos, sin cambios. Lo usa el motor (MutationContext.hit) en todos sus golpes.
+ */
+export function mutationDamage(u: Unit, target: Unit, raw: number): number {
+  if (!isMetamorph(u) || target.team === u.team || raw <= 0) return raw;
+  const flat = mutationLevel(u, 'brazos') ? META.armsDamage : 0;
+  return (raw + flat) * (1 + avatarDamagePct(u) / 100);
+}
+
+/** ¿Cuenta este objetivo para la curación por golpe? Solo enemigos reales: ni aliados, ni el propio Bárbaro, ni objetos. */
+export const healsOnHit = (u: Unit, target: Unit): boolean =>
+  isMetamorph(u) && target !== u && target.team !== u.team && target.ai !== 'pillar' && target.ai !== 'decoy';
 
 export interface MutationContext {
   hit: (s: CombatState, u: Unit, target: Unit, source: string, raw: number, ev: GameEvent[], armor?: number, direct?: boolean) => boolean;
@@ -36,8 +76,8 @@ export function mutationOption(u: Unit, def: SpellDef, region: MutationRegion): 
   const level = mutationLevel(u, region);
   const cost = Math.max(1, (level ? 8 : MUTATIONS[region].cost) - (def.mutationDiscount ?? 0));
   let reason = null;
-  if (level >= 2 || (level && !def.mutationUpgrade)) reason = 'Ya alcanzó su nivel máximo';
-  else if (region === 'corazon' && !level && mutationCount(u) < 2) reason = 'Requiere dos regiones mutadas';
+  if (level >= 2 || (level && !def.mutationUpgrade)) reason = level >= 2 ? 'Ya alcanzó su nivel máximo' : 'Ya sacrificada en este combate';
+  else if (region === 'corazon' && !level && mutationCount(u) < 2) reason = 'Requiere dos partes sacrificadas';
   else if (u.hp <= cost) reason = 'Vida insuficiente';
   return { cost, level, reason };
 }
@@ -61,18 +101,39 @@ function payLife(u: Unit, amount: number, ev: GameEvent[]): void {
   relicThreshold(u,before,ev);
 }
 
+/**
+ * Sacrificio de una parte del cuerpo: paga la vida, fija la fractura para el resto del combate y aplica sus beneficios
+ * al instante. No acaba el turno. Sacrificar las cuatro partes en un mismo turno devuelve 2 PA (una vez); tener las
+ * cuatro, en uno o varios turnos, despierta Avatar del Abismo una sola vez (+2 PA máximos).
+ */
 function mutate(s: CombatState, u: Unit, def: SpellDef, region: MutationRegion, ev: GameEvent[]): void {
   const { cost, level } = mutationOption(u, def, region);
   const meta = stateOf(u);
-  const avatar = isAvatar(u);
+  const turn = turnOf(s, u);
   payLife(u, cost, ev);
   meta.levels[region] = level ? 2 : 1;
   if (def.mutationRegen) meta.regen = 2;
-  if (isAvatar(u) && !avatar) {
-    ev.push({ t: 'note', text: '¡Avatar del Abismo!' });
+  ev.push({ t: 'note', text: level ? `${MUTATIONS[region].form} (nivel II): ${MUTATIONS[region].upgrade}` : `Sacrificio de ${MUTATIONS[region].name} (${cost} PV): ${MUTATIONS[region].hint}` });
+  if (!level) {
+    (turn.sacrificed ??= []).push(region);
+    if (region === 'piernas') {
+      u.maxMp += META.legsMp; u.mp += META.legsMp;
+      ev.push({ t: 'drain', unit: u.id, ap: 0, mp: META.legsMp });
+    }
+    if (REGIONS.every((r) => turn.sacrificed!.includes(r)) && !meta.fullSacrifice) {
+      meta.fullSacrifice = true;
+      u.ap += META.fullSacrificeAp;
+      ev.push({ t: 'drain', unit: u.id, ap: META.fullSacrificeAp, mp: 0 });
+      ev.push({ t: 'note', text: `¡Sacrificio total! Recuperas ${META.fullSacrificeAp} PA.` });
+    }
+  }
+  if (isAvatar(u) && !meta.avatar) {
+    meta.avatar = true;
+    u.maxAp += META.avatarAp;
+    ev.push({ t: 'note', text: `¡Avatar del Abismo! +${META.avatarAp} PA máximos y +${META.avatarStep}% de daño por cada 10% de vida que te falta, hasta el final del combate.` });
     ev.push({ t: 'markAdd', kind: 'mutation-avatar', at: { ...u.pos } });
   } else ev.push({ t: 'markAdd', kind: 'mutation', at: { ...u.pos } });
-  if (region === 'corazon' && level === 1 && avatar && !meta.heartAp) {
+  if (region === 'corazon' && level === 1 && meta.avatar && !meta.heartAp) {
     meta.heartAp = true;
     u.ap += 2;
     ev.push({ t: 'drain', unit: u.id, ap: 2, mp: 0 });
@@ -84,16 +145,18 @@ export function mutationSpell(u: Unit, def: SpellDef): SpellDef {
   const arm = mutationLevel(u, 'brazos');
   const buffs: string[] = [];
   if (arm && (def.special === 'b2rend' || def.special === 'b2bite')) {
-    buffs.push(isAvatar(u) ? 'Avatar: alcanza detrás y a los lados del objetivo.' : 'Garras: alcanza detrás del objetivo.');
+    buffs.push('Garras: también alcanza los dos costados y la casilla detrás del objetivo.');
     if (def.special === 'b2bite') buffs.push('Mandíbula mutada: cura 8 PV al impactar.');
   }
-  if (def.special === 'b2charge' && mutationLevel(u, 'piernas')) buffs.push(isAvatar(u) ? 'Avatar: también daña a los enemigos atravesados.' : 'Piernas: puede atravesar enemigos.');
+  if (arm && (def.dmg || def.special === 'b2leap' || def.special === 'b2charge')) buffs.push(`Brazos: +${META.armsDamage} de daño por golpe.`);
+  if (def.special === 'b2charge' && mutationLevel(u, 'piernas')) buffs.push('Piernas: puede atravesar enemigos.');
   if (def.special === 'b2leap' && mutationLevel(u, 'piernas')) buffs.push('Piernas: aterrizaje con ' + heroDmg(META.leapDamage) + ' de daño en radio ' + META.leapRadius + '.');
   if (mutationLevel(u, 'torso')) {
     if (def.special === 'b2thorns') buffs.push('Torso: el siguiente atacante sufre Sangrado durante dos turnos.');
     if (def.special === 'b2roar') buffs.push('Torso: ' + META.roarShield + ' de escudo por enemigo provocado, hasta ' + META.roarCap + '.');
   }
   if (def.special === 'b2catastrophe' && mutationCount(u) >= 2) buffs.push('Daño actual: ' + ((def.dmg?.[0] ?? 0) + heroDmg(META.catastropheBonus * mutationCount(u))) + '.');
+  if (isAvatar(u) && (def.dmg || def.special === 'b2leap' || def.special === 'b2charge')) buffs.push(`Avatar: +${avatarDamagePct(u)}% de daño con tu vida actual.`);
   return { ...def, ...(arm === 2 && (def.special === 'b2rend' || def.special === 'b2bite') ? { range: [1, 2] } : {}), text: [def.text, ...buffs].join(' ') };
 }
 
@@ -136,8 +199,8 @@ export function mutationCells(s: CombatState, u: Unit, def: SpellDef, at: Pos): 
     const cells = [at];
     if (mutationLevel(u, 'brazos')) {
       const dx = Math.sign(at.x - u.pos.x), dy = Math.sign(at.y - u.pos.y);
-      cells.push({ x: at.x + dx, y: at.y + dy });
-      if (isAvatar(u)) cells.push({ x: at.x - dy, y: at.y + dx }, { x: at.x + dy, y: at.y - dx });
+      // Garras: detrás del objetivo y sus dos costados, según la dirección del ataque (perpendicular a ella)
+      cells.push({ x: at.x + dx, y: at.y + dy }, { x: at.x - dy, y: at.y + dx }, { x: at.x + dy, y: at.y - dx });
     }
     return cells.filter((p) => walkable(s, p));
   }
@@ -173,7 +236,7 @@ export function provoke(s: CombatState, u: Unit, ev: GameEvent[]): number {
 }
 
 export function mutationTurnStart(u: Unit, ctx: MutationContext, ev: GameEvent[]): void {
-  if (mutationLevel(u, 'piernas')) { u.mp++; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: 1 }); }
+  // Piernas ya suma sus PM a los máximos (se recargan cada turno con el resto): aquí solo queda la regeneración de runa
   const meta = u.metamorphosis;
   if (meta?.regen) { meta.regen--; ctx.heal(u, 2, ev, true); }
 }
@@ -196,7 +259,6 @@ export function mutationRetaliate(s: CombatState, u: Unit, attacker: Unit, origi
   if (meta.retaliation?.round !== s.round) meta.retaliation = { round: s.round, count: 0 };
   if (meta.retaliation.count >= level) return;
   meta.retaliation.count++;
-  if (isAvatar(u) && meta.retaliation.count === 1) shield(u, META.avatarShield, ev);
   ctx.hit(s, u, attacker, 'represalia abisal', heroDmg(META.retaliate), ev);
 }
 
@@ -237,7 +299,7 @@ export function castMutation(s: CombatState, u: Unit, def: SpellDef, at: Pos, op
     if (gain > 0) { turn.hunter = (turn.hunter ?? 0) + gain; u.mp += gain; ev.push({ t: 'drain', unit: u.id, ap: 0, mp: gain }); }
   }
   const cells = mutationCells(s, u, def, at);
-  const targets = charge ? [...(charge.target ? [charge.target] : []), ...(isAvatar(u) ? charge.through : [])]
+  const targets = charge ? (charge.target ? [charge.target] : [])
     : s.units.filter((t) => t.team !== u.team && alive(t) && cells.some((p) => same(t.pos, p)));
   targets.sort((a, b) => Number(same(b.pos, at)) - Number(same(a.pos, at)));
   const melee = sp === 'b2rend' || sp === 'b2bite' || sp === 'b2charge';
@@ -264,7 +326,6 @@ export function castMutation(s: CombatState, u: Unit, def: SpellDef, at: Pos, op
       else if (isFree(s, { x: t.pos.x - dx, y: t.pos.y - dy })) ctx.slide(s, t, -dx, -dy, ev);
     }
   }
-  if (success && melee && mutationCount(u) && !turn.melee && alive(u)) { turn.melee = true; ctx.heal(u, META.meleeHeal, ev); }
   if (success && sp === 'b2bite' && alive(u)) ctx.heal(u,relicSpellHealing(u,mutationLevel(u, 'brazos') ? 8 : 5), ev);
   if (killed && def.mutationRefund && mutationLevel(u, 'piernas') && alive(u)) {
     u.ap += cost;
