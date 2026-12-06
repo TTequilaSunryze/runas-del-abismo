@@ -1,0 +1,518 @@
+[
+ {
+  "name": "zona1-solo",
+  "viewport": "1280x720",
+  "file": "/home/claude/runas-del-abismo/docs/arte/ART.GLOBAL.01/capturas/mapa-zona1-solo-1280.png",
+  "info": {
+   "pending": 0,
+   "mapV": 1,
+   "zone": 0
+  },
+  "errors": [],
+  "m": {
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "text": "R1-22Zona 1 · Las Catacumbas Olvidadas 0 060/60 ‹› Sonido"
+   },
+   "zone": {
+    "x": 81,
+    "y": 12,
+    "w": 230,
+    "h": 25,
+    "text": "Zona 1 · Las Catacumbas Olvidadas"
+   },
+   "code": {
+    "x": 15,
+    "y": 13,
+    "w": 52,
+    "h": 22,
+    "text": "R1-22"
+   },
+   "relicBar": {
+    "x": 583,
+    "y": 5,
+    "w": 301,
+    "h": 38,
+    "text": "‹›"
+   },
+   "siderail": {
+    "x": 1228,
+    "y": 64,
+    "w": 44,
+    "h": 144,
+    "text": "✧"
+   },
+   "title": {
+    "x": 12,
+    "y": 70,
+    "w": 342,
+    "h": 31,
+    "text": "Las Catacumbas Olvidadas"
+   },
+   "instruction": {
+    "x": 12,
+    "y": 106,
+    "w": 342,
+    "h": 17,
+    "text": "Zona 1/4 · Elige la siguiente sala."
+   },
+   "camera": {
+    "x": 12,
+    "y": 679,
+    "w": 433,
+    "h": 29,
+    "text": "−69%+CentrarRecorrido completoAyuda del mapaArrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sa"
+   },
+   "notices": {
+    "x": 1110,
+    "y": 70,
+    "w": 115,
+    "h": 29,
+    "text": "Relato y avisosLas Catacumbas Olvidadas se abren ante vosotros."
+   },
+   "help": {
+    "x": 324,
+    "y": 679,
+    "w": 121,
+    "h": 29,
+    "text": "Ayuda del mapaArrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sala accesible para elegirla. La"
+   },
+   "legacyHeading": null,
+   "vol": {
+    "x": 1027,
+    "y": 4,
+    "w": 181,
+    "h": 40,
+    "text": "Sonido"
+   },
+   "environment": true
+  }
+ },
+ {
+  "name": "zona1-coop",
+  "viewport": "1280x720",
+  "file": "/home/claude/runas-del-abismo/docs/arte/ART.GLOBAL.01/capturas/mapa-zona1-coop-1280.png",
+  "info": {
+   "pending": 0,
+   "mapV": 1,
+   "zone": 0
+  },
+  "errors": [],
+  "m": {
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "text": "R1-22Zona 1 · Las Catacumbas Olvidadas 0 060/60 ‹› Sonido"
+   },
+   "zone": {
+    "x": 81,
+    "y": 12,
+    "w": 230,
+    "h": 25,
+    "text": "Zona 1 · Las Catacumbas Olvidadas"
+   },
+   "code": {
+    "x": 15,
+    "y": 13,
+    "w": 52,
+    "h": 22,
+    "text": "R1-22"
+   },
+   "relicBar": {
+    "x": 583,
+    "y": 5,
+    "w": 301,
+    "h": 38,
+    "text": "‹›"
+   },
+   "siderail": {
+    "x": 1228,
+    "y": 64,
+    "w": 44,
+    "h": 144,
+    "text": "✧"
+   },
+   "title": {
+    "x": 12,
+    "y": 70,
+    "w": 476,
+    "h": 31,
+    "text": "Las Catacumbas Olvidadas"
+   },
+   "instruction": {
+    "x": 12,
+    "y": 106,
+    "w": 476,
+    "h": 17,
+    "text": "Zona 1/4 · Votad la siguiente sala. Gana la mayoría; si hay empate, decide el anfitrión."
+   },
+   "camera": {
+    "x": 12,
+    "y": 627,
+    "w": 433,
+    "h": 29,
+    "text": "−69%+CentrarRecorrido completoAyuda del mapaArrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sa"
+   },
+   "notices": {
+    "x": 1110,
+    "y": 70,
+    "w": 115,
+    "h": 29,
+    "text": "Relato y avisosLas Catacumbas Olvidadas se abren ante vosotros."
+   },
+   "help": {
+    "x": 324,
+    "y": 627,
+    "w": 121,
+    "h": 29,
+    "text": "Ayuda del mapaArrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sala accesible para elegirla. La"
+   },
+   "legacyHeading": null,
+   "vol": {
+    "x": 1027,
+    "y": 4,
+    "w": 181,
+    "h": 40,
+    "text": "Sonido"
+   },
+   "environment": true
+  }
+ },
+ {
+  "name": "zona2-solo",
+  "viewport": "1280x720",
+  "file": "/home/claude/runas-del-abismo/docs/arte/ART.GLOBAL.01/capturas/mapa-zona2-solo-1280.png",
+  "info": {
+   "pending": 0,
+   "mapV": 1,
+   "zone": 1
+  },
+  "errors": [],
+  "m": {
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 48,
+    "text": "R1-22Zona 2 · El Bosque Corrompido 0 060/60 ‹› Sonido"
+   },
+   "zone": {
+    "x": 81,
+    "y": 12,
+    "w": 230,
+    "h": 25,
+    "text": "Zona 2 · El Bosque Corrompido"
+   },
+   "code": {
+    "x": 15,
+    "y": 13,
+    "w": 52,
+    "h": 22,
+    "text": "R1-22"
+   },
+   "relicBar": {
+    "x": 583,
+    "y": 5,
+    "w": 301,
+    "h": 38,
+    "text": "‹›"
+   },
+   "siderail": {
+    "x": 1228,
+    "y": 64,
+    "w": 44,
+    "h": 144,
+    "text": "✧"
+   },
+   "title": null,
+   "instruction": {
+    "x": 12,
+    "y": 119,
+    "w": 1204,
+    "h": 20,
+    "text": "Zona 2/4 · Elige la siguiente sala."
+   },
+   "camera": null,
+   "notices": null,
+   "help": null,
+   "legacyHeading": {
+    "x": 35,
+    "y": 170,
+    "w": 1158,
+    "h": 36,
+    "text": "El Bosque CorrompidoEntrada · Sala 2 de 9 · Jefe"
+   },
+   "vol": {
+    "x": 1027,
+    "y": 4,
+    "w": 181,
+    "h": 40,
+    "text": "Sonido"
+   },
+   "environment": false
+  }
+ },
+ {
+  "name": "zona1-solo",
+  "viewport": "1920x1080",
+  "file": "/home/claude/runas-del-abismo/docs/arte/ART.GLOBAL.01/capturas/mapa-zona1-solo-1920.png",
+  "info": {
+   "pending": 0,
+   "mapV": 1,
+   "zone": 0
+  },
+  "errors": [],
+  "m": {
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "text": "R1-22Zona 1 · Las Catacumbas Olvidadas 0 060/60 ‹› Sonido"
+   },
+   "zone": {
+    "x": 81,
+    "y": 12,
+    "w": 338,
+    "h": 25,
+    "text": "Zona 1 · Las Catacumbas Olvidadas"
+   },
+   "code": {
+    "x": 15,
+    "y": 13,
+    "w": 52,
+    "h": 22,
+    "text": "R1-22"
+   },
+   "relicBar": {
+    "x": 761,
+    "y": 5,
+    "w": 763,
+    "h": 38,
+    "text": "‹›"
+   },
+   "siderail": {
+    "x": 1868,
+    "y": 64,
+    "w": 44,
+    "h": 144,
+    "text": "✧"
+   },
+   "title": {
+    "x": 20,
+    "y": 70,
+    "w": 421,
+    "h": 38,
+    "text": "Las Catacumbas Olvidadas"
+   },
+   "instruction": {
+    "x": 20,
+    "y": 113,
+    "w": 421,
+    "h": 20,
+    "text": "Zona 1/4 · Elige la siguiente sala."
+   },
+   "camera": {
+    "x": 20,
+    "y": 1034,
+    "w": 486,
+    "h": 34,
+    "text": "−72%+CentrarRecorrido completoAyuda del mapaArrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sa"
+   },
+   "notices": {
+    "x": 1725,
+    "y": 70,
+    "w": 129,
+    "h": 34,
+    "text": "Relato y avisosLas Catacumbas Olvidadas se abren ante vosotros."
+   },
+   "help": {
+    "x": 370,
+    "y": 1034,
+    "w": 135,
+    "h": 34,
+    "text": "Ayuda del mapaArrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sala accesible para elegirla. La"
+   },
+   "legacyHeading": null,
+   "vol": {
+    "x": 1667,
+    "y": 4,
+    "w": 181,
+    "h": 40,
+    "text": "Sonido"
+   },
+   "environment": true
+  }
+ },
+ {
+  "name": "zona1-coop",
+  "viewport": "1920x1080",
+  "file": "/home/claude/runas-del-abismo/docs/arte/ART.GLOBAL.01/capturas/mapa-zona1-coop-1920.png",
+  "info": {
+   "pending": 0,
+   "mapV": 1,
+   "zone": 0
+  },
+  "errors": [],
+  "m": {
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "text": "R1-22Zona 1 · Las Catacumbas Olvidadas 0 060/60 ‹› Sonido"
+   },
+   "zone": {
+    "x": 81,
+    "y": 12,
+    "w": 338,
+    "h": 25,
+    "text": "Zona 1 · Las Catacumbas Olvidadas"
+   },
+   "code": {
+    "x": 15,
+    "y": 13,
+    "w": 52,
+    "h": 22,
+    "text": "R1-22"
+   },
+   "relicBar": {
+    "x": 761,
+    "y": 5,
+    "w": 763,
+    "h": 38,
+    "text": "‹›"
+   },
+   "siderail": {
+    "x": 1868,
+    "y": 64,
+    "w": 44,
+    "h": 144,
+    "text": "✧"
+   },
+   "title": {
+    "x": 20,
+    "y": 70,
+    "w": 555,
+    "h": 38,
+    "text": "Las Catacumbas Olvidadas"
+   },
+   "instruction": {
+    "x": 20,
+    "y": 113,
+    "w": 555,
+    "h": 20,
+    "text": "Zona 1/4 · Votad la siguiente sala. Gana la mayoría; si hay empate, decide el anfitrión."
+   },
+   "camera": {
+    "x": 20,
+    "y": 982,
+    "w": 486,
+    "h": 34,
+    "text": "−72%+CentrarRecorrido completoAyuda del mapaArrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sa"
+   },
+   "notices": {
+    "x": 1725,
+    "y": 70,
+    "w": 129,
+    "h": 34,
+    "text": "Relato y avisosLas Catacumbas Olvidadas se abren ante vosotros."
+   },
+   "help": {
+    "x": 370,
+    "y": 982,
+    "w": 135,
+    "h": 34,
+    "text": "Ayuda del mapaArrastra el escenario y usa la rueda para acercarte o alejarte. Pulsa una sala accesible para elegirla. La"
+   },
+   "legacyHeading": null,
+   "vol": {
+    "x": 1667,
+    "y": 4,
+    "w": 181,
+    "h": 40,
+    "text": "Sonido"
+   },
+   "environment": true
+  }
+ },
+ {
+  "name": "zona2-solo",
+  "viewport": "1920x1080",
+  "file": "/home/claude/runas-del-abismo/docs/arte/ART.GLOBAL.01/capturas/mapa-zona2-solo-1920.png",
+  "info": {
+   "pending": 0,
+   "mapV": 1,
+   "zone": 1
+  },
+  "errors": [],
+  "m": {
+   "bar": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 48,
+    "text": "R1-22Zona 2 · El Bosque Corrompido 0 060/60 ‹› Sonido"
+   },
+   "zone": {
+    "x": 81,
+    "y": 12,
+    "w": 238,
+    "h": 25,
+    "text": "Zona 2 · El Bosque Corrompido"
+   },
+   "code": {
+    "x": 15,
+    "y": 13,
+    "w": 52,
+    "h": 22,
+    "text": "R1-22"
+   },
+   "relicBar": {
+    "x": 662,
+    "y": 5,
+    "w": 863,
+    "h": 38,
+    "text": "‹›"
+   },
+   "siderail": {
+    "x": 1868,
+    "y": 64,
+    "w": 44,
+    "h": 144,
+    "text": "✧"
+   },
+   "title": null,
+   "instruction": {
+    "x": 12,
+    "y": 119,
+    "w": 1844,
+    "h": 20,
+    "text": "Zona 2/4 · Elige la siguiente sala."
+   },
+   "camera": null,
+   "notices": null,
+   "help": null,
+   "legacyHeading": {
+    "x": 35,
+    "y": 170,
+    "w": 1798,
+    "h": 36,
+    "text": "El Bosque CorrompidoEntrada · Sala 2 de 9 · Jefe"
+   },
+   "vol": {
+    "x": 1667,
+    "y": 4,
+    "w": 181,
+    "h": 40,
+    "text": "Sonido"
+   },
+   "environment": false
+  }
+ }
+]
