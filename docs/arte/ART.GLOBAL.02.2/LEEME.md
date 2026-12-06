@@ -77,4 +77,7 @@ Material: [después](capturas/despues/), [comparativas a pantalla completa y det
 - En las capturas, Inter y Pixelify Sans (Google Fonts) aparecen sustituidas porque el entorno de validación no tiene acceso a ese dominio.
 
 ## Commit y despliegue
-Se completa tras la publicación (ver más abajo).
+- Commit de la fase: `2f9bf0e` en `main`, sobre `0e14ec9`. Se integró sin trabajo ajeno pendiente y sin ramas nuevas.
+- Despliegue: ejecución `47683962777` de «Compilación y despliegue a GitHub Pages», con `build` (57 s) y `deploy` (9 s) correctos el 06/12/2026.
+- La web publicada no es accesible desde el entorno de trabajo. La verificación es el resultado del flujo de despliegue.
+- Pendiente: aprobación visual de Rodrigo.
