@@ -5,7 +5,7 @@ import type { SpellDef } from '../core/classes/spells';
 import { CLASSES } from '../core/classes/classes';
 import type { ClassId } from '../core/state';
 import { MAX_SPELL_UPS } from '../core/upgrades';
-import { RUNES2, SLOT_NAME2, runeEligible, type SkillRunes } from '../core/runes2';
+import { RUNES2, SLOT_NAME2, runeEligible, skillRuneIds } from '../core/runes2';
 import { KIND_NAME, spellIconUrl, spellKind, spellRows } from './spellicons';
 import type { CardMetric, MasterCardData } from './masterCard';
 
@@ -15,8 +15,8 @@ export interface SpellCardContext {
   role?: 'Básico' | 'Avanzado' | 'Mejora';
   /** Mejoras confirmadas de la habilidad, no nivel del héroe. */
   upgrades?: number;
-  /** null omite ranuras si el contexto no usa el sistema 2.0. */
-  sockets?: SkillRunes | null;
+  /** Runas engarzadas (ids en orden de engarce). null omite el bloque si el contexto no usa el sistema 2.0. */
+  sockets?: readonly string[] | null;
   /** Cambios explicados por la resolución efectiva, no recalculados en la interfaz. */
   notes?: readonly string[];
   stateReason?: string;
@@ -54,10 +54,11 @@ export function spellMasterData(d: SpellDef, ctx: SpellCardContext = {}): Master
   const conditions = rows.filter(([label, value]) => (label === 'Recarga' && value !== 'Ninguna') || (label === 'Usos' && !!d.perTurn))
     .map(([label, value]) => `${label}: ${value}`);
   const sockets = ctx.sockets;
-  const slots = runeEligible(d) && sockets !== null ? (['mod', 'tf'] as const).map(slot => {
-    const r = sockets?.[slot] ? RUNES2[sockets[slot]!] : undefined;
-    return { label: SLOT_NAME2[slot], name: r?.name, art: r ? asset(`icons/runes2/${r.id}.png`) : undefined };
-  }) : undefined;
+  // Cantidad variable de runas: una pieza por runa (tipo, nombre y arte); sin runas, un engarce vacío.
+  const runes = skillRuneIds(sockets).flatMap(id => RUNES2[id] ? [RUNES2[id]!] : []);
+  const slots = runeEligible(d) && sockets !== null
+    ? runes.length ? runes.map(r => ({ label: SLOT_NAME2[r.slot], name: r.name, art: asset(`icons/runes2/${r.id}.png`) })) : [{ label: 'Sin runas' }]
+    : undefined;
   // Los especiales sin una magnitud genérica no se etiquetan como «Control» por descarte:
   // su efecto depende de reglas particulares descritas en el catálogo.
   const kind = d.special && !d.dmg && !d.heal && !d.shield && !d.summon && !d.sphere && !d.detonate && !d.giveAp && !d.giveMp

@@ -177,7 +177,7 @@ describe('VS.HERO.01 · Avatar del Abismo', () => {
 
   it('13 · sin beneficios duplicados: Avatar, PM de Piernas, PA y curación se aplican una vez', () => {
     const { u, foes, use, nextTurn } = arena([pos(6, 3), pos(9, 6)], (h) => {
-      h.skillRunes = { b2_sacrificio: { tf: 'r2_b_aberrante' } };
+      h.skillRunes = { b2_sacrificio: ['r2_b_aberrante'] };
     });
     for (const region of ALL) use('sacrificio', u.pos, region);
     const after = [u.maxAp, u.maxMp, u.ap];

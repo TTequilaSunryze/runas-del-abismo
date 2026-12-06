@@ -219,7 +219,7 @@ describe('habilidades avanzadas', () => {
 });
 
 describe('runas exclusivas', () => {
-  const rs = (sr: Record<string, { mod?: string; tf?: string }>) => (h: HeroSave): void => { h.skillRunes = sr; };
+  const rs = (sr: Record<string, string[]>) => (h: HeroSave): void => { h.skillRunes = sr; };
   it('las 9 son exclusivas del Pistolero y de su habilidad', () => {
     const ex = Object.values(RUNES2).filter((r) => r.classes?.includes('pistolero'));
     expect(ex).toHaveLength(9);
@@ -229,7 +229,7 @@ describe('runas exclusivas', () => {
     }
   });
   it('Disparo: Perforante, Propulsora y Réplica (una vez por turno, sin otra bala)', () => {
-    const { c, u, foes } = arena({ tweak: rs({ p2_disparo: { mod: 'r2_p_perforante', tf: 'r2_p_replica' } }) });
+    const { c, u, foes } = arena({ tweak: rs({ p2_disparo: ['r2_p_perforante', 'r2_p_replica'] }) });
     foes[0]!.armor = 2;
     load(u, 'fire', 'fire');
     const hp = foes[0]!.hp;
@@ -239,13 +239,13 @@ describe('runas exclusivas', () => {
     const hp2 = foes[0]!.hp;
     use(c, u, 'p2_disparo', foes[0]!.pos);
     expect(hp2 - foes[0]!.hp).toBe(H(9)); // sin réplica en el segundo disparo del turno
-    const { c: c2, u: u2, foes: f2 } = arena({ tweak: rs({ p2_disparo: { tf: 'r2_p_propulsora' } }) });
+    const { c: c2, u: u2, foes: f2 } = arena({ tweak: rs({ p2_disparo: ['r2_p_propulsora'] }) });
     u2.pos = { x: 2, y: 2 };
     use(c2, u2, 'p2_disparo', f2[0]!.pos);
     expect(u2.pos).toEqual({ x: 1, y: 2 });
   });
   it('Recarga: Reserva (+1 ranura), Recarga táctica (sustituye) y Alquimia pura (bala extra en la primera)', () => {
-    const { c, u } = arena({ tweak: rs({ p2_recarga: { mod: 'r2_p_reserva', tf: 'r2_p_pura' } }) });
+    const { c, u } = arena({ tweak: rs({ p2_recarga: ['r2_p_reserva', 'r2_p_pura'] }) });
     load(u, 'ice', 'ice');
     use(c, u, 'p2_recarga', u.pos, ['fire', 'volt', 'ice']);
     expect(drumOf(u)).toEqual(['ice', 'ice', 'fire', 'volt', 'ice']); // 5 de capacidad y la bala extra
@@ -253,33 +253,33 @@ describe('runas exclusivas', () => {
     u.drum = ['ice'];
     use(c, u, 'p2_recarga', u.pos, ['fire', 'volt', 'ice']);
     expect(drumOf(u)).toEqual(['ice', 'fire', 'volt']); // la bala extra solo en la primera recarga
-    const { c: c2, u: u2 } = arena({ tweak: rs({ p2_recarga: { tf: 'r2_p_tactica' } }) });
+    const { c: c2, u: u2 } = arena({ tweak: rs({ p2_recarga: ['r2_p_tactica'] }) });
     load(u2, 'ice', 'ice', 'ice', 'ice');
     use(c2, u2, 'p2_recarga', u2.pos, ['volt', 'fire'], 2);
     expect(drumOf(u2)).toEqual(['ice', 'ice', 'volt', 'ice']);
   });
   it('Reacción residual devuelve la primera bala consumida aunque se elija la segunda', () => {
-    const { c, u, foes } = arena({ tweak: rs({ p2_fusion: { tf: 'r2_p_residual' } }) });
+    const { c, u, foes } = arena({ tweak: rs({ p2_fusion: ['r2_p_residual'] }) });
     load(u, 'fire', 'ice');
     use(c, u, 'p2_fusion', foes[0]!.pos, ['ice']);
     expect(drumOf(u)).toEqual(['fire']);
   });
 
   it('Fusión: Catalizador, Reacción residual (una vez por turno) y Trifusión (Cataclismo o fusión normal)', () => {
-    const { c, u, foes } = arena({ tweak: rs({ p2_fusion: { mod: 'r2_p_catalizador', tf: 'r2_p_residual' } }) });
+    const { c, u, foes } = arena({ tweak: rs({ p2_fusion: ['r2_p_catalizador', 'r2_p_residual'] }) });
     foes[0]!.armor = 2;
     load(u, 'fire', 'fire');
     const hp = foes[0]!.hp;
     use(c, u, 'p2_fusion', foes[0]!.pos, ['fire']);
     expect(hp - foes[0]!.hp).toBe(H(14));
     expect(drumOf(u)).toEqual(['fire']);
-    const { c: c2, u: u2, foes: f2 } = arena({ foes: [{ x: 4, y: 2 }, { x: 5, y: 2 }, { x: 7, y: 2 }], tweak: rs({ p2_fusion: { tf: 'r2_p_trifusion' } }) });
+    const { c: c2, u: u2, foes: f2 } = arena({ foes: [{ x: 4, y: 2 }, { x: 5, y: 2 }, { x: 7, y: 2 }], tweak: rs({ p2_fusion: ['r2_p_trifusion'] }) });
     load(u2, 'fire', 'ice', 'volt', 'fire');
     const hp2 = f2.map((f) => f.hp);
     use(c2, u2, 'p2_fusion', f2[0]!.pos);
     expect(f2.map((f, i) => hp2[i]! - f.hp)).toEqual([H(DRUM.cataclysm), H(DRUM.cataclysm), H(DRUM.cataclysmJump)]);
     expect(drumOf(u2)).toEqual(['fire']);
-    const { c: c3, u: u3, foes: f3 } = arena({ tweak: rs({ p2_fusion: { tf: 'r2_p_trifusion' } }) });
+    const { c: c3, u: u3, foes: f3 } = arena({ tweak: rs({ p2_fusion: ['r2_p_trifusion'] }) });
     load(u3, 'fire', 'fire', 'volt');
     use(c3, u3, 'p2_fusion', f3[0]!.pos);
     expect(drumOf(u3)).toEqual(['volt']); // sin tres distintas: Incineración normal
@@ -288,7 +288,7 @@ describe('runas exclusivas', () => {
 
 describe('evoluciones', () => {
   it('Tambor imposible + Reacción residual devuelven una sola bala (la elegida); sin bucles', () => {
-    const { c, u, foes } = arena({ tweak: (h) => { h.evolutions = ['p2_imposible']; h.skillRunes = { p2_fusion: { tf: 'r2_p_residual' } }; } });
+    const { c, u, foes } = arena({ tweak: (h) => { h.evolutions = ['p2_imposible']; h.skillRunes = { p2_fusion: ['r2_p_residual'] }; } });
     load(u, 'fire', 'volt');
     use(c, u, 'p2_fusion', foes[0]!.pos, ['volt']);
     expect(drumOf(u)).toEqual(['volt']);

@@ -48,12 +48,12 @@ describe('VS.03.9.4A · Mercader Errante', () => {
     const offer = run.merchant!.offers[h.owner]![a.index]!;
     const product = offer.product;
     if (product.kind !== 'rune') throw Error('Se esperaba una runa');
-    const { spell, replace } = merchantSockets(h, product.id)[0]!;
-    const action = { ...a, target: spell, replace };
+    const { spell } = merchantSockets(h, product.id).find((x) => !x.problem)!;
+    const action = { ...a, target: spell };
     const pending = JSON.stringify(h.runeOffers);
     expect(metaAction(run, h.owner, action)).toBeNull();
     expect(h.gold).toBe(1000 - offer.price);
-    expect(h.skillRunes?.[spell]?.[RUNES2[product.id]!.slot]).toBe(product.id);
+    expect(h.skillRunes?.[spell]).toContain(product.id);
     expect(JSON.stringify(h.runeOffers)).toBe(pending);
     const copy: RunState = JSON.parse(JSON.stringify(run));
     migrateRun(copy);

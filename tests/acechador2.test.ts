@@ -165,7 +165,7 @@ describe('Acechador de Sombras 2.0', () => {
 
   it('aplica alcance, sangrado, doble incisión, persistencia, espejismo y legión', () => {
     const { c, u, foe, extra, use, turn } = arena((h) => {
-      h.skillRunes = { s2_incision: { mod: 'r2_s_filo', tf: 'r2_s_doble' }, s2_presencia: { mod: 'r2_s_persistencia', tf: 'r2_s_legion' } };
+      h.skillRunes = { s2_incision: ['r2_s_filo', 'r2_s_doble'], s2_presencia: ['r2_s_persistencia', 'r2_s_legion'] };
     });
     expect(spellOf(u, 's2_incision')!.range[1]).toBe(5);
     extra.pos = at(5, 2);
@@ -180,7 +180,7 @@ describe('Acechador de Sombras 2.0', () => {
     use('incision', target, id);
     expect(echoesOf(u)[0]!.attack?.double).toBe(true);
 
-    const rare = arena((h) => { h.skillRunes = { s2_incision: { tf: 'r2_s_herida' }, s2_presencia: { tf: 'r2_s_espejismo' } }; });
+    const rare = arena((h) => { h.skillRunes = { s2_incision: ['r2_s_herida'], s2_presencia: ['r2_s_espejismo'] }; });
     rare.use('presencia', a); rare.use('presencia', b);
     expect(echoesOf(rare.u).map((e) => !!e.decoy)).toEqual([true, false]);
     rare.use('incision', target, echoesOf(rare.u)[1]!.id);
@@ -191,7 +191,7 @@ describe('Acechador de Sombras 2.0', () => {
   });
 
   it('aplica Ocaso veloz, Eco residual y Noche eterna sin programar ataques adicionales', () => {
-    const run = arena((h) => { h.skillRunes = { s2_ocaso: { mod: 'r2_s_veloz', tf: 'r2_s_residual' } }; });
+    const run = arena((h) => { h.skillRunes = { s2_ocaso: ['r2_s_veloz', 'r2_s_residual'] }; });
     run.use('presencia', a); run.use('presencia', b);
     for (const e of echoesOf(run.u)) run.use('incision', target, e.id);
     const mp = run.u.mp;
@@ -200,7 +200,7 @@ describe('Acechador de Sombras 2.0', () => {
     expect(echoesOf(run.u)).toHaveLength(1);
     expect(echoesOf(run.u)[0]!.attack).toBeUndefined();
 
-    const miss = arena((h) => { h.skillRunes = { s2_ocaso: { tf: 'r2_s_noche' } }; });
+    const miss = arena((h) => { h.skillRunes = { s2_ocaso: ['r2_s_noche'] }; });
     miss.use('presencia', a);
     miss.use('incision', at(3, 2), echoesOf(miss.u)[0]!.id);
     miss.use('ocaso', miss.u.pos);

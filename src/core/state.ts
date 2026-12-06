@@ -237,10 +237,11 @@ export interface Unit {
   /** Runas: ya ganó el PA de Impulso temporal este turno */
   runeKillAp?: boolean;
   /**
-   * Sistema Rúnico 2.0: runas de cada habilidad (id de habilidad → ranura de modificación y de transformación).
-   * Si existe, sustituye a `runes` (las runas globales del sistema anterior). Ver core/runes2.ts.
+   * Sistema Rúnico 2.0: runas de cada habilidad (id de habilidad → ids de runa que se aplican, en orden de engarce).
+   * Si existe, sustituye a `runes` (las runas globales del sistema anterior). Ver core/runes2.ts. Los combates
+   * guardados con la forma anterior ({ mod, tf }) se migran en migrateRun.
    */
-  runeSlots?: Record<string, { mod?: string; tf?: string }>;
+  runeSlots?: Record<string, string[]>;
   /** Sistema Rúnico 2.0: activaciones de efectos con límite (clave runa:efecto → periodo y veces) */
   runeUses?: Record<string, { at: string; n: number }>;
   /** Evoluciones mayores activas (ids; ver core/evolutions.ts). */

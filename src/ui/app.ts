@@ -53,7 +53,7 @@ import { mountRewardChamber } from './rewardChamber';
 import { mountRelicBar } from './relicView';
 import { installIcons } from './gameicons';
 import { installDragDrop } from './dragdrop';
-import { merchantExpand, merchantTab } from './merchantview';
+import { merchantExpand, merchantTab, merchantTarget } from './merchantview';
 import { endScreen, eventScreen, homeScreen, lobbyScreen, mapScreen, residentModal, roomScreen, shopScreen } from './screens';
 import { disposeNarrativeEvent, chooseNarrativeOption } from './narrativeEvent';
 import { narrativeEvent } from '../content/narrativeEvents';
@@ -467,14 +467,13 @@ document.addEventListener('click', (e) => {
     case 'tab': ui.tab = id as typeof ui.tab; if (id === 'runas') ui.sideOpen = true; lastKey = ''; render([]); break;
     case 'selrune': ui.selRune = ui.selRune === id ? '' : id; lastKey = ''; render([]); break;
     case 'runef': { const [k, v] = id.split(':') as ['fam' | 'rar' | 'kind', string]; ui.runeF = { ...ui.runeF, [k]: ui.runeF[k] === v ? '' : v }; homeScreen(''); break; }
-    // La confirmación del engarce libre es el propio botón; sustituir exige confirmar la pérdida.
+    // Elegir una runa muestra en la misma pantalla los hechizos de destino; el engarce se confirma con «Engarzar».
+    // No hay sustituciones: los destinos que no pueden recibirla aparecen deshabilitados con su motivo.
     case 'r2pick': {
       const idx=Number(id), choice=s?.run && runeRewardChoice(s.run,idx);
-      if (!choice || choice.key!==el.dataset.offer || !choice.targets.length) break;
-      const single=choice.targets.length===1 ? choice.targets[0] : undefined;
-      if (single?.available) { s?.act({a:'rune',op:'apply',idx,spell:single.id,replace:false,offer:choice.key}); break; }
-      ui.r2pick=idx; ui.r2target=single?.id ?? ''; lastKey=''; render([]);
-      ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2target], .rs-modal [data-act=r2back], .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
+      if (!choice || choice.key!==el.dataset.offer || !choice.available.length) break;
+      ui.r2pick=idx; ui.r2target=choice.available.length===1 ? choice.available[0]!.id : ''; lastKey=''; render([]);
+      ui.root.querySelector<HTMLButtonElement>(ui.r2target ? '.r2artcompact [data-act=r2confirm]' : '.r2artcompact [data-act=r2target]:not([disabled]), .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
       break;
     }
     case 'r2back': {
@@ -485,17 +484,16 @@ document.addEventListener('click', (e) => {
     }
     case 'r2target': {
       const choice=s?.run && runeRewardChoice(s.run,ui.r2pick);
-      const target=choice && choice.targets.find(sk=>sk.id===id);
+      const target=choice && choice.available.find(sk=>sk.id===id);
       if (!choice || choice.key!==el.dataset.offer || !target) break;
-      if (target.available) { s?.act({a:'rune',op:'apply',idx:ui.r2pick,spell:target.id,replace:false,offer:choice.key}); break; }
       ui.r2target=id; lastKey=''; render([]);
-      ui.root.querySelector<HTMLButtonElement>('.rs-modal [data-act=r2back], .r2artcompact [data-act=r2back]')?.focus({preventScroll:true});
+      ui.root.querySelector<HTMLButtonElement>('.r2artcompact [data-act=r2confirm]')?.focus({preventScroll:true});
       break;
     }
     case 'r2confirm': {
       const choice=s?.run && runeRewardChoice(s.run,ui.r2pick);
-      const target=choice && choice.targets.find(sk=>sk.id===ui.r2target && sk.replace);
-      if (choice && target && choice.key===id && target.slots?.[choice.rune.slot]===el.dataset.old) s?.act({a:'rune',op:'apply',idx:ui.r2pick,spell:target.id,replace:true,offer:id});
+      const target=choice && choice.available.find(sk=>sk.id===ui.r2target);
+      if (choice && target && choice.key===id) s?.act({a:'rune',op:'apply',idx:ui.r2pick,spell:target.id,offer:id});
       break;
     }
     case 'r2skip': if (id === ui.r2key) s?.act({ a: 'rune', op: 'skip', offer: id }); break;
@@ -522,6 +520,7 @@ document.addEventListener('click', (e) => {
     case 'drop': s?.act({ a: 'drop', idx: Number(id) }); ui.selItem = ''; break;
     case 'merchanttab': merchantTab(id); shopScreen(); break;
     case 'merchantexpand': merchantExpand(Number(id)); shopScreen(); break;
+    case 'merchanttarget': merchantTarget(id); shopScreen(); break;
     case 'merchantbuy': s?.act(JSON.parse(id)); break;
     case 'buy': s?.act({ a: 'buy', idx: Number(id) }); sfx.coin(); break;
     case 'potion': s?.act({ a: 'potion' }); break;

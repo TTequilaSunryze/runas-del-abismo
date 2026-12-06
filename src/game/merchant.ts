@@ -5,7 +5,7 @@ import { placeProblem, RARITY2_CSS, RUNES2 } from '../core/runes2';
 import { seedFrom, shuffle } from '../core/rng';
 import { applyLearnedSpell, applySpellUpgrade, buildBossOffer, heroMaxHp, heroSpec, POTION_HEAL, POTION_PRICE, priceOf, RUNE_SHOP_PRICE, runeSkills, SHOP_RUNES, rewardUpgradeChoices, UPGRADE_SHOP_PRICE, type BossOption, type HeroSave, type RunState } from './run';
 import { relicPrice,relicHealing } from './relicLoot';
-import { makeOffer2, socketRune2 } from './runes2Loot';
+import { makeOffer2, NO_RUNE_REPLACE, socketRune2 } from './runes2Loot';
 
 export type MerchantProduct =
   | { kind: 'rune' | 'provision' | 'learn'; id: string }
@@ -31,7 +31,9 @@ export type MerchantPurchase = {
   nonce: string;
   index: number;
   left: number;
+  /** runa: hechizo donde se engarza */
   target?: string;
+  /** aprendizaje: hechizo aprendido que se sustituye (las runas no admiten sustitución) */
   replace?: string;
 };
 
@@ -64,15 +66,14 @@ export function openMerchant(run: RunState): MerchantVisit {
   return { nonce, offers: Object.fromEntries(offers) };
 }
 
-/** Destinos reales del engarce, incluidas las sustituciones válidas. */
-export function merchantSockets(h: HeroSave, id: string) {
+/**
+ * Hechizos del héroe que admiten runas, cada uno con el motivo por el que esta runa no puede ir (null = disponible).
+ * La interfaz los muestra todos y deshabilita los que tienen motivo; el anfitrión vuelve a validar al comprar.
+ */
+export function merchantSockets(h: HeroSave, id: string): { spell: string; problem: string | null }[] {
   const rune = RUNES2[id];
   if (!rune) return [];
-  return runeSkills(h).flatMap(({ id: spell, def }) => {
-    const current = h.skillRunes?.[spell];
-    const replace = current?.[rune.slot];
-    return replace === id || placeProblem(rune, def, h.cls, current, true) ? [] : [{ spell, replace }];
-  });
+  return runeSkills(h).map(({ id: spell, def }) => ({ spell, problem: placeProblem(rune, def, h.cls, h.skillRunes?.[spell]) }));
 }
 
 export function merchantProblem(run: RunState, h: HeroSave, offer: MerchantOffer): string | null {
@@ -81,7 +82,7 @@ export function merchantProblem(run: RunState, h: HeroSave, offer: MerchantOffer
   if (h.gold < offer.price) return 'Oro insuficiente';
   const p = offer.product;
   switch (p.kind) {
-    case 'rune': return merchantSockets(h, p.id).length ? null : 'Sin engarces compatibles';
+    case 'rune': return merchantSockets(h, p.id).some((x) => !x.problem) ? null : 'Sin engarces compatibles';
     case 'provision':
       if (run.pact === 'ayuno') return 'Pacto de ayuno';
       return (h.bag2[p.id] ?? 0) >= MAX_CONSUMABLE ? 'Mochila al máximo' : null;
@@ -110,9 +111,12 @@ export function buyMerchant(run: RunState, h: HeroSave, a: MerchantPurchase): st
   if (reason) return reason;
   switch (p.kind) {
     case 'rune': {
+      // Antes de cobrar o restar existencias: sin sustituciones, sin repetidos ni choques (socketRune2 valida y engarza).
+      if (a.replace !== undefined) return NO_RUNE_REPLACE;
       const socket = merchantSockets(h, p.id).find(({ spell }) => spell === a.target);
-      if (!socket || socket.replace !== a.replace) return 'El engarce ha cambiado';
-      const err = socketRune2(h, RUNES2[p.id], socket.spell, runeSkills(h), socket.replace !== undefined);
+      if (!socket) return 'El engarce ha cambiado';
+      if (socket.problem) return socket.problem;
+      const err = socketRune2(h, RUNES2[p.id], socket.spell, runeSkills(h));
       if (err) return err;
       break;
     }

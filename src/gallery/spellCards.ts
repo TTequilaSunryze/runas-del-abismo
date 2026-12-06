@@ -6,7 +6,7 @@ import { SPELLS } from '../core/classes/spells';
 import { CLASSES } from '../core/classes/classes';
 import { REDESIGNS, type ClassRedesign } from '../core/classes/redesign';
 import { tuned, canUpgrade, UPGRADES } from '../core/upgrades';
-import { resolveSkillTrace, runeProblem, RUNES2, type SkillRunes } from '../core/runes2';
+import { placeProblem, resolveSkillTrace, RUNES2, type SkillRunes } from '../core/runes2';
 import './masterCards.css';
 import './spellCards.css';
 
@@ -71,14 +71,24 @@ function showComparisons() {
   const up = 'pot';
   if (!canUpgrade(base, [], up)) throw Error('Mejora no compatible con la muestra');
   const upgraded = tuned(base, { ups: [up] });
-  const sockets: SkillRunes = { mod: 'r2_sacrificio', tf: 'r2_a_resonancia' };
-  if (Object.values(sockets).some(id => runeProblem(RUNES2[id], upgraded, 'arquitecto'))) throw Error('Engarce no compatible con la muestra');
+  /** Engarza en orden con la validación del juego: la muestra nunca enseña una combinación imposible. */
+  const engrave = (def: typeof upgraded, ids: readonly string[], cls: string): SkillRunes => ids.reduce<SkillRunes>((acc, id) => {
+    const problem = placeProblem(RUNES2[id], def, cls, acc);
+    if (problem) throw Error(`Engarce no compatible con la muestra: ${id} · ${problem}`);
+    return [...acc, id];
+  }, []);
+  const sockets = engrave(upgraded, ['r2_sacrificio', 'r2_a_resonancia'], 'arquitecto');
   const resolved = resolveSkillTrace(upgraded, sockets, 'arquitecto');
   const changes = resolved.traces.map(t => `${t.name}: ${t.changes.join(' · ') || RUNES2[t.rune]!.text}`);
   const compare = grid(section('Lanza conductora · base, mejora y dos runas', 'spell-card-section'));
   insertCard(compare, spellMasterData(base, { cls: 'arquitecto', role: 'Básico', upgrades: 0 }));
   insertCard(compare, spellMasterData(upgraded, { cls: 'arquitecto', role: 'Mejora', upgrades: 1, notes: [`${UPGRADES[up]!.name}: ${UPGRADES[up]!.text}`], descriptionLabel: 'Descripción base' }));
   insertCard(compare, spellMasterData(resolved.spell, { cls: 'arquitecto', role: 'Mejora', upgrades: 1, sockets, notes: [...changes], descriptionLabel: 'Descripción base' }), 'selected');
+  // Sistema Rúnico 2.0 sin límite: más de dos runas en una habilidad (geometría estable de la carta)
+  const many = grid(section('Lanza conductora · cuatro runas engarzadas', 'spell-card-section'));
+  const manySockets = engrave(upgraded, ['r2_sacrificio', 'r2_a_penetracion', 'r2_a_resonancia', 'r2_a_doblepulso'], 'arquitecto');
+  const manyResolved = resolveSkillTrace(upgraded, manySockets, 'arquitecto');
+  insertCard(many, spellMasterData(manyResolved.spell, { cls: 'arquitecto', role: 'Mejora', upgrades: 1, sockets: manySockets, notes: manyResolved.traces.map(t => `${t.name}: ${t.changes.join(' · ') || RUNES2[t.rune]!.text}`), descriptionLabel: 'Descripción base' }), 'selected');
   const states = grid(section('Estados de aprendizaje y disponibilidad · ejemplos', 'spell-card-section'));
   insertCard(states, spellMasterData(SPELLS.r2_perforante!, { cls: 'arquero', role: 'Básico', upgrades: 0 }), 'acquired');
   insertCard(states, spellMasterData(SPELLS.r2_horizonte!, { cls: 'arquero', role: 'Avanzado', upgrades: 0, stateReason: 'Habilidad avanzada aún no aprendida (muestra).' }), 'locked');

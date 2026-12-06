@@ -16,7 +16,7 @@ import { PLAYABLE, CLASSES } from '../core/classes/classes';
 import { learnablePool, learnedOf } from '../core/classes/redesign';
 import { SPELLS } from '../core/classes/spells';
 import { RELIC_CATALOG, RELIC_LIST } from '../core/relicCatalog';
-import { RUNE2_LIST, RUNES2, placeProblem } from '../core/runes2';
+import { RUNE2_LIST, RUNES2, placeProblem, skillRuneIds } from '../core/runes2';
 import { compatibleSkills } from '../game/runes2Loot';
 import type { ClassId } from '../core/state';
 import './eventTester.css';
@@ -47,7 +47,7 @@ function prepare(): void {
     for (const sk of runeSkills(h).slice(0, cfg.runes)) {
       const fit = (rarity: string) => RUNE2_LIST.find((r) => !r.hidden && r.rarity === rarity && r.slot === 'mod' && !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id]));
       const r = fit(sk === runeSkills(h)[0] ? 'rare' : 'common') ?? fit('common');
-      if (r) (h.skillRunes ??= {})[sk.id] = { mod: r.id };
+      if (r) (h.skillRunes ??= {})[sk.id] = [r.id];
     }
     h.hp = Math.max(1, Math.round(heroMaxHp(h) * cfg.hp / 100));
   }
@@ -101,7 +101,7 @@ function meta(a: MetaAction): void { const err = metaAction(run!, 'p0', a); log.
 
 function heroSheet(h: HeroSave): string {
   const spells = [...(learnedOf(h))].map((id) => `${SPELLS[id]?.name ?? id}${h.ups[id]?.length ? ` +${h.ups[id]!.length}` : ''}`).join(', ') || '—';
-  const runes = Object.entries(h.skillRunes ?? {}).flatMap(([sp, sr]) => [sr.mod, sr.tf].filter(Boolean).map((id) => `${RUNES2[id!]?.name} (${RUNES2[id!]?.rarity}) · ${SPELLS[sp]?.name}`)).join(', ') || '—';
+  const runes = Object.entries(h.skillRunes ?? {}).flatMap(([sp, sr]) => skillRuneIds(sr).map((id) => `${RUNES2[id]?.name} (${RUNES2[id]?.rarity}) · ${SPELLS[sp]?.name}`)).join(', ') || '—';
   const boons = Object.entries(h.boon).filter(([, v]) => v).map(([k, v]) => `${k} ${v! > 0 ? '+' : ''}${v}`).join(', ') || '—';
   return `<article class="hero"><h3>${esc(h.name)} · ${esc(CLASSES[h.cls].name)}</h3>
     <p>Vida ${h.hp}/${heroMaxHp(h)} · Oro ${h.gold} · Escofinas ${h.escofinas ?? 0} · Consumibles ${esc(JSON.stringify(h.bag2))}</p>
@@ -123,7 +123,7 @@ function pending(h: HeroSave): string {
   const offer = h.runeOffers?.[0];
   if (offer) offer.runes.forEach((id, idx) => {
     const sk = compatibleSkills(h, runeSkills(h), RUNES2[id]!)[0];
-    if (sk) out.push(`<button data-meta='${JSON.stringify({ a: 'rune', op: 'apply', idx, spell: sk.id, replace: true })}'>Engarzar ${esc(RUNES2[id]!.name)} (${RUNES2[id]!.rarity}) en ${esc(SPELLS[sk.id]?.name ?? sk.id)}</button>`);
+    if (sk) out.push(`<button data-meta='${JSON.stringify({ a: 'rune', op: 'apply', idx, spell: sk.id })}'>Engarzar ${esc(RUNES2[id]!.name)} (${RUNES2[id]!.rarity}) en ${esc(SPELLS[sk.id]?.name ?? sk.id)}</button>`);
   });
   return out.length ? `<section class="pending"><h3>Recompensas por elegir</h3>${out.join('')}</section>` : '';
 }

@@ -123,7 +123,7 @@ describe('Metamorfosis abisal', () => {
 
   it('resuelve runas de Sacrificio con el coste y el nivel efectivos', () => {
     const { u,use,turn } = arena((h) => {
-      h.skillRunes = { b2_sacrificio: { mod:'r2_b_adaptativa', tf:'r2_b_aberrante' } };
+      h.skillRunes = { b2_sacrificio: ['r2_b_adaptativa', 'r2_b_aberrante'] };
     });
     const def = spellOf(u,'b2_sacrificio')!;
     expect(mutationOption(u,def,'brazos').cost).toBe(4);
@@ -135,7 +135,7 @@ describe('Metamorfosis abisal', () => {
     expect(mutationLevel(u,'brazos')).toBe(2);
     expect(mutationSpell(u,spellOf(u,'b2_desgarrar')!).range).toEqual([1,2]);
     expect(u.hp).toBe(50);
-    const regen = arena((h) => { h.skillRunes = { b2_sacrificio: { tf:'r2_b_corrupta' } }; });
+    const regen = arena((h) => { h.skillRunes = { b2_sacrificio: ['r2_b_corrupta'] }; });
     regen.use('sacrificio',regen.u.pos,'torso');
     regen.turn(); regen.turn(); regen.turn();
     expect(regen.u.hp).toBe(58);
@@ -144,7 +144,7 @@ describe('Metamorfosis abisal', () => {
   it('combina Colmillo, Carnicería, Hambre y la recuperación de Mandíbula', () => {
     const { u,foes,use } = arena((h) => {
       h.boons = ['b2_mandibula']; h.evolutions = ['b2_hambre'];
-      h.skillRunes = { b2_desgarrar: { mod:'r2_b_colmillo',tf:'r2_b_carniceria' } };
+      h.skillRunes = { b2_desgarrar: ['r2_b_colmillo', 'r2_b_carniceria'] };
     }, [pos(3,2),pos(4,2),pos(8,4)]);
     u.metamorphosis = { levels:{ brazos:1 }};
     u.hp = 30;
@@ -218,17 +218,17 @@ describe('Metamorfosis abisal', () => {
   });
 
   it('respeta Arrolladora, Depredador y Devoradora', () => {
-    const crush = arena((h) => { h.skillRunes = { b2_embestida:{ mod:'r2_b_tendones',tf:'r2_b_arrolladora' } }; });
+    const crush = arena((h) => { h.skillRunes = { b2_embestida:['r2_b_tendones', 'r2_b_arrolladora'] }; });
     expect(spellOf(crush.u,'b2_embestida')!.range[1]).toBe(4);
     crush.use('embestida',crush.foes[0]!.pos);
     expect(crush.foes[0]!.pos).toEqual(pos(3,3));
-    const hunt = arena((h) => { h.skillRunes = { b2_embestida:{ tf:'r2_b_depredador' } }; });
+    const hunt = arena((h) => { h.skillRunes = { b2_embestida:['r2_b_depredador'] }; });
     hunt.u.metamorphosis = { levels:{piernas:1} };
     hunt.foes[0]!.hp = 1;
     const ap = hunt.u.ap;
     hunt.use('embestida',hunt.foes[0]!.pos);
     expect(hunt.u.ap).toBe(ap);
-    const devour = arena((h) => { h.skillRunes = { b2_desgarrar:{ tf:'r2_b_devoradora' } }; },[pos(3,2),pos(2,3),pos(1,2)]);
+    const devour = arena((h) => { h.skillRunes = { b2_desgarrar:['r2_b_devoradora'] }; },[pos(3,2),pos(2,3),pos(1,2)]);
     devour.foes[0]!.hp = 1; devour.foes[2]!.hp = 1;
     devour.use('desgarrar',devour.foes[0]!.pos);
     expect(devour.foes[1]!.hp).toBe(140);

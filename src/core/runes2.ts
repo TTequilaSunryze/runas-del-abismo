@@ -1,25 +1,30 @@
 /**
  * Sistema Rúnico 2.0: las runas se engarzan en las HABILIDADES, no en el personaje.
  *
- * - Cada habilidad permanente tiene dos ranuras independientes: «mod» (Modificación: propiedades y efectos secundarios
- *   controlados) y «tf» (Transformación: comportamiento). Como mucho una runa por ranura, así que nunca hay dos
- *   transformaciones en la misma habilidad ni la misma runa dos veces en ella.
+ * - Cada habilidad permanente guarda una colección ORDENADA de ids de runa (el orden en que se engarzaron). No hay un
+ *   máximo fijo de runas por habilidad ni por tipo, ni ranuras que desbloquear. Un mismo id solo puede aparecer una vez
+ *   en la misma habilidad (se valida por id, nunca por nombre); otra copia sí puede ir en otra habilidad compatible.
+ * - Modificación («mod»: propiedades y efectos secundarios controlados) y Transformación («tf»: comportamiento) son
+ *   TIPOS de runa, no huecos exclusivos: pueden convivir varias del mismo tipo si sus efectos son compatibles.
  * - Compatibilidad declarativa: cada habilidad expone etiquetas derivadas de su definición (spellTags) y cada runa declara
- *   categoría (universal / especializada / exclusiva), clases, habilidades, etiquetas requeridas e incompatibles y ranura.
- *   `runeProblem` es la ÚNICA función que decide si una runa encaja y explica por qué no: la usan recompensas, tienda,
- *   Grimorio, motor (resolveSkill) y la validación del anfitrión.
+ *   categoría (universal / especializada / exclusiva), clases, habilidades, etiquetas requeridas e incompatibles y tipo.
+ *   `analyzeSkillRunes` es la ÚNICA función que decide qué runas de una habilidad se aplican y explica por qué no las
+ *   demás; `placeProblem` y `swapRuneProblem` la usan para los engarces. Las usan recompensas, tienda, eventos,
+ *   Grimorio, previsualización, motor (resolveSkill) y la validación del anfitrión.
  * - Las operaciones son las del sistema anterior (core/runes.ts, applyRuneOp) más alguna propia; los efectos de combate
  *   (runeFx) los ejecuta core/combat/runefx.ts con sus límites de activación.
  * - Las familias (Vida, Muerte, Tiempo, Materia) son identidad narrativa y visual: aquí no hay sinergias automáticas.
  * - Datos y lógica separados del sistema anterior: las partidas antiguas siguen usando core/runes.ts tal cual.
+ * - Guardados anteriores ({ mod, tf }): `skillRuneIds` los lee sin perder ninguna runa y `migrateSkillRunes` los
+ *   convierte a la colección. Con una transformación y una modificación resuelven exactamente igual que antes.
  *
  * Orden de resolución de una habilidad (resolveSkill), siempre sobre una copia (las definiciones no se tocan):
  *   1. definición base (SPELLS)
  *   2. mejoras de habilidad (tuned: lo hace quien llama)
- *   3. runa de Transformación (cambia la forma: área, trayectoria, golpes secundarios…)
- *   4. runa de Modificación (ajusta los números de la habilidad ya transformada: así «+1 de área» vale también para el
- *      área que crea una transformación)
- *   5. evoluciones activas (core/evolutions.ts; punto de enganche, sin evoluciones todavía)
+ *   3. runas de Transformación, en orden de engarce (cambian la forma: área, trayectoria, golpes secundarios…)
+ *   4. runas de Modificación, en orden de engarce (ajustan los números de la habilidad YA transformada: sus requisitos se
+ *      evalúan después de las transformaciones, así «+1 de área» vale también para el área que crea Supernova)
+ *   5. evoluciones activas (core/evolutions.ts)
  *   Después, el motor aplica lo que depende del estado del momento (apCost: descuentos y gratuidades del turno; estados
  *   temporales como Alcance). La previsualización usa la misma función y nunca toca el estado ni el azar.
  */
@@ -28,6 +33,7 @@ import type { RuneFamily, RuneOp } from './runeCatalog';
 import { applyRuneOp } from './runes';
 import { applyEvolutions } from './evolutions';
 
+/** Tipo de runa: Modificación o Transformación (el campo del catálogo conserva su nombre histórico, `slot`). */
 export type RuneSlotKind = 'mod' | 'tf';
 export const SLOT_NAME2: Record<RuneSlotKind, string> = { mod: 'Modificación', tf: 'Transformación' };
 export type RuneCategory = 'universal' | 'specialized' | 'exclusive';
@@ -90,6 +96,7 @@ export interface Rune2Def {
   name: string;
   family: RuneFamily;
   rarity: Rarity2;
+  /** tipo de runa (Modificación o Transformación); ya no es un hueco exclusivo */
   slot: RuneSlotKind;
   category: RuneCategory;
   /** efecto, tal cual funciona (breve) */
@@ -360,17 +367,20 @@ export const TAG_NAME: Record<SpellTag, string> = {
   costly: 'de 2 PA o más', cooldown: 'con enfriamiento', delayedAction: 'de efecto diferido',
 };
 
-/**
- * ¿Puede ir `r` en la habilidad `s` de un héroe de clase `cls`? Devuelve el motivo si no (null = compatible).
- * Solo mira la runa y la habilidad; la ocupación de la ranura la mira `placeProblem`.
- */
-export function runeProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cls: string): string | null {
+
+/** ¿Admite la habilidad esta runa por clase, habilidad y elegibilidad? (sin mirar etiquetas ni otras runas) */
+export function runeRuleProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cls: string): string | null {
   if (!r) return 'Esa runa no existe';
   if (!s) return 'Esa habilidad no existe';
   if (!runeEligible(s)) return 'Esta habilidad no admite runas';
   if (r.category === 'exclusive' && !r.classes?.length) return 'Runa exclusiva sin clase';
   if (r.classes?.length && !r.classes.includes(cls)) return 'Es exclusiva de otra clase';
   if (r.spells?.length && !r.spells.includes(s.id)) return 'No es para esta habilidad';
+  return null;
+}
+
+/** ¿Tiene la habilidad (en su estado actual) las etiquetas que pide la runa y ninguna de las que excluye? */
+function runeTagProblem(r: Rune2Def, s: SpellDef): string | null {
   const tags = spellTags(s);
   const miss = (r.requires ?? []).find((t) => !tags.has(t));
   if (miss) return `Necesita una habilidad ${TAG_NAME[miss]}`;
@@ -380,35 +390,66 @@ export function runeProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cl
   return null;
 }
 
-export interface SkillRunes { mod?: string; tf?: string }
-
-/** ¿Se puede poner `runeId` en esa habilidad ahora? Además de la compatibilidad, mira las ranuras. `replace` permite sustituir. */
-export function placeProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cls: string, cur: SkillRunes | undefined, replace = false): string | null {
-  const p = runeProblem(r, s, cls);
-  if (p) return p;
-  const slot = cur?.[r!.slot];
-  if (slot === r!.id) return 'Ya lleva esa runa';
-  if (slot && !replace) return `La ranura de ${SLOT_NAME2[r!.slot]} está ocupada`;
-  return null;
-}
-
-/** Limpia las runas de una habilidad: solo ids que existen, en su ranura y compatibles (para restaurar partidas). */
-export function cleanSkillRunes(sr: unknown, s: SpellDef | undefined, cls: string): SkillRunes | null {
-  if (!sr || typeof sr !== 'object' || !s) return null;
-  const out: SkillRunes = {};
-  for (const k of ['mod', 'tf'] as const) {
-    const id = (sr as Record<string, unknown>)[k];
-    const r = isRune2(id) ? RUNES2[id] : undefined;
-    if (r && r.slot === k && !runeProblem(r, s, cls)) out[k] = r.id;
-  }
-  return out.mod || out.tf ? out : null;
+/**
+ * ¿Puede ir `r` en la habilidad `s` tal como está, sin otras runas? Devuelve el motivo si no (null = compatible).
+ * Es la compatibilidad estática (catálogo, filtros de la galería); los engarces reales usan `placeProblem`, que además
+ * tiene en cuenta las runas que ya lleva la habilidad y evalúa las modificaciones tras las transformaciones.
+ */
+export function runeProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cls: string): string | null {
+  return runeRuleProblem(r, s, cls) ?? runeTagProblem(r!, s!);
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// Resolución de la habilidad efectiva
+// Colección de runas de una habilidad (guardado, migración y lectura)
+// ---------------------------------------------------------------------------------------------------------
+
+/** Runas engarzadas en una habilidad: ids estables en el orden en que se engarzaron, sin repetir. */
+export type SkillRunes = string[];
+/** Forma guardada antes del Sistema Rúnico 2.0 sin límite: una runa por tipo. Solo se lee para migrar. */
+export interface LegacySkillRunes { mod?: string; tf?: string }
+
+/**
+ * Ids de runa de una habilidad, venga de la colección actual o de un guardado anterior ({ mod, tf }, primero la
+ * modificación y después la transformación). Conserva los ids desconocidos (no se borra nada del guardado: la
+ * validación decide después qué se aplica) y quita repetidos y valores que no son ids.
+ */
+export function skillRuneIds(raw: unknown): string[] {
+  const list: unknown[] = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? [(raw as LegacySkillRunes).mod, (raw as LegacySkillRunes).tf] : [];
+  return [...new Set(list.filter((x): x is string => typeof x === 'string' && x.length > 0))];
+}
+
+/**
+ * Migra en el sitio el mapa habilidad → runas de un héroe (o las ranuras de una unidad en combate) a colecciones.
+ * Idempotente y sin pérdidas: cada runa del guardado anterior sigue en su habilidad. Devuelve si cambió algo.
+ */
+export function migrateSkillRunes(map: Record<string, unknown> | undefined): boolean {
+  if (!map || typeof map !== 'object') return false;
+  let changed = false;
+  for (const [spell, raw] of Object.entries(map)) {
+    const ids = skillRuneIds(raw);
+    if (!ids.length) { delete map[spell]; changed = true; continue; }
+    if (!Array.isArray(raw) || raw.length !== ids.length || raw.some((x, i) => x !== ids[i])) { map[spell] = ids; changed = true; }
+  }
+  return changed;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Validación y resolución de las runas de una habilidad (funciones centrales)
 // ---------------------------------------------------------------------------------------------------------
 
 export interface Resolve2Trace { rune: string; name: string; slot: RuneSlotKind; changes: string[]; applied: boolean }
+
+/** Campo o efecto que una operación fija en exclusiva: si dos runas lo fijan, la segunda silenciaría a la primera. */
+function exclusiveWrite(op: Rune2Op): { key: string; what: string } | null {
+  switch (op.op) {
+    case 'element': return { key: 'element', what: 'cambian el elemento del daño' };
+    case 'mutate': return { key: 'shape', what: 'transforman la forma del golpe' };
+    case 'trigger': return { key: `fx:${op.t}`, what: 'dan el mismo efecto de combate' };
+    case 'grant': return { key: 'grant', what: 'conceden una acción auxiliar' };
+    case 'circuit': return op.add ? null : { key: `circuit:${op.field}`, what: 'fijan el mismo efecto de la habilidad' };
+    default: return null;
+  }
+}
 
 function applyOp2(s: SpellDef, op: Rune2Op): string | null {
   if (op.op === 'selfHp') { s.selfDmg = (s.selfDmg ?? 0) + op.v; return `cuesta ${s.selfDmg} de vida`; }
@@ -417,29 +458,155 @@ function applyOp2(s: SpellDef, op: Rune2Op): string | null {
   return applyRuneOp(s, op);
 }
 
+/** Orden de resolución: transformaciones y después modificaciones, cada tipo en orden de engarce (estable). */
+const resolutionOrder = (list: readonly Rune2Def[]): Rune2Def[] => [...list.filter((r) => r.slot === 'tf'), ...list.filter((r) => r.slot === 'mod')];
+
 /**
- * Versión efectiva de una habilidad (ya con sus mejoras) con sus dos runas y las evoluciones de quien la usa.
- * Pura: copia la definición; nunca muta SPELLS ni `base`, no consume recursos ni avanza el azar.
+ * Aplica las runas (ya en orden de resolución) sobre una copia y devuelve el resultado, las trazas y los choques: dos
+ * runas que fijan el mismo campo o efecto (elemento, forma, efecto de combate, acción auxiliar, parámetro exclusivo).
  */
-export function resolveSkillTrace(base: SpellDef, sr: SkillRunes | undefined, cls: string, evolutions: readonly string[] = []): { spell: SpellDef; traces: Resolve2Trace[] } {
-  const traces: Resolve2Trace[] = [];
-  if (!runeEligible(base) || ((!sr?.mod && !sr?.tf) && !evolutions.length)) return { spell: base, traces };
+function applyRunes(base: SpellDef, ordered: readonly Rune2Def[]): { spell: SpellDef; traces: Resolve2Trace[]; clashes: Map<string, string> } {
   const spell: SpellDef = structuredClone(base);
-  for (const k of ['tf', 'mod'] as const) {
-    const r = sr?.[k] ? RUNES2[sr[k]!] : undefined;
-    if (!r || r.slot !== k || runeProblem(r, base, cls)) continue;
+  const traces: Resolve2Trace[] = [];
+  const owner = new Map<string, Rune2Def>(), clashes = new Map<string, string>();
+  for (const r of ordered) {
     const changes: string[] = [];
     for (const op of r.ops) {
       const before = spell.runeFx?.length ?? 0;
       const text = applyOp2(spell, op);
-      if (text) changes.push(text);
+      if (!text) continue;
+      changes.push(text);
       // efecto de combate nuevo: quién lo da y su límite de activación
       if (op.op === 'trigger') { const fx = spell.runeFx?.find((x) => x.t === op.t); if (fx && (spell.runeFx!.length > before || !fx.src)) { fx.src = r.id; if (r.limit) fx.lim = { ...r.limit }; } }
+      const w = exclusiveWrite(op);
+      if (!w) continue;
+      const prev = owner.get(w.key);
+      if (prev && prev.id !== r.id && !clashes.has(r.id)) clashes.set(r.id, `Choca con ${prev.name}: ambas ${w.what}`);
+      else owner.set(w.key, r);
     }
-    traces.push({ rune: r.id, name: r.name, slot: k, changes, applied: changes.length > 0 });
+    traces.push({ rune: r.id, name: r.name, slot: r.slot, changes, applied: changes.length > 0 });
   }
+  return { spell, traces, clashes };
+}
+
+/**
+ * Problemas de un conjunto candidato de runas (todas ya válidas por clase, habilidad y elegibilidad) en una habilidad:
+ * - cada transformación debe encajar en la habilidad sin transformar y seguir encajando con las demás transformaciones;
+ * - cada modificación debe encajar en la habilidad YA transformada;
+ * - ninguna runa puede fijar un campo o efecto que ya fija otra.
+ * Devuelve id → motivo (vacío = conjunto válido).
+ */
+function setProblems(base: SpellDef, list: readonly Rune2Def[]): Map<string, string> {
+  const out = new Map<string, string>();
+  const tfs = list.filter((r) => r.slot === 'tf');
+  for (const r of tfs) {
+    const p = runeTagProblem(r, base);
+    if (p) { out.set(r.id, p); continue; }
+    const others = tfs.filter((o) => o !== r);
+    if (!others.length || !runeTagProblem(r, applyRunes(base, others).spell)) continue;
+    const blame = others.find((o) => runeTagProblem(r, applyRunes(base, [o]).spell)) ?? others[0]!;
+    out.set(r.id, `Incompatible con ${blame.name}: ${runeTagProblem(r, applyRunes(base, others).spell)!.toLowerCase()}`);
+  }
+  if (out.size) return out;
+  const transformed = applyRunes(base, tfs).spell;
+  for (const r of list.filter((x) => x.slot === 'mod')) {
+    const p = runeTagProblem(r, transformed);
+    if (p) out.set(r.id, p);
+  }
+  if (out.size) return out;
+  return applyRunes(base, resolutionOrder(list)).clashes;
+}
+
+/** Resultado del análisis: runas que se aplican (en orden de engarce) y motivo de cada una que no. */
+export interface RuneAnalysis { active: Rune2Def[]; problems: Record<string, string> }
+
+/**
+ * Qué runas de una habilidad se aplican. Recorre la colección en orden de engarce y acepta cada runa solo si el conjunto
+ * aceptado sigue siendo válido con ella: así una runa nunca anula ni silencia a otra que ya estaba, y el resultado es
+ * determinista. Primero valida clase, habilidad y elegibilidad; después etiquetas (las modificaciones tras las
+ * transformaciones) y choques de efectos. Pura: no toca `base` ni el catálogo.
+ */
+export function analyzeSkillRunes(base: SpellDef, raw: unknown, cls: string): RuneAnalysis {
+  const active: Rune2Def[] = [], problems: Record<string, string> = {};
+  for (const id of skillRuneIds(raw)) {
+    const r = RUNES2[id];
+    const rule = runeRuleProblem(r, base, cls);
+    if (rule) { problems[id] = rule; continue; }
+    const issues = setProblems(base, [...active, r!]);
+    if (!issues.size) { active.push(r!); continue; }
+    const own = issues.get(id);
+    const victim = active.find((x) => issues.has(x.id));
+    const why = victim ? issues.get(victim.id)! : '';
+    problems[id] = own ?? (victim ? `Dejaría sin efecto ${victim.name} (${why.charAt(0).toLowerCase()}${why.slice(1)})` : 'Incompatible con las runas de esta habilidad');
+  }
+  return { active, problems };
+}
+
+/**
+ * ¿Se puede engarzar `r` en la habilidad `s`, que ya lleva `cur`? null = sí. Nunca sustituye ni quita runas: si la
+ * nueva repite id, no encaja, invalida una ya engarzada o sobrescribe un efecto incompatible, devuelve el motivo.
+ */
+export function placeProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cls: string, cur: unknown): string | null {
+  const rule = runeRuleProblem(r, s, cls);
+  if (rule) return rule;
+  const ids = skillRuneIds(cur);
+  if (ids.includes(r!.id)) return 'Ya lleva esa runa';
+  const before = analyzeSkillRunes(s!, ids, cls);
+  const after = analyzeSkillRunes(s!, [...ids, r!.id], cls);
+  const p = after.problems[r!.id];
+  if (p) return p;
+  const lost = before.active.find((x) => !after.active.includes(x));
+  return lost ? `Dejaría sin efecto ${lost.name}` : null;
+}
+
+/**
+ * Eventos rúnicos que transforman una runa engarzada en otra: ¿puede `r` ocupar el lugar de `oldId` en la colección
+ * `cur` de la habilidad `s`? Misma validación que un engarce, con la runa nueva en la posición de la antigua.
+ */
+export function swapRuneProblem(r: Rune2Def | undefined, s: SpellDef | undefined, cls: string, cur: unknown, oldId: string): string | null {
+  const rule = runeRuleProblem(r, s, cls);
+  if (rule) return rule;
+  const ids = skillRuneIds(cur);
+  if (r!.id !== oldId && ids.includes(r!.id)) return 'Ya lleva esa runa';
+  const next = ids.map((id) => (id === oldId ? r!.id : id));
+  const before = analyzeSkillRunes(s!, ids.filter((id) => id !== oldId), cls);
+  const after = analyzeSkillRunes(s!, next, cls);
+  const p = after.problems[r!.id];
+  if (p) return p;
+  const lost = before.active.find((x) => !after.active.includes(x));
+  return lost ? `Dejaría sin efecto ${lost.name}` : null;
+}
+
+/**
+ * ¿Se puede quitar `id` (sacrificios de eventos) sin dejar sin efecto otra runa de la habilidad? Por ejemplo, Expansión
+ * depende del área que crea Supernova. null = se puede quitar.
+ */
+export function removeRuneProblem(s: SpellDef | undefined, cls: string, cur: unknown, id: string): string | null {
+  if (!s) return 'Esa habilidad no existe';
+  const ids = skillRuneIds(cur);
+  const before = analyzeSkillRunes(s, ids, cls).active.filter((x) => x.id !== id);
+  const after = analyzeSkillRunes(s, ids.filter((x) => x !== id), cls).active;
+  const lost = before.find((x) => !after.includes(x));
+  return lost ? `${lost.name} depende de ella` : null;
+}
+
+/** Runas que se aplican en una habilidad, en orden de engarce (para restaurar partidas y montar unidades). */
+export function cleanSkillRunes(sr: unknown, s: SpellDef | undefined, cls: string): SkillRunes | null {
+  if (!s) return null;
+  const ids = analyzeSkillRunes(s, sr, cls).active.map((r) => r.id);
+  return ids.length ? ids : null;
+}
+
+/**
+ * Versión efectiva de una habilidad (ya con sus mejoras) con sus runas y las evoluciones de quien la usa.
+ * Pura: copia la definición; nunca muta SPELLS ni `base`, no consume recursos ni avanza el azar.
+ */
+export function resolveSkillTrace(base: SpellDef, sr: unknown, cls: string, evolutions: readonly string[] = []): { spell: SpellDef; traces: Resolve2Trace[] } {
+  const ids = skillRuneIds(sr);
+  if (!runeEligible(base) || (!ids.length && !evolutions.length)) return { spell: base, traces: [] };
+  const { spell, traces } = applyRunes(base, resolutionOrder(analyzeSkillRunes(base, ids, cls).active));
   return { spell: applyEvolutions(spell, evolutions), traces };
 }
-export function resolveSkill(base: SpellDef, sr: SkillRunes | undefined, cls: string, evolutions: readonly string[] = []): SpellDef {
+export function resolveSkill(base: SpellDef, sr: unknown, cls: string, evolutions: readonly string[] = []): SpellDef {
   return resolveSkillTrace(base, sr, cls, evolutions).spell;
 }

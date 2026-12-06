@@ -3,22 +3,27 @@ import { SPELLS, type SpellDef } from '../core/classes/spells';
 import { REDESIGNS } from '../core/classes/redesign';
 import { CLASSES } from '../core/classes/classes';
 import type { ClassId } from '../core/state';
-import { CATEGORY_NAME, RARITY2_NAME, RUNES2, SLOT_NAME2, TAG_NAME, placeProblem, runeProblem, type Rune2Def, type SkillRunes } from '../core/runes2';
+import { CATEGORY_NAME, RARITY2_NAME, SLOT_NAME2, TAG_NAME, placeProblem, runeRuleProblem, type Rune2Def } from '../core/runes2';
 import { masterCard, type CardState } from './masterCard';
 import { spellIconUrl } from './spellicons';
 import { rarityFx } from './rarityFx';
 import './runeMasterCard.css';
 
 const catalog = Object.values(REDESIGNS).flatMap(c => [...c.start, ...c.learnable].map(id => ({ id, cls: c.cls, def: SPELLS[id]! })));
-type RuneSkill = { id: string; def: SpellDef; cls: string; slots?: SkillRunes };
+type RuneSkill = { id: string; def: SpellDef; cls: string; slots?: readonly string[] };
 export interface RuneCardContext { skills?: readonly RuneSkill[]; state?: CardState; reveal?: boolean }
+/** Hechizo de destino de una runa y el motivo por el que no puede recibirla (null = disponible). */
+export type RuneTarget = RuneSkill & { problem: string | null; available: boolean };
 
-export function runeCompatibility(r: Rune2Def, skills: readonly RuneSkill[]) {
-  return skills.filter(s => !runeProblem(r, s.def, s.cls)).map(s => ({
-    ...s, available: !placeProblem(r, s.def, s.cls, s.slots),
-    replace: !!placeProblem(r, s.def, s.cls, s.slots) && !placeProblem(r, s.def, s.cls, s.slots, true),
-    problem: placeProblem(r, s.def, s.cls, s.slots, true),
-  }));
+/**
+ * Destinos de una runa con la validación del motor (placeProblem: repetidos, etiquetas tras las transformaciones,
+ * choques y runas anuladas). Por defecto, solo los hechizos de su clase y habilidad; con `all`, todos.
+ */
+export function runeCompatibility(r: Rune2Def, skills: readonly RuneSkill[], all = false): RuneTarget[] {
+  return skills.filter(s => all || !runeRuleProblem(r, s.def, s.cls)).map(s => {
+    const problem = placeProblem(r, s.def, s.cls, s.slots);
+    return { ...s, problem, available: !problem };
+  });
 }
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, value?: string): HTMLElementTagNameMap[K] {
@@ -28,13 +33,15 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, value?
 }
 
 export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?: (id: string) => void) {
-  const functional = runeCompatibility(r, ctx.skills ?? catalog);
+  // Sin héroe (catálogo), solo cuenta lo compatible sin otras runas; con héroe, también los destinos bloqueados.
+  const functional = ctx.skills ? runeCompatibility(r, ctx.skills) : runeCompatibility(r, catalog).filter(s => s.available);
   const exclusive = r.category === 'exclusive';
-  const known = exclusive ? runeCompatibility(r, catalog) : functional;
+  const known = exclusive ? runeCompatibility(r, catalog).filter(s => s.available) : functional;
   const destinations = ctx.skills ? functional : known;
   const available = destinations.filter(s => !s.problem);
   const single = available.length === 1 ? available[0] : undefined;
-  const actionLabel = !ctx.skills ? 'Seleccionar' : single ? single.replace ? 'Sustituir runa' : 'Engarzar runa' : available.length > 1 ? 'Elegir hechizo' : 'No disponible';
+  // Elegir la runa siempre abre la lista de hechizos en la misma pantalla; el engarce se confirma allí.
+  const actionLabel = !ctx.skills ? 'Seleccionar' : available.length ? 'Elegir hechizo' : 'No disponible';
   const requirements = [
     ...(r.requires?.length ? ['Necesita habilidad ' + r.requires.map(t => TAG_NAME[t]).join(' y ')] : []),
     ...(r.requiresAny?.length ? ['Necesita habilidad ' + r.requiresAny.map(t => TAG_NAME[t]).join(' o ')] : []),
@@ -72,9 +79,8 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
     for (const sk of functional) {
       const item = node('span','mc-rune-target');
       const img = node('img','mc-rune-spell'); img.src=spellIconUrl(sk.def); img.alt='';
-      const status = sk.replace ? 'Sustituye' : sk.problem ? 'Ya engarzada' : 'Libre';
-      item.title = sk.def.name+' · '+status;
-      item.append(img,node('small','mc-rune-target-name',sk.def.name),node('small','mc-rune-target-status',sk.replace?'Ocupada':sk.problem?'Ya lleva':'Libre'));
+      item.title = sk.def.name+' · '+(sk.problem ?? 'Disponible');
+      item.append(img,node('small','mc-rune-target-name',sk.def.name),node('small','mc-rune-target-status',sk.problem?'No disponible':'Disponible'));
       list.append(item);
     }
     if (functional.length) compat.append(list);
@@ -83,8 +89,7 @@ export function runeMasterCard(r: Rune2Def, ctx: RuneCardContext = {}, onSelect?
   }
   if (ctx.skills && (exclusive || single) && destinations.length) {
     const sk = single ?? destinations[0]!;
-    const old = sk.slots?.[r.slot];
-    compat.append(node('p','mc-rune-count',sk.replace ? 'Ranura ocupada · '+(RUNES2[old ?? '']?.name ?? old) : sk.problem ?? 'Ranura libre'));
+    compat.append(node('p','mc-rune-count',sk.problem ?? 'Disponible'));
   }
   if (ctx.skills && !functional.length) compat.append(node('p','mc-rune-count','Sin habilidades compatibles'));
   card.querySelector('.mc-equipment')!.append(compat);

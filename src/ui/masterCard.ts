@@ -3,6 +3,9 @@ import './masterCard.css';
 import './cardStructure.css';
 import { ornamentalRewardCard } from './ornamentalRewardCard';
 
+/** Engarces que caben en una fila de la carta; a partir de ahí, el último hueco resume el resto («+N»). */
+const SOCKETS_VISIBLE = 5;
+
 export type CardVariant = 'spell' | 'rune-common' | 'rune-rare' | 'rune-legendary' | 'evolution' | 'relic' | 'consumable' | 'narrative';
 export type CardState = 'normal' | 'selected' | 'locked' | 'acquired' | 'sold' | 'unavailable';
 export interface CardMetric {
@@ -136,15 +139,29 @@ export function masterCard(data: MasterCardData, initial: CardState = 'normal', 
     progress.append(pips); equipment.append(progress);
   } else if (data.progress) equipment.append(element('p', 'mc-detail', data.progress));
   if (data.slots?.length) {
+    // Cantidad variable de engarces sin cambiar la geometría de la carta (CARD.001): con más de dos, una sola fila de
+    // iconos (tipo y nombre quedan en el título y para lectores de pantalla); con más de SOCKETS_VISIBLE, los últimos
+    // se resumen en «+N». «Consultar» clona esta región y la hoja de detalle muestra la lista completa con sus nombres.
     const sockets = element('div', 'mc-sockets');
+    const dense = data.slots.length > 2, overflow = data.slots.length > SOCKETS_VISIBLE;
+    if (dense) sockets.dataset.dense = 'true';
+    if (overflow) sockets.dataset.overflow = 'true';
     for (const slot of data.slots) {
       const row = element('span', 'mc-socket');
       const icon = element('span', 'mc-socket-icon');
       if (slot.art) icon.append(picture(slot.art, ''));
       if (slot.art) row.dataset.filled = 'true';
+      if (dense) row.title = slot.name ? `${slot.name} · ${slot.label}` : slot.label;
       row.append(icon, element('span', 'mc-socket-label', slot.label));
       if (slot.name) row.append(element('span', 'mc-socket-name', slot.name));
       sockets.append(row);
+    }
+    if (overflow) {
+      const hidden = data.slots.slice(SOCKETS_VISIBLE - 1);
+      const more = element('span', 'mc-socket-more', `+${hidden.length}`);
+      more.title = hidden.map(s => s.name ?? s.label).join(' · ');
+      more.setAttribute('aria-hidden', 'true');
+      sockets.append(more);
     }
     equipment.append(sockets);
   }

@@ -16,7 +16,7 @@ import { learnablePool, learnedOf, skillsFull } from '../core/classes/redesign';
 import { STAT_NAME, type StatKey } from '../core/items/items';
 import { RELIC_CATALOG, RELIC_LIST, type RelicRarity } from '../core/relicCatalog';
 import { pick, rand, shuffle } from '../core/rng';
-import { RUNE2_LIST, RUNES2, placeProblem, type Rarity2 } from '../core/runes2';
+import { RUNE2_LIST, RUNES2, placeProblem, removeRuneProblem, skillRuneIds, swapRuneProblem, type Rarity2, type RuneSlotKind } from '../core/runes2';
 import { MAX_SPELL_UPS } from '../core/upgrades';
 import { EVENT_COMBAT as C } from '../core/combat/eventMechanics';
 import { expeditionNodeId, type EventRarity } from './expeditionMap';
@@ -109,30 +109,50 @@ export function upgradable(h: HeroSave, exclude: readonly string[] = []): string
   return heroSpec(h).spells.filter((s) => s.charges === undefined && !exclude.includes(s.id) && rewardUpgradeChoices(h, s.id).length).map((s) => s.id);
 }
 
-/** Runas engarzadas del héroe (2.0): «hechizo:ranura» → id de runa. */
-export function ownedRunes(h: HeroSave, rarity?: Rarity2): { key: string; spell: string; slot: 'mod' | 'tf'; id: string }[] {
-  const out: { key: string; spell: string; slot: 'mod' | 'tf'; id: string }[] = [];
-  for (const [spell, sr] of Object.entries(h.skillRunes ?? {})) for (const slot of ['mod', 'tf'] as const) {
-    const id = sr[slot];
-    if (id && RUNES2[id] && (!rarity || RUNES2[id]!.rarity === rarity)) out.push({ key: `${spell}:${slot}`, spell, slot, id });
+/**
+ * Runas engarzadas del héroe (2.0): clave «hechizo:id de runa» (el id no se repite en un mismo hechizo), con su tipo.
+ * En orden de habilidad y, dentro de cada una, de engarce.
+ */
+export function ownedRunes(h: HeroSave, rarity?: Rarity2): { key: string; spell: string; slot: RuneSlotKind; id: string }[] {
+  const out: { key: string; spell: string; slot: RuneSlotKind; id: string }[] = [];
+  for (const [spell, sr] of Object.entries(h.skillRunes ?? {})) for (const id of skillRuneIds(sr)) {
+    const r = RUNES2[id];
+    if (r && (!rarity || r.rarity === rarity)) out.push({ key: `${spell}:${id}`, spell, slot: r.slot, id });
   }
   return out;
 }
 
-/** Runas alternativas válidas para la misma ranura del mismo hechizo (excluye la original y las ocultas). */
-function runeAlternatives(h: HeroSave, spell: string, slot: 'mod' | 'tf', rarity: Rarity2, exclude: string): string[] {
-  const def = runeSkills(h).find((s) => s.id === spell)?.def;
-  if (!def) return [];
-  const cur = { ...(h.skillRunes?.[spell] ?? {}) };
-  delete cur[slot];
-  return RUNE2_LIST.filter((r) => !r.hidden && r.rarity === rarity && r.slot === slot && r.id !== exclude && !placeProblem(r, def, h.cls, cur)).map((r) => r.id);
+/**
+ * Lee la clave de un selector de runas. Acepta también la de antes («hechizo:mod» / «hechizo:tf»), por si una decisión
+ * quedó pendiente al actualizar: apunta a la primera runa de ese tipo del hechizo.
+ */
+function runeKey(h: HeroSave, key: string): { spell: string; id: string } | null {
+  const cut = key.indexOf(':');
+  if (cut < 0) return null;
+  const spell = key.slice(0, cut), ref = key.slice(cut + 1), ids = skillRuneIds(h.skillRunes?.[spell]);
+  const id = ref === 'mod' || ref === 'tf' ? ids.find((x) => RUNES2[x]?.slot === ref) : ids.includes(ref) ? ref : undefined;
+  return id ? { spell, id } : null;
 }
 
-/** Candidatos de un selector integrado. */
-export function pickCandidates(h: HeroSave, spec: PickSpec): { id: string; label: string }[] {
+/** Runas alternativas válidas del mismo tipo para ocupar el lugar de `exclude` en ese hechizo (excluye las ocultas). */
+function runeAlternatives(h: HeroSave, spell: string, slot: RuneSlotKind, rarity: Rarity2, exclude: string): string[] {
+  const def = runeSkills(h).find((s) => s.id === spell)?.def;
+  if (!def) return [];
+  const cur = h.skillRunes?.[spell];
+  return RUNE2_LIST.filter((r) => !r.hidden && r.rarity === rarity && r.slot === slot && r.id !== exclude && !swapRuneProblem(r, def, h.cls, cur, exclude)).map((r) => r.id);
+}
+
+/**
+ * Candidatos de un selector integrado. Al entregar runas (sin transformarlas) se omiten las que otra runa del mismo
+ * hechizo necesita (p. ej., Supernova si Expansión amplía su área): el sacrificio nunca deja una runa sin efecto.
+ */
+export function pickCandidates(h: HeroSave, spec: PickSpec & { transform?: Rarity2 }): { id: string; label: string }[] {
   if (spec.from === 'relic') return h.relics.filter((id) => RELIC_CATALOG[id]?.rarity === spec.rarity).map((id) => ({ id, label: RELIC_CATALOG[id]!.name }));
   if (spec.from === 'spell') return learnedOf(h).map((id) => ({ id, label: SPELLS[id]?.name ?? id }));
-  return ownedRunes(h, spec.rarity as Rarity2).map((r) => ({ id: r.key, label: `${RUNES2[r.id]!.name} · ${SPELLS[r.spell]?.name ?? r.spell}` }));
+  const skills = spec.transform ? [] : runeSkills(h);
+  return ownedRunes(h, spec.rarity as Rarity2)
+    .filter((r) => spec.transform || !removeRuneProblem(skills.find((s) => s.id === r.spell)?.def, h.cls, h.skillRunes?.[r.spell], r.id))
+    .map((r) => ({ id: r.key, label: `${RUNES2[r.id]!.name} · ${SPELLS[r.spell]?.name ?? r.spell}` }));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -172,7 +192,7 @@ export function fxProblem(run: RunState, h: HeroSave, list: readonly Fx[]): stri
 
 /** Selector con candidatos suficientes y, si se transforma una runa, con alguna alternativa válida. */
 export function pickProblem(h: HeroSave, spec: PickSpec, transform?: Rarity2): string | undefined {
-  const list = pickCandidates(h, spec);
+  const list = pickCandidates(h, { ...spec, ...(transform ? { transform } : {}) });
   if (list.length < spec.count) return 'selección';
   if (transform && !ownedRunes(h, spec.rarity as Rarity2).some((r) => runeAlternatives(h, r.spell, r.slot, transform, r.id).length)) return 'runas';
 }
@@ -232,7 +252,7 @@ export function afterBossPick(run: RunState, h: HeroSave, o: BossOption, replace
 /** Oferta de runa de rareza exacta (y, si se indica, compatible con un hechizo concreto). Sin candidatas, oro. */
 function queueRune(run: RunState, h: HeroSave, rarity: Rarity2, size: number, spell?: string, exclude?: string): string {
   const skills = runeSkills(h).filter((s) => !spell || s.id === spell);
-  const pool = RUNE2_LIST.filter((r) => !r.hidden && r.id !== exclude && r.rarity === rarity && skills.some((sk) => !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id], true) && h.skillRunes?.[sk.id]?.[r.slot] !== r.id));
+  const pool = RUNE2_LIST.filter((r) => !r.hidden && r.id !== exclude && r.rarity === rarity && skills.some((sk) => !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id])));
   const box = runeBox(run);
   const ids = shuffle(box, pool).slice(0, size).map((r) => r.id);
   if (!ids.length) { const g = rejectGold(run.zone); h.gold += g; return `+${g} oro (sin runas compatibles)`; }
@@ -325,7 +345,8 @@ export function applyFx(run: RunState, h: HeroSave, fx: Fx, ctx: FxCtx): void {
         const alt = runeAlternatives(h, r.spell, r.slot, 'rare', r.id);
         if (!alt.length) continue;
         const id = pick(runeBox(run), alt);
-        h.skillRunes![r.spell]![r.slot] = id;
+        // la nueva ocupa el lugar de la antigua en el orden de engarce
+        h.skillRunes![r.spell] = skillRuneIds(h.skillRunes![r.spell]).map((x) => (x === r.id ? id : x));
         n++;
         note(`${RUNES2[r.id]!.name} → ${RUNES2[id]!.name}`);
       }
@@ -356,19 +377,19 @@ export function applyPick(run: RunState, h: HeroSave, spec: PickSpec, ids: reado
       if (h.skillRunes) delete h.skillRunes[id];
       ctx.notes.push(`Olvidado: ${SPELLS[id]?.name ?? id}`);
     } else {
-      const [spell, slot] = id.split(':') as [string, 'mod' | 'tf'];
-      const old = h.skillRunes?.[spell]?.[slot];
-      if (!old) continue;
+      const ref = runeKey(h, id);
+      if (!ref || !RUNES2[ref.id]) continue;
+      const { spell, id: old } = ref, ids = skillRuneIds(h.skillRunes![spell]);
       if (transform) {
-        const alt = runeAlternatives(h, spell, slot, transform, old);
+        const alt = runeAlternatives(h, spell, RUNES2[old]!.slot, transform, old);
         if (!alt.length) continue;
         const nu = pick(runeBox(run), alt);
-        h.skillRunes![spell]![slot] = nu;
+        h.skillRunes![spell] = ids.map((x) => (x === old ? nu : x));
         ctx.notes.push(`${RUNES2[old]!.name} → ${RUNES2[nu]!.name}`);
       } else {
         (ctx.removed ??= []).push({ spell, id: old });
-        delete h.skillRunes![spell]![slot];
-        if (!h.skillRunes![spell]!.mod && !h.skillRunes![spell]!.tf) delete h.skillRunes![spell];
+        const rest = ids.filter((x) => x !== old);
+        if (rest.length) h.skillRunes![spell] = rest; else delete h.skillRunes![spell];
         ctx.notes.push(`Runa entregada: ${RUNES2[old]!.name}`);
       }
     }

@@ -23,7 +23,7 @@ import { BLESSINGS, BOON_MODS } from '../core/boonmods';
 import { CLASSES, MAX_LEVEL, PLAYABLE, canPickRoute } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
 import { MAX_SPELL_UPS, UPGRADES, canUpgrade, tuned } from '../core/upgrades';
-import { RARITY2_CSS, RUNES2, cleanSkillRunes, placeProblem, resolveSkill, runeEligible, type SkillRunes } from '../core/runes2';
+import { RARITY2_CSS, RUNES2, cleanSkillRunes, migrateSkillRunes, placeProblem, resolveSkill, runeEligible, skillRuneIds, type SkillRunes } from '../core/runes2';
 import { EVOLUTIONS, EVOLUTIONS_PER_RUN, cleanEvolutions, evolutionsOf } from '../core/evolutions';
 import { REDESIGNS, learnablePool, learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { fitsSkills, makeOffer2, offerKey2, rejectGold, runeAction2, type Rune2Action, type SkillView } from './runes2Loot';
@@ -578,13 +578,15 @@ export function transformRune(run: RunState, h: HeroSave): string | null {
 }
 /** Eventos rúnicos: sacrifica la última runa equipada (la pierde). Devuelve su nombre o null. */
 export function sacrificeRune(h: HeroSave): string | null {
-  // 2.0: la última runa de habilidad (primero la de modificación); la habilidad conserva la otra ranura
+  // 2.0: la última runa engarzada de la última habilidad con runas, primero las de modificación (ninguna otra runa
+  // depende de una modificación; así el sacrificio no deja sin efecto a las demás). La habilidad conserva el resto.
   if (h.skillRunes) {
-    const sk = Object.keys(h.skillRunes).reverse().find((k) => h.skillRunes![k]?.mod || h.skillRunes![k]?.tf);
+    const sk = Object.keys(h.skillRunes).reverse().find((k) => skillRuneIds(h.skillRunes![k]).length);
     if (!sk) return null;
-    const sr = h.skillRunes[sk]!, slot = sr.mod ? 'mod' : 'tf', id = sr[slot]!;
-    delete sr[slot];
-    if (!sr.mod && !sr.tf) delete h.skillRunes[sk];
+    const ids = skillRuneIds(h.skillRunes[sk]);
+    const id = [...ids].reverse().find((x) => RUNES2[x]?.slot !== 'tf') ?? ids.at(-1)!;
+    const rest = ids.filter((x) => x !== id);
+    if (rest.length) h.skillRunes[sk] = rest; else delete h.skillRunes[sk];
     return RUNES2[id]?.name ?? id;
   }
   const id = h.runes?.pop();
@@ -700,14 +702,13 @@ export function skillOffer(run: RunState, h: HeroSave, size = OFFER_BASE): BossO
  * habilidad nueva y las demás se pierden. La usan la interfaz (aviso) y la acción (traslado), con el mismo cálculo.
  */
 export function replaceRunes(h: HeroSave, from: string, to: string): { kept: string[]; lost: string[]; runes: SkillRunes } {
-  const sr = h.skillRunes?.[from] ?? {}, out: SkillRunes = {}, kept: string[] = [], lost: string[] = [];
+  const out: SkillRunes = [], lost: string[] = [];
   const def = SPELLS[to];
-  for (const k of ['mod', 'tf'] as const) {
-    const id = sr[k];
-    if (!id) continue;
-    if (def && !placeProblem(RUNES2[id], def, h.cls, out)) { out[k] = id; kept.push(id); } else lost.push(id);
+  // en orden de engarce, con la misma validación que un engarce nuevo (sin repetidos, choques ni runas anuladas)
+  for (const id of skillRuneIds(h.skillRunes?.[from])) {
+    if (def && !placeProblem(RUNES2[id], def, h.cls, out)) out.push(id); else lost.push(id);
   }
-  return { kept, lost, runes: out };
+  return { kept: [...out], lost, runes: out };
 }
 
 /** Mejoras elegibles en las recompensas y en el comercio. */
@@ -729,7 +730,7 @@ export function applyLearnedSpell(h: HeroSave, id: string, replace?: string): vo
   h.boons = h.boons.map((b) => (b === replace ? id : b));
   if (h.skillRunes) {
     delete h.skillRunes[replace];
-    if (moved.runes.mod || moved.runes.tf) h.skillRunes[id] = moved.runes;
+    if (moved.runes.length) h.skillRunes[id] = moved.runes;
   }
   delete h.ups[replace];
 }
@@ -1849,6 +1850,8 @@ export function migrateRun(run: RunState): boolean {
     changed = true;
   }
   for (const h of run.heroes) {
+    // Sistema Rúnico 2.0 sin límite: { mod, tf } → colección ordenada (sin perder ninguna runa)
+    if (h.skillRunes && migrateSkillRunes(h.skillRunes as Record<string, unknown>)) changed = true;
     const hp=heroMaxHp(h);
     if(migrateRunes(h)){changed=true;h.hp=Math.max(1,Math.min(heroMaxHp(h),h.hp+Math.max(0,heroMaxHp(h)-hp)));}
     if(h.relicV===1&&!h.relicProgress){h.relicProgress={kills:0};changed=true;}
@@ -1868,6 +1871,7 @@ export function migrateRun(run: RunState): boolean {
     if (!spells.length) h.bossOffer ??= buildBossOffer({ ...run }, h);
     changed = true;
   }
+  for (const u of run.combat?.units ?? []) if (u.runeSlots && migrateSkillRunes(u.runeSlots as Record<string, unknown>)) changed = true;
   for (const u of run.combat?.units ?? []) if (u.statuses.hobble) {
     delete u.statuses.hobble;
     changed = true;
@@ -2235,7 +2239,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     }
     case 'room': return roomAction(run, h, a);
     case 'rune': {
-      // Sistema Rúnico 2.0: el anfitrión valida aquí propiedad, compatibilidad, ranura y sustitución
+      // Sistema Rúnico 2.0: el anfitrión valida aquí propiedad, compatibilidad, repetidos y choques (sin sustituciones)
       if (runes2(h)) {
         const action = a as unknown as Rune2Action;
         if (initialRunePending(run).includes(h) && (action.op !== 'apply' || !action.offer)) return 'Engarza tu runa inicial para continuar';
