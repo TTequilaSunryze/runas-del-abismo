@@ -5,6 +5,12 @@
  */
 import { engineCell, stageGeometry, type StageDef, type StageGeometry } from '../game/stages';
 
+/**
+ * Interruptores de diagnóstico (ART.MAP.POC.02): permiten medir el coste de cada parte del escenario desde la consola
+ * (`(await import('/src/render/stageArt.ts')).stageFx.fog = false`). No se guardan ni afectan al combate.
+ */
+export const stageFx = { backdrop: true, layers: true, glow: true, motes: true, fog: true };
+
 /** Capa de oclusión preparada: recorte de la ilustración con su caja y su casilla de profundidad (null = primer plano). */
 export interface StageLayer {
   id: string;
@@ -70,13 +76,13 @@ export function stageArt(def: StageDef): StageArt {
 export function drawStageBackdrop(g: CanvasRenderingContext2D, art: StageArt, shake: readonly [number, number], w: number, h: number): void {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#050307'; g.fillRect(0, 0, w, h);
-  if (art.ready()) { g.imageSmoothingEnabled = false; g.drawImage(art.img!, Math.round(shake[0]), Math.round(shake[1])); }
+  if (art.ready() && stageFx.backdrop) { g.imageSmoothingEnabled = false; g.drawImage(art.img!, Math.round(shake[0]), Math.round(shake[1])); }
   g.restore();
 }
 
 /** Una capa de oclusión, en su sitio exacto sobre el fondo. */
 export function drawStageLayer(g: CanvasRenderingContext2D, l: StageLayer, shake: readonly [number, number], alpha: number): void {
-  if (!l.canvas) return;
+  if (!l.canvas || !stageFx.layers) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = alpha;
   g.drawImage(l.canvas, l.box[0] + Math.round(shake[0]), l.box[1] + Math.round(shake[1]));
   g.restore();
@@ -106,12 +112,12 @@ let FOG: HTMLCanvasElement | null = null;
 export function drawStageAmbience(g: CanvasRenderingContext2D, art: StageArt, now: number, reduced: boolean, shake: readonly [number, number]): void {
   const [sx, sy] = shake, t = reduced ? 0 : now;
   g.save(); g.setTransform(1, 0, 0, 1, sx, sy); g.globalCompositeOperation = 'lighter';
-  art.def.lights.forEach((l, i) => {
+  if (stageFx.glow) art.def.lights.forEach((l, i) => {
     g.globalAlpha = Math.max(0, l.a * (reduced ? 1 : 0.82 + 0.12 * Math.sin(t / 110 + i * 1.7) + 0.06 * Math.sin(t / 47 + i)));
     g.drawImage(glow(l.rgb, l.r), l.at[0] - l.r, l.at[1] - l.r);
   });
   g.globalAlpha = 1;
-  if (!reduced) {
+  if (!reduced && stageFx.motes && art.def.ambience.motes) {
     // motas: suben despacio desde las llamas cálidas y se apagan
     art.def.lights.filter((l) => l.rgb.startsWith('255')).forEach((l, i) => {
       for (let k = 0; k < 5; k++) {
@@ -124,14 +130,15 @@ export function drawStageAmbience(g: CanvasRenderingContext2D, art: StageArt, no
   }
   g.globalCompositeOperation = 'source-over';
   // niebla baja: una banda fría y muy tenue que se desplaza lentamente sobre el pavimento
-  const [w, h] = art.def.size;
+  const [w, h] = art.def.size, fog = art.def.ambience.fog;
+  if (!fog) { g.restore(); return; }
   if (!FOG) {
     FOG = document.createElement('canvas'); FOG.width = 8; FOG.height = Math.round(h * 0.45);
     const fg = FOG.getContext('2d')!, gr = fg.createLinearGradient(0, 0, 0, FOG.height);
-    gr.addColorStop(0, 'rgba(90,100,140,0)'); gr.addColorStop(1, 'rgba(70,80,120,0.10)');
+    gr.addColorStop(0, 'rgba(90,100,140,0)'); gr.addColorStop(1, 'rgba(70,80,120,1)');
     fg.fillStyle = gr; fg.fillRect(0, 0, 8, FOG.height);
   }
   const drift = reduced ? 0 : Math.sin(now / 5200) * 40;
-  g.drawImage(FOG, -60 + drift, h * 0.55, w + 120, FOG.height);
+  if (stageFx.fog) { g.globalAlpha = fog; g.drawImage(FOG, -60 + drift, h * 0.55, w + 120, h * 0.45); }
   g.restore();
 }

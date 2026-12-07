@@ -1,0 +1,238 @@
+{
+ "1920x1080": {
+  "cover": {
+   "left": 0,
+   "top": 0,
+   "right": 1920,
+   "bottom": 1080,
+   "vw": 1920,
+   "vh": 1080,
+   "ratioImg": 1.7768,
+   "ratioCss": 1.7769,
+   "filtro": "none"
+  },
+  "hover": {
+   "comprobadas": 104,
+   "correctas": 104,
+   "errores": []
+  },
+  "move": {
+   "quien": "arquero",
+   "desde": {
+    "x": 3,
+    "y": 9
+   },
+   "destino": {
+    "x": 5,
+    "y": 9
+   },
+   "llega": {
+    "x": 5,
+    "y": 9
+   },
+   "pmAntes": 3,
+   "pmDespues": 1
+  },
+  "cast": {
+   "plan": {
+    "spell": "r2_horizonte",
+    "at": {
+     "x": 5,
+     "y": 0
+    },
+    "hp": 20,
+    "id": 4,
+    "index": 8
+   },
+   "paAntes": 6,
+   "paDespues": 2,
+   "vidaAntes": 20,
+   "vidaDespues": 20
+  },
+  "area": {
+   "quien": "barbaro",
+   "id": "b2_embestida",
+   "index": 1,
+   "at": {
+    "x": 1,
+    "y": 5
+   }
+  },
+  "lineaDeVision": {
+   "obstaculosEnElMotor": {
+    "columna central": true,
+    "brasero": true,
+    "arca junto al sarcófago": true,
+    "sarcófago": true
+   },
+   "columnaTapaLaVision": true,
+   "visionLibreDelante": true,
+   "rodeoColumna": 9,
+   "rodeoSarcofago": 8,
+   "fueraDelPavimentoBloqueado": true
+  },
+  "medidor": "20 FPS · fotograma 50,8 ms (p95 83,6, máx 83,6) · dibujo 4,4 ms\nlienzo 1672×941 → 1920×1081 en 1920×1080 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+  "fin": {
+   "resultado": "win",
+   "ronda": 3,
+   "acciones": 18,
+   "panel": "Victoria"
+  },
+  "rendimientoCombate": {
+   "fotogramas": 1314,
+   "fps": 19.3,
+   "mediaMs": 51.9,
+   "p95Ms": 83.4,
+   "p99Ms": 133.3,
+   "maxMs": 216.7,
+   "sobre33ms": 954
+  },
+  "repetir": {
+   "escenario": "osario",
+   "ronda": 1,
+   "terminado": null,
+   "vidaCompleta": true,
+   "panelCerrado": true
+  },
+  "rendimientoReposo": {
+   "fotogramas": 84,
+   "fps": 20.9,
+   "mediaMs": 47.8,
+   "p95Ms": 66.7,
+   "p99Ms": 100,
+   "maxMs": 100,
+   "sobre33ms": 58
+  },
+  "errores": []
+ },
+ "1280x720": {
+  "cover": {
+   "left": 0,
+   "top": 0,
+   "right": 1280,
+   "bottom": 720,
+   "vw": 1280,
+   "vh": 720,
+   "ratioImg": 1.7768,
+   "ratioCss": 1.7769,
+   "filtro": "none"
+  },
+  "hover": {
+   "comprobadas": 104,
+   "correctas": 104,
+   "errores": []
+  },
+  "move": {
+   "quien": "arquero",
+   "desde": {
+    "x": 3,
+    "y": 9
+   },
+   "destino": {
+    "x": 5,
+    "y": 9
+   },
+   "llega": {
+    "x": 5,
+    "y": 9
+   },
+   "pmAntes": 3,
+   "pmDespues": 1
+  },
+  "cast": {
+   "plan": {
+    "spell": "r2_horizonte",
+    "at": {
+     "x": 5,
+     "y": 0
+    },
+    "hp": 20,
+    "id": 4,
+    "index": 8
+   },
+   "paAntes": 6,
+   "paDespues": 2,
+   "vidaAntes": 20,
+   "vidaDespues": 20
+  },
+  "area": {
+   "quien": "barbaro",
+   "id": "b2_embestida",
+   "index": 1,
+   "at": {
+    "x": 1,
+    "y": 5
+   }
+  },
+  "lineaDeVision": {
+   "obstaculosEnElMotor": {
+    "columna central": true,
+    "brasero": true,
+    "arca junto al sarcófago": true,
+    "sarcófago": true
+   },
+   "columnaTapaLaVision": true,
+   "visionLibreDelante": true,
+   "rodeoColumna": 9,
+   "rodeoSarcofago": 8,
+   "fueraDelPavimentoBloqueado": true
+  },
+  "medidor": "60 FPS · fotograma 16,7 ms (p95 16,9, máx 16,9) · dibujo 1,7 ms\nlienzo 1672×941 → 1280×720 en 1280×720 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+  "fin": {
+   "resultado": "lose",
+   "ronda": 4,
+   "acciones": 5,
+   "panel": "Derrota"
+  },
+  "repetir": {
+   "escenario": "osario",
+   "ronda": 1,
+   "terminado": null,
+   "vidaCompleta": true,
+   "panelCerrado": true
+  },
+  "rendimientoReposo": {
+   "fotogramas": 239,
+   "fps": 60,
+   "mediaMs": 16.7,
+   "p95Ms": 16.7,
+   "p99Ms": 16.8,
+   "maxMs": 16.8,
+   "sobre33ms": 0
+  },
+  "cambioDeResolucion": {
+   "1920x1080": {
+    "cubre": true,
+    "raton": {
+     "comprobadas": 35,
+     "correctas": 35,
+     "errores": []
+    }
+   },
+   "1600x900": {
+    "cubre": true,
+    "raton": {
+     "comprobadas": 35,
+     "correctas": 35,
+     "errores": []
+    }
+   },
+   "1280x720": {
+    "cubre": true,
+    "raton": {
+     "comprobadas": 35,
+     "correctas": 35,
+     "errores": []
+    }
+   }
+  },
+  "errores": []
+ },
+ "clasico": {
+  "clases": "combatmode",
+  "escenario": null,
+  "filtro": "drop-shadow(rgba(0, 0, 0, 0.55) 0px 18px 30px)",
+  "lienzo": "1552×978",
+  "errores": []
+ }
+}

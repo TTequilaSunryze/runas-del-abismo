@@ -1,5 +1,6 @@
 import { stageGeometry, stageOf, type StageGeometry } from '../game/stages';
 import { drawStageAmbience, drawStageBackdrop, drawStageLayer, stageArt, type StageArt, type StageLayer } from './stageArt';
+import { drawStageDiagnostics, initStageDiag, meter, stageDiag } from './stageDiag';
 import { playEvents } from '../audio/sfx';
 import { RuneTimeline, runeEventIndices, drawSealCell } from './runeTimeline';
 import { drawFxAtlas, fxAtlasDuration, preloadFxAtlas } from './fxAtlas';
@@ -88,6 +89,22 @@ const isoPref = (): boolean => { try { return localStorage.getItem(ISO_KEY) !== 
  */
 let STAGE: StageGeometry | null = null;
 /** Escala de las figuras de pie: 1 en el tablero de siempre; la del escenario ilustrado activo. */
+/**
+ * ART.MAP.POC.02 — tinte de casilla atenuado para los escenarios ilustrados: misma tonalidad, 60 % de la opacidad.
+ * Acepta rgba(…) y #rrggbbaa; cualquier otro color se devuelve tal cual. Se memoriza (se llama cientos de veces por fotograma).
+ */
+const SOFT = new Map<string, string>();
+function softTint(color: string): string {
+  const hit = SOFT.get(color);
+  if (hit) return hit;
+  if (SOFT.size > 4000) SOFT.clear(); // los colores que laten cambian en cada fotograma
+  let out = color;
+  const m = /^rgba\(([^,]+),([^,]+),([^,]+),([\d.]+)\)$/.exec(color.replace(/\s+/g, ''));
+  if (m) out = `rgba(${m[1]},${m[2]},${m[3]},${(Number(m[4]) * 0.6).toFixed(3)})`;
+  else if (/^#[0-9a-f]{8}$/i.test(color)) out = color.slice(0, 7) + Math.round(parseInt(color.slice(7), 16) * 0.6).toString(16).padStart(2, '0');
+  SOFT.set(color, out);
+  return out;
+}
 const fig = (): number => STAGE?.def.figureScale ?? 1;
 /** Tamaño del lienzo isométrico para un mapa de w×h casillas. */
 export const isoSize = (w: number, h: number): { w: number; h: number } => STAGE ? { w: STAGE.def.size[0], h: STAGE.def.size[1] }
@@ -945,22 +962,41 @@ export class Board {
    * el ratón (que está detrás de ella), se vuelve translúcida para no perderla de vista.
    */
   private stageSeeThrough(c: CombatState, layer: StageLayer): number {
+    const target = this.stageSeeTarget(c, layer), prev = this.layerAlpha.get(layer.id) ?? target;
+    // transición suave (unos 120 ms) en vez de un salto de opacidad
+    const k = 1 - Math.exp(-this.frameDt / 120), a = Math.abs(target - prev) < 0.01 ? target : prev + (target - prev) * k;
+    this.layerAlpha.set(layer.id, a);
+    return a;
+  }
+  /** opacidad actual de cada capa del escenario (para suavizar los cambios) */
+  private layerAlpha = new Map<string, number>();
+  /** milisegundos desde el fotograma anterior (acotado) */
+  private frameDt = 16;
+  /**
+   * Opacidad objetivo de una capa: 0,4 si tapa a la unidad que juega, a la señalada o a la que está bajo el ratón;
+   * 0,72 si tapa a cualquier otra unidad viva (nadie desaparece del todo detrás de la arquitectura); 1 si no tapa a nadie.
+   */
+  private stageSeeTarget(c: CombatState, layer: StageLayer): number {
     const watch = new Set<number>();
     const cur = current(c); if (cur) watch.add(cur.id);
     if (this.spotId !== null) watch.add(this.spotId);
     const hov = this.hover ? c.units.find((u) => alive(u) && u.pos.x === this.hover!.x && u.pos.y === this.hover!.y) : undefined;
     if (hov) watch.add(hov.id);
     const [x0, y0, x1, y1] = layer.box;
+    let best = 1;
     for (const u of c.units) {
-      if (!alive(u) || !watch.has(u.id)) continue;
+      if (!alive(u)) continue;
       if (layer.cell && u.pos.x + u.pos.y >= layer.cell.x + layer.cell.y) continue;
       const p = isoPoint(u.pos.x + 0.5, u.pos.y + 0.5, c.h);
       // silueta aproximada de una figura de pie (unas dos casillas de alto)
       const tall = 110 * fig(), half = 26 * fig();
       if (p.x + half > x0 && p.x - half < x1 && p.y > y0 && p.y - tall < y1
-        && [0.25, 0.5, 0.75].some((k) => layer.covers(p.x, p.y - tall * k))) return 0.45;
+        && [0.25, 0.5, 0.75].some((k) => layer.covers(p.x, p.y - tall * k))) {
+        if (watch.has(u.id)) return 0.4;
+        best = 0.72;
+      }
     }
-    return 1;
+    return best;
   }
   /** Dibujo de pie sobre la casilla (x, y): el código de la vista plana se reutiliza tal cual, desplazado al rombo y sin deformar. */
   private upright(x: number, y: number): void {
@@ -991,12 +1027,21 @@ export class Board {
       this.click(p);
       if (this.touch) this.setHover(null);
     }, options);
-    const loop = (): void => { this.raf = requestAnimationFrame(loop); this.draw(); };
+    initStageDiag();
+    const loop = (): void => {
+      this.raf = requestAnimationFrame(loop);
+      // ART.MAP.POC.02: el medidor sólo mide cuando está visible (escenario con ?fps, ?diagnostico o F3)
+      if (!stageDiag.meter || !STAGE) { this.draw(); return; }
+      const t0 = performance.now();
+      this.draw();
+      meter.frame(t0, performance.now() - t0, this.canvas);
+    };
     loop();
   }
 
   destroy(): void {
     cancelAnimationFrame(this.raf);
+    meter.hide();
     this.listeners.abort();
     this.runeTimeline.clear();
     this.runeBars.length = 0;
@@ -1987,7 +2032,8 @@ export class Board {
       [SHADOW_RIG.idle.file, SHADOW_RIG.summon.file].some((file) => !RIG_IMG.get(file)?.complete));
     if (this.runeBars.length) this.runeBars = this.runeBars.filter((p) => p.cue.time > now);
     // acercamiento suave por tiempo, no por fotograma (a 30 FPS iba a la mitad de velocidad)
-    const settle = 1 - Math.exp(-Math.min(100, Math.max(0, now - this.lastDraw)) / SETTLE_MS);
+    this.frameDt = Math.min(100, Math.max(0, now - this.lastDraw));
+    const settle = 1 - Math.exp(-this.frameDt / SETTLE_MS);
     this.lastDraw = now;
     // H6: temblor de pantalla de los golpes fuertes
     this.shake = reduced ? [0, 0] : this.fx.offset(now);
@@ -2290,7 +2336,10 @@ export class Board {
     }
     const me = this.session.myUnit();
     const cur = current(c);
-    const fill = (p: Pos, color: string): void => { g.fillStyle = color; g.fillRect(p.x * TILE + 3, p.y * TILE + 3, TILE - 6, TILE - 6); };
+    // ART.MAP.POC.02: sobre la ilustración, las casillas se tiñen enteras (sin el margen de 3 px que dejaba juntas oscuras
+    // entre ellas) y más suaves, para que el pavimento se siga leyendo bajo el color.
+    const inset = stage ? 0 : 3;
+    const fill = (p: Pos, color: string): void => { g.fillStyle = stage ? softTint(color) : color; g.fillRect(p.x * TILE + inset, p.y * TILE + inset, TILE - inset * 2, TILE - inset * 2); };
     if (c.deploy) {
       // casillas de inicio: azules y con pulso, bien visibles (al estilo Dofus)
       const pulse = 0.55 + 0.25 * Math.sin(performance.now() / 300);
@@ -2494,8 +2543,8 @@ export class Board {
           if (!cost) continue;
           const [x, y] = k.split(',').map(Number) as [number, number];
           fill({ x, y }, 'rgba(120,255,170,.24)');
-          // borde iluminado en el contorno de la zona de movimiento
-          g.strokeStyle = 'rgba(200,255,215,.95)'; g.lineWidth = 3;
+          // borde iluminado en el contorno de la zona de movimiento (más fino y tenue sobre la ilustración)
+          g.strokeStyle = stage ? 'rgba(200,255,215,.55)' : 'rgba(200,255,215,.95)'; g.lineWidth = stage ? 2 : 3;
           const edge = (nx: number, ny: number): boolean => !reach.cost.has(`${nx},${ny}`) && !(nx === me.pos.x && ny === me.pos.y);
           g.beginPath();
           if (edge(x, y - 1)) { g.moveTo(x * TILE + 1, y * TILE + 1); g.lineTo((x + 1) * TILE - 1, y * TILE + 1); }
@@ -2524,7 +2573,7 @@ export class Board {
       }
     }
     for (const o of this.overlay) {
-      g.fillStyle = o.fill; g.fillRect(o.x * TILE + 3, o.y * TILE + 3, TILE - 6, TILE - 6);
+      fill(o, o.fill);
       if (o.stroke) { g.strokeStyle = o.stroke; g.lineWidth = 3; g.strokeRect(o.x * TILE + 4, o.y * TILE + 4, TILE - 8, TILE - 8); }
     }
     // los textos, de pie (sin la deformación del suelo)
@@ -2541,7 +2590,10 @@ export class Board {
       g.textBaseline = 'alphabetic';
       this.ground();
     }
-    if (this.hover) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.strokeRect(this.hover.x * TILE + 2, this.hover.y * TILE + 2, TILE - 4, TILE - 4); }
+    if (this.hover) {
+      if (stage) { fill(this.hover, 'rgba(255,240,210,.16)'); g.strokeStyle = 'rgba(255,240,210,.5)'; g.lineWidth = 1.5; g.strokeRect(this.hover.x * TILE + 1, this.hover.y * TILE + 1, TILE - 2, TILE - 2); }
+      else { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.strokeRect(this.hover.x * TILE + 2, this.hover.y * TILE + 2, TILE - 4, TILE - 4); }
+    }
 
     const heroIdx = teamIdx(c);
     // 2.5D: muros y braseros se dibujan por filas junto a las unidades, para que lo de delante tape lo de detrás
@@ -2722,6 +2774,7 @@ export class Board {
       }
     };
     figures.sort((a, b) => depth(a.s) - depth(b.s) || Number(visiblyAlive(a.u)) - Number(visiblyAlive(b.u)));
+    const lateBars: Array<() => void> = [];
     for (const { u, s, alpha, lift } of figures) {
       flushContacts(depth(s));
       flushProps(depth(s));
@@ -2842,7 +2895,9 @@ export class Board {
       // barra encima de la cabeza: alto del personaje en pantalla pasado a la escala de lo que está de pie
       const barY = gridH ? (this.iso ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE) : (s.y + 1) * TILE - 6 - gridH - 12)
         : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) * fig() + 8) / ISO_UP - TILE) : 8);
-      this.bars(u, cx, barY, heroIdx.get(u.id));
+      // ART.MAP.POC.02: en un escenario las barras se dibujan al final, por encima de columnas y primer plano
+      if (stage) { const idx = heroIdx.get(u.id), sx = s.x, sy = s.y; lateBars.push(() => { this.upright(sx, sy); this.bars(u, cx, barY, idx); }); }
+      else this.bars(u, cx, barY, heroIdx.get(u.id));
       if (alpha !== undefined) g.globalAlpha = 1;
     }
     flushContacts(Infinity);
@@ -2852,6 +2907,8 @@ export class Board {
       this.screen();
       for (const l of stage.layers.filter((x) => !x.cell)) drawStageLayer(g, l, this.shake, this.stageSeeThrough(c, l));
       drawStageAmbience(g, stage, now, reduced, this.shake);
+      for (const bar of lateBars) bar();
+      this.screen();
     }
     flushStanding(Infinity);
     flushFalls(Infinity);
@@ -3034,11 +3091,14 @@ export class Board {
       gr.addColorStop(0, `rgba(${zone.light},${fl})`); gr.addColorStop(1, `rgba(${zone.light},0)`);
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
     }
-    // viñeta: solo sobre lo dibujado (en isométrico el contorno de la sala es transparente)
-    const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
-    g.save(); if (this.iso) g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = vg; g.fillRect(0, 0, W, H); g.restore();
+    // viñeta: solo sobre lo dibujado (en isométrico el contorno de la sala es transparente). En un escenario ilustrado no:
+    // la ilustración ya trae su propia luz y la viñeta la oscurecía (y costaba un relleno a pantalla completa por fotograma).
+    if (!stage) {
+      const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
+      g.save(); if (this.iso) g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = vg; g.fillRect(0, 0, W, H); g.restore();
+    }
     this.floats = this.floats.filter((f) => now - f.t0 < 1100);
     g.font = impactFont(16); g.textAlign = 'center';
     const floatingLabels = this.floats.filter((f) => now >= f.t0).slice(-8);
@@ -3049,6 +3109,7 @@ export class Board {
       g.strokeText(f.text, f.x, f.y - k * 30); g.fillStyle = f.color; g.fillText(f.text, f.x, f.y - k * 30);
     }
     g.globalAlpha = 1;
+    if (stage && stageDiag.on) drawStageDiagnostics(g, stage, c, this.canvas, (x, y) => this.rigAnchor(c, x, y));
     if (this.hover) { if (this.iso) this.screen(); else this.ground(); this.tooltip(c); }
     // táctil: recordatorio de que el segundo toque confirma
     if (this.touch && this.session.isMyTurn() && !c.over && (this.hover || this.sel)) {
