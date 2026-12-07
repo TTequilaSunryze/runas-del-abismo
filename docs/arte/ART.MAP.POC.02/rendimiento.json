@@ -1,0 +1,130 @@
+{
+ "entorno": "Chrome headless 1920×1080 y 1280×720, sin GPU física (ANGLE sobre llvmpipe, rasterizado por software): el peor caso. Medición con requestAnimationFrame durante 5 s por escenario.",
+ "comparativa": [
+  {
+   "version": "antes (POC.01)",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 13,
+    "avg": 76.9,
+    "p95": 100,
+    "max": 133.3
+   },
+   "movimiento_visible": {
+    "fps": 12,
+    "avg": 83.3,
+    "p95": 100,
+    "max": 166.7
+   },
+   "apuntando": {
+    "fps": 13.4,
+    "avg": 74.9,
+    "p95": 100,
+    "max": 150.1
+   }
+  },
+  {
+   "version": "antes (POC.01)",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 30.5,
+    "avg": 32.8,
+    "p95": 49.9,
+    "max": 50.1
+   },
+   "movimiento_visible": {
+    "fps": 32.6,
+    "avg": 30.7,
+    "p95": 33.4,
+    "max": 50.1
+   },
+   "apuntando": {
+    "fps": 30,
+    "avg": 33.3,
+    "p95": 50,
+    "max": 50.1
+   }
+  },
+  {
+   "version": "después (POC.02)",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   }
+  },
+  {
+   "version": "después (POC.02)",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   }
+  }
+ ],
+ "aislamiento_de_la_causa_1920": {
+  "POC.01 sin dibujar el lienzo (loop detenido)": 12,
+  "+ lienzo oculto": 58,
+  "+ sin filter: drop-shadow en el lienzo": 58,
+  "sin drop-shadow y dibujando cada fotograma": 60,
+  "POC.01 con fondo, capas, resplandores, motas y niebla desactivados uno a uno": "13 → 15 (cada parte apenas cuenta)"
+ },
+ "combate_completo_sin_grabar": {
+  "1920x1080": {
+   "fotogramas": 2276,
+   "fps": 58.4,
+   "mediaMs": 17.1,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "maxMs": 50.1,
+   "sobre33ms": 26
+  },
+  "reposo_1920": {
+   "fotogramas": 238,
+   "fps": 59.8,
+   "mediaMs": 16.7,
+   "p95Ms": 16.8,
+   "p99Ms": 16.8,
+   "maxMs": 33.3,
+   "sobre33ms": 0
+  },
+  "reposo_1280": {
+   "fotogramas": 239,
+   "fps": 60,
+   "mediaMs": 16.7,
+   "p95Ms": 16.7,
+   "p99Ms": 16.8,
+   "maxMs": 16.8,
+   "sobre33ms": 0
+  }
+ },
+ "coste_del_dibujo_js_ms": "1,9–2,7 ms por fotograma (medidor del modo de diagnóstico)"
+}

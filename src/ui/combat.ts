@@ -1,5 +1,6 @@
 import { combatRuneDetails, combatRuneSlots } from './runes2';
 import './combatHud.css';
+import './stageCombat.css';
 import { aimProblem, aimRange } from '../render/targeting';
 // Pantalla de combate: tablero, orden de iniciativa, barra de hechizos y registro.
 import { CLASSES, PLAYABLE } from '../core/classes/classes';
@@ -210,6 +211,8 @@ const ZMIN = 1, ZMAX = 2.6;
 function applyView(): void {
   const cv = document.getElementById('cv');
   if (!cv) return;
+  // ART.MAP.POC.01: el escenario ilustrado tiene la cámara fija (ocupa toda la pantalla)
+  if (ui.root.classList.contains('stagemode')) { view.z = 1; view.x = 0; view.y = 0; }
   if (view.z <= ZMIN) { view.z = ZMIN; view.x = 0; view.y = 0; }
   cv.style.transform = view.z === 1 ? '' : `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
   document.getElementById('zoomlbl')?.replaceChildren(`${Math.round(view.z * 100)}%`);
@@ -225,7 +228,7 @@ export function zoomBoard(dir: number, cx?: number, cy?: number): void {
   applyView();
 }
 function installCamera(st: HTMLElement): void {
-  st.addEventListener('wheel', (e) => { e.preventDefault(); zoomBoard(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY); }, { passive: false });
+  st.addEventListener('wheel', (e) => { e.preventDefault(); if (ui.root.classList.contains('stagemode')) return; zoomBoard(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY); }, { passive: false });
   let pan: { x: number; y: number; vx: number; vy: number } | null = null;
   st.addEventListener('pointerdown', (e) => { if (e.button === 1 || (e.button === 0 && e.altKey)) { e.preventDefault(); pan = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; st.setPointerCapture(e.pointerId); st.classList.add('panning'); } });
   st.addEventListener('pointermove', (e) => { if (!pan) return; view.x = pan.vx + e.clientX - pan.x; view.y = pan.vy + e.clientY - pan.y; if (view.z > 1) applyView(); });
@@ -344,6 +347,16 @@ export function combatScreen(events: GameEvent[]): void {
   }
   ui.root.classList.remove('toolmode');
   ui.root.classList.add('combatmode');
+  ui.root.classList.toggle('stagemode', !!c.stage);
+  // ART.MAP.POC.01: final del combate en el escenario (el laboratorio deja el combate en pantalla al acabar)
+  document.getElementById('stageend')?.remove();
+  if (c.stage && c.over) {
+    const end = document.createElement('div');
+    end.id = 'stageend'; end.className = 'stage-end'; end.setAttribute('role', 'dialog'); end.setAttribute('aria-label', 'Fin del combate');
+    end.innerHTML = `<div class="orn-frame"><h2>${c.over === 'win' ? 'Victoria' : 'Derrota'}</h2><p>${c.over === 'win' ? 'El Osario queda en silencio.' : 'El Osario se cobra a sus visitantes.'} Ronda ${c.round}.</p>
+      <div class="row"><button class="orn-btn pri" data-act="train" data-id="replay">Repetir combate</button><button class="orn-btn" data-act="home">Salir al menú</button></div></div>`;
+    ui.root.append(end);
+  }
   document.getElementById('clogwin')?.classList.toggle('open', ui.logOpen);
   document.getElementById('logbtn')?.classList.toggle('on', ui.logOpen);
   const board = ui.board!;

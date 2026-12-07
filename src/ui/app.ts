@@ -1,3 +1,4 @@
+import { stageOf } from '../game/stages';
 import { runeEventIndices } from '../render/runeTimeline';
 // Arranque de la interfaz: conexión a la sala, redibujado y entrada del usuario.
 import { isMuted, playEvents, sfx, toggleMute } from '../audio/sfx';
@@ -224,7 +225,7 @@ function render(events: GameEvent[]): void {
     : want === 'event' || want === 'room' || meH?.boonOffer || meH?.bossOffer ? 'choice' : `map${Math.min(3, run.zone)}`);
   if (want === 'combat') combatScreen(events);
   else {
-    ui.root.classList.remove('combatmode');
+    ui.root.classList.remove('combatmode', 'stagemode');
     ui.board?.destroy();
     ui.board = null;
     ({ lobby: lobbyScreen, event: eventScreen, shop: shopScreen, room: roomScreen, map: mapScreen, end: endScreen })[want]();
@@ -285,6 +286,20 @@ async function training(cls: ClassId, setup?: Partial<LabSetup>, scene?: LabScen
   ui.log.length = 0;
   ui.me.cls = cls;
   ui.session?.startTraining(currentAccount()?.name ?? ui.me.name, cls, setup, scene);
+}
+
+/**
+ * ART.MAP.POC.01: prototipo de combate en un escenario ilustrado a pantalla completa (`?escenario=osario`).
+ * Es una partida de laboratorio local (nada cuenta para el progreso) con el Bárbaro y el Arquero contra la guarnición
+ * de la sala. No sale en los menús: sólo se entra con la dirección, hasta que el director lo apruebe.
+ */
+async function stagePrototype(id: string): Promise<void> {
+  if (!stageOf(id)) return;
+  await enter(randomText(4, CODE_CHARS), true, true);
+  ui.log.length = 0;
+  ui.logOpen = false; // el registro se abre con su botón: de entrada, la sala entera a la vista
+  ui.me.cls = 'barbaro';
+  ui.session?.startTraining(currentAccount()?.name ?? ui.me.name, 'barbaro', { heroes: ['barbaro', 'arquero'], level: 1, zone: 0, asc: 0, gear: -1, depth: 0 }, { kind: 'stage', id });
 }
 
 /** Pantalla de equilibrio (solo cuentas de creador). */
@@ -890,6 +905,8 @@ socialHandlers(() => { if (ui.screen === 'home' || ui.screen === 'lobby') homeSc
 
 export function boot(): void {
   home();
+  const stage = params.get('escenario');
+  if (stage && stageOf(stage)) void stagePrototype(stage);
   // si había sesión de cuenta, se recupera y se refresca la pantalla de inicio
   void restoreAccount().then(() => { if (ui.screen === 'home' && currentAccount()) { homeScreen(''); unlockGifts(); } });
 }
