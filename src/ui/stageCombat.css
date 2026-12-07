@@ -1,0 +1,29 @@
+/* ART.MAP.POC.01 · Combate en escenario ilustrado a pantalla completa (prototipo, sólo con ?escenario=…).
+   El lienzo cubre toda la ventana sin deformarse (como object-fit: cover) y el HUD de siempre flota encima. La cámara es fija. */
+#app.stagemode { background: #050307; }
+/* El lienzo sale de la rejilla del HUD y ocupa toda la ventana; los paneles conservan su sitio. */
+#app.stagemode .cgrid .stage { position: fixed !important; inset: 0 !important; z-index: 0; overflow: hidden; display: block; max-width: none; width: auto; margin: 0; padding: 0; }
+#app.stagemode canvas#cv {
+  position: absolute; left: 50%; top: 50%;
+  width: max(100vw, calc(100dvh * var(--ar))) !important;
+  height: max(100dvh, calc(100vw / var(--ar))) !important;
+  max-width: none !important; max-height: none !important;
+  transform: translate(-50%, -50%) !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important;
+  image-rendering: pixelated;
+}
+/* Sin zoom ni panel de montaje del laboratorio: la sala entera es el tablero. */
+#app.stagemode :is(.czoom, .trainbox) { display: none !important; }
+/* El HUD ocupa sus propias capas superiores y no recorta el escenario. */
+#app.stagemode :is(#info, #hud, #enemy-intent, .crail, #clogwin, #uinspect, .cside) { z-index: 3; }
+#app.stagemode .cgrid .cside { background: none; }
+/* Paneles algo translúcidos para dejar ver la mazmorra detrás. */
+#app.stagemode :is(#enemy-intent, #clogwin, .cturns) { background-color: transparent; opacity: .94; }
+/* Final del combate en el escenario. */
+.stage-end { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; }
+.stage-end .orn-frame { pointer-events: auto; padding: 10px 26px 14px !important; display: grid; justify-items: center; gap: 10px; min-width: 360px; text-align: center; }
+.stage-end h2 { font: 500 clamp(30px, 2.6vw, 46px)/1.1 var(--font-story); color: #f6e7c8; margin: 4px 0 0; text-shadow: 0 2px 0 #000, 0 0 14px rgba(0, 0, 0, .8); }
+.stage-end p { font: 400 clamp(15px, 1.05vw, 18px)/1.45 var(--font-story); color: #e9dcc3; margin: 0; }
+.stage-end .row { display: flex; gap: 10px; justify-content: center; }
+/* El botón del registro no puede quedar sobre el pavimento: va al borde derecho, bajo la intención enemiga. */
+#app.stagemode .crail { top: clamp(240px, 24vw, 262px); bottom: auto; right: 14px; }

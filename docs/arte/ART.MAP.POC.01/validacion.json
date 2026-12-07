@@ -1,0 +1,126 @@
+{
+ "1920x1080": {
+  "cover": {
+   "left": 0,
+   "top": -0.28125,
+   "right": 1920,
+   "bottom": 1080.28125,
+   "vw": 1920,
+   "vh": 1080,
+   "ratioImg": 1.7768331562167907,
+   "ratioCss": 1.7768523338538955
+  },
+  "hover": {
+   "comprobadas": 115,
+   "correctas": 115,
+   "errores": []
+  },
+  "move": {
+   "from": {
+    "x": 3,
+    "y": 9
+   },
+   "to": {
+    "x": 5,
+    "y": 9
+   },
+   "mpBefore": 3,
+   "mpAfter": 1
+  },
+  "cast": {
+   "plan": {
+    "spell": "r2_perforante",
+    "at": {
+     "x": 8,
+     "y": 5
+    },
+    "hp": 32,
+    "id": 5,
+    "index": 0
+   },
+   "apBefore": 6,
+   "apAfter": 4,
+   "hpBefore": 32,
+   "hpAfter": 13
+  },
+  "los": {
+   "columnaBloqueaMovimiento": true,
+   "sarcofagoBloquea": true,
+   "visionTapadaPorColumna": true,
+   "visionLibreAlLado": true,
+   "rodeoColumna": 6,
+   "rodeoSarcofago": 9,
+   "fueraDelPavimento": true
+  },
+  "fin": {
+   "over": "win",
+   "round": 2,
+   "acciones": 11,
+   "enemigosVivos": 0
+  },
+  "fps": 11,
+  "errores": []
+ },
+ "1280x720": {
+  "cover": {
+   "left": 0,
+   "top": -0.1875,
+   "right": 1280,
+   "bottom": 720.1875,
+   "vw": 1280,
+   "vh": 720,
+   "ratioImg": 1.7768331562167907,
+   "ratioCss": 1.7768523338538955
+  },
+  "hover": {
+   "comprobadas": 115,
+   "correctas": 115,
+   "errores": []
+  },
+  "move": {
+   "from": {
+    "x": 3,
+    "y": 9
+   },
+   "to": {
+    "x": 5,
+    "y": 9
+   },
+   "mpBefore": 3,
+   "mpAfter": 1
+  },
+  "cast": {
+   "plan": {
+    "spell": "r2_perforante",
+    "at": {
+     "x": 8,
+     "y": 5
+    },
+    "hp": 32,
+    "id": 5,
+    "index": 0
+   },
+   "apBefore": 6,
+   "apAfter": 4,
+   "hpBefore": 32,
+   "hpAfter": 13
+  },
+  "los": {
+   "columnaBloqueaMovimiento": true,
+   "sarcofagoBloquea": true,
+   "visionTapadaPorColumna": true,
+   "visionLibreAlLado": true,
+   "rodeoColumna": 6,
+   "rodeoSarcofago": 9,
+   "fueraDelPavimento": true
+  },
+  "fin": {
+   "over": "win",
+   "round": 2,
+   "acciones": 11,
+   "enemigosVivos": 0
+  },
+  "fps": 28,
+  "errores": []
+ }
+}

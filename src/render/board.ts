@@ -1,3 +1,5 @@
+import { stageGeometry, stageOf, type StageGeometry } from '../game/stages';
+import { drawStageAmbience, drawStageBackdrop, drawStageLayer, stageArt, type StageArt, type StageLayer } from './stageArt';
 import { playEvents } from '../audio/sfx';
 import { RuneTimeline, runeEventIndices, drawSealCell } from './runeTimeline';
 import { drawFxAtlas, fxAtlasDuration, preloadFxAtlas } from './fxAtlas';
@@ -79,14 +81,28 @@ const ISO_UP = 1.6;
 const ISO_FOOT = ISO_H * 0.18;
 const ISO_KEY = 'runas.iso';
 const isoPref = (): boolean => { try { return localStorage.getItem(ISO_KEY) !== '0'; } catch { return true; } };
+/**
+ * ART.MAP.POC.01: proyección del escenario ilustrado activo (null = la isométrica de siempre). La pone el tablero al
+ * empezar cada fotograma y cada clic, a partir de CombatState.stage: lienzo del tamaño de la imagen y proyección afín
+ * calibrada para esa sala (src/game/stages.ts). Todo lo que usa isoPoint/isoCell la sigue sin cambios.
+ */
+let STAGE: StageGeometry | null = null;
+/** Escala de las figuras de pie: 1 en el tablero de siempre; la del escenario ilustrado activo. */
+const fig = (): number => STAGE?.def.figureScale ?? 1;
 /** Tamaño del lienzo isométrico para un mapa de w×h casillas. */
-export const isoSize = (w: number, h: number): { w: number; h: number } => ({ w: ((w + h) * ISO_W) / 2 + ISO_SIDE * 2, h: ((w + h) * ISO_H) / 2 + ISO_PAD + ISO_BOTTOM });
+export const isoSize = (w: number, h: number): { w: number; h: number } => STAGE ? { w: STAGE.def.size[0], h: STAGE.def.size[1] }
+  : ({ w: ((w + h) * ISO_W) / 2 + ISO_SIDE * 2, h: ((w + h) * ISO_H) / 2 + ISO_PAD + ISO_BOTTOM });
 /** Casilla → punto de pantalla (centro del rombo), en un mapa de h filas. Coordenadas de casilla con decimales. */
 export function isoPoint(x: number, y: number, h: number): { x: number; y: number } {
+  if (STAGE) return { x: STAGE.ox + x * STAGE.ux + y * STAGE.vx, y: STAGE.oy + x * STAGE.uy + y * STAGE.vy };
   return { x: ISO_SIDE + (h * ISO_W) / 2 + ((x - y) * ISO_W) / 2, y: ISO_PAD + ((x + y) * ISO_H) / 2 };
 }
 /** Punto de pantalla → casilla (la inversa de isoPoint, sin redondear). */
 export function isoCell(sx: number, sy: number, h: number): { x: number; y: number } {
+  if (STAGE) {
+    const s = STAGE, dx = sx - s.ox, dy = sy - s.oy, det = s.ux * s.vy - s.uy * s.vx;
+    return { x: (dx * s.vy - dy * s.vx) / det, y: (s.ux * dy - s.uy * dx) / det };
+  }
   const u = (sx - ISO_SIDE - (h * ISO_W) / 2) / (ISO_W / 2), v = (sy - ISO_PAD) / (ISO_H / 2);
   return { x: (u + v) / 2, y: (v - u) / 2 };
 }
@@ -624,7 +640,7 @@ export class Board {
   /** Semilla oscura: un orbe que late; pasa de violeta a rojo encendido según lo que ha crecido (0 a +10). */
   /** Pies de la casilla (x, y) en pantalla y ancho de casilla en pantalla, en las dos vistas. */
   private rigAnchor(c: CombatState, x: number, y: number): { px: number; py: number; tile: number } {
-    if (this.iso) { const p = this.top(c, x + 0.5, y + 0.5); return { px: p.x, py: p.y + ISO_FOOT, tile: ISO_W }; }
+    if (this.iso) { const p = this.top(c, x + 0.5, y + 0.5); return { px: p.x, py: p.y + ISO_FOOT, tile: ISO_W * fig() }; }
     return { px: (x + 0.5) * TILE + this.shake[0], py: (y + 1) * TILE - 6 + PAD + this.shake[1], tile: TILE };
   }
 
@@ -905,13 +921,46 @@ export class Board {
   /** temblor de pantalla del fotograma actual */
   private shake: [number, number] = [0, 0];
   /** Proporción ancho/alto del lienzo, para el CSS. */
-  aspect(c: CombatState): number { if (this.iso) { const s = isoSize(c.w, c.h); return s.w / s.h; } return (c.w * TILE) / (c.h * TILE + 22); }
+  aspect(c: CombatState): number { this.useStage(c); if (this.iso || STAGE) { const s = isoSize(c.w, c.h); return s.w / s.h; } return (c.w * TILE) / (c.h * TILE + 22); }
+  /** ART.MAP.POC.01: escenario ilustrado del combate (con su imagen y sus capas de oclusión ya preparadas). */
+  private stageArt: StageArt | null = null;
+  /** Activa (o quita) la proyección del escenario ilustrado de este combate. En escenario, siempre isométrico. */
+  private useStage(c: CombatState | null): StageArt | null {
+    const def = stageOf(c?.stage);
+    if (!def) { STAGE = null; this.stageArt = null; return null; }
+    if (this.stageArt?.def !== def) this.stageArt = stageArt(def);
+    STAGE = stageGeometry(def);
+    this.iso = true;
+    return this.stageArt;
+  }
   /** Dibujo sobre el suelo: en isométrico, la casilla cuadrada se proyecta en un rombo. */
   private ground(): void {
     const [sx, sy] = this.shake, c = this.c;
     if (!this.iso || !c) { this.g.setTransform(1, 0, 0, 1, sx, PAD + sy); return; }
-    const o = isoPoint(0, 0, c.h), a = ISO_W / 2 / TILE, b = ISO_H / 2 / TILE;
-    this.g.setTransform(a, b, -a, b, o.x + sx, o.y + sy);
+    const o = isoPoint(0, 0, c.h), u = isoPoint(1, 0, c.h), v = isoPoint(0, 1, c.h);
+    this.g.setTransform((u.x - o.x) / TILE, (u.y - o.y) / TILE, (v.x - o.x) / TILE, (v.y - o.y) / TILE, o.x + sx, o.y + sy);
+  }
+  /**
+   * ART.MAP.POC.01: opacidad de una capa del escenario. Si tapa a la unidad que juega, a la señalada o a la que está bajo
+   * el ratón (que está detrás de ella), se vuelve translúcida para no perderla de vista.
+   */
+  private stageSeeThrough(c: CombatState, layer: StageLayer): number {
+    const watch = new Set<number>();
+    const cur = current(c); if (cur) watch.add(cur.id);
+    if (this.spotId !== null) watch.add(this.spotId);
+    const hov = this.hover ? c.units.find((u) => alive(u) && u.pos.x === this.hover!.x && u.pos.y === this.hover!.y) : undefined;
+    if (hov) watch.add(hov.id);
+    const [x0, y0, x1, y1] = layer.box;
+    for (const u of c.units) {
+      if (!alive(u) || !watch.has(u.id)) continue;
+      if (layer.cell && u.pos.x + u.pos.y >= layer.cell.x + layer.cell.y) continue;
+      const p = isoPoint(u.pos.x + 0.5, u.pos.y + 0.5, c.h);
+      // silueta aproximada de una figura de pie (unas dos casillas de alto)
+      const tall = 110 * fig(), half = 26 * fig();
+      if (p.x + half > x0 && p.x - half < x1 && p.y > y0 && p.y - tall < y1
+        && [0.25, 0.5, 0.75].some((k) => layer.covers(p.x, p.y - tall * k))) return 0.45;
+    }
+    return 1;
   }
   /** Dibujo de pie sobre la casilla (x, y): el código de la vista plana se reutiliza tal cual, desplazado al rombo y sin deformar. */
   private upright(x: number, y: number): void {
@@ -971,6 +1020,7 @@ export class Board {
     const c = this.c;
     if (!c) return null;
     const r = this.canvas.getBoundingClientRect();
+    this.useStage(c);
     if (this.iso) {
       const q = isoCell(((e.clientX - r.left) / r.width) * this.canvas.width, ((e.clientY - r.top) / r.height) * this.canvas.height, c.h);
       const p = { x: Math.floor(q.x), y: Math.floor(q.y) };
@@ -1358,7 +1408,8 @@ export class Board {
   private drawFloor(c: CombatState, zone: (typeof ZONES)[number], now: number): void {
     const g = this.g;
     const out = new Set(c.voids ?? []), wall = new Set(c.obstacles.filter((k) => !out.has(k))), pit = new Set(c.abyss ?? []);
-    for (let y = 0; y < c.h; y++)
+    // ART.MAP.POC.01: sobre un escenario ilustrado no hay losas ni damero (la cuadrícula es invisible)
+    for (let y = 0; y < (STAGE ? 0 : c.h); y++)
       for (let x = 0; x < c.w; x++) {
         const X = x * TILE, Y = y * TILE, k = `${x},${y}`;
         // fuera de la sala (salas creadas): nada
@@ -1588,7 +1639,7 @@ export class Board {
     if (fallback) frame = frame % Math.max(1, s.frames.idle ?? 1);
     // un fotograma negativo o NaN no dibujaba nada y el personaje desaparecía: siempre uno válido
     frame = Number.isFinite(frame) ? Math.max(0, Math.floor(frame)) : 0;
-    const g = this.g, p = this.top(c, x + 0.5, y + 0.5), k = s.scale, sz = s.size;
+    const g = this.g, p = this.top(c, x + 0.5, y + 0.5), k = s.scale * fig(), sz = s.size;
     // de perfil: una sola fila; mira a la izquierda (W, SW, NW, N) volteando la imagen
     const row = s.dirs === 1 ? 0 : dir, flip = s.dirs === 1 && [4, 5, 6, 7].includes(dir);
     const px = Math.round(p.x), py = Math.round(p.y + ISO_FOOT);
@@ -1876,6 +1927,7 @@ export class Board {
     const c = this.c;
     const g = this.g;
     if (!c) return;
+    const stage = this.useStage(c);
     const size = this.iso ? isoSize(c.w, c.h) : { w: c.w * TILE, h: c.h * TILE + PAD };
     if (this.canvas.width !== size.w || this.canvas.height !== size.h) {
       this.canvas.width = size.w;
@@ -1940,11 +1992,13 @@ export class Board {
     // H6: temblor de pantalla de los golpes fuertes
     this.shake = reduced ? [0, 0] : this.fx.offset(now);
     g.imageSmoothingEnabled = !this.iso;
-    const bio = biomeOf(this.session.run?.zone);
+    const bio = stage ? undefined : biomeOf(this.session.run?.zone);
     this.biome = bio;
     this.forest = !!bio;
     const forest = !!bio;
-    this.isoFloor = this.iso && (forest || cryptReady());
+    this.isoFloor = this.iso && !stage && (forest || cryptReady());
+    // ART.MAP.POC.01: la ilustración completa es el suelo, los muros y la decoración; la cuadrícula no se dibuja
+    if (stage) drawStageBackdrop(g, stage, this.shake, size.w, size.h);
     if (this.isoFloor) {
       const room = this.roomFor(c);
       if (forest) { this.drawForestFloor(c, room); this.drawForestEdge(c, room); } else { this.drawCryptFloor(c, room); this.drawCryptWalls(c, room); }
@@ -2495,12 +2549,15 @@ export class Board {
     // profundidad: en plano, por filas; en isométrico, por diagonales (x + y)
     const depth = (p: Pos): number => (this.iso ? p.x + p.y : p.y);
     const voids = new Set(c.voids ?? []);
-    const props = [...c.obstacles].filter((k) => !voids.has(k)).map((k) => { const [x, y] = k.split(',').map(Number) as [number, number]; return { x, y, brazier: (c.braziers ?? []).includes(k), fence: fences.has(k) }; }).sort((a, b) => depth(a) - depth(b) || a.x - b.x);
+    const props: Array<{ x: number; y: number; brazier: boolean; fence: boolean; occ?: StageLayer }> = stage
+      ? stage.layers.filter((l) => l.cell).map((l) => ({ x: l.cell!.x, y: l.cell!.y, brazier: false, fence: false, occ: l })).sort((a, b) => depth(a) - depth(b))
+      : [...c.obstacles].filter((k) => !voids.has(k)).map((k) => { const [x, y] = k.split(',').map(Number) as [number, number]; return { x, y, brazier: (c.braziers ?? []).includes(k), fence: fences.has(k) }; }).sort((a, b) => depth(a) - depth(b) || a.x - b.x);
     let pi = 0;
     const flushProps = (row: number): void => {
       while (pi < props.length && depth(props[pi]!) <= row) {
         const p = props[pi++]!;
         flushStanding(depth(p), false);
+        if (p.occ) { this.screen(); drawStageLayer(g, p.occ, this.shake, this.stageSeeThrough(c, p.occ)); continue; }
         // en isométrico, un muro que tapa a alguien que está justo detrás se vuelve translúcido
         g.globalAlpha = this.iso && c.units.some((u) => alive(u) && (() => { const d = p.x - u.pos.x + (p.y - u.pos.y); return d >= 1 && d <= 2 && Math.abs(p.x - p.y - (u.pos.x - u.pos.y)) <= 1; })()) ? 0.42 : 1;
         if (this.isoFloor && p.brazier && ready(CRYPT.brazier)) {
@@ -2784,12 +2841,18 @@ export class Board {
       }
       // barra encima de la cabeza: alto del personaje en pantalla pasado a la escala de lo que está de pie
       const barY = gridH ? (this.iso ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE) : (s.y + 1) * TILE - 6 - gridH - 12)
-        : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) + 8) / ISO_UP - TILE) : 8);
+        : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) * fig() + 8) / ISO_UP - TILE) : 8);
       this.bars(u, cx, barY, heroIdx.get(u.id));
       if (alpha !== undefined) g.globalAlpha = 1;
     }
     flushContacts(Infinity);
     flushProps(this.iso ? c.w + c.h : c.h);
+    // ART.MAP.POC.01: primer plano del escenario (pilares y pedestales delante del pavimento) y luz ambiental
+    if (stage) {
+      this.screen();
+      for (const l of stage.layers.filter((x) => !x.cell)) drawStageLayer(g, l, this.shake, this.stageSeeThrough(c, l));
+      drawStageAmbience(g, stage, now, reduced, this.shake);
+    }
     flushStanding(Infinity);
     flushFalls(Infinity);
     const hoveredEcho = Number(document.querySelector<HTMLElement>('[data-act="echopick"]:hover')?.dataset.id);

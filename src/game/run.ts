@@ -34,6 +34,7 @@ import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits
 import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, itemPassive, rollRarity, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
 import { COMPACT_MAP, makeActMap, type ActMap, type MapProfile } from './map';
+import { stageOf, stageRoom } from './stages';
 import { expeditionNodeId, generateExpeditionMap, resolveUnknown, resolveEventRarity, OPENING_SPELL_OPTIONS, type EventRarity } from './expeditionMap';
 import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, zoneDepth } from './pace';
 import { CORRIDOR_CHANCE, genTerrain } from './terrain';
@@ -2476,7 +2477,9 @@ export function trainingDummy(pos: Pos): UnitSpec {
 /** Laboratorio: héroes, nivel, zona, ascensión, objetos (−1 = ninguno; 0 a 3 = rareza mínima) y profundidad de los enemigos (0 a 5). */
 export interface LabSetup { heroes: ClassId[]; level: number; zone: number; asc: number; gear: number; depth: number }
 /** Lo que hay montado en el laboratorio (para «Repetir»): muñecos, una sala creada o un combate real de la zona. */
-export type LabScene = { kind: 'dummies' } | { kind: 'room'; id: string } | { kind: 'fight'; fight: 'combat' | 'elite' | 'boss'; boss?: number };
+export type LabScene = { kind: 'dummies' } | { kind: 'room'; id: string } | { kind: 'fight'; fight: 'combat' | 'elite' | 'boss'; boss?: number }
+  /** ART.MAP.POC.01: escenario ilustrado a pantalla completa (prototipo). */
+  | { kind: 'stage'; id: string };
 export const labDefault = (cls: ClassId): LabSetup => ({ heroes: [cls], level: 1, zone: 0, asc: 0, gear: -1, depth: 0 });
 /** Trucos del laboratorio (en run.flags como «lab:…»). */
 export const LAB_CHEATS = ['god', 'ap', 'cd', 'puppet', 'still'] as const;
@@ -2546,6 +2549,13 @@ function labScene(run: RunState, scene: LabScene): string | null {
     if (boss) setBossOf(run, boss.kind);
     const setup = roomSetup(r, heroes, { players: heroes.length, depth: st.depth, opts: (id) => labOpts(run, id) }, seed, false);
     run.combat = createCombat(setup).state;
+  } else if (scene.kind === 'stage') {
+    const def = stageOf(scene.id);
+    if (!def) return 'No se encuentra ese escenario';
+    run.zone = 0; run.kind = 'combat';
+    const setup = roomSetup(stageRoom(def), heroes, { players: heroes.length, depth: st.depth, opts: (id) => labOpts(run, id) }, seed, false);
+    run.combat = createCombat(setup).state;
+    run.combat.stage = def.id;
   } else if (scene.kind === 'fight') {
     run.kind = scene.fight;
     if (scene.boss !== undefined) run.bossPick[run.zone] = Math.max(0, Math.min(zoneOf(run).bosses.length - 1, scene.boss));

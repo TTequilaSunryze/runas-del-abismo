@@ -425,6 +425,11 @@ export interface CombatState extends RngBox {
   deploy?: { cells: string[]; ready: string[] } | null;
   w: number;
   h: number;
+  /**
+   * ART.MAP.POC.01: escenario ilustrado a pantalla completa (id de src/game/stages.ts). Sólo lo lee el renderizador;
+   * el motor no cambia de reglas. Opcional: los combates sin él se dibujan como siempre.
+   */
+  stage?: string;
   /** casillas bloqueadas, como "x,y" */
   obstacles: string[];
   /** v13 terreno: abismos (no se pisan; quien cae, muere), braseros (obstáculos que se rompen),
