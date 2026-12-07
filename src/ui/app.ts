@@ -293,13 +293,18 @@ async function training(cls: ClassId, setup?: Partial<LabSetup>, scene?: LabScen
  * Es una partida de laboratorio local (nada cuenta para el progreso) con el Bárbaro y el Arquero contra la guarnición
  * de la sala. No sale en los menús: sólo se entra con la dirección, hasta que el director lo apruebe.
  */
-async function stagePrototype(id: string): Promise<void> {
+/**
+ * Combate de prueba en un escenario ilustrado (laboratorio: nada cuenta para el progreso). ART.MAP.POC.03: `?grupo=` elige
+ * los héroes (p. ej. `barbaro,arquero,acechador,pistolero`) para probar la superficie con el grupo completo.
+ */
+async function stagePrototype(id: string, group?: ClassId[]): Promise<void> {
   if (!stageOf(id)) return;
+  const heroes = group?.length ? group.slice(0, 4) : ['barbaro', 'arquero'] as ClassId[];
   await enter(randomText(4, CODE_CHARS), true, true);
   ui.log.length = 0;
   ui.logOpen = false; // el registro se abre con su botón: de entrada, la sala entera a la vista
-  ui.me.cls = 'barbaro';
-  ui.session?.startTraining(currentAccount()?.name ?? ui.me.name, 'barbaro', { heroes: ['barbaro', 'arquero'], level: 1, zone: 0, asc: 0, gear: -1, depth: 0 }, { kind: 'stage', id });
+  ui.me.cls = heroes[0]!;
+  ui.session?.startTraining(currentAccount()?.name ?? ui.me.name, heroes[0]!, { heroes, level: 1, zone: 0, asc: 0, gear: -1, depth: 0 }, { kind: 'stage', id });
 }
 
 /** Pantalla de equilibrio (solo cuentas de creador). */
@@ -906,7 +911,8 @@ socialHandlers(() => { if (ui.screen === 'home' || ui.screen === 'lobby') homeSc
 export function boot(): void {
   home();
   const stage = params.get('escenario');
-  if (stage && stageOf(stage)) void stagePrototype(stage);
+  const group = (params.get('grupo') ?? '').split(',').filter((c): c is ClassId => (PLAYABLE as string[]).includes(c));
+  if (stage && stageOf(stage)) void stagePrototype(stage, group);
   // si había sesión de cuenta, se recupera y se refresca la pantalla de inicio
   void restoreAccount().then(() => { if (ui.screen === 'home' && currentAccount()) { homeScreen(''); unlockGifts(); } });
 }

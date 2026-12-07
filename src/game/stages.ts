@@ -103,7 +103,7 @@ const OSARIO: StageDef = {
     [1140, 790], [985, 858], [985, 941], [760, 941], [760, 866], [450, 700], [300, 680], [262, 650], [262, 560]],
   maxCenterY: 690,
   exclude: [],
-  uiSafe: { top: 60, right: 70, bottom: 178, left: 120 },
+  uiSafe: { top: 60, right: 70, bottom: 178, left: 120 }, // = UI_SAFE
   blocks: [
     // El plinto de la columna ocupa dos casillas de la nueva rejilla (su centro cae sobre una junta).
     { id: 'columna central', cells: ['-1,-2', '-1,-1'], movement: true, sight: true },
@@ -113,7 +113,7 @@ const OSARIO: StageDef = {
     { id: 'sarcófago', cells: ['-1,-4', '0,-4', '1,-4', '-1,-3', '0,-3', '1,-3', '2,-3'], movement: true, sight: false },
   ],
   decor: ['calaveras y velas al pie del sarcófago', 'charcos de sangre', 'esqueletos en el suelo', 'círculo rúnico', 'musgo'],
-  heroes: ['-4,2', '-2,3'],
+  heroes: ['-4,2', '-2,3', '-3,3', '-3,1', '-1,3', '-5,3'],
   enemies: [{ kind: 'esqueleto', at: '2,-6' }, { kind: 'acolito', at: '0,-6' }, { kind: 'necrofago', at: '3,-2' }],
   occluders: [
     { id: 'columna', anchor: '-1,-1', poly: [[855, 231], [918, 255], [918, 292], [911, 300], [911, 446], [903, 482], [870, 512], [850, 520], [806, 500], [800, 456], [806, 442], [806, 292], [798, 285], [798, 257]] },
@@ -138,7 +138,167 @@ const OSARIO: StageDef = {
   ambience: { motes: true, fog: 0.1 },
 };
 
-export const STAGES: Record<string, StageDef> = { osario: OSARIO };
+
+/** Márgenes de la interfaz actual (px de 1920 × 1080): barra superior, carril de iniciativa, intención enemiga y HUD inferior. */
+const UI_SAFE = { top: 60, right: 70, bottom: 178, left: 120 } as const;
+/**
+ * ART.MAP.POC.03 — escala de figura coherente entre salas: la misma por casilla. El Osario fija la referencia
+ * (1,45 con casillas de 127 px de ancho); en el resto, figureScale = 1,45 × ancho de casilla / 127.
+ */
+const figFor = (u: ImgPt): number => Math.round(((1.45 * u[0] * 2) / 127) * 100) / 100;
+/** En las ilustraciones de 1376 × 768, centros de casilla por encima de y = 560: a 1280 × 720 el HUD inferior empieza en y ≈ 569 de la imagen. */
+const MAX_Y_768 = 560;
+
+const CAPILLA_GRID = { origin: [816.5, 545.1] as ImgPt, u: [53.5, 23.8] as ImgPt, v: [-53.5, 23.8] as ImgPt };
+/** La Capilla Profanada: suelo abierto y casi sin obstáculos en el centro (movilidad y combate a distancia). */
+const CAPILLA: StageDef = {
+  id: 'capilla',
+  name: 'La Capilla Profanada',
+  image: 'stages/capilla/capilla.jpg',
+  size: [1376, 768],
+  reference: [1920, 1080],
+  figureScale: figFor(CAPILLA_GRID.u),
+  grid: CAPILLA_GRID,
+  // el altar y su escalinata quedan fuera (no hay desniveles); la valla baja y las ruinas delanteras cierran el suelo
+  floor: [[240, 415], [345, 395], [600, 335], [650, 290], [700, 255], [770, 225], [880, 225], [960, 235], [1050, 280], [1110, 320],
+    [1110, 520], [1000, 560], [940, 575], [935, 640], [640, 640], [620, 590], [470, 560], [240, 440]],
+  maxCenterY: MAX_Y_768,
+  exclude: [],
+  uiSafe: { ...UI_SAFE },
+  blocks: [
+    { id: 'brasero', cells: ['-8,2'], movement: true, sight: true },
+    { id: 'muro bajo derruido', cells: ['-2,-6', '-1,-6', '-1,-5'], movement: true, sight: false },
+    { id: 'lápida', cells: ['-7,-6'], movement: true, sight: false },
+  ],
+  decor: ['círculo rúnico', 'velas al pie de la escalinata', 'calaveras', 'charco de sangre', 'musgo'],
+  heroes: ['-1,0', '0,-1', '-2,1', '1,-2', '-2,-1', '-1,-2'],
+  enemies: [{ kind: 'arquero', at: '-5,-5' }, { kind: 'acolito', at: '-6,-4' }, { kind: 'espectro', at: '-4,-6' }],
+  occluders: [
+    { id: 'brasero', anchor: '-8,2', poly: [[255, 342], [295, 342], [302, 372], [290, 394], [286, 440], [262, 440], [262, 394], [250, 372]] },
+    { id: 'lápida', anchor: '-7,-6', poly: [[746, 252], [772, 244], [780, 300], [746, 304]] },
+    { id: 'muro bajo derruido', anchor: '-1,-5', poly: [[985, 352], [1010, 338], [1050, 344], [1102, 378], [1112, 440], [1060, 452], [988, 428]] },
+    { id: 'ruinas delanteras izquierdas', anchor: null, poly: [[0, 560], [130, 540], [250, 545], [330, 576], [460, 566], [560, 600], [625, 626], [625, 768], [0, 768]] },
+    { id: 'muro de las velas', anchor: null, poly: [[935, 582], [1000, 556], [1095, 548], [1145, 566], [1150, 768], [930, 768]] },
+  ],
+  lights: [
+    { at: [275, 355], r: 120, a: 0.2, rgb: '255,140,60' }, { at: [632, 212], r: 120, a: 0.2, rgb: '255,140,60' },
+    { at: [290, 165], r: 100, a: 0.15, rgb: '255,150,70' }, { at: [508, 113], r: 100, a: 0.15, rgb: '255,150,70' },
+    { at: [450, 200], r: 110, a: 0.16, rgb: '255,170,90' }, { at: [545, 275], r: 90, a: 0.15, rgb: '255,170,90' },
+    { at: [380, 360], r: 100, a: 0.15, rgb: '255,170,90' }, { at: [165, 470], r: 80, a: 0.14, rgb: '255,170,90' },
+    { at: [1045, 585], r: 90, a: 0.15, rgb: '255,170,90' }, { at: [1175, 650], r: 90, a: 0.14, rgb: '255,170,90' },
+    { at: [1160, 250], r: 80, a: 0.13, rgb: '255,170,90' }, { at: [940, 110], r: 140, a: 0.08, rgb: '110,160,255' },
+  ],
+  ambience: { motes: true, fog: 0.08 },
+};
+
+const CRIPTA_GRID = { origin: [823.1, 489.5] as ImgPt, u: [57.5, 26.2] as ImgPt, v: [-57.5, 26.2] as ImgPt };
+/** La Cripta Inundada: el agua no se pisa (sin mecánicas de agua ni desniveles); sala pequeña de escaramuza. */
+const CRIPTA: StageDef = {
+  id: 'cripta',
+  name: 'La Cripta Inundada',
+  image: 'stages/cripta/cripta.jpg',
+  size: [1376, 768],
+  reference: [1920, 1080],
+  figureScale: figFor(CRIPTA_GRID.u),
+  grid: CRIPTA_GRID,
+  // el pavimento seco: el agua, el pedestal de la columna rota, la escalinata del agua y la del altar quedan fuera
+  floor: [[375, 420], [460, 365], [530, 338], [710, 345], [760, 300], [870, 255], [880, 300], [860, 350], [1000, 410], [1115, 430],
+    [1180, 440], [1180, 560], [1115, 600], [560, 600], [530, 590], [390, 505]],
+  maxCenterY: MAX_Y_768,
+  exclude: [],
+  uiSafe: { ...UI_SAFE },
+  blocks: [{ id: 'pilar derecho', cells: ['2,-4'], movement: true, sight: true }],
+  decor: ['círculo rúnico', 'huesos', 'musgo', 'velas de la escalinata'],
+  heroes: ['0,1', '1,0', '-1,2', '2,-1', '-1,0', '0,-1'],
+  enemies: [{ kind: 'esqueleto', at: '-3,-3' }, { kind: 'momia', at: '-1,-3' }, { kind: 'limo', at: '-5,-1' }],
+  occluders: [
+    { id: 'pilar derecho', anchor: '2,-4', poly: [[1120, 350], [1155, 338], [1192, 352], [1192, 505], [1155, 520], [1120, 505]] },
+    { id: 'arco delantero', anchor: null, poly: [[820, 562], [858, 522], [930, 502], [990, 515], [1030, 556], [1036, 768], [820, 768]] },
+    { id: 'arco delantero izquierdo', anchor: null, poly: [[130, 562], [200, 530], [300, 535], [380, 580], [386, 768], [130, 768]] },
+  ],
+  lights: [
+    { at: [895, 222], r: 120, a: 0.2, rgb: '255,140,60' }, { at: [1110, 322], r: 120, a: 0.2, rgb: '255,140,60' },
+    { at: [925, 300], r: 90, a: 0.15, rgb: '255,170,90' }, { at: [1060, 385], r: 90, a: 0.15, rgb: '255,170,90' },
+    { at: [805, 100], r: 70, a: 0.12, rgb: '255,170,90' }, { at: [1160, 250], r: 80, a: 0.13, rgb: '255,170,90' },
+    { at: [960, 110], r: 170, a: 0.1, rgb: '110,160,255' }, { at: [220, 330], r: 170, a: 0.06, rgb: '80,200,190' },
+  ],
+  ambience: { motes: true, fog: 0.16 },
+};
+
+const MAZMORRAS_GRID = { origin: [646, 516.9] as ImgPt, u: [57.5, 25.5] as ImgPt, v: [-57.5, 25.5] as ImgPt };
+/** Las Mazmorras del Olvido: pilar central y potro de tortura parten la sala en rutas alternativas. */
+const MAZMORRAS: StageDef = {
+  id: 'mazmorras',
+  name: 'Las Mazmorras del Olvido',
+  image: 'stages/mazmorras/mazmorras.jpg',
+  size: [1376, 768],
+  reference: [1920, 1080],
+  figureScale: figFor(MAZMORRAS_GRID.u),
+  grid: MAZMORRAS_GRID,
+  floor: [[200, 430], [270, 350], [440, 265], [600, 215], [850, 215], [1000, 262], [1100, 320], [1250, 400], [1180, 470], [1180, 640],
+    [640, 640], [600, 560], [330, 560], [220, 555]],
+  maxCenterY: MAX_Y_768,
+  exclude: [],
+  uiSafe: { ...UI_SAFE },
+  blocks: [
+    { id: 'pilar central', cells: ['-3,0', '-4,-1'], movement: true, sight: true },
+    // armazón abierto: idealmente no taparía la visión (el motor sólo tiene obstáculos completos)
+    { id: 'potro de tortura', cells: ['0,-4', '1,-4', '0,-5', '1,-5'], movement: true, sight: false },
+    { id: 'barricada de tablones', cells: ['-5,-6'], movement: true, sight: true },
+  ],
+  decor: ['cadenas y grilletes', 'huesos', 'sangre', 'cascotes alrededor del pilar'],
+  heroes: ['-1,1', '0,0', '-2,2', '1,-1', '-1,0', '0,-1'],
+  enemies: [{ kind: 'esqueleto', at: '-5,-5' }, { kind: 'necrofago', at: '-6,-4' }, { kind: 'gargola', at: '-4,-6' }],
+  occluders: [
+    { id: 'pilar central', anchor: '-3,0', poly: [[434, 334], [470, 316], [518, 324], [522, 446], [540, 470], [532, 500], [480, 508], [424, 488], [428, 450]] },
+    { id: 'potro de tortura', anchor: '1,-4', poly: [[818, 340], [880, 318], [1002, 322], [1012, 500], [990, 532], [900, 538], [828, 508]] },
+    { id: 'barricada de tablones', anchor: '-5,-6', poly: [[658, 200], [700, 192], [772, 214], [772, 292], [700, 302], [658, 286]] },
+    { id: 'brasero', anchor: '5,-4', poly: [[1118, 498], [1162, 498], [1168, 530], [1152, 560], [1158, 612], [1124, 612], [1130, 560], [1114, 530]] },
+    { id: 'ruinas delanteras', anchor: null, poly: [[0, 640], [130, 562], [250, 546], [380, 560], [560, 560], [622, 600], [626, 768], [0, 768]] },
+  ],
+  lights: [
+    { at: [290, 165], r: 110, a: 0.17, rgb: '255,150,70' }, { at: [507, 110], r: 110, a: 0.17, rgb: '255,150,70' },
+    { at: [158, 490], r: 120, a: 0.18, rgb: '255,140,60' }, { at: [1140, 520], r: 120, a: 0.18, rgb: '255,140,60' },
+    { at: [950, 100], r: 190, a: 0.09, rgb: '110,160,255' },
+  ],
+  ambience: { motes: true, fog: 0.1 },
+};
+
+const SANTUARIO_GRID = { origin: [659.7, 512] as ImgPt, u: [56.5, 25.4] as ImgPt, v: [-56.5, 25.4] as ImgPt };
+/** El Santuario Abisal (jefe): explanada amplia; el círculo rúnico es decorativo; el trono y su escalinata, fuera. */
+const SANTUARIO: StageDef = {
+  id: 'santuario',
+  name: 'El Santuario Abisal',
+  image: 'stages/santuario/santuario.jpg',
+  size: [1376, 768],
+  reference: [1920, 1080],
+  figureScale: figFor(SANTUARIO_GRID.u),
+  grid: SANTUARIO_GRID,
+  floor: [[180, 470], [260, 445], [400, 445], [430, 430], [600, 355], [640, 330], [700, 300], [800, 290], [880, 290], [960, 345],
+    [1100, 360], [1160, 400], [1210, 440], [1210, 640], [180, 640]],
+  maxCenterY: MAX_Y_768,
+  exclude: [],
+  uiSafe: { ...UI_SAFE },
+  blocks: [{ id: 'brasero derecho', cells: ['3,-6'], movement: true, sight: true }],
+  decor: ['círculo rúnico (decorativo)', 'cadenas y huesos', 'velas del trono'],
+  heroes: ['-1,1', '-2,2', '-2,1', '-1,0', '0,0', '-3,2'],
+  enemies: [{ kind: 'esqueleto', at: '-4,-2' }, { kind: 'prior', at: '-3,-3' }, { kind: 'arquero', at: '-2,-4' }],
+  occluders: [
+    { id: 'brasero izquierdo', anchor: '-5,1', poly: [[314, 360], [356, 360], [362, 395], [346, 410], [350, 466], [320, 466], [324, 410], [310, 395]] },
+    { id: 'brasero derecho', anchor: '3,-6', poly: [[1170, 376], [1210, 376], [1216, 405], [1200, 420], [1205, 492], [1175, 492], [1180, 420], [1166, 405]] },
+    { id: 'pilar roto', anchor: null, poly: [[1200, 492], [1240, 478], [1286, 492], [1290, 646], [1200, 650]] },
+  ],
+  lights: [
+    { at: [337, 370], r: 120, a: 0.2, rgb: '255,140,60' }, { at: [660, 230], r: 120, a: 0.2, rgb: '255,140,60' },
+    { at: [850, 212], r: 120, a: 0.2, rgb: '255,140,60' }, { at: [1190, 390], r: 120, a: 0.2, rgb: '255,140,60' },
+    { at: [560, 330], r: 100, a: 0.15, rgb: '255,170,90' }, { at: [400, 430], r: 80, a: 0.14, rgb: '255,170,90' },
+    { at: [800, 145], r: 90, a: 0.14, rgb: '255,170,90' }, { at: [1320, 400], r: 80, a: 0.13, rgb: '255,170,90' },
+    { at: [1080, 200], r: 220, a: 0.1, rgb: '190,80,210' }, { at: [700, 505], r: 170, a: 0.08, rgb: '255,60,90' },
+  ],
+  ambience: { motes: true, fog: 0.08 },
+};
+
+export const STAGES: Record<string, StageDef> = { osario: OSARIO, capilla: CAPILLA, cripta: CRIPTA, mazmorras: MAZMORRAS, santuario: SANTUARIO };
 export const stageOf = (id: string | undefined): StageDef | undefined => (id ? STAGES[id] : undefined);
 
 const parse = (k: GridKey): [number, number] => k.split(',').map(Number) as [number, number];

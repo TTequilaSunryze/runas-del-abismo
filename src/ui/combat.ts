@@ -5,6 +5,7 @@ import { aimProblem, aimRange } from '../render/targeting';
 // Pantalla de combate: tablero, orden de iniciativa, barra de hechizos y registro.
 import { CLASSES, PLAYABLE } from '../core/classes/classes';
 import { allRooms, gearless, isTraining, labOn, labSceneOf, labSetupOf, type LabCheat, type LabSetup } from '../game/run';
+import { stageOf } from '../game/stages';
 import { MAX_LEVEL } from '../core/classes/classes';
 import { ENEMIES } from '../content/enemies';
 import { ZONES } from '../content/zones';
@@ -350,10 +351,10 @@ export function combatScreen(events: GameEvent[]): void {
   ui.root.classList.toggle('stagemode', !!c.stage);
   // ART.MAP.POC.01: final del combate en el escenario (el laboratorio deja el combate en pantalla al acabar)
   document.getElementById('stageend')?.remove();
-  if (c.stage && c.over) {
+  if (c.stage && c.over && isTraining(run)) {
     const end = document.createElement('div');
     end.id = 'stageend'; end.className = 'stage-end'; end.setAttribute('role', 'dialog'); end.setAttribute('aria-label', 'Fin del combate');
-    end.innerHTML = `<div class="orn-frame"><h2>${c.over === 'win' ? 'Victoria' : 'Derrota'}</h2><p>${c.over === 'win' ? 'El Osario queda en silencio.' : 'El Osario se cobra a sus visitantes.'} Ronda ${c.round}.</p>
+    end.innerHTML = `<div class="orn-frame"><h2>${c.over === 'win' ? 'Victoria' : 'Derrota'}</h2><p>${esc(stageOf(c.stage)?.name ?? 'La sala')} ${c.over === 'win' ? 'queda en silencio.' : 'se cobra a sus visitantes.'} Ronda ${c.round}.</p>
       <div class="row"><button class="orn-btn pri" data-act="train" data-id="replay">Repetir combate</button><button class="orn-btn" data-act="home">Salir al menú</button></div></div>`;
     ui.root.append(end);
   }

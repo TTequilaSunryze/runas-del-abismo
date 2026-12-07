@@ -1,0 +1,329 @@
+{
+ "entorno": "Chrome sin GPU física (ANGLE sobre llvmpipe): peor caso. Reposo, alcance de movimiento visible y apuntando un hechizo: 5 s cada uno.",
+ "salas": [
+  {
+   "escenario": "osario",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "osario",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "capilla",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "capilla",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "cripta",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "cripta",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "mazmorras",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "mazmorras",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "santuario",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 59.8,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 33.3
+   }
+  },
+  {
+   "escenario": "santuario",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   }
+  }
+ ],
+ "combate_completo_1920_sin_grabar": {
+  "osario": {
+   "fotogramas": 2288,
+   "fps": 58.3,
+   "mediaMs": 17.2,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "maxMs": 66.6,
+   "sobre33ms": 23,
+   "resultado": "win",
+   "ronda": 3
+  },
+  "capilla": {
+   "fotogramas": 1326,
+   "fps": 58.4,
+   "mediaMs": 17.1,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "maxMs": 50.1,
+   "sobre33ms": 15,
+   "resultado": "win",
+   "ronda": 2
+  },
+  "cripta": {
+   "fotogramas": 1521,
+   "fps": 58.1,
+   "mediaMs": 17.2,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "maxMs": 66.7,
+   "sobre33ms": 17,
+   "resultado": "win",
+   "ronda": 1
+  },
+  "mazmorras": {
+   "fotogramas": 1675,
+   "fps": 59.4,
+   "mediaMs": 16.8,
+   "p95Ms": 16.7,
+   "p99Ms": 16.8,
+   "maxMs": 66.6,
+   "sobre33ms": 7,
+   "resultado": "win",
+   "ronda": 2
+  },
+  "santuario": {
+   "fotogramas": 4968,
+   "fps": 58.1,
+   "mediaMs": 17.2,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "maxMs": 100,
+   "sobre33ms": 46,
+   "resultado": "win",
+   "ronda": 4
+  }
+ },
+ "reposo_tras_repetir": {
+  "osario": {
+   "fotogramas": 241,
+   "fps": 60,
+   "mediaMs": 16.7,
+   "p95Ms": 16.7,
+   "p99Ms": 16.8,
+   "maxMs": 16.8,
+   "sobre33ms": 0
+  },
+  "capilla": {
+   "fotogramas": 239,
+   "fps": 60,
+   "mediaMs": 16.7,
+   "p95Ms": 16.8,
+   "p99Ms": 16.8,
+   "maxMs": 16.8,
+   "sobre33ms": 0
+  },
+  "cripta": {
+   "fotogramas": 239,
+   "fps": 60,
+   "mediaMs": 16.7,
+   "p95Ms": 16.8,
+   "p99Ms": 16.8,
+   "maxMs": 16.8,
+   "sobre33ms": 0
+  },
+  "mazmorras": {
+   "fotogramas": 240,
+   "fps": 60,
+   "mediaMs": 16.7,
+   "p95Ms": 16.7,
+   "p99Ms": 16.8,
+   "maxMs": 16.8,
+   "sobre33ms": 0
+  },
+  "santuario": {
+   "fotogramas": 240,
+   "fps": 60,
+   "mediaMs": 16.7,
+   "p95Ms": 16.8,
+   "p99Ms": 16.8,
+   "maxMs": 16.8,
+   "sobre33ms": 0
+  }
+ }
+}
