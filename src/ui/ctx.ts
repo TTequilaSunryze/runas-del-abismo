@@ -55,7 +55,7 @@ export const ui = {
   selItem: '',
   leaveArmed: false,
   /** ventana del registro abierta (se recuerda; abierta por defecto) */
-  logOpen: store.get('rda_logopen') !== '0',
+  logOpen: store.get('rda_logopen') === '1', // ART.UI.09: cerrado salvo que el jugador lo deje abierto
   /** ascensión elegida (solo cuenta la del anfitrión) y reto diario */
   asc: 0,
   daily: false,

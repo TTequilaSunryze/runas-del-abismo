@@ -1,0 +1,66 @@
+{
+ "expediciones": [
+  {
+   "clase": "barbaro",
+   "semilla": 9,
+   "combates": [
+    {
+     "paso": 0,
+     "tipo": "combat",
+     "escenario": "capilla",
+     "resultado": "map",
+     "acciones": 2
+    },
+    {
+     "paso": 1,
+     "tipo": "combat",
+     "escenario": "osario",
+     "resultado": "map",
+     "acciones": 7
+    },
+    {
+     "paso": 5,
+     "tipo": "combat",
+     "escenario": "cripta",
+     "resultado": "map",
+     "acciones": 10
+    },
+    {
+     "paso": 8,
+     "tipo": "boss",
+     "escenario": "santuario",
+     "resultado": "win",
+     "acciones": 58
+    }
+   ],
+   "pasos": [
+    "elige relic",
+    "mapa 0",
+    "elige bossreward",
+    "mapa 1",
+    "elige rune",
+    "mapa 2",
+    "map salir",
+    "mapa 3",
+    "evento vote",
+    "evento continue",
+    "mapa 4",
+    "evento choose",
+    "evento continue",
+    "mapa 5",
+    "mapa 6",
+    "elige bossreward",
+    "map salir",
+    "mapa 7",
+    "elige room",
+    "map salir",
+    "mapa 8",
+    "elige rune",
+    "sale de la zona"
+   ],
+   "fin": "zona 2",
+   "errores": []
+  }
+ ],
+ "duracion_expedicion": 150
+}

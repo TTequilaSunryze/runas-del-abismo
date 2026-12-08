@@ -98,7 +98,9 @@ de la legibilidad. Aplica la [directiva CARD.001](docs/arte/ART_UI_CARD_001.md) 
 | `src/game/run.ts` | expedición: mapa, recompensas, tienda, `heroSpec`, `metaAction`, migraciones |
 | `src/game/pace.ts` | ritmo de la expedición (mapa compacto, tempo, economía) |
 | `src/game/session.ts` | sesión cooperativa (anfitrión y clientes) |
-| `src/render/board.ts` | tablero en Canvas |
+| `src/game/stages.ts` | escenarios ilustrados de combate: calibración, suelo, obstáculos, oclusión, luces (único tablero desde ART.MAP.POC.04) |
+| `src/game/stageAssign.ts` | asignación determinista de escenario a cada combate, salas creadas y migración de combates guardados |
+| `src/render/board.ts` | tablero en Canvas (proyección del escenario ilustrado) |
 | `src/ui/` | pantallas, paneles y HUD |
 | `tests/` | pruebas (`helpers.ts`: `autoplay`, `newRunClassic` para las reglas clásicas) |
 | `FASE_*.md`, `docs/` | especificaciones e informes de cada fase |

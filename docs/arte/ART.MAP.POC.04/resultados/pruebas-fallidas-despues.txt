@@ -1,0 +1,46 @@
+abyss_archive_phase_b.test.ts > Fase B · Crónicas los hitos se completan al alcanzar su porcentaje de colección
+abyss_archive_phase_b.test.ts > Fase B · persistencia, migración y conservación conserva ecos, mejoras, maestría y logros al registrar y cobrar; no hay recompensas por descubrir
+abyss_archive_phase_b.test.ts > Fase B · puntos de registro Al límite: héroe por debajo del 10% que sigue en pie al ganar
+abyss_archive_phase_b.test.ts > Fase B · puntos de registro entrar en una expedición registra zona, historia de zona e historia de clase, una sola vez
+abyss_archive_phase_b.test.ts > Fase B · puntos de registro final de partida: victoria y derrota desbloquean su final; la historia de clase se completa al ganar
+abyss_archive_phase_b.test.ts > Fase B · puntos de registro pactos y presagios: encuentro al verlos y compleción al ganar con ellos
+abyss_archive_phase_b.test.ts > Fase B · puntos de registro registra solo al jugador de la partida y no interrumpe con estados raros
+abyss_archive_phase_b.test.ts > Fase B · puntos de registro secretos de combate: Relámpago y Intocables al ganar un élite rápido y sin bajas
+abyss_archive_phase_b.test.ts > Fase B · puntos de registro un combate normal no da Intocables, y una baja lo impide en un élite
+archivo.test.ts > Archivo · persistencia y migración conserva ecos, mejoras, maestría y logros al jugar y cobrar una partida con el Archivo activo
+archivo.test.ts > Archivo · registro automático derrotar a un enemigo lo estudia y se cuenta una vez aunque el evento se repita
+archivo.test.ts > Archivo · registro automático documentado tras varias derrotas en combates distintos; recargar no recuenta
+archivo.test.ts > Archivo · registro automático hechizos y bendiciones que tienes quedan descubiertos; lanzarlos los marca como utilizados
+archivo.test.ts > Archivo · registro automático no da ecos ni cambia el resultado de la partida
+archivo.test.ts > Archivo · registro automático nunca interrumpe la partida: estado raro = sin cambios y sin excepción
+archivo.test.ts > Archivo · registro automático registra la muerte aunque llegue en el mismo cambio en que acaba el combate
+archivo.test.ts > Archivo · registro automático un enemigo que aparece queda descubierto, una sola vez por combate
+archivo.test.ts > Archivo · registro automático una reliquia encontrada queda descubierta una vez; solo registra al jugador que la tiene
+contracts.test.ts > Fase C · conexión con el juego derrotar enemigos en combate avanza los contratos de caza una vez por enemigo
+contracts.test.ts > Fase C · conexión con el juego lanzar hechizos con tu héroe avanza el contrato de su clase; repetir el lote no suma
+contracts.test.ts > Fase C · conexión con el juego runas de la partida (antes reliquias), eventos resueltos y jefes avanzan sus contratos
+deploy.test.ts > fase de colocación: zona, intercambio y arranque
+events2.test.ts > VS.03.9.2 anfitrión e invitado confirman un aporte, recuperan el recibo y abren la ruta encadenada
+fullrun.test.ts > Fase E · expedición completa hasta el jefe del Abismo (2 jugadores) recorre las 4 zonas, registra el Archivo de cada uno sin alterar la partida y conserva el progreso antiguo
+fullrun.test.ts > Fase E · expedición completa hasta el jefe del Abismo (2 jugadores) una partida perdida también registra y cobra una sola vez
+g4_rutas.test.ts > G4 · decisiones y acontecimientos ramificados robarle el mapa al cartógrafo: llave ahora, cazarrecompensas en la zona siguiente
+g4_rutas.test.ts > G4 · rutas el mapa solo muestra la leyenda; la Senda de sangre sale detrás de un «?» como mucho una vez por zona
+g4_rutas.test.ts > G4 · rutas la Cámara Rúnica: con la llave de la zona, el siguiente «?» lleva a ella (y gasta la llave)
+mods.test.ts > Fase G1 · modificadores de expedición enemigos reforzados empiezan con escudo; riesgo creciente sube con la zona
+mods.test.ts > Fase G1 · modificadores de expedición sin modificadores la expedición es la de siempre
+reglas_zona.test.ts > reglas de la zona el «?» es un evento la mayoría de las veces
+ritmo.test.ts > mapas el perfil oficial genera exactamente los mismos mapas que antes de la Fase 1.2
+rooms.test.ts > salas especiales v14 descanso: cada uno elige descansar o meditar
+rooms.test.ts > salas especiales v14 forja: recalibrar, desguazar, templar y el calor endurece el siguiente combate
+rooms.test.ts > salas especiales v14 la Forja del Abismo sale detrás de un «?» (como mucho una por zona) y el Tesoro es cofre o santuario
+run.test.ts > partida completa de 1 a 4 jugadores y por distintas rutas del mapa, siempre llega a un final
+salas_creadas.test.ts > salas con historia, recompensa y evento las salas de evento sustituyen a un evento del mapa y pagan su recompensa
+sim.test.ts > partidas con las clases nuevas terminan sin atascos (3 y 4 jugadores)
+specialEvents.test.ts > Fase G2 · eventos especiales a lo largo de muchas expediciones salen especiales, como mucho uno por zona
+specials.test.ts > Fase D · validación de desafíos desde la partida: un jefe ganado sin bajas completa su desafío; con una baja, no
+telemetry.test.ts > experimentos de equilibrio solo escala a los enemigos: aliados, héroes, campeones y muñecos no cambian
+v4.test.ts > salas, reliquias y presagios el modificador sin descanso quita las hogueras
+v4.test.ts > salas, reliquias y presagios jaula: el aliado lucha con el grupo y no cuenta para perder
+v4.test.ts > zona 4 con el Abismo la partida sigue tras la zona 3
+v5.test.ts > consumibles, bendiciones y botín el anfitrión espera a que todos elijan y pulsen Listo
+v9.test.ts > pool de cada clase 6 hechizos únicos y 10 bendiciones por clase, solo suyos

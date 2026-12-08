@@ -1,0 +1,29 @@
+{
+ "nota": "encaje de la rejilla con las juntas por zonas (1,0 = azar; más alto = mejor)",
+ "escenarios": {
+  "capilla": {
+   "izquierda": 1.02,
+   "centro": 1.92,
+   "derecha": 1.47,
+   "fondo": 1.16
+  },
+  "cripta": {
+   "izquierda": 1.23,
+   "centro": 1.79,
+   "derecha": 1.28,
+   "fondo": 1.43
+  },
+  "mazmorras": {
+   "izquierda": 1.06,
+   "centro": 1.5,
+   "derecha": 1.33,
+   "fondo": 1.14
+  },
+  "santuario": {
+   "izquierda": 1.35,
+   "centro": 1.32,
+   "derecha": 2.17,
+   "fondo": 1.24
+  }
+ }
+}

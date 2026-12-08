@@ -1,0 +1,1429 @@
+{
+ "osario": {
+  "1920x1080": {
+   "cover": {
+    "left": 0,
+    "top": 0,
+    "right": 1920,
+    "bottom": 1080,
+    "vw": 1920,
+    "vh": 1080,
+    "ratioImg": 1.7768,
+    "ratioCss": 1.7769,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 123,
+    "correctas": 123,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "arquero",
+    "desde": {
+     "x": 3,
+     "y": 9
+    },
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pmAntes": 3,
+    "pmDespues": 1
+   },
+   "cast": {
+    "plan": {
+     "spell": "r2_horizonte",
+     "at": {
+      "x": 5,
+      "y": 0
+     },
+     "hp": 20,
+     "id": 4,
+     "index": 8
+    },
+    "paAntes": 6,
+    "paDespues": 2,
+    "vidaAntes": 20,
+    "vidaDespues": 20
+   },
+   "finDeTurno": {
+    "antes": "arquero",
+    "despues": "barbaro",
+    "cambia": true,
+    "hudDe": "Héroe"
+   },
+   "area": {
+    "quien": "barbaro",
+    "id": "b2_embestida",
+    "index": 1,
+    "at": {
+     "x": 1,
+     "y": 5
+    }
+   },
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "columna central": true,
+     "brasero": true,
+     "arca junto al sarcófago": true,
+     "sarcófago": true
+    },
+    "tapan": [
+     {
+      "obstaculo": "columna central",
+      "desde": "2,4",
+      "hasta": "6,4",
+      "vision": false
+     },
+     {
+      "obstaculo": "brasero",
+      "desde": "4,6",
+      "hasta": "6,6",
+      "vision": false
+     },
+     {
+      "obstaculo": "arca junto al sarcófago",
+      "desde": "3,4",
+      "hasta": "7,4",
+      "vision": false
+     },
+     {
+      "obstaculo": "sarcófago",
+      "desde": "1,2",
+      "hasta": "7,2",
+      "vision": false
+     }
+    ],
+    "rodeos": [
+     {
+      "obstaculo": "columna central",
+      "pasos": 10,
+      "directo": 4
+     },
+     {
+      "obstaculo": "brasero",
+      "pasos": 4,
+      "directo": 2
+     },
+     {
+      "obstaculo": "arca junto al sarcófago",
+      "pasos": 10,
+      "directo": 4
+     },
+     {
+      "obstaculo": "sarcófago",
+      "pasos": 8,
+      "directo": 6
+     }
+    ],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "columna",
+     "casilla": "3,3"
+    },
+    {
+     "capa": "brasero",
+     "casilla": "4,6"
+    },
+    {
+     "capa": "sarcófago",
+     "casilla": "4,1"
+    }
+   ],
+   "medidor": "48 FPS · fotograma 20,8 ms (p95 36,8, máx 61,9) · dibujo 4,9 ms\nlienzo 1672×941 → 1920×1081 en 1920×1080 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 18,
+    "panel": "Victoria"
+   },
+   "rendimientoCombate": {
+    "fotogramas": 2383,
+    "fps": 55.3,
+    "mediaMs": 18.1,
+    "p95Ms": 33.3,
+    "p99Ms": 49.9,
+    "maxMs": 66.7,
+    "sobre33ms": 55
+   },
+   "repetir": {
+    "escenario": "osario",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 241,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "1280x720": {
+   "cover": {
+    "left": 0,
+    "top": 0,
+    "right": 1280,
+    "bottom": 720,
+    "vw": 1280,
+    "vh": 720,
+    "ratioImg": 1.7768,
+    "ratioCss": 1.7769,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 123,
+    "correctas": 123,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "arquero",
+    "desde": {
+     "x": 3,
+     "y": 9
+    },
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pmAntes": 3,
+    "pmDespues": 1
+   },
+   "cast": {
+    "plan": {
+     "spell": "r2_horizonte",
+     "at": {
+      "x": 5,
+      "y": 0
+     },
+     "hp": 20,
+     "id": 4,
+     "index": 8
+    },
+    "paAntes": 6,
+    "paDespues": 2,
+    "vidaAntes": 20,
+    "vidaDespues": 20
+   },
+   "finDeTurno": {
+    "antes": "arquero",
+    "despues": "barbaro",
+    "cambia": true,
+    "hudDe": "Héroe"
+   },
+   "area": {
+    "quien": "barbaro",
+    "id": "b2_embestida",
+    "index": 1,
+    "at": {
+     "x": 1,
+     "y": 5
+    }
+   },
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "columna central": true,
+     "brasero": true,
+     "arca junto al sarcófago": true,
+     "sarcófago": true
+    },
+    "tapan": [
+     {
+      "obstaculo": "columna central",
+      "desde": "2,4",
+      "hasta": "6,4",
+      "vision": false
+     },
+     {
+      "obstaculo": "brasero",
+      "desde": "4,6",
+      "hasta": "6,6",
+      "vision": false
+     },
+     {
+      "obstaculo": "arca junto al sarcófago",
+      "desde": "3,4",
+      "hasta": "7,4",
+      "vision": false
+     },
+     {
+      "obstaculo": "sarcófago",
+      "desde": "1,2",
+      "hasta": "7,2",
+      "vision": false
+     }
+    ],
+    "rodeos": [
+     {
+      "obstaculo": "columna central",
+      "pasos": 10,
+      "directo": 4
+     },
+     {
+      "obstaculo": "brasero",
+      "pasos": 4,
+      "directo": 2
+     },
+     {
+      "obstaculo": "arca junto al sarcófago",
+      "pasos": 10,
+      "directo": 4
+     },
+     {
+      "obstaculo": "sarcófago",
+      "pasos": 8,
+      "directo": 6
+     }
+    ],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "columna",
+     "casilla": "3,3"
+    },
+    {
+     "capa": "brasero",
+     "casilla": "4,6"
+    },
+    {
+     "capa": "sarcófago",
+     "casilla": "4,1"
+    }
+   ],
+   "medidor": "43 FPS · fotograma 23,1 ms (p95 28,8, máx 31,0) · dibujo 4,8 ms\nlienzo 1672×941 → 1280×720 en 1280×720 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 5,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "osario",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 59.8,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 33.3,
+    "sobre33ms": 0
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 41,
+      "correctas": 41,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1600x900": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 41,
+      "correctas": 41,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1280x720": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 41,
+      "correctas": 41,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    }
+   },
+   "errores": []
+  },
+  "clasico": {
+   "clases": "combatmode hud8",
+   "escenario": null,
+   "filtro": "drop-shadow(rgba(0, 0, 0, 0.55) 0px 18px 30px)",
+   "lienzo": "1552×978",
+   "errores": []
+  }
+ },
+ "capilla": {
+  "1920x1080": {
+   "cover": {
+    "left": -7,
+    "top": 0,
+    "right": 1928,
+    "bottom": 1080,
+    "vw": 1920,
+    "vh": 1080,
+    "ratioImg": 1.7917,
+    "ratioCss": 1.7917,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 90,
+    "correctas": 90,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "zorro",
+    "desde": {
+     "x": 7,
+     "y": 8
+    },
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pmAntes": 3,
+    "pmDespues": 1
+   },
+   "cast": {
+    "plan": null
+   },
+   "finDeTurno": {
+    "antes": "zorro",
+    "despues": "carcelero",
+    "cambia": true,
+    "hudDe": "Héroe 2"
+   },
+   "area": null,
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "brasero": true,
+     "muro bajo derruido": true,
+     "lápida": true
+    },
+    "tapan": [
+     {
+      "obstaculo": "muro bajo derruido",
+      "desde": "6,1",
+      "hasta": "6,3",
+      "vision": false
+     },
+     {
+      "obstaculo": "lápida",
+      "desde": "1,1",
+      "hasta": "1,3",
+      "vision": false
+     }
+    ],
+    "rodeos": [
+     {
+      "obstaculo": "muro bajo derruido",
+      "pasos": 4,
+      "directo": 2
+     },
+     {
+      "obstaculo": "lápida",
+      "pasos": 4,
+      "directo": 2
+     }
+    ],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "brasero",
+     "casilla": "0,9"
+    },
+    {
+     "capa": "lápida",
+     "casilla": "1,1"
+    },
+    {
+     "capa": "muro bajo derruido",
+     "casilla": "6,3"
+    }
+   ],
+   "medidor": "55 FPS · fotograma 18,2 ms (p95 23,5, máx 24,9) · dibujo 3,6 ms\nlienzo 1376×768 → 1935×1080 en 1920×1080 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "win",
+    "ronda": 2,
+    "acciones": 10,
+    "panel": "Victoria"
+   },
+   "rendimientoCombate": {
+    "fotogramas": 1385,
+    "fps": 57.5,
+    "mediaMs": 17.4,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 50.1,
+    "sobre33ms": 19
+   },
+   "repetir": {
+    "escenario": "capilla",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "1280x720": {
+   "cover": {
+    "left": -5,
+    "top": 0,
+    "right": 1285,
+    "bottom": 720,
+    "vw": 1280,
+    "vh": 720,
+    "ratioImg": 1.7917,
+    "ratioCss": 1.7917,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 90,
+    "correctas": 90,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "zorro",
+    "desde": {
+     "x": 7,
+     "y": 8
+    },
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pmAntes": 3,
+    "pmDespues": 1
+   },
+   "cast": {
+    "plan": null
+   },
+   "finDeTurno": {
+    "antes": "zorro",
+    "despues": "carcelero",
+    "cambia": true,
+    "hudDe": "Héroe 2"
+   },
+   "area": null,
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "brasero": true,
+     "muro bajo derruido": true,
+     "lápida": true
+    },
+    "tapan": [
+     {
+      "obstaculo": "muro bajo derruido",
+      "desde": "6,1",
+      "hasta": "6,3",
+      "vision": false
+     },
+     {
+      "obstaculo": "lápida",
+      "desde": "1,1",
+      "hasta": "1,3",
+      "vision": false
+     }
+    ],
+    "rodeos": [
+     {
+      "obstaculo": "muro bajo derruido",
+      "pasos": 4,
+      "directo": 2
+     },
+     {
+      "obstaculo": "lápida",
+      "pasos": 4,
+      "directo": 2
+     }
+    ],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "brasero",
+     "casilla": "0,9"
+    },
+    {
+     "capa": "lápida",
+     "casilla": "1,1"
+    },
+    {
+     "capa": "muro bajo derruido",
+     "casilla": "6,3"
+    }
+   ],
+   "medidor": "54 FPS · fotograma 18,5 ms (p95 27,0, máx 39,9) · dibujo 3,9 ms\nlienzo 1376×768 → 1290×720 en 1280×720 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 4,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "capilla",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 30,
+      "correctas": 30,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1600x900": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 30,
+      "correctas": 30,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1280x720": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 30,
+      "correctas": 30,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    }
+   },
+   "errores": []
+  }
+ },
+ "cripta": {
+  "1920x1080": {
+   "cover": {
+    "left": -7,
+    "top": 0,
+    "right": 1928,
+    "bottom": 1080,
+    "vw": 1920,
+    "vh": 1080,
+    "ratioImg": 1.7917,
+    "ratioCss": 1.7917,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 64,
+    "correctas": 64,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "pistolero",
+    "desde": {
+     "x": 8,
+     "y": 3
+    },
+    "destino": {
+     "x": 9,
+     "y": 4
+    },
+    "llega": {
+     "x": 9,
+     "y": 4
+    },
+    "pmAntes": 4,
+    "pmDespues": 2
+   },
+   "cast": {
+    "plan": null
+   },
+   "finDeTurno": {
+    "antes": "pistolero",
+    "despues": "acechador",
+    "cambia": true,
+    "hudDe": "Héroe 3"
+   },
+   "area": {
+    "quien": "acechador",
+    "id": "s2_incision",
+    "index": 0,
+    "at": {
+     "x": 5,
+     "y": 2
+    }
+   },
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "pilar derecho": true
+    },
+    "tapan": [],
+    "rodeos": [],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "pilar derecho",
+     "casilla": "7,0"
+    }
+   ],
+   "medidor": "50 FPS · fotograma 20,1 ms (p95 32,7, máx 35,8) · dibujo 10,1 ms\nlienzo 1376×768 → 1935×1080 en 1920×1080 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "win",
+    "ronda": 1,
+    "acciones": 12,
+    "panel": "Victoria"
+   },
+   "rendimientoCombate": {
+    "fotogramas": 1696,
+    "fps": 55.1,
+    "mediaMs": 18.1,
+    "p95Ms": 33.3,
+    "p99Ms": 50,
+    "maxMs": 83.2,
+    "sobre33ms": 46
+   },
+   "repetir": {
+    "escenario": "cripta",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 59.5,
+    "mediaMs": 16.8,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 33.4,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "1280x720": {
+   "cover": {
+    "left": -5,
+    "top": 0,
+    "right": 1285,
+    "bottom": 720,
+    "vw": 1280,
+    "vh": 720,
+    "ratioImg": 1.7917,
+    "ratioCss": 1.7917,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 64,
+    "correctas": 64,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "pistolero",
+    "desde": {
+     "x": 8,
+     "y": 3
+    },
+    "destino": {
+     "x": 9,
+     "y": 4
+    },
+    "llega": {
+     "x": 9,
+     "y": 4
+    },
+    "pmAntes": 4,
+    "pmDespues": 2
+   },
+   "cast": {
+    "plan": null
+   },
+   "finDeTurno": {
+    "antes": "pistolero",
+    "despues": "acechador",
+    "cambia": true,
+    "hudDe": "Héroe 3"
+   },
+   "area": {
+    "quien": "acechador",
+    "id": "s2_incision",
+    "index": 0,
+    "at": {
+     "x": 5,
+     "y": 2
+    }
+   },
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "pilar derecho": true
+    },
+    "tapan": [],
+    "rodeos": [],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "pilar derecho",
+     "casilla": "7,0"
+    }
+   ],
+   "medidor": "57 FPS · fotograma 17,5 ms (p95 23,3, máx 24,8) · dibujo 8,7 ms\nlienzo 1376×768 → 1290×720 en 1280×720 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 9,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "cripta",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 240,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 22,
+      "correctas": 22,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1600x900": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 22,
+      "correctas": 22,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1280x720": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 22,
+      "correctas": 22,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    }
+   },
+   "errores": []
+  }
+ },
+ "mazmorras": {
+  "1920x1080": {
+   "cover": {
+    "left": -7,
+    "top": 0,
+    "right": 1928,
+    "bottom": 1080,
+    "vw": 1920,
+    "vh": 1080,
+    "ratioImg": 1.7917,
+    "ratioCss": 1.7917,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 110,
+    "correctas": 110,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "esferas",
+    "desde": {
+     "x": 7,
+     "y": 8
+    },
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pmAntes": 4,
+    "pmDespues": 2
+   },
+   "cast": {
+    "plan": null
+   },
+   "finDeTurno": {
+    "antes": "esferas",
+    "despues": "arquitecto",
+    "cambia": true,
+    "hudDe": "Héroe"
+   },
+   "area": {
+    "quien": "arquitecto",
+    "id": "a2_inscripcion",
+    "index": 0,
+    "at": {
+     "x": 6,
+     "y": 5
+    }
+   },
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "pilar central": true,
+     "potro de tortura": true,
+     "barricada de tablones": true
+    },
+    "tapan": [
+     {
+      "obstaculo": "pilar central",
+      "desde": "3,8",
+      "hasta": "5,8",
+      "vision": false
+     },
+     {
+      "obstaculo": "potro de tortura",
+      "desde": "5,4",
+      "hasta": "9,4",
+      "vision": false
+     },
+     {
+      "obstaculo": "barricada de tablones",
+      "desde": "1,2",
+      "hasta": "3,2",
+      "vision": false
+     }
+    ],
+    "rodeos": [
+     {
+      "obstaculo": "pilar central",
+      "pasos": 4,
+      "directo": 2
+     },
+     {
+      "obstaculo": "potro de tortura",
+      "pasos": 6,
+      "directo": 4
+     },
+     {
+      "obstaculo": "barricada de tablones",
+      "pasos": 4,
+      "directo": 2
+     }
+    ],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "pilar central",
+     "casilla": "4,7"
+    },
+    {
+     "capa": "potro de tortura",
+     "casilla": "6,3"
+    },
+    {
+     "capa": "barricada de tablones",
+     "casilla": "2,1"
+    }
+   ],
+   "medidor": "52 FPS · fotograma 19,3 ms (p95 34,2, máx 34,5) · dibujo 3,8 ms\nlienzo 1376×768 → 1935×1080 en 1920×1080 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 16,
+    "panel": "Victoria"
+   },
+   "rendimientoCombate": {
+    "fotogramas": 1929,
+    "fps": 57.1,
+    "mediaMs": 17.5,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 30
+   },
+   "repetir": {
+    "escenario": "mazmorras",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "1280x720": {
+   "cover": {
+    "left": -5,
+    "top": 0,
+    "right": 1285,
+    "bottom": 720,
+    "vw": 1280,
+    "vh": 720,
+    "ratioImg": 1.7917,
+    "ratioCss": 1.7917,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 110,
+    "correctas": 110,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "esferas",
+    "desde": {
+     "x": 7,
+     "y": 8
+    },
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pmAntes": 4,
+    "pmDespues": 2
+   },
+   "cast": {
+    "plan": null
+   },
+   "finDeTurno": {
+    "antes": "esferas",
+    "despues": "arquitecto",
+    "cambia": true,
+    "hudDe": "Héroe"
+   },
+   "area": {
+    "quien": "arquitecto",
+    "id": "a2_inscripcion",
+    "index": 0,
+    "at": {
+     "x": 6,
+     "y": 5
+    }
+   },
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "pilar central": true,
+     "potro de tortura": true,
+     "barricada de tablones": true
+    },
+    "tapan": [
+     {
+      "obstaculo": "pilar central",
+      "desde": "3,8",
+      "hasta": "5,8",
+      "vision": false
+     },
+     {
+      "obstaculo": "potro de tortura",
+      "desde": "5,4",
+      "hasta": "9,4",
+      "vision": false
+     },
+     {
+      "obstaculo": "barricada de tablones",
+      "desde": "1,2",
+      "hasta": "3,2",
+      "vision": false
+     }
+    ],
+    "rodeos": [
+     {
+      "obstaculo": "pilar central",
+      "pasos": 4,
+      "directo": 2
+     },
+     {
+      "obstaculo": "potro de tortura",
+      "pasos": 6,
+      "directo": 4
+     },
+     {
+      "obstaculo": "barricada de tablones",
+      "pasos": 4,
+      "directo": 2
+     }
+    ],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "pilar central",
+     "casilla": "4,7"
+    },
+    {
+     "capa": "potro de tortura",
+     "casilla": "6,3"
+    },
+    {
+     "capa": "barricada de tablones",
+     "casilla": "2,1"
+    }
+   ],
+   "medidor": "57 FPS · fotograma 17,7 ms (p95 24,9, máx 29,5) · dibujo 3,1 ms\nlienzo 1376×768 → 1290×720 en 1280×720 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 5,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "mazmorras",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 240,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 37,
+      "correctas": 37,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1600x900": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 37,
+      "correctas": 37,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1280x720": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 37,
+      "correctas": 37,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    }
+   },
+   "errores": []
+  }
+ },
+ "santuario": {
+  "1920x1080": {
+   "cover": {
+    "left": -7,
+    "top": 0,
+    "right": 1928,
+    "bottom": 1080,
+    "vw": 1920,
+    "vh": 1080,
+    "ratioImg": 1.7917,
+    "ratioCss": 1.7917,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 99,
+    "correctas": 99,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "pistolero",
+    "desde": {
+     "x": 4,
+     "y": 7
+    },
+    "destino": {
+     "x": 6,
+     "y": 7
+    },
+    "llega": {
+     "x": 6,
+     "y": 7
+    },
+    "pmAntes": 4,
+    "pmDespues": 2
+   },
+   "cast": {
+    "plan": null
+   },
+   "finDeTurno": {
+    "antes": "pistolero",
+    "despues": "acechador",
+    "cambia": true,
+    "hudDe": "Héroe 3"
+   },
+   "area": {
+    "quien": "acechador",
+    "id": "s2_presencia",
+    "index": 1,
+    "at": {
+     "x": 3,
+     "y": 4
+    }
+   },
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "brasero derecho": true
+    },
+    "tapan": [],
+    "rodeos": [],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "brasero izquierdo",
+     "casilla": "1,6"
+    },
+    {
+     "capa": "brasero derecho",
+     "casilla": "7,0"
+    }
+   ],
+   "medidor": "11 FPS · fotograma 94,3 ms (p95 129,4, máx 129,4) · dibujo 53,0 ms\nlienzo 1376×768 → 1935×1080 en 1920×1080 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "win",
+    "ronda": 4,
+    "acciones": 50,
+    "panel": "Victoria"
+   },
+   "rendimientoCombate": {
+    "fotogramas": 1870,
+    "fps": 13.9,
+    "mediaMs": 71.9,
+    "p95Ms": 133.4,
+    "p99Ms": 233.3,
+    "maxMs": 450,
+    "sobre33ms": 1699
+   },
+   "repetir": {
+    "escenario": "santuario",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 67,
+    "fps": 16.7,
+    "mediaMs": 59.9,
+    "p95Ms": 83.4,
+    "p99Ms": 100.1,
+    "maxMs": 100.1,
+    "sobre33ms": 62
+   },
+   "errores": []
+  },
+  "1280x720": {
+   "cover": {
+    "left": -5,
+    "top": 0,
+    "right": 1285,
+    "bottom": 720,
+    "vw": 1280,
+    "vh": 720,
+    "ratioImg": 1.7917,
+    "ratioCss": 1.7917,
+    "filtro": "none"
+   },
+   "hover": {
+    "comprobadas": 99,
+    "correctas": 99,
+    "tapadasPorElHud": [],
+    "errores": []
+   },
+   "move": {
+    "quien": "pistolero",
+    "desde": {
+     "x": 4,
+     "y": 7
+    },
+    "destino": {
+     "x": 6,
+     "y": 7
+    },
+    "llega": {
+     "x": 6,
+     "y": 7
+    },
+    "pmAntes": 4,
+    "pmDespues": 2
+   },
+   "cast": {
+    "plan": null
+   },
+   "finDeTurno": {
+    "antes": "pistolero",
+    "despues": "acechador",
+    "cambia": true,
+    "hudDe": "Héroe 3"
+   },
+   "area": {
+    "quien": "acechador",
+    "id": "s2_presencia",
+    "index": 1,
+    "at": {
+     "x": 3,
+     "y": 4
+    }
+   },
+   "lineaDeVision": {
+    "obstaculosEnElMotor": {
+     "brasero derecho": true
+    },
+    "tapan": [],
+    "rodeos": [],
+    "visionLibre": true,
+    "fueraDelPavimentoBloqueado": true
+   },
+   "oclusion": [
+    {
+     "capa": "brasero izquierdo",
+     "casilla": "1,6"
+    },
+    {
+     "capa": "brasero derecho",
+     "casilla": "7,0"
+    }
+   ],
+   "medidor": "55 FPS · fotograma 18,1 ms (p95 24,3, máx 37,1) · dibujo 8,1 ms\nlienzo 1376×768 → 1290×720 en 1280×720 · ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)\nF3: ocultar el diagnóstico",
+   "fin": {
+    "resultado": "lose",
+    "ronda": 2,
+    "acciones": 4,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "santuario",
+    "ronda": 1,
+    "terminado": null,
+    "vidaCompleta": true,
+    "panelCerrado": true
+   },
+   "rendimientoReposo": {
+    "fotogramas": 236,
+    "fps": 59,
+    "mediaMs": 16.9,
+    "p95Ms": 16.8,
+    "p99Ms": 33.3,
+    "maxMs": 33.4,
+    "sobre33ms": 2
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 33,
+      "correctas": 33,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1600x900": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 33,
+      "correctas": 33,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    },
+    "1280x720": {
+     "cubre": true,
+     "raton": {
+      "comprobadas": 33,
+      "correctas": 33,
+      "tapadasPorElHud": [],
+      "errores": []
+     }
+    }
+   },
+   "errores": []
+  }
+ }
+}

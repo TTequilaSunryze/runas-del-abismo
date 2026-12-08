@@ -19,7 +19,8 @@ import { isCondition } from '../core/combat/alchemy';
 import { isSoul } from '../core/combat/prison';
 import { castProblem } from '../core/combat/engine';
 import { isRegion } from '../core/combat/metamorphosis';
-import { addLog, closeIntro, combatScreen, inspectUnit, labClick, logTab, zoomBoard } from './combat';
+import { addLog, closeIntro, combatScreen, inspectUnit, labClick, logTab } from './combat';
+import { hudToggle } from './combatHud8';
 import { trackGroup } from './grouplog';
 import { closeEditor, editorScreen } from './editor';
 import { balanceScreen, closeBalance } from './balance';
@@ -289,17 +290,19 @@ async function training(cls: ClassId, setup?: Partial<LabSetup>, scene?: LabScen
 }
 
 /**
- * ART.MAP.POC.01: prototipo de combate en un escenario ilustrado a pantalla completa (`?escenario=osario`).
- * Es una partida de laboratorio local (nada cuenta para el progreso) con el Bárbaro y el Arquero contra la guarnición
- * de la sala. No sale en los menús: sólo se entra con la dirección, hasta que el director lo apruebe.
+ * Combate de prueba en una sala concreta (`?escenario=osario`), para calibrar y validar los escenarios: partida de
+ * laboratorio local (nada cuenta para el progreso) contra la guarnición de la sala. ART.MAP.POC.03: `?grupo=` elige los
+ * héroes (p. ej. `barbaro,arquero,acechador,pistolero`). Desde ART.MAP.POC.04 todos los combates del juego se juegan en
+ * estos escenarios; esta entrada sólo sirve para elegir la sala a mano.
  */
-async function stagePrototype(id: string): Promise<void> {
+async function stagePrototype(id: string, group?: ClassId[]): Promise<void> {
   if (!stageOf(id)) return;
+  const heroes = group?.length ? group.slice(0, 4) : ['barbaro', 'arquero'] as ClassId[];
   await enter(randomText(4, CODE_CHARS), true, true);
   ui.log.length = 0;
   ui.logOpen = false; // el registro se abre con su botón: de entrada, la sala entera a la vista
-  ui.me.cls = 'barbaro';
-  ui.session?.startTraining(currentAccount()?.name ?? ui.me.name, 'barbaro', { heroes: ['barbaro', 'arquero'], level: 1, zone: 0, asc: 0, gear: -1, depth: 0 }, { kind: 'stage', id });
+  ui.me.cls = heroes[0]!;
+  ui.session?.startTraining(currentAccount()?.name ?? ui.me.name, heroes[0]!, { heroes, level: 1, zone: 0, asc: 0, gear: -1, depth: 0 }, { kind: 'stage', id });
 }
 
 /** Pantalla de equilibrio (solo cuentas de creador). */
@@ -433,6 +436,8 @@ document.addEventListener('click', (e) => {
     case 'balance': openBalance((ui.session?.run?.heroes[0]?.cls ?? undefined) as ClassId | undefined); break;
     case 'introok': closeIntro(id); break;
     case 'labsetup': case 'labscene': case 'labboss': case 'labroom': case 'labtool': labClick(el.dataset.act, id); break;
+    // ART.UI.09: ventanas emergentes del HUD de combate (ajustes, ayuda, compañeros) y panel del laboratorio
+    case 'hudpop': hudToggle(id); break;
     case 'train': s?.act({ a: 'train', op: id }); break;
     // H3: configurador de 4 habilidades (gratis; se guarda por clase y se anuncia a la sala)
     case 'kitslot': ui.kitSlot = Number(id) || 0; render([]); break;
@@ -645,7 +650,6 @@ document.addEventListener('click', (e) => {
     case 'gotok': ui.got = null; lastKey = ''; render([]); break;
     case 'deployready': s?.act({ a: 'deployready' }); break;
     case 'readyall': s?.act({ a: 'deployready', force: true }); break;
-    case 'isoview': if (ui.board) { ui.board.setIso(!ui.board.iso); } lastKey = ''; render([]); break;
     case 'autoend': { const on = store.get(AUTO_END_KEY) !== '1'; store.set(AUTO_END_KEY, on ? '1' : '0'); if (ui.session) ui.session.autoEnd = on; lastKey = ''; render([]); break; }
     case 'bars': ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); break;
     case 'side': ui.sideOpen = !ui.sideOpen; lastKey = ''; render([]); break;
@@ -755,7 +759,6 @@ document.addEventListener('click', (e) => {
       if (e.detail === 0 && el.closest('#init')) document.querySelector<HTMLElement>(`#init [data-id="${CSS.escape(id)}"]`)?.focus();
       break;
     case 'pingmode': if (ui.board) { ui.board.pingMode = !ui.board.pingMode; lastKey = ''; render([]); } break;
-    case 'zoom': zoomBoard(Number(id)); break;
     case 'mute': toggleMute(); if (ui.screen === 'home' || ui.screen === 'lobby') homeScreen(''); else { lastKey = ''; render([]); } break;
     case 'leave':
       if (ui.leaveArmed) { ui.leaveArmed = false; fadeTo(() => home()); }
@@ -788,7 +791,6 @@ document.addEventListener('keydown', (e) => {
   const s = ui.session;
   if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && !initialRunePending(s.run).length && (e.key === 'm' || e.key === 'M' || (e.key === 'Escape' && ui.mapOpen)) && !(sceneMapActive() && !ui.mapOpen)) { ui.mapOpen = e.key === 'Escape' ? false : !ui.mapOpen; lastKey = ''; render([]); return; }
   if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && (e.key === 's' || e.key === 'S' || (e.key === 'Escape' && ui.statsOpen))) { ui.statsOpen = e.key === 'Escape' ? false : !ui.statsOpen; lastKey = ''; render([]); return; }
-  if (ui.screen === 'combat' && (e.target as HTMLElement).tagName !== 'INPUT' && (e.key === 'i' || e.key === 'I') && ui.board) { ui.board.setIso(!ui.board.iso); lastKey = ''; render([]); return; }
   if (ui.screen === 'combat' && (e.target as HTMLElement).tagName !== 'INPUT' && (e.key === 'v' || e.key === 'V')) { ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); return; }
   // G: señal táctica en la casilla bajo el ratón (la ven todos)
   // G: señal táctica en la casilla bajo el ratón (la ven todos); sin casilla debajo, activa el modo «señalar» del botón
@@ -906,7 +908,8 @@ socialHandlers(() => { if (ui.screen === 'home' || ui.screen === 'lobby') homeSc
 export function boot(): void {
   home();
   const stage = params.get('escenario');
-  if (stage && stageOf(stage)) void stagePrototype(stage);
+  const group = (params.get('grupo') ?? '').split(',').filter((c): c is ClassId => (PLAYABLE as string[]).includes(c));
+  if (stage && stageOf(stage)) void stagePrototype(stage, group);
   // si había sesión de cuenta, se recupera y se refresca la pantalla de inicio
   void restoreAccount().then(() => { if (ui.screen === 'home' && currentAccount()) { homeScreen(''); unlockGifts(); } });
 }

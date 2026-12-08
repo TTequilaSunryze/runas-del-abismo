@@ -34,10 +34,10 @@ import { ATTRITION_ROUNDS, MIN_HOSTILES, bossKit } from '../core/combat/bosskits
 import { BAG_SIZE, PRICE, SLOTS, STAT_NAME, genItem, itemPassive, rollRarity, sumStats, type DropKind, type Item, type Rarity, type Slot, type StatKey, type Stats } from '../core/items/items';
 import { pick, rand, randInt, seedFrom, shuffle, type RngBox } from '../core/rng';
 import { COMPACT_MAP, makeActMap, type ActMap, type MapProfile } from './map';
-import { stageOf, stageRoom } from './stages';
+import { STAGES, stageOf, stageRoom } from './stages';
+import { relocateCombat, roomUnits, stageCandidates, stageFor, stagedRoom, stageHash, stageLayout, stageOpenCells, type StageLayout, type StageRole } from './stageAssign';
 import { expeditionNodeId, generateExpeditionMap, resolveUnknown, resolveEventRarity, OPENING_SPELL_OPTIONS, type EventRarity } from './expeditionMap';
 import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, zoneDepth } from './pace';
-import { CORRIDOR_CHANCE, genTerrain } from './terrain';
 import { cleanRoom, roomSetup, type RoomDef } from './salas';
 import BUILTIN_ROOMS from '../content/salas.json';
 import { buyMerchant, openMerchant, usesMerchant, type MerchantPurchase, type MerchantVisit } from './merchant';
@@ -236,6 +236,12 @@ export interface RunState extends RngBox {
    * las desconocidas pasa a salas desconocidas/acontecimientos. Las partidas guardadas sin la marca conservan sus reglas.
    */
   noTreasure?: 1;
+  /**
+   * ART.MAP.POC.03: marca histórica de las expediciones de prueba con escenarios (`?escenarios`). Desde ART.MAP.POC.04
+   * todos los combates se juegan en los escenarios ilustrados y la marca ya no decide nada; se conserva para que las
+   * partidas guardadas con ella sigan cargando igual.
+   */
+  stages?: 1;
   narrativeChains?: NarrativeChain[];
   mapSeed?: number;
   mapResolved?: Record<string,NodeKind>;
@@ -1004,10 +1010,24 @@ function enemyList(run: RunState): string[] {
   return list;
 }
 
+/** ART.MAP.POC.04: tipo de escenario que pide el encuentro actual (las emboscadas y los acontecimientos, por su tipo). */
+const stageRole = (run: RunState): StageRole => (run.kind === 'boss' || run.kind === 'elite' ? run.kind : 'combat');
+/** Clave determinista del combate actual para elegir sala (semilla, zona, paso, combate y tipo; no gasta azar). */
+const stageKey = (run: RunState): string => `${run.seed0 ?? 0}:${run.zone}:${run.step}:${run.fight}:${run.kind}`;
+
+/**
+ * ART.MAP.POC.04: escenarios ilustrados para el combate actual, en orden de preferencia. Todos los combates se juegan
+ * en uno de los cinco (normales, élites, jefes, emboscadas, acontecimientos, salas creadas, reto diario, individual y
+ * cooperativo); los siguientes de la lista sólo se usan si el reparto no cabe en el primero.
+ */
+function stagesForFight(run: RunState, units: number): StageLayout[] {
+  return stageCandidates(run.zone, stageRole(run), stageKey(run), units).map(stageLayout);
+}
+
 /** Combate de la sala actual. `forced`: una sala creada concreta (salas de evento). */
 export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
   const n = run.heroes.length;
-  const { w, h } = boardSize(n);
+  const { h } = boardSize(n);
   const ys = [0, 1, -1, 2].map((o) => Math.floor(h / 2) + o);
   const omen = run.omen;
   const heroes = run.heroes.map((s, i) => {
@@ -1046,30 +1066,49 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
   });
   // salas creadas y publicadas por el creador (y las del juego)
   const custom = forced ?? (run.eventFight ? null : pickCustomRoom(run));
-  if (custom) { const setup = customFight(run, custom, heroes, allies); if (setup) return setup; }
+  if (custom) {
+    // ART.MAP.POC.04: la sala creada se juega en un escenario ilustrado (el primero de la lista en el que se llegue a todo)
+    for (const def of stageCandidates(run.zone, stageRole(run), `${stageKey(run)}:${custom.id}`, roomUnits(custom, n) + allies.length)) {
+      const setup = customFight(run, stagedRoom(custom, def), heroes, allies);
+      if (setup) return { ...setup, stage: def.id };
+    }
+  }
   const ids = enemyList(run);
-  // los combates normales (no élites ni jefes) salen a veces como pasillo estrecho
-  const corridor = run.kind === 'combat' && !run.ambush && rand(run) < CORRIDOR_CHANCE;
+  // la tirada del antiguo pasillo estrecho se conserva para no cambiar el orden de las tiradas de la expedición
+  if (run.kind === 'combat' && !run.ambush) rand(run);
+  // ART.MAP.POC.04: el tablero es siempre un escenario ilustrado; los encuentros no cambian, sólo el tablero
+  const stages = stagesForFight(run, heroes.length + allies.length + ids.length + (run.kind === 'boss' ? 4 : 0));
   for (let attempt = 0; ; attempt++) {
-    const terrain = attempt > 30 ? null : genTerrain(run, run.zone, w, h, n, corridor && attempt < 15);
-    const blocked = new Set((terrain ? [...terrain.obstacles, ...terrain.abyss, ...terrain.braziers, ...terrain.puddles, ...terrain.roots] : []).map((p) => `${p.x},${p.y}`));
-    // casillas de inicio: unas pocas, separadas entre sí y al azar (en el pasillo, dentro del carril)
-    const starts = startCells(run, w, h, blocked, n, terrain?.lane);
+    // si el reparto no cabe en una sala tras varios intentos, se prueba en la siguiente (nunca en un tablero generado)
+    const lay: StageLayout = stages[Math.min(stages.length - 1, Math.floor(attempt / 12))]!;
+    const w = lay.w, H = lay.h;
+    const blocked = new Set([...lay.obstacles, ...lay.voids].map((p) => `${p.x},${p.y}`));
+    // casillas de inicio: las del escenario
+    const starts = lay.starts.slice(0, Math.max(4, n + 2));
     heroes.forEach((u, i) => { u.pos = { ...starts[i]! }; });
-    allies.forEach((a) => { const p = [...starts, ...heroes.map((x) => x.pos)].flatMap((q) => [{ x: q.x + 1, y: q.y }, { x: q.x - 1, y: q.y }, { x: q.x, y: q.y + 1 }, { x: q.x, y: q.y - 1 }]).find((q) => q.x >= 0 && q.y >= 0 && q.x < w && q.y < h && !blocked.has(`${q.x},${q.y}`) && ![...heroes, ...allies].some((o) => o !== a && o.pos.x === q.x && o.pos.y === q.y) && !starts.some((st) => st.x === q.x && st.y === q.y)); if (p) a.pos = p; });
+    allies.forEach((a) => { const p = [...starts, ...heroes.map((x) => x.pos)].flatMap((q) => [{ x: q.x + 1, y: q.y }, { x: q.x - 1, y: q.y }, { x: q.x, y: q.y + 1 }, { x: q.x, y: q.y - 1 }]).find((q) => q.x >= 0 && q.y >= 0 && q.x < w && q.y < H && !blocked.has(`${q.x},${q.y}`) && ![...heroes, ...allies].some((o) => o !== a && o.pos.x === q.x && o.pos.y === q.y) && !starts.some((st) => st.x === q.x && st.y === q.y)); if (p) a.pos = p; });
     const taken = new Set([...heroes, ...allies].map((u) => `${u.pos.x},${u.pos.y}`));
     for (const k of starts) taken.add(`${k.x},${k.y}`);
-    for (const p of terrain ? [...terrain.obstacles, ...terrain.abyss, ...terrain.braziers] : []) taken.add(`${p.x},${p.y}`);
+    for (const p of [...lay.obstacles, ...lay.voids]) taken.add(`${p.x},${p.y}`);
     const free = (minX: number, maxX: number): Pos => {
-      for (;;) {
-        const p = { x: randInt(run, minX, maxX), y: randInt(run, 0, h - 1) };
+      for (let tries = 0; ; tries++) {
+        const p = { x: randInt(run, minX, maxX), y: randInt(run, 0, H - 1) };
         if (!taken.has(`${p.x},${p.y}`)) { taken.add(`${p.x},${p.y}`); return p; }
+        // en un escenario las últimas columnas pueden no tener suelo: la casilla libre más alejada de los inicios
+        if (tries > 200) {
+          let best: Pos | null = null, bd = -1;
+          for (let x = 0; x < w; x++) for (let y = 0; y < H; y++) {
+            if (taken.has(`${x},${y}`)) continue;
+            const d = Math.min(...starts.map((s0) => manh(s0, { x, y })));
+            if (d > bd) { bd = d; best = { x, y }; }
+          }
+          if (best) { taken.add(`${best.x},${best.y}`); return best; }
+        }
       }
     };
     // v13: el terreno lo pone el bioma; las púas solo con el presagio de púas
-    const obstacles = terrain?.obstacles ?? [];
     const traps = Array.from({ length: omen === 'puas' ? 6 : 0 }, () => free(3, w - 4));
-    const puddles = [...(terrain?.puddles ?? []), ...(omen === 'pantano' ? Array.from({ length: 4 + n * 2 }, () => free(2, w - 4)) : [])];
+    const puddles = omen === 'pantano' ? Array.from({ length: 4 + n * 2 }, () => free(2, w - 4)) : [];
     // el jefe no crece indefinidamente con los combates previos
     const attrition = run.kind === 'boss' && bossKit(bossOf(run).id)?.encounter.format === 'attrition';
     const enemies = ids.map((id, i) => {
@@ -1083,12 +1122,13 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
     if (run.eventFight) eventFightUnits(run, enemies, heroes, free, w);
     // los enemigos salen repartidos a 5 casillas como mucho de alguna casilla de inicio; los que placan o se mueven poco, más cerca
     for (const e of enemies) taken.delete(`${e.pos.x},${e.pos.y}`);
-    for (const e of enemies) { const p = enemyCell(run, e, starts, taken, w, h); if (p) { e.pos = p; taken.add(`${p.x},${p.y}`); } else taken.add(`${e.pos.x},${e.pos.y}`); }
+    for (const e of enemies) { const p = enemyCell(run, e, starts, taken, w, H); if (p) { e.pos = p; taken.add(`${p.x},${p.y}`); } else taken.add(`${e.pos.x},${e.pos.y}`); }
     for (const e of enemies) runEnemyMods(run, e);
     // Q1: objetivos estructurales del jefe (sellos, raíces, puestos, braseros, válvulas, fragmentos) y oleadas del desgaste
-    const objectives = placeObjectives(run, taken, starts, w, h);
+    const objectives = placeObjectives(run, taken, starts, w, H);
     const enc = bossEncounterSetup(run);
-    const setup: CombatSetup = { seed: randInt(run, 1, 2 ** 31 - 1), w, h, obstacles, traps, puddles, abyss: terrain?.abyss ?? [], braziers: terrain?.braziers ?? [], roots: terrain?.roots ?? [], biome: terrain?.name, units: [...heroes, ...allies, ...enemies, ...objectives], deployCells: starts, ...(enc ?? {}) };
+    const setup: CombatSetup = { seed: randInt(run, 1, 2 ** 31 - 1), w, h: H, obstacles: lay.obstacles, traps, puddles, biome: lay.def.name, units: [...heroes, ...allies, ...enemies, ...objectives], deployCells: starts, ...(enc ?? {}),
+      voids: lay.voids, stage: lay.def.id };
     // todo el mundo debe poder llegar a todo el mundo
     const probe = createCombat(setup).state;
     const walk = reachable(probe, heroes[0]!.pos, 99, true).cost;
@@ -1195,7 +1235,7 @@ function pickCustomRoom(run: RunState, kind: string = run.kind, cap = 100): Room
   return null;
 }
 
-/** Combate en una sala creada, escalado como uno normal. Null si no se llega a todo (se genera uno normal). */
+/** Combate en una sala creada (ya trasladada a un escenario), escalado como uno normal. Null si no se llega a todo. */
 function customFight(run: RunState, r: RoomDef, heroes: UnitSpec[], allies: UnitSpec[]): CombatSetup | null {
   const n = run.heroes.length;
   const flames = run.mods.includes('llamas') || run.pact === 'ceniza';
@@ -1236,23 +1276,6 @@ function customFight(run: RunState, r: RoomDef, heroes: UnitSpec[], allies: Unit
 
 const manh = (a: Pos, b: Pos): number => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
-/** Casillas de inicio de los héroes: n + 2 (mín. 4), separadas al menos 3 casillas entre sí. */
-export function startCells(box: RngBox, w: number, h: number, blocked: Set<string>, n: number, lane?: number[]): Pos[] {
-  const want = Math.max(4, n + 2);
-  const pool: Pos[] = [];
-  for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) {
-    if (blocked.has(`${x},${y}`)) continue;
-    // en el pasillo, en las primeras columnas del carril
-    if (lane && (x > 3 || !lane.includes(y))) continue;
-    pool.push({ x, y });
-  }
-  for (const gap of lane ? [2, 1] : [3, 2, 1]) {
-    const out: Pos[] = [];
-    for (const p of shuffle(box, [...pool])) { if (out.every((q) => manh(p, q) >= gap)) out.push(p); if (out.length === want) break; }
-    if (out.length >= Math.min(want, n + 1) || gap === 1) return out;
-  }
-  return pool.slice(0, want);
-}
 
 /** Casilla de aparición de un enemigo: entre 2 y 5 casillas de alguna casilla de inicio (más cerca si placa o se mueve poco). */
 function enemyCell(box: RngBox, e: UnitSpec, starts: Pos[], taken: Set<string>, w: number, h: number): Pos | null {
@@ -1884,7 +1907,22 @@ export function migrateRun(run: RunState): boolean {
   }
   // tiendas guardadas con una reliquia a la venta: se retira la oferta
   if (run.shop?.some((sl) => sl.relic)) { run.shop = run.shop.filter((sl) => !sl.relic); changed = true; }
+  if (stageMigration(run)) changed = true;
   return changed;
+}
+
+/**
+ * ART.MAP.POC.04: un combate guardado en el tablero clásico (sin escenario) pasa a un escenario ilustrado sin perder
+ * nada: misma vida, estados, turno, ronda, oleadas y marcas; sólo cambian las casillas (stageAssign.relocateCombat).
+ * Idempotente: un combate con escenario no se toca. No gasta el azar de la expedición.
+ */
+export function stageMigration(run: RunState): boolean {
+  const c = run.combat;
+  if (!c || c.stage) return false;
+  const alive = c.units.filter((u) => u.hp > 0).length;
+  const role: StageRole = run.arena ? 'combat' : stageRole(run);
+  relocateCombat(c, stageFor(run.zone, role, `${stageKey(run)}:migrate:${c.seed0 ?? stageHash(JSON.stringify(c.order))}`, alive));
+  return true;
 }
 
 export function finishFight(run: RunState): void {
@@ -2465,7 +2503,6 @@ export const TRAINING = 'training';
 /** Vida del muñeco: se recupera entera al empezar cada uno de sus turnos (daño infinito en la práctica). */
 export const DUMMY_HP = 99999;
 export const MAX_DUMMIES = 6;
-const TW = 14, TH = 8;
 export const isTraining = (run: RunState | null | undefined): boolean => !!run?.flags.includes(TRAINING);
 
 /** Muñeco de prueba: no se mueve ni ataca, sin armadura ni resistencias. */
@@ -2547,8 +2584,10 @@ function labScene(run: RunState, scene: LabScene): string | null {
     run.zone = r.zone; run.kind = r.kind === 'event' ? 'combat' : r.kind;
     const boss = r.enemies.find((e) => ENEMIES[e.kind]?.ai === 'boss');
     if (boss) setBossOf(run, boss.kind);
-    const setup = roomSetup(r, heroes, { players: heroes.length, depth: st.depth, opts: (id) => labOpts(run, id) }, seed, false);
-    run.combat = createCombat(setup).state;
+    // ART.MAP.POC.04: también en el laboratorio, la sala creada se prueba sobre un escenario ilustrado
+    const def = stageFor(run.zone, stageRole(run), `lab:${r.id}`, roomUnits(r, heroes.length));
+    const setup = roomSetup(stagedRoom(r, def), heroes, { players: heroes.length, depth: st.depth, opts: (id) => labOpts(run, id) }, seed, false);
+    run.combat = createCombat({ ...setup, stage: def.id }).state;
   } else if (scene.kind === 'stage') {
     const def = stageOf(scene.id);
     if (!def) return 'No se encuentra ese escenario';
@@ -2565,9 +2604,14 @@ function labScene(run: RunState, scene: LabScene): string | null {
     setup.units.filter((u) => u.team === 'hero' && u.owner).forEach((u, i) => { const m = mine[i]; if (m) { u.spells = m.spells; u.traits = m.traits; u.hp = u.maxHp; } });
     run.combat = createCombat({ ...setup, deploy: false }).state;
   } else {
-    heroes.forEach((u, i) => { u.pos = { x: 2, y: [4, 2, 6, 3][i] ?? 4 }; });
-    // un par de columnas para probar la línea de visión
-    run.combat = createCombat({ seed, w: TW, h: TH, obstacles: [{ x: 9, y: 1 }, { x: 9, y: 2 }, { x: 9, y: 6 }], units: [...heroes, trainingDummy({ x: 6, y: 4 })] }).state;
+    // ART.MAP.POC.04: el muñeco de prueba, en El Osario (sus columnas sirven para probar la línea de visión)
+    const lay = stageLayout(STAGES.osario!);
+    heroes.forEach((u, i) => { u.pos = { ...lay.starts[i % lay.starts.length]! }; });
+    const busy = new Set(heroes.map((u) => `${u.pos.x},${u.pos.y}`));
+    const hero0 = heroes[0]!.pos, open = stageOpenCells(lay.def).filter((p) => !busy.has(`${p.x},${p.y}`));
+    // a 4 casillas del primer héroe (o lo más cerca posible de esa distancia)
+    const dummyAt = open.reduce((a, b) => (Math.abs(Math.abs(b.x - hero0.x) + Math.abs(b.y - hero0.y) - 4) < Math.abs(Math.abs(a.x - hero0.x) + Math.abs(a.y - hero0.y) - 4) ? b : a));
+    run.combat = createCombat({ seed, w: lay.w, h: lay.h, obstacles: lay.obstacles, voids: lay.voids, biome: lay.def.name, stage: lay.def.id, units: [...heroes, trainingDummy(dummyAt)] }).state;
   }
   writeFlag(run, 'scene', scene);
   run.phase = 'combat';
@@ -2698,27 +2742,20 @@ export function newArena(code: string, seed: number, a: { owner: string; name: s
   if (!ta.length || !tb.length) return null;
   const run = newRun(code, seed, []);
   run.arena = { a: a.owner, b: b.owner, nameA: a.name.slice(0, 14), nameB: b.name.slice(0, 14) };
-  const w = 14, h = 8, ys = [3, 5, 1];
   // igualados al nivel máximo y con más vida, para que el duelo dure
   const opts = { hpMul: 2.2, level: 1 };
-  const units = [...ta.map((c, i) => championUnit(c, { x: 1, y: ys[i]! }, 'hero', a.owner, opts)), ...tb.map((c, i) => championUnit(c, { x: w - 2, y: ys[i]! + 1 }, 'enemy', b.owner, opts))];
-  for (let attempt = 0; ; attempt++) {
-    const taken = new Set(units.map((u) => `${u.pos.x},${u.pos.y}`));
-    const obstacles: Pos[] = [];
-    // obstáculos en espejo: ningún bando tiene ventaja de terreno
-    while (attempt < 30 && obstacles.length < 10) {
-      const p = { x: randInt(run, 3, 6), y: randInt(run, 0, h - 1) }, q = { x: w - 1 - p.x, y: h - 1 - p.y };
-      if (taken.has(`${p.x},${p.y}`) || taken.has(`${q.x},${q.y}`)) continue;
-      taken.add(`${p.x},${p.y}`); taken.add(`${q.x},${q.y}`);
-      obstacles.push(p, q);
-    }
-    const setup: CombatSetup = { seed: randInt(run, 1, 2 ** 31 - 1), w, h, obstacles, units };
-    const probe = createCombat(setup);
-    const walk = reachable(probe.state, units[0]!.pos, 99, true).cost;
-    if (!units.every((u) => walk.has(`${u.pos.x},${u.pos.y}`))) continue;
-    run.combat = probe.state;
-    run.phase = 'combat';
-    run.kind = 'combat';
-    return run;
-  }
+  // ART.MAP.POC.04: el duelo se juega en un escenario ilustrado. Un bando sale de las casillas de inicio del escenario y el
+  // otro de las casillas más alejadas de ellas (sin obstáculos añadidos: el terreno es el de la ilustración, igual para los dos)
+  const lay = stageLayout(stageFor(run.zone, 'combat', `arena:${seed}`, ta.length + tb.length));
+  const sideA = lay.starts.slice(0, ta.length);
+  const far = (p: Pos): number => Math.min(...lay.starts.map((q) => manh(p, q)));
+  const pool = stageOpenCells(lay.def).filter((p) => !lay.starts.some((q) => q.x === p.x && q.y === p.y)).sort((p, q) => far(q) - far(p) || p.y - q.y || p.x - q.x);
+  const sideB: Pos[] = [];
+  for (const gap of [2, 1]) { for (const p of pool) if (sideB.length < tb.length && sideB.every((q) => manh(p, q) >= gap)) sideB.push(p); if (sideB.length >= tb.length) break; }
+  const units = [...ta.map((c, i) => championUnit(c, sideA[i]!, 'hero', a.owner, opts)), ...tb.map((c, i) => championUnit(c, sideB[i]!, 'enemy', b.owner, opts))];
+  const setup: CombatSetup = { seed: randInt(run, 1, 2 ** 31 - 1), w: lay.w, h: lay.h, obstacles: lay.obstacles, voids: lay.voids, biome: lay.def.name, stage: lay.def.id, units };
+  run.combat = createCombat(setup).state;
+  run.phase = 'combat';
+  run.kind = 'combat';
+  return run;
 }

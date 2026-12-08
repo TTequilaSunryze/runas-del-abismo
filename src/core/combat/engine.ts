@@ -66,6 +66,8 @@ export interface CombatSetup {
   deployCells?: Pos[];
   /** salas creadas: forma, objetivo y oleadas */
   voids?: Pos[];
+  /** ART.MAP.POC.03: escenario ilustrado del tablero (sólo lo lee el dibujo) */
+  stage?: string;
   goal?: CombatGoal | null;
   waves?: Array<Omit<EncounterWave, 'units'> & { units: UnitSpec[] }>;
   /** Q1: encuentro de jefe (formato, presión) y su presentación en el registro */
@@ -215,6 +217,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
     version: 1, rng: setup.seed >>> 0, seed0: setup.seed >>> 0, w: setup.w, h: setup.h, obstacles: [...setup.obstacles, ...(setup.braziers ?? [])].map(key), abyss: (setup.abyss ?? []).map(key), braziers: (setup.braziers ?? []).map(key), roots: (setup.roots ?? []).map(key), fire: {}, biome: setup.biome, traps: (setup.traps ?? []).map(key), puddles: (setup.puddles ?? []).map(key),
     units, order, turn: -1, round: 1, over: null, nextId: units.length + 1,
   };
+  if (setup.stage) state.stage = setup.stage;
   if (setup.voids?.length) { state.voids = setup.voids.map(key); state.obstacles.push(...state.voids.filter((k) => !state.obstacles.includes(k))); }
   if (setup.goal) state.goal = { ...setup.goal };
   if (setup.story) state.story = { ...setup.story };

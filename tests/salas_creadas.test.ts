@@ -77,7 +77,10 @@ describe('salas creadas', () => {
     run.kind = 'combat';
     const setup = buildFight(run);
     expect(setup.biome).toBe(r.name);
-    expect(setup.voids).toHaveLength(2);
+    // ART.MAP.POC.04: la sala creada se juega sobre un escenario ilustrado (forma y vacíos del escenario) con sus enemigos
+    expect(setup.stage).toBeDefined();
+    expect(setup.voids!.length).toBeGreaterThan(0);
+    expect(setup.units.filter((u) => u.team === 'enemy').map((u) => u.kind).sort()).toEqual(r.enemies.filter((e) => (e.wave ?? 0) <= 1 && (e.min ?? 1) <= 1).map((e) => e.kind).sort());
     setRoomSource(() => []);
   });
 });

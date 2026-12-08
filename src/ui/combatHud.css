@@ -87,7 +87,6 @@
 .intent-unit img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 .intent-unit p { margin: 5px 0 0; }
 #app.combatmode .crail { top: auto; bottom: 8px; right: calc(var(--hud-rail) + 8px); }
-#app.combatmode .czoom { right: 64px; }
 #app.combatmode #clogwin { box-sizing: border-box; padding: 9px 11px; }
 #app.combatmode #clogwin .cwinh { padding-left: 3px; padding-right: 3px; }
 #app.combatmode #ltabs { padding: 0 2px 5px; flex-wrap: wrap; }
@@ -232,7 +231,6 @@
 #app.combatmode #clogwin .cwint { min-width: 0; white-space: normal; font-size: clamp(13px, 1vw, 20px); }
 #app.combatmode #clogwin .cwinh .sq { flex: none; }
 #app.combatmode #clogwin .lop input { width: clamp(29px, 3.4vw, 64px); }
-#app.combatmode .czoom { right: 16px; }
 #app.combatmode .crail { bottom: 47px; }
 #app.combatmode #hud.pixel-combat-hud {
   grid-template-columns: minmax(202px, 30fr) minmax(0, 55fr) minmax(134px, 15fr) max-content;
@@ -259,9 +257,7 @@
 }
 @media (max-width: 850px) {
   #app.combatmode #hud.pixel-combat-hud { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) auto; }
-  #app.combatmode .czoom { right: 54px; }
 }
-#app.combatmode .czoom { right: auto; left: 12px; }
 #app.combatmode #clogwin .combat-log-tools { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
 #app.combatmode #clogwin .combat-log-tools .lop { flex: none; }
 #app.combatmode #hud .sbtn small { overflow-wrap: normal; }
@@ -395,17 +391,17 @@ body:has(#app.combatmode) #tip { font: var(--type-body); font-variant-ligatures:
 #app.combatmode .timeline .tl { border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / 11px stretch; }
 #app.combatmode .timeline .tl.on { border-image: url('/ui/art-ui-02/retrato-seleccionado.png') 11 / 11px stretch; box-shadow: none; }
 #app.combatmode .cturns .hud-heading { border-image: var(--hud-inset-art) 11 / 11px stretch; }
-#app.combatmode :is(#info,#hud,.czoom,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn, .orn-medal) {
+#app.combatmode :is(#info,#hud,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn, .orn-medal) {
   --skin: var(--hud-button-art);
   border-image: var(--skin) 3 6 fill / 6px 12px repeat stretch;
   border-radius: 0; background: none; box-shadow: none; filter: none;
   font-family: var(--head); transition: none;
 }
-#app.combatmode :is(#info,#hud,.czoom,.crail,.cwin,.cturns,.uinspect) button.pri { --skin: var(--hud-primary-art); }
-#app.combatmode :is(#info,#hud,.czoom,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn):hover:not(:disabled) { --skin: var(--hud-hover-art); }
-#app.combatmode :is(#info,#hud,.czoom,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn):is(.on,[aria-pressed=true]):not(:disabled) { --skin: var(--hud-selected-art); }
-#app.combatmode :is(#info,#hud,.czoom,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn):active:not(:disabled) { --skin: url('/ui/art-ui-02-1/secundario-pressed.png'); }
-#app.combatmode :is(#info,#hud,.czoom,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn):disabled { --skin: var(--hud-disabled-art); }
+#app.combatmode :is(#info,#hud,.crail,.cwin,.cturns,.uinspect) button.pri { --skin: var(--hud-primary-art); }
+#app.combatmode :is(#info,#hud,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn):hover:not(:disabled) { --skin: var(--hud-hover-art); }
+#app.combatmode :is(#info,#hud,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn):is(.on,[aria-pressed=true]):not(:disabled) { --skin: var(--hud-selected-art); }
+#app.combatmode :is(#info,#hud,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn):active:not(:disabled) { --skin: url('/ui/art-ui-02-1/secundario-pressed.png'); }
+#app.combatmode :is(#info,#hud,.crail,.cwin,.cturns,.uinspect) button:not(.sbtn):disabled { --skin: var(--hud-disabled-art); }
 #app.combatmode #hud .dend .endturn { border-image: url('/ui/art-ui-02-1/principal-normal.png') 3 6 fill / 6px 12px repeat stretch; background: none; box-shadow: none; filter: none; }
 #app.combatmode #hud .dend .endturn:hover:not(:disabled) { border-image-source: url('/ui/art-ui-02-1/principal-hover.png'); background: none; }
 #app.combatmode #hud .dend .endturn:active:not(:disabled) { border-image-source: url('/ui/art-ui-02-1/principal-pressed.png'); }
@@ -451,10 +447,10 @@ body:has(#app.combatmode) #tip { font: var(--type-body); font-variant-ligatures:
 
 /* Ajustes de escala y controles con contenido legible, conservando la composición anterior. */
 #app.combatmode { --hud-texture:#15121c url('/ui/art-ui-02-1/obsidiana.png') 0 0 / 64px 64px repeat; }
-#app.combatmode :is(.combat-controls,.czoom,.crail) button.sq:not(.sbtn) { border-image:url('/ui/art-ui-02-1/cuadrado-normal.png') 7 fill / 7px stretch; }
-#app.combatmode :is(.combat-controls,.czoom,.crail) button.sq:hover:not(:disabled) { border-image-source:url('/ui/art-ui-02-1/cuadrado-hover.png'); }
-#app.combatmode :is(.combat-controls,.czoom,.crail) button.sq:is(.on,[aria-pressed=true]) { border-image-source:url('/ui/art-ui-02-1/cuadrado-selected.png'); }
-#app.combatmode :is(.combat-controls,.czoom,.crail) button.sq:disabled { border-image-source:url('/ui/art-ui-02-1/cuadrado-disabled.png'); }
+#app.combatmode :is(.combat-controls,.crail) button.sq:not(.sbtn) { border-image:url('/ui/art-ui-02-1/cuadrado-normal.png') 7 fill / 7px stretch; }
+#app.combatmode :is(.combat-controls,.crail) button.sq:hover:not(:disabled) { border-image-source:url('/ui/art-ui-02-1/cuadrado-hover.png'); }
+#app.combatmode :is(.combat-controls,.crail) button.sq:is(.on,[aria-pressed=true]) { border-image-source:url('/ui/art-ui-02-1/cuadrado-selected.png'); }
+#app.combatmode :is(.combat-controls,.crail) button.sq:disabled { border-image-source:url('/ui/art-ui-02-1/cuadrado-disabled.png'); }
 #app.combatmode :is(.combat-controls,.pixelhero-points,.combat-health) .combat-icon { width:16px; height:16px; filter:none; }
 #app.combatmode .combat-brand img { width:32px; height:32px; filter:none; }
 #app.combatmode #info { min-height:48px; padding:5px 12px; }

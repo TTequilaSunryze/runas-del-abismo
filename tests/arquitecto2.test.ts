@@ -444,7 +444,9 @@ describe('cooperativo', () => {
     run.heroes[1]!.skillRunes = { a2_inscripcion: ['r2_a_espacial'] };
     const { state: combat } = createCombat({ seed: 5, w: 10, h: 6, obstacles: [], units: [
       heroSpec(run.heroes[1]!, { x: 0, y: 2 }), heroSpec(run.heroes[0]!, { x: 0, y: 4 }), makeEnemy('esqueleto', { x: 7, y: 2 })
-    ] });
+    ], stage: 'osario' });
+    // ART.MAP.POC.04: tablero sintético del motor marcado con escenario para que la migración de partidas guardadas en el
+    // tablero clásico (run.stageMigration) no traslade las casillas que comprueba la prueba
     const u = combat.units[0]!;
     combat.deploy = null; combat.turn = combat.order.indexOf(u.id);
     const origin = { x: 1, y: 1 }, to = { x: 2, y: 1 };
