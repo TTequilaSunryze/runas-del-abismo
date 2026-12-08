@@ -280,8 +280,7 @@ export class Session {
     this.run = newRun(this.code, (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0,
       players.map((p) => ({ owner: p.id, name: p.name, cls: p.cls, routes: p.routes, kit: p.kit, mastery: p.mastery })),
       { asc: host?.asc ?? 0, daily: host?.daily ?? null,
-        // ART.MAP.POC.03: prueba de los escenarios ilustrados en una expedición real (?escenarios, sólo el anfitrión)
-        stages: typeof location !== 'undefined' && new URLSearchParams(location.search).has('escenarios'), unlocked: players.flatMap((p) => p.unlocked), nemesis: all.map((p) => p.nem).filter(Boolean), mods: host?.mods ?? [], abyss: host?.abyss ?? false,
+        unlocked: players.flatMap((p) => p.unlocked), nemesis: all.map((p) => p.nem).filter(Boolean), mods: host?.mods ?? [], abyss: host?.abyss ?? false,
         // Fases 1.1 y 1.2: experimentos (vida A/B/C, mapa compacto, tiempos ágiles). Solo el creador como anfitrión;
         // quedan fijos para toda la expedición. Sin elegir nada (o fuera de esos casos), la expedición es la oficial.
         exp: newRunExperiment({ creator: isCreatorAccount(), host: this.isHost }, { daily: host?.daily ?? null }) });

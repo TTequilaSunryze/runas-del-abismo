@@ -199,8 +199,8 @@ export function labClick(act: string, id: string): boolean {
 }
 
 /**
- * ART.UI.08.3: altura que ocupan la iniciativa (arriba) y la franja inferior del HUD, para el tablero clásico (que se
- * coloca entre ambas) y para la ventana del registro. El escenario ilustrado ocupa toda la pantalla y no las usa.
+ * ART.UI.09: altura que ocupan la iniciativa (arriba) y la franja inferior del HUD, para colocar la ventana del registro.
+ * El escenario ilustrado ocupa toda la pantalla.
  */
 function fitCombat(): void {
   const init = document.getElementById('init'), parts = [...document.querySelectorAll<HTMLElement>('.h8-hero, .h8-spellframe, .h8-end')];
@@ -209,38 +209,6 @@ function fitCombat(): void {
   ui.root.style.setProperty('--chud', `${Math.round(innerHeight - Math.min(...parts.map((p) => p.getBoundingClientRect().top)))}px`);
 }
 if (typeof window !== 'undefined') window.addEventListener('resize', () => { if (ui.screen === 'combat') { fitCombat(); placeLogWin(); } });
-
-// ---------- cámara del tablero: zoom con la rueda y desplazamiento arrastrando con el botón central (o Alt + arrastrar) ----------
-const view = { z: 1, x: 0, y: 0 };
-const ZMIN = 1, ZMAX = 2.6;
-function applyView(): void {
-  const cv = document.getElementById('cv');
-  if (!cv) return;
-  // ART.MAP.POC.01: el escenario ilustrado tiene la cámara fija (ocupa toda la pantalla)
-  if (ui.root.classList.contains('stagemode')) { view.z = 1; view.x = 0; view.y = 0; }
-  if (view.z <= ZMIN) { view.z = ZMIN; view.x = 0; view.y = 0; }
-  cv.style.transform = view.z === 1 ? '' : `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
-  document.getElementById('zoomlbl')?.replaceChildren(`${Math.round(view.z * 100)}%`);
-}
-export function zoomBoard(dir: number, cx?: number, cy?: number): void {
-  const st = document.getElementById('cstage');
-  if (!st) return;
-  const r = st.getBoundingClientRect();
-  const px = (cx ?? r.left + r.width / 2) - (r.left + r.width / 2), py = (cy ?? r.top + r.height / 2) - (r.top + r.height / 2);
-  const z0 = view.z, z1 = Math.max(ZMIN, Math.min(ZMAX, dir === 0 ? 1 : z0 * (dir > 0 ? 1.15 : 1 / 1.15)));
-  // el punto bajo el ratón se queda quieto al hacer zoom
-  view.x = px - ((px - view.x) * z1) / z0; view.y = py - ((py - view.y) * z1) / z0; view.z = z1;
-  applyView();
-}
-function installCamera(st: HTMLElement): void {
-  st.addEventListener('wheel', (e) => { e.preventDefault(); if (ui.root.classList.contains('stagemode')) return; zoomBoard(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY); }, { passive: false });
-  let pan: { x: number; y: number; vx: number; vy: number } | null = null;
-  st.addEventListener('pointerdown', (e) => { if (e.button === 1 || (e.button === 0 && e.altKey)) { e.preventDefault(); pan = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; st.setPointerCapture(e.pointerId); st.classList.add('panning'); } });
-  st.addEventListener('pointermove', (e) => { if (!pan) return; view.x = pan.vx + e.clientX - pan.x; view.y = pan.vy + e.clientY - pan.y; if (view.z > 1) applyView(); });
-  const stop = (): void => { pan = null; st.classList.remove('panning'); };
-  st.addEventListener('pointerup', stop); st.addEventListener('pointercancel', stop);
-  st.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
-}
 
 // ---------- ventana del registro: se arrastra por la cabecera, cambia de tamaño y de opacidad, y se recuerda ----------
 interface LogWin { x: number; y: number; w: number; h: number; op: number; tab: 'all' | 'c' | 'g' }
@@ -260,7 +228,7 @@ function placeLogWin(): void {
   const W = Math.min(logWin.w > 0 ? logWin.w : rail - 16, innerWidth - 24);
   const H = Math.min(logWin.h > 0 ? logWin.h : Math.round(innerHeight * .4), Math.max(120, innerHeight * .62 - (logWin.y < 0 ? innerHeight * .1 : 0)));
   logSize = { w: W, h: H };
-  // ART.UI.08.3: por defecto, a la derecha bajo los medallones (sin tapar el recurso de clase ni el fin de turno)
+  // ART.UI.09: por defecto, a la derecha bajo los medallones (sin tapar el recurso de clase ni el fin de turno)
   const x = logWin.x < 0 ? innerWidth - W - 14 : Math.max(0, Math.min(innerWidth - W, logWin.x));
   const y = logWin.y < 0 ? Math.round(innerHeight * .1) : Math.max(top, Math.min(innerHeight - 40, logWin.y));
   Object.assign(w.style, { left: `${x}px`, top: `${y}px`, width: `${W}px`, height: `${H}px` });
@@ -308,11 +276,9 @@ function myStatuses(me: Unit): string {
 export function combatScreen(events: GameEvent[]): void {
   const s = ui.session!, run = s.run!, c = run.combat!;
   if (ui.screen !== 'combat') {
-    view.z = 1; view.x = 0; view.y = 0;
-    // ART.UI.08.3: componentes independientes sobre el escenario (sin grandes paneles). El contenedor #h8 no recibe el
+    // ART.UI.09: componentes independientes sobre el escenario (sin grandes paneles). El contenedor #h8 no recibe el
     // ratón: sólo cada componente, así los huecos entre ellos dejan seleccionar casillas.
-    ui.root.innerHTML = `<div class="cgrid"><div class="stage" id="cstage"><canvas id="cv"></canvas><div id="toast" class="casttoast"></div>
-        <div class="czoom"><button class="sq" data-act="zoom" data-id="-1" ${tip('Alejar (rueda del ratón)')}>−</button><button class="sq zl" data-act="zoom" data-id="0" ${tip('Encuadre normal')}><span id="zoomlbl">100%</span></button><button class="sq" data-act="zoom" data-id="1" ${tip('Acercar (rueda del ratón). Con zoom, arrastra con el botón central o con Alt + clic para mover la vista.')}>+</button></div></div></div>
+    ui.root.innerHTML = `<div class="cgrid"><div class="stage" id="cstage"><canvas id="cv"></canvas><div id="toast" class="casttoast"></div></div></div>
       <div id="h8" class="h8">
         <header class="h8-tl"><div id="h8-plaque" class="h8-plaque"></div><div id="h8-relics" class="h8-relics" aria-label="Reliquias"></div><div id="h8-labwrap" class="h8-labwrap"></div></header>
         <section class="h8-tc" aria-label="Orden de iniciativa"><div id="init" class="h8-init timeline" role="list"></div><div id="h8-notices" class="h8-notices" aria-live="polite"></div></section>
@@ -345,7 +311,6 @@ export function combatScreen(events: GameEvent[]): void {
       return out;
     };
     ui.board.onInspect = (id) => { inspectId = id; ui.rerender(); };
-    installCamera(document.getElementById('cstage')!);
     installLogWin(document.getElementById('clogwin')!);
     inspectId = null;
     s.onPing = (p) => {
@@ -357,7 +322,8 @@ export function combatScreen(events: GameEvent[]): void {
   }
   ui.root.classList.remove('toolmode');
   ui.root.classList.add('combatmode', 'hud8');
-  ui.root.classList.toggle('stagemode', !!c.stage);
+  // ART.MAP.POC.04: todos los combates se juegan en un escenario ilustrado a pantalla completa
+  ui.root.classList.add('stagemode');
   // ART.MAP.POC.01: final del combate en el escenario (el laboratorio deja el combate en pantalla al acabar)
   document.getElementById('stageend')?.remove();
   if (c.stage && c.over && isTraining(run)) {
@@ -380,10 +346,10 @@ export function combatScreen(events: GameEvent[]): void {
   document.getElementById('cstage')?.classList.toggle('pinging', board.pingMode);
   const cur = current(c), me = s.myUnit(), myTurn = s.isMyTurn();
   if (!myTurn && board.sel) board.sel = null;
-  // ART.UI.08.3: una selección que no es de la unidad que juega (cambio de héroe o de combate) no se muestra ni se apunta
+  // ART.UI.09: una selección que no es de la unidad que juega (cambio de héroe o de combate) no se muestra ni se apunta
   if (board.sel && me && !me.spells.some((sp) => sp.id === board.sel)) board.sel = null;
   const left = s.turnEndsAt ? Math.max(0, Math.ceil((s.turnEndsAt - Date.now()) / 1000)) : 0;
-  // ---- ART.UI.08.3 · arriba a la izquierda: cartela de la sala, reliquias y laboratorio ----
+  // ---- ART.UI.09 · arriba a la izquierda: cartela de la sala, reliquias y laboratorio ----
   document.getElementById('h8-plaque')!.innerHTML = plaque(run, c);
   document.getElementById('h8-relics')!.innerHTML = relicTray(run);
   const labWrap = document.getElementById('h8-labwrap')!;
@@ -478,7 +444,6 @@ export function combatScreen(events: GameEvent[]): void {
   const t = ui.toast;
   const el = document.getElementById('toast')!;
   if (t && Date.now() - t.at < 1600 && el.dataset.at !== String(t.at)) { el.dataset.at = String(t.at); el.className = `casttoast ${t.team === 'hero' ? 'ally' : 'foe'}`; el.innerHTML = t.text; void el.offsetWidth; el.classList.add('show'); }
-  applyView();
 }
 
 /** Estado de los recursos de la clase, también para partidas con las reglas clásicas. */
@@ -662,7 +627,7 @@ function renderEnemyIntent(c: CombatState, me: Unit | undefined, heroIdx: Map<nu
   const target = targetId === undefined ? undefined : getUnit(c, targetId);
   const cells = (c.marks ?? []).filter((m) => m.owner === enemy.id && (m.kind.endsWith('-intent') || m.kind === 'omen'));
   const damage = [...new Set(cells.flatMap((m) => m.dmg === undefined ? [] : [m.dmg]))];
-  // ART.UI.08.3: tarjeta contextual; sin ataque anunciado ni ficha abierta del enemigo, no ocupa el escenario
+  // ART.UI.09: tarjeta contextual; sin ataque anunciado ni ficha abierta del enemigo, no ocupa el escenario
   panel.classList.toggle('is-quiet', !def && !cells.length && enemy.id !== inspectId);
   panel.innerHTML = `${title}<div class="intent-unit"><button class="hud-portrait" data-act="uinspect" data-id="${enemy.id}" aria-label="Ficha de ${esc(enemy.name)}"><img src="${unitThumb(enemy, heroIdx.get(enemy.id) ?? 0)}" alt=""></button>
     <div><strong>${esc(enemy.name)}</strong><p class="${def ? 'bad' : 'dim'}">${def ? esc(def.name) : 'Sin ataque anunciado'}</p>${target ? `<p>Objetivo · ${esc(target.name)}</p>` : ''}${damage.length ? `<p>Daño de la marca · ${damage.join(' / ')}</p>` : ''}</div></div>

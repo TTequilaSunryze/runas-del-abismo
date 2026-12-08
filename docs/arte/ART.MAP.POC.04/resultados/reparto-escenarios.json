@@ -1,0 +1,130 @@
+{
+ "total": 3200,
+ "out": {
+  "zona1-combat": {
+   "capilla": 50,
+   "osario": 50,
+   "cripta": 52,
+   "mazmorras": 48
+  },
+  "zona1-elite": {
+   "capilla": 76,
+   "mazmorras": 57,
+   "osario": 67
+  },
+  "zona1-boss": {
+   "santuario": 200
+  },
+  "zona1-ambush": {
+   "capilla": 50,
+   "osario": 50,
+   "cripta": 52,
+   "mazmorras": 48
+  },
+  "zona2-combat": {
+   "capilla": 72,
+   "osario": 40,
+   "cripta": 48,
+   "mazmorras": 40
+  },
+  "zona2-elite": {
+   "mazmorras": 61,
+   "capilla": 71,
+   "osario": 68
+  },
+  "zona2-boss": {
+   "osario": 57,
+   "santuario": 80,
+   "mazmorras": 63
+  },
+  "zona2-ambush": {
+   "capilla": 72,
+   "osario": 40,
+   "cripta": 48,
+   "mazmorras": 40
+  },
+  "zona3-combat": {
+   "osario": 42,
+   "mazmorras": 53,
+   "cripta": 42,
+   "capilla": 63
+  },
+  "zona3-elite": {
+   "mazmorras": 63,
+   "osario": 69,
+   "capilla": 68
+  },
+  "zona3-boss": {
+   "santuario": 67,
+   "osario": 79,
+   "mazmorras": 54
+  },
+  "zona3-ambush": {
+   "osario": 42,
+   "mazmorras": 53,
+   "cripta": 42,
+   "capilla": 63
+  },
+  "zona4-combat": {
+   "osario": 49,
+   "mazmorras": 47,
+   "capilla": 62,
+   "cripta": 42
+  },
+  "zona4-elite": {
+   "osario": 59,
+   "capilla": 74,
+   "mazmorras": 67
+  },
+  "zona4-boss": {
+   "santuario": 63,
+   "mazmorras": 69,
+   "osario": 68
+  },
+  "zona4-ambush": {
+   "osario": 49,
+   "mazmorras": 47,
+   "capilla": 62,
+   "cripta": 42
+  }
+ },
+ "maxUnits": {
+  "capilla": 10,
+  "osario": 13,
+  "cripta": 10,
+  "mazmorras": 13,
+  "santuario": 13
+ },
+ "salas": [
+  {
+   "id": "osario",
+   "pisables": 124,
+   "libres": 113,
+   "capacidad": 22
+  },
+  {
+   "id": "capilla",
+   "pisables": 90,
+   "libres": 85,
+   "capacidad": 17
+  },
+  {
+   "id": "cripta",
+   "pisables": 65,
+   "libres": 64,
+   "capacidad": 12
+  },
+  {
+   "id": "mazmorras",
+   "pisables": 111,
+   "libres": 104,
+   "capacidad": 20
+  },
+  {
+   "id": "santuario",
+   "pisables": 101,
+   "libres": 100,
+   "capacidad": 20
+  }
+ ]
+}

@@ -891,6 +891,7 @@ body.has-menubg .cards.c5 { grid-template-columns: repeat(auto-fill, minmax(150p
 .toolmode canvas#edcv { width: min(100%, calc((100vh - 170px) * var(--ar))); cursor: crosshair; touch-action: none; }
 .edstage { max-width: none; margin: 0; padding: 0; gap: 0; z-index: auto; }
 .edhint { text-align: center; margin-top: 4px; min-height: 18px; }
+.edplan-note { color: #b9a98c; font-size: 11px; margin-bottom: 2px; }
 .edside { height: auto; max-height: calc(100vh - 90px); overflow: auto; }
 .edside .cbox, .trainbox { flex: none; }
 .edtop { flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -1568,15 +1569,9 @@ body.dragging .dropzone[data-drop] { box-shadow: 0 0 0 1px rgba(227, 190, 80, .2
 .combatmode .cinfo { background: linear-gradient(180deg, rgba(14, 10, 8, .94), rgba(14, 10, 8, .78)); backdrop-filter: blur(2px); }
 .combatmode .cgrid { top: 0; }
 .combatmode .cgrid .stage { overflow: hidden; }
-.combatmode canvas#cv { width: min(100%, calc((100dvh - var(--chud, 120px) - 8px) * var(--ar))) !important; max-height: calc(100dvh - var(--chud, 120px) - 8px); transform-origin: 50% 50%; transition: transform .08s ease-out; will-change: transform; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); }
-.combatmode .stage.panning canvas#cv { transition: none; cursor: grabbing; }
 .combatmode .stage.pinging canvas#cv { cursor: crosshair; }
 .combatmode .cside { top: calc(var(--ctop, 48px) + 8px); }
 .combatmode .crail { top: calc(var(--ctop, 48px) + 8px); }
-.czoom { position: absolute; right: 10px; bottom: 10px; z-index: 5; display: flex; gap: 4px; opacity: .75; transition: opacity .15s; }
-.czoom:hover { opacity: 1; }
-.czoom .sq { width: 34px; height: 30px; padding: 0; font-size: 18px; display: grid; place-items: center; }
-.czoom .sq.zl { width: 52px; font-size: 11px; }
 
 /* orden de turnos: miniaturas con la apariencia actual, clicables */
 .combatmode .cturns .tl { cursor: pointer; }
@@ -2284,7 +2279,7 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   image-rendering: pixelated;
   pointer-events: none;
 }
-.combatmode :is(#info, #hud, .czoom, .crail, .cwin, .cturns) button,
+.combatmode :is(#info, #hud, .crail, .cwin, .cturns) button,
 .combatmode #hud .hud-empty-slot {
   background: none;
   border-image: var(--hud-control-art, var(--hud-button-art)) var(--hud-control-slice, 7) fill / var(--hud-control-width, 7px) stretch;
@@ -2297,27 +2292,27 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
   --hud-control-slice: 11;
   --hud-control-width: 11px;
 }
-.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button.pri {
+.combatmode :is(.cinfo, .crail, .cwin, .cturns, .dhud) button.pri {
   --hud-control-art: var(--hud-primary-art);
 }
-.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button:hover:not(:disabled) {
+.combatmode :is(.cinfo, .crail, .cwin, .cturns, .dhud) button:hover:not(:disabled) {
   --hud-control-art: var(--hud-hover-art);
   --hud-control-slice: 7;
   --hud-control-width: 7px;
   background: none;
 }
-.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button:is(.on, [aria-pressed=true]):not(:disabled) {
+.combatmode :is(.cinfo, .crail, .cwin, .cturns, .dhud) button:is(.on, [aria-pressed=true]):not(:disabled) {
   --hud-control-art: var(--hud-selected-art);
   --hud-control-slice: 7;
   --hud-control-width: 7px;
 }
-.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button:disabled {
+.combatmode :is(.cinfo, .crail, .cwin, .cturns, .dhud) button:disabled {
   --hud-control-art: var(--hud-disabled-art);
   --hud-control-slice: 7;
   --hud-control-width: 7px;
   background: none;
 }
-.combatmode :is(.cinfo, .czoom, .crail, .cwin, .cturns, .dhud) button:focus-visible {
+.combatmode :is(.cinfo, .crail, .cwin, .cturns, .dhud) button:focus-visible {
   outline: 2px solid #f0cb86;
   outline-offset: 2px;
 }
@@ -2509,7 +2504,7 @@ body.dragging .runeslots .slotbox[data-drop] { box-shadow: 0 0 0 1px rgba(227, 1
 }
 /* Los PNJ del asentamiento (.npc) son botones invisibles sobre su sprite: no llevan marco de botón. */
 #app :is(button:not(.spellreward-button, .lootcard, .pick, .evcard, .fcard, .hsel-tile, .hero-tile, .bldg, .npc,
-  :where(.combatmode :is(#info, #hud, .czoom, .crail, .cwin, .cturns) button),
+  :where(.combatmode :is(#info, #hud, .crail, .cwin, .cturns) button),
   .kpick, .kslot, .runestone, .cell, .sbtn, .orn-medal), .btnlike, .portalcta, .wbuy) {
   --control-skin: var(--ui-button);
   border: 2px solid transparent;

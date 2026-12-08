@@ -1,5 +1,5 @@
 /* =========================================================================================================
-   ART.UI.08.3 · HUD gótico inmersivo del combate
+   ART.UI.09 · HUD gótico inmersivo del combate
    Componentes independientes sobre el escenario, sin grandes paneles. Todas las medidas salen de --u (1 px a
    1920 × 1080; 0,667 px a 1280 × 720), así la composición es la misma en cualquier resolución 16:9.
    Recursos: marco C05 (marco-inventario), botones C01/C02, medallones B02 con iconos B07/B11, anillo del retrato
@@ -30,7 +30,6 @@
 #app.combatmode.hud8 .h8-tc > * { pointer-events: auto; }
 #app.combatmode.hud8 .crail, #app.combatmode.hud8 .cside { display: none; }
 #app.combatmode.hud8 .cgrid .stage { inset: 0; }
-#app.combatmode.hud8 .czoom { position: fixed; top: calc(196 * var(--u)); left: var(--h8-gap); right: auto; bottom: auto; z-index: 5; }
 
 /* ---- arriba a la izquierda: cartela (≈30 % menor que la referencia) y reliquias ---- */
 #app.combatmode.hud8 .h8-tl { position: absolute; top: var(--h8-gap); left: var(--h8-gap); width: calc(300 * var(--u)); display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
@@ -215,4 +214,21 @@
 @media (max-height: 800px) {
   #app.combatmode.hud8 .h8-heroinfo { width: 168px; min-width: 160px; }
   #app.combatmode.hud8 .h8-states .mystl .stchip { transform: scale(.9); }
+}
+
+/* ART.MAP.POC.04 · recurso de clase compacto (1600 × 900, 1280 × 720 y menores): pasa a la izquierda del «Fin de turno»,
+   alineado abajo con el resto de la franja, para no invadir la superficie táctica. Si su contenido no cabe, se desplaza
+   dentro y se despliega entero hacia arriba al pasar el ratón o al recibir el foco (mientras se mira, no se apunta). */
+@media (max-height: 960px) {
+  #app.combatmode.hud8 .h8-bottom { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+  #app.combatmode.hud8 #hud .h8-class.combat-resource {
+    grid-column: 4; grid-row: 1 / 3; width: max(220px, calc(290 * var(--u))); min-width: 0;
+    max-height: max(100px, calc(150 * var(--u))); scrollbar-width: thin; scrollbar-color: #8a6a3e transparent;
+    transition: max-height .12s ease-out;
+  }
+  #app.combatmode.hud8 #hud .h8-class.combat-resource::-webkit-scrollbar { display: block; width: 6px; }
+  #app.combatmode.hud8 #hud .h8-class.combat-resource::-webkit-scrollbar-thumb { background: #8a6a3e; }
+  #app.combatmode.hud8 #hud .h8-class.combat-resource:is(:hover, :focus-within) { max-height: min(62vh, 460px); }
+  #app.combatmode.hud8 #hud .h8-class .class-mechanic { padding: 6px 10px; }
+  #app.combatmode.hud8 .h8-end { grid-column: 5; grid-row: 1 / 3; align-self: end; }
 }

@@ -1,11 +1,13 @@
-# ART.UI.08.3 — Remake integral del HUD de combate
+# ART.UI.09 — Remake integral del HUD de combate
 
-**Estado:** implementado y validado en `feature/art-map-poc-01`. Pendiente de aprobación visual y funcional del
-director. No se ha publicado en `main` ni en producción.
+> **Renombrado (ART.MAP.POC.04).** Este trabajo se entregó como «ART.UI.08.3» (commit `1337ce5`, 08/12/2026), pero ese
+> identificador ya era el de las cartas de runas (`docs/arte/ART_UI_08_3_CARTAS_RUNAS.md`, `docs/evidencia/ART.UI.08.3/`,
+> que no se tocan). Por decisión de dirección artística pasa a llamarse **ART.UI.09**. Los informes, capturas y vídeo de
+> esta carpeta son los originales; los nombres antiguos que aparecen dentro de ellos (por ejemplo, `validar-art-ui-08-3`
+> en `validacion.json`) se refieren a este mismo trabajo. El validador se renombró a `tools/arte/validar-art-ui-09.cjs`.
 
-> **Nombre repetido.** El identificador ART.UI.08.3 ya se usó para las cartas de runas
-> (`docs/arte/ART_UI_08_3_CARTAS_RUNAS.md`, `docs/evidencia/ART.UI.08.3/`). Este trabajo va en
-> `docs/arte/ART.UI.08.3/`, que no existía. Conviene renombrar uno de los dos.
+**Estado:** aprobado por dirección artística e integrado en `main` con ART.MAP.POC.04 (ver
+`docs/arte/ART.MAP.POC.04/`). Desde esa fase, el recurso de clase se compacta a 1600 × 900 y 1280 × 720.
 
 ## 1. Qué cambia
 
@@ -74,7 +76,7 @@ componentes nuevos.
 
 ## 3. Validación (`validacion.json`)
 
-Se usó `tools/arte/validar-art-ui-08-3.cjs` en cada sala, a 1920 × 1080 y 1280 × 720, con clics reales. El centro de
+Se usó `tools/arte/validar-art-ui-09.cjs` (entonces `validar-art-ui-08-3.cjs`) en cada sala, a 1920 × 1080 y 1280 × 720, con clics reales. El centro de
 cada casilla pisable debe quedar libre de componentes (comprobado con `elementFromPoint`).
 
 | Sala (héroes) | Casillas libres y bien señaladas | Movimiento | Fin de turno (clic) | Área | Final | Repetir | Cambio de resolución |
@@ -134,7 +136,7 @@ Medido en Chrome sin tarjeta gráfica, el peor caso, durante 5 s en reposo, con 
 | `src/game/stages.ts` | `maxCenterY`, `exclude`, `uiSafe` y pavimento delantero de la Cripta |
 | `src/render/stageDiag.ts` | Cajas del HUD nuevo en el diagnóstico |
 | `src/ui/stageCombat.css` | El laboratorio se puede desplegar en los escenarios y el medidor de FPS no tapa la cartela |
-| `tools/arte/validar-art-ui-08-3.cjs` | Validación |
+| `tools/arte/validar-art-ui-09.cjs` (entonces `validar-art-ui-08-3.cjs`) | Validación |
 
 Reglas de combate, balance, ilustraciones y barra de vida: **sin cambios**.
 

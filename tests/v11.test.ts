@@ -68,23 +68,20 @@ describe('v13 iniciativa intercalada', () => {
 });
 
 describe('v13 mapas por bioma y terreno', () => {
-  it('cada zona usa sus biomas y todos los combates son transitables', async () => {
+  // ART.MAP.POC.04: los biomas generados (y el pasillo estrecho) se retiraron con el tablero clásico; todos los combates
+  // se juegan en uno de los cinco escenarios ilustrados (ver tests/escenarios.test.ts). El terreno sigue funcionando igual.
+  it('todos los combates de las cuatro zonas son transitables y se juegan en un escenario', async () => {
     const { newRun, buildFight } = await import('../src/game/run');
-    const { BIOMES } = await import('../src/game/terrain');
     const { reachable } = await import('../src/core/combat/grid');
-    let corridors = 0;
     for (let zone = 0; zone < 4; zone++) for (let seed = 1; seed <= 25; seed++) {
       const run = newRun('T', seed * 31 + zone, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }, { owner: 'b', name: 'B', cls: 'zorro', routes: [] }]);
-      run.zone = Math.min(zone, 2); run.kind = 'combat'; run.zoneFight = 2;
-      if (zone === 3) { run.mods = [...run.mods]; run.zone = 3; }
+      run.zone = zone; run.kind = 'combat'; run.zoneFight = 2;
       const setup = buildFight(run);
       const st = createCombat(setup).state;
-      if (st.biome?.includes('pasillo')) corridors++;
-      if (st.biome && !st.biome.includes('pasillo')) expect(BIOMES.filter((b) => b.zone === Math.min(run.zone, 3)).map((b) => b.name), st.biome).toContain(st.biome);
+      expect(st.stage).toBeDefined();
       const walk = reachable(st, st.units[0]!.pos, 99, true).cost;
       for (const u of st.units) expect(walk.has(`${u.pos.x},${u.pos.y}`)).toBe(true);
     }
-    expect(corridors).toBeGreaterThan(0);
   });
   it('abismo: un enemigo normal empujado cae y muere; un élite recibe 20 y vuelve', () => {
     for (const rank of [undefined, 'elite'] as const) {

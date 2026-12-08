@@ -94,7 +94,7 @@ export function mountRelicBar(run:RunState):void {
 
 
 /**
- * ART.UI.08.3 — indicador breve de una reliquia en la bandeja del HUD de combate: contador o carga leídos del motor
+ * ART.UI.09 — indicador breve de una reliquia en la bandeja del HUD de combate: contador o carga leídos del motor
  * (eliminaciones, oro, hechizos…) y estado de activación cuando la reliquia tiene un uso por turno o por combate.
  * Nunca escribe estado: el detalle completo sigue en el tooltip (`progress`).
  */

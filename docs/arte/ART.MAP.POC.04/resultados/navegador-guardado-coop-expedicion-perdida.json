@@ -1,0 +1,153 @@
+{
+ "guardado": {
+  "migracion": {
+   "escenario": "capilla",
+   "ronda": [
+    3,
+    3
+   ],
+   "turno": [
+    0,
+    1
+   ],
+   "azar": [
+    77,
+    77
+   ],
+   "vidas": true,
+   "orden": true,
+   "braseros": 0,
+   "abismos": 0,
+   "tamano": "14×8 → 11×12",
+   "stagemode": true
+  },
+  "recarga": {
+   "mismoEstado": true,
+   "escenario": "capilla"
+  },
+  "migradaSeJuega": {
+   "resultado": "map",
+   "acciones": 17
+  },
+  "errores": []
+ },
+ "duracion_guardado": 55,
+ "coop": {
+  "mismaSala": {
+   "anfitrion": "capilla",
+   "invitado": "capilla",
+   "iguales": true,
+   "invitadoEnEscenario": true
+  },
+  "acciones": [
+   "invitado: move",
+   "invitado: end",
+   "anfitrión: move",
+   "anfitrión: cast b2_desgarrar",
+   "anfitrión: cast b2_desgarrar",
+   "anfitrión: cast b2_desgarrar",
+   "anfitrión: move",
+   "anfitrión: end",
+   "invitado: end"
+  ],
+  "faseTrasAcciones": [
+   "combat",
+   "combat"
+  ],
+  "sincronizado": {
+   "posiciones": true,
+   "ronda": [
+    2,
+    2
+   ]
+  },
+  "reconexion": {
+   "invitadoId": "poc04cli",
+   "mismoId": true,
+   "escenario": "capilla",
+   "iguales": true,
+   "posiciones": true
+  },
+  "errores": []
+ },
+ "duracion_coop": 64,
+ "expedicion": {
+  "combates": [
+   {
+    "paso": 0,
+    "tipo": "combat",
+    "escenario": "osario",
+    "resultado": "map",
+    "acciones": 2
+   },
+   {
+    "paso": 1,
+    "tipo": "combat",
+    "escenario": "cripta",
+    "resultado": "map",
+    "acciones": 3
+   },
+   {
+    "paso": 2,
+    "tipo": "combat",
+    "escenario": "mazmorras",
+    "resultado": "event",
+    "acciones": 12
+   },
+   {
+    "paso": 2,
+    "tipo": "elite",
+    "escenario": "capilla",
+    "resultado": "map",
+    "acciones": 21
+   },
+   {
+    "paso": 4,
+    "tipo": "combat",
+    "escenario": "capilla",
+    "resultado": "map",
+    "acciones": 8
+   },
+   {
+    "paso": 8,
+    "tipo": "boss",
+    "escenario": "santuario",
+    "resultado": "lose",
+    "acciones": 17
+   }
+  ],
+  "pasos": [
+   "elige relic",
+   "mapa 0",
+   "elige bossreward",
+   "mapa 1",
+   "elige rune",
+   "mapa 2",
+   "evento vote",
+   "evento continue",
+   "elige rune",
+   "evento vote",
+   "evento continue",
+   "evento vote",
+   "evento continue",
+   "elige rune",
+   "mapa 3",
+   "evento choose",
+   "elige rune",
+   "evento continue",
+   "mapa 4",
+   "mapa 5",
+   "map salir",
+   "mapa 6",
+   "evento choose",
+   "evento continue",
+   "mapa 7",
+   "elige room",
+   "map salir",
+   "mapa 8"
+  ],
+  "fin": "derrota",
+  "errores": []
+ },
+ "duracion_expedicion": 165
+}

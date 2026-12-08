@@ -1,5 +1,5 @@
-/* ART.MAP.POC.01 · Combate en escenario ilustrado a pantalla completa (prototipo, sólo con ?escenario=…).
-   El lienzo cubre toda la ventana sin deformarse (como object-fit: cover) y el HUD de siempre flota encima. La cámara es fija. */
+/* ART.MAP.POC.01 / ART.MAP.POC.04 · Combate en escenario ilustrado a pantalla completa: el único tablero de combate.
+   El lienzo cubre toda la ventana sin deformarse (como object-fit: cover) y el HUD flota encima. La cámara es fija. */
 #app.stagemode { background: #050307; }
 /* El lienzo sale de la rejilla del HUD y ocupa toda la ventana; los paneles conservan su sitio. */
 #app.stagemode .cgrid .stage { position: fixed !important; inset: 0 !important; z-index: 0; overflow: hidden; display: block; max-width: none; width: auto; margin: 0; padding: 0; }
@@ -11,12 +11,9 @@
   transform: translate(-50%, -50%) !important;
   border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important;
   image-rendering: pixelated;
-  /* ART.MAP.POC.02 — causa de la caída de FPS: la sombra `filter: drop-shadow(0 18px 30px)` heredada del tablero clásico
-     (.combatmode canvas#cv) desenfocaba el lienzo entero en cada fotograma. A pantalla completa no tiene sentido: fuera. */
+  /* ART.MAP.POC.02 — sin filtros sobre el lienzo: una sombra `drop-shadow` desenfocaba el lienzo entero en cada fotograma. */
   filter: none !important; transition: none !important;
 }
-/* Sin zoom ni panel de montaje del laboratorio: la sala entera es el tablero. */
-#app.stagemode .czoom { display: none !important; }
 /* El HUD ocupa sus propias capas superiores y no recorta el escenario. */
 #app.stagemode :is(#info, #hud, #enemy-intent, .crail, #clogwin, #uinspect, .cside) { z-index: 3; }
 #app.stagemode .cgrid .cside { background: none; }

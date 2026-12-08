@@ -1,0 +1,2 @@
+{"escenarios":{"barbaro":{"runs":60,"bossReached":44,"bossWon":2},"arquero+zorro":{"runs":60,"bossReached":44,"bossWon":0},"acechador+pistolero+esferas":{"runs":60,"bossReached":34,"bossWon":1},"carcelero+arquitecto+barbaro+arquero":{"runs":60,"bossReached":50,"bossWon":8}},
+ "clasico_main":{"barbaro":{"runs":60,"bossReached":41,"bossWon":0},"arquero+zorro":{"runs":60,"bossReached":48,"bossWon":0},"acechador+pistolero+esferas":{"runs":60,"bossReached":38,"bossWon":0},"carcelero+arquitecto+barbaro+arquero":{"runs":60,"bossReached":45,"bossWon":11}}}

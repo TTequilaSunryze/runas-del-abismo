@@ -102,7 +102,7 @@ const OSARIO: StageDef = {
   floor: [[205, 480], [420, 392], [560, 348], [700, 300], [870, 250], [985, 252], [1060, 282], [1250, 348], [1440, 432], [1440, 688],
     [1140, 790], [985, 858], [985, 941], [760, 941], [760, 866], [450, 700], [300, 680], [262, 650], [262, 560]],
   maxCenterY: 788,
-  exclude: ['7,-2'], // ART.UI.08.3: bajo el recurso de clase y el fin de turno
+  exclude: [], // ART.MAP.POC.04: con el recurso de clase compacto ya no hace falta excluir casillas bajo el HUD
   uiSafe: { top: 60, right: 0, bottom: 175, left: 0 }, // = UI_SAFE
   blocks: [
     // El plinto de la columna ocupa dos casillas de la nueva rejilla (su centro cae sobre una junta).
@@ -147,7 +147,7 @@ const UI_SAFE = { top: 60, right: 0, bottom: 175, left: 0 } as const;
  */
 const figFor = (u: ImgPt): number => Math.round(((1.45 * u[0] * 2) / 127) * 100) / 100;
 /**
- * ART.UI.08.3: con el HUD por componentes, la franja inferior ocupa el 16 % de la pantalla; los centros de casilla llegan
+ * ART.UI.09: con el HUD por componentes, la franja inferior ocupa el 16 % de la pantalla; los centros de casilla llegan
  * hasta el 83,8 % de la altura (y = 643 en las ilustraciones de 1376 × 768). Las casillas que quedan bajo un componente
  * (recurso de clase, intención enemiga…) a 1920 × 1080 o 1280 × 720 se quitan una a una en `exclude` de cada sala.
  */
@@ -209,7 +209,7 @@ const CRIPTA: StageDef = {
   floor: [[375, 420], [460, 365], [530, 338], [710, 345], [760, 300], [870, 255], [880, 300], [860, 350], [1000, 410], [1115, 430],
     [1180, 440], [1180, 560], [1115, 610], [820, 650], [600, 660], [530, 590], [390, 505]],
   maxCenterY: MAX_Y_768,
-  exclude: ['4,-1'], // ART.UI.08.3: bajo el recurso de clase y el fin de turno
+  exclude: [], // ART.MAP.POC.04: con el recurso de clase compacto ya no hace falta excluir casillas bajo el HUD
   uiSafe: { ...UI_SAFE },
   blocks: [{ id: 'pilar derecho', cells: ['2,-4'], movement: true, sight: true }],
   decor: ['círculo rúnico', 'huesos', 'musgo', 'velas de la escalinata'],
@@ -242,7 +242,7 @@ const MAZMORRAS: StageDef = {
   floor: [[200, 430], [270, 350], [440, 265], [600, 215], [850, 215], [1000, 262], [1100, 320], [1250, 400], [1180, 470], [1180, 640],
     [640, 640], [600, 560], [330, 560], [220, 555]],
   maxCenterY: MAX_Y_768,
-  exclude: ['5,-3', '6,-3'], // ART.UI.08.3: bajo el recurso de clase y el fin de turno
+  exclude: ['6,-3'], // ART.MAP.POC.04: a 1920 × 1080 queda bajo el recurso de clase a su altura máxima, sobre el «Fin de turno»
   uiSafe: { ...UI_SAFE },
   blocks: [
     { id: 'pilar central', cells: ['-3,0', '-4,-1'], movement: true, sight: true },
@@ -281,7 +281,7 @@ const SANTUARIO: StageDef = {
   floor: [[180, 470], [260, 445], [400, 445], [430, 430], [600, 355], [640, 330], [700, 300], [800, 290], [880, 290], [960, 345],
     [1100, 360], [1160, 400], [1210, 440], [1210, 640], [180, 640]],
   maxCenterY: MAX_Y_768,
-  exclude: ['5,-3', '6,-3', '6,-2'], // ART.UI.08.3: bajo el recurso de clase y el fin de turno
+  exclude: ['6,-3'], // ART.MAP.POC.04: a 1920 × 1080 queda bajo el recurso de clase a su altura máxima, sobre el «Fin de turno»
   uiSafe: { ...UI_SAFE },
   blocks: [{ id: 'brasero derecho', cells: ['3,-6'], movement: true, sight: true }],
   decor: ['círculo rúnico (decorativo)', 'cadenas y huesos', 'velas del trono'],

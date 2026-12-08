@@ -1,4 +1,4 @@
-import { stageGeometry, stageOf, type StageGeometry } from '../game/stages';
+import { stageGeometry, stageOf, type StageDef, type StageGeometry } from '../game/stages';
 import { drawStageAmbience, drawStageBackdrop, drawStageLayer, stageArt, type StageArt, type StageLayer } from './stageArt';
 import { drawStageDiagnostics, initStageDiag, meter, stageDiag } from './stageDiag';
 import { playEvents } from '../audio/sfx';
@@ -16,7 +16,6 @@ import { FOREST_TERRAIN } from '../core/combat/forest';
 import { challengeTarget, cryptProtected } from '../core/combat/catacombs';
 import { SPELLS, type SpellDef } from '../core/classes/spells';
 // Tablero de combate: dibuja el estado y convierte clics en acciones.
-import { ZONES } from '../content/zones';
 import { animMul } from '../content/animSpeed';
 import { aimConditions, aimProblem, aimRange, firstAim, type AimOptions } from './targeting';
 import { shotPlan } from '../core/combat/ballistics';
@@ -61,34 +60,25 @@ import { FxLayer, fxCells, recipeFor } from './fx';
 import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, SHADOW_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, type GridRig } from './gridrig';
 
 const TILE = 56;
-/** margen superior: los muros y los personajes sobresalen por arriba de su casilla */
-const PAD = 42;
 
-// ---------- vista isométrica (prototipo) ----------
-// La lógica sigue en casillas. Solo cambia la proyección: el suelo se dibuja con una transformación afín
-// (cada casilla cuadrada se convierte en un rombo 2:1) y lo que está «de pie» (personajes, pilares, textos)
-// se dibuja sin deformar, anclado al centro de su rombo.
+// ---------- proyección del escenario ilustrado ----------
+// La lógica sigue en casillas. ART.MAP.POC.04: el único tablero es el escenario ilustrado; la proyección afín calibrada de
+// cada sala (src/game/stages.ts) lleva la casilla cuadrada a su rombo de la ilustración, y lo que está «de pie»
+// (personajes, efectos, textos) se dibuja sin deformar, anclado al centro de su rombo.
 /** ancho y alto del rombo de una casilla */
 export const ISO_W = 128, ISO_H = 64;
-/** margen a los lados del lienzo (los muros del fondo sobresalen del tablero) */
-const ISO_SIDE = 72;
-/** espacio por encima del rombo más alto, para muros y personajes */
-const ISO_PAD = 250;
-/** margen inferior */
-const ISO_BOTTOM = 24;
 /** escala de lo que está de pie respecto a la vista plana */
 const ISO_UP = 1.6;
 /** el pie de los personajes queda un poco por debajo del centro del rombo */
 const ISO_FOOT = ISO_H * 0.18;
-const ISO_KEY = 'runas.iso';
-const isoPref = (): boolean => { try { return localStorage.getItem(ISO_KEY) !== '0'; } catch { return true; } };
 /**
- * ART.MAP.POC.01: proyección del escenario ilustrado activo (null = la isométrica de siempre). La pone el tablero al
- * empezar cada fotograma y cada clic, a partir de CombatState.stage: lienzo del tamaño de la imagen y proyección afín
- * calibrada para esa sala (src/game/stages.ts). Todo lo que usa isoPoint/isoCell la sigue sin cambios.
+ * ART.MAP.POC.01: proyección del escenario ilustrado activo. La pone el tablero al empezar cada fotograma y cada clic, a
+ * partir de CombatState.stage: lienzo del tamaño de la imagen y proyección afín calibrada para esa sala
+ * (src/game/stages.ts). Null sólo mientras no hay combate que dibujar.
  */
 let STAGE: StageGeometry | null = null;
-/** Escala de las figuras de pie: 1 en el tablero de siempre; la del escenario ilustrado activo. */
+/** Fija la proyección del escenario (la usa el tablero en cada fotograma; también las pruebas). */
+export function setStageProjection(def: StageDef | null): StageGeometry | null { STAGE = def ? stageGeometry(def) : null; return STAGE; }
 /**
  * ART.MAP.POC.02 — tinte de casilla atenuado para los escenarios ilustrados: misma tonalidad, 60 % de la opacidad.
  * Acepta rgba(…) y #rrggbbaa; cualquier otro color se devuelve tal cual. Se memoriza (se llama cientos de veces por fotograma).
@@ -106,64 +96,23 @@ function softTint(color: string): string {
   return out;
 }
 const fig = (): number => STAGE?.def.figureScale ?? 1;
-/** Tamaño del lienzo isométrico para un mapa de w×h casillas. */
-export const isoSize = (w: number, h: number): { w: number; h: number } => STAGE ? { w: STAGE.def.size[0], h: STAGE.def.size[1] }
-  : ({ w: ((w + h) * ISO_W) / 2 + ISO_SIDE * 2, h: ((w + h) * ISO_H) / 2 + ISO_PAD + ISO_BOTTOM });
-/** Casilla → punto de pantalla (centro del rombo), en un mapa de h filas. Coordenadas de casilla con decimales. */
-export function isoPoint(x: number, y: number, h: number): { x: number; y: number } {
-  if (STAGE) return { x: STAGE.ox + x * STAGE.ux + y * STAGE.vx, y: STAGE.oy + x * STAGE.uy + y * STAGE.vy };
-  return { x: ISO_SIDE + (h * ISO_W) / 2 + ((x - y) * ISO_W) / 2, y: ISO_PAD + ((x + y) * ISO_H) / 2 };
+/** Tamaño del lienzo: el de la imagen del escenario. */
+export const isoSize = (): { w: number; h: number } => (STAGE ? { w: STAGE.def.size[0], h: STAGE.def.size[1] } : { w: 1, h: 1 });
+/** Casilla → punto de la imagen del escenario (centro del rombo). Coordenadas de casilla con decimales. */
+export function isoPoint(x: number, y: number): { x: number; y: number } {
+  const s = STAGE;
+  return s ? { x: s.ox + x * s.ux + y * s.vx, y: s.oy + x * s.uy + y * s.vy } : { x: 0, y: 0 };
 }
-/** Punto de pantalla → casilla (la inversa de isoPoint, sin redondear). */
-export function isoCell(sx: number, sy: number, h: number): { x: number; y: number } {
-  if (STAGE) {
-    const s = STAGE, dx = sx - s.ox, dy = sy - s.oy, det = s.ux * s.vy - s.uy * s.vx;
-    return { x: (dx * s.vy - dy * s.vx) / det, y: (s.ux * dy - s.uy * dx) / det };
-  }
-  const u = (sx - ISO_SIDE - (h * ISO_W) / 2) / (ISO_W / 2), v = (sy - ISO_PAD) / (ISO_H / 2);
-  return { x: (u + v) / 2, y: (v - u) / 2 };
+/** Punto de la imagen → casilla (la inversa de isoPoint, sin redondear). */
+export function isoCell(sx: number, sy: number): { x: number; y: number } {
+  const s = STAGE;
+  if (!s) return { x: -1, y: -1 };
+  const dx = sx - s.ox, dy = sy - s.oy, det = s.ux * s.vy - s.uy * s.vx;
+  return { x: (dx * s.vy - dy * s.vx) / det, y: (s.ux * dy - s.uy * dx) / det };
 }
 
-/** Arte ilustrado de la zona 1 (Catacumbas): losas (hoja 4×4 de 64 px) y pilar. Si aún no ha cargado, se dibuja lo de siempre. */
 const art = (src: string): HTMLImageElement | null => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = `${import.meta.env.BASE_URL}${src}`; return i; };
-const Z1 = { floor: art('tiles/z1_floor.png'), pillar: art('tiles/z1_pillar.png') };
 const ready = (i: HTMLImageElement | null): i is HTMLImageElement => !!i && i.complete && i.naturalWidth > 0;
-/** Arte isométrico de la zona 1 (lote 1): pilares de 256 px de ancho con la base en el borde inferior. */
-/**
- * «Stone Crypt FREE» (dotplays): suelos, muros, puertas, antorchas y objetos en la rejilla 2:1 de 128×64 (la del tablero).
- * Punto de apoyo de muros y objetos: centro de abajo de la imagen, sobre el punto (x + ancho, y + fondo) de su huella.
- * Ya vienen oscurecidas (tools/arte).
- */
-const cr = (id: string): HTMLImageElement | null => art(`iso/crypt/${id}.png`);
-const CRYPT = {
-  flag: cr('floor_flag'), cracked: cr('floor_cracked'), moss: cr('floor_moss'), broken: cr('floor_broken'),
-  // transiciones (autotile por esquinas): índice = máscara N=1 E=2 S=4 O=8
-  flagMoss: [null, ...Array.from({ length: 14 }, (_, i) => cr(`floor_flag_moss_${String(i + 1).padStart(2, '0')}`))],
-  flagBroken: [null, ...Array.from({ length: 14 }, (_, i) => cr(`floor_flag_broken_${String(i + 1).padStart(2, '0')}`))],
-  decals: ['decal_blood', 'decal_cracks', 'decal_debris', 'decal_moss'].map(cr),
-  wallX: cr('wall_tall_x'), wallY: cr('wall_tall_y'), doorwayX: cr('wall_doorway_x'), doorwayY: cr('wall_doorway_y'),
-  doorClosedX: cr('door_closed_x'), doorClosedY: cr('door_closed_y'), doorOpenX: cr('door_open_x'), doorOpenY: cr('door_open_y'), corner: cr('corner_tall'),
-  torch: cr('wall_torch'), brazier: cr('brazier'), spikes: cr('spike_trap_up'), flame: cr('fx_flame'),
-  barrel: cr('barrel'), crates: cr('crates'), sacks: cr('sacks'), rubble: cr('rubble'), stalagmites: cr('stalagmites'), table: cr('table'), bones: cr('bone_pile'),
-};
-const cryptReady = (): boolean => [CRYPT.flag, CRYPT.cracked, CRYPT.moss, CRYPT.broken, ...CRYPT.flagMoss.slice(1), ...CRYPT.flagBroken.slice(1), CRYPT.wallX, CRYPT.wallY, CRYPT.corner, CRYPT.torch, CRYPT.flame].every(ready);
-/** posición de la llama pintada respecto al punto de apoyo (según el pack) */
-const TORCH_FLAME = [-5.7, -137] as const, BRAZIER_FLAME = [-0.7, -84] as const;
-/**
- * Objetos de «Pixel Worlds - 202 Dungeon, Castle & Mine Props» (SdavGha), a 2× (rombo 128×64), con el mismo punto de apoyo.
- * Obstáculos por zona: se mezclan con los del Stone Crypt.
- */
-const prop = (id: string): HTMLImageElement | null => art(`iso/props/${id}.png`);
-const ZONE_PROPS: Array<Array<HTMLImageElement | null>> = [
-  // catacumbas: barriles, cajas, cascotes, pilar roto, jaula, altar, calavera en estaca, pilar con cadenas, ángel, gárgola, candelabro, lápidas, calaveras
-  [CRYPT.barrel, CRYPT.crates, CRYPT.rubble, ...['d01_13', 'd01_11', 'd01_14', 'd01_09', 'd10_14', 'd05_04', 'd05_15', 'd05_05', 'd05_13', 'd05_03', 'd05_10'].map(prop)],
-  // bosque: estalagmitas, sacos, tótem, estalagmita, cascotes, pilar roto, lápida, calavera en estaca, setas
-  [CRYPT.stalagmites, CRYPT.sacks, CRYPT.rubble, CRYPT.barrel, ...['d05_07', 'd04_01', 'd01_13', 'd05_13', 'd01_09', 'd04_08', 'd05_07'].map(prop)],
-  // ruinas de ceniza: cascotes, mesa, cajas, pilar roto, armadura, alabardas, estandarte, trono, gárgola
-  [CRYPT.rubble, CRYPT.table, CRYPT.crates, CRYPT.rubble, ...['d01_13', 'd06_16', 'd06_04', 'd06_08', 'd06_07', 'd05_15'].map(prop)],
-  // abismo: estalagmitas, cascotes, obelisco, cristales, pilar de invocación, cristal de barrera, runas flotantes, piedra rúnica, pilar con cadenas
-  [CRYPT.stalagmites, CRYPT.rubble, ...['d10_09', 'd04_02', 'd10_07', 'd10_06', 'd11_10', 'd07_05', 'd10_14', 'd10_09'].map(prop)],
-];
 /**
  * Personajes con hoja de animación en 8 direcciones (vista isométrica). Fotogramas de 96 px con los pies en (48, 80);
  * filas S, SE, E, NE, N, NW, W, SW. Se dibujan a 2×.
@@ -397,100 +346,6 @@ const stepMs = (u: { team: string; summoner?: number } | undefined): number => (
 /** duración de la transformación de fase de los jefes */
 const PHASE_MS = 1600;
 
-/** objetos con velas: dan luz */
-/**
- * Bosque (zona 2): «Forest», de Rafael Sewa (CC BY-NC-SA 4.0), pixelado, oscurecido y pasado a 2:1.
- * Suelo de tierra (textura que se pinta en perspectiva), manchas de hierba y musgo, árboles alrededor y obstáculos de bosque.
- */
-const fo = (id: string): HTMLImageElement | null => art(`iso/forest/${id}.png`);
-const FOREST = {
-  ground: fo('ground'),
-  patches: ["g_darkgrass2", "g_darkgrass3", "g_darkgrass4", "g_darkgrass6", "g_darkgrass7", "g_darkgrass8", "g_darkgrass12", "g_moss2", "g_moss3", "g_moss4", "g_groundleaves2", "g_groundleaves4", "g_mushroom4", "g_mushroom3", "g_flowerground3", "g_densegrass2"].map(fo),
-  props: ["o_tree33", "o_tree35", "o_tree37", "o_tree51", "o_tree10", "o_tree13", "o_stump4", "o_stump5", "o_stump6", "o_rock3", "o_rock5", "o_rock6", "o_log1", "o_fern3", "o_tallgrass4", "o_mushroom6"].map(fo),
-  border: ["b_tree44", "b_tree45", "b_tree47", "b_tree48", "b_tree49", "b_tree50", "b_tree43", "b_tree52", "b_tree22", "b_tree21"].map(fo),
-};
-/** Ruinas de ceniza (zona 3): imágenes IA del creador (suelo de piedra volcánica, grietas de lava, ciudadelas en ruinas, yunque). */
-const as = (id: string): HTMLImageElement | null => art(`iso/ash/${id}.png`);
-/** Escenario propio de una zona: suelo en perspectiva, manchas, borde del fondo, obstáculos propios y ambiente. */
-interface Biome {
-  ground: HTMLImageElement | null; patches: Array<HTMLImageElement | null>; border: Array<HTMLImageElement | null>;
-  /** obstáculos propios; se mezclan con los de ZONE_PROPS de la zona si `mixProps` */
-  props: Array<HTMLImageElement | null>; mixProps?: boolean;
-  /** manchas por casilla, separación de las piezas del borde, borde de tierra y tono */
-  patchDensity: number; borderStep: [number, number]; rim: [string, string]; tint: string; fx: 'fireflies' | 'embers';
-}
-const BIOMES: Record<number, Biome> = {
-  1: { ground: FOREST.ground, patches: FOREST.patches, border: FOREST.border, props: FOREST.props, patchDensity: 0.32, borderStep: [0.9, 0.7], rim: ['#2b2617', '#1e1b11'], tint: '#e2eadb', fx: 'fireflies' },
-  2: { ground: as('ground'), patches: ['crack0', 'crack1', 'crack2'].map(as), border: ['wall00', 'wall01', 'wall10', 'wall11'].map(as), props: [as('prop_anvil')], mixProps: true,
-    patchDensity: 0.07, borderStep: [1.7, 0.7], rim: ['#2a1a14', '#1c120e'], tint: '#f0e2dc', fx: 'embers' },
-};
-const biomeOf = (zone: number | undefined): Biome | undefined => { const b = BIOMES[zone ?? -1]; return b && [b.ground, ...b.patches, ...b.border, ...b.props].every((i) => ready(i)) ? b : undefined; };
-const LIT_PROPS = new Set(['d05_05', 'd01_14'].map(prop));
-/** tono de cada zona sobre suelo y muros (multiplicar) */
-const ZONE_TINT = ['#e6e2ee', '#bccfa8', '#e8bfa0', '#c8b0ea'];
-
-/** Sala generada a partir de una semilla: manchas de musgo o piedra rota, marcas en el suelo, puertas y antorchas. */
-interface RoomLook {
-  seed: number;
-  /** losa de cada casilla */
-  floor: Array<HTMLImageElement | null>;
-  decals: Array<{ x: number; y: number; img: HTMLImageElement | null }>;
-  /** tramos de muro: lado, posición y tipo */
-  walls: Array<{ side: 'x' | 'y'; i: number; kind: 'wall' | 'closed' | 'open' | 'arch' }>;
-  torches: Array<{ side: 'x' | 'y'; i: number }>;
-  /** bosque: manchas sobre el suelo y árboles del borde */
-  /** índices: se resuelven con las listas del escenario de la zona al dibujar */
-  patches: Array<{ x: number; y: number; i: number; flip: boolean }>;
-  trees: Array<{ x: number; y: number; i: number; flip: boolean }>;
-}
-function rng(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
-}
-function buildRoom(seed: number, w: number, h: number, zone = 0): RoomLook {
-  const r = rng(seed);
-  // segundo suelo de la sala: musgo, piedra rota o nada
-  const kind = r() < 0.45 ? 'moss' : r() < 0.85 ? 'broken' : 'none';
-  const blobs = Array.from({ length: kind === 'none' ? 0 : 2 + Math.floor(r() * 3) }, () => ({ x: r() * (w + 1), y: r() * (h + 1), r: 1.2 + r() * 2.2 }));
-  const corner = (x: number, y: number): number => (blobs.some((b) => Math.hypot(x - b.x, (y - b.y) * 1.1) < b.r) ? 1 : 0);
-  const floor: RoomLook['floor'] = [];
-  const set = kind === 'moss' ? CRYPT.flagMoss : CRYPT.flagBroken, full = kind === 'moss' ? CRYPT.moss : CRYPT.broken;
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      // esquinas del rombo: N = (x, y), E = (x+1, y), S = (x+1, y+1), O = (x, y+1)
-      const m = corner(x, y) * 1 + corner(x + 1, y) * 2 + corner(x + 1, y + 1) * 4 + corner(x, y + 1) * 8;
-      floor.push(m === 0 ? (r() < 0.22 ? CRYPT.cracked : CRYPT.flag) : m === 15 ? full : set[m] ?? CRYPT.flag);
-    }
-  const decals = Array.from({ length: 2 + Math.floor(r() * 5) }, () => ({ x: Math.floor(r() * w), y: Math.floor(r() * h), img: CRYPT.decals[Math.floor(r() * CRYPT.decals.length)] ?? null }));
-  // muros: de 0 a 2 arcos (con puerta cerrada, abierta o sin puerta), nunca en los extremos
-  const walls: RoomLook['walls'] = [];
-  for (let i = 0; i < w; i++) walls.push({ side: 'x', i, kind: 'wall' });
-  for (let i = 0; i < h; i++) walls.push({ side: 'y', i, kind: 'wall' });
-  const arches = Math.floor(r() * 3);
-  for (let n = 0; n < arches; n++) {
-    const side = r() < 0.5 ? 'x' : 'y', len = side === 'x' ? w : h, i = 1 + Math.floor(r() * Math.max(1, len - 2));
-    const wl = walls.find((q) => q.side === side && q.i === i);
-    if (wl && wl.kind === 'wall') { const k = r(); wl.kind = k < 0.4 ? 'closed' : k < 0.7 ? 'open' : 'arch'; }
-  }
-  // antorchas cada 2 a 4 tramos, fuera de los arcos
-  const torches: RoomLook['torches'] = [];
-  for (const side of ['x', 'y'] as const) {
-    const len = side === 'x' ? w : h;
-    for (let i = Math.floor(r() * 2); i < len; i += 2 + Math.floor(r() * 3)) if (walls.find((q) => q.side === side && q.i === i)?.kind === 'wall') torches.push({ side, i });
-  }
-  // bosque: manchas de hierba, musgo y hojas; árboles grandes detrás de los dos lados del fondo (y alguno en las esquinas)
-  const bio = BIOMES[zone], dens = bio?.patchDensity ?? 0.3, [st, sv] = bio?.borderStep ?? [0.9, 0.7], R = (): number => Math.floor(r() * 1e6);
-  const patches = Array.from({ length: Math.max(1, Math.round(w * h * dens)) }, () => ({ x: 0.3 + r() * (w - 0.6), y: 0.3 + r() * (h - 0.6), i: R(), flip: r() < 0.5 }));
-  const trees: RoomLook['trees'] = [];
-  const back = st > 1.5 ? 0.9 : 0.55;
-  for (let i = -1.2; i < w + 0.6; i += st + r() * sv) trees.push({ x: i + r() * 0.3, y: -back - r() * 0.6, i: R(), flip: r() < 0.5 });
-  for (let i = -0.4; i < h + 0.6; i += st + r() * sv) trees.push({ x: -back - r() * 0.6, y: i + r() * 0.3, i: R(), flip: r() < 0.5 });
-  trees.sort((a, b) => a.x + a.y - (b.x + b.y));
-  return { seed, floor, decals, walls, torches, patches, trees };
-}
-
-/** variante fija por casilla */
-const pick = <T,>(list: T[], x: number, y: number): T => list[(((x * 73856093) ^ (y * 19349663)) >>> 0) % list.length]!;
 /** Colores y nombres de los estados: salen del catálogo único (core/statuses.ts); se conservan los colores de siempre. */
 const STATUS_COLOR: Record<string, string> = { ...Object.fromEntries(Object.values(STATUSES).map((x) => [x.kind, x.color])), burn: '#ff8a30', poison: '#7fe05a', slow: '#8ae0ff', stun: '#ffe84a', mark: '#ff5ad0', charm: '#ff9ad8', vuln: '#c9a0ff', bleed: '#e03040', guarded: '#7fe0b0', deathmark: '#ff3a4a', verdugo: '#ff8a30', frenzy: '#ff5030', orbita: '#b07cff', chained: '#a0a8c0', rooted: '#c89a5a', anchor: '#5ac8ff', silver: '#e0e8ff', smoke: '#9a8ab8', immune: '#7ae8ff', kinetic: '#58a6ff', prism: '#c8a0ff', fading: '#b0b8d0' };
 export const STATUS_NAME: Record<string, string> = Object.fromEntries(Object.values(STATUSES).map((x) => [x.kind, x.name]));
@@ -657,8 +512,8 @@ export class Board {
   /** Semilla oscura: un orbe que late; pasa de violeta a rojo encendido según lo que ha crecido (0 a +10). */
   /** Pies de la casilla (x, y) en pantalla y ancho de casilla en pantalla, en las dos vistas. */
   private rigAnchor(c: CombatState, x: number, y: number): { px: number; py: number; tile: number } {
-    if (this.iso) { const p = this.top(c, x + 0.5, y + 0.5); return { px: p.x, py: p.y + ISO_FOOT, tile: ISO_W * fig() }; }
-    return { px: (x + 0.5) * TILE + this.shake[0], py: (y + 1) * TILE - 6 + PAD + this.shake[1], tile: TILE };
+    const p = this.top(c, x + 0.5, y + 0.5);
+    return { px: p.x, py: p.y + ISO_FOOT, tile: ISO_W * fig() };
   }
 
   /**
@@ -697,7 +552,6 @@ export class Board {
 
   /** Hacia dónde mira un héroe con lámina en rejilla: al objetivo mientras actúa, hacia donde va, o al rival más cercano. */
   private gridFacesLeft(c: CombatState, u: Unit, s: Pos, moving: boolean, acting: boolean): boolean {
-    if (!this.iso) return this.faceLeft.get(u.id) ?? u.team !== 'hero';
     const lg = this.lunge.get(u.id);
     let dir = this.facing.get(u.id);
     if (!alive(u)) return (dir ?? 0) >= 4;
@@ -744,7 +598,7 @@ export class Board {
       } else if (rig.move && wk && now < wk.end) f = rigSpan(rig, rig.move, (now - wk.t0) / Math.max(1, wk.end - wk.t0));
       else {
         f = rigLoop(rig, rig.idle, now, u.id * 397);
-        if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * (this.iso ? ISO_W : TILE) * HOP;
+        if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * ISO_W * HOP;
       }
     }
     // reposo: respira (un 1,5 % de alto, con su propio desfase) entre dibujo y dibujo
@@ -781,7 +635,7 @@ export class Board {
     this.gridFrame(c, frameImage, atlas.cols, atlas.rows, f.row, f.col, px, py,
       { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1), flash: this.flashing(u.id, now),
         glow: f.anim ? rig.glow?.[f.anim] : undefined, breath, layers });
-    const head = rigHead(rig, img) * ((this.iso ? ISO_W : TILE) / rig.tilePx);
+    const head = rigHead(rig, img) * (ISO_W / rig.tilePx);
     const stock = u.prison2?.souls;
     if (stock?.length && alive(u) && !u.statuses.invis) {
       const anchor = this.rigAnchor(c, px, py), reduced = this.reducedMotion.matches;
@@ -824,7 +678,7 @@ export class Board {
     const ac = this.acts.get(o.id), spell = ac?.spell, dmg = !!(spell && SPELLS[spell]?.dmg);
     const f = ac && dmg && now >= ac.t0 ? rigFrame(so, rigSequence(so, spell, true), now - ac.t0) : null;
     this.gridFrame(c, img, so.cols, so.rows, f ? f.row : so.shadow.row, f ? f.col : so.shadow.col, m.pos.x, m.pos.y,
-      { tilePx: so.tilePx, foot: so.foot, flip: this.iso && [4, 5, 6, 7].includes(this.facing.get(o.id) ?? 0), alpha: alpha * (f ? 0.9 : reduced ? 0.86 : 0.86 + 0.08 * Math.sin(now / 240 + m.id)), shade: f ? { color: '#160a26', k: 0.66 } : undefined, rim: '#a46bff' });
+      { tilePx: so.tilePx, foot: so.foot, flip: [4, 5, 6, 7].includes(this.facing.get(o.id) ?? 0), alpha: alpha * (f ? 0.9 : reduced ? 0.86 : 0.86 + 0.08 * Math.sin(now / 240 + m.id)), shade: f ? { color: '#160a26', k: 0.66 } : undefined, rim: '#a46bff' });
     return true;
   }
 
@@ -835,7 +689,7 @@ export class Board {
     const to = target ? this.rigAnchor(c, target.x, target.y) : undefined;
     const here = this.rigAnchor(c, at.x, at.y);
     const flip = to && to.px !== here.px ? to.px < here.px
-      : this.iso ? [4, 5, 6, 7].includes(this.facing.get(owner.id) ?? 0) : this.faceLeft.get(owner.id) ?? false;
+      : [4, 5, 6, 7].includes(this.facing.get(owner.id) ?? 0);
     const options = { tilePx: rig.tilePx, foot: rig.foot, flip, alpha: 0.85 * alpha };
     if (pose) {
       const base = rigImage(rig.file);
@@ -919,42 +773,27 @@ export class Board {
   private facing = new Map<number, number>();
   private hurtAt = new Map<number, number>();
   private raf = 0;
-  /** braseros vistos en este combate (para dejar el brasero volcado donde se rompió) */
-  private brazierSeen = new Set<string>();
-  private lastRound = 0;
-  /** antorchas de los muros del fondo en este fotograma (coordenadas de pantalla) */
-  private torches: Array<{ x: number; y: number; side: number; lit: boolean }> = [];
-  /** esta sala se pinta como bosque */
-  private forest = false;
-  private groundPattern: CanvasPattern | null = null;
-  private patternOf: HTMLImageElement | null = null;
-  /** escenario propio de la zona de este combate (bosque, ceniza…) */
-  private biome: Biome | undefined;
-  /** este fotograma el suelo se ha dibujado con losas isométricas */
-  private isoFloor = false;
-  /** vista isométrica (se recuerda en el navegador) */
-  iso = isoPref();
-  setIso(on: boolean): void { this.iso = on; try { localStorage.setItem(ISO_KEY, on ? '1' : '0'); } catch { /* sin almacenamiento */ } }
   /** temblor de pantalla del fotograma actual */
   private shake: [number, number] = [0, 0];
   /** Proporción ancho/alto del lienzo, para el CSS. */
-  aspect(c: CombatState): number { this.useStage(c); if (this.iso || STAGE) { const s = isoSize(c.w, c.h); return s.w / s.h; } return (c.w * TILE) / (c.h * TILE + 22); }
+  aspect(c: CombatState): number { this.useStage(c); const s = isoSize(); return s.w / s.h; }
   /** ART.MAP.POC.01: escenario ilustrado del combate (con su imagen y sus capas de oclusión ya preparadas). */
   private stageArt: StageArt | null = null;
-  /** Activa (o quita) la proyección del escenario ilustrado de este combate. En escenario, siempre isométrico. */
+  /**
+   * Activa la proyección del escenario ilustrado de este combate. ART.MAP.POC.04: todos los combates tienen escenario
+   * (los guardados sin él se migran al cargar, run.stageMigration); sin escenario no se dibuja nada.
+   */
   private useStage(c: CombatState | null): StageArt | null {
     const def = stageOf(c?.stage);
     if (!def) { STAGE = null; this.stageArt = null; return null; }
     if (this.stageArt?.def !== def) this.stageArt = stageArt(def);
-    STAGE = stageGeometry(def);
-    this.iso = true;
+    setStageProjection(def);
     return this.stageArt;
   }
-  /** Dibujo sobre el suelo: en isométrico, la casilla cuadrada se proyecta en un rombo. */
+  /** Dibujo sobre el suelo: la casilla cuadrada se proyecta en su rombo del escenario. */
   private ground(): void {
-    const [sx, sy] = this.shake, c = this.c;
-    if (!this.iso || !c) { this.g.setTransform(1, 0, 0, 1, sx, PAD + sy); return; }
-    const o = isoPoint(0, 0, c.h), u = isoPoint(1, 0, c.h), v = isoPoint(0, 1, c.h);
+    const [sx, sy] = this.shake;
+    const o = isoPoint(0, 0), u = isoPoint(1, 0), v = isoPoint(0, 1);
     this.g.setTransform((u.x - o.x) / TILE, (u.y - o.y) / TILE, (v.x - o.x) / TILE, (v.y - o.y) / TILE, o.x + sx, o.y + sy);
   }
   /**
@@ -987,7 +826,7 @@ export class Board {
     for (const u of c.units) {
       if (!alive(u)) continue;
       if (layer.cell && u.pos.x + u.pos.y >= layer.cell.x + layer.cell.y) continue;
-      const p = isoPoint(u.pos.x + 0.5, u.pos.y + 0.5, c.h);
+      const p = isoPoint(u.pos.x + 0.5, u.pos.y + 0.5);
       // silueta aproximada de una figura de pie (unas dos casillas de alto)
       const tall = 110 * fig(), half = 26 * fig();
       if (p.x + half > x0 && p.x - half < x1 && p.y > y0 && p.y - tall < y1
@@ -1000,9 +839,8 @@ export class Board {
   }
   /** Dibujo de pie sobre la casilla (x, y): el código de la vista plana se reutiliza tal cual, desplazado al rombo y sin deformar. */
   private upright(x: number, y: number): void {
-    const [sx, sy] = this.shake, c = this.c;
-    if (!this.iso || !c) { this.g.setTransform(1, 0, 0, 1, sx, PAD + sy); return; }
-    const p = isoPoint(x + 0.5, y + 0.5, c.h), fx = (x + 0.5) * TILE, fy = (y + 1) * TILE, k = ISO_UP;
+    const [sx, sy] = this.shake;
+    const p = isoPoint(x + 0.5, y + 0.5), fx = (x + 0.5) * TILE, fy = (y + 1) * TILE, k = ISO_UP;
     this.g.setTransform(k, 0, 0, k, p.x - fx * k + sx, p.y + ISO_FOOT - fy * k + sy);
   }
   /** Sin transformación (luces, avisos y ventanas que ocupan todo el lienzo). */
@@ -1065,13 +903,9 @@ export class Board {
     const c = this.c;
     if (!c) return null;
     const r = this.canvas.getBoundingClientRect();
-    this.useStage(c);
-    if (this.iso) {
-      const q = isoCell(((e.clientX - r.left) / r.width) * this.canvas.width, ((e.clientY - r.top) / r.height) * this.canvas.height, c.h);
-      const p = { x: Math.floor(q.x), y: Math.floor(q.y) };
-      return p.x >= 0 && p.y >= 0 && p.x < c.w && p.y < c.h ? p : null;
-    }
-    const p = { x: Math.floor(((e.clientX - r.left) / r.width) * c.w), y: Math.floor((((e.clientY - r.top) / r.height) * (c.h * TILE + PAD) - PAD) / TILE) };
+    if (!this.useStage(c)) return null;
+    const q = isoCell(((e.clientX - r.left) / r.width) * this.canvas.width, ((e.clientY - r.top) / r.height) * this.canvas.height);
+    const p = { x: Math.floor(q.x), y: Math.floor(q.y) };
     return p.x >= 0 && p.y >= 0 && p.x < c.w && p.y < c.h ? p : null;
   }
 
@@ -1290,7 +1124,7 @@ export class Board {
       const now = e.t === 'cast' ? now0 + walkLate : now0 + late;
       const u = 'unit' in e ? c.units.find((x) => x.id === e.unit) : undefined;
       const from = contact?.at ?? (e.t === 'move' ? e.from : undefined) ?? (u ? this.shown.get(u.id) ?? u.pos : undefined);
-      const shc = this.iso && u ? sheetOf(u) : undefined;
+      const shc = u ? sheetOf(u) : undefined;
       // héroes con lámina en rejilla: la secuencia del hechizo (p. ej. canalizar y detonar) dice cuánto dura y cuándo golpea
       const gru = u ? gridOf(u) : undefined;
       const grc = e.t === 'cast' && gru && rigImage(gru.file) ? rigTiming(gru, rigSequence(gru, e.spell, !!SPELLS[e.spell]?.dmg)) : undefined;
@@ -1384,7 +1218,7 @@ export class Board {
         const at = death ? contact?.at ?? u.pos : from;
         if (death) this.ghosts = this.ghosts.filter((ghost) => ghost.id !== u.id);
         const dir = this.facing.get(u.id) ?? 0;
-        const flip = this.iso ? dir >= 4 : this.faceLeft.get(u.id) ?? u.team !== 'hero';
+        const flip = dir >= 4;
         if (u.seed === undefined) this.ghosts.push({ id: u.id, kind: lookKind(u), team: u.team, idx: heroIdx.get(u.id) ?? 0, x: at.x, y: at.y, t0: now, flip, sheet: sheetOf(u) ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`] ? `${u.kind}2` : u.kind) : undefined, dir, phase: u.phase, barbarianAvatar: u.kind === 'barbaro' && isAvatar(u) });
       }
       if (e.t === 'damage' && e.amount > 0) { this.hurtAt.set(e.unit, now); if (!contact) this.hpPend.push({ id: e.unit, t: now, d: e.amount, sh: e.absorbed }); }
@@ -1450,60 +1284,13 @@ export class Board {
   }
 
   /** Suelo en damero con ruido pixel-art, abismos, raíces, fuego y la sombra que proyectan los muros. */
-  private drawFloor(c: CombatState, zone: (typeof ZONES)[number], now: number): void {
+  /**
+   * Terreno que el motor puede crear durante el combate sobre la ilustración (raíces del jefe, fuego de hechizos y
+   * encuentros). ART.MAP.POC.04: el suelo, los muros y la decoración son siempre los de la ilustración; aquí no se dibujan
+   * losas, damero ni muros generados.
+   */
+  private drawFloor(c: CombatState, now: number): void {
     const g = this.g;
-    const out = new Set(c.voids ?? []), wall = new Set(c.obstacles.filter((k) => !out.has(k))), pit = new Set(c.abyss ?? []);
-    // ART.MAP.POC.01: sobre un escenario ilustrado no hay losas ni damero (la cuadrícula es invisible)
-    for (let y = 0; y < (STAGE ? 0 : c.h); y++)
-      for (let x = 0; x < c.w; x++) {
-        const X = x * TILE, Y = y * TILE, k = `${x},${y}`;
-        // fuera de la sala (salas creadas): nada
-        if (out.has(k)) { if (!this.iso) { g.fillStyle = '#07050a'; g.fillRect(X, Y, TILE, TILE); } continue; }
-        if (pit.has(k)) {
-          // abismo: hueco negro con el borde de piedra iluminado y algún brillo lejano
-          const gr = g.createLinearGradient(0, Y, 0, Y + TILE);
-          gr.addColorStop(0, '#000'); gr.addColorStop(1, '#0a0614');
-          g.fillStyle = gr; g.fillRect(X, Y, TILE, TILE);
-          if (!pit.has(`${x},${y - 1}`)) { g.fillStyle = zone.rock[0]; g.fillRect(X, Y, TILE, 9); g.fillStyle = zone.rock[1]; g.fillRect(X, Y, TILE, 3); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(X, Y + 9, TILE, 6); }
-          const tw = 0.3 + 0.3 * Math.sin(now / 700 + x * 3 + y);
-          g.fillStyle = `rgba(150,90,255,${tw * 0.5})`; g.fillRect(X + ((x * 17 + y * 7) % 40) + 6, Y + 26 + ((x * 5) % 18), 2, 2);
-          continue;
-        }
-        const light = (x + y) % 2 === 0;
-        if (this.isoFloor) {
-          // losas isométricas ya dibujadas: solo el damero suave para leer las casillas y la sombra de los muros
-          // en el bosque, una cuadrícula muy suave (sin damero) para no parecer un tablero de ajedrez
-          if (this.forest) { g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1.2; g.strokeRect(X + 0.5, Y + 0.5, TILE - 1, TILE - 1); }
-          else { g.fillStyle = light ? 'rgba(255,240,210,.035)' : 'rgba(0,0,0,.16)'; g.fillRect(X, Y, TILE, TILE); }
-          if (wall.has(`${x},${y - 1}`)) { const sg = g.createLinearGradient(0, Y, 0, Y + TILE * 0.45); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(X, Y, TILE, TILE * 0.45); }
-          continue;
-        }
-        if (zone === ZONES[0] && ready(Z1.floor)) {
-          // losas ilustradas: una de las 16 variantes, fija por casilla; el damero se conserva para leer las casillas
-          const v = (((x * 73856093) ^ (y * 19349663)) >>> 0) % 16;
-          g.drawImage(Z1.floor, (v % 4) * 64, Math.floor(v / 4) * 64, 64, 64, X, Y, TILE, TILE);
-          g.fillStyle = light ? 'rgba(255,240,210,.04)' : 'rgba(0,0,0,.2)'; g.fillRect(X, Y, TILE, TILE);
-          if (wall.has(`${x},${y - 1}`)) { const sg = g.createLinearGradient(0, Y, 0, Y + TILE * 0.45); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(X, Y, TILE, TILE * 0.45); }
-          continue;
-        }
-        // damero: casillas claras y oscuras con ruido fijo
-        g.fillStyle = zone.floor[light ? 0 : 1]!;
-        g.fillRect(X, Y, TILE, TILE);
-        // damero marcado: las casillas oscuras se oscurecen y las claras reciben un poco de luz
-        g.fillStyle = light ? 'rgba(255,240,210,.05)' : 'rgba(0,0,0,.22)'; g.fillRect(X, Y, TILE, TILE);
-        const h = (x * 73856093) ^ (y * 19349663);
-        for (let i = 0; i < 10; i++) {
-          const r = Math.imul(h ^ (i * 2654435761), 2246822519) >>> 0;
-          g.fillStyle = (r & 1) ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.18)';
-          g.fillRect(X + 2 + ((r >>> 4) % (TILE - 6)), Y + 2 + ((r >>> 12) % (TILE - 6)), 4, 4);
-        }
-        // juntas de las losas: luz arriba-izquierda, sombra abajo-derecha
-        g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(X, Y, TILE, 2); g.fillRect(X, Y, 2, TILE);
-        g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X, Y + TILE - 2, TILE, 2); g.fillRect(X + TILE - 2, Y, 2, TILE);
-        if ((h & 15) === 3) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X + 10 + ((h >> 6) & 15), Y + 18 + ((h >> 10) & 15), 12, 2); g.fillRect(X + 20 + ((h >> 6) & 15), Y + 20 + ((h >> 10) & 15), 2, 7); }
-        // sombra proyectada por el muro de arriba
-        if (wall.has(`${x},${y - 1}`)) { const sg = g.createLinearGradient(0, Y, 0, Y + TILE * 0.45); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(X, Y, TILE, TILE * 0.45); }
-      }
     // raíces venenosas: zarzas violáceas con espinas verdes
     for (const k of c.roots ?? []) {
       const [x, y] = k.split(',').map(Number) as [number, number];
@@ -1521,8 +1308,6 @@ export class Board {
       const [x, y] = k.split(',').map(Number) as [number, number];
       const X = x * TILE, Y = y * TILE;
       g.fillStyle = 'rgba(255,90,20,.22)'; g.fillRect(X + 2, Y + 2, TILE - 4, TILE - 4);
-      // en isométrico las llamas se dibujan de pie (drawIsoGround)
-      if (this.isoFloor) continue;
       for (let i = 0; i < 4; i++) {
         const fx = X + 10 + i * 11, fl = 10 + 6 * Math.sin(now / 90 + i * 1.7 + x);
         g.fillStyle = '#ff5a1a'; g.beginPath(); g.moveTo(fx - 5, Y + TILE - 8); g.quadraticCurveTo(fx, Y + TILE - 8 - fl * 2, fx + 5, Y + TILE - 8); g.fill();
@@ -1532,113 +1317,14 @@ export class Board {
     }
   }
 
-  /** Muro con volumen: cara superior iluminada (sobresale hacia arriba) y cara frontal de ladrillo más oscura. */
-  private drawWall(c: CombatState, zone: (typeof ZONES)[number], x: number, y: number): void {
-    const g = this.g, X = x * TILE, Y = y * TILE, lift = Math.round(TILE * 0.4);
-    if (zone === ZONES[0] && ready(Z1.pillar)) {
-      // pilar ilustrado: ocupa su casilla y sobresale hacia arriba (tapa lo que hay detrás, no lo de delante)
-      const h = Math.round(TILE * (Z1.pillar.naturalHeight / Z1.pillar.naturalWidth));
-      g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(X + TILE / 2, Y + TILE - 4, TILE * 0.46, 7, 0, 0, Math.PI * 2); g.fill();
-      g.drawImage(Z1.pillar, X, Y + TILE - h, TILE, h);
-      return;
-    }
-    const front = !c.obstacles.includes(`${x},${y + 1}`);
-    const topY = Y - lift, topH = TILE - 2;
-    // cara frontal de ladrillo (la que mira hacia abajo, si no hay otro muro delante)
-    if (front) {
-      const fy = topY + topH, fh = Y + TILE - fy;
-      g.fillStyle = zone.rock[2]; g.fillRect(X, fy, TILE, fh);
-      g.fillStyle = 'rgba(0,0,0,.28)';
-      for (let r = 0; r < fh; r += 8) {
-        g.fillRect(X, fy + r, TILE, 1);
-        const off = (r / 8) % 2 ? 0 : 14;
-        for (let bx = off; bx < TILE; bx += 28) g.fillRect(X + bx, fy + r, 1, 8);
-      }
-      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(X, Y + TILE - 3, TILE, 3);
-    }
-    // cara superior: más clara, biselada y con grietas
-    g.fillStyle = zone.rock[1]; g.fillRect(X, topY, TILE, topH);
-    g.fillStyle = zone.rock[0]; g.fillRect(X + 3, topY + 3, TILE - 6, topH - 7);
-    g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(X + 3, topY + 3, TILE - 6, 3);
-    const h = (x * 92821) ^ (y * 68917);
-    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X + 8 + (h & 15), topY + 12 + ((h >> 4) & 15), 10, 2); g.fillRect(X + 22 + ((h >> 8) & 15), topY + 20 + ((h >> 12) & 7), 2, 8);
-    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2; g.strokeRect(X + 1, topY + 1, TILE - 2, (front ? Y + TILE : topY + topH) - topY - 2);
-  }
 
-  /** Llama animada del pack (8 fotogramas), con la base en (x, y) y h de alto; con halo si glow. */
-  private drawFlame(x: number, y: number, h: number, now: number, seed: number, glow = false): void {
-    const g = this.g, img = CRYPT.flame;
-    if (!ready(img)) return;
-    const fw = img.naturalWidth / 8, fh = img.naturalHeight, fr = Math.floor(now / 83 + seed * 3.7) % 8;
-    const w = (h * fw) / fh;
-    if (glow) {
-      g.save(); g.globalCompositeOperation = 'lighter';
-      const gr = g.createRadialGradient(x, y - h * 0.4, 2, x, y - h * 0.4, h * 2.4);
-      gr.addColorStop(0, `rgba(255,140,50,${(0.3 + 0.05 * Math.sin(now / 90 + seed)).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,110,40,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y - h * 0.4, h * 2.4, 0, 6.3); g.fill(); g.restore();
-    }
-    g.drawImage(img, fr * fw, 0, fw, fh, x - w / 2, y - h, w, h);
-  }
 
-  /** Cosas a ras de suelo en isométrico: braseros volcados y llamas del fuego del suelo. */
-  private drawIsoGround(c: CombatState, now: number): void {
-    const g = this.g, [sx, sy] = this.shake;
-    if (c.round < this.lastRound) this.brazierSeen.clear();
-    this.lastRound = c.round;
-    for (const k of c.braziers ?? []) this.brazierSeen.add(k);
-    // brasero roto: escombros y huesos chamuscados donde estaba
-    for (const k of this.brazierSeen) {
-      if ((c.braziers ?? []).includes(k)) continue;
-      const [x, y] = k.split(',').map(Number) as [number, number], q = this.top(c, x + 0.5, y + 0.5);
-      g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(q.x, q.y, 44, 20, 0, 0, 6.3); g.fill();
-      if (ready(CRYPT.decals[2] ?? null)) { const d = CRYPT.decals[2]!; g.drawImage(d, q.x - d.naturalWidth / 2, q.y - d.naturalHeight / 2); }
-    }
-    // fuego: tres llamas por casilla, de atrás adelante, con los turnos que le quedan
-    const cells = Object.entries(c.fire ?? {}).map(([k, t]) => { const [x, y] = k.split(',').map(Number) as [number, number]; return { x, y, t }; }).sort((a, b) => a.x + a.y - (b.x + b.y));
-    for (const f of cells) {
-      const p = isoPoint(f.x + 0.5, f.y + 0.5, c.h);
-      for (const [dx, dy, hh] of [[-18, -4, 40], [16, -2, 36], [0, 8, 48]] as const) this.drawFlame(p.x + dx + sx, p.y + dy + sy, hh, now, f.x * 3 + f.y * 5 + dx, dx === 0);
-      g.font = labelFont(13); g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000';
-      g.strokeText(String(f.t), p.x + 30 + sx, p.y + 4 + sy); g.fillStyle = '#fff3c0'; g.fillText(String(f.t), p.x + 30 + sx, p.y + 4 + sy);
-    }
-  }
 
-  /** Luz de las antorchas: halo cálido que parpadea sobre el muro y sobre el suelo de delante, y llama en los soportes apagados. */
-  private drawTorchLight(now: number): void {
-    const g = this.g;
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (const [i, t] of this.torches.entries()) {
-      const fl = 0.85 + 0.15 * Math.sin(now / 110 + i * 1.7) + 0.06 * Math.sin(now / 37 + i);
-      // halo en el muro
-      let gr = g.createRadialGradient(t.x, t.y, 2, t.x, t.y, 70);
-      gr.addColorStop(0, `rgba(255,150,60,${(0.28 * fl).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,120,40,0)');
-      g.fillStyle = gr; g.fillRect(t.x - 70, t.y - 70, 140, 140);
-      // charco de luz en el suelo, delante del muro (elipse aplastada como el suelo)
-      const fx = t.x + t.side * 70, fy = t.y + 150;
-      g.save(); g.translate(fx, fy); g.scale(1, 0.5);
-      gr = g.createRadialGradient(0, 0, 4, 0, 0, 190);
-      gr.addColorStop(0, `rgba(255,140,50,${(0.2 * fl).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,110,40,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 190, 0, 6.3); g.fill(); g.restore();
-    }
-    g.restore();
-    // llama en los soportes que venían apagados
-    for (const [i, t] of this.torches.entries()) {
-      if (t.lit) continue;
-      this.drawFlame(t.x, t.y + 4, 30, now, i * 3.1);
-    }
-  }
 
-  private mask: { cv: HTMLCanvasElement; g: CanvasRenderingContext2D } | null = null;
-  /** Lienzo auxiliar del tamaño del tablero (silueta de la sala). */
-  private maskCanvas(w: number, h: number): { cv: HTMLCanvasElement; g: CanvasRenderingContext2D } {
-    if (!this.mask) { const cv = document.createElement('canvas'); this.mask = { cv, g: cv.getContext('2d')! }; }
-    if (this.mask.cv.width !== w || this.mask.cv.height !== h) { this.mask.cv.width = w; this.mask.cv.height = h; }
-    return this.mask;
-  }
 
   /** ¿Tiene esta unidad arte de cadáver (hoja con animación de muerte o modelo animado)? */
   private corpseArt(u: Unit): boolean {
-    const sh = this.iso ? sheetOf(u) : undefined;
+    const sh = sheetOf(u);
     return (!!sh && !!sh.frames.death && sheetReady(sh)) || isModel(lookKind(u));
   }
 
@@ -1647,7 +1333,7 @@ export class Board {
    * Los héroes caídos llevan además su nombre (pueden levantarse con una resurrección).
    */
   private drawCorpse(c: CombatState, u: Unit, heroIdx: number | undefined): void {
-    const g = this.g, sh = this.iso ? sheetOf(u) : undefined;
+    const g = this.g, sh = sheetOf(u);
     this.upright(u.pos.x, u.pos.y);
     const cx = (u.pos.x + 0.5) * TILE, by = (u.pos.y + 1) * TILE - 6;
     // charco bajo el cuerpo (los no muertos y espectros también dejan su mancha oscura)
@@ -1657,7 +1343,7 @@ export class Board {
     const avatarDeath = u.kind === 'barbaro' && isAvatar(u) ? rigImage(BARBARIAN_AVATAR.death) : null;
     const deathImage = strip ? avatarDeath ?? rigImage(strip.file) : null;
     if (gc && strip && deathImage) {
-      const flip = this.iso ? (this.facing.get(u.id) ?? 0) >= 4 : this.faceLeft.get(u.id) ?? u.team !== 'hero';
+      const flip = (this.facing.get(u.id) ?? 0) >= 4;
       this.gridFrame(c, deathImage, strip.cols, strip.rows, 0, strip.cols - 1, u.pos.x, u.pos.y,
         { tilePx: gc.tilePx, foot: gc.foot, flip, alpha: 0.6, gray: true });
     } else if (gc && gcImg) {
@@ -1742,202 +1428,19 @@ export class Board {
 
   /** Punto de pantalla (con temblor) del punto del mundo (x, y). */
   private top(c: CombatState, x: number, y: number): { x: number; y: number } {
-    const p = isoPoint(x, y, c.h); return { x: p.x + this.shake[0], y: p.y + this.shake[1] };
+    const p = isoPoint(x, y); return { x: p.x + this.shake[0], y: p.y + this.shake[1] };
   }
 
-  /** Imagen con su punto de apoyo (centro de abajo) en el punto del mundo (wx, wy); volteada si flip. */
-  private pivot(c: CombatState, img: HTMLImageElement, wx: number, wy: number, flip = false): { x: number; y: number } {
-    const p = this.top(c, wx, wy), w = img.naturalWidth, h = img.naturalHeight;
-    if (!flip) this.g.drawImage(img, Math.round(p.x - w / 2), Math.round(p.y - h));
-    else { this.g.save(); this.g.translate(Math.round(p.x + w / 2), Math.round(p.y - h)); this.g.scale(-1, 1); this.g.drawImage(img, 0, 0); this.g.restore(); }
-    return p;
-  }
 
-  /** Sala de este combate (se genera una vez por semilla). */
-  private room: RoomLook | null = null;
-  /** semilla fija de la decoración (editor de salas: que no cambie al colocar cosas) */
-  roomSeed: number | null = null;
-  private roomFor(c: CombatState): RoomLook {
-    const zone = this.session.run?.zone ?? 0;
-    if (this.roomSeed !== null) { const s = (this.roomSeed + zone) >>> 0; if (!this.room || this.room.seed !== s || this.room.floor.length !== c.w * c.h) this.room = buildRoom(s, c.w, c.h, zone); return this.room; }
-    const run = this.session.run;
-    // semilla estable durante el combate: partida, zona, sala y tamaño del mapa
-    let s = 2166136261;
-    // (antes contaba las unidades: invocar, sembrar o dividirse cambiaba la decoración de la sala a mitad del combate)
-    for (const ch of `${run?.code ?? ''}|${run?.zone ?? 0}|${run?.step ?? 0}|${run?.fight ?? 0}|${c.w}x${c.h}`) s = Math.imul(s ^ ch.charCodeAt(0), 16777619);
-    if (!this.room || this.room.seed !== s >>> 0 || this.room.floor.length !== c.w * c.h) this.room = buildRoom(s >>> 0, c.w, c.h, zone);
-    return this.room;
-  }
 
-  /** Suelo de la sala, marcas, borde y tono de la zona. */
-  private drawCryptFloor(c: CombatState, room: RoomLook): void {
-    const g = this.g, pit = new Set([...(c.abyss ?? []), ...(c.voids ?? [])]);
-    // borde de roca bajo los dos lados de delante del tablero
-    const [sx, sy] = this.shake, D = 34, P = (x: number, y: number): [number, number] => { const q = isoPoint(x, y, c.h); return [q.x + sx, q.y + sy]; };
-    const [lx, ly] = P(0, c.h), [bx, by] = P(c.w, c.h), [rx, ry] = P(c.w, 0);
-    for (const [ax, ay, cx2, cy2, col] of [[lx, ly, bx, by, '#2a2a33'], [bx, by, rx, ry, '#1c1c24']] as const) {
-      const gr = g.createLinearGradient(0, Math.min(ay, cy2), 0, Math.max(ay, cy2) + D); gr.addColorStop(0, col); gr.addColorStop(1, '#050507');
-      g.fillStyle = gr; g.beginPath(); g.moveTo(ax, ay); g.lineTo(cx2, cy2); g.lineTo(cx2, cy2 + D); g.lineTo(ax, ay + D); g.closePath(); g.fill();
-    }
-    for (let y = 0; y < c.h; y++)
-      for (let x = 0; x < c.w; x++) {
-        if (pit.has(`${x},${y}`)) continue;
-        const img = room.floor[y * c.w + x];
-        if (!img || !ready(img)) continue;
-        const p = this.top(c, x, y);
-        g.drawImage(img, Math.round(p.x - ISO_W / 2), Math.round(p.y));
-      }
-    for (const d of room.decals) {
-      if (!d.img || !ready(d.img) || pit.has(`${d.x},${d.y}`)) continue;
-      const p = this.top(c, d.x + 0.5, d.y + 0.5);
-      g.drawImage(d.img, Math.round(p.x - d.img.naturalWidth / 2), Math.round(p.y - d.img.naturalHeight / 2));
-    }
-  }
 
-  /** Muros del fondo (fila de arriba y columna de la izquierda), con arcos, puertas y antorchas. */
-  private drawCryptWalls(c: CombatState, room: RoomLook): void {
-    this.torches = [];
-    const T = 0.25;
-    // de atrás adelante: la esquina, y luego los tramos por x + y
-    // salas creadas: sin muro del fondo donde la casilla del borde está fuera de la sala
-    const out = new Set(c.voids ?? []), edgeOut = (side: 'x' | 'y', i: number): boolean => out.has(side === 'x' ? `${i},0` : `0,${i}`);
-    if (ready(CRYPT.corner) && !out.has('0,0')) this.pivot(c, CRYPT.corner, 0, 0);
-    const order = [...room.walls].sort((a, b) => a.i - b.i);
-    for (const wl of order) {
-      if (edgeOut(wl.side, wl.i)) continue;
-      const isX = wl.side === 'x';
-      // tramo a lo largo de x en la línea y = −T (pie en (i + 1, 0)); a lo largo de y en x = −T (pie en (0, i + 1))
-      const wx = isX ? wl.i + 1 : -T + T, wy = isX ? 0 : wl.i + 1;
-      const base = wl.kind === 'wall' ? (isX ? CRYPT.wallX : CRYPT.wallY) : (isX ? CRYPT.doorwayX : CRYPT.doorwayY);
-      if (!ready(base)) continue;
-      this.pivot(c, base, wx, wy);
-      const door = wl.kind === 'closed' ? (isX ? CRYPT.doorClosedX : CRYPT.doorClosedY) : wl.kind === 'open' ? (isX ? CRYPT.doorOpenX : CRYPT.doorOpenY) : null;
-      if (door && ready(door)) this.pivot(c, door, wx, wy);
-    }
-    // antorchas: pintadas para muros a lo largo de y; volteadas para los de x
-    for (const tc of room.torches) {
-      if (!ready(CRYPT.torch) || edgeOut(tc.side, tc.i)) continue;
-      const isX = tc.side === 'x', wx = isX ? tc.i + 1 : 1, wy = isX ? 1 : tc.i + 1;
-      const p = this.pivot(c, CRYPT.torch, wx, wy, isX);
-      this.torches.push({ x: p.x + (isX ? -TORCH_FLAME[0] : TORCH_FLAME[0]), y: p.y + TORCH_FLAME[1] + 3, side: isX ? -1 : 1, lit: false });
-    }
-  }
 
-  /** Bosque: suelo de tierra en perspectiva, borde de tierra y manchas de hierba, musgo y hojas. */
-  private drawForestFloor(c: CombatState, room: RoomLook): void {
-    const g = this.g, pit = new Set([...(c.abyss ?? []), ...(c.voids ?? [])]);
-    const [sx, sy] = this.shake, D = 30, P = (x: number, y: number): [number, number] => { const q = isoPoint(x, y, c.h); return [q.x + sx, q.y + sy]; };
-    const [lx, ly] = P(0, c.h), [bx, by] = P(c.w, c.h), [rx, ry] = P(c.w, 0);
-    const bio = this.biome!;
-    for (const [ax, ay, cx2, cy2, col] of [[lx, ly, bx, by, bio.rim[0]], [bx, by, rx, ry, bio.rim[1]]] as const) {
-      const gr = g.createLinearGradient(0, Math.min(ay, cy2), 0, Math.max(ay, cy2) + D); gr.addColorStop(0, col); gr.addColorStop(1, '#050504');
-      g.fillStyle = gr; g.beginPath(); g.moveTo(ax, ay); g.lineTo(cx2, cy2); g.lineTo(cx2, cy2 + D); g.lineTo(ax, ay + D); g.closePath(); g.fill();
-    }
-    // la textura (256 px) cubre 4×4 casillas
-    if ((!this.groundPattern || this.patternOf !== bio.ground) && bio.ground) { this.groundPattern = g.createPattern(bio.ground, 'repeat'); this.groundPattern?.setTransform(new DOMMatrix().scale((TILE * 4) / 256)); this.patternOf = bio.ground; }
-    this.ground();
-    if (this.groundPattern) g.fillStyle = this.groundPattern;
-    for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) if (!pit.has(`${x},${y}`)) g.fillRect(x * TILE - 0.5, y * TILE - 0.5, TILE + 1, TILE + 1);
-    this.screen();
-    for (const d of room.patches) {
-      const img = bio.patches[d.i % bio.patches.length];
-      if (!img || pit.has(`${Math.floor(d.x)},${Math.floor(d.y)}`)) continue;
-      const p = this.top(c, d.x, d.y), w = img.naturalWidth, h = img.naturalHeight;
-      if (d.flip) { g.save(); g.translate(Math.round(p.x + w / 2), Math.round(p.y - h / 2)); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
-      else g.drawImage(img, Math.round(p.x - w / 2), Math.round(p.y - h / 2));
-    }
-  }
 
-  /** Bosque: árboles grandes y oscuros detrás de los dos lados del fondo. */
-  private drawForestEdge(c: CombatState, room: RoomLook): void {
-    this.torches = [];
-    const g = this.g, out = new Set(c.voids ?? []);
-    const bio = this.biome!;
-    for (const tr of room.trees) {
-      const img = bio.border[tr.i % bio.border.length];
-      if (!img) continue;
-      // donde la sala no llega (forma de las salas creadas) no hace falta borde
-      const ex = Math.max(0, Math.min(c.w - 1, Math.round(tr.x))), ey = Math.max(0, Math.min(c.h - 1, Math.round(tr.y)));
-      if (out.has(`${ex},${ey}`)) continue;
-      const p = this.top(c, tr.x, tr.y), w = img.naturalWidth, h = img.naturalHeight;
-      if (tr.flip) { g.save(); g.translate(Math.round(p.x + w / 2), Math.round(p.y - h + 10)); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
-      else g.drawImage(img, Math.round(p.x - w / 2), Math.round(p.y - h + 10));
-    }
-    // niebla baja entre los troncos
-    const [ax, ay] = [this.top(c, 0, 0).x, this.top(c, 0, 0).y];
-    const gr = g.createRadialGradient(ax, ay, 40, ax, ay, 520); gr.addColorStop(0, 'rgba(10,14,12,.55)'); gr.addColorStop(1, 'rgba(10,14,12,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, this.canvas.width, this.canvas.height);
-  }
 
-  /** Bosque: obstáculo de la casilla (árbol, tocón, roca, tronco caído, helecho…), con el tronco en el centro. */
-  private drawForestObstacle(c: CombatState, x: number, y: number, seed: number): void {
-    const bio = this.biome!, zp = bio.mixProps ? ZONE_PROPS[this.session.run?.zone ?? 0] ?? [] : [];
-    const all = [...bio.props, ...zp], it = pick(all, x * 7 + seed, y * 3 + (seed >>> 4));
-    if (!it) return;
-    // los del pack de objetos se colocan como siempre
-    if (zp.includes(it) && !bio.props.includes(it)) { this.drawCryptObstacle(c, x, y, seed, it); return; }
-    const g = this.g, q = this.top(c, x + 0.5, y + 0.5), w = it.naturalWidth, h = it.naturalHeight;
-    g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(q.x, q.y + 6, Math.min(44, w * 0.32), 15, 0, 0, 6.3); g.fill();
-    // si tapa a alguien que está detrás, se ve a través
-    const behind = c.units.some((u) => u.hp > 0 && u.pos.x + u.pos.y < x + y && x + y - (u.pos.x + u.pos.y) <= 3 && Math.abs(u.pos.x - u.pos.y - (x - y)) <= 2);
-    if (behind && h > 90) g.globalAlpha = 0.5;
-    g.drawImage(it, Math.round(q.x - w / 2), Math.round(q.y + 14 - h));
-    g.globalAlpha = 1;
-  }
 
-  /** Ceniza: chispas que suben desde el suelo y brillo de las grietas. */
-  private drawEmbers(c: CombatState, now: number): void {
-    const g = this.g, n = Math.round(c.w * c.h * 0.14);
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < n; i++) {
-      const s1 = (i * 9301 + 49297) % 233280 / 233280, s2 = (i * 4421 + 1663) % 3571 / 3571, per = 3200 + (i % 7) * 400;
-      const k = ((now + i * 811) % per) / per, p = this.top(c, s1 * c.w + Math.sin(now / 900 + i) * 0.15, s2 * c.h);
-      const lift = 6 + k * 120, a = Math.sin(k * Math.PI) * 0.8, rad = 2.2 + (i % 3);
-      const gr = g.createRadialGradient(p.x, p.y - lift, 0, p.x, p.y - lift, rad * 2.5); gr.addColorStop(0, `rgba(255,170,60,${a.toFixed(2)})`); gr.addColorStop(1, 'rgba(255,80,20,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y - lift, rad * 2.5, 0, 6.3); g.fill();
-    }
-    // las grietas de lava laten
-    const room = this.room, bio = this.biome;
-    if (room && bio) for (const d of room.patches) {
-      const p = this.top(c, d.x, d.y), a = 0.1 + 0.07 * Math.sin(now / 420 + d.i);
-      const gr = g.createRadialGradient(p.x, p.y, 4, p.x, p.y, 70); gr.addColorStop(0, `rgba(255,110,30,${a.toFixed(3)})`); gr.addColorStop(1, 'rgba(255,60,10,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, 70, 0, 6.3); g.fill();
-    }
-    g.restore();
-  }
 
-  /** Bosque: luciérnagas que van y vienen sobre el tablero. */
-  private drawFireflies(c: CombatState, now: number): void {
-    const g = this.g, n = Math.round(c.w * c.h * 0.08);
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < n; i++) {
-      const s1 = (i * 9301 + 49297) % 233280 / 233280, s2 = (i * 4421 + 1663) % 3571 / 3571;
-      const fx = s1 * c.w + Math.sin(now / (2400 + i * 37) + i) * 0.6, fy = s2 * c.h + Math.cos(now / (2900 + i * 53) + i * 2) * 0.6;
-      const p = this.top(c, fx, fy), lift = 30 + 25 * Math.sin(now / 1700 + i * 1.7), a = 0.35 + 0.35 * Math.sin(now / 300 + i * 2.3);
-      if (a <= 0.05) continue;
-      const gr = g.createRadialGradient(p.x, p.y - lift, 0, p.x, p.y - lift, 9); gr.addColorStop(0, `rgba(210,255,120,${a.toFixed(2)})`); gr.addColorStop(1, 'rgba(160,255,90,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y - lift, 9, 0, 6.3); g.fill();
-    }
-    g.restore();
-  }
 
-  /** Obstáculo: un objeto de la zona (barriles, lápidas, estatuas, jaulas…), distinto en cada sala. */
-  private drawCryptObstacle(c: CombatState, x: number, y: number, seed: number, img?: HTMLImageElement): void {
-    const list = ZONE_PROPS[this.session.run?.zone ?? 0] ?? ZONE_PROPS[0]!, it = img ?? pick(list, x * 7 + seed, y * 3 + (seed >>> 4));
-    if (!it || !ready(it)) return;
-    const g = this.g, q = this.top(c, x + 0.5, y + 0.5);
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(q.x, q.y + 4, 36, 16, 0, 0, 6.3); g.fill();
-    this.pivot(c, it, x + 1, y + 1);
-    if (LIT_PROPS.has(it)) {
-      const now = performance.now(), ly = q.y - it.naturalHeight * 0.75;
-      g.save(); g.globalCompositeOperation = 'lighter';
-      const gr = g.createRadialGradient(q.x, ly, 2, q.x, ly, 110);
-      gr.addColorStop(0, `rgba(255,170,70,${(0.22 + 0.04 * Math.sin(now / 100 + x * 3)).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,130,40,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(q.x, ly, 110, 0, 6.3); g.fill(); g.restore();
-    }
-  }
 
-  /** Brasero: cuenco de hierro con llamas; se rompe con un golpe y deja una línea de fuego. */
   /** Cercado de púas del Arquitecto: cristales de runas azules. */
   private drawFence(x: number, y: number, now: number): void {
     const g = this.g, bx = x * TILE, by = y * TILE;
@@ -1951,38 +1454,21 @@ export class Board {
     }
   }
 
-  private drawBrazier(x: number, y: number, now: number): void {
-    const g = this.g, cx = (x + 0.5) * TILE, base = (y + 1) * TILE - 8;
-    const sh = g.createRadialGradient(cx, base, 1, cx, base, TILE * 0.35); sh.addColorStop(0, 'rgba(0,0,0,.55)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = sh; g.beginPath(); g.ellipse(cx, base, TILE * 0.35, 8, 0, 0, 6.3); g.fill();
-    const glow = g.createRadialGradient(cx, base - 30, 2, cx, base - 30, TILE * 0.7);
-    glow.addColorStop(0, 'rgba(255,140,40,.35)'); glow.addColorStop(1, 'rgba(255,140,40,0)');
-    g.fillStyle = glow; g.beginPath(); g.arc(cx, base - 30, TILE * 0.7, 0, 6.3); g.fill();
-    g.fillStyle = '#2a2420'; g.fillRect(cx - 3, base - 18, 6, 16); g.fillRect(cx - 12, base - 3, 24, 4);
-    g.fillStyle = '#4a4038'; g.beginPath(); g.moveTo(cx - 16, base - 24); g.lineTo(cx + 16, base - 24); g.lineTo(cx + 10, base - 14); g.lineTo(cx - 10, base - 14); g.fill();
-    g.fillStyle = '#8a7a68'; g.fillRect(cx - 16, base - 26, 32, 3);
-    for (let i = 0; i < 3; i++) {
-      const fx = cx - 9 + i * 9, fl = 12 + 5 * Math.sin(now / 80 + i * 2 + x);
-      g.fillStyle = '#ff5a1a'; g.beginPath(); g.moveTo(fx - 6, base - 25); g.quadraticCurveTo(fx, base - 25 - fl * 1.6, fx + 6, base - 25); g.fill();
-      g.fillStyle = '#ffd24a'; g.beginPath(); g.moveTo(fx - 3, base - 25); g.quadraticCurveTo(fx, base - 25 - fl, fx + 3, base - 25); g.fill();
-    }
-  }
 
   private draw(): void {
     const c = this.c;
     const g = this.g;
     if (!c) return;
     const stage = this.useStage(c);
-    const size = this.iso ? isoSize(c.w, c.h) : { w: c.w * TILE, h: c.h * TILE + PAD };
+    if (!stage) return;
+    const size = isoSize();
     if (this.canvas.width !== size.w || this.canvas.height !== size.h) {
       this.canvas.width = size.w;
       this.canvas.height = size.h;
       this.shown.clear();
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
-    // isométrico: el lienzo es transparente fuera de la sala, así el escenario se funde con el fondo de la pantalla
-    // (antes se veía un rectángulo negro alrededor de la sala)
-    if (this.iso) g.clearRect(0, 0, size.w, size.h); else { g.fillStyle = '#07050a'; g.fillRect(0, 0, this.canvas.width, PAD); }
+    g.clearRect(0, 0, size.w, size.h);
     const now = performance.now();
     this.syncVisualEpoch();
     const reduced = this.reducedMotion.matches;
@@ -2037,32 +1523,11 @@ export class Board {
     this.lastDraw = now;
     // H6: temblor de pantalla de los golpes fuertes
     this.shake = reduced ? [0, 0] : this.fx.offset(now);
-    g.imageSmoothingEnabled = !this.iso;
-    const bio = stage ? undefined : biomeOf(this.session.run?.zone);
-    this.biome = bio;
-    this.forest = !!bio;
-    const forest = !!bio;
-    this.isoFloor = this.iso && !stage && (forest || cryptReady());
+    g.imageSmoothingEnabled = false;
     // ART.MAP.POC.01: la ilustración completa es el suelo, los muros y la decoración; la cuadrícula no se dibuja
-    if (stage) drawStageBackdrop(g, stage, this.shake, size.w, size.h);
-    if (this.isoFloor) {
-      const room = this.roomFor(c);
-      if (forest) { this.drawForestFloor(c, room); this.drawForestEdge(c, room); } else { this.drawCryptFloor(c, room); this.drawCryptWalls(c, room); }
-      // silueta de la sala (suelo y muros): el tono y las luces no deben pintar el hueco transparente de alrededor
-      const mask = this.maskCanvas(size.w, size.h);
-      mask.g.clearRect(0, 0, size.w, size.h); mask.g.drawImage(this.canvas, 0, 0);
-      // tono de la zona sobre suelo y muros
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = bio ? bio.tint : ZONE_TINT[this.session.run?.zone ?? 0] ?? ZONE_TINT[0]!;
-      g.fillRect(0, 0, this.canvas.width, this.canvas.height); g.restore();
-      this.drawTorchLight(now);
-      if (bio?.fx === 'fireflies') this.drawFireflies(c, now);
-      else if (bio?.fx === 'embers') this.drawEmbers(c, now);
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask.cv, 0, 0); g.restore();
-    }
+    drawStageBackdrop(g, stage, this.shake, size.w, size.h);
     this.ground();
-    const zone = ZONES[this.session.run?.zone ?? 0] ?? ZONES[0]!;
-    this.drawFloor(c, zone, now);
-    if (this.isoFloor) { this.screen(); this.drawIsoGround(c, now); this.ground(); }
+    this.drawFloor(c, now);
     const me0 = this.session.myUnit();
     const hazards = c.catacombHazards ?? [];
     for (const p of hazards.filter((h) => h.kind === 'pit')) {
@@ -2102,7 +1567,7 @@ export class Board {
       if (orbImg) {
         // Esfera oscura: su lámina de 4 fotogramas en bucle, flotando sobre la casilla. Va en esta capa:
         // encima del suelo y de las marcas tácticas, debajo de los personajes.
-        const tile = this.iso ? ISO_W : TILE;
+        const tile = ISO_W;
         this.gridFrame(c, orbImg, ORB_RIG.cols, ORB_RIG.rows, 0, Math.floor((now + m.id * 131) / FRAME_MS) % ORB_RIG.cols, m.pos.x, m.pos.y,
           { tilePx: ART_TILE, foot: [0.5, 0.5], lift: tile * ((m.sub === 'orbit' ? 0.9 : 0.36) + 0.03 * Math.sin(now / 300 + m.id)), alpha: 0.95 });
       } else if (m.kind === 'sphere') {
@@ -2295,8 +1760,8 @@ export class Board {
       if (t.archer) {
         preloadFxAtlas('archerTrap');
         this.screen();
-        const p = this.iso ? this.top(c, x + 0.5, y + 0.5) : { x: (x + 0.5) * TILE, y: (y + 0.85) * TILE + PAD };
-        const drawn = drawFxAtlas(g, 'archerTrap', reduced ? 200 : now, p.x, p.y, this.iso ? 0.64 : 0.53);
+        const p = this.top(c, x + 0.5, y + 0.5);
+        const drawn = drawFxAtlas(g, 'archerTrap', reduced ? 200 : now, p.x, p.y, 0.64);
         this.ground();
         if (drawn) continue;
       }
@@ -2312,18 +1777,7 @@ export class Board {
       g.strokeStyle = '#d8b060'; g.lineWidth = 3; g.beginPath(); g.arc((x + 0.5) * TILE, (y + 0.6) * TILE, TILE * 0.26, 0, 6.3); g.stroke();
       g.fillStyle = '#d8b060'; for (let i = 0; i < 6; i++) { const a = i * 1.047; g.fillRect((x + 0.5) * TILE + Math.cos(a) * TILE * 0.26 - 2, (y + 0.6) * TILE + Math.sin(a) * TILE * 0.26 - 2, 4, 4); }
     }
-    if (this.isoFloor && ready(CRYPT.spikes)) {
-      // isométrico: placa de púas del pack con un brillo rojo que late
-      this.screen();
-      for (const k of c.traps ?? []) {
-        const [x, y] = k.split(',').map(Number) as [number, number], q = this.top(c, x + 0.5, y + 0.5);
-        g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,50,40,${(0.12 + 0.08 * Math.sin(now / 240 + x + y)).toFixed(3)})`;
-        g.beginPath(); g.ellipse(q.x, q.y, 54, 26, 0, 0, 6.3); g.fill(); g.restore();
-        this.pivot(c, CRYPT.spikes, x + 1, y + 1);
-      }
-      this.ground();
-    }
-    for (const k of this.isoFloor && ready(CRYPT.spikes) ? [] : c.traps ?? []) {
+    for (const k of c.traps ?? []) {
       const [x, y] = k.split(',').map(Number) as [number, number];
       // púas: placa hundida con borde rojo encendido y pinchos con brillo
       g.fillStyle = '#1a0c10'; g.fillRect(x * TILE + 5, y * TILE + 5, TILE - 10, TILE - 10);
@@ -2584,7 +2038,7 @@ export class Board {
       g.font = impactFont(20); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = '#fff';
       for (const o of labels) {
         if (!o.text) continue;
-        const q = this.iso ? this.top(c, o.x + 0.5, o.y + 0.5) : { x: (o.x + 0.5) * TILE, y: PAD + (o.y + 0.5) * TILE };
+        const q = this.top(c, o.x + 0.5, o.y + 0.5);
         g.strokeText(o.text, q.x, q.y); g.fillText(o.text, q.x, q.y);
       }
       g.textBaseline = 'alphabetic';
@@ -2597,34 +2051,24 @@ export class Board {
 
     const heroIdx = teamIdx(c);
     // 2.5D: muros y braseros se dibujan por filas junto a las unidades, para que lo de delante tape lo de detrás
-    const fences = new Set((c.marks ?? []).filter((m) => m.kind === 'fence').map((m) => `${m.pos.x},${m.pos.y}`));
-    // profundidad: en plano, por filas; en isométrico, por diagonales (x + y)
-    const depth = (p: Pos): number => (this.iso ? p.x + p.y : p.y);
-    const voids = new Set(c.voids ?? []);
-    const props: Array<{ x: number; y: number; brazier: boolean; fence: boolean; occ?: StageLayer }> = stage
-      ? stage.layers.filter((l) => l.cell).map((l) => ({ x: l.cell!.x, y: l.cell!.y, brazier: false, fence: false, occ: l })).sort((a, b) => depth(a) - depth(b))
-      : [...c.obstacles].filter((k) => !voids.has(k)).map((k) => { const [x, y] = k.split(',').map(Number) as [number, number]; return { x, y, brazier: (c.braziers ?? []).includes(k), fence: fences.has(k) }; }).sort((a, b) => depth(a) - depth(b) || a.x - b.x);
+    // profundidad: por diagonales (x + y) de la rejilla del escenario
+    const depth = (p: Pos): number => p.x + p.y;
+    // de pie junto a las unidades: las capas de oclusión del escenario y las vallas del Arquitecto (el único obstáculo que
+    // se crea durante el combate; la ilustración no lo trae dibujado)
+    const props: Array<{ x: number; y: number; occ?: StageLayer }> = [
+      ...stage.layers.filter((l) => l.cell).map((l) => ({ x: l.cell!.x, y: l.cell!.y, occ: l })),
+      ...(c.marks ?? []).filter((m) => m.kind === 'fence' && c.obstacles.includes(`${m.pos.x},${m.pos.y}`)).map((m) => ({ x: m.pos.x, y: m.pos.y })),
+    ].sort((a, b) => depth(a) - depth(b));
     let pi = 0;
     const flushProps = (row: number): void => {
       while (pi < props.length && depth(props[pi]!) <= row) {
         const p = props[pi++]!;
         flushStanding(depth(p), false);
         if (p.occ) { this.screen(); drawStageLayer(g, p.occ, this.shake, this.stageSeeThrough(c, p.occ)); continue; }
-        // en isométrico, un muro que tapa a alguien que está justo detrás se vuelve translúcido
-        g.globalAlpha = this.iso && c.units.some((u) => alive(u) && (() => { const d = p.x - u.pos.x + (p.y - u.pos.y); return d >= 1 && d <= 2 && Math.abs(p.x - p.y - (u.pos.x - u.pos.y)) <= 1; })()) ? 0.42 : 1;
-        if (this.isoFloor && p.brazier && ready(CRYPT.brazier)) {
-          // brasero del pack con su llama animada y su luz
-          this.screen();
-          const q = this.pivot(c, CRYPT.brazier, p.x + 1, p.y + 1);
-          this.drawFlame(q.x + BRAZIER_FLAME[0], q.y + BRAZIER_FLAME[1] + 6, 34, now, p.x + p.y, true);
-          g.save(); g.globalCompositeOperation = 'lighter';
-          const gr = g.createRadialGradient(q.x, q.y - 20, 4, q.x, q.y - 20, 160);
-          gr.addColorStop(0, `rgba(255,120,40,${(0.28 + 0.05 * Math.sin(now / 90 + p.x)).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,100,30,0)');
-          g.fillStyle = gr; g.beginPath(); g.arc(q.x, q.y - 20, 160, 0, 6.3); g.fill(); g.restore();
-          g.globalAlpha = 1; continue;
-        }
-        if (this.isoFloor && !p.brazier && !p.fence) { this.screen(); if (this.forest) this.drawForestObstacle(c, p.x, p.y, this.room?.seed ?? 0); else this.drawCryptObstacle(c, p.x, p.y, this.room?.seed ?? 0); g.globalAlpha = 1; continue; }
-        if (p.brazier) this.drawBrazier(p.x, p.y, now); else if (p.fence) this.drawFence(p.x, p.y, now); else this.drawWall(c, zone, p.x, p.y);
+        // una valla que tapa a alguien que está justo detrás se vuelve translúcida
+        g.globalAlpha = c.units.some((u) => alive(u) && (() => { const d = p.x - u.pos.x + (p.y - u.pos.y); return d >= 1 && d <= 2 && Math.abs(p.x - p.y - (u.pos.x - u.pos.y)) <= 1; })()) ? 0.42 : 1;
+        this.upright(p.x, p.y);
+        this.drawFence(p.x, p.y, now);
         g.globalAlpha = 1;
       }
     };
@@ -2670,8 +2114,7 @@ export class Board {
     }
     const projectRune = (p: Pos, lift: number, offset = 0): Pos => {
       const [sx, sy] = this.shake;
-      if (!this.iso) return { x: (p.x + 0.5) * TILE + sx + offset, y: (p.y + 1) * TILE + PAD + sy - lift };
-      const base = isoPoint(p.x + 0.5, p.y + 0.5, c.h);
+      const base = isoPoint(p.x + 0.5, p.y + 0.5);
       return { x: base.x + sx + offset, y: base.y + ISO_FOOT + sy - lift * ISO_UP };
     };
     const contacts = this.runeTimeline.busy ? this.runeTimeline.standingContacts(depth) : [];
@@ -2682,7 +2125,7 @@ export class Board {
         flushProps(depth(contact.at));
         flushStanding(depth(contact.at));
         this.screen();
-        this.runeTimeline.drawContact(g, contact, now, reduced, projectRune, this.iso ? 1 : 0.72);
+        this.runeTimeline.drawContact(g, contact, now, reduced, projectRune, 1);
       }
     };
     const visiblyAlive = (u: Unit): boolean => alive(u) || this.runeBars.some((p) => p.id === u.id && p.damage > 0)
@@ -2764,7 +2207,7 @@ export class Board {
           continue;
         }
         const { x, y } = projectRune(at, mark.sub === 'orbit' ? 63 : 30);
-        const scale = this.iso ? 0.72 : 0.57;
+        const scale = 0.72;
         this.screen();
         if (summon !== undefined && drawFxAtlas(g, 'orbSummon', summon, x, y, scale)) continue;
         if (drawFxAtlas(g, 'orbIdle', reduced ? 240 : now + mark.id * 131, x, y, scale)) continue;
@@ -2851,7 +2294,7 @@ export class Board {
       const look = u.team === 'hero' && u.summoner === undefined ? lookOf(u.owner) : undefined;
       const aura = auraDef(look?.aura);
       if (aura && !u.statuses.invis) drawAura(g, aura, cx, by - 2, TILE * 0.36, 8, now);
-      const sh8 = this.iso ? sheetOf(u) : undefined;
+      const sh8 = sheetOf(u);
       const gr = gridOf(u), grImg = gr ? rigImage(gr.file) : null;
       /** alto en pantalla del héroe con lámina en rejilla (0 si no tiene) */
       let gridH = 0;
@@ -2893,7 +2336,7 @@ export class Board {
         g.fillStyle = doom.turns <= 1 ? '#ff7ad8' : '#c08aff'; g.fillText(txt, mx, my + 3);
       }
       // barra encima de la cabeza: alto del personaje en pantalla pasado a la escala de lo que está de pie
-      const barY = gridH ? (this.iso ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE) : (s.y + 1) * TILE - 6 - gridH - 12)
+      const barY = gridH ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE)
         : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) * fig() + 8) / ISO_UP - TILE) : 8);
       // ART.MAP.POC.02: en un escenario las barras se dibujan al final, por encima de columnas y primer plano
       if (stage) { const idx = heroIdx.get(u.id), sx = s.x, sy = s.y; lateBars.push(() => { this.upright(sx, sy); this.bars(u, cx, barY, idx); }); }
@@ -2901,7 +2344,7 @@ export class Board {
       if (alpha !== undefined) g.globalAlpha = 1;
     }
     flushContacts(Infinity);
-    flushProps(this.iso ? c.w + c.h : c.h);
+    flushProps(c.w + c.h);
     // ART.MAP.POC.01: primer plano del escenario (pilares y pedestales delante del pavimento) y luz ambiental
     if (stage) {
       this.screen();
@@ -2965,11 +2408,11 @@ export class Board {
     this.blasts = this.blasts.filter((b) => now < b.t0 + SEED_RIG.cols * SEED_BLAST_MS);
     const seedImg = rigImage(SEED_RIG.file);
     let spritesLeft = 12 - this.ghosts.length;
-    const liveArrows = this.iso ? this.arrows.filter((a) => now >= a.t0 && now - a.t0 < a.dur).length : 0;
+    const liveArrows = this.arrows.filter((a) => now >= a.t0 && now - a.t0 < a.dur).length;
     const seedFx = Math.max(0, spritesLeft - Math.min(8, liveArrows));
     if (seedImg && seedFx > 0) for (const b of this.blasts.slice(-seedFx)) {
       spritesLeft--;
-      const tile = this.iso ? ISO_W : TILE, before = now < b.t0;
+      const tile = ISO_W, before = now < b.t0;
       const col = before ? Math.floor(now / FRAME_MS) % SEED_RIG.cols : Math.floor((now - b.t0) / SEED_BLAST_MS);
       this.gridFrame(c, seedImg, SEED_RIG.cols, SEED_RIG.rows, before ? SEED_RIG.idleRow : SEED_RIG.blastRow, col, b.x, b.y, { tilePx: ART_TILE, foot: [0.5, 0.5], lift: tile * 0.34, scale: before ? 1 : 1.35 });
     }
@@ -2977,7 +2420,7 @@ export class Board {
 
     for (const d of this.ghosts) {
       if (falls.some((fall) => fall.d === d)) continue;
-      const gs = d.sheet && this.iso ? (d.team === 'enemy' ? SHEETS[d.sheet] : HERO_SHEETS[d.sheet]) : undefined;
+      const gs = d.sheet ? (d.team === 'enemy' ? SHEETS[d.sheet] : HERO_SHEETS[d.sheet]) : undefined;
       if (gs && sheetReady(gs)) {
         // hoja de animación: cae (10 fotogramas en 1 s), se queda en el suelo y se desvanece
         const nd = gs.frames.death ?? 1, dm = animMul(d.kind, 'death', d.team === 'enemy'), t0 = (now - d.t0) / dm, fr = Math.min(nd - 1, Math.floor((t0 / 1000) * nd));
@@ -2992,7 +2435,7 @@ export class Board {
         const k = (now - d.t0) / DEATH_MS, a = gd.anims[gd.hurt ?? gd.idle]!;
         const stays = c.units.some((x) => x.id === d.id && !alive(x) && !x.used);
         this.gridFrame(c, gdImg, gd.cols, gd.rows, a.row, (a.frames ?? [0, 1, 2, 3]).at(-1)!, d.x, d.y,
-          { tilePx: gd.tilePx, foot: gd.foot, flip: this.iso && [4, 5, 6, 7].includes(d.dir ?? 0), alpha: stays ? 1 : Math.max(0, 1 - k), flash: k < 0.25, gray: k > 0.45 });
+          { tilePx: gd.tilePx, foot: gd.foot, flip: [4, 5, 6, 7].includes(d.dir ?? 0), alpha: stays ? 1 : Math.max(0, 1 - k), flash: k < 0.25, gray: k > 0.45 });
         continue;
       }
       if (isModel(d.kind)) {
@@ -3026,10 +2469,10 @@ export class Board {
         const anchor = this.rigAnchor(c, from.x, from.y);
         const scale = anchor.tile / GRID_RIGS.pistolero!.tilePx;
         const dx = to.x - from.x, dy = to.y - from.y;
-        const left = this.iso ? sheetDir(dx, dy) >= 4 : dx < 0;
+        const left = sheetDir(dx, dy) >= 4;
         // Boca del arma en la pose aimShot, respecto a los pies de la celda.
         return { x: anchor.px + (left ? -1 : 1) * 84 * scale, y: anchor.py - 145 * scale };
-      }, this.iso ? 1 : 0.72, liveOrbs);
+      }, 1, liveOrbs);
       this.ground();
     }
     if (pathsLeft > 0 && prisonBonds.length) {
@@ -3037,7 +2480,7 @@ export class Board {
       g.save();
       g.globalAlpha = 0.55;
       for (const { from, to } of prisonBonds.slice(0, Math.min(3, pathsLeft))) {
-        if (drawPrisonChain(g, projectRune(from, 10), projectRune(to, 10), reduced ? 68 : now, this.iso ? 0.85 : 0.66)) pathsLeft--;
+        if (drawPrisonChain(g, projectRune(from, 10), projectRune(to, 10), reduced ? 68 : now, 0.85)) pathsLeft--;
       }
       g.restore();
       this.ground();
@@ -3068,7 +2511,7 @@ export class Board {
       }
       g.globalAlpha = 1;
     }
-    if (this.iso && this.arrows.length) {
+    if (this.arrows.length) {
       // flechas propias: vuelan en línea recta en pantalla, giradas hacia el blanco
       this.screen();
       this.arrows = this.arrows.filter((a) => now - a.t0 < a.dur);
@@ -3083,43 +2526,29 @@ export class Board {
       }
       this.ground();
     }
-    // luz de antorchas en las esquinas y viñeta
-    if (this.iso) this.screen();
-    const W = this.iso ? size.w : c.w * TILE, H = this.iso ? size.h : c.h * TILE, fl = 0.1 + 0.03 * Math.sin(now / 130);
-    for (const [lx, ly] of (this.isoFloor || this.iso ? [] : [[0, 0], [W, 0], [0, H], [W, H]]) as Array<readonly [number, number]>) {
-      const gr = g.createRadialGradient(lx, ly, 0, lx, ly, 280);
-      gr.addColorStop(0, `rgba(${zone.light},${fl})`); gr.addColorStop(1, `rgba(${zone.light},0)`);
-      g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    }
-    // viñeta: solo sobre lo dibujado (en isométrico el contorno de la sala es transparente). En un escenario ilustrado no:
-    // la ilustración ya trae su propia luz y la viñeta la oscurecía (y costaba un relleno a pantalla completa por fotograma).
-    if (!stage) {
-      const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65);
-      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
-      g.save(); if (this.iso) g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = vg; g.fillRect(0, 0, W, H); g.restore();
-    }
+    // ART.MAP.POC.02: sin luz de esquinas ni viñeta: la ilustración trae su propia luz
+    this.screen();
     this.floats = this.floats.filter((f) => now - f.t0 < 1100);
     g.font = impactFont(16); g.textAlign = 'center';
     const floatingLabels = this.floats.filter((f) => now >= f.t0).slice(-8);
     for (const f of floatingLabels) {
       const k = (now - f.t0) / 1100;
-      if (this.iso) { this.upright(Math.floor(f.x / TILE), Math.floor(f.y / TILE)); g.font = impactFont(16); g.textAlign = 'center'; }
+      this.upright(Math.floor(f.x / TILE), Math.floor(f.y / TILE)); g.font = impactFont(16); g.textAlign = 'center';
       g.globalAlpha = 1 - k * k; g.lineWidth = 4; g.strokeStyle = '#000';
       g.strokeText(f.text, f.x, f.y - k * 30); g.fillStyle = f.color; g.fillText(f.text, f.x, f.y - k * 30);
     }
     g.globalAlpha = 1;
     if (stage && stageDiag.on) drawStageDiagnostics(g, stage, c, this.canvas, (x, y) => this.rigAnchor(c, x, y));
-    if (this.hover) { if (this.iso) this.screen(); else this.ground(); this.tooltip(c); }
+    if (this.hover) { this.screen(); this.tooltip(c); }
     // táctil: recordatorio de que el segundo toque confirma
     if (this.touch && this.session.isMyTurn() && !c.over && (this.hover || this.sel)) {
       const d = this.sel && me ? spellOf(me, this.sel) : undefined;
       const g = this.g, txt = this.hover ? (this.sel ? 'Toca otra vez la casilla para lanzar' : 'Toca otra vez la casilla para moverte') : `${d?.name ?? ''}: toca una casilla iluminada`;
       g.font = labelFont(16); g.textAlign = 'center';
-      if (this.iso) this.screen();
-      const w = g.measureText(txt).width + 24, X = this.iso ? size.w / 2 : (c.w * TILE) / 2;
-      // el aviso va abajo, salvo que tape la casilla que estás mirando
-      const Y = this.iso ? size.h - 14 : this.hover && this.hover.y >= c.h - 2 ? 26 : c.h * TILE - 14;
+      this.screen();
+      const w = g.measureText(txt).width + 24, X = size.w / 2;
+      // el aviso va abajo
+      const Y = size.h - 14;
       g.fillStyle = 'rgba(10,8,6,.85)'; g.fillRect(X - w / 2, Y - 18, w, 26);
       g.strokeStyle = '#e3b04b'; g.lineWidth = 2; g.strokeRect(X - w / 2, Y - 18, w, 26);
       g.fillStyle = '#ffe2a0'; g.fillText(txt, X, Y);
@@ -3299,12 +2728,9 @@ export class Board {
     const lines = L.map((l) => l[0]);
     g.font = readFont(14); g.textAlign = 'left';
     const w = Math.max(...lines.map((l) => g.measureText(l).width)) + 14, hh = lines.length * 18 + 8;
-    let x = Math.min(c.w * TILE - w - 4, (h.x + 1) * TILE), y = Math.max(4, Math.min(c.h * TILE - hh - 4, h.y * TILE - 10));
-    if (this.iso) {
-      // en isométrico la ventana va junto al rombo, en coordenadas de pantalla
-      const p = isoPoint(h.x + 1, h.y, c.h);
-      x = Math.max(4, Math.min(this.canvas.width - w - 4, p.x + 10)); y = Math.max(4, Math.min(this.canvas.height - hh - 4, p.y - 90));
-    }
+    // la ventana va junto al rombo, en coordenadas de la imagen
+    const p = isoPoint(h.x + 1, h.y);
+    const x = Math.max(4, Math.min(this.canvas.width - w - 4, p.x + 10)), y = Math.max(4, Math.min(this.canvas.height - hh - 4, p.y - 90));
     g.fillStyle = 'rgba(10,6,20,.93)'; g.fillRect(x, y, w, hh); g.strokeStyle = '#3b2f57'; g.lineWidth = 2; g.strokeRect(x, y, w, hh);
     L.forEach(([l, col], i) => { g.fillStyle = col; g.fillText(l, x + 7, y + 18 + i * 18); });
   }

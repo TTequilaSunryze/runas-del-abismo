@@ -1,21 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { isoCell, isoPoint, isoSize, ISO_W, ISO_H } from '../src/render/board';
+import { isoCell, isoPoint, isoSize, setStageProjection } from '../src/render/board';
+import { STAGES, stageGeometry } from '../src/game/stages';
 
-describe('vista isométrica', () => {
-  it('casilla → pantalla → casilla devuelve la misma casilla', () => {
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 14; x++) {
-      const p = isoPoint(x + 0.5, y + 0.5, 8), q = isoCell(p.x, p.y, 8);
-      expect(Math.floor(q.x)).toBe(x); expect(Math.floor(q.y)).toBe(y);
+// ART.MAP.POC.04: la única proyección es la de los escenarios ilustrados (la isométrica generada se retiró).
+describe('proyección de los escenarios', () => {
+  it('casilla → imagen → casilla devuelve la misma casilla en las cinco salas', () => {
+    for (const def of Object.values(STAGES)) {
+      const g = stageGeometry(def);
+      setStageProjection(def);
+      for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+        const p = isoPoint(x + 0.5, y + 0.5), q = isoCell(p.x, p.y);
+        expect(Math.floor(q.x), def.id).toBe(x); expect(Math.floor(q.y), def.id).toBe(y);
+      }
     }
+    setStageProjection(null);
   });
-  it('rombo 2:1 y el tablero entero cabe en el lienzo', () => {
-    expect(ISO_W).toBe(ISO_H * 2);
-    const s = isoSize(14, 8);
-    for (const [x, y] of [[0, 0], [14, 0], [0, 8], [14, 8]] as const) {
-      const p = isoPoint(x, y, 8);
-      expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x).toBeLessThanOrEqual(s.w);
-      expect(p.y).toBeGreaterThanOrEqual(0); expect(p.y).toBeLessThanOrEqual(s.h);
+  it('todas las casillas pisables caen dentro de la ilustración', () => {
+    for (const def of Object.values(STAGES)) {
+      const g = stageGeometry(def), s = (setStageProjection(def), isoSize());
+      expect([s.w, s.h]).toEqual([...def.size]);
+      for (const k of g.walk) {
+        const [x, y] = k.split(',').map(Number) as [number, number], p = isoPoint(x + 0.5, y + 0.5);
+        expect(p.x, `${def.id} ${k}`).toBeGreaterThanOrEqual(0); expect(p.x).toBeLessThanOrEqual(s.w);
+        expect(p.y, `${def.id} ${k}`).toBeGreaterThanOrEqual(0); expect(p.y).toBeLessThanOrEqual(s.h);
+      }
     }
+    setStageProjection(null);
   });
 });
 

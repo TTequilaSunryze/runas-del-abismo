@@ -1,5 +1,5 @@
 /**
- * ART.UI.08.3 — HUD gótico inmersivo del combate: componentes independientes sobre el escenario.
+ * ART.UI.09 — HUD gótico inmersivo del combate: componentes independientes sobre el escenario.
  *
  * Arriba a la izquierda: cartela con el nombre de la sala y la ronda, y bandeja de reliquias.
  * Arriba en el centro: orden de iniciativa horizontal y avisos contextuales.
@@ -129,7 +129,6 @@ export function popover(run: RunState, c: CombatState, heroIdx: Map<number, numb
       `<button type="button" class="orn-row h8-toggle ${on ? 'on' : ''}" data-act="${act}" aria-pressed="${on}"><b>${label}</b><span>${hint}</span><em>${on ? 'Sí' : 'No'}</em></button>`;
     return `<h2>Ajustes del combate</h2>
       ${row('bars', 'Barras de vida', ui.hpBars, 'Sobre cada personaje (V)')}
-      ${c.stage ? '' : row('isoview', 'Vista isométrica', !!ui.board?.iso, 'Isométrica o plana (I)')}
       ${paceOf(run).tempo ? row('autoend', 'Fin de turno automático', !!s.autoEnd, 'Al gastar PA y PM')  : ''}
       <p class="dim">El volumen está en el medallón del altavoz.</p>`;
   }

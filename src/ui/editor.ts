@@ -1,14 +1,14 @@
 // Editor de salas del creador: forma, terreno, calderos, casillas de inicio, enemigos con sus ajustes, oleadas y objetivo.
-// El tablero es el mismo del juego (con la vista isométrica), en modo edición.
+// ART.MAP.POC.04: la sala se dibuja en un plano esquemático (roomPlan.ts); al probarla o en las expediciones se juega
+// sobre un escenario ilustrado, con sus posiciones trasladadas en proporción (stageAssign.stagedRoom).
 import { AFFIXES, ENEMIES, makeEnemy } from '../content/enemies';
 import { ZONES } from '../content/zones';
-import { createCombat, type UnitSpec } from '../core/combat/engine';
-import type { CombatState, Pos } from '../core/state';
+import type { UnitSpec } from '../core/combat/engine';
+import type { Pos } from '../core/state';
 import { dropRoom, isCreatorAccount, myRooms, putRoom } from '../game/meta';
 import { allRooms, zoneOpts } from '../game/run';
 import { CELL_KINDS, ENEMY_ZONE, templateRoom, KIND_NAME, ROOM_MAX, ROOM_MIN, STAT_KEYS, ZONE_SHORT, applyMod, cleanRoom, enemiesAt, newRoom, resizeRoom, roomWarnings, startAt, type CellKind, type RoomDef, type RoomEnemy, type RoomKind, type StatMod } from '../game/salas';
-import type { Session } from '../game/session';
-import { Board } from '../render/board';
+import { RoomPlan, type PlanMark } from './roomPlan';
 import { esc, ui } from './ctx';
 import { globalRooms, globalStamp, publishRooms, unpublishRoom } from '../net/salas';
 
@@ -33,8 +33,7 @@ const ed = {
   wave: 1,
   /** enemigo seleccionado (índice en room.enemies) */
   sel: -1,
-  board: null as Board | null,
-  fake: null as { run: { combat: CombatState; zone: number; code: string; step: number } } | null,
+  plan: null as RoomPlan | null,
   msg: '',
   saveTimer: 0 as ReturnType<typeof setTimeout> | 0,
   onTest: null as ((r: RoomDef) => void) | null,
@@ -54,13 +53,6 @@ export function enemyOptions(selected: string, withAllies = true): string {
   return groups.join('');
 }
 
-/** Combate de muestra para dibujar la sala (con las casillas de inicio como zona de despliegue). */
-function preview(r: RoomDef): CombatState {
-  const of = (k: CellKind): Pos[] => Object.entries(r.cells).filter(([, v]) => v === k).map(([p]) => { const [x, y] = p.split(',').map(Number) as [number, number]; return { x, y }; });
-  const units: UnitSpec[] = r.enemies.filter((e) => (e.wave ?? 0) <= 1).map((e) => applyMod(makeEnemy(e.kind, { x: e.x, y: e.y }, 0, 1, { ...zoneOpts(r.zone, 0, 1, e.kind), affixes: e.affixes ?? [] }), e));
-  return createCombat({ seed: 1, w: r.w, h: r.h, obstacles: of('wall'), voids: of('void'), braziers: of('brazier'), abyss: of('abyss'), roots: of('root'), puddles: of('puddle'), traps: of('trap'), units, deploy: true, deployCells: r.starts }).state;
-}
-
 /** Abre el editor (con la última sala editada o una nueva). */
 export function editorScreen(opts: { onTest: (r: RoomDef) => void; onExit: () => void; open?: string }): void {
   ed.onTest = opts.onTest; ed.onExit = opts.onExit;
@@ -73,19 +65,16 @@ export function editorScreen(opts: { onTest: (r: RoomDef) => void; onExit: () =>
     <div class="edgrid"><aside id="edleft" class="cside edside"></aside>
     <div class="stage edstage"><canvas id="edcv"></canvas><div id="edhint" class="edhint dim sm"></div></div>
     <aside id="edright" class="cside edside"></aside></div>`;
-  ed.board?.destroy();
-  ed.fake = { run: { combat: preview(ed.room), zone: ed.room.zone, code: `ED${ed.room.id}`, step: 0 } };
-  const fakeSession = { get run() { return ed.fake!.run; }, myUnit: () => undefined, isMyTurn: () => false, act: () => {} } as unknown as Session;
-  ed.board = new Board(document.getElementById('edcv') as HTMLCanvasElement, fakeSession);
-  ed.board.showBars = true;
-  ed.board.pick = (p, drag) => paint(p, drag);
+  ed.plan?.destroy();
+  ed.plan = new RoomPlan(document.getElementById('edcv') as HTMLCanvasElement);
+  ed.plan.pick = (p, drag) => paint(p, drag);
   refresh();
 }
 
 export function closeEditor(): void {
   flush();
-  ed.board?.destroy();
-  ed.board = null;
+  ed.plan?.destroy();
+  ed.plan = null;
   ui.root.classList.remove('toolmode');
 }
 
@@ -102,11 +91,8 @@ function changed(full = true): void {
 
 function refresh(full = true): void {
   const r = ed.room!;
-  ed.fake!.run.combat = preview(r);
-  ed.fake!.run.zone = r.zone;
-  ed.board!.roomSeed = [...r.id].reduce((a, ch) => Math.imul(a ^ ch.charCodeAt(0), 16777619), 2166136261);
   // marcas: oleadas posteriores, seleccionado, objetivos y terreno que no se ve bien en el suelo
-  const over: Board['overlay'] = [];
+  const over: PlanMark[] = [];
   for (const [k, v] of Object.entries(r.cells)) { const col = OVER_COLOR[v]; if (col) { const [x, y] = k.split(',').map(Number) as [number, number]; over.push({ x, y, fill: col }); } }
   r.starts.forEach((p, i) => over.push({ x: p.x, y: p.y, fill: 'rgba(0,0,0,0)', text: String(i + 1) }));
   const byCell = new Map<string, RoomEnemy[]>();
@@ -118,16 +104,20 @@ function refresh(full = true): void {
     const sel = ed.sel >= 0 && list.includes(r.enemies[ed.sel]!);
     if (tags.length || sel) over.push({ x, y, fill: later.length && !list.some((e) => (e.wave ?? 0) <= 1) ? 'rgba(170,90,255,.35)' : 'rgba(0,0,0,0)', stroke: sel ? '#ffd24a' : undefined, text: tags.join(' ') || undefined });
   }
-  ed.board!.overlay = over;
+  ed.plan!.draw(r, over);
   document.getElementById('edhint')!.innerHTML = hint();
   if (!full) return;
   document.getElementById('edtop')!.innerHTML = topBar(r);
   document.getElementById('edleft')!.innerHTML = leftPanel(r);
   document.getElementById('edright')!.innerHTML = rightPanel(r);
-  (document.getElementById('edcv') as HTMLCanvasElement).style.setProperty('--ar', String(ed.board!.aspect(ed.fake!.run.combat)));
+  (document.getElementById('edcv') as HTMLCanvasElement).style.setProperty('--ar', String(ed.plan!.aspect(r)));
 }
 
-const hint = (): string => {
+/** El plano no es el tablero de combate: la sala se juega sobre un escenario ilustrado. */
+const PLAN_NOTE = '<div class="edplan-note">Plano de edición · al probarla y en las expediciones, la sala se juega sobre uno de los escenarios ilustrados (forma, muros y calderos del escenario; enemigos, oleadas, trampas, charcos y raíces se trasladan en proporción)</div>';
+
+const hint = (): string => PLAN_NOTE + hintText();
+const hintText = (): string => {
   const t = ed.tool;
   if (t === 'enemy') return `Clic: coloca <b>${esc(ENEMIES[ed.kind]?.name ?? ed.kind)}</b>${ed.wave > 1 ? ` (entra en la ronda ${ed.wave})` : ''} · clic sobre un enemigo: lo selecciona`;
   if (t === 'move') return 'Clic en la casilla a la que quieres mover el enemigo seleccionado';
@@ -143,7 +133,6 @@ function topBar(r: RoomDef): string {
     <label class="sm">Tipo <select data-edc="kind">${(Object.keys(KIND_NAME) as RoomKind[]).map((k) => `<option value="${k}" ${k === r.kind ? 'selected' : ''}>${KIND_NAME[k]}</option>`).join('')}</select></label>
     <label class="sm">Ancho <input type="number" data-edc="w" min="${ROOM_MIN.w}" max="${ROOM_MAX.w}" value="${r.w}" class="ednum"></label>
     <label class="sm">Alto <input type="number" data-edc="h" min="${ROOM_MIN.h}" max="${ROOM_MAX.h}" value="${r.h}" class="ednum"></label>
-    <button class="mini" data-ed="iso">🔷 Vista</button>
     <span class="grow"></span>${ed.msg ? `<span class="sm good">${esc(ed.msg)}</span>` : ''}
     ${isCreatorAccount() ? '<button data-act="balance">⚖️ Equilibrio</button>' : ''}<button class="pri" data-ed="test">▶ Probar sala</button><button data-ed="exit">Volver</button>`;
 }
@@ -309,7 +298,6 @@ function act(el: HTMLElement): void {
   ed.msg = '';
   switch (el.dataset.ed) {
     case 'tool': ed.tool = id as Tool; if (id !== 'move' && id !== 'enemy') ed.sel = -1; return refresh();
-    case 'iso': ed.board!.setIso(!ed.board!.iso); return refresh();
     case 'test': flush(); putRoom(r); ed.onTest?.(r); return;
     case 'exit': ed.onExit?.(); return;
     case 'open': { flush(); const x = myRooms().find((q) => q.id === id); if (x) { ed.room = x; ed.sel = -1; } return refresh(); }

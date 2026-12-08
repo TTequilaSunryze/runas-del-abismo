@@ -48,7 +48,7 @@ export function sysButtons(inCombat = ui.screen === 'combat'): string {
     const control = (act: string, icon: string, label: string, pressed?: boolean) =>
       `<button class="sq${pressed === true ? ' on' : pressed === false ? ' off' : ''}" data-act="${act}" aria-label="${label}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${tip(label)}><img class="combat-icon" src="${iconUrl(icon)}" alt=""></button>`;
     const common = `${s?.run && !s.run.arena && !initialRunePending(s.run).length ? control('map', 'hud_art_mapa', 'Mapa del acto (M)') : ''}${s?.run && !s.run.arena ? control('stats', 'hud_art_libro', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger">${warn}</button>` : control('leave', 'hud_art_salir', 'Abandonar la expedición')}`;
-    return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${control('isoview', 'hud_art_ojo', 'Vista isométrica o plana (I)', !!ui.board?.iso)}${common}`;
+    return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${common}`;
   }
   // ART.GLOBAL.02.3: medallones B02 con los iconos ornamentales B11 (mapa, ficha, abandonar).
   const control = (act: string, icon: OrnamentalIcon, label: string) => medal(`data-act="${act}" aria-label="${label}" ${tip(`<b>${label}</b>`)}`, ornamentalIcon(icon));

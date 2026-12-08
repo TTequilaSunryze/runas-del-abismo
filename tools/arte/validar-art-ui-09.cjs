@@ -1,5 +1,5 @@
-/* ART.UI.08.3 — validación del HUD por componentes sobre un escenario ilustrado (derivado de validar-art-map-poc-03.cjs).
- *   node validar-art-ui-08-3.cjs <url> <carpeta> <escenario> [grupo]
+/* ART.UI.09 — validación del HUD por componentes sobre un escenario ilustrado (derivado de validar-art-map-poc-03.cjs).
+ *   node validar-art-ui-09.cjs <url> <carpeta> <escenario> [grupo]
  * Además de lo de POC.03: ninguna casilla pisable queda bajo un componente del HUD (elementFromPoint debe ser el lienzo
  * en el centro de cada casilla), el botón «Fin de turno» pasa el turno con un clic real y el HUD sigue al héroe activo.
  *   GRABAR=0 desactiva el vídeo; RES=1920 o RES=1280 limita la pasada; CLASICO=0 omite la regresión del tablero clásico.
@@ -61,7 +61,7 @@ async function hoverCheck(page, w, h, every = 1) {
     if (n % every) continue;
     const p = await cellPoint(page, x, y);
     if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) { bad.push(`${x},${y}→fuera de la ventana`); continue; }
-    // ART.UI.08.3: el centro de cada casilla pisable debe quedar libre de componentes del HUD
+    // ART.UI.09: el centro de cada casilla pisable debe quedar libre de componentes del HUD
     const top = await page.evaluate(([px, py]) => { const e = document.elementFromPoint(px, py); return e?.id === 'cv' ? '' : `${e?.tagName}.${e?.className}`; }, [p.x, p.y]);
     if (top) { covered.push(`${x},${y}→${top}`); continue; }
     await page.mouse.move(p.x, p.y);
