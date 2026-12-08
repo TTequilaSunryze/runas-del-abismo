@@ -29,8 +29,16 @@ Ningún archivo de `main` posterior a la base común entra en conflicto.
 
 ## 4. Publicación
 
-Se completa en el commit de documentación posterior a la publicación. Ver §5.
+1. Commit de la fase en la rama: `d346928`, enviado a `origin/feature/art-map-poc-01`.
+2. Merge sin avance rápido en `main`. Después, `npm run build` limpio.
+3. `git push origin main` (`5d0164f..ad2d279`), sin force push.
 
 ## 5. Commit final y despliegue
 
-(pendiente: se rellena tras publicar)
+- **Commit publicado en `main`: `ad2d279`** («Integra ART.MAP.POC.04 en main: escenarios ilustrados y HUD ART.UI.09»).
+- **Despliegue de GitHub Pages:** ejecución `47976010479` del flujo «Compilación y despliegue a GitHub Pages». *Build* y
+  *deploy* correctos (`success`).
+- **Comprobación de la web publicada: no realizada.** El proxy de este entorno no deja acceder a
+  `https://ttequilasunryze.github.io/runas-del-abismo/` (respuesta 403 del túnel). El despliegue se confirma por el
+  resultado de la ejecución, no por una visita a la web. Conviene abrirla y jugar un combate para confirmarlo.
+- Este documento se añadió después, en un commit con `[skip ci]`, que no vuelve a desplegar.
