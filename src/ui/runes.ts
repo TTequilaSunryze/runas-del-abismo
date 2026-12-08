@@ -97,12 +97,12 @@ export function runeOfferRow(run: RunState, modal = false): string {
     const r = RUNES[id]!;
     const after = activeSynergies([...eq, id]).filter((s) => !activeSynergies(eq).some((x) => x.id === s.id));
     const actions = full
-      ? `<div class="sm dim">Espacios llenos: sustituye una</div><div class="affrow">${eq.map((e, slot) => `<button class="mini" data-act="rune" data-op="take" data-id="${i}" data-slot="${slot}" ${tip(`Sustituir <b>${esc(RUNES[e]!.name)}</b> (va a la reserva si cabe)`)}>⟲ ${esc(RUNES[e]!.name)}</button>`).join('')}</div><button class="mini" data-act="rune" data-op="take" data-id="${i}" data-bag="1" ${(h.runeBag?.length ?? 0) >= RUNE_RESERVE ? 'disabled' : ''}>A la reserva (${h.runeBag?.length ?? 0}/${RUNE_RESERVE})</button>`
-      : `<button class="pri" data-act="rune" data-op="take" data-id="${i}">Equipar</button>`;
+      ? `<div class="sm dim">Espacios llenos: sustituye una</div><div class="affrow">${eq.map((e, slot) => `<button class="orn-btn orn-sm mini" data-act="rune" data-op="take" data-id="${i}" data-slot="${slot}" ${tip(`Sustituir <b>${esc(RUNES[e]!.name)}</b> (va a la reserva si cabe)`)}>⟲ ${esc(RUNES[e]!.name)}</button>`).join('')}</div><button class="orn-btn orn-sm mini" data-act="rune" data-op="take" data-id="${i}" data-bag="1" ${(h.runeBag?.length ?? 0) >= RUNE_RESERVE ? 'disabled' : ''}>A la reserva (${h.runeBag?.length ?? 0}/${RUNE_RESERVE})</button>`
+      : `<button class="orn-btn pri" data-act="rune" data-op="take" data-id="${i}">Equipar</button>`;
     return `<div class="lootcard runecard rr${r.rarity}" style="--fam:${FAMILY_COLOR[r.family]}">${runeSheet(r, h)}${after.length ? after.map((sy) => `<div class="synnew" ${tip(synTip(sy, [...eq, id]))}><b>🔗 Al equiparla activas la sinergia ${esc(sy.name)}</b><div class="sm">${esc(sy.text)}</div></div>`).join('') : ''}${actions}</div>`;
   };
   const more = (h.runeOffers?.length ?? 1) - 1;
-  const body = `<div class="panel loot boon runeoffer ${modal ? 'wide' : ''}"><div class="row"><h3>✧ ${esc(SOURCE_NAME[o.src])}${o.src === 'start' ? ': elige la runa con la que empiezas' : ': elige una'}</h3><span class="grow"></span>${more ? `<span class="pill sm">+${more} pendiente${more > 1 ? 's' : ''}</span>` : ''}${o.src === 'start' ? '' : '<button class="mini" data-act="rune" data-op="skip">Renunciar</button>'}</div>
+  const body = `<div class="panel loot boon runeoffer ${modal ? 'wide' : ''}"><div class="row"><h3>✧ ${esc(SOURCE_NAME[o.src])}${o.src === 'start' ? ': elige la runa con la que empiezas' : ': elige una'}</h3><span class="grow"></span>${more ? `<span class="pill sm">+${more} pendiente${more > 1 ? 's' : ''}</span>` : ''}${o.src === 'start' ? '' : '<button class="orn-btn orn-sm mini" data-act="rune" data-op="skip">Renunciar</button>'}</div>
   <div class="dim sm">Las runas valen para cualquier clase y modifican todas tus habilidades compatibles. Tienes ${RUNE_SLOTS} espacios; se pierden al terminar la expedición, pero el Grimorio rúnico recuerda lo descubierto.</div>
   <div class="cards c${Math.min(3, o.runes.length)}">${o.runes.map(card).join('')}</div></div>`;
   // fuera del combate se muestra encima de todo: es una decisión que no se puede pasar por alto
@@ -126,7 +126,7 @@ export function runesTab(h: HeroSave, canManage: boolean): string {
     const changed = on.length > 0;
     return `<div class="srow rspell ${res.mutated ? 'mut' : changed ? 'mod' : ''}" ${tip(`${spellTip(d)}${changed ? `<div class="sm dim">Original: ${esc(spellSummary(base))}</div><div class="sm good">Con runas: ${esc(spellSummary(d))}</div><ul class="sm">${on.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.text)}</li>`).join('')}</ul>` : ''}`)}>${spellIcon(d)}<span class="grow">${esc(d.name)}${res.mutated ? ' <span class="badge mut">MUTADA</span>' : changed ? ` <span class="badge">✧ ${on.length}</span>` : ''}</span><span class="dim sm">${d.ap} PA</span></div>`;
   });
-  const act = (label: string, attrs: string, pri = false): string => `<button class="mini ${pri ? 'pri' : ''}" ${attrs} ${canManage ? '' : 'disabled'}>${label}</button>`;
+  const act = (label: string, attrs: string, pri = false): string => `<button class="orn-btn orn-sm mini ${pri ? 'pri' : ''}" ${attrs} ${canManage ? '' : 'disabled'}>${label}</button>`;
   let detail = '<div class="dim sm hint">Selecciona una runa para ver qué cambia en tus habilidades. Las runas no se pueden cambiar en combate.</div>';
   if (selId) {
     const r = RUNES[selId]!;
@@ -163,7 +163,7 @@ export function runeArchivePanel(header: string): string {
   // lo no descubierto no revela su familia, rareza ni tipo: con un filtro activo, solo salen las descubiertas
   const pass = (r: RuneDef): boolean => (!(f.fam || f.rar || f.kind) || (rows.get(r.id)?.lv ?? 0) > 0) && (!f.fam || r.family === f.fam) && (!f.rar || r.rarity === Number(f.rar)) && (!f.kind || r.kind === f.kind)
     && (ui.arcFilter === 'all' || (ui.arcFilter === 'found') === ((rows.get(r.id)?.lv ?? 0) > 0));
-  const btn = (k: 'fam' | 'rar' | 'kind', v: string, label: string): string => `<button class="mini ${f[k] === v ? 'on' : ''}" data-act="runef" data-id="${k}:${v}">${label}</button>`;
+  const btn = (k: 'fam' | 'rar' | 'kind', v: string, label: string): string => `<button class="orn-btn orn-sm mini ${f[k] === v ? 'on' : ''}" data-act="runef" data-id="${k}:${v}">${label}</button>`;
   const filters = `<div class="row sm wrap">${btn('fam', '', 'Todas')}${FAMILIES.map((x) => btn('fam', x, `${FAMILY_ICON[x]} ${FAMILY_NAME[x]}`)).join('')}</div>
   <div class="row sm wrap">${btn('rar', '', 'Toda rareza')}${([1, 2, 3, 4, 5] as const).map((x) => btn('rar', String(x), RARITY_NAME[x])).join('')}</div>
   <div class="row sm wrap">${btn('kind', '', 'Todo efecto')}${KINDS.map((x) => btn('kind', x, KIND_NAME[x])).join('')}</div>`;
@@ -177,7 +177,7 @@ export function runeArchivePanel(header: string): string {
     return `<div class="syn ${on ? 'on' : 'off'}">${s.families.map((x) => FAMILY_ICON[x]).join('')} <b>${on ? esc(s.name) : '???'}</b><div class="sm ${on ? '' : 'dim'}">${on ? esc(s.text) : `Activa ${s.families.map((x) => FAMILY_NAME[x]).join(' + ')} a la vez para descubrirla.`}</div></div>`;
   });
   const cr = completion('runes'), cs = completion('synergies');
-  const stFilters = ([['all', 'Todo'], ['found', 'Descubierto'], ['missing', 'Sin descubrir']] as const).map(([k, n]) => `<button class="mini ${ui.arcFilter === k ? 'on' : ''}" data-act="arcfilter" data-id="${k}">${n}</button>`).join('');
+  const stFilters = ([['all', 'Todo'], ['found', 'Descubierto'], ['missing', 'Sin descubrir']] as const).map(([k, n]) => `<button class="orn-btn orn-sm mini ${ui.arcFilter === k ? 'on' : ''}" data-act="arcfilter" data-id="${k}">${n}</button>`).join('');
   return `${header}<div class="row sm"><span class="dim">Runas: ${cr.found}/${cr.total} · Sinergias: ${cs.found}/${cs.total}</span><span class="grow"></span>${stFilters}</div>${filters}
   <div class="cards c3">${cards.join('') || '<div class="dim sm">Nada con este filtro.</div>'}</div>
   <div class="lbl">Sinergias de familia</div><div class="cards c3">${syns.join('')}</div>

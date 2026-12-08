@@ -13,6 +13,7 @@ import { gi, statusGi } from './gameicons';
 import { spellIcon, spellTip } from './icons';
 import { combatRuneDetails, combatRuneSlots } from './runes2';
 import { relicGrid } from './relicView';
+import { hpBar } from './panels';
 
 /** Rasgos de los enemigos, en palabras (los ids son los del motor). */
 export const TRAIT_TEXT: Record<string, string> = {
@@ -97,8 +98,6 @@ export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
   const notes = abyssUnitNotes(c, u);
   const run = ui.session?.run;
   const alive = u.hp > 0;
-  const tot = Math.max(u.maxHp, u.hp + u.shield);
-  const pct = Math.max(0, Math.min(100, (u.hp / tot) * 100)), spct = (u.shield / tot) * 100;
   const kind = u.ai === 'boss' || u.rank === 'boss' ? '👑 Jefe' : u.rank === 'elite' ? '☠ Élite' : u.team === 'hero' ? (u.summoner !== undefined ? 'Invocación aliada' : u.owner === ui.myId ? 'Tú' : 'Aliado') : u.summoner !== undefined ? 'Invocación enemiga' : 'Enemigo';
   const sts = Object.entries(u.statuses).filter(([kind, v]) => kind !== 'hobble' && v) as Array<[StatusKind, { turns: number; stacks: number }]>;
   const spells = u.spells.filter((sp) => sp.charges === undefined && !sp.temp).map((sp) => spellOf(u, sp.id)).filter((d): d is NonNullable<typeof d> => !!d);
@@ -109,8 +108,8 @@ export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
   if (u.magazine !== undefined) res.push(`Cargador ${u.magazine}`);
   const hero = u.team === 'hero' && u.summoner === undefined ? run?.heroes.find((h) => h.owner === u.owner) : undefined;
   const runes = hero?.runes ?? [];
-  return `<div class="uhead"><img class="uport ${u.team}" src="${unitThumb(u, heroIdx)}" alt=""><div class="grow"><b class="uname ${u.team === 'hero' ? 'lh' : 'le'}">${esc(u.name)}</b><div class="dim sm">${kind}${alive ? '' : ' · <span class="bad">caído</span>'}</div></div><button class="sq" data-act="uinspect" data-id="" ${tip('Cerrar')}>✕</button></div>
-  <div class="ubar"><i style="width:${pct}%"></i>${u.shield ? `<s style="left:${pct}%;width:${spct}%"></s>` : ''}<b>${u.hp}/${u.maxHp}${u.shield ? ` · ${gi('hud_art_escudo')} ${u.shield}` : ''}</b></div>
+  return `<div class="uhead"><img class="uport ${u.team}" src="${unitThumb(u, heroIdx)}" alt=""><div class="grow"><b class="uname ${u.team === 'hero' ? 'lh' : 'le'}">${esc(u.name)}</b><div class="dim sm">${kind}${alive ? '' : ' · <span class="bad">caído</span>'}</div></div><button type="button" class="orn-btn orn-sm" data-act="uinspect" data-id="" aria-label="Cerrar la ficha">Cerrar</button></div>
+  <div class="ubar-orn">${hpBar(Math.max(0, u.hp), u.maxHp, u.shield)}</div>
   <div class="ustats sm"><span class="lap" ${tip('Puntos de acción')}>${gi('hud_art_pa')} ${u.ap} PA</span><span class="lmp" ${tip('Puntos de movimiento')}>${gi('hud_art_pm')} ${u.mp} PM</span><span ${tip('Armadura: resta daño a cada golpe')}>${gi('hud_art_escudo')} ${Math.max(0, Math.floor(u.armor) - (u.statuses.exposed?.stacks ?? 0))} armadura</span><span ${tip('Iniciativa: orden en la ronda')}>${gi('hud_art_reloj')} ${u.initiative} iniciativa</span></div>
   ${res.length ? `<div class="sm">${res.join(' · ')}</div>` : ''}
   <div class="lbl">Estados <span class="dim">${sts.length}</span></div>

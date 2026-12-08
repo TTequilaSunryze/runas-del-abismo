@@ -73,7 +73,8 @@ export function mountRelicBar(run:RunState):void {
   const parent=ui.root.querySelector('.rs-header')??ui.root.querySelector('.narrative-hud')??ui.root.querySelector('.combat-notices')??ui.root.querySelector(':scope > .bar');if(!parent){setRowHeight(0);return;}
   const location=ui.root.querySelector<HTMLElement>(':scope > .bar .zone, .combat-location');if(location)location.title=location.textContent?.trim()??'';
   const wrapper=document.createElement('div');wrapper.className='relic-bar';wrapper.setAttribute('aria-label','Reliquias personales');
-  wrapper.innerHTML=`<button type="button" class="relic-arrow" aria-label="Reliquias anteriores" hidden>‹</button><div class="relic-strip">${icons(h,run,currentUnit(run,h))}</div><button type="button" class="relic-arrow" aria-label="Más reliquias" hidden>›</button>`;
+  // ART.UI.09.1: en el combate, la misma fila con la rareza, los contadores y el estado de activación (relicTray)
+  wrapper.innerHTML=`<button type="button" class="relic-arrow" aria-label="Reliquias anteriores" hidden>‹</button><div class="relic-strip">${run.phase==='combat'?relicTray(run):icons(h,run,currentUnit(run,h))}</div><button type="button" class="relic-arrow" aria-label="Más reliquias" hidden>›</button>`;
   const row=parent.parentElement===ui.root&&parent.classList.contains('bar');
   if(parent.classList.contains('combat-notices')){
     const messages=document.createElement('div');messages.className='relic-notices-copy';messages.tabIndex=0;messages.setAttribute('aria-label','Avisos del combate; desplázate para leer el texto completo');messages.append(...parent.childNodes);parent.append(messages,wrapper);

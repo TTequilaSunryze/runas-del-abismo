@@ -82,7 +82,7 @@ function panorama(): string {
     <style>${hover}{opacity:1;transform:translate(var(--tx,-50%),-4px)}${hoverLit}{opacity:1}</style>
     ${hud('El Asentamiento', `${esc(CLASSES[ui.me.cls].name)} · ${s.t.kind === 'local' ? 'un jugador' : `sala ${esc(s.code)}`}${ui.daily ? ' · reto del día' : ui.asc ? ` · ascensión ${ui.asc}` : ''}`, 'herochange', 'Cambiar de héroe')}
     <div class="sgate"><span class="dim sm shint">Pasa el ratón por los edificios · haz clic para entrar · para descender, ve a la Puerta</span></div>
-    <nav class="slist">${SPOTS.filter((p) => !p.locked && p.act !== 'gate').map((p) => `<button class="mini" data-act="${p.act}" data-id="${p.arg}">${esc(p.name)}</button>`).join('')}</nav>`;
+    <nav class="slist">${SPOTS.filter((p) => !p.locked && p.act !== 'gate').map((p) => `<button class="orn-btn orn-sm mini" data-act="${p.act}" data-id="${p.arg}">${esc(p.name)}</button>`).join('')}</nav>`;
 }
 
 /** Habitante dentro de un lugar: caja en % de la imagen y tiras de 4 fotogramas (reposo y saludo). */
@@ -155,7 +155,7 @@ function placeView(id: Place): string {
     ${hud(p.title, p.parent ? PLACES[p.parent].title.toUpperCase() : 'EL ASENTAMIENTO', 'placeexit', p.parent ? `Volver a ${PLACES[p.parent].title}` : 'Volver al Asentamiento')}
     ${id === 'puerta' ? (warmIntro(), '') : ''}
     ${id === 'puerta' ? (ui.session!.t.kind === 'online'
-      ? `<div class="sgate front-art room-gate"><button class="pri sgate-btn" data-act="${g.act}" ${g.disabled ? 'disabled' : ''} ${g.act === 'lready' ? `aria-pressed="${ui.lobbyReady}"` : ''}>${esc(g.label)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</button></div>`
+      ? `<div class="sgate front-art room-gate"><button class="orn-btn pri sgate-btn" data-act="${g.act}" ${g.disabled ? 'disabled' : ''} ${g.act === 'lready' ? `aria-pressed="${ui.lobbyReady}"` : ''}>${esc(g.label)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</button></div>`
       : '<div class="sgate"><span class="dim sm shint">Para descender al Abismo, haz clic en el portón</span></div>') : ''}`;
 }
 
@@ -261,7 +261,7 @@ function sheet(d: Dossier): string {
     ${d.known ? `<div class="dsec"><h4>Examinar</h4><dl>${d.examine.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>` : '<div class="dsec dim">Todavía no hay ninguna pista sobre esto. Sigue explorando el Abismo.</div>'}
     ${evid}
     ${isDone ? `<div class="dsec dfind"><h4>Hallazgo</h4><p>${esc(d.finding)}</p><p class="dnote">«${esc(d.note)}» <span>— Romi</span></p></div>`
-      : `<button class="pri dinv" data-act="investigate" data-id="${d.id}" ${ok ? '' : `disabled ${tip('Reúne todas las evidencias para investigar')}`}>🔍 Investigar</button>`}
+      : `<button class="orn-btn pri dinv" data-act="investigate" data-id="${d.id}" ${ok ? '' : `disabled ${tip('Reúne todas las evidencias para investigar')}`}>🔍 Investigar</button>`}
   </div>`;
 }
 

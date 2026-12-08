@@ -1,234 +1,342 @@
 /* =========================================================================================================
-   ART.UI.09 · HUD gótico inmersivo del combate
-   Componentes independientes sobre el escenario, sin grandes paneles. Todas las medidas salen de --u (1 px a
-   1920 × 1080; 0,667 px a 1280 × 720), así la composición es la misma en cualquier resolución 16:9.
-   Recursos: marco C05 (marco-inventario), botones C01/C02, medallones B02 con iconos B07/B11, anillo del retrato
-   (medallon-hechizo), marcos de reliquia por rareza, ranuras pixel «cuadrado» de los hechizos y la barra de vida
-   existente (.hud-health), que no se rediseña. Sin filtros sobre superficies grandes: sólo sombras de texto y de
-   iconos pequeños.
+   ART.UI.09 / ART.UI.09.1 · HUD del combate con la identidad de la selección de ruta
+   - Arriba: la banda superior global B01 (la misma del mapa: oro, Escofinas, barra de vida B04 del héroe local y
+     medallones B02), la cartela del mapa (placa de «Las Catacumbas Olvidadas») y la fila de reliquias compartida.
+   - Centro superior: iniciativa con los retratos originales en marcos de retrato y avisos en cartelas B08.
+   - Abajo: retrato circular (medallón HD), hechizos en medallones HD con el coste dentro, PA, PM y escudo en
+     medallones B02, recurso de clase en el marco C05 con tipografía Lora y el «Fin de turno» C01.
+   Todas las medidas salen de --u (1 px a 1920 × 1080; 0,667 px a 1280 × 720). Sin filtros sobre superficies grandes.
    ========================================================================================================= */
 #app.combatmode.hud8 {
   --u: calc(min(100vh, 56.25vw) / 1080);
   --h8-gap: calc(14 * var(--u));
+  --h8-top: calc(var(--band-h) + 8px);
   --h8-bot: calc(150 * var(--u));
-  --h8-slot: max(30px, calc(64 * var(--u)));
-  --h8-relic: max(30px, calc(40 * var(--u)));
-  --h8-medal: max(32px, calc(50 * var(--u)));
+  --h8-slot: max(46px, calc(80 * var(--u)));
+  --h8-cart: max(330px, calc(400 * var(--u)));
   --h8-frame: url('/ui/ornamental-global/c/marco-inventario.webp') 70 77 fill / calc(70px * var(--h8-fs)) calc(77px * var(--h8-fs)) stretch;
   --h8-fs: .3;
   --h8-ink: #f3e6cc;
   --h8-gold: #e9c27a;
   --hud-rail: 0px;
   --hud-left: 0px;
+  /* ART.UI.09.1: el combate es una superficie ornamental migrada: Lora en títulos, nombres y descripciones */
+  --head: var(--font-story);
+  --font-title: var(--font-story);
+  --orn-frame-s: .3;
 }
-@media (max-height: 800px) { #app.combatmode.hud8 { --h8-fs: .22; } }
+@media (max-height: 800px) { #app.combatmode.hud8 { --h8-fs: .22; --orn-frame-s: .22; } }
+
+/* ---- banda superior global (B01) sobre el escenario ---- */
+#app.combatmode.hud8 > .bar.orn-band { position: fixed; top: 0; left: 0; right: 0; z-index: 9; }
+#app.combatmode.hud8 > .bar.orn-band .orn-life { min-width: 0; }
+#app.combatmode.hud8 > .bar.orn-band .orn-system { gap: calc(6 * var(--u)); }
+#app.combatmode.hud8 > .bar.orn-band .orn-medal .orn-icon.pixel { width: calc(var(--m) * .5); height: calc(var(--m) * .5); }
+#app.combatmode.hud8 > .bar.orn-band .orn-armed { font: 500 14px/1.1 var(--font-story); white-space: nowrap; }
 
 /* ---- contenedor: no recibe el ratón; cada componente sí ---- */
-#app.combatmode.hud8 .h8 { position: fixed; inset: 0; z-index: 4; pointer-events: none; font-family: var(--font-read); color: var(--h8-ink); }
+#app.combatmode.hud8 .h8 { position: fixed; inset: 0; z-index: 4; pointer-events: none; font-family: var(--font-story); color: var(--h8-ink); }
 #app.combatmode.hud8 .h8 > *, #app.combatmode.hud8 .h8-bottom > *, #app.combatmode.hud8 #hud > * { pointer-events: auto; }
-#app.combatmode.hud8 .h8 :is(.h8-tc, .h8-bottom, #hud) { pointer-events: none; }
-#app.combatmode.hud8 .h8-tc > * { pointer-events: auto; }
+#app.combatmode.hud8 .h8 :is(.h8-tc, .h8-bottom, #hud, .h8-tl) { pointer-events: none; }
+#app.combatmode.hud8 :is(.h8-tc, .h8-tl) > * { pointer-events: auto; }
 #app.combatmode.hud8 .crail, #app.combatmode.hud8 .cside { display: none; }
 #app.combatmode.hud8 .cgrid .stage { inset: 0; }
 
-/* ---- arriba a la izquierda: cartela (≈30 % menor que la referencia) y reliquias ---- */
-#app.combatmode.hud8 .h8-tl { position: absolute; top: var(--h8-gap); left: var(--h8-gap); width: calc(300 * var(--u)); display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
-#app.combatmode.hud8 .h8-plaque { border: 0 solid transparent; border-image: var(--h8-frame); padding: calc(13 * var(--u)) calc(22 * var(--u)) calc(12 * var(--u)); text-align: center; }
-#app.combatmode.hud8 .h8-plaque-in { display: grid; gap: calc(2 * var(--u)); cursor: default; }
-#app.combatmode.hud8 .h8-plaque strong { font: 600 max(15px, calc(24 * var(--u)))/1.1 var(--font-story, Lora, Georgia, serif); color: #f6e7c6; letter-spacing: .03em; text-transform: uppercase; text-shadow: 0 1px 0 #000, 0 0 8px #000; overflow-wrap: anywhere; }
-#app.combatmode.hud8 .h8-plaque span { font: 500 max(12px, calc(16 * var(--u)))/1.2 var(--font-story, Lora, Georgia, serif); color: #d9c7a6; letter-spacing: .08em; text-transform: uppercase; }
-#app.combatmode.hud8 .h8-plaque em { font-style: normal; color: var(--h8-gold); }
-#app.combatmode.hud8 .h8-plaque em.boss { color: #ff9a8a; }
-#app.combatmode.hud8 .h8-relics { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); max-height: calc(3 * var(--h8-relic) + 12 * var(--u)); overflow: hidden auto; scrollbar-width: thin; padding: 1px; }
-#app.combatmode.hud8 .h8-relics:empty { display: none; }
-#app.combatmode.hud8 .h8-relics .relic-icon { width: var(--h8-relic); height: var(--h8-relic); min-width: var(--h8-relic); padding: 2px; background: rgba(23, 18, 28, .88); }
-#app.combatmode.hud8 .h8-relics .relic-icon img { width: calc(100% - 4px); height: calc(100% - 4px); }
-#app.combatmode.hud8 .h8-relic.is-ready::after { content: ''; position: absolute; inset: -2px; box-shadow: 0 0 0 1px #ffd98a, 0 0 6px #ffb74288; pointer-events: none; }
-#app.combatmode.hud8 .h8-relic.is-used img { opacity: .45; }
-#app.combatmode.hud8 .h8-relic-used { position: absolute; right: 1px; top: 1px; width: 9px; height: 9px; background: #3a3440; border: 1px solid #8b7a5c; transform: rotate(45deg); }
-#app.combatmode.hud8 .h8-relic-count { position: absolute; right: -3px; bottom: -3px; min-width: 14px; padding: 0 2px; font: 700 11px/14px var(--font-read); color: #fff3d6; background: #2a2030; box-shadow: inset 0 0 0 1px #b48a4e; text-align: center; }
-#app.combatmode.hud8 .h8-labwrap { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-#app.combatmode.hud8 .h8-lab { position: relative; width: min(420px, 34vw); max-height: calc(100vh - 330 * var(--u) - var(--h8-bot)); overflow: auto; padding: 14px 16px; border: 0 solid transparent; border-image: var(--h8-frame); background: none; font-size: 13px; }
+/* ---- arriba a la izquierda: la cartela del mapa, compacta ---- */
+#app.combatmode.hud8 .h8-tl { position: absolute; top: var(--h8-top); left: var(--h8-gap); width: var(--h8-cart); display: flex; flex-direction: column; gap: 6px; }
+#app.combatmode.hud8 .h8-plaque { width: var(--h8-cart); }
+#app.combatmode.hud8 .h8-cartela.map-zone-cartela { width: var(--h8-cart); cursor: default; }
+#app.combatmode.hud8 .h8-cartela.map-zone-cartela h2 {
+  width: var(--h8-cart); display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0 17% 2px;
+  font: 500 max(14px, calc(20 * var(--u)))/1.05 var(--font-story); white-space: normal;
+}
+#app.combatmode.hud8 .h8-cartela-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app.combatmode.hud8 .h8-cartela-round { display: block; font: 500 max(10px, calc(13 * var(--u)))/1.1 var(--font-story); color: #e8c886; letter-spacing: .08em; text-transform: uppercase; }
+#app.combatmode.hud8 .h8-cartela-round em { font-style: normal; color: #f3dfb4; }
+#app.combatmode.hud8 .h8-cartela-round em.boss { color: #ff9a8a; }
+#app.combatmode.hud8 .h8-labwrap { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin-top: calc(var(--relic-row-h, 0px) + 2px); }
+#app.combatmode.hud8 .h8-lab { position: relative; width: min(420px, 34vw); max-height: calc(100vh - 360 * var(--u) - var(--h8-bot)); overflow: auto; padding: 14px 16px; border: 0 solid transparent; border-image: var(--h8-frame); background: none; font-size: 13px; }
 
-/* ---- arriba en el centro: iniciativa horizontal y avisos ---- */
-#app.combatmode.hud8 .h8-tc { position: absolute; top: var(--h8-gap); left: 50%; transform: translateX(-50%); width: min(calc(880 * var(--u)), calc(100vw - 2 * 330 * var(--u))); display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u)); }
+/* ---- reliquias: la fila compartida del mapa, bajo la cartela; en combate, con rareza, contador y estado ---- */
+#app.combatmode.hud8 > .relic-bar.relic-row {
+  position: fixed; z-index: 5; top: calc(var(--h8-top) + var(--h8-cart) * 240 / 1024 + 4px); left: var(--h8-gap); right: auto;
+  width: min(36vw, calc(640 * var(--u))); height: auto; max-height: calc(3 * (var(--relic-cell) + 6px)); padding: 0; align-items: flex-start;
+}
+#app.combatmode.hud8 > .relic-row .relic-strip { flex-wrap: wrap; gap: 6px; max-height: calc(3 * (var(--relic-cell) + 6px)); overflow: hidden auto; scrollbar-width: none; }
+#app.combatmode.hud8 > .relic-row .relic-strip::-webkit-scrollbar { display: none; }
+#app.combatmode.hud8 > .relic-row .relic-arrow { display: none; }
+#app.combatmode.hud8 > .relic-row .relic-icon { --rc: url('/ui/rewards-ornamental/circulo-comun.png'); background: var(--rc) center / 100% 100% no-repeat; }
+#app.combatmode.hud8 > .relic-row .relic-icon.rare { --rc: url('/ui/rewards-ornamental/circulo-raro.png'); }
+#app.combatmode.hud8 > .relic-row .relic-icon.legendary { --rc: url('/ui/rewards-ornamental/circulo-legendario.png'); }
+#app.combatmode.hud8 > .relic-row .relic-icon img { width: 74%; height: 74%; margin: 13%; }
+#app.combatmode.hud8 > .relic-row .h8-relic.is-ready::after { content: ''; position: absolute; inset: 4%; border-radius: 50%; box-shadow: 0 0 0 1px #ffd98a, 0 0 8px #ffb742aa; pointer-events: none; }
+#app.combatmode.hud8 > .relic-row .h8-relic.is-used img { opacity: .42; filter: grayscale(.6) drop-shadow(0 1px 1px rgba(0, 0, 0, .85)); }
+#app.combatmode.hud8 > .relic-row .h8-relic-used { position: absolute; right: 8%; top: 8%; width: 8px; height: 8px; background: #3a3440; box-shadow: 0 0 0 1px #8b7a5c; transform: rotate(45deg); }
+#app.combatmode.hud8 > .relic-row .h8-relic-count {
+  position: absolute; right: -2px; bottom: -2px; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; display: grid; place-items: center;
+  font: 600 12px/1 var(--font-story); color: #fff3d6; text-shadow: 0 1px 0 #000;
+  background: url('/ui/ornamental-global/medallon-normal.png') center / 100% 100% no-repeat; border-radius: 50%;
+}
+
+/* ---- arriba en el centro: iniciativa con marcos de retrato y avisos en cartelas ---- */
+#app.combatmode.hud8 .h8-tc { position: absolute; top: var(--h8-top); left: 50%; transform: translateX(-50%); width: min(calc(900 * var(--u)), calc(100vw - 2 * (var(--h8-cart) + 3 * var(--h8-gap)))); display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u)); }
 #app.combatmode.hud8 #init.h8-init {
-  display: flex; flex-direction: row; align-items: center; justify-content: safe center; gap: calc(6 * var(--u));
-  max-width: 100%; max-height: none; margin: 0; padding: calc(8 * var(--u)) calc(14 * var(--u)); border: 0; border-left: 0;
-  overflow: auto hidden; scrollbar-width: none; background: linear-gradient(rgba(12, 9, 15, .72), rgba(12, 9, 15, .55)); box-shadow: inset 0 1px #79553299, inset 0 -1px #79553299;
+  display: flex; flex-direction: row; align-items: flex-end; justify-content: safe center; gap: calc(7 * var(--u));
+  max-width: 100%; max-height: none; margin: 0; padding: calc(10 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u)); border: 0;
+  overflow: auto hidden; scrollbar-width: none; background: none; box-shadow: none;
 }
 #app.combatmode.hud8 #init.h8-init::-webkit-scrollbar { display: none; }
 #app.combatmode.hud8 #init .tl.h8-tl {
-  flex: none; width: calc(58 * var(--u)); height: calc(58 * var(--u)); min-width: 34px; min-height: 34px; margin: 0; padding: 3px;
-  position: relative; background: #1d1922; transform: none; border: 0; border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / 6px stretch;
+  --t: max(36px, calc(58 * var(--u)));
+  flex: none; width: var(--t); height: var(--t); min-width: 0; min-height: 0; margin: 0; padding: calc(var(--t) * .08);
+  position: relative; background: #17131b; transform: none; border: 0; box-sizing: border-box;
+  border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / calc(var(--t) * .11) stretch; box-shadow: 0 3px 6px rgba(0, 0, 0, .6);
 }
-#app.combatmode.hud8 #init .tl.h8-tl.on { width: calc(70 * var(--u)); height: calc(70 * var(--u)); border-image-source: url('/ui/art-ui-02/retrato-seleccionado.png'); box-shadow: 0 0 calc(10 * var(--u)) #ffb742aa; }
+#app.combatmode.hud8 #init .tl.h8-tl.on { --t: max(46px, calc(76 * var(--u))); border-image-source: url('/ui/art-ui-02/retrato-seleccionado.png'); box-shadow: 0 0 calc(12 * var(--u)) #ffb742aa, 0 3px 6px rgba(0, 0, 0, .6); }
 #app.combatmode.hud8 #init .tl.h8-tl::before { content: none; }
-#app.combatmode.hud8 #init .tl.h8-tl::after { content: ''; position: absolute; left: 3px; right: 3px; top: -5px; height: 3px; background: #4a86c8; box-shadow: 0 0 4px #4a86c8aa; }
-#app.combatmode.hud8 #init .tl.h8-tl.foe::after { background: #c0443f; box-shadow: 0 0 4px #c0443faa; }
-#app.combatmode.hud8 #init .tl.h8-tl.insp { outline: 2px solid #f0dfc0; outline-offset: 1px; }
+/* bando: gema bajo el retrato (azul aliado, roja enemiga), sin etiquetas de texto */
+#app.combatmode.hud8 #init .tl.h8-tl::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--t) * -.13); width: calc(var(--t) * .2); height: calc(var(--t) * .2); transform: translateX(-50%) rotate(45deg); background: #4a86c8; box-shadow: 0 0 0 1px #0c0a10, 0 0 5px #4a86c8; }
+#app.combatmode.hud8 #init .tl.h8-tl.foe::after { background: #c0443f; box-shadow: 0 0 0 1px #0c0a10, 0 0 5px #c0443f; }
+#app.combatmode.hud8 #init .tl.h8-tl.isme::after { background: #f2c14e; box-shadow: 0 0 0 1px #0c0a10, 0 0 6px #f2c14e; }
+#app.combatmode.hud8 #init .tl.h8-tl.insp { filter: brightness(1.2); }
 #app.combatmode.hud8 #init .tl.h8-tl img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-#app.combatmode.hud8 #init .tl.h8-tl .tlhp { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 4px; }
-#app.combatmode.hud8 #init .tl.h8-tl .tlst { position: absolute; left: 2px; top: 2px; display: flex; gap: 1px; }
-#app.combatmode.hud8 #init .tl.h8-tl .tlst .gi { width: 12px; height: 12px; }
-#app.combatmode.hud8 #init .tl.h8-tl .tlme { position: absolute; right: 2px; top: 2px; bottom: auto; font: 700 9px/1 var(--font-read); padding: 1px 2px; background: #2c4f7c; color: #eaf3ff; }
-#app.combatmode.hud8 #init .tl.h8-tl .h8-crown { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #ffcf6b; text-shadow: 0 1px 0 #000; }
-#app.combatmode.hud8 #init .tl.h8-tl.ally .tlhp b { background: #3f7cc0; box-shadow: inset 0 1px #8ab8ea; }
-#app.combatmode.hud8 .h8-notices { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; max-width: 100%; font-size: max(12px, calc(15 * var(--u))); text-shadow: 0 1px 0 #000, 0 0 6px #000; }
-#app.combatmode.hud8 .h8-turn { font: 700 max(13px, calc(17 * var(--u)))/1.2 var(--font-story, Lora, serif); letter-spacing: .06em; text-transform: uppercase; color: #d9c7a6; padding: 0; }
+#app.combatmode.hud8 #init .tl.h8-tl .tlhp { position: absolute; left: 10%; right: 10%; bottom: 8%; height: max(3px, calc(5 * var(--u))); background: #120e14; box-shadow: 0 0 0 1px #000; }
+#app.combatmode.hud8 #init .tl.h8-tl .tlhp b { display: block; height: 100%; background: #b8332d; }
+#app.combatmode.hud8 #init .tl.h8-tl.ally .tlhp b { background: #3f7cc0; }
+#app.combatmode.hud8 #init .tl.h8-tl .tlst { position: absolute; left: 6%; top: 6%; display: flex; gap: 1px; }
+#app.combatmode.hud8 #init .tl.h8-tl .tlst .gi { width: max(10px, calc(14 * var(--u))); height: max(10px, calc(14 * var(--u))); }
+#app.combatmode.hud8 #init .tl.h8-tl .tlme { display: none; }
+#app.combatmode.hud8 #init .tl.h8-tl .h8-crown { position: absolute; top: calc(var(--t) * -.32); left: 50%; transform: translateX(-50%); font-size: max(12px, calc(17 * var(--u))); color: #ffcf6b; text-shadow: 0 1px 0 #000, 0 0 5px #000; }
+#app.combatmode.hud8 .h8-notices { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; max-width: 100%; }
+/* avisos con la cartela B08 del mapa (tamaño compacto) */
+#app.combatmode.hud8 :is(.h8-turn, .h8-chip, .h8-notices .pill, .h8-notices .chip, .h8-goal) {
+  --h: max(30px, calc(42 * var(--u)));
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; height: var(--h); min-width: calc(var(--h) * 4);
+  padding: 0 calc(var(--h) * 1.3); margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  border-image: url('/ui/ornamental-global/aviso.png') 0 229 0 229 fill / 0 calc(var(--h) * 1.789) round;
+  font: 500 max(12px, calc(15 * var(--u)))/1.1 var(--font-story); color: var(--orn-text, #f0dfc0); text-shadow: 0 1px 0 #000, 0 0 4px #000; white-space: nowrap;
+}
+#app.combatmode.hud8 .h8-turn { --h: max(34px, calc(48 * var(--u))); min-width: calc(var(--h) * 5); font-size: max(13px, calc(18 * var(--u))); letter-spacing: .08em; text-transform: uppercase; color: #d9c7a6; }
 #app.combatmode.hud8 .h8-turn.mine { color: #ffd98a; }
 #app.combatmode.hud8 .h8-turn.lose { color: #ff8f86; }
+#app.combatmode.hud8 :is(.h8-chip.bad, .h8-notices .pill.bad) { color: #ffb3a8; }
+#app.combatmode.hud8 .h8-chip.dim { color: #cdbb9a; }
 #app.combatmode.hud8 .h8-clock:empty { display: none; }
+#app.combatmode.hud8 .h8-clock { font: 600 max(12px, calc(16 * var(--u)))/1 var(--font-story); text-shadow: 0 1px 0 #000, 0 0 5px #000; }
 #app.combatmode.hud8 .h8-clock.bad { color: #ff8f86; }
-#app.combatmode.hud8 :is(.h8-chip, .h8-notices .pill, .h8-notices .chip) { padding: 1px 7px; background: rgba(21, 18, 28, .82); box-shadow: inset 0 0 0 1px #795532; border: 0; border-radius: 0; font-size: max(11px, calc(14 * var(--u))); }
-#app.combatmode.hud8 .h8-chip.bad, #app.combatmode.hud8 .h8-notices .pill.bad { color: #ffb3a8; box-shadow: inset 0 0 0 1px #9a3d3a; }
 #app.combatmode.hud8 .h8-notices .blessbar { display: inline-flex; flex-wrap: wrap; gap: 4px; background: none; border: 0; padding: 0; }
+#app.combatmode.hud8 .h8-notices .orn-btn { white-space: nowrap; }
 
-/* ---- arriba a la derecha: medallones B02 ---- */
-#app.combatmode.hud8 .h8-tr { position: absolute; top: var(--h8-gap); right: var(--h8-gap); display: flex; align-items: center; gap: calc(6 * var(--u)); }
-#app.combatmode.hud8 .h8-tr .orn-medal.orn-medal { --m: var(--h8-medal); }
-#app.combatmode.hud8 .h8-tr .orn-medal .orn-icon.pixel { width: calc(var(--m) * .5); height: calc(var(--m) * .5); }
-#app.combatmode.hud8 .h8-tr .vol.orn-volume { display: inline-flex; align-items: center; gap: 2px; }
-#app.combatmode.hud8 .h8-tr .vol.orn-volume .orn-medal.orn-medal { --m: var(--h8-medal); }
-#app.combatmode.hud8 .h8-tr .vol.orn-volume .orn-vol-track { width: calc(90 * var(--u)); min-width: 56px; }
-
-/* ---- ventanas emergentes (ajustes, ayuda, compañeros) ---- */
-#app.combatmode.hud8 .h8-pop { position: absolute; top: calc(var(--h8-gap) + var(--h8-medal) + 10 * var(--u)); right: var(--h8-gap); width: max(340px, calc(440 * var(--u))); max-width: 46vw; max-height: calc(100vh - var(--h8-bot) - 140 * var(--u)); overflow: auto; z-index: 8;
-  border: 0 solid transparent; border-image: var(--h8-frame); padding: calc(18 * var(--u)) calc(22 * var(--u)); font-size: max(13px, calc(16 * var(--u))); }
+/* ---- ventanas emergentes de la banda (ajustes, ayuda, compañeros): marco C05 bajo los medallones ---- */
+#app.combatmode.hud8 .h8-pop { position: absolute; top: var(--h8-top); right: var(--h8-gap); width: max(340px, calc(440 * var(--u))); max-width: 46vw; max-height: calc(100vh - var(--h8-bot) - var(--h8-top) - 30 * var(--u)); overflow: auto; z-index: 8;
+  border: 0 solid transparent; border-image: var(--h8-frame); padding: calc(18 * var(--u)) calc(22 * var(--u)); font: 400 max(13px, calc(16 * var(--u)))/1.4 var(--font-story); scrollbar-width: none; }
+#app.combatmode.hud8 .h8-pop::-webkit-scrollbar { display: none; }
 #app.combatmode.hud8 .h8-pop[hidden] { display: none; }
-#app.combatmode.hud8 .h8-pop h2 { margin: 0 0 8px; font: 600 max(15px, calc(21 * var(--u)))/1.2 var(--font-story, Lora, serif); color: #f6e7c6; }
+#app.combatmode.hud8 .h8-pop h2 { margin: 0 0 8px; font: 500 max(15px, calc(21 * var(--u)))/1.2 var(--font-story); color: #f3dfb4; text-shadow: 0 1px 0 #000; letter-spacing: .04em; }
 #app.combatmode.hud8 .h8-pop p { margin: 8px 0; }
-#app.combatmode.hud8 .h8-toggle { display: grid; grid-template-columns: 1fr auto; width: 100%; text-align: left; margin: 4px 0; padding: 8px 14px; gap: 0 10px; color: var(--h8-ink); cursor: pointer; }
+#app.combatmode.hud8 .h8-toggle { display: grid; grid-template-columns: 1fr auto; width: 100%; text-align: left; margin: 4px 0; padding: 8px 14px; gap: 0 10px; color: var(--h8-ink); cursor: pointer; font-family: var(--font-story); }
+#app.combatmode.hud8 .h8-toggle b { font-weight: 500; }
 #app.combatmode.hud8 .h8-toggle span { grid-column: 1; font-size: .85em; color: #cdbb9a; }
 #app.combatmode.hud8 .h8-toggle em { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; color: var(--h8-gold); }
-#app.combatmode.hud8 .h8-keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
+#app.combatmode.hud8 .h8-keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
 #app.combatmode.hud8 .h8-keys li { display: flex; gap: 8px; align-items: center; }
-#app.combatmode.hud8 .h8-keys kbd { min-width: 34px; text-align: center; padding: 1px 4px; background: #25202b; box-shadow: inset 0 0 0 1px #795532; font: 600 12px var(--font-read); }
+#app.combatmode.hud8 .h8-keys kbd { min-width: 34px; text-align: center; padding: 3px 6px; border: 0; border-radius: 0; background: url('/ui/ornamental-global/c/fila-normal.webp') center / 100% 100% no-repeat; font: 500 13px var(--font-story); color: #f3dfb4; }
 #app.combatmode.hud8 .h8-mates { display: flex; flex-direction: column; gap: 6px; }
 #app.combatmode.hud8 .h8-mate { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; }
 #app.combatmode.hud8 .h8-mate.is-me { opacity: .8; }
 #app.combatmode.hud8 .h8-mate > div { flex: 1; min-width: 0; }
-#app.combatmode.hud8 .h8-mate-port { width: 48px; height: 48px; padding: 2px; flex: none; background: #1d1922; border: 0; border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / 5px stretch; cursor: pointer; }
-#app.combatmode.hud8 .h8-mate-port img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-#app.combatmode.hud8 .h8-mate details summary { cursor: pointer; color: #cdbb9a; margin-top: 3px; }
+#app.combatmode.hud8 .h8-mate b { font-weight: 500; }
+#app.combatmode.hud8 .h8-mate-port { position: relative; width: 52px; height: 52px; padding: 0; flex: none; border: 0; background: none; cursor: pointer; }
+#app.combatmode.hud8 .h8-mate-port img { position: absolute; inset: 17%; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; image-rendering: pixelated; }
+#app.combatmode.hud8 .h8-mate-port::after { content: ''; position: absolute; inset: 0; background: url('/ui/rewards-ornamental/medallon-hechizo.png') center / 100% 100% no-repeat; }
+#app.combatmode.hud8 .h8-mate details summary { cursor: pointer; color: #e8c886; margin-top: 3px; }
+#app.combatmode.hud8 .h8-mate .orn-hp { --h: 26px; width: 100%; max-width: 280px; margin: 4px 0; }
 
-/* ---- intención enemiga: tarjeta contextual bajo los medallones, sólo cuando hay algo anunciado ---- */
-#app.combatmode.hud8 #enemy-intent.h8-intent { position: absolute; top: calc(var(--h8-gap) + var(--h8-medal) + 12 * var(--u)); right: var(--h8-gap); left: auto; width: calc(270 * var(--u)); min-width: 210px; padding: calc(14 * var(--u)) calc(18 * var(--u));
-  border: 0 solid transparent; border-image: var(--h8-frame); background: none; box-sizing: border-box; font-size: max(12px, calc(15 * var(--u))); }
+/* ---- intención enemiga: marco C05 contextual, bajo la banda a la derecha ---- */
+#app.combatmode.hud8 #enemy-intent.h8-intent { position: absolute; top: var(--h8-top); right: var(--h8-gap); left: auto; width: calc(290 * var(--u)); min-width: 220px; padding: calc(14 * var(--u)) calc(18 * var(--u));
+  border: 0 solid transparent; border-image: var(--h8-frame); background: none; box-sizing: border-box; font: 400 max(12px, calc(15 * var(--u)))/1.35 var(--font-story); }
 #app.combatmode.hud8 #enemy-intent.is-quiet, #app.combatmode.hud8:has(.h8-pop:not([hidden])) #enemy-intent { display: none; }
-#app.combatmode.hud8 #enemy-intent .hud-heading { font: 600 max(13px, calc(17 * var(--u)))/1.2 var(--font-story, Lora, serif); color: var(--h8-gold); padding-bottom: 5px; margin-bottom: 5px; }
+#app.combatmode.hud8 #enemy-intent .hud-heading { font: 500 max(13px, calc(17 * var(--u)))/1.2 var(--font-story); color: var(--h8-gold); padding-bottom: 5px; margin-bottom: 5px; border: 0; background: none; letter-spacing: .04em; }
 #app.combatmode.hud8 #enemy-intent .intent-unit .hud-portrait { width: calc(54 * var(--u)); min-width: 40px; }
+#app.combatmode.hud8 #enemy-intent :is(b, strong) { font-weight: 500; }
 
-/* ---- franja inferior: rejilla de componentes (héroe · hechizos · recurso · fin de turno) ---- */
+/* ---- franja inferior: héroe · hechizos · consumibles · recurso de clase · fin de turno ---- */
 #app.combatmode.hud8 .h8-bottom {
   position: absolute; left: calc(10 * var(--u)); right: var(--h8-gap); bottom: calc(10 * var(--u));
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto auto; column-gap: var(--h8-gap); row-gap: calc(6 * var(--u)); align-items: end;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; grid-template-rows: auto; column-gap: var(--h8-gap); align-items: end;
 }
 #app.combatmode.hud8 #hud.h8-hud { display: contents; }
 #app.combatmode.hud8 #hud.h8-hud, #app.combatmode.hud8 #hud.h8-hud > * { border-image: none; background: none; }
-#app.combatmode.hud8 .h8-spectator { grid-column: 1 / -1; justify-self: center; align-self: end; padding: 6px 14px; background: rgba(12, 9, 15, .8); box-shadow: inset 0 0 0 1px #795532; }
+#app.combatmode.hud8 .h8-spectator { grid-column: 1 / -1; grid-row: 1; justify-self: center; align-self: end; }
 
-/* héroe: retrato circular ornamental, nombre, barra de vida existente, escudo y estados */
-#app.combatmode.hud8 .h8-hero { grid-column: 1; grid-row: 1 / 3; align-self: end; display: flex; align-items: flex-end; gap: calc(8 * var(--u)); }
-#app.combatmode.hud8 #hud .h8-portrait { position: relative; flex: none; width: calc(146 * var(--u)); height: calc(146 * var(--u)); min-width: 94px; min-height: 94px; padding: 0; border: 0; background: none; cursor: pointer; border-image: none; }
+/* héroe: medallón del retrato, nombre, clase y estados (la vida y el oro están en la banda superior) */
+#app.combatmode.hud8 .h8-hero { grid-column: 1; grid-row: 1; align-self: end; display: flex; align-items: flex-end; gap: calc(8 * var(--u)); }
+#app.combatmode.hud8 #hud .h8-portrait { position: relative; flex: none; width: calc(140 * var(--u)); height: calc(140 * var(--u)); min-width: 92px; min-height: 92px; padding: 0; border: 0; background: none; cursor: pointer; border-image: none; }
 #app.combatmode.hud8 #hud .h8-portrait img { position: absolute; inset: 17%; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; object-position: center 25%; image-rendering: pixelated; background: #1a1520; }
 #app.combatmode.hud8 #hud .h8-portrait::after { content: ''; position: absolute; inset: 0; background: url('/ui/rewards-ornamental/medallon-hechizo.png') center / 100% 100% no-repeat; pointer-events: none; }
 #app.combatmode.hud8 #hud .h8-portrait:is(:hover, :focus-visible)::after { filter: brightness(1.18); }
-#app.combatmode.hud8 .h8-heroinfo { display: flex; flex-direction: column; gap: calc(3 * var(--u)); padding-bottom: calc(10 * var(--u)); min-width: 0; width: calc(270 * var(--u)); min-width: 178px; }
-#app.combatmode.hud8 .h8-name { font: 600 max(15px, calc(23 * var(--u)))/1.1 var(--font-story, Lora, serif); color: #f6e7c6; letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 1px 0 #000, 0 0 8px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#app.combatmode.hud8 .h8-classname { font-size: max(11px, calc(14 * var(--u))); color: #d9c7a6; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
-#app.combatmode.hud8 .h8-vitals { display: flex; align-items: center; gap: calc(6 * var(--u)); }
-#app.combatmode.hud8 .h8-vitals .combat-health { flex: 1; min-width: 0; margin: 0; }
-#app.combatmode.hud8 #hud .hud-health { height: max(20px, calc(28 * var(--u))); }
-#app.combatmode.hud8 #hud .hud-health b { font-size: max(12px, calc(15 * var(--u))); }
-#app.combatmode.hud8 .h8-shield { position: relative; flex: none; display: grid; place-items: center; width: max(30px, calc(42 * var(--u))); height: max(30px, calc(42 * var(--u))); }
-#app.combatmode.hud8 .h8-shield .combat-icon { position: absolute; inset: 0; width: 100%; height: 100%; }
-#app.combatmode.hud8 .h8-shield b { position: relative; font: 700 max(12px, calc(15 * var(--u)))/1 var(--font-read); color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
-#app.combatmode.hud8 .h8-shield.is-empty .combat-icon { opacity: .4; }
+#app.combatmode.hud8 .h8-heroinfo { display: flex; flex-direction: column; gap: calc(4 * var(--u)); padding-bottom: calc(18 * var(--u)); width: calc(230 * var(--u)); min-width: 150px; }
+#app.combatmode.hud8 .h8-name { font: 500 max(15px, calc(24 * var(--u)))/1.1 var(--font-story); color: #f3dfb4; letter-spacing: .05em; text-transform: uppercase; text-shadow: 0 1px 0 #000, 0 0 8px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app.combatmode.hud8 .h8-classname { font: 400 max(12px, calc(15 * var(--u)))/1.2 var(--font-story); color: #e8c886; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
 #app.combatmode.hud8 .h8-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 18px; }
 #app.combatmode.hud8 .h8-states .mystl { display: flex; flex-wrap: wrap; gap: 3px; }
-#app.combatmode.hud8 .h8-purse { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; }
-#app.combatmode.hud8 .h8-purse .pill { padding: 0 5px; font-size: 12px; background: rgba(21, 18, 28, .82); }
-#app.combatmode.hud8 .h8-purse .orn-count img { width: 18px; height: 18px; }
 
-/* hechizos: marco C05, ranuras pixel con coste de PA, runas, enfriamiento; PA y PM a la derecha */
-#app.combatmode.hud8 .h8-spells { grid-column: 2; grid-row: 1 / 3; align-self: end; justify-self: center; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-#app.combatmode.hud8 .h8-aim { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 12px; background: rgba(12, 9, 15, .86); box-shadow: inset 0 0 0 1px #795532; font-size: max(12px, calc(15 * var(--u))); }
-#app.combatmode.hud8 .h8-spellframe { display: flex; align-items: center; gap: calc(10 * var(--u)); max-width: 100%; min-width: 0; border: 0 solid transparent; border-image: var(--h8-frame); padding: calc(12 * var(--u)) calc(16 * var(--u)); box-sizing: border-box; }
-#app.combatmode.hud8 #hud .h8-spellbar.spellbar { display: flex; flex-wrap: nowrap; align-items: center; gap: calc(7 * var(--u)); min-width: 0; padding: 0; margin: 0; overflow: auto hidden; scrollbar-width: none; background: none; border: 0; border-image: none; }
+/* hechizos: medallones HD (los de las recompensas de hechizo) en el marco C05, coste de PA dentro del medallón */
+#app.combatmode.hud8 .h8-spells { grid-column: 2; grid-row: 1; align-self: end; justify-self: center; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#app.combatmode.hud8 .h8-aim { --h: max(30px, calc(42 * var(--u))); display: flex; align-items: center; gap: 10px; height: var(--h); padding: 0 calc(var(--h) * .6) 0 calc(var(--h) * 1.3); border-image: url('/ui/ornamental-global/aviso.png') 0 229 0 229 fill / 0 calc(var(--h) * 1.789) round; font: 500 max(12px, calc(15 * var(--u)))/1 var(--font-story); text-shadow: 0 1px 0 #000; white-space: nowrap; }
+#app.combatmode.hud8 .h8-spellframe { display: flex; align-items: center; gap: calc(12 * var(--u)); max-width: 100%; min-width: 0; border: 0 solid transparent; border-image: var(--h8-frame); padding: calc(12 * var(--u)) calc(18 * var(--u)); box-sizing: border-box; }
+#app.combatmode.hud8 #hud .h8-spellbar.spellbar { display: flex; flex-wrap: nowrap; align-items: center; gap: calc(4 * var(--u)); min-width: 0; padding: calc(4 * var(--u)) 0 0; margin: 0; overflow: auto hidden; scrollbar-width: none; background: none; border: 0; border-image: none; }
 #app.combatmode.hud8 #hud .h8-spellbar::-webkit-scrollbar { display: none; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot { position: relative; flex: 0 1 var(--h8-slot); width: var(--h8-slot); min-width: 30px; height: auto; aspect-ratio: 1; display: block; padding: 0; margin: 0; background: none; border-width: 0; box-shadow: none; transform: none; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot:not(.hud-empty-slot) { border-image: none; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot > .sicon { position: absolute; inset: 0; width: 100%; height: 100%; padding: 7%; box-sizing: border-box; }
+/* más de siete hechizos (Pistolero, Arquitecto…): dos filas de medallones algo menores, nunca ocultos ni desplazados */
+#app.combatmode.hud8 #hud .h8-spellbar.spellbar:is([data-n="8"], [data-n="9"], [data-n="10"], [data-n="11"], [data-n="12"], [data-n="13"], [data-n="14"]) {
+  --h8-slot: max(40px, calc(66 * var(--u))); flex-wrap: wrap; justify-content: center; max-width: calc(var(--h8-slot) * var(--cols) + (var(--cols) - 1) * 4 * var(--u) + 1px); row-gap: calc(2 * var(--u)); overflow: visible;
+}
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot { position: relative; flex: 0 1 var(--h8-slot); width: var(--h8-slot); min-width: 40px; height: auto; aspect-ratio: 1; display: block; padding: 0; margin: 0; background: none; border-width: 0; border-image: none; box-shadow: none; transform: none; border-radius: 50%; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot::before { content: ''; position: absolute; inset: 15%; border-radius: 50%; background: radial-gradient(#2a2230, #120e15 72%); pointer-events: none; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot::after { content: ''; position: absolute; inset: 0; z-index: 1; background: url('/ui/rewards-ornamental/medallon-hechizo.png') center / 100% 100% no-repeat; pointer-events: none; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot > .sicon { position: absolute; inset: 20%; width: 60%; height: 60%; padding: 0; margin: 0; box-sizing: border-box; border: 0; border-image: none; background: none; z-index: 0; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot > .sicon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 #app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .cost { position: absolute; top: auto; bottom: 1px; right: 1px; min-width: max(14px, calc(19 * var(--u))); padding: 0 2px; font: 700 max(11px, calc(14 * var(--u)))/1.25 var(--font-read); text-align: center; color: #ffe3a3; background: #1c1622; box-shadow: inset 0 0 0 1px #b48a4e; z-index: 2; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot kbd { position: absolute; top: 2px; left: 3px; z-index: 2; font-size: max(9px, calc(11 * var(--u))); padding: 0 2px; background: #1c1622cc; color: #cdbb9a; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .cdn { position: absolute; inset: 12%; display: grid; place-items: center; z-index: 2; font: 700 max(15px, calc(24 * var(--u)))/1 var(--font-read); color: #fff; background: rgba(10, 8, 14, .62); text-shadow: 0 1px 0 #000; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .uses { position: absolute; top: 2px; right: 2px; z-index: 2; font-size: 10px; padding: 0 2px; background: #1c1622cc; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .combat-rune-slots { position: absolute; left: 3px; bottom: 2px; z-index: 2; display: flex; gap: 1px; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot.on { filter: none; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot.on::after { content: ''; position: absolute; inset: -3px; box-shadow: 0 0 0 2px #ffd98a, 0 0 10px #ffb742; pointer-events: none; }
-#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot.is-off .sicon img { filter: saturate(.35) brightness(.62); }
-#app.combatmode.hud8 #hud .h8-spellbar .hud-empty-slot { flex: 0 1 var(--h8-slot); width: var(--h8-slot); aspect-ratio: 1; height: auto; align-self: center; border: 0 solid transparent; border-image: url('/ui/art-ui-02-1/cuadrado-disabled.png') 7 fill / 7px stretch; opacity: .75; }
-#app.combatmode.hud8 .h8-points { flex: none; display: grid; gap: calc(6 * var(--u)); }
-#app.combatmode.hud8 .h8-points span { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: calc(76 * var(--u)); padding: 1px 8px; background: #1c1622; box-shadow: inset 0 0 0 1px #b48a4e; }
-#app.combatmode.hud8 .h8-points i { font: 700 max(11px, calc(15 * var(--u)))/1 var(--font-story, Lora, serif); font-style: normal; letter-spacing: .06em; }
-#app.combatmode.hud8 .h8-points b { font: 700 max(15px, calc(23 * var(--u)))/1.15 var(--font-read); color: #fff; }
-#app.combatmode.hud8 .h8-points .h8-pa i { color: #ffcf6b; }
-#app.combatmode.hud8 .h8-points .h8-pm i { color: #8fd0ff; }
+/* coste de PA: medallón B02 pequeño sobre el rombo inferior del marco */
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .cost {
+  position: absolute; z-index: 3; left: 50%; bottom: -4%; top: auto; right: auto; transform: translateX(-50%);
+  width: 34%; height: 34%; min-width: 18px; min-height: 18px; display: grid; place-items: center; padding: 0; box-sizing: border-box;
+  font: 600 max(11px, calc(16 * var(--u)))/1 var(--font-story); color: #ffd98a; text-shadow: 0 1px 0 #000, 0 0 3px #000;
+  background: url('/ui/ornamental-global/medallon-normal.png') center / 100% 100% no-repeat; box-shadow: none; border: 0;
+}
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .cost.free { color: #9fe59a; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot kbd { position: absolute; z-index: 3; top: 4%; left: 4%; font: 500 max(9px, calc(12 * var(--u)))/1 var(--font-story); padding: 0; background: none; border: 0; color: #e8c886; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .cdn { position: absolute; inset: 17%; z-index: 2; display: grid; place-items: center; border-radius: 50%; font: 600 max(16px, calc(26 * var(--u)))/1 var(--font-story); color: #fff; background: rgba(10, 8, 14, .66); text-shadow: 0 1px 0 #000; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .uses { position: absolute; z-index: 3; top: 4%; right: 2%; font: 500 max(9px, calc(12 * var(--u)))/1 var(--font-story); padding: 0; background: none; color: #f3dfb4; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .combat-rune-slots { position: absolute; z-index: 3; left: 50%; top: -2%; transform: translateX(-50%); display: flex; gap: 1px; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot:hover:not(:disabled)::after { filter: brightness(1.22); }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot.on::after { background-image: url('/ui/rewards-ornamental/medallon-hechizo.png'); filter: brightness(1.3) drop-shadow(0 0 calc(6 * var(--u)) #ffb742); }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot.on::before { background: radial-gradient(#5a3d1c, #1d1410 72%); }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot:is(.is-off, .cd) .sicon img { filter: saturate(.3) brightness(.55); }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot:is(.is-off, .cd)::after { filter: brightness(.7) saturate(.5); }
+#app.combatmode.hud8 #hud .h8-spellbar .hud-empty-slot { position: relative; flex: 0 1 var(--h8-slot); width: var(--h8-slot); min-width: 40px; aspect-ratio: 1; height: auto; align-self: center; border: 0; border-image: none; background: url('/ui/rewards-ornamental/medallon-hechizo.png') center / 100% 100% no-repeat; opacity: .38; filter: saturate(.3); }
+/* PA, PM y escudo: medallones B02 con la cifra y su rótulo, con color propio */
+#app.combatmode.hud8 .h8-points { flex: none; display: flex; align-items: center; gap: calc(4 * var(--u)); }
+#app.combatmode.hud8 .h8-point { --m: max(44px, calc(70 * var(--u))); position: relative; display: grid; place-items: center; width: var(--m); height: var(--m); background: url('/ui/ornamental-global/medallon-normal.png') center / 100% 100% no-repeat; cursor: default; }
+#app.combatmode.hud8 .h8-point b { margin-top: -10%; font: 600 max(16px, calc(27 * var(--u)))/1 var(--font-story); color: #fff6e6; text-shadow: 0 1px 0 #000, 0 0 4px #000; font-variant-numeric: tabular-nums; }
+#app.combatmode.hud8 .h8-point i { position: absolute; bottom: 19%; font: 600 max(8px, calc(11 * var(--u)))/1 var(--font-story); font-style: normal; letter-spacing: .1em; text-shadow: 0 1px 0 #000; }
+#app.combatmode.hud8 .h8-pa i { color: #ffcf6b; }
+#app.combatmode.hud8 .h8-pa b { color: #ffe7b0; }
+#app.combatmode.hud8 .h8-pm i { color: #8fe08a; }
+#app.combatmode.hud8 .h8-pm b { color: #d7ffd2; }
+#app.combatmode.hud8 .h8-sh i { color: #8fd0ff; }
+#app.combatmode.hud8 .h8-sh b { color: #dceeff; }
+#app.combatmode.hud8 .h8-sh.is-empty { opacity: .55; }
 
-/* recurso de clase: los paneles de cada héroe, sin cambiar su contenido, acotados a la franja */
-#app.combatmode.hud8 #hud .h8-class.combat-resource { grid-column: 4; grid-row: 1; align-self: end; display: flex; flex-direction: column; gap: 4px; width: calc(300 * var(--u)); min-width: 190px; max-height: max(118px, calc(165 * var(--u))); overflow: auto; scrollbar-width: none; margin: 0; padding: 0; }
-#app.combatmode.hud8 #hud .h8-class.combat-resource::-webkit-scrollbar { display: none; }
-#app.combatmode.hud8 #hud .h8-class .class-mechanic { border: 0 solid transparent; border-image: var(--h8-frame); background: none; padding: calc(10 * var(--u)) calc(14 * var(--u)); }
-#app.combatmode.hud8 #hud .h8-class .combat-resource-details { background: rgba(12, 9, 15, .8); box-shadow: inset 0 0 0 1px #795532; border-image: none; padding: 4px 8px; }
+/* ---- recurso de clase: marco C05 y tipografía Lora para los ocho héroes; su contenido cabe sin desplazarse ---- */
+#app.combatmode.hud8 #hud .h8-class.combat-resource { grid-column: 4; grid-row: 1; align-self: end; display: flex; flex-direction: column; gap: 4px; width: calc(330 * var(--u)); min-width: 230px; max-height: none; overflow: visible; margin: 0; padding: 0; font-family: var(--font-story); }
+#app.combatmode.hud8 #hud .h8-class .class-mechanic { border: 0 solid transparent; border-image: var(--h8-frame); background: none; box-shadow: none; padding: calc(12 * var(--u)) calc(16 * var(--u)); font: 400 max(11px, calc(14 * var(--u)))/1.3 var(--font-story); color: var(--h8-ink); }
+#app.combatmode.hud8 #hud .h8-class .class-mechanic :is(strong, header strong, h2, .hud-heading) { font: 500 max(12px, calc(16 * var(--u)))/1.2 var(--font-story) !important; color: #f3dfb4; letter-spacing: .04em; text-transform: none; text-shadow: 0 1px 0 #000; background: none; border: 0; }
+#app.combatmode.hud8 #hud .h8-class .class-mechanic :is(small, span, p, button, b, em, label, footer) { font-family: var(--font-story) !important; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+#app.combatmode.hud8 #hud .h8-class .class-mechanic * { scrollbar-width: none; }
+#app.combatmode.hud8 #hud .h8-class .class-mechanic *::-webkit-scrollbar { display: none; }
+#app.combatmode.hud8 #hud .h8-class .combat-resource-details { border: 0 solid transparent; border-image: var(--h8-frame); background: none; padding: 6px 12px; font: 400 max(11px, calc(13 * var(--u)))/1.3 var(--font-story); }
 
-/* consumibles, reloj y señalar: columna estrecha entre los hechizos y el fin de turno */
-#app.combatmode.hud8 #hud .h8-aux.combat-aux { grid-column: 3; grid-row: 1 / 3; align-self: end; display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; margin: 0 0 4px; padding: 0; background: none; border: 0; }
-#app.combatmode.hud8 #hud .h8-aux .combat-items { flex-direction: column; }
+/* consumibles, reloj y señalar: columna estrecha entre los hechizos y el recurso */
+#app.combatmode.hud8 #hud .h8-aux.combat-aux { grid-column: 3; grid-row: 1; align-self: end; display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; margin: 0 0 6px; padding: 0; background: none; border: 0; }
 #app.combatmode.hud8 #hud .h8-aux .combat-items:empty { display: none; }
-#app.combatmode.hud8 #hud .h8-aux .combat-items { display: flex; gap: 4px; }
-#app.combatmode.hud8 #hud .h8-aux .sbtn.item { width: calc(46 * var(--u)); min-width: 32px; height: auto; aspect-ratio: 1; display: block; position: relative; padding: 0; }
-#app.combatmode.hud8 #hud .h8-aux .sbtn.item > .sicon { position: absolute; inset: 0; width: 100%; height: 100%; padding: 10%; box-sizing: border-box; }
+#app.combatmode.hud8 #hud .h8-aux .combat-items { display: flex; flex-direction: column; gap: 4px; }
+#app.combatmode.hud8 #hud .h8-aux :is(.sbtn.item, .ping, .combat-items-more > button) {
+  --m: max(36px, calc(52 * var(--u))); position: relative; width: var(--m); min-width: var(--m); height: var(--m); min-height: var(--m); padding: 0; display: grid; place-items: center;
+  border: 0; border-image: none; box-shadow: none; background: url('/ui/ornamental-global/medallon-normal.png') center / 100% 100% no-repeat;
+}
+#app.combatmode.hud8 #hud .h8-aux :is(.sbtn.item, .ping, .combat-items-more > button):hover:not(:disabled) { background-image: url('/ui/ornamental-global/medallon-hover.png'); }
+#app.combatmode.hud8 #hud .h8-aux :is(.sbtn.item.on, .ping.on) { background-image: url('/ui/ornamental-global/medallon-seleccionado.png'); }
+#app.combatmode.hud8 #hud .h8-aux .sbtn.item > .sicon { position: absolute; inset: 24%; width: 52%; height: 52%; padding: 0; border: 0; border-image: none; background: none; }
 #app.combatmode.hud8 #hud .h8-aux .sbtn.item small, #app.combatmode.hud8 #hud .h8-aux .sbtn.item .cost { display: none; }
-#app.combatmode.hud8 #hud .h8-aux .sbtn.item .cdn.qty { position: absolute; inset: auto 1px 1px auto; width: auto; height: auto; display: block; font-size: 10px; line-height: 1.2; background: #1c1622; padding: 0 2px; z-index: 2; }
+#app.combatmode.hud8 #hud .h8-aux .sbtn.item .cdn.qty { position: absolute; inset: auto -2px -2px auto; width: auto; height: auto; display: block; font: 600 11px/1.2 var(--font-story); background: none; padding: 0; z-index: 2; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
 #app.combatmode.hud8 #hud .h8-aux .sbtn.item .sicon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-#app.combatmode.hud8 #hud .h8-aux :is(.ping, .combat-items-more > button) { width: calc(46 * var(--u)); min-width: 32px; height: calc(46 * var(--u)); min-height: 32px; padding: 4px; display: grid; place-items: center; }
+#app.combatmode.hud8 #hud .h8-aux :is(.ping, .combat-items-more > button) .combat-icon { width: 52%; height: 52%; }
 #app.combatmode.hud8 #hud .h8-aux .combat-items-more { position: relative; }
-#app.combatmode.hud8 #hud .h8-aux .combat-item-list { position: absolute; bottom: 0; right: calc(100% + 6px); display: grid; grid-template-columns: repeat(4, calc(46 * var(--u))); gap: 4px; padding: 8px; }
-#app.combatmode.hud8 #hud .h8-aux .dclock { font-weight: 700; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+#app.combatmode.hud8 #hud .h8-aux .combat-items-more > button span { position: absolute; right: -2px; bottom: -2px; font: 600 11px var(--font-story); text-shadow: 0 1px 0 #000; }
+#app.combatmode.hud8 #hud .h8-aux .combat-item-list { position: absolute; bottom: 0; right: calc(100% + 6px); display: grid; grid-template-columns: repeat(4, calc(52 * var(--u))); gap: 4px; padding: 10px; border: 0 solid transparent; border-image: var(--h8-frame); background: none; }
+#app.combatmode.hud8 #hud .h8-aux .dclock { font: 600 max(12px, calc(16 * var(--u)))/1 var(--font-story); text-shadow: 0 1px 0 #000, 0 0 6px #000; }
 
-/* fin de turno: botón principal C01, ~25 % menor que la referencia */
-#app.combatmode.hud8 .h8-end { grid-column: 4; grid-row: 2; justify-self: end; }
-#app.combatmode.hud8 .h8-end .orn-btn.orn-btn.orn-btn.h8-endbtn { --orn-btn-h: max(48px, calc(76 * var(--u))); width: calc(300 * var(--u)); min-width: 190px !important; font-size: max(16px, calc(26 * var(--u))) !important; letter-spacing: .06em !important; text-transform: uppercase; display: inline-flex; gap: .5em; }
-#app.combatmode.hud8 .h8-end .h8-endbtn small { font: 600 max(10px, calc(13 * var(--u)))/1 var(--font-read); color: #e9d7b4; opacity: .75; }
-#app.combatmode.hud8 .h8-end .h8-endbtn:disabled { filter: grayscale(.6) brightness(.72) !important; cursor: default; }
+/* fin de turno: botón principal C01; sus estados (colocación, listo, turno, espera) son la misma pieza */
+#app.combatmode.hud8 .h8-end { grid-column: 5; grid-row: 1; align-self: end; justify-self: end; margin-bottom: calc(6 * var(--u)); }
+#app.combatmode.hud8 .h8-end .orn-btn.orn-btn.orn-btn.h8-endbtn { --orn-btn-h: max(48px, calc(72 * var(--u))); width: calc(280 * var(--u)); min-width: 180px !important; font: 500 max(16px, calc(25 * var(--u)))/1 var(--font-story) !important; letter-spacing: .06em !important; text-transform: uppercase; display: inline-flex; gap: .5em; }
+#app.combatmode.hud8 .h8-end .h8-endbtn small { font: 500 max(10px, calc(13 * var(--u)))/1 var(--font-story); color: #e9d7b4; opacity: .75; }
+#app.combatmode.hud8 .h8-end .h8-endbtn:disabled { cursor: default; }
 #app.combatmode.hud8 .h8-end .h8-endbtn.is-ready { color: #fff4dc; }
 
-/* el registro y la ficha flotan entre las franjas */
-#app.combatmode.hud8 #uinspect { top: calc(130 * var(--u)); right: var(--h8-gap); max-height: calc(100vh - 130 * var(--u) - var(--h8-bot) - 30 * var(--u)); z-index: 7; }
+/* ---- ventanas del combate (ficha de unidad, registro, consumibles, final): marco C05 y Lora ---- */
+#app.combatmode.hud8 :is(#uinspect, #clogwin).hud-frame { border: 0 solid transparent; border-image: var(--h8-frame); background: none; box-shadow: 0 10px 28px rgba(0, 0, 0, .55); font-family: var(--font-story); color: var(--h8-ink); }
+#app.combatmode.hud8 #uinspect { top: var(--h8-top); right: var(--h8-gap); max-height: calc(100vh - var(--h8-top) - var(--h8-bot) - 30 * var(--u)); z-index: 7; scrollbar-width: none; }
+#app.combatmode.hud8 #uinspect::-webkit-scrollbar { display: none; }
+#app.combatmode.hud8 :is(#uinspect, #clogwin) :is(h2, h3, .cwint, .hud-heading, b, strong) { font-family: var(--font-story); font-weight: 500; }
 #app.combatmode.hud8 #clogwin { z-index: 6; }
-#app.combatmode.hud8 .casttoast { top: calc(150 * var(--u)); }
+#app.combatmode.hud8 #clogwin .cwinh { background: none; border: 0; box-shadow: none; padding-bottom: 4px; }
+#app.combatmode.hud8 #clogwin .cwint { font: 500 17px/1.2 var(--font-story); color: #f3dfb4; }
+#app.combatmode.hud8 #clogwin .clog { font: 400 14px/1.4 var(--font-story); }
+#app.combatmode.hud8 #clogwin .ltabs { display: flex; align-items: flex-end; gap: 4px; }
+#app.combatmode.hud8 .casttoast { top: calc(var(--h8-top) + 120 * var(--u)); font-family: var(--font-story); }
 
-/* 1280 × 720 y menores: ajustes de legibilidad (las medidas ya escalan con --u) */
+/* 1280 × 720 y menores: legibilidad (las medidas ya escalan con --u) */
 @media (max-height: 800px) {
-  #app.combatmode.hud8 .h8-heroinfo { width: 168px; min-width: 160px; }
+  #app.combatmode.hud8 .h8-heroinfo { width: 150px; min-width: 140px; }
   #app.combatmode.hud8 .h8-states .mystl .stchip { transform: scale(.9); }
+  #app.combatmode.hud8 #hud .h8-class.combat-resource { width: 330px; min-width: 0; }
+  /* el recurso de clase no supera la altura del marco de hechizos: textos de ayuda a 13 px y fichas más bajas */
+  #app.combatmode.hud8 #hud .h8-class :is(footer, #archer-shot-info, .combat-resource-details, .tactical-alchemy, .mutation-panel > small) { font-size: 13px !important; line-height: 1.25 !important; min-height: 0 !important; }
+  #app.combatmode.hud8 #hud .h8-class :is(.specialty-card, .mutation-slot, .echo-slot, .prison-stock-slot) { padding-block: 2px !important; }
+  #app.combatmode.hud8 #hud .h8-class > header, #app.combatmode.hud8 #hud .h8-class .class-mechanic > header { min-height: 0; padding-block: 2px; }
+  #app.combatmode.hud8 #hud .h8-class .mutation-slot { min-height: 0 !important; }
+  #app.combatmode.hud8 #hud .h8-class .mutation-slot img { width: 22px !important; }
+  /* fichas con icono a la izquierda del nombre y el estado debajo, a todo el ancho: más bajas sin cortar texto */
+  #app.combatmode.hud8 #hud .h8-class :is(.mutation-slot, .specialty-cards > .specialty-card, .prison-choice) { display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 4px; align-items: center; text-align: left; }
+  #app.combatmode.hud8 #hud .h8-class :is(.mutation-slot, .prison-choice) > small { grid-column: 1 / -1; text-align: center; }
+  #app.combatmode.hud8 #hud .h8-class .prison-choice :is(img, .sicon) { width: 18px; height: 18px; }
+  #app.combatmode.hud8 #hud .h8-class .prison-stock-slot { height: 16px !important; min-height: 0 !important; }
+  #app.combatmode.hud8 #hud .h8-class .specialty-card .sicon { width: 18px; height: 18px; min-width: 18px; }
 }
 
-/* ART.MAP.POC.04 · recurso de clase compacto (1600 × 900, 1280 × 720 y menores): pasa a la izquierda del «Fin de turno»,
-   alineado abajo con el resto de la franja, para no invadir la superficie táctica. Si su contenido no cabe, se desplaza
-   dentro y se despliega entero hacia arriba al pasar el ratón o al recibir el foco (mientras se mira, no se apunta). */
-@media (max-height: 960px) {
-  #app.combatmode.hud8 .h8-bottom { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
-  #app.combatmode.hud8 #hud .h8-class.combat-resource {
-    grid-column: 4; grid-row: 1 / 3; width: max(220px, calc(290 * var(--u))); min-width: 0;
-    max-height: max(100px, calc(150 * var(--u))); scrollbar-width: thin; scrollbar-color: #8a6a3e transparent;
-    transition: max-height .12s ease-out;
-  }
-  #app.combatmode.hud8 #hud .h8-class.combat-resource::-webkit-scrollbar { display: block; width: 6px; }
-  #app.combatmode.hud8 #hud .h8-class.combat-resource::-webkit-scrollbar-thumb { background: #8a6a3e; }
-  #app.combatmode.hud8 #hud .h8-class.combat-resource:is(:hover, :focus-within) { max-height: min(62vh, 460px); }
-  #app.combatmode.hud8 #hud .h8-class .class-mechanic { padding: 6px 10px; }
-  #app.combatmode.hud8 .h8-end { grid-column: 5; grid-row: 1 / 3; align-self: end; }
+/* ---- ART.UI.09.1 · recursos de clase de los ocho héroes: un solo lenguaje visual ----
+   Texto en Lora; tarjetas, ranuras y cargas con la fila C06 (normal, seleccionada, deshabilitada) en lugar de los
+   cuadrados pixel de ART.UI.07; indicadores de progreso con medallones B02. Las mecánicas y su contenido no cambian. */
+#app.combatmode.hud8 #hud .h8-class * { font-family: var(--font-story) !important; }
+#app.combatmode.hud8 #hud .h8-class :is(.prison-stock-slot, .specialty-card, .mutation-slot, .echo-slot, button.drum-slot, .specialty-charge > span) {
+  border-style: solid; border-color: transparent; border-width: 6px; border-radius: 0; background: none; box-shadow: none;
+  border-image: url('/ui/ornamental-global/c/fila-normal.webp') 41 fill / 6px stretch;
 }
+#app.combatmode.hud8 #hud .h8-class :is(.mutation-slot.is-mutated, .prison-stock-slot[data-kind], .echo-slot.echo-ready, .specialty-charge > span.is-filled, button.drum-slot:is(.drum-next, [aria-pressed=true])) {
+  border-image-source: url('/ui/ornamental-global/c/fila-seleccionado.webp');
+}
+/* el estado «Bloqueada» ya lo dan la fila deshabilitada C06 y el texto: sin el candado dibujado con CSS */
+#app.combatmode.hud8 #hud .h8-class .mutation-slot.is-locked::after { display: none; }
+#app.combatmode.hud8 #hud .h8-class :is(.prison-stock-slot:not([data-kind]), .mutation-slot.is-locked, .echo-slot.echo-free, button.drum-slot:disabled:not(.drum-next)) {
+  border-image-source: url('/ui/ornamental-global/c/fila-deshabilitado.webp');
+}
+#app.combatmode.hud8 #hud .h8-class .combat-pips i { width: 16px; height: 16px; background: url('/ui/ornamental-global/medallon-normal.png') center / contain no-repeat; image-rendering: auto; opacity: .6; }
+#app.combatmode.hud8 #hud .h8-class .combat-pips i.filled { background-image: url('/ui/ornamental-global/medallon-seleccionado.png'); opacity: 1; }
+#app.combatmode.hud8 #hud .h8-class :is(button:not(.drum-slot):not(.mutation-card):not(.specialty-card), .tactical-buttons button) { font-family: var(--font-story) !important; }
+#app.combatmode.hud8 #hud .h8-class :is(p, small, span, div) { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+#app.combatmode.hud8 #hud .h8-class .echo-summary { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+/* ---- ficha de unidad (#uinspect): barra B04, cifras en filas C06, rótulos en Lora ---- */
+#app.combatmode.hud8 #uinspect .ubar-orn { margin: 6px 0 8px; }
+#app.combatmode.hud8 #uinspect .ubar-orn .orn-hp { --h: 30px; width: 100%; min-width: 0; }
+#app.combatmode.hud8 #uinspect .uname { font: 500 19px/1.2 var(--font-story); }
+#app.combatmode.hud8 #uinspect .ustats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+#app.combatmode.hud8 #uinspect .ustats > span { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-style: solid; border-color: transparent; border-width: 6px; border-image: url('/ui/ornamental-global/c/fila-normal.webp') 41 fill / 6px stretch; background: none; box-shadow: none; font: 500 14px/1.2 var(--font-story); }
+#app.combatmode.hud8 #uinspect .lbl { font: 500 14px/1.3 var(--font-story); color: #e8c886; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid rgba(233, 194, 122, .25); }
+#app.combatmode.hud8 #uinspect :is(.sm, .ust, .ust b, .ust span, .dim) { font-family: var(--font-story); }
+#app.combatmode.hud8 #uinspect .uport { border-radius: 50%; }
+
+/* ---- registro de combate: entradas en Lora sobre el marco, separadas por un filete dorado; pestañas C04 ---- */
+#app.combatmode.hud8 #clogwin .ltabs { --orn-tab-h: 34px; flex-wrap: nowrap; }
+#app.combatmode.hud8 #clogwin .ltabs .orn-tab small { margin-left: 4px; opacity: .75; }
+#app.combatmode.hud8 #clogwin .clog { background: none; scrollbar-width: none; }
+#app.combatmode.hud8 #clogwin .clog::-webkit-scrollbar { display: none; }
+#app.combatmode.hud8 #clogwin .clog > * { background: none !important; border: 0; border-bottom: 1px solid rgba(233, 194, 122, .14); box-shadow: none; font-family: var(--font-story); }
+#app.combatmode.hud8 #clogwin .lop { font-family: var(--font-story); color: #e8c886; }
+#app.combatmode.hud8 #clogwin .lop input { accent-color: #b48a4e; }
+/* registro: entradas en Lora y el control de opacidad dentro del marco (antes se salía por la derecha) */
+#app.combatmode.hud8 #clogwin #log > div { font-family: var(--font-story); }
+#app.combatmode.hud8 #clogwin .combat-log-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+#app.combatmode.hud8 #clogwin .lop { display: inline-flex; align-items: center; gap: 4px; margin: 0; color: #c8b48e; font-family: var(--font-story); }
+#app.combatmode.hud8 #clogwin .lop input { width: 80px; }

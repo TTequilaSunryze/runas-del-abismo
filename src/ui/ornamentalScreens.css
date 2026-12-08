@@ -261,3 +261,10 @@ dialog.orn-report-dialog .orn-report-label { font: 400 16px/1.35 var(--font-stor
 dialog.orn-report-dialog .orn-report-value { font: 500 16px/1.35 var(--font-story); color: #f6e7c8; text-align: right; }
 dialog.orn-report-dialog .orn-report-item { display: block; }
 dialog.orn-report-dialog > .orn-btn { display: flex; width: max-content; margin: 10px auto 2px !important; }
+
+/* ---------- ART.UI.09.1 · mapa del acto consultado desde cualquier pantalla: marco C05 y cabecera Lora ---------- */
+#app #mapmodal .map-modal-art.orn-frame { border-radius: 0; }
+#app #mapmodal .orn-modal-head { align-items: center; gap: 12px; margin-bottom: 8px; }
+#app #mapmodal .orn-modal-head h2 { font: 600 clamp(20px, 1.4vw, 26px)/1.2 var(--font-story); color: var(--orn-gold); text-shadow: var(--orn-shadow); letter-spacing: .02em; margin: 0; }
+#app #mapmodal .orn-modal-head .dim, #app #mapmodal > .panel > .dim { font-family: var(--font-story); color: #c8b48e; }
+#app #mapmodal .map-legend { font-family: var(--font-story); }

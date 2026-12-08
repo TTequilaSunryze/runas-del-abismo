@@ -1,0 +1,2204 @@
+[
+ {
+  "name": "tutorial-modal",
+  "viewport": "1280x720",
+  "file": "tutorial-modal-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-sin-expedicion",
+  "viewport": "1280x720",
+  "file": "portada-sin-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 3,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "seleccion-expedicion",
+  "viewport": "1280x720",
+  "file": "seleccion-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "reto-diario-hover",
+  "viewport": "1280x720",
+  "file": "reto-diario-hover-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "seleccion-expedicion-teclado",
+  "viewport": "1280x720",
+  "file": "seleccion-expedicion-teclado-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "multijugador",
+  "viewport": "1280x720",
+  "file": "multijugador-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 1,
+    "C03": 0,
+    "C04": 0,
+    "C05": 3,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "ajustes",
+  "viewport": "1280x720",
+  "file": "ajustes-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "cuenta",
+  "viewport": "1280x720",
+  "file": "cuenta-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-teclado",
+  "viewport": "1280x720",
+  "file": "portada-teclado-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 3,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-hover",
+  "viewport": "1280x720",
+  "file": "portada-hover-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 3,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-zorro",
+  "viewport": "1280x720",
+  "file": "heroe-zorro-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-esferas",
+  "viewport": "1280x720",
+  "file": "heroe-esferas-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-acechador",
+  "viewport": "1280x720",
+  "file": "heroe-acechador-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-carcelero",
+  "viewport": "1280x720",
+  "file": "heroe-carcelero-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-barbaro",
+  "viewport": "1280x720",
+  "file": "heroe-barbaro-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-arquitecto",
+  "viewport": "1280x720",
+  "file": "heroe-arquitecto-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-pistolero",
+  "viewport": "1280x720",
+  "file": "heroe-pistolero-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-arquero",
+  "viewport": "1280x720",
+  "file": "heroe-arquero-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-ascension",
+  "viewport": "1280x720",
+  "file": "heroe-ascension-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-confirmar-hover",
+  "viewport": "1280x720",
+  "file": "heroe-confirmar-hover-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-modificadores",
+  "viewport": "1280x720",
+  "file": "heroe-modificadores-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 4,
+    "C03": 1,
+    "C04": 0,
+    "C05": 2,
+    "C06": 37,
+    "C07": 2
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-con-expedicion",
+  "viewport": "1280x720",
+  "file": "portada-con-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 1,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-confirmar-abandono",
+  "viewport": "1280x720",
+  "file": "portada-confirmar-abandono-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 1,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-hechizos-solo",
+  "viewport": "1280x720",
+  "file": "inv-hechizos-solo-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-pestana-hover",
+  "viewport": "1280x720",
+  "file": "inv-pestana-hover-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-hechizos-runas",
+  "viewport": "1280x720",
+  "file": "inv-hechizos-runas-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-runas-vacio",
+  "viewport": "1280x720",
+  "file": "inv-runas-vacio-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 3,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-runas-muchas",
+  "viewport": "1280x720",
+  "file": "inv-runas-muchas-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 3,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-reliquias-vacio",
+  "viewport": "1280x720",
+  "file": "inv-reliquias-vacio-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 0,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 0,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-reliquias-30",
+  "viewport": "1280x720",
+  "file": "inv-reliquias-30-1280.png",
+  "info": {
+   "players": 1,
+   "relics": 30,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 30,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-reliquias-30-desplazado",
+  "viewport": "1280x720",
+  "file": "inv-reliquias-30-desplazado-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 30,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-grupo-coop2",
+  "viewport": "1280x720",
+  "file": "inv-grupo-coop2-1280.png",
+  "info": {
+   "players": 2,
+   "relics": 4,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 2,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-grupo-coop4",
+  "viewport": "1280x720",
+  "file": "inv-grupo-coop4-1280.png",
+  "info": {
+   "players": 4,
+   "relics": 12,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-mochila-equipo",
+  "viewport": "1280x720",
+  "file": "inv-mochila-equipo-1280.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": true
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 0,
+    "C04": 5,
+    "C05": 1,
+    "C06": 1,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "confirmar-abandonar-expedicion",
+  "viewport": "1280x720",
+  "file": "confirmar-abandonar-expedicion-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 1,
+    "C04": 5,
+    "C05": 1,
+    "C06": 1,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "resumen-combate",
+  "viewport": "1280x720",
+  "file": "resumen-combate-1280.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 1,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 0,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "resumen-combate-detalle",
+  "viewport": "1280x720",
+  "file": "resumen-combate-detalle-1280.png",
+  "m": {
+   "viewport": "1280x720",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 3,
+    "C06": 6,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "errores",
+  "viewport": "1280x720",
+  "errors": []
+ },
+ {
+  "name": "tutorial-modal",
+  "viewport": "1920x1080",
+  "file": "tutorial-modal-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-sin-expedicion",
+  "viewport": "1920x1080",
+  "file": "portada-sin-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 3,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "seleccion-expedicion",
+  "viewport": "1920x1080",
+  "file": "seleccion-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "reto-diario-hover",
+  "viewport": "1920x1080",
+  "file": "reto-diario-hover-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "seleccion-expedicion-teclado",
+  "viewport": "1920x1080",
+  "file": "seleccion-expedicion-teclado-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "multijugador",
+  "viewport": "1920x1080",
+  "file": "multijugador-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 1,
+    "C03": 0,
+    "C04": 0,
+    "C05": 3,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "ajustes",
+  "viewport": "1920x1080",
+  "file": "ajustes-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "cuenta",
+  "viewport": "1920x1080",
+  "file": "cuenta-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-teclado",
+  "viewport": "1920x1080",
+  "file": "portada-teclado-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 3,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-hover",
+  "viewport": "1920x1080",
+  "file": "portada-hover-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 3,
+    "C03": 0,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-zorro",
+  "viewport": "1920x1080",
+  "file": "heroe-zorro-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-esferas",
+  "viewport": "1920x1080",
+  "file": "heroe-esferas-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-acechador",
+  "viewport": "1920x1080",
+  "file": "heroe-acechador-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-carcelero",
+  "viewport": "1920x1080",
+  "file": "heroe-carcelero-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-barbaro",
+  "viewport": "1920x1080",
+  "file": "heroe-barbaro-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-arquitecto",
+  "viewport": "1920x1080",
+  "file": "heroe-arquitecto-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-pistolero",
+  "viewport": "1920x1080",
+  "file": "heroe-pistolero-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-arquero",
+  "viewport": "1920x1080",
+  "file": "heroe-arquero-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-ascension",
+  "viewport": "1920x1080",
+  "file": "heroe-ascension-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-confirmar-hover",
+  "viewport": "1920x1080",
+  "file": "heroe-confirmar-hover-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 0,
+    "C04": 0,
+    "C05": 1,
+    "C06": 19,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "heroe-modificadores",
+  "viewport": "1920x1080",
+  "file": "heroe-modificadores-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": "Lora",
+    "fila": "Inter"
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 4,
+    "C03": 1,
+    "C04": 0,
+    "C05": 2,
+    "C06": 37,
+    "C07": 2
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-con-expedicion",
+  "viewport": "1920x1080",
+  "file": "portada-con-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 1,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "portada-confirmar-abandono",
+  "viewport": "1920x1080",
+  "file": "portada-confirmar-abandono-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 4,
+    "C03": 1,
+    "C04": 0,
+    "C05": 0,
+    "C06": 1,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-hechizos-solo",
+  "viewport": "1920x1080",
+  "file": "inv-hechizos-solo-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-pestana-hover",
+  "viewport": "1920x1080",
+  "file": "inv-pestana-hover-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-hechizos-runas",
+  "viewport": "1920x1080",
+  "file": "inv-hechizos-runas-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-runas-vacio",
+  "viewport": "1920x1080",
+  "file": "inv-runas-vacio-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 3,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-runas-muchas",
+  "viewport": "1920x1080",
+  "file": "inv-runas-muchas-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 3,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-reliquias-vacio",
+  "viewport": "1920x1080",
+  "file": "inv-reliquias-vacio-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 0,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 0,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-reliquias-30",
+  "viewport": "1920x1080",
+  "file": "inv-reliquias-30-1920.png",
+  "info": {
+   "players": 1,
+   "relics": 30,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 30,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-reliquias-30-desplazado",
+  "viewport": "1920x1080",
+  "file": "inv-reliquias-30-desplazado-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 0,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 30,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-grupo-coop2",
+  "viewport": "1920x1080",
+  "file": "inv-grupo-coop2-1920.png",
+  "info": {
+   "players": 2,
+   "relics": 4,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 2,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-grupo-coop4",
+  "viewport": "1920x1080",
+  "file": "inv-grupo-coop4-1920.png",
+  "info": {
+   "players": 4,
+   "relics": 12,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 0,
+    "C04": 4,
+    "C05": 1,
+    "C06": 4,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "inv-mochila-equipo",
+  "viewport": "1920x1080",
+  "file": "inv-mochila-equipo-1920.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": true
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 0,
+    "C04": 5,
+    "C05": 1,
+    "C06": 1,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "confirmar-abandonar-expedicion",
+  "viewport": "1920x1080",
+  "file": "confirmar-abandonar-expedicion-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": "Lora",
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 1,
+    "C04": 5,
+    "C05": 1,
+    "C06": 1,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "resumen-combate",
+  "viewport": "1920x1080",
+  "file": "resumen-combate-1920.png",
+  "info": {
+   "players": 2,
+   "relics": 3,
+   "runes2": true,
+   "gear": false
+  },
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": null
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 1,
+    "C03": 0,
+    "C04": 0,
+    "C05": 2,
+    "C06": 0,
+    "C07": 0
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "resumen-combate-detalle",
+  "viewport": "1920x1080",
+  "file": "resumen-combate-detalle-1920.png",
+  "m": {
+   "viewport": "1920x1080",
+   "clipped": [],
+   "outside": [],
+   "overlaps": [],
+   "fonts": {
+    "boton": "Lora",
+    "pestana": null,
+    "titulo": null,
+    "fila": "Lora"
+   },
+   "comps": {
+    "C01": 2,
+    "C02": 2,
+    "C03": 0,
+    "C04": 0,
+    "C05": 3,
+    "C06": 6,
+    "C07": 1
+   },
+   "geom": [],
+   "legacy": []
+  }
+ },
+ {
+  "name": "errores",
+  "viewport": "1920x1080",
+  "errors": []
+ }
+]

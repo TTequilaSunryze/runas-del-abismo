@@ -12,14 +12,13 @@ import { SOULS_PER_ARMOR, SOUL_ARMOR, spellOf } from '../core/combat/engine';
 import { runeOfferRow, runeStone, runesTab } from './runes';
 import { spellbook2 } from './runes2';
 import { consequences, secretOpen } from '../content/branching';
-import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, heroSpec, initialRunePending, pendingOf, replaceRunes, revealedMapKind, runes2, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
+import { NODE_HINT, NODE_NAME, availableNodes, eventDef, gearless, heroMaxHp, heroSpec, initialRunePending, isTraining, pendingOf, replaceRunes, revealedMapKind, runes2, statBreakdown, upCount, zoneOf, type BossOption, type HeroSave, type RunState } from '../game/run';
 import { expeditionNodeId } from '../game/expeditionMap';
 import { EVOLUTIONS } from '../core/evolutions';
 import { evolutionMasterCard, reconcileEvolution } from './evolutionMasterCard';
 import { RUNES2, resolveSkillTrace, skillRuneIds } from '../core/runes2';
 import { learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { esc, mine, tip, ui } from './ctx';
-import { paceOf } from '../game/pace';
 import { itemIcon, spellIcon, spellTip } from './icons';
 import { NODE_ART, iconUrl } from './gameicons';
 import { rangeText, spellRows, spellSummary } from './spellicons';
@@ -40,29 +39,27 @@ export function volumeControl(): string {
   return frontVolume();
 }
 
-export function sysButtons(inCombat = ui.screen === 'combat'): string {
+/** Medallones B02 de la banda superior fuera del combate (en el combate, combatHud8.sysControls). */
+export function sysButtons(): string {
   const s = ui.session;
   const warn = s?.isHost && s.t.kind === 'online' ? '¿Seguro? Termina para todos' : '¿Seguro? Pulsa otra vez';
-  // Combate: se conservan los controles pixel aprobados en ART.UI.07 (sólo el volumen se unifica).
-  if (inCombat) {
-    const control = (act: string, icon: string, label: string, pressed?: boolean) =>
-      `<button class="sq${pressed === true ? ' on' : pressed === false ? ' off' : ''}" data-act="${act}" aria-label="${label}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${tip(label)}><img class="combat-icon" src="${iconUrl(icon)}" alt=""></button>`;
-    const common = `${s?.run && !s.run.arena && !initialRunePending(s.run).length ? control('map', 'hud_art_mapa', 'Mapa del acto (M)') : ''}${s?.run && !s.run.arena ? control('stats', 'hud_art_libro', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger">${warn}</button>` : control('leave', 'hud_art_salir', 'Abandonar la expedición')}`;
-    return `${paceOf(s?.run).tempo ? control('autoend', 'hud_art_reloj', 'Fin de turno automático', !!s?.autoEnd) : ''}${control('bars', 'hud_art_vida', 'Mostrar u ocultar barras de vida (V)', ui.hpBars)}${common}`;
-  }
   // ART.GLOBAL.02.3: medallones B02 con los iconos ornamentales B11 (mapa, ficha, abandonar).
   const control = (act: string, icon: OrnamentalIcon, label: string) => medal(`data-act="${act}" aria-label="${label}" ${tip(`<b>${label}</b>`)}`, ornamentalIcon(icon));
   const run = s?.run;
   // En la pantalla de mapa con escenario, el propio escenario es el mapa: no se superpone el tablero histórico.
   const sceneMap = !!run && run.phase === 'map' && run.zone === 0;
-  return `${run && !run.arena && !initialRunePending(run).length && !sceneMap ? control('map', 'mapa', 'Mapa del acto (M)') : ''}${run && !run.arena ? control('stats', 'ficha', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button data-act="leave" class="danger orn-armed">${warn}</button>` : control('leave', 'abandonar', 'Abandonar la expedición')}`;
+  return `${run && !run.arena && !initialRunePending(run).length && !sceneMap ? control('map', 'mapa', 'Mapa del acto (M)') : ''}${run && !run.arena ? control('stats', 'ficha', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button type="button" data-act="leave" class="${ornButtonClass('danger', 'sm')} orn-armed">${warn}</button>` : control('leave', 'abandonar', 'Abandonar la expedición')}`;
 }
 
-export function hpBar(hp: number, max: number, shield = 0): string {
+/**
+ * B04: barra de vida y escudo (marco independiente; los rellenos se recortan por ancho dentro del hueco interior).
+ * `after`: vida que quedaría tras un coste previsto (p. ej. el sacrificio del Bárbaro); el tramo que se perdería se marca.
+ */
+export function hpBar(hp: number, max: number, shield = 0, after?: number): string {
   const total = Math.max(max, hp + shield);
   const life = Math.max(0, Math.min(100, (hp / total) * 100));
-  // B04: marco independiente; los rellenos se recortan por ancho dentro del hueco interior.
-  return `<span class="orn-hp" role="img" aria-label="Vida ${hp} de ${max}${shield ? `, escudo ${shield}` : ''}"><span class="orn-hp-slot"><i class="orn-hp-life" style="width:${life}%"></i>${shield ? `<i class="orn-hp-shield" style="left:${life}%;width:${Math.min(100 - life, (shield / total) * 100)}%"></i>` : ''}</span><b>${hp}/${max}${shield ? ` <span class="shv">+${shield}</span>` : ''}${max - hp > 0 ? ` <span class="miss">(−${max - hp})</span>` : ''}</b></span>`;
+  const rest = after === undefined ? life : Math.max(0, Math.min(life, (after / total) * 100));
+  return `<span class="orn-hp" role="img" aria-label="Vida ${hp} de ${max}${shield ? `, escudo ${shield}` : ''}${after !== undefined ? `, después ${after}` : ''}"><span class="orn-hp-slot"><i class="orn-hp-life" style="width:${life}%"></i>${after !== undefined && rest < life ? `<i class="orn-hp-loss" style="left:${rest}%;width:${life - rest}%"></i>` : ''}${shield ? `<i class="orn-hp-shield" style="left:${life}%;width:${Math.min(100 - life, (shield / total) * 100)}%"></i>` : ''}</span><b>${after !== undefined && after !== hp ? `${after}/${max} <span class="miss">(antes ${hp})</span>` : `${hp}/${max}`}${shield ? ` <span class="shv">+${shield}</span>` : ''}${after === undefined && max - hp > 0 ? ` <span class="miss">(−${max - hp})</span>` : ''}</b></span>`;
 }
 
 /** Escofinas de Eco (siempre a la vista). */
@@ -71,16 +68,21 @@ export const escofinas = (h: HeroSave): string => `<span class="orn-count esc" $
 /** Oro del héroe local, con el icono aprobado. */
 const goldCount = (h: HeroSave): string => `<span class="orn-count gold" ${tip('<b>Oro</b>')} aria-label="Oro: ${h.gold}"><img src="${iconUrl('oro')}" alt="">${h.gold}</span>`;
 
-export function topBar(run: RunState): string {
+/**
+ * B01: banda superior global, la misma en el mapa, las salas y el combate (ART.UI.09.1). En el combate el llamador
+ * pasa la vida del héroe local en el combate (`life`) y los medallones del combate (`system`); los avisos del combate
+ * van bajo la iniciativa, así que la banda no añade los suyos.
+ */
+export function topBar(run: RunState, combat?: { life: string; system: string }): string {
   const h = mine(run);
   const online = ui.session!.t.kind === 'online';
-  if (run.arena) return `<div class="bar orn-band"><div class="orn-group orn-place"><span class="zone">Duelo: ${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}</span></div><span class="grow"></span><div class="orn-group orn-system">${sysButtons()}</div></div>`;
+  if (run.arena && !combat) return `<div class="bar orn-band"><div class="orn-group orn-place"><span class="zone">Duelo: ${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}</span></div><span class="grow"></span><div class="orn-group orn-system">${sysButtons()}</div></div>`;
   const merchant = run.phase === 'shop' && !!run.merchant;
   // ART.GLOBAL.02: el identificador sólo hace falta para unirse a una partida en línea.
-  const place = `<div class="orn-group orn-place">${online ? `<b class="code-s" ${tip('<b>Código de la expedición</b><div class="sm">Compártelo para que otros jugadores se unan.</div>')}>${esc(run.code)}</b>` : ''}<span class="zone">Zona ${run.zone + 1} · ${esc(zoneOf(run).name)}</span></div>`;
+  const place = run.arena ? `<div class="orn-group orn-place"><span class="zone">${isTraining(run) ? 'Laboratorio de combate' : `Duelo: ${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}`}</span></div>` : `<div class="orn-group orn-place">${online ? `<b class="code-s" ${tip('<b>Código de la expedición</b><div class="sm">Compártelo para que otros jugadores se unan.</div>')}>${esc(run.code)}</b>` : ''}<span class="zone">Zona ${run.zone + 1} · ${esc(zoneOf(run).name)}</span></div>`;
   const wealth = h ? `<div class="orn-group orn-wealth">${merchant ? '' : goldCount(h)}${escofinas(h)}</div>` : '';
-  const life = h ? `<div class="orn-group orn-life">${hpBar(h.hp, heroMaxHp(h))}</div>` : '<div class="orn-group orn-life"><span class="dim">Espectador</span></div>';
-  return `<div class="bar orn-band">${place}${ornamentalSeparator}${wealth}${wealth ? ornamentalSeparator : ''}${life}<span class="grow"></span><div class="orn-group orn-system">${sysButtons()}</div></div>${noticeStack()}`;
+  const life = combat ? `<div class="orn-group orn-life">${combat.life}</div>` : h ? `<div class="orn-group orn-life">${hpBar(h.hp, heroMaxHp(h))}</div>` : '<div class="orn-group orn-life"><span class="dim">Espectador</span></div>';
+  return `<div class="bar orn-band${combat ? ' orn-band-combat' : ''}">${place}${ornamentalSeparator}${wealth}${wealth ? ornamentalSeparator : ''}${life}<span class="grow"></span><div class="orn-group orn-system">${combat ? combat.system : sysButtons()}</div></div>${combat ? '' : noticeStack()}`;
 }
 
 /** B08: avisos transitorios y de conexión fuera de la banda, con los mismos textos y condiciones. */
@@ -148,7 +150,7 @@ function spellsTab(h: HeroSave): string {
   const unit = heroSpec(h);
   const all = unit.spells.filter((sp) => sp.charges === undefined);
   const runes = h.runes ?? [];
-  return `<div class="lbl">Runas <span class="dim">${runes.length}/4</span> <button class="mini" data-act="tab" data-id="runas">Gestionar ✧</button></div>
+  return `<div class="lbl">Runas <span class="dim">${runes.length}/4</span> <button class="orn-btn orn-sm mini" data-act="tab" data-id="runas">Gestionar ✧</button></div>
   <div class="runeslots small">${runes.map((id) => runeStone(id, 'data-act="tab" data-id="runas"')).join('') || '<span class="dim sm">Sin runas</span>'}</div>
   <div class="lbl">Tus hechizos <span class="dim sm">(con runas aplicadas)</span></div>
   <div class="spells">${all.map((sp) => { const d = spellOf(unit, sp.id) ?? tuned(SPELLS[sp.id]!, { ups: h.ups[sp.id] }); const ups = (h.ups[sp.id] ?? []).map((u) => UPGRADES[u]?.icon ?? '').join('');
@@ -219,20 +221,20 @@ function spellRewardCard(d: SpellDef, i: number, upgrade?: { name: string; text:
 /** Carta de una opción de la recompensa del jefe. */
 function bossCard(h: HeroSave, o: BossOption, i: number, pilot: boolean): string {
   const n = i + 1;
-  if (o.kind === 'gold') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">💰</span><div><b>Oro</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recibes ${o.amount} de oro.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
-  if (o.kind === 'heal') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">❤️</span><div><b>Curación</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recuperas el 50% de tu vida máxima.</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
+  if (o.kind === 'gold') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">💰</span><div><b>Oro</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recibes ${o.amount} de oro.</div><button class="orn-btn pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
+  if (o.kind === 'heal') return `<div class="lootcard rewardskill r1"><div class="row"><span class="emo big">❤️</span><div><b>Curación</b><div class="pill sm">Opción ${n}</div></div></div><div class="sm">Recuperas el 50% de tu vida máxima.</div><button class="orn-btn pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
   if (pilot && redesignOf(h)) return `<div data-master-spell-option="${i}"></div>`;
   if (o.kind === 'spell') {
     const d = SPELLS[o.id]!;
     if (pilot) return spellRewardCard(d, i);
-    return `<div class="lootcard rewardskill r3" ${tip(spellTip(d))}><div class="rewardart">${spellIcon(d)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Hechizo nuevo de ${esc(CLASSES[h.cls].name)}</div></div></div><div class="sm">${esc(d.text)}</div><div class="dim sm">${d.ap} PA · ${rangeText(d)}${d.perTurn ? ` · ${d.perTurn} por turno` : ''}${d.cd ? ` · espera ${d.cd + 1}` : ''}</div><button class="pri" data-act="bossreward" data-id="${i}">Aprender</button></div>`;
+    return `<div class="lootcard rewardskill r3" ${tip(spellTip(d))}><div class="rewardart">${spellIcon(d)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Hechizo nuevo de ${esc(CLASSES[h.cls].name)}</div></div></div><div class="sm">${esc(d.text)}</div><div class="dim sm">${d.ap} PA · ${rangeText(d)}${d.perTurn ? ` · ${d.perTurn} por turno` : ''}${d.cd ? ` · espera ${d.cd + 1}` : ''}</div><button class="orn-btn pri" data-act="bossreward" data-id="${i}">Aprender</button></div>`;
   }
   const d = SPELLS[o.spell]!, g = UPGRADES[o.up], m = BOON_MODS[o.up];
   const have = [...h.boons.filter((b) => BOON_MODS[b]?.target === o.spell), ...(h.ups[o.spell] ?? [])];
   const now = tuned(d, { ups: have }), next = tuned(d, { ups: [...have, o.up] });
   const lvl = upCount(h, o.spell);
   if (pilot) return spellRewardCard(next, i, { name: (g ?? m)?.name ?? o.up, text: (g ?? m)?.text ?? '', now, level: lvl + 1 });
-  return `<div class="lootcard rewardskill r2"><div class="rewardart">${spellIcon(next)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Mejora: ${g?.icon ?? '✨'} ${esc((g ?? m)?.name ?? o.up)}</div></div></div><div class="sm">${esc((g ?? m)?.text ?? '')}</div><div class="dim sm">Ahora: ${now.ap} PA · ${esc(spellSummary(now))}</div><div class="good sm">Después: ${next.ap} PA · ${esc(spellSummary(next))}</div><div class="dim sm">Nivel del hechizo: ${lvl + 1} → ${lvl + 2} de ${MAX_SPELL_UPS + 1}</div><button class="pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
+  return `<div class="lootcard rewardskill r2"><div class="rewardart">${spellIcon(next)}</div><div class="row"><div><b>${esc(d.name)}</b><div class="pill sm">Opción ${n} · Mejora: ${g?.icon ?? '✨'} ${esc((g ?? m)?.name ?? o.up)}</div></div></div><div class="sm">${esc((g ?? m)?.text ?? '')}</div><div class="dim sm">Ahora: ${now.ap} PA · ${esc(spellSummary(now))}</div><div class="good sm">Después: ${next.ap} PA · ${esc(spellSummary(next))}</div><div class="dim sm">Nivel del hechizo: ${lvl + 1} → ${lvl + 2} de ${MAX_SPELL_UPS + 1}</div><button class="orn-btn pri" data-act="bossreward" data-id="${i}">Elegir</button></div>`;
 }
 
 const pendingSpellSelection=new WeakMap<Session,{key:string,index:number}>();
@@ -443,7 +445,7 @@ export function advanceBar(run: RunState, label: string, act = 'leavenode'): str
     // si a nadie le queda nada por elegir (solo falta que pulsen «Listo»), el anfitrión puede seguir igualmente
     const onlyReady = wait.length > 0 && wait.every((x) => !pendingOf(run, x).length);
     const who = wait.map((x) => `${esc(x.name)}${pendingOf(run, x).length ? ` (eligiendo ${pendingOf(run, x).join(', ')})` : ' (debe pulsar «Estoy listo»)'}`).join(', ');
-    return `<div class="row advance">${status}<span class="grow"></span>${wait.length ? `<span class="sm">⏳ Esperando a ${who}</span>` : ''}${onlyReady ? '<button data-act="forceready">Seguir sin esperar</button>' : ''}${act ? `<button class="pri" data-act="${act}" ${wait.length ? 'disabled' : ''}>${label}</button>` : ''}</div>`;
+    return `<div class="row advance">${status}<span class="grow"></span>${wait.length ? `<span class="sm">⏳ Esperando a ${who}</span>` : ''}${onlyReady ? '<button data-act="forceready">Seguir sin esperar</button>' : ''}${act ? `<button class="orn-btn pri" data-act="${act}" ${wait.length ? 'disabled' : ''}>${label}</button>` : ''}</div>`;
   }
   const pend = h ? pendingOf(run, h) : [];
   const ready = !!h && run.ready[h.owner] === run.stamp;
@@ -459,15 +461,15 @@ export function stashRow(run: RunState): string {
   return `<div class="panel loot"><div class="row"><h3>🧰 Tu botín sin guardar (${list.length})</h3><span class="grow"></span><span class="dim sm">Mochila ${h.bag.length}/${BAG_SIZE}</span></div>
   <div class="dim sm">No te cabía en la mochila. Es solo tuyo: equípalo, guárdalo (haz sitio antes) o véndelo al 50%.</div>
   <div class="stash">${list.map(({ it, i }) => `<div class="stashitem"><span class="cell ${RAR[it.rarity]}" ${tip(itemHtml(it, true) + diffHtml(it, h))}>${itemIcon(it)}</span><div class="sm"><b class="${RAR[it.rarity]}">${esc(it.name)}</b><div class="dim">${SLOT_NAME[it.slot]}</div></div>
-    <span class="grow"></span><button class="mini" data-act="stash" data-id="${i}" data-op="equip">Equipar</button><button class="mini" data-act="stash" data-id="${i}" data-op="bag">Mochila</button><button class="mini" data-act="stash" data-id="${i}" data-op="split">Vender · ${Math.floor(PRICE[it.rarity] / 2)} 💰</button></div>`).join('')}</div></div>`;
+    <span class="grow"></span><button class="orn-btn orn-sm mini" data-act="stash" data-id="${i}" data-op="equip">Equipar</button><button class="orn-btn orn-sm mini" data-act="stash" data-id="${i}" data-op="bag">Mochila</button><button class="orn-btn orn-sm mini" data-act="stash" data-id="${i}" data-op="split">Vender · ${Math.floor(PRICE[it.rarity] / 2)} 💰</button></div>`).join('')}</div></div>`;
 }
 
 export function lootRow(run: RunState): string {
   const h = mine(run);
   const offer = h ? run.offers[ui.myId] : undefined;
   if (!offer || !h) return '';
-  return `<div class="panel loot"><div class="row"><h3>🎁 Botín: elige uno</h3><span class="grow"></span><button class="mini" data-act="pick" data-id="-1">No quiero ninguno</button></div>
-  <div class="cards">${offer.map((it, i) => `<div class="lootcard ${RAR[it.rarity]}"><div class="row"><div class="cell ${RAR[it.rarity]} big">${itemIcon(it)}</div><div>${itemHtml(it)}</div></div>${diffHtml(it, h)}<button class="pri" data-act="pick" data-id="${i}">Quedármelo</button></div>`).join('')}</div>
+  return `<div class="panel loot"><div class="row"><h3>🎁 Botín: elige uno</h3><span class="grow"></span><button class="orn-btn orn-sm mini" data-act="pick" data-id="-1">No quiero ninguno</button></div>
+  <div class="cards">${offer.map((it, i) => `<div class="lootcard ${RAR[it.rarity]}"><div class="row"><div class="cell ${RAR[it.rarity]} big">${itemIcon(it)}</div><div>${itemHtml(it)}</div></div>${diffHtml(it, h)}<button class="orn-btn pri" data-act="pick" data-id="${i}">Quedármelo</button></div>`).join('')}</div>
   <div class="dim sm">Si la ranura está ocupada, va a tu mochila y decides después.</div></div>`;
 }
 
@@ -563,8 +565,8 @@ const mapLegend = (run: RunState): string => `<footer class="map-legend">${[...n
 /** Mapa del acto como cartel (para consultarlo desde cualquier pantalla). */
 export function mapModal(run: RunState): string {
   const L = run.map.length;
-  return `<div class="modal" id="mapmodal"><div class="panel wide map-modal-art">
-  <div class="row"><h2>Mapa de expedición · Zona ${run.zone + 1}</h2><span class="dim sm">Sala ${Math.min(run.step + 1, L)} de ${L}</span><span class="grow"></span><button class="mini" data-act="map">Cerrar ✕</button></div>
+  return `<div class="modal" id="mapmodal"><div class="panel wide map-modal-art orn-frame">
+  <div class="row orn-modal-head"><h2>Mapa de expedición · Zona ${run.zone + 1}</h2><span class="dim sm">Sala ${Math.min(run.step + 1, L)} de ${L}</span><span class="grow"></span><button type="button" class="${ornButtonClass('sec', 'sm')}" data-act="map">Cerrar</button></div>
   ${mapSvg(run)}
   <div class="dim sm">Consulta el tipo y el estado de cada sala. Los eventos desconocidos se revelan al entrar.</div></div></div>`;
 }
@@ -599,7 +601,7 @@ export function blessingBar(run: RunState): string {
 /** Cartel central «Has obtenido…» con el objeto o el hechizo recibido. */
 export function gotModal(g: { title: string; html: string }): string {
   return `<div class="modal got" id="gotmodal"><div class="panel frame gotcard"><div class="gotglow"></div><h2 class="vtitle">${esc(g.title)}</h2><div class="gotbody">${g.html}</div>
-  <div class="row"><span class="grow"></span><button class="pri" data-act="gotok">Aceptar</button></div></div></div>`;
+  <div class="row"><span class="grow"></span><button class="orn-btn pri" data-act="gotok">Aceptar</button></div></div></div>`;
 }
 
 /** Contenido del cartel para una recompensa de jefe. */

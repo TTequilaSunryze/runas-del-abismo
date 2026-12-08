@@ -38,7 +38,7 @@ export function merchantTarget(spell: string): void {
 }
 
 function purchaseButton(action: MerchantPurchase, label: string): string {
-  return `<button class="pri" data-act="merchantbuy" data-id="${esc(JSON.stringify(action))}">${esc(label)}</button>`;
+  return `<button class="orn-btn pri" data-act="merchantbuy" data-id="${esc(JSON.stringify(action))}">${esc(label)}</button>`;
 }
 
 function card(run: RunState, h: HeroSave, offer: MerchantOffer & { product: Exclude<MerchantOffer['product'], { kind: 'intel' }> }, index: number): { card: string; choices: string } {
@@ -67,7 +67,7 @@ function card(run: RunState, h: HeroSave, offer: MerchantOffer & { product: Excl
         if (!targets.some((t) => t.id === target && t.available)) target = targets.filter((t) => t.available).length === 1 ? targets.find((t) => t.available)!.id : '';
         const confirm = target
           ? purchaseButton({ ...action, target }, 'Comprar y engarzar')
-          : `<button class="pri" disabled>Comprar y engarzar</button>`;
+          : `<button class="orn-btn pri" disabled>Comprar y engarzar</button>`;
         choices = `${runeTargetList(targets, target, 'merchanttarget', String(index))}<div class="merchant-confirm">${confirm}</div>`;
       }
       break;
@@ -106,7 +106,7 @@ function card(run: RunState, h: HeroSave, offer: MerchantOffer & { product: Excl
   const sold = !offer.left && product.kind === 'rune';
   const control = sold ? '<span class="merchant-sold">Vendido</span>'
     : problem ? `<button disabled>${esc(problem)}</button>`
-    : pick ? `<button class="pri" data-act="merchantexpand" data-id="${index}" aria-expanded="${expanded === index}">${expanded === index ? 'Cancelar' : 'Elegir destino'}</button>`
+    : pick ? `<button class="orn-btn pri" data-act="merchantexpand" data-id="${index}" aria-expanded="${expanded === index}">${expanded === index ? 'Cancelar' : 'Elegir destino'}</button>`
       : purchaseButton(action, 'Comprar');
   return {
     card: `<article class="merchant-card${selected ? ' selected' : ''}" data-rarity="${rarity}">

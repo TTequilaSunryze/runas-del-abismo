@@ -93,7 +93,7 @@
   --orn-skin-c: url('/ui/ornamental-global/c/boton-secundario-hover-centro.webp');
   color: #fff3dc;
 }
-:is(#app, body) .orn-btn.orn-btn.orn-btn:is(:active, .is-active, [aria-pressed='true']):not(:disabled, [aria-disabled='true']) {
+:is(#app, body) .orn-btn.orn-btn.orn-btn:is(:active, .is-active, .on, [aria-pressed='true']):not(:disabled, [aria-disabled='true']) {
   --orn-skin: url('/ui/ornamental-global/c/boton-secundario-pulsado.webp');
   --orn-skin-c: url('/ui/ornamental-global/c/boton-secundario-pulsado-centro.webp');
 }

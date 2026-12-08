@@ -49,12 +49,13 @@ function sceneName(run: RunState, c: CombatState): string {
   return (c.stage ? stageOf(c.stage)?.name : undefined) ?? c.biome ?? ZONES[run.zone]?.name ?? 'Combate';
 }
 
-/** Cartela superior izquierda: sala y ronda (con el tipo de encuentro); el resto, en el tooltip. */
+/** Cartela superior izquierda (bajo la banda): sala y ronda, con el tipo de encuentro; el resto, en el tooltip. */
 export function plaque(run: RunState, c: CombatState): string {
   const kind = isTraining(run) ? 'Laboratorio' : run.arena ? 'Duelo' : run.kind === 'boss' ? 'Jefe' : run.kind === 'elite' ? 'Élite' : '';
   const where = run.arena ? `${esc(run.arena.nameA)} contra ${esc(run.arena.nameB)}` : `${esc(ZONES[run.zone]?.name ?? '')} · zona ${run.zone + 1} · sala ${run.step + 1}/${run.map.length}`;
   const detail = `<b>${esc(sceneName(run, c))}</b><div class="sm">${where}</div><div class="sm">Ronda ${c.round}${kind ? ` · ${kind}` : ''}</div>${run.exp && run.exp.id !== 'A' ? `<div class="sm">Experimento ${esc(run.exp.id)}</div>` : ''}`;
-  return `<div class="h8-plaque-in" ${tip(detail)}><strong>${esc(sceneName(run, c))}</strong><span>Ronda ${c.round}${kind ? ` <em class="${run.kind === 'boss' ? 'boss' : ''}">${kind}</em>` : ''}</span></div>`;
+  // ART.UI.09.1: la cartela de «Las Catacumbas Olvidadas» del mapa (placa ornamental), con la ronda y el tipo dentro
+  return `<div class="map-zone-cartela h8-cartela" ${tip(detail)}><h2><span class="h8-cartela-name">${esc(sceneName(run, c))}</span><span class="h8-cartela-round">Ronda ${c.round}${kind ? ` · <em class="${run.kind === 'boss' ? 'boss' : ''}">${kind}</em>` : ''}</span></h2></div>`;
 }
 
 /** Botón del laboratorio (sólo en entrenamiento): abre su panel de herramientas bajo la cartela. */

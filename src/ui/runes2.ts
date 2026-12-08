@@ -66,7 +66,7 @@ function skillRow(h: HeroSave, unit: ReturnType<typeof heroSpec>, id: string, op
   const can = !!pick && !problem;
   const stones = runeDefs(sr).map((r) => `<span class="r2slot">${rune2Stone(r.id, 'tabindex="-1"')}</span>`).join('') || `<span class="r2slot">${rune2Stone(undefined, '', false, false, true)}</span>`;
   const action = !pick ? '' : can
-    ? `<button class="mini pri" data-act="r2target" data-id="${esc(id)}">Engarzar aquí</button>`
+    ? `<button class="orn-btn orn-sm mini pri" data-act="r2target" data-id="${esc(id)}">Engarzar aquí</button>`
     : `<span class="sm dim">${esc(problem!)}</span>`;
   return `<div class="srow rspell r2row orn-row ${pick ? (can ? 'r2ok' : 'off') : changed.length ? 'mod' : ''} ${opts.target === id ? 'sel' : ''}">
     <span ${tip(detail)}>${spellIcon(d)}</span>
@@ -158,7 +158,7 @@ export function runeOfferRow2(run: RunState, modal = false): string {
   const body = `<section class="panel loot runeoffer r2offer r2workbench r2artoffer ${engraving ? 'r2artcompact' : 'r2artchoose'} ${modal ? 'wide' : ''}">
     <header><h2>${engraving ? 'Elegir hechizo' : 'Recompensa rúnica'}</h2><p>${engraving ? `${esc(pick!.name)} · ${SLOT_NAME2[pick!.slot]}` : `Selecciona una runa para potenciar a ${esc(h.name)}. · ${o.src === 'start' ? 'Primera runa de la expedición' : esc(SOURCE_NAME[o.src])}`}</p></header>
     ${engraving ? `${runeTargetList(targets, ui.r2target, 'r2target', key)}
-      <footer class="r2artactions"><button class="raw" data-act="r2back">Volver a las cartas</button><button class="raw pri" data-act="r2confirm" data-id="${esc(key)}" ${selected ? '' : 'disabled'}>Engarzar</button></footer>`
+      <footer class="r2artactions"><button class="raw" data-act="r2back">Volver a las cartas</button><button class="orn-btn raw pri" data-act="r2confirm" data-id="${esc(key)}" ${selected ? '' : 'disabled'}>Engarzar</button></footer>`
     : `<div class="r2choices" data-rune-count="${o.runes.length}">${cards}</div><footer class="r2artactions"><span>Elige una runa y después el hechizo donde engarzarla.</span>${reject}</footer>`}
   </section>`;
   return modal || o.src === 'start' ? `<div class="modal runemodal">${body}</div>` : body;

@@ -897,7 +897,7 @@ function drawInvites(): void {
   document.getElementById('invites')?.remove();
   const fresh = ui.invites.filter((i) => Date.now() - i.at < 120000);
   if (!fresh.length) return;
-  document.body.insertAdjacentHTML('beforeend', `<div id="invites" class="toast">${fresh.map((i) => `<div class="panel"><b>✉ ${esc(i.from)}</b> te invita a su sala <b>${i.code}</b><div class="row"><button class="pri mini" data-act="acceptinv" data-id="${i.code}">Unirme</button><button class="mini" data-act="dropinv" data-id="${i.code}">Ahora no</button></div></div>`).join('')}</div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div id="invites" class="toast">${fresh.map((i) => `<div class="panel"><b>✉ ${esc(i.from)}</b> te invita a su sala <b>${i.code}</b><div class="row"><button class="orn-btn orn-sm pri mini" data-act="acceptinv" data-id="${i.code}">Unirme</button><button class="orn-btn orn-sm mini" data-act="dropinv" data-id="${i.code}">Ahora no</button></div></div>`).join('')}</div>`);
 }
 socialHandlers(() => { if (ui.screen === 'home' || ui.screen === 'lobby') homeScreen(''); else if (ui.screen === 'lobby') { lastKey = ''; render([]); } }, (inv) => {
   ui.invites = [...ui.invites.filter((x) => x.code !== inv.code), inv].slice(-3);

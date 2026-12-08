@@ -80,12 +80,12 @@ function contractsPanel(): string {
   const b = m.contracts!, now = Date.now();
   const card = (c: Contract): string => {
     const pct = Math.round((c.progress / c.requiredCount) * 100);
-    const btn = c.claimed ? '<span class="pill good sm">✔ Cobrado</span>' : c.completed ? `<button class="pri" data-act="cclaim" data-id="${esc(c.id)}">Cobrar ${c.rewardEcos} ✨</button>` : `<span class="dim sm">${c.rewardEcos} ✨ al completarlo</span>`;
+    const btn = c.claimed ? '<span class="pill good sm">✔ Cobrado</span>' : c.completed ? `<button class="orn-btn pri" data-act="cclaim" data-id="${esc(c.id)}">Cobrar ${c.rewardEcos} ✨</button>` : `<span class="dim sm">${c.rewardEcos} ✨ al completarlo</span>`;
     return `<div class="lootcard ${c.claimed ? 'off' : c.completed ? 'r3' : ''}"><b>${esc(c.title)}</b><div class="sm">${esc(c.description)}</div><span class="mbar"><i style="width:${pct}%"></i><b>${c.progress}/${c.requiredCount}</b></span><div class="row">${btn}</div></div>`;
   };
   const section = (name: string, list: Contract[]): string => `<div class="row"><h3>${name}</h3><span class="grow"></span><span class="dim sm">Se renuevan en ${leftText((list[0]?.expiresAt ?? now) - now)} (UTC)</span></div><div class="cards c3">${list.map(card).join('')}</div>`;
   const views = ([['periodic', 'Diarios y semanales'], ['special', `Especiales ${specialRows(m).filter((r) => r.claimed).length}/${SPECIALS().length}`], ['cosmetic', '🎖️ Títulos y marcos']] as const)
-    .map(([v, n]) => `<button class="mini ${ui.cview === v ? 'on' : ''}" data-act="cview" data-id="${v}">${n}${v === 'special' && specialReady(m) ? ` (${specialReady(m)}!)` : ''}</button>`).join('');
+    .map(([v, n]) => `<button class="orn-btn orn-sm mini ${ui.cview === v ? 'on' : ''}" data-act="cview" data-id="${v}">${n}${v === 'special' && specialReady(m) ? ` (${specialReady(m)}!)` : ''}</button>`).join('');
   const head = `${archiveHeader('Objetivos diarios, semanales y especiales. Avanzan solos mientras juegas.')}<div class="row"><b>📋 Contratos</b><span class="grow"></span>${views}<b class="pill">✨ ${m.ecos} ecos</b></div>`;
   if (ui.cview === 'special') return head + specialsView(m) + '</div>';
   if (ui.cview === 'cosmetic') return head + cosmeticView(m) + '</div>';
@@ -134,18 +134,18 @@ function shopPanel(): string {
     const all = CATALOG().filter((x) => x.cat === c), n = all.filter((x) => owns(m, x.id)).length, nw = all.filter((x) => fresh.has(x.id)).length;
     return `<button class="${ui.shopCat === c ? 'on' : ''}" data-act="shopcat" data-id="${c}">${SHOP_CAT[c]} ${n}/${all.length}${nw ? ' <b class="newtag">NUEVO</b>' : ''}</button>`;
   }).join('');
-  const rar = ([['', 'Todas'], ...Object.entries(RARITY_NAME)] as Array<[string, string]>).map(([k, n]) => `<button class="mini ${ui.shopRar === k ? 'on' : ''}" data-act="shoprar" data-id="${k}">${n}</button>`).join('');
-  const clsF = ([['', 'Todas las clases'], ...PLAYABLE.map((c): [string, string] => [c, CLASSES[c].name])]).map(([k, n]) => `<button class="mini ${ui.shopCls === k ? 'on' : ''}" data-act="shopcls" data-id="${k}">${esc(n)}</button>`).join('');
+  const rar = ([['', 'Todas'], ...Object.entries(RARITY_NAME)] as Array<[string, string]>).map(([k, n]) => `<button class="orn-btn orn-sm mini ${ui.shopRar === k ? 'on' : ''}" data-act="shoprar" data-id="${k}">${n}</button>`).join('');
+  const clsF = ([['', 'Todas las clases'], ...PLAYABLE.map((c): [string, string] => [c, CLASSES[c].name])]).map(([k, n]) => `<button class="orn-btn orn-sm mini ${ui.shopCls === k ? 'on' : ''}" data-act="shopcls" data-id="${k}">${esc(n)}</button>`).join('');
   const list = CATALOG().filter((x) => x.cat === ui.shopCat && x.available && (!ui.shopRar || x.rarity === ui.shopRar) && (!ui.shopCls || !x.cls || x.cls === ui.shopCls) && (!ui.shopMine || owns(m, x.id)));
   const card = (x: ShopItem): string => {
     const st = itemState(m, x, cls), price = priceFor(m, x), poor = m.ecos < price;
     let act = '';
-    if (st === 'equipped') act = `<span class="pill good sm">✔ Equipado</span> <button class="mini" data-act="shopun" data-id="${x.cat === 'skin' ? 'skin' : x.cat === 'title' ? 'title' : x.cat === 'frame' ? 'frame' : SLOT_OF_CAT[x.cat] ?? ''}">Quitar</button>`;
+    if (st === 'equipped') act = `<span class="pill good sm">✔ Equipado</span> <button class="orn-btn orn-sm mini" data-act="shopun" data-id="${x.cat === 'skin' ? 'skin' : x.cat === 'title' ? 'title' : x.cat === 'frame' ? 'frame' : SLOT_OF_CAT[x.cat] ?? ''}">Quitar</button>`;
     else if (st === 'owned' && x.cat === 'spell') act = '<span class="pill good sm">✔ Desbloqueada</span> <span class="dim sm">Se equipa al preparar la expedición (configurador, próximamente).</span>';
-    else if (st === 'owned') act = x.cat === 'kit' ? '<span class="pill good sm">✔ Completo</span>' : x.cat === 'skin' && x.cls && x.cls !== cls ? `<span class="dim sm">Adquirido · elige ${esc(CLASSES[x.cls].name)} para equiparlo</span>` : `<span class="pill sm">Adquirido</span> <button class="pri mini" data-act="shopeq" data-id="${x.id}">Equipar${x.cat === 'skin' ? ` en ${esc(CLASSES[cls].name)}` : ''}</button>`;
+    else if (st === 'owned') act = x.cat === 'kit' ? '<span class="pill good sm">✔ Completo</span>' : x.cat === 'skin' && x.cls && x.cls !== cls ? `<span class="dim sm">Adquirido · elige ${esc(CLASSES[x.cls].name)} para equiparlo</span>` : `<span class="pill sm">Adquirido</span> <button class="orn-btn orn-sm pri mini" data-act="shopeq" data-id="${x.id}">Equipar${x.cat === 'skin' ? ` en ${esc(CLASSES[cls].name)}` : ''}</button>`;
     else if (st === 'locked') act = `<span class="dim sm">🔒 ${esc(reqText(x.req!))}</span>`;
     else if (st === 'exclusive') act = `<span class="dim sm">🏅 Exclusivo: ${esc(reqText(x.req!))}</span>`;
-    else if (ui.shopConfirm === x.id) act = `<span class="sm">¿Gastar <b>${price} ✨</b>?</span> <button class="pri mini" data-act="shopyes" data-id="${x.id}" ${poor ? 'disabled' : ''}>Confirmar</button> <button class="mini" data-act="shopno">Cancelar</button>${poor ? `<div class="bad sm">Te faltan ${price - m.ecos} ecos.</div>` : ''}`;
+    else if (ui.shopConfirm === x.id) act = `<span class="sm">¿Gastar <b>${price} ✨</b>?</span> <button class="orn-btn orn-sm pri mini" data-act="shopyes" data-id="${x.id}" ${poor ? 'disabled' : ''}>Confirmar</button> <button class="orn-btn orn-sm mini" data-act="shopno">Cancelar</button>${poor ? `<div class="bad sm">Te faltan ${price - m.ecos} ecos.</div>` : ''}`;
     else act = `<button class="${poor ? '' : 'pri'} mini" data-act="shopbuy" data-id="${x.id}">${poor ? `Te faltan ${price - m.ecos} ✨` : `Comprar · ${price} ✨`}</button>${x.cat === 'kit' && price !== x.price ? ` <span class="dim sm">(antes ${x.price})</span>` : ''}`;
     return `<div class="lootcard shopcard ${st === 'equipped' ? 'r3' : st === 'owned' ? 'r1' : st === 'locked' ? 'off' : ''}"><div class="row"><div class="cell big shopprev">${shopPreview(x, cls)}</div><div class="grow"><b>${esc(x.name)}</b>${fresh.has(x.id) ? ' <b class="newtag">NUEVO</b>' : ''}<div class="pill sm rar-${x.rarity}">${RARITY_NAME[x.rarity]}${x.cls ? ` · ${esc(CLASSES[x.cls].name)}` : ''}</div></div></div><div class="sm">${esc(x.desc)}</div>${x.req && x.price !== null ? `<div class="sm dim">Requisito: ${esc(reqText(x.req))}${reqMet(m, x.req) ? ' ✔' : ''}</div>` : ''}<div class="row" style="flex-wrap:wrap;gap:4px">${act}</div></div>`;
   };
@@ -153,14 +153,14 @@ function shopPanel(): string {
   const lo = m.cosmetics?.loadouts?.[cls] ?? [], look = currentLook(m, cls);
   const lookCard = ['skin', 'kit', 'fx', 'emblem'].includes(ui.shopCat) ? `<div class="panel note"><div class="row"><img class="parch" width="48" height="48" src="${unitPortraitUrl(cls, 'hero', 0, look.skin)}" alt="">${look.aura ? `<span class="fxprev" style="--c:${auraDef(look.aura)!.color};--g:${auraDef(look.aura)!.glow}"></span>` : ''}<span class="emo">${look.emblem ?? ''}</span>
     <div class="grow"><b>Aspecto de ${esc(CLASSES[cls].name)}</b><div class="dim sm">${look.skin ? esc(paletteDef(look.skin)!.name) : 'Predeterminado'}${look.aura ? ` · ${esc(auraDef(look.aura)!.name)}` : ''}. Elige otra clase en el filtro para cambiar la suya.</div></div>
-    <button class="mini" data-act="lsave">Guardar conjunto</button><button class="mini" data-act="lreset">Predeterminado</button></div>
-    ${lo.length ? `<div class="row sm" style="flex-wrap:wrap;gap:4px">${lo.map((l, i) => `<span class="chip">${esc(l.name)} <button class="mini" data-act="lapply" data-id="${i}">Usar</button><button class="mini" data-act="ldel" data-id="${i}">✕</button></span>`).join('')}</div>` : ''}</div>` : '';
-  const refund = m.perksRefundEcos && !m.refundSeen ? `<div class="panel note"><div class="row"><span class="emo">♻️</span><div class="grow"><b>Las Mejoras permanentes se han retirado.</b><div class="sm">Te hemos devuelto los <b>${m.perksRefundEcos} ecos</b> que gastaste en ellas. Ahora los ecos sirven para personalizar, nunca para ganar poder.</div></div><button class="mini" data-act="refundok">Entendido</button></div></div>` : '';
+    <button class="orn-btn orn-sm mini" data-act="lsave">Guardar conjunto</button><button class="orn-btn orn-sm mini" data-act="lreset">Predeterminado</button></div>
+    ${lo.length ? `<div class="row sm" style="flex-wrap:wrap;gap:4px">${lo.map((l, i) => `<span class="chip">${esc(l.name)} <button class="orn-btn orn-sm mini" data-act="lapply" data-id="${i}">Usar</button><button class="orn-btn orn-sm mini" data-act="ldel" data-id="${i}">✕</button></span>`).join('')}</div>` : ''}</div>` : '';
+  const refund = m.perksRefundEcos && !m.refundSeen ? `<div class="panel note"><div class="row"><span class="emo">♻️</span><div class="grow"><b>Las Mejoras permanentes se han retirado.</b><div class="sm">Te hemos devuelto los <b>${m.perksRefundEcos} ecos</b> que gastaste en ellas. Ahora los ecos sirven para personalizar, nunca para ganar poder.</div></div><button class="orn-btn orn-sm mini" data-act="refundok">Entendido</button></div></div>` : '';
   // lo propio de esta categoría ya se ha visto
   setTimeout(() => { if (markSeen(m, list.filter((x) => owns(m, x.id)).map((x) => x.id))) saveMeta(); }, 0);
   return `${refund}<div class="panel"><div class="row"><h3>✨ Tienda de ecos</h3><span class="grow"></span><b class="pill">✨ ${m.ecos} ecos</b></div>
   <div class="dim sm">${ui.shopCat === 'spell' ? 'Desbloqueo permanente de habilidades alternativas: no dan estadísticas, solo amplían las que puedes equipar.' : 'Solo apariencia: los cosméticos no cambian el combate.'} Sin compras al azar ni ofertas por tiempo.</div>
-  <div class="tabs">${cats}</div><div class="row sm" style="flex-wrap:wrap;gap:4px">${rar}<span class="grow"></span><button class="mini ${ui.shopMine ? 'on' : ''}" data-act="shopmine">🎒 Solo lo mío (inventario)</button></div>
+  <div class="tabs">${cats}</div><div class="row sm" style="flex-wrap:wrap;gap:4px">${rar}<span class="grow"></span><button class="orn-btn orn-sm mini ${ui.shopMine ? 'on' : ''}" data-act="shopmine">🎒 Solo lo mío (inventario)</button></div>
   <div class="row sm" style="flex-wrap:wrap;gap:4px">${clsF}</div>
   ${ui.shopMsg ? `<div class="${/^Comprado/.test(ui.shopMsg) ? 'good' : 'bad'} sm">${esc(ui.shopMsg)}</div>` : ''}${lookCard}${ui.shopCat === 'spell' ? spellShopNote(m, ui.shopCls as ClassId) : ''}
   <div class="cards c3">${list.map(card).join('') || '<div class="dim sm">Nada con estos filtros.</div>'}</div></div>`;
@@ -173,7 +173,7 @@ function specialsView(m: ReturnType<typeof meta>): string {
   const rows = specialRows(m);
   return `<div class="dim sm">Desafíos permanentes. No caducan ni dan poder: cada uno desbloquea un título para tu nombre o un marco para tus héroes del Salón.</div>` +
     (Object.keys(SPECIAL_TYPE_NAME) as Array<keyof typeof SPECIAL_TYPE_NAME>).map((t) => `<h3>${SPECIAL_TYPE_NAME[t]}</h3><div class="cards c3">${rows.filter((r) => r.def.type === t).map((r) => {
-      const btn = r.claimed ? '<span class="pill good sm">✔ Desbloqueado</span>' : r.completed ? `<button class="pri" data-act="sclaim" data-id="${esc(r.def.id)}">Reclamar</button>` : '<span class="dim sm">🔒 Requisito pendiente</span>';
+      const btn = r.claimed ? '<span class="pill good sm">✔ Desbloqueado</span>' : r.completed ? `<button class="orn-btn pri" data-act="sclaim" data-id="${esc(r.def.id)}">Reclamar</button>` : '<span class="dim sm">🔒 Requisito pendiente</span>';
       const bar = r.def.requiredCount > 1 ? `<span class="mbar"><i style="width:${Math.round((r.progress / r.def.requiredCount) * 100)}%"></i><b>${r.progress}/${r.def.requiredCount}</b></span>` : '';
       return `<div class="lootcard ${r.claimed ? 'r3' : r.completed ? 'r1' : 'off'}"><b>${esc(r.def.title)}</b><div class="sm">${esc(r.def.description)}</div>${bar}<div class="sm dim">Recompensa: ${esc(rewardName(r.def.reward))}</div><div class="row">${btn}</div></div>`;
     }).join('')}</div>`).join('');
@@ -183,7 +183,7 @@ function specialsView(m: ReturnType<typeof meta>): string {
 function cosmeticView(m: ReturnType<typeof meta>): string {
   const c = m.cosmetics;
   return `<div class="dim sm">Tienes ${c?.titles.length ?? 0} títulos y ${c?.frames.length ?? 0} marcos. Se equipan, junto con el resto de tu apariencia, en la Tienda.</div>
-  <div class="row"><button class="pri" data-act="htab" data-id="tienda">Ir a la Tienda ✨</button></div>`;
+  <div class="row"><button class="orn-btn pri" data-act="htab" data-id="tienda">Ir a la Tienda ✨</button></div>`;
 }
 
 /** Atlas (zonas, eventos, pactos, presagios) y Crónicas (historias, secretos, hitos): mismas fichas, estados propios. */
@@ -192,7 +192,7 @@ function archiveExtra(): string {
   const atlas = ui.arcCat === 'atlas';
   const subs = (atlas ? ATLAS_CATS : CHRONICLE_CATS) as readonly string[];
   const sub = subs.includes(ui.arcSub) ? ui.arcSub : subs[0]!;
-  const subTabs = subs.map((c) => { const p = atlas ? atlasProgress(m, c as AtlasCat) : chronicleProgress(m, c as ChronicleCat); return `<button class="mini ${sub === c ? 'on' : ''}" data-act="arcsub" data-id="${c}">${(atlas ? ATLAS_NAME : CHRONICLE_NAME)[c as never]} ${p.found}/${p.total}</button>`; }).join('');
+  const subTabs = subs.map((c) => { const p = atlas ? atlasProgress(m, c as AtlasCat) : chronicleProgress(m, c as ChronicleCat); return `<button class="orn-btn orn-sm mini ${sub === c ? 'on' : ''}" data-act="arcsub" data-id="${c}">${(atlas ? ATLAS_NAME : CHRONICLE_NAME)[c as never]} ${p.found}/${p.total}</button>`; }).join('');
   const cards = atlas ? ATLAS[sub as AtlasCat].map((r) => {
     const e = atlasEntry(m, r.cat, r.id), open = ui.arcOpen === `${sub}:${r.id}`;
     const body = e ? `<div class="sm">${esc(r.text)}</div><div class="sm dim">${r.zone ? `Zona ${r.zone === 4 ? 'del Abismo' : r.zone} · ` : ''}encontrado ${e.encounters} vez/veces · completado ${e.completions} (${esc(ATLAS_DONE_TEXT[r.cat])}; ${MASTERED_AT} para dominarlo)</div>` : '<div class="sm">Aún no lo has encontrado.</div>';
@@ -222,9 +222,9 @@ function archivePanel(): string {
     if (cat === 'grimoire') { const g = GRIMOIRE.find((x) => x.id === id); return f === 'blessing' ? g?.kind === 'blessing' : g?.cls === f; }
     return f === 'rare' ? !!RELICS[id]?.rare : !RELICS[id]?.rare;
   };
-  const subFilters = f2.map(([k, n]) => `<button class="mini ${(ui.arcF2 || '') === k || (!f2.some(([x]) => x === ui.arcF2) && !k) ? 'on' : ''}" data-act="arcf2" data-id="${k}">${esc(n)}</button>`).join('');
+  const subFilters = f2.map(([k, n]) => `<button class="orn-btn orn-sm mini ${(ui.arcF2 || '') === k || (!f2.some(([x]) => x === ui.arcF2) && !k) ? 'on' : ''}" data-act="arcf2" data-id="${k}">${esc(n)}</button>`).join('');
   const rows = entriesOf(cat).filter((r) => (ui.arcFilter === 'all' || (ui.arcFilter === 'found') === (r.lv > 0)) && pass2(r.id));
-  const filters = ([['all', 'Todo'], ['found', 'Descubierto'], ['missing', 'Sin descubrir']] as const).map(([f, n]) => `<button class="mini ${ui.arcFilter === f ? 'on' : ''}" data-act="arcfilter" data-id="${f}">${n}</button>`).join('');
+  const filters = ([['all', 'Todo'], ['found', 'Descubierto'], ['missing', 'Sin descubrir']] as const).map(([f, n]) => `<button class="orn-btn orn-sm mini ${ui.arcFilter === f ? 'on' : ''}" data-act="arcfilter" data-id="${f}">${n}</button>`).join('');
   const cur = completion(cat);
   const card = (r: { id: string; lv: number; seen: number; n: number }): string => {
     const open = ui.arcOpen === `${cat}:${r.id}`, lvName = LEVEL_NAME[cat][r.lv] ?? '', on = r.lv > 0;
@@ -286,7 +286,7 @@ export function residentModal(id: string): string {
   if (!r) return '';
   return `<div class="modal resident-modal"><div class="resident-backdrop" data-act="residentclose"></div><div class="panel resident-dialog" role="dialog" aria-modal="true" aria-labelledby="resident-title" data-stop-close="true">
     <div class="dim sm">${r.role.toUpperCase()}</div><h2 id="resident-title">${r.name}</h2><p>${r.detail}</p><blockquote>${r.line}</blockquote>
-    <div class="row"><button data-act="residentclose">Volver</button><span class="grow"></span><button class="pri" data-act="htab" data-id="${r.action}">${r.label}</button></div>
+    <div class="row"><button data-act="residentclose">Volver</button><span class="grow"></span><button class="orn-btn pri" data-act="htab" data-id="${r.action}">${r.label}</button></div>
   </div></div>`;
 }
 
@@ -317,17 +317,17 @@ export function metaPanel(): string {
     ${m.hall.length ? `<div class="cards c2">${m.hall.map((c) => champCard(c, team.includes(c.id))).join('')}</div>` : '<div class="dim">Aún no has guardado ningún héroe. Termina una partida y pulsa “Guardar en el Salón”.</div>'}</div>
     <div class="panel"><h3>🏟️ Duelos 3 contra 3</h3><div class="dim sm">En los duelos todos tienen más vida para que duren: cuenta la clase, el kit, el equipo, las runas y las mejoras. No dan ecos.</div>
       <div class="cards c3">
-        <div class="lootcard"><b>Contra el equipo de un amigo</b><div class="sm dim">Su equipo lo lleva la IA: no hace falta que esté conectado. Necesita tener cuenta y equipo guardado.</div><input id="foe" maxlength="14" placeholder="Nombre de su cuenta"><button class="pri" data-act="duelai" ${team.length && !ui.busy ? '' : 'disabled'}>Buscar y combatir</button></div>
+        <div class="lootcard"><b>Contra el equipo de un amigo</b><div class="sm dim">Su equipo lo lleva la IA: no hace falta que esté conectado. Necesita tener cuenta y equipo guardado.</div><input id="foe" maxlength="14" placeholder="Nombre de su cuenta"><button class="orn-btn pri" data-act="duelai" ${team.length && !ui.busy ? '' : 'disabled'}>Buscar y combatir</button></div>
         <div class="lootcard"><b>Entrenamiento</b><div class="sm dim">Contra una copia de tu propio equipo, llevada por la IA.</div><button data-act="duelmirror" ${team.length ? '' : 'disabled'}>Entrenar</button></div>
         <div class="lootcard"><b>En vivo</b><div class="sm dim">Entra en una sala con tu amigo: el anfitrión verá el botón “Retar a duelo” junto a quien tenga equipo. Cada uno mueve a sus 3 héroes.</div></div>
       </div></div>`;
   }
   if (ui.homeTab === 'amigos') {
-    if (!currentAccount()) return `<div class="panel"><h3>Amigos</h3><p class="dim">Para tener amigos e invitarles a tus partidas necesitas una cuenta. <button class="mini" data-act="htab" data-id="cuenta">Crear cuenta o entrar</button></p></div>`;
+    if (!currentAccount()) return `<div class="panel"><h3>Amigos</h3><p class="dim">Para tener amigos e invitarles a tus partidas necesitas una cuenta. <button class="orn-btn orn-sm mini" data-act="htab" data-id="cuenta">Crear cuenta o entrar</button></p></div>`;
     const list = friendsStatus();
     return `<div class="panel"><h3>👥 Amigos</h3><div class="dim sm">Añade a tus amigos por su nombre de cuenta. Cuando estés en una sala podrás invitarles con un clic (solo les llega si ellos también te tienen añadido). Tu nombre: <b>${esc(currentAccount()!.name)}</b></div>
-    <div class="row"><input id="friend" maxlength="14" placeholder="Nombre de cuenta"><button class="pri" data-act="addfriend">Añadir</button></div>${ui.friendMsg ? `<div class="pill sm">${esc(ui.friendMsg)}</div>` : ''}
-    ${list.length ? list.map((f) => `<div class="row"><span class="dot ${f.online ? 'on' : ''}"></span><b>${esc(f.name)}</b><span class="dim sm">${f.online ? (f.room ? `en la sala ${esc(f.room)}` : 'en línea') : 'desconectado'}</span><span class="grow"></span>${f.online && f.room ? `<button class="mini pri" data-act="joinfriend" data-id="${esc(f.room)}">Unirme</button>` : ''}<button class="mini" data-act="delfriend" data-id="${esc(f.name)}">Quitar</button></div>`).join('') : '<div class="dim">Todavía no tienes amigos añadidos.</div>'}</div>`;
+    <div class="row"><input id="friend" maxlength="14" placeholder="Nombre de cuenta"><button class="orn-btn pri" data-act="addfriend">Añadir</button></div>${ui.friendMsg ? `<div class="pill sm">${esc(ui.friendMsg)}</div>` : ''}
+    ${list.length ? list.map((f) => `<div class="row"><span class="dot ${f.online ? 'on' : ''}"></span><b>${esc(f.name)}</b><span class="dim sm">${f.online ? (f.room ? `en la sala ${esc(f.room)}` : 'en línea') : 'desconectado'}</span><span class="grow"></span>${f.online && f.room ? `<button class="orn-btn orn-sm mini pri" data-act="joinfriend" data-id="${esc(f.room)}">Unirme</button>` : ''}<button class="orn-btn orn-sm mini" data-act="delfriend" data-id="${esc(f.name)}">Quitar</button></div>`).join('') : '<div class="dim">Todavía no tienes amigos añadidos.</div>'}</div>`;
   }
   if (ui.homeTab === 'cuenta') return accountPanel();
   if (ui.homeTab === 'diario') {
@@ -359,7 +359,7 @@ export function champCard(c: Champion, inTeam: boolean, actions = true): string 
   <div class="sm dim">${c.routes.map((r) => esc(findRoute(c.cls, r)?.name ?? r)).join(' + ')}</div>
   <div class="cells tiny">${Object.values(c.equip).map((it) => `<span class="cell ${RAR[it.rarity]}" ${tip(itemHtml(it, true))}>${itemIcon(it)}</span>`).join('')}</div>
   <div class="sm dim">✨ ${ups} mejoras</div>
-  ${actions ? `<div class="row"><button class="mini ${inTeam ? 'pri' : ''}" data-act="champteam" data-id="${esc(c.id)}">${inTeam ? '✔ En el equipo' : 'Añadir al equipo'}</button><span class="grow"></span><button class="mini" data-act="champdel" data-id="${esc(c.id)}">Borrar</button></div>` : ''}</div>`;
+  ${actions ? `<div class="row"><button class="orn-btn orn-sm mini ${inTeam ? 'pri' : ''}" data-act="champteam" data-id="${esc(c.id)}">${inTeam ? '✔ En el equipo' : 'Añadir al equipo'}</button><span class="grow"></span><button class="orn-btn orn-sm mini" data-act="champdel" data-id="${esc(c.id)}">Borrar</button></div>` : ''}</div>`;
 }
 
 /** Hay una partida que se puede continuar: interrumpida hace poco o guardada en la nube como anfitrión. */
@@ -517,7 +517,7 @@ function lobbyPlayers(): string {
   const friends = currentAccount() && s.t.kind === 'online' ? friendsStatus().filter((f) => f.online && f.room !== s.code) : [];
   return `<div class="lplayers">
     ${s.t.kind === 'local' ? '<div class="lroom">Un jugador</div>' : roomRoster(s)}
-    ${friends.length ? `<div class="row">${friends.map((f) => `<button class="mini" data-act="invite" data-id="${esc(f.name)}">Invitar a ${esc(f.name)}</button>`).join('')}</div>` : ''}
+    ${friends.length ? `<div class="row">${friends.map((f) => `<button class="orn-btn orn-sm mini" data-act="invite" data-id="${esc(f.name)}">Invitar a ${esc(f.name)}</button>`).join('')}</div>` : ''}
     ${ui.notice ? `<div class="bad sm">${esc(ui.notice)}</div>` : ''}
   </div>`;
 }
@@ -622,13 +622,13 @@ function creatorBox(m: ReturnType<typeof meta>): string {
     <label class="row center sm"><input type="checkbox" data-act="creator" ${on ? 'checked' : ''}> Todo desbloqueado</label>
     <p class="dim sm">${on ? 'Activo: tienda, habilidades, ascensiones, El Abismo y maestría 5. Tu progreso real no cambia.' : 'Desactivado: ves tu progreso real.'}</p>
     <div class="lbl">Laboratorio</div><p class="dim sm">Todas las habilidades de la clase. Invoca enemigos y jefes, carga tus salas, controla a la IA y usa trucos.</p>
-    <div class="row center" style="flex-wrap:wrap;gap:4px">${PLAYABLE.map((c) => `<button class="mini" data-act="trainstart" data-id="${c}">${esc(CLASSES[c].name)}</button>`).join('')}</div>
+    <div class="row center" style="flex-wrap:wrap;gap:4px">${PLAYABLE.map((c) => `<button class="orn-btn orn-sm mini" data-act="trainstart" data-id="${c}">${esc(CLASSES[c].name)}</button>`).join('')}</div>
     <div class="lbl">Telemetría</div><p class="dim sm">${boss ? 'Ritmo y equilibrio de los combates; experimentos de vida enemiga (A/B/C) y exportación.' : 'Exporta tu perspectiva de los combates para enviársela al creador.'}</p>
-    <div class="row center"><button class="mini" data-act="telemetry">Telemetría</button></div>
+    <div class="row center"><button class="orn-btn orn-sm mini" data-act="telemetry">Telemetría</button></div>
     ${canRooms() ? `<div class="lbl">Salas</div><p class="dim sm">${boss ? 'Crea salas: forma, calderos y terreno, enemigos con sus ajustes, oleadas, casillas de inicio y objetivo.' : 'Crea y prueba salas. No puedes publicarlas: expórtalas y pásaselas al creador.'}</p>
-    <div class="row center"><button class="pri" data-act="editor">Editor de salas</button></div>` : ''}
+    <div class="row center"><button class="orn-btn pri" data-act="editor">Editor de salas</button></div>` : ''}
     ${boss ? `<div class="lbl">Equilibrio</div><p class="dim sm">Sube o baja cualquier estadística de las clases, cada número de cada habilidad y de cada enemigo, para todos.</p>
-    <div class="row center"><button class="pri" data-act="balance">Equilibrio</button></div>
+    <div class="row center"><button class="orn-btn pri" data-act="balance">Equilibrio</button></div>
     ${testersBox(m)}` : ''}</div>`;
 }
 
@@ -637,8 +637,8 @@ function testersBox(m: ReturnType<typeof meta>): string {
   const list = m.testers ?? [];
   return `<div class="lbl">👥 Testers (${list.length})</div>
     <p class="dim sm">Tienen todo desbloqueado y el laboratorio para probar tus personajes. Con «Salas» también pueden crearlas, pero no publicarlas.</p>
-    <div class="testers">${list.map((x, i) => `<div class="row sm" style="gap:6px"><span class="grow">${esc(x.email)}</span><label><input type="checkbox" data-act="testerrooms" data-id="${i}" ${x.rooms ? 'checked' : ''}> Salas</label><button class="mini danger" data-act="testerdel" data-id="${i}">✕</button></div>`).join('') || '<div class="dim sm">Aún no hay testers.</div>'}</div>
-    <div class="row" style="gap:4px;margin-top:4px"><input id="testermail" type="email" placeholder="email de su cuenta" class="grow"><label class="sm"><input type="checkbox" id="testerroomsnew"> Salas</label><button class="mini" data-act="testeradd">Añadir</button></div>
+    <div class="testers">${list.map((x, i) => `<div class="row sm" style="gap:6px"><span class="grow">${esc(x.email)}</span><label><input type="checkbox" data-act="testerrooms" data-id="${i}" ${x.rooms ? 'checked' : ''}> Salas</label><button class="orn-btn orn-sm mini danger" data-act="testerdel" data-id="${i}">✕</button></div>`).join('') || '<div class="dim sm">Aún no hay testers.</div>'}</div>
+    <div class="row" style="gap:4px;margin-top:4px"><input id="testermail" type="email" placeholder="email de su cuenta" class="grow"><label class="sm"><input type="checkbox" id="testerroomsnew"> Salas</label><button class="orn-btn orn-sm mini" data-act="testeradd">Añadir</button></div>
     ${ui.testerMsg ? `<div class="sm ${ui.testerMsg.startsWith('✔') ? 'good' : 'bad'}">${esc(ui.testerMsg)}</div>` : ''}`;
 }
 
@@ -652,7 +652,7 @@ function kitPanel(c: ClassId): string {
     return `<button class="kslot ${i === slot ? 'on' : ''} ${w ? 'warn' : ''}" data-act="kitslot" data-id="${i}" ${tip(spellTip(d, w ? `<div class="sm bad">⚠ ${esc(w.text)}</div>` : ''))}><kbd>${i + 1}</kbd>${spellIcon(d)}<small>${esc(d.name)}</small>${w ? '<i class="kwarn">⚠</i>' : ''}</button>`; }).join('');
   const pick = (id: string): string => { const d = SPELLS[id]; if (!d) return ''; const have = owned.includes(id), on = kit.includes(id);
     return `<button class="kpick ${on ? 'on' : ''} ${have ? '' : 'locked'}" ${have ? `data-act="kitpick" data-id="${id}"` : 'disabled'} ${tip(spellTip(d, have ? (on ? '<div class="sm good">Equipada</div>' : `<div class="sm">Clic: ponla en la ranura ${slot + 1}</div>`) : `<div class="sm bad">🔒 Desbloquéala en la Tienda › Habilidades (${SPELL_PRICE} ✨)</div>`))}>${spellIcon(d)}<small>${have ? '' : '🔒 '}${esc(d.name)}</small></button>`; };
-  return `<div class="lbl">Tus habilidades <span class="dim">· 4 ranuras · elige una ranura y luego la habilidad. Cambiarlas es gratis; quedan fijas durante la expedición.</span><span class="grow"></span><button class="mini" data-act="kitreset">Iniciales</button></div>
+  return `<div class="lbl">Tus habilidades <span class="dim">· 4 ranuras · elige una ranura y luego la habilidad. Cambiarlas es gratis; quedan fijas durante la expedición.</span><span class="grow"></span><button class="orn-btn orn-sm mini" data-act="kitreset">Iniciales</button></div>
     <div class="panel kitcfg"><div class="kslots">${slots}</div>
     ${warn.length ? `<div class="sm bad">⚠ ${warn.map((w) => `${esc(SPELLS[w.id]!.name)}: ${esc(w.text.toLowerCase())}`).join(' · ')}</div>` : ''}
     <div class="sm dim">Iniciales</div><div class="kpicks">${cat.starters.map(pick).join('')}</div>
@@ -698,7 +698,7 @@ function voteRow(run: RunState): string {
   const row = run.map[run.step] ?? [];
   const chips = run.heroes.map((h, k) => { const v = run.mapVotes?.[h.owner]; return `<span class="pill sm ${PCLS[k % 4]}">${esc(h.name)}: ${v === undefined || !row[v] ? '<span class="dim">pensando…</span>' : `${gi(NODE_ART[row[v]!])} ${esc(NODE_NAME[row[v]!].replace(/^\S+\s/, ''))}`}</span>`; }).join(' ');
   const any = Object.keys(run.mapVotes ?? {}).length > 0;
-  return `<div class="row advance votes map-vote-row"><b>Votos</b> ${chips}<span class="grow"></span>${s.isHost ? `<button class="pri" data-act="mapgo" ${any ? '' : 'disabled'}>Ir ya a la más votada</button>` : ''}</div>`;
+  return `<div class="row advance votes map-vote-row"><b>Votos</b> ${chips}<span class="grow"></span>${s.isHost ? `<button class="orn-btn pri" data-act="mapgo" ${any ? '' : 'disabled'}>Ir ya a la más votada</button>` : ''}</div>`;
 }
 
 export function shopScreen(): void {
@@ -800,7 +800,7 @@ export function endScreen(): void {
     const iWon = (run.phase === 'won') === (run.arena.a === ui.myId);
     const playing = run.arena.a === ui.myId || run.arena.b === ui.myId;
     ui.root.innerHTML = `${topBar(run)}<div class="home"><h1>${playing ? (iWon ? '¡VICTORIA!' : 'DERROTA') : 'FIN DEL DUELO'}</h1><p>${esc(run.note)}</p>
-    <div class="row">${s.t.kind === 'local' ? '' : s.isHost ? '<button class="pri" data-act="again">Volver a la sala</button>' : '<span class="dim sm">Esperando al anfitrión…</span>'}<button data-act="home">Volver al inicio</button></div></div>`;
+    <div class="row">${s.t.kind === 'local' ? '' : s.isHost ? '<button class="orn-btn pri" data-act="again">Volver a la sala</button>' : '<span class="dim sm">Esperando al anfitrión…</span>'}<button data-act="home">Volver al inicio</button></div></div>`;
     return;
   }
   const won = run.phase === 'won';
@@ -821,7 +821,7 @@ export function endScreen(): void {
   ${ui.runFinds.code === run.code && ui.runFinds.list.length ? `<div class="panel"><div class="row"><h3>📚 Descubierto en esta expedición</h3><span class="grow"></span><span class="dim sm">Consúltalo en el Archivo (pantalla de inicio)</span></div><div class="row" style="flex-wrap:wrap;gap:6px">${ui.runFinds.list.slice(0, 40).map((n) => `<span class="chip">${n.icon} ${esc(n.text)}</span>`).join('')}${ui.runFinds.list.length > 40 ? `<span class="dim sm">y ${ui.runFinds.list.length - 40} más</span>` : ''}</div></div>` : ''}
   <div class="panel"><h3>Resumen del grupo</h3>${run.heroes.map((h, i) => `<div class="row sm"><b class="p${i % 4}">${esc(h.name)}</b><span class="dim">${CLASSES[h.cls].name}</span><span class="grow"></span><span>⚔️ ${h.stats.dmg} (${Math.round((h.stats.dmg / total) * 100)}%)</span><span>☠️ ${h.stats.kills}</span><span>✚ ${h.stats.heal}</span><span class="${h.stats.falls ? 'bad' : 'good'}">💀 ${h.stats.falls}</span></div>`).join('')}</div>
   ${myHero ? `<div class="panel"><div class="row"><div><b>🏟️ Salón de héroes</b><div class="dim sm">Guarda a ${esc(myHero.name)} tal como está para tus duelos 3 contra 3 y para que vuelva como Némesis.</div></div><span class="grow"></span><button data-act="champsave" ${saved ? 'disabled' : ''}>${saved ? '✔ Guardado' : 'Guardar en el Salón'}</button></div></div>` : ''}
-  <div class="row">${s.isHost ? '<button class="pri" data-act="again">⚔️ Jugar otra partida</button>' : '<span class="dim sm">Esperando al anfitrión para otra partida…</span>'}<button data-act="home">Volver al inicio</button></div></div>`);
+  <div class="row">${s.isHost ? '<button class="orn-btn pri" data-act="again">⚔️ Jugar otra partida</button>' : '<span class="dim sm">Esperando al anfitrión para otra partida…</span>'}<button data-act="home">Volver al inicio</button></div></div>`);
 }
 
 // ---------------------------------------------------------------------------
@@ -861,7 +861,7 @@ export function roomScreen(): void {
     const curse = r.cursed ? curseOf(r.cursed) : undefined;
     const scene = chestScene(!r.opened ? 'closed' : curse ? 'cursed' : 'loot');
     const inner = !r.opened
-      ? `<div class="dim sm evhint">Un solo cofre para todo el grupo: botín para cada uno… o una maldición para todos (${Math.round(CHEST_CURSE_CHANCE * 100)}%).</div><div class="row center"><button class="pri big" data-act="openchest" ${h ? '' : 'disabled'}>🗝️ Abrir el cofre</button></div>`
+      ? `<div class="dim sm evhint">Un solo cofre para todo el grupo: botín para cada uno… o una maldición para todos (${Math.round(CHEST_CURSE_CHANCE * 100)}%).</div><div class="row center"><button class="orn-btn pri big" data-act="openchest" ${h ? '' : 'disabled'}>🗝️ Abrir el cofre</button></div>`
       : curse
         ? `<div class="cursebox"><div class="curseicon">${curse.icon}</div><div><b class="bad">Maldición: ${esc(curse.name)}</b><div>${esc(curse.text)}</div>${(r.lines ?? []).map((l) => `<div class="sm bad">${esc(l)}</div>`).join('')}</div></div>${advanceBar(run, 'Seguir adelante →')}`
         : `<div class="lootbox"><b class="good">¡Botín!</b><ul>${(r.lines ?? []).map((l) => `<li class="up">${esc(l)}</li>`).join('')}</ul><div class="dim sm">Cada objeto es tuyo: va a tu equipo o mochila (si no cabe, aparece abajo para que decidas).</div></div>${advanceBar(run, 'Seguir adelante →')}`;
@@ -897,7 +897,7 @@ export function roomScreen(): void {
     const heal = h ? Math.ceil(heroMaxHp(h) * restHeal(run, h)) : 0;
     const upgrades=run.mapV===1&&h?restUpgrades(h):[];
     const upgradeSpells=[...new Set(upgrades.map(x=>x.spell))],spSel=upgradeSpells.includes(ui.forgeSpell)?ui.forgeSpell:'';
-    const upgradeCard=run.mapV===1?`<div class="evcard ${mine2===2?'on':''}"><b>Mejorar hechizo</b><div class="sm">Elige una mejora de una habilidad propia.</div>${mine2===undefined&&h?`<div class="affrow">${upgradeSpells.map(sp=>`<button class="mini ${sp===spSel?'on':''}" data-act="fspell" data-id="${esc(sp)}">${esc(SPELLS[sp]!.name)}</button>`).join('')||'<span class="sm dim">No hay mejoras disponibles.</span>'}</div><div class="affrow">${upgrades.filter(x=>x.spell===spSel).map(x=>`<button class="mini pri" data-act="restupgrade" data-id="${esc(x.up)}" data-spell="${esc(x.spell)}" ${tip(esc(UPGRADES[x.up]?.text??BOON_MODS[x.up]?.text??''))}>${esc(UPGRADES[x.up]?.name??BOON_MODS[x.up]?.name??x.up)}</button>`).join('')}</div>`:''}${who(2)?`<span class="votes">${who(2)}</span>`:''}</div>`:'';
+    const upgradeCard=run.mapV===1?`<div class="evcard ${mine2===2?'on':''}"><b>Mejorar hechizo</b><div class="sm">Elige una mejora de una habilidad propia.</div>${mine2===undefined&&h?`<div class="affrow">${upgradeSpells.map(sp=>`<button class="orn-btn orn-sm mini ${sp===spSel?'on':''}" data-act="fspell" data-id="${esc(sp)}">${esc(SPELLS[sp]!.name)}</button>`).join('')||'<span class="sm dim">No hay mejoras disponibles.</span>'}</div><div class="affrow">${upgrades.filter(x=>x.spell===spSel).map(x=>`<button class="orn-btn orn-sm mini pri" data-act="restupgrade" data-id="${esc(x.up)}" data-spell="${esc(x.spell)}" ${tip(esc(UPGRADES[x.up]?.text??BOON_MODS[x.up]?.text??''))}>${esc(UPGRADES[x.up]?.name??BOON_MODS[x.up]?.name??x.up)}</button>`).join('')}</div>`:''}${who(2)?`<span class="votes">${who(2)}</span>`:''}</div>`:'';
     const inner = `<div class="evopts">${REST_OPTIONS.map((o, i) => `<button class="raw evcard ${mine2 === i ? 'on' : ''}" data-act="restpick" data-id="${i}" ${h && mine2 === undefined ? '' : 'disabled'}><b>${o.icon} ${esc(o.name)}</b><ul><li class="${o.id === 'rest' && !heal ? 'down' : 'up'}">${o.id === 'rest' ? (heal ? `Recuperas ${heal} de vida (${h ? `${h.hp}/${heroMaxHp(h)}` : ''})` : 'El pacto no te deja curarte') : esc(o.text)}</li></ul>${run.heroes.length > 1 && who(i) ? `<span class="votes">✔ ${who(i)}</span>` : ''}</button>`).join('')}${upgradeCard}</div>
       ${r.lines.length ? `<div class="panel note">${r.lines.map((l) => `<div class="sm good">${esc(l)}</div>`).join('')}</div>` : ''}
       <div class="row roomtools"><button data-act="side" class="mobonly">🎒 Revisar inventario</button><button data-act="stats">📊 Ver ficha</button></div>
@@ -918,15 +918,15 @@ export function roomScreen(): void {
     const price = recalibratePrice(h.forgeUses ?? 0);
     const recal = `<div class="forgecol"><h3>⚒️ Recalibrar</h3><div class="dim sm">Cambia un prefijo o sufijo por una estadística de tu clase. ${price} 💰 (sube con cada uso).</div>
       <div class="forgeitems">${refs.map(([ref, it]) => `<button class="cell ${RAR[it.rarity]} ${ui.forgeRef === ref ? 'on' : ''}" data-act="fsel" data-id="${ref}" ${tip(itemHtml(it, true))}>${itemIcon(it)}</button>`).join('') || '<span class="dim sm">No llevas objetos.</span>'}</div>
-      ${sel ? `<div class="sm"><b class="${RAR[sel.rarity]}">${esc(sel.name)}</b></div><div class="affrow">${(sel.affixes ?? []).map((a, i) => `<button class="mini ${ui.forgeAffix === i ? 'on' : ''}" data-act="faff" data-id="${i}">${a.kind === 'prefix' ? 'Prefijo' : 'Sufijo'}: ${retiredItemStat(a.stat) ? 'Afijo retirado' : '+' + a.value + ' ' + esc(STAT_NAME[a.stat])}</button>`).join('')}</div>
-        ${ui.forgeAffix >= 0 && sel.affixes?.[ui.forgeAffix] ? `<div class="sm dim">Cambiar a:</div><div class="affrow">${recalStats(h, sel).filter((k) => k !== sel.affixes![ui.forgeAffix]!.stat).map((k) => `<button class="mini pri" data-act="frecal" data-id="${k}" ${h.gold < price ? 'disabled' : ''}>${esc(STAT_NAME[k])}</button>`).join('')}</div>` : ''}` : '<div class="dim sm">Elige un objeto.</div>'}</div>`;
+      ${sel ? `<div class="sm"><b class="${RAR[sel.rarity]}">${esc(sel.name)}</b></div><div class="affrow">${(sel.affixes ?? []).map((a, i) => `<button class="orn-btn orn-sm mini ${ui.forgeAffix === i ? 'on' : ''}" data-act="faff" data-id="${i}">${a.kind === 'prefix' ? 'Prefijo' : 'Sufijo'}: ${retiredItemStat(a.stat) ? 'Afijo retirado' : '+' + a.value + ' ' + esc(STAT_NAME[a.stat])}</button>`).join('')}</div>
+        ${ui.forgeAffix >= 0 && sel.affixes?.[ui.forgeAffix] ? `<div class="sm dim">Cambiar a:</div><div class="affrow">${recalStats(h, sel).filter((k) => k !== sel.affixes![ui.forgeAffix]!.stat).map((k) => `<button class="orn-btn orn-sm mini pri" data-act="frecal" data-id="${k}" ${h.gold < price ? 'disabled' : ''}>${esc(STAT_NAME[k])}</button>`).join('')}</div>` : ''}` : '<div class="dim sm">Elige un objeto.</div>'}</div>`;
     const scrap = `<div class="forgecol"><h3>🔨 Desguace de Ecos</h3><div class="dim sm">Rompe un objeto de la mochila y extrae Escofinas de Eco: Common 1, Uncommon 2, Rare 3, Legendary 5.</div>
       <div class="forgeitems">${h.bag.map((it, i) => `<button class="cell ${RAR[it.rarity]}" data-act="fscrap" data-id="${i}" ${tip(`${itemHtml(it, true)}<div class="sm good">Desguazar: +${SCRAP_YIELD[it.rarity]} Escofina(s)</div>`)}>${itemIcon(it)}<span class="qty">+${SCRAP_YIELD[it.rarity]}</span></button>`).join('') || '<span class="dim sm">Tu mochila está vacía (lo equipado no se puede desguazar).</span>'}</div></div>`;
     const spells = heroSpec(h).spells.filter((sp) => sp.charges === undefined).map((sp) => sp.id);
     const spSel = spells.includes(ui.forgeSpell) ? ui.forgeSpell : '';
     const hone = `<div class="forgecol"><h3>🔔 Templar hechizo</h3><div class="dim sm">Con ${HONE_COST} Escofinas eliges tú la mejora exacta de un hechizo (máx. ${MAX_SPELL_UPS} por hechizo). Tienes <b class="gold">${h.escofinas ?? 0}</b>.</div>
       <div class="forgeitems">${spells.map((id) => `<button class="cell ${spSel === id ? 'on' : ''} ${upgradeChoices(h, id).length ? '' : 'off'}" data-act="fspell" data-id="${id}" ${tip(spellTip(SPELLS[id]!))}>${spellIcon(SPELLS[id]!, false)}</button>`).join('')}</div>
-      ${spSel ? `<div class="sm"><b>${esc(SPELLS[spSel]!.name)}</b> <span class="dim">(${upCount(h, spSel)}/${MAX_SPELL_UPS} mejoras)</span></div><div class="affrow">${upgradeChoices(h, spSel).map((up) => `<button class="mini pri" data-act="fhone" data-id="${up}" ${(h.escofinas ?? 0) < HONE_COST ? 'disabled' : ''} ${tip(esc(UPGRADES[up]!.text))}>${UPGRADES[up]!.icon} ${esc(UPGRADES[up]!.name)}</button>`).join('') || '<span class="dim sm">Este hechizo ya no admite más mejoras.</span>'}</div>` : '<div class="dim sm">Elige un hechizo.</div>'}</div>`;
+      ${spSel ? `<div class="sm"><b>${esc(SPELLS[spSel]!.name)}</b> <span class="dim">(${upCount(h, spSel)}/${MAX_SPELL_UPS} mejoras)</span></div><div class="affrow">${upgradeChoices(h, spSel).map((up) => `<button class="orn-btn orn-sm mini pri" data-act="fhone" data-id="${up}" ${(h.escofinas ?? 0) < HONE_COST ? 'disabled' : ''} ${tip(esc(UPGRADES[up]!.text))}>${UPGRADES[up]!.icon} ${esc(UPGRADES[up]!.name)}</button>`).join('') || '<span class="dim sm">Este hechizo ya no admite más mejoras.</span>'}</div>` : '<div class="dim sm">Elige un hechizo.</div>'}</div>`;
     // Fase 2.0: sin equipamiento solo queda templar habilidades (recalibrar y desguazar trabajan sobre objetos)
     tools = gearless(run) ? `<div class="forgegrid">${hone}</div>` : `<div class="forgegrid">${recal}${scrap}${hone}</div>`;
   }

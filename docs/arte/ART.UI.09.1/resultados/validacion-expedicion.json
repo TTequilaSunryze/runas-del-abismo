@@ -1,0 +1,627 @@
+{
+ "combate": {
+  "osario-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 14,
+    "panel": "Victoria"
+   },
+   "rendimiento": {
+    "fotogramas": 1037,
+    "fps": 45.7,
+    "mediaMs": 21.9,
+    "p95Ms": 33.4,
+    "p99Ms": 66.7,
+    "maxMs": 133.3,
+    "sobre33ms": 92
+   },
+   "repetir": {
+    "escenario": "osario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 209,
+    "fps": 52.3,
+    "mediaMs": 19.1,
+    "p95Ms": 33.4,
+    "p99Ms": 33.4,
+    "maxMs": 33.5,
+    "sobre33ms": 9
+   },
+   "errores": []
+  },
+  "osario-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "osario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 42,
+     "comprobadas": 42,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 42,
+     "comprobadas": 42,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 42,
+     "comprobadas": 42,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "capilla-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 10,
+    "panel": "Victoria"
+   },
+   "rendimiento": {
+    "fotogramas": 840,
+    "fps": 55.9,
+    "mediaMs": 17.9,
+    "p95Ms": 33.2,
+    "p99Ms": 50,
+    "maxMs": 83.3,
+    "sobre33ms": 23
+   },
+   "repetir": {
+    "escenario": "capilla",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 227,
+    "fps": 57,
+    "mediaMs": 17.5,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 50,
+    "sobre33ms": 3
+   },
+   "errores": []
+  },
+  "capilla-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "capilla",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 30,
+     "comprobadas": 30,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 30,
+     "comprobadas": 30,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 30,
+     "comprobadas": 30,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "cripta-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 4
+    },
+    "llega": {
+     "x": 9,
+     "y": 4
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 2,
+    "acciones": 10,
+    "panel": "Victoria"
+   },
+   "rendimiento": {
+    "fotogramas": 853,
+    "fps": 56.2,
+    "mediaMs": 17.8,
+    "p95Ms": 16.8,
+    "p99Ms": 50,
+    "maxMs": 66.7,
+    "sobre33ms": 22
+   },
+   "repetir": {
+    "escenario": "cripta",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 237,
+    "fps": 59.3,
+    "mediaMs": 16.9,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 50.1,
+    "sobre33ms": 1
+   },
+   "errores": []
+  },
+  "cripta-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 4
+    },
+    "llega": {
+     "x": 9,
+     "y": 4
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "cripta",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 22,
+     "comprobadas": 22,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 22,
+     "comprobadas": 22,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 22,
+     "comprobadas": 22,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "mazmorras-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 17,
+    "panel": "Victoria"
+   },
+   "rendimiento": {
+    "fotogramas": 1214,
+    "fps": 56.8,
+    "mediaMs": 17.6,
+    "p95Ms": 16.8,
+    "p99Ms": 49.9,
+    "maxMs": 83.3,
+    "sobre33ms": 26
+   },
+   "repetir": {
+    "escenario": "mazmorras",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 59.8,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 33.3,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "mazmorras-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "mazmorras",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 37,
+     "comprobadas": 37,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 37,
+     "comprobadas": 37,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 37,
+     "comprobadas": 37,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "santuario-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 6,
+    "acciones": 35,
+    "panel": "Victoria"
+   },
+   "rendimiento": {
+    "fotogramas": 2323,
+    "fps": 56.3,
+    "mediaMs": 17.7,
+    "p95Ms": 16.8,
+    "p99Ms": 50,
+    "maxMs": 99.9,
+    "sobre33ms": 50
+   },
+   "repetir": {
+    "escenario": "santuario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 238,
+    "fps": 59.8,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 33.3,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "santuario-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 1,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "santuario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 34,
+     "comprobadas": 34,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 34,
+     "comprobadas": 34,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 33,
+     "comprobadas": 34,
+     "tapadas": 1,
+     "errores": 0
+    }
+   },
+   "errores": []
+  }
+ },
+ "duracion_combate": 605,
+ "expediciones": [
+  {
+   "clase": "barbaro",
+   "semilla": 18,
+   "combates": [
+    {
+     "paso": 0,
+     "tipo": "combat",
+     "escenario": "osario",
+     "resultado": "map",
+     "acciones": 2
+    },
+    {
+     "paso": 1,
+     "tipo": "combat",
+     "escenario": "cripta",
+     "resultado": "map",
+     "acciones": 3
+    },
+    {
+     "paso": 2,
+     "tipo": "combat",
+     "escenario": "mazmorras",
+     "resultado": "event",
+     "acciones": 12
+    },
+    {
+     "paso": 2,
+     "tipo": "elite",
+     "escenario": "capilla",
+     "resultado": "map",
+     "acciones": 21
+    },
+    {
+     "paso": 4,
+     "tipo": "combat",
+     "escenario": "capilla",
+     "resultado": "map",
+     "acciones": 8
+    },
+    {
+     "paso": 8,
+     "tipo": "boss",
+     "escenario": "santuario",
+     "resultado": "lose",
+     "acciones": 17
+    }
+   ],
+   "pasos": [
+    "elige relic",
+    "mapa 0",
+    "elige bossreward",
+    "mapa 1",
+    "elige rune",
+    "mapa 2",
+    "evento vote",
+    "evento continue",
+    "elige rune",
+    "evento vote",
+    "evento continue",
+    "evento vote",
+    "evento continue",
+    "elige rune",
+    "mapa 3",
+    "evento choose",
+    "elige rune",
+    "evento continue",
+    "mapa 4",
+    "mapa 5",
+    "map salir",
+    "mapa 6",
+    "evento choose",
+    "evento continue",
+    "mapa 7",
+    "elige room",
+    "map salir",
+    "mapa 8"
+   ],
+   "fin": "derrota",
+   "errores": []
+  }
+ ],
+ "duracion_expedicion": 169,
+ "coop": {
+  "mismaSala": {
+   "anfitrion": "capilla",
+   "invitado": "capilla",
+   "iguales": true,
+   "invitadoEnEscenario": true
+  },
+  "acciones": [
+   "invitado: move",
+   "invitado: end",
+   "anfitrión: move",
+   "anfitrión: cast b2_desgarrar",
+   "anfitrión: cast b2_desgarrar",
+   "anfitrión: cast b2_desgarrar",
+   "anfitrión: move",
+   "anfitrión: end",
+   "invitado: end"
+  ],
+  "faseTrasAcciones": [
+   "combat",
+   "combat"
+  ],
+  "sincronizado": {
+   "posiciones": true,
+   "ronda": [
+    2,
+    2
+   ]
+  },
+  "reconexion": {
+   "invitadoId": "poc04cli",
+   "mismoId": true,
+   "escenario": "capilla",
+   "iguales": true,
+   "posiciones": true
+  },
+  "errores": []
+ },
+ "duracion_coop": 66
+}

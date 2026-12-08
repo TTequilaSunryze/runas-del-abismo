@@ -95,7 +95,15 @@ function softTint(color: string): string {
   SOFT.set(color, out);
   return out;
 }
-const fig = (): number => STAGE?.def.figureScale ?? 1;
+/**
+ * ART.UI.09.1: escala visual de los personajes aprobada por dirección artística (la mitad del tamaño de ART.MAP.POC.04),
+ * proporcionada con puertas, columnas y mobiliario de las ilustraciones. Sólo cambia el dibujo: casillas, posiciones,
+ * selección y mecánicas no cambian. El futuro remake de los sprites parte de estas proporciones.
+ */
+export const UNIT_SCALE = 0.5;
+/** Escala de las barras de vida y su texto sobre las figuras reducidas (legibles sin tapar al personaje). */
+const BAR_SCALE = 0.72;
+const fig = (): number => (STAGE?.def.figureScale ?? 1) * UNIT_SCALE;
 /** Tamaño del lienzo: el de la imagen del escenario. */
 export const isoSize = (): { w: number; h: number } => (STAGE ? { w: STAGE.def.size[0], h: STAGE.def.size[1] } : { w: 1, h: 1 });
 /** Casilla → punto de la imagen del escenario (centro del rombo). Coordenadas de casilla con decimales. */
@@ -241,7 +249,8 @@ function hasBarbarianMutationPose(row: number, col: number): boolean {
 /** Lámina en rejilla de una unidad: los héroes con lámina nueva, en cualquier bando (némesis y duelos también). */
 const gridOf = (u: { kind: string; summoner?: number }): GridRig | undefined => (u.summoner === undefined ? GRID_RIGS[u.kind] : undefined);
 /** Contorno de luz: separa a los héroes oscuros del suelo de la cripta (desplazamientos en píxeles de pantalla). */
-const RIM: ReadonlyArray<readonly [number, number]> = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+// ART.UI.09.1: contorno de equipo de 1 px y más tenue (antes 2 px al 60 %), acorde con las figuras reducidas
+const RIM: ReadonlyArray<readonly [number, number]> = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 /** Sin fila de herido: cuánto dura el retroceso al recibir un golpe. */
 const RECOIL_MS = 260;
 /** Furia a partir de la cual el bárbaro arde con su aura (la misma que ya lo tiñe de rojo). */
@@ -535,7 +544,7 @@ export class Board {
     g.translate(Math.round(a.px + (o.dx ?? 0)), Math.round(a.py - (o.lift ?? 0)));
     if (o.flip) g.scale(-1, 1);
     if (o.gray) g.filter = 'grayscale(1) brightness(0.7)';
-    if (o.rim) { const sil = silhouette(img, o.rim); g.globalAlpha = alpha * 0.6; for (const [ox, oy] of RIM) g.drawImage(sil, sx, sy, w, h, dx + ox, dy + oy, dw, dh); }
+    if (o.rim) { const sil = silhouette(img, o.rim); g.globalAlpha = alpha * 0.38; for (const [ox, oy] of RIM) g.drawImage(sil, sx, sy, w, h, dx + ox, dy + oy, dw, dh); }
     g.globalAlpha = alpha;
     g.drawImage(o.tint ? silhouette(img, o.tint) : img, sx, sy, w, h, dx, dy, dw, dh);
     for (const layer of o.layers ?? []) g.drawImage(layer, sx, sy, w, h, dx, dy, dw, dh);
@@ -635,7 +644,7 @@ export class Board {
     this.gridFrame(c, frameImage, atlas.cols, atlas.rows, f.row, f.col, px, py,
       { tilePx: rig.tilePx, foot: rig.foot, flip, dx: flip ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1), flash: this.flashing(u.id, now),
         glow: f.anim ? rig.glow?.[f.anim] : undefined, breath, layers });
-    const head = rigHead(rig, img) * (ISO_W / rig.tilePx);
+    const head = rigHead(rig, img) * (ISO_W / rig.tilePx) * fig();
     const stock = u.prison2?.souls;
     if (stock?.length && alive(u) && !u.statuses.invis) {
       const anchor = this.rigAnchor(c, px, py), reduced = this.reducedMotion.matches;
@@ -838,9 +847,9 @@ export class Board {
     return best;
   }
   /** Dibujo de pie sobre la casilla (x, y): el código de la vista plana se reutiliza tal cual, desplazado al rombo y sin deformar. */
-  private upright(x: number, y: number): void {
+  private upright(x: number, y: number, scale = 1): void {
     const [sx, sy] = this.shake;
-    const p = isoPoint(x + 0.5, y + 0.5), fx = (x + 0.5) * TILE, fy = (y + 1) * TILE, k = ISO_UP;
+    const p = isoPoint(x + 0.5, y + 0.5), fx = (x + 0.5) * TILE, fy = (y + 1) * TILE, k = ISO_UP * scale;
     this.g.setTransform(k, 0, 0, k, p.x - fx * k + sx, p.y + ISO_FOOT - fy * k + sy);
   }
   /** Sin transformación (luces, avisos y ventanas que ocupan todo el lienzo). */
@@ -2223,8 +2232,9 @@ export class Board {
       flushProps(depth(s));
       flushStanding(depth(s));
       flushFalls(depth(s));
-      if (!visiblyAlive(u)) { this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
-      this.upright(s.x, s.y);
+      if (!visiblyAlive(u)) { this.upright(s.x, s.y, UNIT_SCALE); this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
+      // ART.UI.09.1: anillos, sombra, marcas y figura a la escala de los personajes, anclados a los pies
+      this.upright(s.x, s.y, UNIT_SCALE);
       if (alpha !== undefined) g.globalAlpha = alpha;
       const cx = (s.x + 0.5) * TILE, by = (s.y + 1) * TILE - 6;
       if (u.statuses.brace) {
@@ -2339,8 +2349,10 @@ export class Board {
       const barY = gridH ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE)
         : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) * fig() + 8) / ISO_UP - TILE) : 8);
       // ART.MAP.POC.02: en un escenario las barras se dibujan al final, por encima de columnas y primer plano
-      if (stage) { const idx = heroIdx.get(u.id), sx = s.x, sy = s.y; lateBars.push(() => { this.upright(sx, sy); this.bars(u, cx, barY, idx); }); }
-      else this.bars(u, cx, barY, heroIdx.get(u.id));
+      // ART.UI.09.1: barY está calculada a escala 1; con la barra reducida se lleva a sus coordenadas (pies fijos)
+      const foot = (s.y + 1) * TILE, barAt = foot + (barY - foot) / BAR_SCALE;
+      if (stage) { const idx = heroIdx.get(u.id), sx = s.x, sy = s.y; lateBars.push(() => { this.upright(sx, sy, BAR_SCALE); this.bars(u, cx, barAt, idx); }); }
+      else { this.upright(s.x, s.y, BAR_SCALE); this.bars(u, cx, barAt, heroIdx.get(u.id)); }
       if (alpha !== undefined) g.globalAlpha = 1;
     }
     flushContacts(Infinity);
@@ -2619,8 +2631,10 @@ export class Board {
     }
     if (heroIdx !== undefined) {
       g.font = labelFont(12); g.textAlign = 'center';
-      g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(u.name, cx, top + TILE - 2);
-      g.fillStyle = u.team === 'hero' ? PLAYER_COLORS[heroIdx % 4]!.b : '#e8a0b0'; g.fillText(u.name.replace('Némesis: ', '☠ '), cx, top + TILE - 2);
+      // ART.UI.09.1: el nombre va encima de la barra (con las figuras reducidas, debajo tapaba al personaje)
+      const ny = top - (u.fury !== undefined || u.essence !== undefined ? 10 : 5);
+      g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(u.name, cx, ny);
+      g.fillStyle = u.team === 'hero' ? PLAYER_COLORS[heroIdx % 4]!.b : '#e8a0b0'; g.fillText(u.name.replace('Némesis: ', '☠ '), cx, ny);
     }
   }
 
