@@ -1,5 +1,7 @@
 # VS.01 · Auditoría de las Catacumbas Olvidadas
 
+> **Nota MNT.01 (2026-12-08):** los packs externos «Stone Crypt», «Pixel Worlds» y «Forest» (`public/iso/crypt`, `public/iso/props`, `public/iso/forest`) citados en este documento histórico se han retirado del repositorio. Ver `docs/MNT_01/01_RECURSOS_EXTERNOS.md`.
+
 **Corte del 30 de noviembre de 2026** · `main` en `e95025ebc10c5ad6c52a54b58fef8ddd1582b862`. Alcance: Zona 1 desde el refugio hasta la salida tras el jefe, incluidos ambos encuentros posibles y el recorrido cooperativo. El roadmap conserva el orden acordado en **Auditoría del juego**.
 
 **Estados.** **F** = funcional según la integración leída. **P** = parcial, con una parte identificada pendiente. **T** = provisional, recurso genérico, reutilización transitoria o valor pendiente de ajuste. **A** = ausente en la ruta auditada. **NV** = calidad, comportamiento real o medición sin verificar. Los estados pueden coexistir. La verificación de un PNG comprueba su formato geométrico y la muestra estática comprueba su apariencia aislada.

@@ -233,6 +233,8 @@ export const lookKind = (u: { kind: string; ai: string | null }): string => (u.k
 /** ¿Esta clase usa modelo animado? */
 export const isModel = (kind: string): boolean => MODEL_CLASSES.includes(kind);
 
+/** MNT.01: escala propia del dibujo por código de un enemigo (élites y jefes ya nacen más grandes). */
+export const lookScale = (kind: string): number => ENEMY_LOOK[kind]?.scale ?? 1;
 /** Dibuja una unidad centrada en la base de una casilla de tamaño `tile`. */
 export function drawUnit(g: CanvasRenderingContext2D, kind: string, team: string, colorIdx: number, cx: number, baseY: number, tile: number, o: DrawOpts = {}): void {
   if (MODEL_CLASSES.includes(kind)) { drawModel(g, kind, team, cx, baseY, tile, o); return; }

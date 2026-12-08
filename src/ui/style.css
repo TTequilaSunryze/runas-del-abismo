@@ -1259,7 +1259,7 @@ button.raw { cursor: pointer; }
   #app > .cols > .main { padding-right: 56px; }
   .combatmode .cturns .tl { width: 40px; } .combatmode .cturns .tl img { width: 26px; height: 26px; }
 }
-/* el pie con la versión y los créditos, solo en la portada */
+/* el pie con la versión, solo en la portada */
 #build { display: none; }
 body:has(#app > .front) #build { display: block; }
 /* avisos del Archivo arriba al centro, sin tapar iconos ni paneles */

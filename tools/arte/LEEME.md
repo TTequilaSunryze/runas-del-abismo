@@ -15,18 +15,12 @@ python3 losa_iso.py losa_sin_fondo.png ../../public/iso/z1/floor_04.png
 - `--pts`: esquinas izquierda, superior y derecha de la cara de arriba, marcadas a mano sobre la imagen de entrada, para cuando la base sobresale y la detección automática falla.
 - Todas las losas se llevan al mismo tono medio para que no se vean parches.
 
-## Escenario (public/iso/crypt)
+## Recursos de terceros retirados (MNT.01)
 
-"Stone Crypt FREE" de dotplays (crédito agradecido, no obligatorio; no se pueden redistribuir las piezas sueltas).
-Se usan los PNG de `sprites/@128` (rombo 128×64, el del tablero), oscurecidos: suelos ×(0.66, 0.66, 0.70), muros ×(0.62, 0.62, 0.66), objetos ×(0.72, 0.70, 0.68), marcas ×0.8. La llama es `fx/@128/fx_flame.png` (8 fotogramas).
-Cada sala se genera con una semilla (partida, zona, sala y tamaño): manchas de musgo o piedra rota con autotile por esquinas, marcas en el suelo, de 0 a 2 arcos con puerta cerrada, abierta o sin puerta, y antorchas cada 2 a 4 tramos (`buildRoom` en src/render/board.ts).
-Tono por zona (multiplicar) en `ZONE_TINT`.
-
-## Objetos (public/iso/props)
-
-"Pixel Worlds - 202 Dungeon, Castle & Mine Props (Free)" de SdavGha: sin atribución obligatoria; no se pueden redistribuir sueltos ni usar para entrenar IA.
-Se usan los PNG `_2x` (rombo 128×64, igual que el tablero), oscurecidos ×(0.70, 0.67, 0.63). Punto de apoyo: centro de abajo de la imagen sobre el vértice de abajo de la casilla.
-Obstáculos por zona en `ZONE_PROPS` (src/render/board.ts); la trampa de púas es la del Stone Crypt (`spike_trap_up`).
+Los packs «Stone Crypt FREE» (dotplays), «Pixel Worlds - 202 Dungeon, Castle & Mine Props» (SdavGha) y «Forest»
+(Rafael Sewa, CC BY-NC-SA 4.0) se han eliminado del repositorio junto con `public/iso/crypt`, `public/iso/props`,
+`public/iso/forest`, sus `CREDITOS.txt` y el conversor `bosque/convertir.py`. El juego ya no los cargaba salvo como
+textura de fondo del mapa de respaldo, sustituida por recursos propios. Ver `docs/MNT_01/01_RECURSOS_EXTERNOS.md`.
 
 ## Personajes con hoja de 8 direcciones (public/iso/units)
 

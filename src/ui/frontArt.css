@@ -27,12 +27,13 @@ body:has(.expedition-map) #tip {
   border: 15px solid transparent;
   border-image: url('/ui/art-ui-02-1/marco-gotico.png') 15 fill / 30px repeat;
   background: #15121c;
-  --map-ground: url('/iso/crypt/floor_flag.png');
+  /* MNT.01: texturas del mapa de respaldo con recursos propios (losa de Zona 1 e iconos del juego). */
+  --map-ground: url('/tiles/z1_floor.png');
   --map-tint: #25202b;
-  --map-detail-left: url('/iso/crypt/bone_pile.png');
-  --map-detail-right: url('/iso/crypt/rubble.png');
+  --map-detail-left: url('/icons/saco_huesos.png');
+  --map-detail-right: url('/icons/calavera.png');
 }
-#app .expedition-map.zone-1 { --map-ground: url('/iso/forest/ground.png'); --map-tint: #202c20; --map-detail-left: url('/iso/forest/o_tree35.png'); --map-detail-right: url('/iso/forest/o_tree51.png'); }
+#app .expedition-map.zone-1 { --map-ground: url('/tiles/z1_floor.png'); --map-tint: #202c20; --map-detail-left: url('/icons/st_raices.png'); --map-detail-right: url('/icons/veneno.png'); }
 #app .expedition-map.zone-2 { --map-ground: url('/iso/ash/ground.png'); --map-tint: #35231e; --map-detail-left: url('/iso/ash/prop_anvil.png'); --map-detail-right: url('/iso/ash/crack0.png'); }
 #app .expedition-map.zone-3 { --map-ground: url('/ui/art-ui-02-1/obsidiana.png'); --map-tint: #211629; --map-detail-left: url('/icons/obelisco.png'); --map-detail-right: url('/icons/vacio.png'); }
 .map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 0 8px; border-bottom: 2px solid #795532; }

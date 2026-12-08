@@ -1,5 +1,7 @@
 # ART.UI.01 · Inventario de recursos gráficos
 
+> **Nota MNT.01 (2026-12-08):** los packs externos «Stone Crypt», «Pixel Worlds» y «Forest» (`public/iso/crypt`, `public/iso/props`, `public/iso/forest`) citados en este documento histórico se han retirado del repositorio. Ver `docs/MNT_01/01_RECURSOS_EXTERNOS.md`.
+
 Inventario de la revisión `6ce405f`. Incluye **910 imágenes raster de ejecución**, un vídeo y **18 proyectos Pixelorama**. Las medidas son dimensiones nativas del archivo, no dimensiones de un fotograma ni tamaños de pantalla. El listado permite localizar las fuentes antes de producir variantes. La inspección por familia y las capturas representativas se documentan en la [auditoría](ART_UI_01_AUDITORIA.md). Las medidas objetivo de piezas nuevas están en el [catálogo](ART_UI_01_CATALOGO.md).
 
 ## Familias y decisión preliminar

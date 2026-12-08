@@ -32,6 +32,6 @@ for i, f in enumerate(['858cee24', 'b164ee64']):
     c = unmagenta(U + f + '-image.jpg')
     for j, w in enumerate([300, 240]): dim(pixel(c, w), 0.72).save(OUT + f'wall{i}{j}.png')
 print('ok')
-# obstáculos propios (el resto salen de «Pixel Worlds»)
+# obstáculos propios (MNT.01: los objetos de terceros se retiraron del repositorio)
 anvil = unmagenta(U + 'b213b309-image.jpg')
 dim(pixel(anvil, 92), 0.85).save(OUT + 'prop_anvil.png')

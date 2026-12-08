@@ -32,7 +32,7 @@ import { OBJECTIVE_TEXT, objectivesOf, wardOf } from '../core/combat/encounter';
 import { alive, dist, hasLineOfSight, lineCells, reachable, same, unitAt } from '../core/combat/grid';
 import { key, type BoardMark, type CombatState, type GameEvent, type MutationRegion, type Pos, type Unit } from '../core/state';
 import type { Session } from '../game/session';
-import { PLAYER_COLORS, drawUnit, isModel, lookKind } from './sprites';
+import { PLAYER_COLORS, drawUnit, isModel, lookKind, lookScale } from './sprites';
 import { lookOf } from './looks';
 import { auraDef, drawAura } from './palettes';
 import { STATUS_ART, iconUrl } from '../ui/gameicons';
@@ -103,7 +103,13 @@ function softTint(color: string): string {
 export const UNIT_SCALE = 0.5;
 /** Escala de las barras de vida y su texto sobre las figuras reducidas (legibles sin tapar al personaje). */
 const BAR_SCALE = 0.72;
-const fig = (): number => (STAGE?.def.figureScale ?? 1) * UNIT_SCALE;
+/**
+ * MNT.01: factor de rango de la figura que se está dibujando (1 fuera del bucle de figuras). Lo fija el tablero
+ * antes de dibujar cada enemigo y lo devuelve a 1 al terminar; así hoja, cadáver, sombra, anillos y barra comparten
+ * la misma escala sin cambiar la firma de cada dibujante.
+ */
+let RANK_K = 1;
+const fig = (): number => (STAGE?.def.figureScale ?? 1) * UNIT_SCALE * RANK_K;
 /** Tamaño del lienzo: el de la imagen del escenario. */
 export const isoSize = (): { w: number; h: number } => (STAGE ? { w: STAGE.def.size[0], h: STAGE.def.size[1] } : { w: 1, h: 1 });
 /** Casilla → punto de la imagen del escenario (centro del rombo). Coordenadas de casilla con decimales. */
@@ -336,6 +342,37 @@ export function unitThumbUrl(u: { kind: string; team: string; summoner?: number;
 }
 /** alto del personaje sobre sus pies, en pantalla */
 const sheetHeight = (s: Sheet): number => (s.head ?? s.foot[1]) * s.scale;
+
+/**
+ * MNT.01 · jerarquía visual de los enemigos. Escala de dibujo relativa a la de ART.UI.09.1 (`UNIT_SCALE`):
+ * normal 100 %, élite 130 %, jefe 170 %. Es sólo apariencia: casillas, alcance, placaje, estadísticas y
+ * mecánicas no cambian.
+ */
+export const RANK_SCALE = { normal: 1, elite: 1.3, boss: 1.7 } as const;
+/** Alto de referencia (px de hoja × aumento) de un enemigo normal de Zona 1 (esqueleto, acólito, gárgola…). */
+const RANK_REF_HEIGHT = 60 * 2;
+/**
+ * Alto máximo en pantalla por rango, relativo a la referencia. Conserva las diferencias naturales entre criaturas:
+ * una figura que ya es grande en su hoja (Madre Raíz, Prior en fase 2…) crece menos para no desbordar el escenario,
+ * y nunca se reduce por debajo de su tamaño actual.
+ */
+const RANK_CAP = { elite: RANK_SCALE.elite * 1.15, boss: RANK_SCALE.boss * 1.15 } as const;
+/** Rango visual de una unidad: sólo los enemigos con `rank` (o IA de jefe) crecen; héroes e invocaciones no. */
+export function visualRank(u: Pick<Unit, 'team' | 'rank' | 'ai'>): keyof typeof RANK_SCALE {
+  if (u.team !== 'enemy') return 'normal';
+  return u.rank ?? (u.ai === 'boss' ? 'boss' : 'normal');
+}
+/**
+ * Factor de escala visual de una unidad según su rango, ajustado a su proporción natural: el alto de su hoja
+ * respecto a la referencia o, si se dibuja por código, la escala propia de su aspecto (`lookScale`).
+ * Resultado entre 1 (no se reduce nunca) y el factor del rango; el alto final no supera el tope del rango.
+ */
+export function rankScale(u: Pick<Unit, 'team' | 'rank' | 'ai' | 'kind' | 'summoner' | 'phase'>): number {
+  const rank = visualRank(u);
+  if (rank === 'normal') return 1;
+  const sh = sheetOf(u), natural = sh ? sheetHeight(sh) / RANK_REF_HEIGHT : lookScale(lookKind(u));
+  return Math.max(1, Math.min(RANK_SCALE[rank], RANK_CAP[rank] / natural));
+}
 /** Dirección (fila de la hoja) para un desplazamiento en casillas, vista en pantalla isométrica. */
 export function sheetDir(dx: number, dy: number): number {
   if (!dx && !dy) return 0;
@@ -366,7 +403,7 @@ interface Ring { x: number; y: number; color: string; t0: number; dur: number; r
 /** golpes giratorios: el personaje (y su Sombra) dan una vuelta */
 const SPIN_SPELLS = ['s_tajo', 'k_despellejar', 'k_guadana', 'z_colas', 'g_remolino', 'torbellino'];
 const SPIN_MS = 420;
-interface Ghost { flip?: boolean; id: number; kind: string; team: string; idx: number; x: number; y: number; t0: number; sheet?: string; dir?: number; phase?: number; barbarianAvatar?: boolean }
+interface Ghost { flip?: boolean; id: number; kind: string; team: string; idx: number; x: number; y: number; t0: number; sheet?: string; dir?: number; phase?: number; barbarianAvatar?: boolean; /** MNT.01: escala de rango al morir */ rank?: number }
 const ELEMENT_COLOR: Record<string, string> = { fire: '#ff8a30', ice: '#8ae0ff', poison: '#7fe05a', shadow: '#b07cff', holy: '#ffe9a0' };
 const ELEMENT_NAME: Record<string, string> = { fire: 'fuego', ice: 'hielo', poison: 'veneno', shadow: 'sombra', holy: 'sagrado' };
 const LUNGE_MS = 240;
@@ -837,7 +874,8 @@ export class Board {
       if (layer.cell && u.pos.x + u.pos.y >= layer.cell.x + layer.cell.y) continue;
       const p = isoPoint(u.pos.x + 0.5, u.pos.y + 0.5);
       // silueta aproximada de una figura de pie (unas dos casillas de alto)
-      const tall = 110 * fig(), half = 26 * fig();
+      // MNT.01: élites y jefes tapan (y se destapan) según su tamaño visual
+      const rk = rankScale(u), tall = 110 * fig() * rk, half = 26 * fig() * rk;
       if (p.x + half > x0 && p.x - half < x1 && p.y > y0 && p.y - tall < y1
         && [0.25, 0.5, 0.75].some((k) => layer.covers(p.x, p.y - tall * k))) {
         if (watch.has(u.id)) return 0.4;
@@ -1228,7 +1266,7 @@ export class Board {
         if (death) this.ghosts = this.ghosts.filter((ghost) => ghost.id !== u.id);
         const dir = this.facing.get(u.id) ?? 0;
         const flip = dir >= 4;
-        if (u.seed === undefined) this.ghosts.push({ id: u.id, kind: lookKind(u), team: u.team, idx: heroIdx.get(u.id) ?? 0, x: at.x, y: at.y, t0: now, flip, sheet: sheetOf(u) ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`] ? `${u.kind}2` : u.kind) : undefined, dir, phase: u.phase, barbarianAvatar: u.kind === 'barbaro' && isAvatar(u) });
+        if (u.seed === undefined) this.ghosts.push({ id: u.id, kind: lookKind(u), team: u.team, idx: heroIdx.get(u.id) ?? 0, x: at.x, y: at.y, t0: now, flip, sheet: sheetOf(u) ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`] ? `${u.kind}2` : u.kind) : undefined, dir, phase: u.phase, barbarianAvatar: u.kind === 'barbaro' && isAvatar(u), rank: rankScale(u) });
       }
       if (e.t === 'damage' && e.amount > 0) { this.hurtAt.set(e.unit, now); if (!contact) this.hpPend.push({ id: e.unit, t: now, d: e.amount, sh: e.absorbed }); }
       else if (!contact && e.t === 'damage' && e.absorbed) this.hpPend.push({ id: e.unit, t: now, d: 0, sh: e.absorbed });
@@ -2232,9 +2270,11 @@ export class Board {
       flushProps(depth(s));
       flushStanding(depth(s));
       flushFalls(depth(s));
-      if (!visiblyAlive(u)) { this.upright(s.x, s.y, UNIT_SCALE); this.drawCorpse(c, u, heroIdx.get(u.id)); continue; }
+      // MNT.01: escala de rango de esta figura (élite 130 %, jefe 170 %), común a cadáver, anillos, sombra, hoja y barra
+      RANK_K = rankScale(u);
+      if (!visiblyAlive(u)) { this.upright(s.x, s.y, UNIT_SCALE * RANK_K); this.drawCorpse(c, u, heroIdx.get(u.id)); RANK_K = 1; continue; }
       // ART.UI.09.1: anillos, sombra, marcas y figura a la escala de los personajes, anclados a los pies
-      this.upright(s.x, s.y, UNIT_SCALE);
+      this.upright(s.x, s.y, UNIT_SCALE * RANK_K);
       if (alpha !== undefined) g.globalAlpha = alpha;
       const cx = (s.x + 0.5) * TILE, by = (s.y + 1) * TILE - 6;
       if (u.statuses.brace) {
@@ -2347,13 +2387,16 @@ export class Board {
       }
       // barra encima de la cabeza: alto del personaje en pantalla pasado a la escala de lo que está de pie
       const barY = gridH ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE)
-        : s.y * TILE - (sh8 ? Math.round((sheetHeight(sh8) * fig() + 8) / ISO_UP - TILE) : 8);
+        : sh8 ? s.y * TILE - Math.round((sheetHeight(sh8) * fig() + 8) / ISO_UP - TILE)
+        // MNT.01: figura dibujada por código: la barra sube con su escala de rango
+        : (s.y + 1) * TILE - (TILE + 8) * RANK_K;
       // ART.MAP.POC.02: en un escenario las barras se dibujan al final, por encima de columnas y primer plano
       // ART.UI.09.1: barY está calculada a escala 1; con la barra reducida se lleva a sus coordenadas (pies fijos)
       const foot = (s.y + 1) * TILE, barAt = foot + (barY - foot) / BAR_SCALE;
       if (stage) { const idx = heroIdx.get(u.id), sx = s.x, sy = s.y; lateBars.push(() => { this.upright(sx, sy, BAR_SCALE); this.bars(u, cx, barAt, idx); }); }
       else { this.upright(s.x, s.y, BAR_SCALE); this.bars(u, cx, barAt, heroIdx.get(u.id)); }
       if (alpha !== undefined) g.globalAlpha = 1;
+      RANK_K = 1;
     }
     flushContacts(Infinity);
     flushProps(c.w + c.h);
@@ -2438,7 +2481,9 @@ export class Board {
         const nd = gs.frames.death ?? 1, dm = animMul(d.kind, 'death', d.team === 'enemy'), t0 = (now - d.t0) / dm, fr = Math.min(nd - 1, Math.floor((t0 / 1000) * nd));
         // si queda cadáver, no se desvanece: el cadáver toma el relevo con el mismo fotograma
         const stays = c.units.some((x) => x.id === d.id && !alive(x) && !x.used);
+        RANK_K = d.rank ?? 1;
         this.sheetFrame(c, gs, 'death', fr, d.dir ?? 0, d.x, d.y, stays ? (t0 < 1100 ? 1 : Math.max(0.9, 1 - (t0 - 1100) / 5000)) : t0 < 1100 ? 1 : Math.max(0, 1 - (t0 - 1100) / 500));
+        RANK_K = 1;
         continue;
       }
       const gd = d.team === 'hero' || d.team === 'enemy' ? GRID_RIGS[d.kind] : undefined, gdImg = gd ? rigImage(gd.file) : null;

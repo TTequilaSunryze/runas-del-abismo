@@ -1,5 +1,7 @@
 # ART.MAP.POC.04 — Retirada del tablero clásico
 
+> **Nota MNT.01 (2026-12-08):** los packs externos «Stone Crypt», «Pixel Worlds» y «Forest» (`public/iso/crypt`, `public/iso/props`, `public/iso/forest`) citados en este documento histórico se han retirado del repositorio. Ver `docs/MNT_01/01_RECURSOS_EXTERNOS.md`.
+
 El tablero clásico (rectángulo generado con losetas, muros, braseros y decoración por bioma, vista plana o isométrica)
 ya no existe en el juego. Desde esta fase el único tablero de combate es el escenario ilustrado. No queda ninguna ruta
 de ejecución que lo dibuje. Se conservan el motor de combate y todo lo que comparten los dos sistemas.
