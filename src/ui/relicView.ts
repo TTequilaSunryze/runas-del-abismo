@@ -92,3 +92,31 @@ export function mountRelicBar(run:RunState):void {
   observer=new ResizeObserver(update);observer.observe(wrapper);update();
 }
 
+
+/**
+ * ART.UI.08.3 — indicador breve de una reliquia en la bandeja del HUD de combate: contador o carga leídos del motor
+ * (eliminaciones, oro, hechizos…) y estado de activación cuando la reliquia tiene un uso por turno o por combate.
+ * Nunca escribe estado: el detalle completo sigue en el tooltip (`progress`).
+ */
+function relicBadge(r:RelicDef,h:HeroSave,u?:Unit):{count?:string;state?:'ready'|'used'} {
+  const b=u?.relicBattle,p=h.relicProgress;
+  const count:Record<string,number|string|undefined>={L02:u?.relicKills??p?.kills,R06:b?.combatKills,C11:b?`${b.gold}/9`:undefined,R05:b?.castNumber,R12:b?.attacks,R29:b?.spells,L18:b?.normalTurns,R25:b?.walked,C35:b?.turns,R08:b?.criticalCharge?`${b.criticalCharge}%`:undefined};
+  const out:{count?:string;state?:'ready'|'used'}={};
+  const n=count[r.id];if(n!==undefined&&n!==0&&n!=='')out.count=String(n);
+  if(!b)return out;
+  if(r.id==='C06')out.state=b.nextDamage?'ready':undefined;
+  else if(r.id==='C12')out.state=b.nextCrit?'ready':undefined;
+  else if(r.when?.includes('1 vez por combate'))out.state=b.combat.includes(r.id)?'used':'ready';
+  else if(r.when?.includes('1 vez por turno')&&!['R25','R04','L04','L06'].includes(r.id))out.state=b.turn.includes(r.id)?'used':'ready';
+  return out;
+}
+/** Bandeja de reliquias del HUD de combate: un marco por reliquia (rareza), contador y estado de activación. */
+export function relicTray(run:RunState):string {
+  const h=mine(run);
+  if(run.arena||!h)return '';
+  const u=currentUnit(run,h);
+  return h.relics.map(id=>RELIC_CATALOG[id]).filter((r):r is RelicDef=>!!r).map(r=>{
+    const k=relicBadge(r,h,u);
+    return icon(r,h,run,u).replace('class="relic-icon ',`class="relic-icon h8-relic ${k.state?`is-${k.state}`:''} `).replace('</button>',`${k.count?`<b class="h8-relic-count">${esc(k.count)}</b>`:''}${k.state==='used'?'<i class="h8-relic-used" aria-hidden="true"></i>':''}</button>`);
+  }).join('');
+}

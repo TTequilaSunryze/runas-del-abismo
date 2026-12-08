@@ -20,6 +20,7 @@ import { isSoul } from '../core/combat/prison';
 import { castProblem } from '../core/combat/engine';
 import { isRegion } from '../core/combat/metamorphosis';
 import { addLog, closeIntro, combatScreen, inspectUnit, labClick, logTab, zoomBoard } from './combat';
+import { hudToggle } from './combatHud8';
 import { trackGroup } from './grouplog';
 import { closeEditor, editorScreen } from './editor';
 import { balanceScreen, closeBalance } from './balance';
@@ -438,6 +439,8 @@ document.addEventListener('click', (e) => {
     case 'balance': openBalance((ui.session?.run?.heroes[0]?.cls ?? undefined) as ClassId | undefined); break;
     case 'introok': closeIntro(id); break;
     case 'labsetup': case 'labscene': case 'labboss': case 'labroom': case 'labtool': labClick(el.dataset.act, id); break;
+    // ART.UI.08.3: ventanas emergentes del HUD de combate (ajustes, ayuda, compañeros) y panel del laboratorio
+    case 'hudpop': hudToggle(id); break;
     case 'train': s?.act({ a: 'train', op: id }); break;
     // H3: configurador de 4 habilidades (gratis; se guarda por clase y se anuncia a la sala)
     case 'kitslot': ui.kitSlot = Number(id) || 0; render([]); break;

@@ -101,9 +101,9 @@ const OSARIO: StageDef = {
   grid: { origin: [808, 517.6], u: [63.5, 30.2], v: [-63.5, 30.2] },
   floor: [[205, 480], [420, 392], [560, 348], [700, 300], [870, 250], [985, 252], [1060, 282], [1250, 348], [1440, 432], [1440, 688],
     [1140, 790], [985, 858], [985, 941], [760, 941], [760, 866], [450, 700], [300, 680], [262, 650], [262, 560]],
-  maxCenterY: 690,
-  exclude: [],
-  uiSafe: { top: 60, right: 70, bottom: 178, left: 120 }, // = UI_SAFE
+  maxCenterY: 788,
+  exclude: ['7,-2'], // ART.UI.08.3: bajo el recurso de clase y el fin de turno
+  uiSafe: { top: 60, right: 0, bottom: 175, left: 0 }, // = UI_SAFE
   blocks: [
     // El plinto de la columna ocupa dos casillas de la nueva rejilla (su centro cae sobre una junta).
     { id: 'columna central', cells: ['-1,-2', '-1,-1'], movement: true, sight: true },
@@ -140,14 +140,18 @@ const OSARIO: StageDef = {
 
 
 /** Márgenes de la interfaz actual (px de 1920 × 1080): barra superior, carril de iniciativa, intención enemiga y HUD inferior. */
-const UI_SAFE = { top: 60, right: 70, bottom: 178, left: 120 } as const;
+const UI_SAFE = { top: 60, right: 0, bottom: 175, left: 0 } as const;
 /**
  * ART.MAP.POC.03 — escala de figura coherente entre salas: la misma por casilla. El Osario fija la referencia
  * (1,45 con casillas de 127 px de ancho); en el resto, figureScale = 1,45 × ancho de casilla / 127.
  */
 const figFor = (u: ImgPt): number => Math.round(((1.45 * u[0] * 2) / 127) * 100) / 100;
-/** En las ilustraciones de 1376 × 768, centros de casilla por encima de y = 560: a 1280 × 720 el HUD inferior empieza en y ≈ 569 de la imagen. */
-const MAX_Y_768 = 560;
+/**
+ * ART.UI.08.3: con el HUD por componentes, la franja inferior ocupa el 16 % de la pantalla; los centros de casilla llegan
+ * hasta el 83,8 % de la altura (y = 643 en las ilustraciones de 1376 × 768). Las casillas que quedan bajo un componente
+ * (recurso de clase, intención enemiga…) a 1920 × 1080 o 1280 × 720 se quitan una a una en `exclude` de cada sala.
+ */
+const MAX_Y_768 = 643;
 
 const CAPILLA_GRID = { origin: [816.5, 545.1] as ImgPt, u: [53.5, 23.8] as ImgPt, v: [-53.5, 23.8] as ImgPt };
 /** La Capilla Profanada: suelo abierto y casi sin obstáculos en el centro (movilidad y combate a distancia). */
@@ -203,9 +207,9 @@ const CRIPTA: StageDef = {
   grid: CRIPTA_GRID,
   // el pavimento seco: el agua, el pedestal de la columna rota, la escalinata del agua y la del altar quedan fuera
   floor: [[375, 420], [460, 365], [530, 338], [710, 345], [760, 300], [870, 255], [880, 300], [860, 350], [1000, 410], [1115, 430],
-    [1180, 440], [1180, 560], [1115, 600], [560, 600], [530, 590], [390, 505]],
+    [1180, 440], [1180, 560], [1115, 610], [820, 650], [600, 660], [530, 590], [390, 505]],
   maxCenterY: MAX_Y_768,
-  exclude: [],
+  exclude: ['4,-1'], // ART.UI.08.3: bajo el recurso de clase y el fin de turno
   uiSafe: { ...UI_SAFE },
   blocks: [{ id: 'pilar derecho', cells: ['2,-4'], movement: true, sight: true }],
   decor: ['círculo rúnico', 'huesos', 'musgo', 'velas de la escalinata'],
@@ -238,7 +242,7 @@ const MAZMORRAS: StageDef = {
   floor: [[200, 430], [270, 350], [440, 265], [600, 215], [850, 215], [1000, 262], [1100, 320], [1250, 400], [1180, 470], [1180, 640],
     [640, 640], [600, 560], [330, 560], [220, 555]],
   maxCenterY: MAX_Y_768,
-  exclude: [],
+  exclude: ['5,-3', '6,-3'], // ART.UI.08.3: bajo el recurso de clase y el fin de turno
   uiSafe: { ...UI_SAFE },
   blocks: [
     { id: 'pilar central', cells: ['-3,0', '-4,-1'], movement: true, sight: true },
@@ -277,7 +281,7 @@ const SANTUARIO: StageDef = {
   floor: [[180, 470], [260, 445], [400, 445], [430, 430], [600, 355], [640, 330], [700, 300], [800, 290], [880, 290], [960, 345],
     [1100, 360], [1160, 400], [1210, 440], [1210, 640], [180, 640]],
   maxCenterY: MAX_Y_768,
-  exclude: [],
+  exclude: ['5,-3', '6,-3', '6,-2'], // ART.UI.08.3: bajo el recurso de clase y el fin de turno
   uiSafe: { ...UI_SAFE },
   blocks: [{ id: 'brasero derecho', cells: ['3,-6'], movement: true, sight: true }],
   decor: ['círculo rúnico (decorativo)', 'cadenas y huesos', 'velas del trono'],

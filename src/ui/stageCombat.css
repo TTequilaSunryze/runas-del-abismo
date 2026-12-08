@@ -16,7 +16,7 @@
   filter: none !important; transition: none !important;
 }
 /* Sin zoom ni panel de montaje del laboratorio: la sala entera es el tablero. */
-#app.stagemode :is(.czoom, .trainbox) { display: none !important; }
+#app.stagemode .czoom { display: none !important; }
 /* El HUD ocupa sus propias capas superiores y no recorta el escenario. */
 #app.stagemode :is(#info, #hud, #enemy-intent, .crail, #clogwin, #uinspect, .cside) { z-index: 3; }
 #app.stagemode .cgrid .cside { background: none; }
@@ -31,5 +31,5 @@
 /* El botón del registro no puede quedar sobre el pavimento: va al borde derecho, bajo la intención enemiga. */
 #app.stagemode .crail { top: clamp(240px, 24vw, 262px); bottom: auto; right: 14px; }
 /* ART.MAP.POC.02 · Medidor de FPS del modo de diagnóstico (?fps, ?diagnostico o F3). No recibe el ratón. */
-.stage-meter { position: fixed; left: 8px; top: 72px; z-index: 40; pointer-events: none; white-space: pre; padding: 4px 8px;
+.stage-meter { position: fixed; left: 8px; bottom: 18vh; top: auto; z-index: 40; pointer-events: none; white-space: pre; padding: 4px 8px;
   font: 12px/1.35 ui-monospace, monospace; color: #e9ffe0; background: rgba(5, 3, 7, .78); border: 1px solid rgba(160, 255, 170, .35); border-radius: 3px; }

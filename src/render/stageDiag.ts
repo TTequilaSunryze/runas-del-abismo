@@ -160,7 +160,7 @@ export function drawStageDiagnostics(g: CanvasRenderingContext2D, art: StageArt,
   const [lx0, ty0] = toCanvas(m.left * s, m.top * s), [rx1, by1] = toCanvas(innerWidth - m.right * s, innerHeight - m.bottom * s);
   g.strokeStyle = '#ff9a3d'; g.lineWidth = 2; g.setLineDash([10, 6]); g.strokeRect(lx0, ty0, rx1 - lx0, by1 - ty0); g.setLineDash([]);
   g.strokeStyle = 'rgba(255,80,220,.85)'; g.lineWidth = 1.5;
-  for (const el of document.querySelectorAll<HTMLElement>('#info, #hud, #enemy-intent, .crail, .cturns, #clogwin')) {
+  for (const el of document.querySelectorAll<HTMLElement>('.h8-plaque, .h8-labwrap, .h8-relics, #init, .h8-notices, .h8-tr, #enemy-intent, .h8-pop, .h8-hero, .h8-spellframe, .h8-aim, .h8-aux, .h8-class, .h8-end, #clogwin, #uinspect')) {
     const b = el.getBoundingClientRect();
     if (!b.width || !b.height || getComputedStyle(el).visibility === 'hidden') continue;
     const [x0, y0] = toCanvas(b.left, b.top), [x1, y1] = toCanvas(b.right, b.bottom);

@@ -1,0 +1,232 @@
+{
+ "entorno": "Chrome sin GPU física (ANGLE sobre llvmpipe): peor caso; 5 s por medida.",
+ "salas_con_hud_nuevo": [
+  {
+   "escenario": "osario",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 59.8,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 33.3
+   },
+   "apuntando": {
+    "fps": 59.4,
+    "avg": 16.8,
+    "p95": 16.8,
+    "max": 33.3
+   }
+  },
+  {
+   "escenario": "osario",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 57.6,
+    "avg": 17.4,
+    "p95": 16.8,
+    "max": 33.5
+   },
+   "movimiento_visible": {
+    "fps": 58,
+    "avg": 17.2,
+    "p95": 16.8,
+    "max": 33.4
+   },
+   "apuntando": {
+    "fps": 59.2,
+    "avg": 16.9,
+    "p95": 16.8,
+    "max": 33.5
+   }
+  },
+  {
+   "escenario": "capilla",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 59,
+    "avg": 16.9,
+    "p95": 16.8,
+    "max": 50
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 59.6,
+    "avg": 16.8,
+    "p95": 16.8,
+    "max": 33.4
+   }
+  },
+  {
+   "escenario": "capilla",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   }
+  },
+  {
+   "escenario": "cripta",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 58.2,
+    "avg": 17.2,
+    "p95": 16.8,
+    "max": 33.4
+   },
+   "movimiento_visible": {
+    "fps": 59.6,
+    "avg": 16.8,
+    "p95": 16.8,
+    "max": 33.3
+   },
+   "apuntando": {
+    "fps": 56.4,
+    "avg": 17.7,
+    "p95": 33.3,
+    "max": 33.4
+   }
+  },
+  {
+   "escenario": "cripta",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 58.4,
+    "avg": 17.1,
+    "p95": 16.8,
+    "max": 33.4
+   }
+  },
+  {
+   "escenario": "mazmorras",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 59.8,
+    "avg": 16.7,
+    "p95": 16.7,
+    "max": 33.4
+   },
+   "movimiento_visible": {
+    "fps": 59.8,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 33.3
+   },
+   "apuntando": {
+    "fps": 58.4,
+    "avg": 17.1,
+    "p95": 16.8,
+    "max": 33.4
+   }
+  },
+  {
+   "escenario": "mazmorras",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "apuntando": {
+    "fps": 59.8,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 33.3
+   }
+  },
+  {
+   "escenario": "santuario",
+   "resolucion": "1920×1080",
+   "reposo": {
+    "fps": 59.6,
+    "avg": 16.8,
+    "p95": 16.8,
+    "max": 33.4
+   },
+   "movimiento_visible": {
+    "fps": 59.4,
+    "avg": 16.8,
+    "p95": 16.8,
+    "max": 33.4
+   },
+   "apuntando": {
+    "fps": 55.8,
+    "avg": 17.9,
+    "p95": 33.3,
+    "max": 33.4
+   }
+  },
+  {
+   "escenario": "santuario",
+   "resolucion": "1280×720",
+   "reposo": {
+    "fps": 60,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 16.8
+   },
+   "movimiento_visible": {
+    "fps": 59.8,
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 33.3
+   },
+   "apuntando": {
+    "fps": 59.4,
+    "avg": 16.8,
+    "p95": 16.8,
+    "max": 33.4
+   }
+  }
+ ],
+ "ab_hud_santuario_1920_apuntando": {
+  "HUD visible": "59,8 FPS, p95 16,8 ms",
+  "sin HUD (display:none)": "59,2 FPS, p95 16,8 ms",
+  "HUD sin filtros": "59,8 FPS, p95 16,8 ms",
+  "HUD visible (repetición)": "58,6 FPS, p95 16,8 ms"
+ },
+ "nota": "Las diferencias de 1–4 FPS entre medidas son ruido del rasterizado por software: con y sin HUD dan lo mismo."
+}

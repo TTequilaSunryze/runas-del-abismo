@@ -1,0 +1,218 @@
+/* =========================================================================================================
+   ART.UI.08.3 · HUD gótico inmersivo del combate
+   Componentes independientes sobre el escenario, sin grandes paneles. Todas las medidas salen de --u (1 px a
+   1920 × 1080; 0,667 px a 1280 × 720), así la composición es la misma en cualquier resolución 16:9.
+   Recursos: marco C05 (marco-inventario), botones C01/C02, medallones B02 con iconos B07/B11, anillo del retrato
+   (medallon-hechizo), marcos de reliquia por rareza, ranuras pixel «cuadrado» de los hechizos y la barra de vida
+   existente (.hud-health), que no se rediseña. Sin filtros sobre superficies grandes: sólo sombras de texto y de
+   iconos pequeños.
+   ========================================================================================================= */
+#app.combatmode.hud8 {
+  --u: calc(min(100vh, 56.25vw) / 1080);
+  --h8-gap: calc(14 * var(--u));
+  --h8-bot: calc(150 * var(--u));
+  --h8-slot: max(30px, calc(64 * var(--u)));
+  --h8-relic: max(30px, calc(40 * var(--u)));
+  --h8-medal: max(32px, calc(50 * var(--u)));
+  --h8-frame: url('/ui/ornamental-global/c/marco-inventario.webp') 70 77 fill / calc(70px * var(--h8-fs)) calc(77px * var(--h8-fs)) stretch;
+  --h8-fs: .3;
+  --h8-ink: #f3e6cc;
+  --h8-gold: #e9c27a;
+  --hud-rail: 0px;
+  --hud-left: 0px;
+}
+@media (max-height: 800px) { #app.combatmode.hud8 { --h8-fs: .22; } }
+
+/* ---- contenedor: no recibe el ratón; cada componente sí ---- */
+#app.combatmode.hud8 .h8 { position: fixed; inset: 0; z-index: 4; pointer-events: none; font-family: var(--font-read); color: var(--h8-ink); }
+#app.combatmode.hud8 .h8 > *, #app.combatmode.hud8 .h8-bottom > *, #app.combatmode.hud8 #hud > * { pointer-events: auto; }
+#app.combatmode.hud8 .h8 :is(.h8-tc, .h8-bottom, #hud) { pointer-events: none; }
+#app.combatmode.hud8 .h8-tc > * { pointer-events: auto; }
+#app.combatmode.hud8 .crail, #app.combatmode.hud8 .cside { display: none; }
+#app.combatmode.hud8 .cgrid .stage { inset: 0; }
+#app.combatmode.hud8 .czoom { position: fixed; top: calc(196 * var(--u)); left: var(--h8-gap); right: auto; bottom: auto; z-index: 5; }
+
+/* ---- arriba a la izquierda: cartela (≈30 % menor que la referencia) y reliquias ---- */
+#app.combatmode.hud8 .h8-tl { position: absolute; top: var(--h8-gap); left: var(--h8-gap); width: calc(300 * var(--u)); display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+#app.combatmode.hud8 .h8-plaque { border: 0 solid transparent; border-image: var(--h8-frame); padding: calc(13 * var(--u)) calc(22 * var(--u)) calc(12 * var(--u)); text-align: center; }
+#app.combatmode.hud8 .h8-plaque-in { display: grid; gap: calc(2 * var(--u)); cursor: default; }
+#app.combatmode.hud8 .h8-plaque strong { font: 600 max(15px, calc(24 * var(--u)))/1.1 var(--font-story, Lora, Georgia, serif); color: #f6e7c6; letter-spacing: .03em; text-transform: uppercase; text-shadow: 0 1px 0 #000, 0 0 8px #000; overflow-wrap: anywhere; }
+#app.combatmode.hud8 .h8-plaque span { font: 500 max(12px, calc(16 * var(--u)))/1.2 var(--font-story, Lora, Georgia, serif); color: #d9c7a6; letter-spacing: .08em; text-transform: uppercase; }
+#app.combatmode.hud8 .h8-plaque em { font-style: normal; color: var(--h8-gold); }
+#app.combatmode.hud8 .h8-plaque em.boss { color: #ff9a8a; }
+#app.combatmode.hud8 .h8-relics { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); max-height: calc(3 * var(--h8-relic) + 12 * var(--u)); overflow: hidden auto; scrollbar-width: thin; padding: 1px; }
+#app.combatmode.hud8 .h8-relics:empty { display: none; }
+#app.combatmode.hud8 .h8-relics .relic-icon { width: var(--h8-relic); height: var(--h8-relic); min-width: var(--h8-relic); padding: 2px; background: rgba(23, 18, 28, .88); }
+#app.combatmode.hud8 .h8-relics .relic-icon img { width: calc(100% - 4px); height: calc(100% - 4px); }
+#app.combatmode.hud8 .h8-relic.is-ready::after { content: ''; position: absolute; inset: -2px; box-shadow: 0 0 0 1px #ffd98a, 0 0 6px #ffb74288; pointer-events: none; }
+#app.combatmode.hud8 .h8-relic.is-used img { opacity: .45; }
+#app.combatmode.hud8 .h8-relic-used { position: absolute; right: 1px; top: 1px; width: 9px; height: 9px; background: #3a3440; border: 1px solid #8b7a5c; transform: rotate(45deg); }
+#app.combatmode.hud8 .h8-relic-count { position: absolute; right: -3px; bottom: -3px; min-width: 14px; padding: 0 2px; font: 700 11px/14px var(--font-read); color: #fff3d6; background: #2a2030; box-shadow: inset 0 0 0 1px #b48a4e; text-align: center; }
+#app.combatmode.hud8 .h8-labwrap { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+#app.combatmode.hud8 .h8-lab { position: relative; width: min(420px, 34vw); max-height: calc(100vh - 330 * var(--u) - var(--h8-bot)); overflow: auto; padding: 14px 16px; border: 0 solid transparent; border-image: var(--h8-frame); background: none; font-size: 13px; }
+
+/* ---- arriba en el centro: iniciativa horizontal y avisos ---- */
+#app.combatmode.hud8 .h8-tc { position: absolute; top: var(--h8-gap); left: 50%; transform: translateX(-50%); width: min(calc(880 * var(--u)), calc(100vw - 2 * 330 * var(--u))); display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u)); }
+#app.combatmode.hud8 #init.h8-init {
+  display: flex; flex-direction: row; align-items: center; justify-content: safe center; gap: calc(6 * var(--u));
+  max-width: 100%; max-height: none; margin: 0; padding: calc(8 * var(--u)) calc(14 * var(--u)); border: 0; border-left: 0;
+  overflow: auto hidden; scrollbar-width: none; background: linear-gradient(rgba(12, 9, 15, .72), rgba(12, 9, 15, .55)); box-shadow: inset 0 1px #79553299, inset 0 -1px #79553299;
+}
+#app.combatmode.hud8 #init.h8-init::-webkit-scrollbar { display: none; }
+#app.combatmode.hud8 #init .tl.h8-tl {
+  flex: none; width: calc(58 * var(--u)); height: calc(58 * var(--u)); min-width: 34px; min-height: 34px; margin: 0; padding: 3px;
+  position: relative; background: #1d1922; transform: none; border: 0; border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / 6px stretch;
+}
+#app.combatmode.hud8 #init .tl.h8-tl.on { width: calc(70 * var(--u)); height: calc(70 * var(--u)); border-image-source: url('/ui/art-ui-02/retrato-seleccionado.png'); box-shadow: 0 0 calc(10 * var(--u)) #ffb742aa; }
+#app.combatmode.hud8 #init .tl.h8-tl::before { content: none; }
+#app.combatmode.hud8 #init .tl.h8-tl::after { content: ''; position: absolute; left: 3px; right: 3px; top: -5px; height: 3px; background: #4a86c8; box-shadow: 0 0 4px #4a86c8aa; }
+#app.combatmode.hud8 #init .tl.h8-tl.foe::after { background: #c0443f; box-shadow: 0 0 4px #c0443faa; }
+#app.combatmode.hud8 #init .tl.h8-tl.insp { outline: 2px solid #f0dfc0; outline-offset: 1px; }
+#app.combatmode.hud8 #init .tl.h8-tl img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+#app.combatmode.hud8 #init .tl.h8-tl .tlhp { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 4px; }
+#app.combatmode.hud8 #init .tl.h8-tl .tlst { position: absolute; left: 2px; top: 2px; display: flex; gap: 1px; }
+#app.combatmode.hud8 #init .tl.h8-tl .tlst .gi { width: 12px; height: 12px; }
+#app.combatmode.hud8 #init .tl.h8-tl .tlme { position: absolute; right: 2px; top: 2px; bottom: auto; font: 700 9px/1 var(--font-read); padding: 1px 2px; background: #2c4f7c; color: #eaf3ff; }
+#app.combatmode.hud8 #init .tl.h8-tl .h8-crown { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #ffcf6b; text-shadow: 0 1px 0 #000; }
+#app.combatmode.hud8 #init .tl.h8-tl.ally .tlhp b { background: #3f7cc0; box-shadow: inset 0 1px #8ab8ea; }
+#app.combatmode.hud8 .h8-notices { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; max-width: 100%; font-size: max(12px, calc(15 * var(--u))); text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+#app.combatmode.hud8 .h8-turn { font: 700 max(13px, calc(17 * var(--u)))/1.2 var(--font-story, Lora, serif); letter-spacing: .06em; text-transform: uppercase; color: #d9c7a6; padding: 0; }
+#app.combatmode.hud8 .h8-turn.mine { color: #ffd98a; }
+#app.combatmode.hud8 .h8-turn.lose { color: #ff8f86; }
+#app.combatmode.hud8 .h8-clock:empty { display: none; }
+#app.combatmode.hud8 .h8-clock.bad { color: #ff8f86; }
+#app.combatmode.hud8 :is(.h8-chip, .h8-notices .pill, .h8-notices .chip) { padding: 1px 7px; background: rgba(21, 18, 28, .82); box-shadow: inset 0 0 0 1px #795532; border: 0; border-radius: 0; font-size: max(11px, calc(14 * var(--u))); }
+#app.combatmode.hud8 .h8-chip.bad, #app.combatmode.hud8 .h8-notices .pill.bad { color: #ffb3a8; box-shadow: inset 0 0 0 1px #9a3d3a; }
+#app.combatmode.hud8 .h8-notices .blessbar { display: inline-flex; flex-wrap: wrap; gap: 4px; background: none; border: 0; padding: 0; }
+
+/* ---- arriba a la derecha: medallones B02 ---- */
+#app.combatmode.hud8 .h8-tr { position: absolute; top: var(--h8-gap); right: var(--h8-gap); display: flex; align-items: center; gap: calc(6 * var(--u)); }
+#app.combatmode.hud8 .h8-tr .orn-medal.orn-medal { --m: var(--h8-medal); }
+#app.combatmode.hud8 .h8-tr .orn-medal .orn-icon.pixel { width: calc(var(--m) * .5); height: calc(var(--m) * .5); }
+#app.combatmode.hud8 .h8-tr .vol.orn-volume { display: inline-flex; align-items: center; gap: 2px; }
+#app.combatmode.hud8 .h8-tr .vol.orn-volume .orn-medal.orn-medal { --m: var(--h8-medal); }
+#app.combatmode.hud8 .h8-tr .vol.orn-volume .orn-vol-track { width: calc(90 * var(--u)); min-width: 56px; }
+
+/* ---- ventanas emergentes (ajustes, ayuda, compañeros) ---- */
+#app.combatmode.hud8 .h8-pop { position: absolute; top: calc(var(--h8-gap) + var(--h8-medal) + 10 * var(--u)); right: var(--h8-gap); width: max(340px, calc(440 * var(--u))); max-width: 46vw; max-height: calc(100vh - var(--h8-bot) - 140 * var(--u)); overflow: auto; z-index: 8;
+  border: 0 solid transparent; border-image: var(--h8-frame); padding: calc(18 * var(--u)) calc(22 * var(--u)); font-size: max(13px, calc(16 * var(--u))); }
+#app.combatmode.hud8 .h8-pop[hidden] { display: none; }
+#app.combatmode.hud8 .h8-pop h2 { margin: 0 0 8px; font: 600 max(15px, calc(21 * var(--u)))/1.2 var(--font-story, Lora, serif); color: #f6e7c6; }
+#app.combatmode.hud8 .h8-pop p { margin: 8px 0; }
+#app.combatmode.hud8 .h8-toggle { display: grid; grid-template-columns: 1fr auto; width: 100%; text-align: left; margin: 4px 0; padding: 8px 14px; gap: 0 10px; color: var(--h8-ink); cursor: pointer; }
+#app.combatmode.hud8 .h8-toggle span { grid-column: 1; font-size: .85em; color: #cdbb9a; }
+#app.combatmode.hud8 .h8-toggle em { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; color: var(--h8-gold); }
+#app.combatmode.hud8 .h8-keys { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
+#app.combatmode.hud8 .h8-keys li { display: flex; gap: 8px; align-items: center; }
+#app.combatmode.hud8 .h8-keys kbd { min-width: 34px; text-align: center; padding: 1px 4px; background: #25202b; box-shadow: inset 0 0 0 1px #795532; font: 600 12px var(--font-read); }
+#app.combatmode.hud8 .h8-mates { display: flex; flex-direction: column; gap: 6px; }
+#app.combatmode.hud8 .h8-mate { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; }
+#app.combatmode.hud8 .h8-mate.is-me { opacity: .8; }
+#app.combatmode.hud8 .h8-mate > div { flex: 1; min-width: 0; }
+#app.combatmode.hud8 .h8-mate-port { width: 48px; height: 48px; padding: 2px; flex: none; background: #1d1922; border: 0; border-image: url('/ui/art-ui-02/retrato-normal.png') 11 / 5px stretch; cursor: pointer; }
+#app.combatmode.hud8 .h8-mate-port img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+#app.combatmode.hud8 .h8-mate details summary { cursor: pointer; color: #cdbb9a; margin-top: 3px; }
+
+/* ---- intención enemiga: tarjeta contextual bajo los medallones, sólo cuando hay algo anunciado ---- */
+#app.combatmode.hud8 #enemy-intent.h8-intent { position: absolute; top: calc(var(--h8-gap) + var(--h8-medal) + 12 * var(--u)); right: var(--h8-gap); left: auto; width: calc(270 * var(--u)); min-width: 210px; padding: calc(14 * var(--u)) calc(18 * var(--u));
+  border: 0 solid transparent; border-image: var(--h8-frame); background: none; box-sizing: border-box; font-size: max(12px, calc(15 * var(--u))); }
+#app.combatmode.hud8 #enemy-intent.is-quiet, #app.combatmode.hud8:has(.h8-pop:not([hidden])) #enemy-intent { display: none; }
+#app.combatmode.hud8 #enemy-intent .hud-heading { font: 600 max(13px, calc(17 * var(--u)))/1.2 var(--font-story, Lora, serif); color: var(--h8-gold); padding-bottom: 5px; margin-bottom: 5px; }
+#app.combatmode.hud8 #enemy-intent .intent-unit .hud-portrait { width: calc(54 * var(--u)); min-width: 40px; }
+
+/* ---- franja inferior: rejilla de componentes (héroe · hechizos · recurso · fin de turno) ---- */
+#app.combatmode.hud8 .h8-bottom {
+  position: absolute; left: calc(10 * var(--u)); right: var(--h8-gap); bottom: calc(10 * var(--u));
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto auto; column-gap: var(--h8-gap); row-gap: calc(6 * var(--u)); align-items: end;
+}
+#app.combatmode.hud8 #hud.h8-hud { display: contents; }
+#app.combatmode.hud8 #hud.h8-hud, #app.combatmode.hud8 #hud.h8-hud > * { border-image: none; background: none; }
+#app.combatmode.hud8 .h8-spectator { grid-column: 1 / -1; justify-self: center; align-self: end; padding: 6px 14px; background: rgba(12, 9, 15, .8); box-shadow: inset 0 0 0 1px #795532; }
+
+/* héroe: retrato circular ornamental, nombre, barra de vida existente, escudo y estados */
+#app.combatmode.hud8 .h8-hero { grid-column: 1; grid-row: 1 / 3; align-self: end; display: flex; align-items: flex-end; gap: calc(8 * var(--u)); }
+#app.combatmode.hud8 #hud .h8-portrait { position: relative; flex: none; width: calc(146 * var(--u)); height: calc(146 * var(--u)); min-width: 94px; min-height: 94px; padding: 0; border: 0; background: none; cursor: pointer; border-image: none; }
+#app.combatmode.hud8 #hud .h8-portrait img { position: absolute; inset: 17%; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; object-position: center 25%; image-rendering: pixelated; background: #1a1520; }
+#app.combatmode.hud8 #hud .h8-portrait::after { content: ''; position: absolute; inset: 0; background: url('/ui/rewards-ornamental/medallon-hechizo.png') center / 100% 100% no-repeat; pointer-events: none; }
+#app.combatmode.hud8 #hud .h8-portrait:is(:hover, :focus-visible)::after { filter: brightness(1.18); }
+#app.combatmode.hud8 .h8-heroinfo { display: flex; flex-direction: column; gap: calc(3 * var(--u)); padding-bottom: calc(10 * var(--u)); min-width: 0; width: calc(270 * var(--u)); min-width: 178px; }
+#app.combatmode.hud8 .h8-name { font: 600 max(15px, calc(23 * var(--u)))/1.1 var(--font-story, Lora, serif); color: #f6e7c6; letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 1px 0 #000, 0 0 8px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app.combatmode.hud8 .h8-classname { font-size: max(11px, calc(14 * var(--u))); color: #d9c7a6; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+#app.combatmode.hud8 .h8-vitals { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+#app.combatmode.hud8 .h8-vitals .combat-health { flex: 1; min-width: 0; margin: 0; }
+#app.combatmode.hud8 #hud .hud-health { height: max(20px, calc(28 * var(--u))); }
+#app.combatmode.hud8 #hud .hud-health b { font-size: max(12px, calc(15 * var(--u))); }
+#app.combatmode.hud8 .h8-shield { position: relative; flex: none; display: grid; place-items: center; width: max(30px, calc(42 * var(--u))); height: max(30px, calc(42 * var(--u))); }
+#app.combatmode.hud8 .h8-shield .combat-icon { position: absolute; inset: 0; width: 100%; height: 100%; }
+#app.combatmode.hud8 .h8-shield b { position: relative; font: 700 max(12px, calc(15 * var(--u)))/1 var(--font-read); color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+#app.combatmode.hud8 .h8-shield.is-empty .combat-icon { opacity: .4; }
+#app.combatmode.hud8 .h8-states { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 18px; }
+#app.combatmode.hud8 .h8-states .mystl { display: flex; flex-wrap: wrap; gap: 3px; }
+#app.combatmode.hud8 .h8-purse { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; }
+#app.combatmode.hud8 .h8-purse .pill { padding: 0 5px; font-size: 12px; background: rgba(21, 18, 28, .82); }
+#app.combatmode.hud8 .h8-purse .orn-count img { width: 18px; height: 18px; }
+
+/* hechizos: marco C05, ranuras pixel con coste de PA, runas, enfriamiento; PA y PM a la derecha */
+#app.combatmode.hud8 .h8-spells { grid-column: 2; grid-row: 1 / 3; align-self: end; justify-self: center; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#app.combatmode.hud8 .h8-aim { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 12px; background: rgba(12, 9, 15, .86); box-shadow: inset 0 0 0 1px #795532; font-size: max(12px, calc(15 * var(--u))); }
+#app.combatmode.hud8 .h8-spellframe { display: flex; align-items: center; gap: calc(10 * var(--u)); max-width: 100%; min-width: 0; border: 0 solid transparent; border-image: var(--h8-frame); padding: calc(12 * var(--u)) calc(16 * var(--u)); box-sizing: border-box; }
+#app.combatmode.hud8 #hud .h8-spellbar.spellbar { display: flex; flex-wrap: nowrap; align-items: center; gap: calc(7 * var(--u)); min-width: 0; padding: 0; margin: 0; overflow: auto hidden; scrollbar-width: none; background: none; border: 0; border-image: none; }
+#app.combatmode.hud8 #hud .h8-spellbar::-webkit-scrollbar { display: none; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot { position: relative; flex: 0 1 var(--h8-slot); width: var(--h8-slot); min-width: 30px; height: auto; aspect-ratio: 1; display: block; padding: 0; margin: 0; background: none; border-width: 0; box-shadow: none; transform: none; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot:not(.hud-empty-slot) { border-image: none; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot > .sicon { position: absolute; inset: 0; width: 100%; height: 100%; padding: 7%; box-sizing: border-box; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .cost { position: absolute; top: auto; bottom: 1px; right: 1px; min-width: max(14px, calc(19 * var(--u))); padding: 0 2px; font: 700 max(11px, calc(14 * var(--u)))/1.25 var(--font-read); text-align: center; color: #ffe3a3; background: #1c1622; box-shadow: inset 0 0 0 1px #b48a4e; z-index: 2; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot kbd { position: absolute; top: 2px; left: 3px; z-index: 2; font-size: max(9px, calc(11 * var(--u))); padding: 0 2px; background: #1c1622cc; color: #cdbb9a; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .cdn { position: absolute; inset: 12%; display: grid; place-items: center; z-index: 2; font: 700 max(15px, calc(24 * var(--u)))/1 var(--font-read); color: #fff; background: rgba(10, 8, 14, .62); text-shadow: 0 1px 0 #000; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .uses { position: absolute; top: 2px; right: 2px; z-index: 2; font-size: 10px; padding: 0 2px; background: #1c1622cc; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot .combat-rune-slots { position: absolute; left: 3px; bottom: 2px; z-index: 2; display: flex; gap: 1px; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot.on { filter: none; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot.on::after { content: ''; position: absolute; inset: -3px; box-shadow: 0 0 0 2px #ffd98a, 0 0 10px #ffb742; pointer-events: none; }
+#app.combatmode.hud8 #hud .h8-spellbar .sbtn.h8-slot.is-off .sicon img { filter: saturate(.35) brightness(.62); }
+#app.combatmode.hud8 #hud .h8-spellbar .hud-empty-slot { flex: 0 1 var(--h8-slot); width: var(--h8-slot); aspect-ratio: 1; height: auto; align-self: center; border: 0 solid transparent; border-image: url('/ui/art-ui-02-1/cuadrado-disabled.png') 7 fill / 7px stretch; opacity: .75; }
+#app.combatmode.hud8 .h8-points { flex: none; display: grid; gap: calc(6 * var(--u)); }
+#app.combatmode.hud8 .h8-points span { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: calc(76 * var(--u)); padding: 1px 8px; background: #1c1622; box-shadow: inset 0 0 0 1px #b48a4e; }
+#app.combatmode.hud8 .h8-points i { font: 700 max(11px, calc(15 * var(--u)))/1 var(--font-story, Lora, serif); font-style: normal; letter-spacing: .06em; }
+#app.combatmode.hud8 .h8-points b { font: 700 max(15px, calc(23 * var(--u)))/1.15 var(--font-read); color: #fff; }
+#app.combatmode.hud8 .h8-points .h8-pa i { color: #ffcf6b; }
+#app.combatmode.hud8 .h8-points .h8-pm i { color: #8fd0ff; }
+
+/* recurso de clase: los paneles de cada héroe, sin cambiar su contenido, acotados a la franja */
+#app.combatmode.hud8 #hud .h8-class.combat-resource { grid-column: 4; grid-row: 1; align-self: end; display: flex; flex-direction: column; gap: 4px; width: calc(300 * var(--u)); min-width: 190px; max-height: max(118px, calc(165 * var(--u))); overflow: auto; scrollbar-width: none; margin: 0; padding: 0; }
+#app.combatmode.hud8 #hud .h8-class.combat-resource::-webkit-scrollbar { display: none; }
+#app.combatmode.hud8 #hud .h8-class .class-mechanic { border: 0 solid transparent; border-image: var(--h8-frame); background: none; padding: calc(10 * var(--u)) calc(14 * var(--u)); }
+#app.combatmode.hud8 #hud .h8-class .combat-resource-details { background: rgba(12, 9, 15, .8); box-shadow: inset 0 0 0 1px #795532; border-image: none; padding: 4px 8px; }
+
+/* consumibles, reloj y señalar: columna estrecha entre los hechizos y el fin de turno */
+#app.combatmode.hud8 #hud .h8-aux.combat-aux { grid-column: 3; grid-row: 1 / 3; align-self: end; display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; margin: 0 0 4px; padding: 0; background: none; border: 0; }
+#app.combatmode.hud8 #hud .h8-aux .combat-items { flex-direction: column; }
+#app.combatmode.hud8 #hud .h8-aux .combat-items:empty { display: none; }
+#app.combatmode.hud8 #hud .h8-aux .combat-items { display: flex; gap: 4px; }
+#app.combatmode.hud8 #hud .h8-aux .sbtn.item { width: calc(46 * var(--u)); min-width: 32px; height: auto; aspect-ratio: 1; display: block; position: relative; padding: 0; }
+#app.combatmode.hud8 #hud .h8-aux .sbtn.item > .sicon { position: absolute; inset: 0; width: 100%; height: 100%; padding: 10%; box-sizing: border-box; }
+#app.combatmode.hud8 #hud .h8-aux .sbtn.item small, #app.combatmode.hud8 #hud .h8-aux .sbtn.item .cost { display: none; }
+#app.combatmode.hud8 #hud .h8-aux .sbtn.item .cdn.qty { position: absolute; inset: auto 1px 1px auto; width: auto; height: auto; display: block; font-size: 10px; line-height: 1.2; background: #1c1622; padding: 0 2px; z-index: 2; }
+#app.combatmode.hud8 #hud .h8-aux .sbtn.item .sicon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+#app.combatmode.hud8 #hud .h8-aux :is(.ping, .combat-items-more > button) { width: calc(46 * var(--u)); min-width: 32px; height: calc(46 * var(--u)); min-height: 32px; padding: 4px; display: grid; place-items: center; }
+#app.combatmode.hud8 #hud .h8-aux .combat-items-more { position: relative; }
+#app.combatmode.hud8 #hud .h8-aux .combat-item-list { position: absolute; bottom: 0; right: calc(100% + 6px); display: grid; grid-template-columns: repeat(4, calc(46 * var(--u))); gap: 4px; padding: 8px; }
+#app.combatmode.hud8 #hud .h8-aux .dclock { font-weight: 700; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+
+/* fin de turno: botón principal C01, ~25 % menor que la referencia */
+#app.combatmode.hud8 .h8-end { grid-column: 4; grid-row: 2; justify-self: end; }
+#app.combatmode.hud8 .h8-end .orn-btn.orn-btn.orn-btn.h8-endbtn { --orn-btn-h: max(48px, calc(76 * var(--u))); width: calc(300 * var(--u)); min-width: 190px !important; font-size: max(16px, calc(26 * var(--u))) !important; letter-spacing: .06em !important; text-transform: uppercase; display: inline-flex; gap: .5em; }
+#app.combatmode.hud8 .h8-end .h8-endbtn small { font: 600 max(10px, calc(13 * var(--u)))/1 var(--font-read); color: #e9d7b4; opacity: .75; }
+#app.combatmode.hud8 .h8-end .h8-endbtn:disabled { filter: grayscale(.6) brightness(.72) !important; cursor: default; }
+#app.combatmode.hud8 .h8-end .h8-endbtn.is-ready { color: #fff4dc; }
+
+/* el registro y la ficha flotan entre las franjas */
+#app.combatmode.hud8 #uinspect { top: calc(130 * var(--u)); right: var(--h8-gap); max-height: calc(100vh - 130 * var(--u) - var(--h8-bot) - 30 * var(--u)); z-index: 7; }
+#app.combatmode.hud8 #clogwin { z-index: 6; }
+#app.combatmode.hud8 .casttoast { top: calc(150 * var(--u)); }
+
+/* 1280 × 720 y menores: ajustes de legibilidad (las medidas ya escalan con --u) */
+@media (max-height: 800px) {
+  #app.combatmode.hud8 .h8-heroinfo { width: 168px; min-width: 160px; }
+  #app.combatmode.hud8 .h8-states .mystl .stchip { transform: scale(.9); }
+}
