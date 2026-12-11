@@ -116,3 +116,10 @@ En equipos con GPU el coste del lienzo mayor es menor; si hiciera falta, el tope
   pantalla, pero conviene migrarlos a `filter: 'high'` cuando reciban su remake.
 - En pantallas de DPR 2 más allá del tope (p. ej. 1920 CSS en Retina), el navegador amplía el lienzo ×1,5.
 - La calidad artística definitiva queda pendiente de la revisión del director.
+
+## 8. Publicación
+
+- Commit `d523adc` directamente en `main` (sin ramas), `npm run build` limpio antes del commit.
+- Flujo «Compilación y despliegue a GitHub Pages» (ejecución 48811291452): `build` ✔ y `deploy` ✔.
+- Desde el entorno de esta fase no se puede descargar el sitio publicado (dominio no permitido por la red de la
+  sesión): la comprobación visual en https://ttequilasunryze.github.io/runas-del-abismo/ queda para el director.
