@@ -1,0 +1,2480 @@
+{
+ "phase": "ART.MAP.07.1",
+ "platform_span_px": 384,
+ "zones": {
+  "bosque": {
+   "background": {
+    "source": "Zona_2/Corrupted_forest_pixel_art_envir#U2026_295a2b75.jpg",
+    "sha256": "9f2374d212912a2133ff33ce657f5be559b845907004c5138b7b60e8e03aef20",
+    "source_size": [
+     1376,
+     768
+    ],
+    "size": [
+     1376,
+     768
+    ],
+    "bytes": 279514,
+    "source_bytes": 800313,
+    "psnr_db": 41.1,
+    "method": "jpeg q90 4:4:4 progresivo",
+    "game_path": "map/zones/bosque/background.jpg"
+   },
+   "platform_master": {
+    "source": "Zona_2/Creating_pixel_art_floating_island_6941907b.jpg",
+    "sha256": "216f3b1dc1908f5f7c580e6878ed6906ff5792d1fa6e50d0384a1fd49ab8879f",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     170,
+     906,
+     936
+    ],
+    "native_size": [
+     788,
+     766
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/bosque/platform_master.png",
+    "game_size": [
+     388,
+     378
+    ],
+    "bytes": 233340,
+    "anchors_native": {
+     "west": [
+      4.0,
+      210.0
+     ],
+     "east": [
+      783.0,
+      210.0
+     ],
+     "surface_center": [
+      393.5,
+      210.0
+     ],
+     "front": [
+      393.5,
+      365.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      103.52
+     ],
+     "east": [
+      385.97,
+      103.52
+     ],
+     "surface_center": [
+      193.97,
+      103.52
+     ],
+     "front": [
+      193.97,
+      179.93
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      24,
+      233,
+      8
+     ],
+     "transparent_px": 650539,
+     "edge_band_px": 17529,
+     "protected_green_px": 5
+    },
+    "green_residual": 0
+   },
+   "combat": {
+    "source": "Zona_2/Pixel_art_combat_diorama_557665b9.jpg",
+    "sha256": "656dd13b228325ccbb3c4fb6f8792beee9dddb2c68d009a038c8e6e1d0a26fab",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     24,
+     906,
+     935
+    ],
+    "native_size": [
+     788,
+     911
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/bosque/combat.png",
+    "game_size": [
+     388,
+     449
+    ],
+    "bytes": 277759,
+    "anchors_native": {
+     "west": [
+      4.0,
+      356.0
+     ],
+     "east": [
+      783.0,
+      356.0
+     ],
+     "surface_center": [
+      393.5,
+      356.0
+     ],
+     "front": [
+      393.5,
+      511.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      175.49
+     ],
+     "east": [
+      385.97,
+      175.49
+     ],
+     "surface_center": [
+      193.97,
+      175.49
+     ],
+     "front": [
+      193.97,
+      251.9
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      29,
+      222,
+      6
+     ],
+     "transparent_px": 597509,
+     "edge_band_px": 24036,
+     "protected_green_px": 10
+    },
+    "green_residual": 0
+   },
+   "elite": {
+    "source": "Zona_2/Guardian_statue_combat_diorama_p#U2026_a4281352.jpg",
+    "sha256": "f4e25a569c467647fbcbab670519560fb3702645fc5c97543ad23fee6ac614cf",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     65,
+     30,
+     954,
+     1024
+    ],
+    "native_size": [
+     889,
+     994
+    ],
+    "scale": 0.46829,
+    "game_path": "map/zones/bosque/elite.png",
+    "game_size": [
+     416,
+     465
+    ],
+    "bytes": 333269,
+    "anchors_native": {
+     "west": [
+      40.0,
+      554.0
+     ],
+     "east": [
+      860.0,
+      554.0
+     ],
+     "surface_center": [
+      450.0,
+      554.0
+     ],
+     "front": [
+      450.0,
+      717.1800000000001
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      18.73,
+      259.43
+     ],
+     "east": [
+      402.73,
+      259.43
+     ],
+     "surface_center": [
+      210.73,
+      259.43
+     ],
+     "front": [
+      210.73,
+      335.85
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      29,
+      226,
+      9
+     ],
+     "transparent_px": 461041,
+     "edge_band_px": 33221,
+     "protected_green_px": 25
+    },
+    "green_residual": 0
+   },
+   "boss": {
+    "source": "Zona_2/Corrupted_tree_boss_encounter_di#U2026_469a8a86.jpg",
+    "sha256": "71c7d228531a838f8a015c7120cba5797eec4e28c586ddee47e819aa5a698b27",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     125,
+     0,
+     913,
+     1021
+    ],
+    "native_size": [
+     788,
+     1021
+    ],
+    "scale": 0.50328,
+    "game_path": "map/zones/bosque/boss.png",
+    "game_size": [
+     397,
+     514
+    ],
+    "bytes": 339833,
+    "anchors_native": {
+     "west": [
+      6.0,
+      629.0
+     ],
+     "east": [
+      769.0,
+      629.0
+     ],
+     "surface_center": [
+      387.5,
+      629.0
+     ],
+     "front": [
+      387.5,
+      780.837
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      3.02,
+      316.56
+     ],
+     "east": [
+      387.02,
+      316.56
+     ],
+     "surface_center": [
+      195.02,
+      316.56
+     ],
+     "front": [
+      195.02,
+      392.98
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      16,
+      229,
+      7
+     ],
+     "transparent_px": 531728,
+     "edge_band_px": 38488,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "merchant": {
+    "source": "Zona_2/Pixel_art_merchant_diorama_914b9f78.jpg",
+    "sha256": "30214f49f3b5a9381aed1f80f8dc223dd2cb05742cf783742988847e221bcf26",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     27,
+     913,
+     933
+    ],
+    "native_size": [
+     799,
+     906
+    ],
+    "scale": 0.48917,
+    "game_path": "map/zones/bosque/merchant.png",
+    "game_size": [
+     391,
+     443
+    ],
+    "bytes": 291116,
+    "anchors_native": {
+     "west": [
+      10.0,
+      345.0
+     ],
+     "east": [
+      795.0,
+      345.0
+     ],
+     "surface_center": [
+      402.5,
+      345.0
+     ],
+     "front": [
+      402.5,
+      501.21500000000003
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      4.89,
+      168.76
+     ],
+     "east": [
+      388.89,
+      168.76
+     ],
+     "surface_center": [
+      196.89,
+      168.76
+     ],
+     "front": [
+      196.89,
+      245.18
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      29,
+      226,
+      14
+     ],
+     "transparent_px": 582836,
+     "edge_band_px": 25568,
+     "protected_green_px": 8
+    },
+    "green_residual": 0
+   },
+   "sanctuary": {
+    "source": "Zona_2/Create_sacred_sanctuary_encounte#U2026_909b30d4.jpg",
+    "sha256": "266e9243574d17d917b8b54a7767f2fe9c1b8fb80c5a2f334e2034bbdcb41fdf",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     122,
+     39,
+     904,
+     935
+    ],
+    "native_size": [
+     782,
+     896
+    ],
+    "scale": 0.50861,
+    "game_path": "map/zones/bosque/sanctuary.png",
+    "game_size": [
+     398,
+     456
+    ],
+    "bytes": 286620,
+    "anchors_native": {
+     "west": [
+      16.0,
+      397.0
+     ],
+     "east": [
+      771.0,
+      397.0
+     ],
+     "surface_center": [
+      393.5,
+      397.0
+     ],
+     "front": [
+      393.5,
+      547.245
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      8.14,
+      201.92
+     ],
+     "east": [
+      392.14,
+      201.92
+     ],
+     "surface_center": [
+      200.14,
+      201.92
+     ],
+     "front": [
+      200.14,
+      278.33
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      32,
+      226,
+      8
+     ],
+     "transparent_px": 629386,
+     "edge_band_px": 40026,
+     "protected_green_px": 1747
+    },
+    "green_residual": 0
+   },
+   "forge": {
+    "source": "Zona_2/Medieval_forge_encounter_diorama_65152863.jpg",
+    "sha256": "b0d937636ae8a81b794c6150e88d222fda2ebc66c18dbf603b46f01af1609a17",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     28,
+     906,
+     935
+    ],
+    "native_size": [
+     788,
+     907
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/bosque/forge.png",
+    "game_size": [
+     388,
+     447
+    ],
+    "bytes": 282224,
+    "anchors_native": {
+     "west": [
+      4.0,
+      352.0
+     ],
+     "east": [
+      783.0,
+      352.0
+     ],
+     "surface_center": [
+      393.5,
+      352.0
+     ],
+     "front": [
+      393.5,
+      507.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      173.51
+     ],
+     "east": [
+      385.97,
+      173.51
+     ],
+     "surface_center": [
+      193.97,
+      173.51
+     ],
+     "front": [
+      193.97,
+      249.93
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      32,
+      223,
+      13
+     ],
+     "transparent_px": 596686,
+     "edge_band_px": 22829,
+     "protected_green_px": 6
+    },
+    "green_residual": 0
+   },
+   "rest": {
+    "source": "Zona_2/Adventurer_campsite_diorama_pixe#U2026_b2c57703.jpg",
+    "sha256": "8f276803c1357acffeba05204f6b8be40d115f5e402aed5eb0cb770e4585917f",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     108,
+     26,
+     906,
+     935
+    ],
+    "native_size": [
+     798,
+     909
+    ],
+    "scale": 0.48608,
+    "game_path": "map/zones/bosque/rest.png",
+    "game_size": [
+     388,
+     442
+    ],
+    "bytes": 282963,
+    "anchors_native": {
+     "west": [
+      2.0,
+      350.0
+     ],
+     "east": [
+      792.0,
+      350.0
+     ],
+     "surface_center": [
+      397.0,
+      350.0
+     ],
+     "front": [
+      397.0,
+      507.21000000000004
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      0.97,
+      170.13
+     ],
+     "east": [
+      384.97,
+      170.13
+     ],
+     "surface_center": [
+      192.97,
+      170.13
+     ],
+     "front": [
+      192.97,
+      246.54
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      28,
+      223,
+      7
+     ],
+     "transparent_px": 582457,
+     "edge_band_px": 26158,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "unknown": {
+    "source": "Zona_2/Create_mysterious_encounter_pixe#U2026_ff84686a.jpg",
+    "sha256": "4f4e050b31a1af1181bc8a3b6af41ec184edb0fd05e80ef628f47e14a2296ac8",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     44,
+     906,
+     935
+    ],
+    "native_size": [
+     788,
+     891
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/bosque/unknown.png",
+    "game_size": [
+     388,
+     439
+    ],
+    "bytes": 269667,
+    "anchors_native": {
+     "west": [
+      4.0,
+      336.0
+     ],
+     "east": [
+      783.0,
+      336.0
+     ],
+     "surface_center": [
+      393.5,
+      336.0
+     ],
+     "front": [
+      393.5,
+      491.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      165.63
+     ],
+     "east": [
+      385.97,
+      165.63
+     ],
+     "surface_center": [
+      193.97,
+      165.63
+     ],
+     "front": [
+      193.97,
+      242.04
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      30,
+      223,
+      8
+     ],
+     "transparent_px": 609127,
+     "edge_band_px": 23010,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "event": {
+    "source": "Zona_2/Creating_miniature_forest_archiv#U2026_0ecae653.jpg",
+    "sha256": "7c1f7acbf1435f55c295896fe02139e94d7ce1dba626989bd8375cfe71d05fca",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     25,
+     906,
+     934
+    ],
+    "native_size": [
+     788,
+     909
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/bosque/event.png",
+    "game_size": [
+     388,
+     448
+    ],
+    "bytes": 280260,
+    "anchors_native": {
+     "west": [
+      4.0,
+      355.0
+     ],
+     "east": [
+      783.0,
+      355.0
+     ],
+     "surface_center": [
+      393.5,
+      355.0
+     ],
+     "front": [
+      393.5,
+      510.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      174.99
+     ],
+     "east": [
+      385.97,
+      174.99
+     ],
+     "surface_center": [
+      193.97,
+      174.99
+     ],
+     "front": [
+      193.97,
+      251.41
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      29,
+      223,
+      13
+     ],
+     "transparent_px": 597447,
+     "edge_band_px": 23905,
+     "protected_green_px": 23
+    },
+    "green_residual": 0
+   }
+  },
+  "ceniza": {
+   "background": {
+    "source": "Zona_3/Dark_fantasy_expedition_map_back#U2026_54b49fb3.jpg",
+    "sha256": "deb2742b70b5d816bd8d3f34a5cf241818aa4d1fbe9387e9fcf955bbc613473c",
+    "source_size": [
+     1584,
+     672
+    ],
+    "size": [
+     1584,
+     672
+    ],
+    "bytes": 224801,
+    "source_bytes": 692788,
+    "psnr_db": 41.86,
+    "method": "jpeg q90 4:4:4 progresivo",
+    "game_path": "map/zones/ceniza/background.jpg"
+   },
+   "platform_master": {
+    "source": "Zona_3/unnamed.webp_8c55f2f5.jpg",
+    "sha256": "9415c072df5d143beb9fde9e26a4f4c1a6aa9b2887bcbd3f84abe84f4bb15112",
+    "source_size": [
+     512,
+     512
+    ],
+    "crop_xyxy": [
+     58,
+     85,
+     454,
+     415
+    ],
+    "native_size": [
+     396,
+     330
+    ],
+    "scale": 0.99225,
+    "game_path": "map/zones/ceniza/platform_master.png",
+    "game_size": [
+     393,
+     327
+    ],
+    "bytes": 193844,
+    "anchors_native": {
+     "west": [
+      4.0,
+      101.0
+     ],
+     "east": [
+      391.0,
+      101.0
+     ],
+     "surface_center": [
+      197.5,
+      101.0
+     ],
+     "front": [
+      197.5,
+      178.013
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      3.97,
+      100.22
+     ],
+     "east": [
+      387.97,
+      100.22
+     ],
+     "surface_center": [
+      195.97,
+      100.22
+     ],
+     "front": [
+      195.97,
+      176.63
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      24,
+      235,
+      6
+     ],
+     "transparent_px": 169865,
+     "edge_band_px": 2647,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "combat": {
+    "source": "Zona_3/Dark_fantasy_floating_island_dio#U2026_4ca29600.jpg",
+    "sha256": "86c336496c463ced126899360d05f9077e9db85b08d72d364ee606e40b25bdeb",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     33,
+     906,
+     979
+    ],
+    "native_size": [
+     788,
+     946
+    ],
+    "scale": 0.49168,
+    "game_path": "map/zones/ceniza/combat.png",
+    "game_size": [
+     387,
+     465
+    ],
+    "bytes": 292347,
+    "anchors_native": {
+     "west": [
+      2.0,
+      497.0
+     ],
+     "east": [
+      783.0,
+      497.0
+     ],
+     "surface_center": [
+      392.5,
+      497.0
+     ],
+     "front": [
+      392.5,
+      652.419
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      0.98,
+      244.36
+     ],
+     "east": [
+      384.98,
+      244.36
+     ],
+     "surface_center": [
+      192.98,
+      244.36
+     ],
+     "front": [
+      192.98,
+      320.78
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      19,
+      230,
+      5
+     ],
+     "transparent_px": 541487,
+     "edge_band_px": 14870,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "elite": {
+    "source": "Zona_3/Pixel_art_floating_island_diorama_304f0d62.jpg",
+    "sha256": "56401135c730691c9cc17eba4cc4c893ed41aab5997c61c1a675cb1e5e77779b",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     37,
+     906,
+     980
+    ],
+    "native_size": [
+     788,
+     943
+    ],
+    "scale": 0.49168,
+    "game_path": "map/zones/ceniza/elite.png",
+    "game_size": [
+     387,
+     464
+    ],
+    "bytes": 289430,
+    "anchors_native": {
+     "west": [
+      2.0,
+      493.0
+     ],
+     "east": [
+      783.0,
+      493.0
+     ],
+     "surface_center": [
+      392.5,
+      493.0
+     ],
+     "front": [
+      392.5,
+      648.419
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      0.98,
+      242.4
+     ],
+     "east": [
+      384.98,
+      242.4
+     ],
+     "surface_center": [
+      192.98,
+      242.4
+     ],
+     "front": [
+      192.98,
+      318.81
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      17,
+      229,
+      4
+     ],
+     "transparent_px": 558125,
+     "edge_band_px": 13466,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "boss": {
+    "source": "Zona_3/Pixel_art_floating_island_diorama_e55842f9.jpg",
+    "sha256": "a03b23444dbbf67894b10df2abc78dd45597efa290ced0a0888c8b39fe0ebaea",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     43,
+     906,
+     980
+    ],
+    "native_size": [
+     788,
+     937
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/ceniza/boss.png",
+    "game_size": [
+     388,
+     462
+    ],
+    "bytes": 308380,
+    "anchors_native": {
+     "west": [
+      4.0,
+      485.0
+     ],
+     "east": [
+      783.0,
+      485.0
+     ],
+     "surface_center": [
+      393.5,
+      485.0
+     ],
+     "front": [
+      393.5,
+      640.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      239.08
+     ],
+     "east": [
+      385.97,
+      239.08
+     ],
+     "surface_center": [
+      193.97,
+      239.08
+     ],
+     "front": [
+      193.97,
+      315.49
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      18,
+      228,
+      7
+     ],
+     "transparent_px": 557231,
+     "edge_band_px": 12000,
+     "protected_green_px": 4
+    },
+    "green_residual": 0
+   },
+   "merchant": {
+    "source": "Zona_3/Merchant_encounter_pixel_art_dio#U2026_845f21b0.jpg",
+    "sha256": "accf775214c135cb8a3f32ed9721c064594bd5f3e35bd577d3b5b9de1cf2ee49",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     97,
+     906,
+     930
+    ],
+    "native_size": [
+     788,
+     833
+    ],
+    "scale": 0.49231,
+    "game_path": "map/zones/ceniza/merchant.png",
+    "game_size": [
+     388,
+     410
+    ],
+    "bytes": 270195,
+    "anchors_native": {
+     "west": [
+      3.0,
+      419.0
+     ],
+     "east": [
+      783.0,
+      419.0
+     ],
+     "surface_center": [
+      393.0,
+      419.0
+     ],
+     "front": [
+      393.0,
+      574.22
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.48,
+      206.28
+     ],
+     "east": [
+      385.48,
+      206.28
+     ],
+     "surface_center": [
+      193.48,
+      206.28
+     ],
+     "front": [
+      193.48,
+      282.69
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      23,
+      234,
+      3
+     ],
+     "transparent_px": 616115,
+     "edge_band_px": 8227,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "sanctuary": {
+    "source": "Zona_3/Pixel_art_floating_island_diorama_e51271da.jpg",
+    "sha256": "dc462cee18522768f164edd8f874e6716d161e19aab3a729380a731b23f73969",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     75,
+     906,
+     940
+    ],
+    "native_size": [
+     788,
+     865
+    ],
+    "scale": 0.49231,
+    "game_path": "map/zones/ceniza/sanctuary.png",
+    "game_size": [
+     388,
+     426
+    ],
+    "bytes": 280952,
+    "anchors_native": {
+     "west": [
+      3.0,
+      421.0
+     ],
+     "east": [
+      783.0,
+      421.0
+     ],
+     "surface_center": [
+      393.0,
+      421.0
+     ],
+     "front": [
+      393.0,
+      576.22
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.48,
+      207.26
+     ],
+     "east": [
+      385.48,
+      207.26
+     ],
+     "surface_center": [
+      193.48,
+      207.26
+     ],
+     "front": [
+      193.48,
+      283.68
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      22,
+      234,
+      2
+     ],
+     "transparent_px": 597602,
+     "edge_band_px": 11475,
+     "protected_green_px": 543
+    },
+    "green_residual": 0
+   },
+   "forge": {
+    "source": "Zona_3/Blacksmith_forge_pixel_art_diorama_585980aa.jpg",
+    "sha256": "2704b3af1b8ed44d9c0fd6559ed9b6466b8bdf5106315eab7068f6539e76656d",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     56,
+     906,
+     961
+    ],
+    "native_size": [
+     788,
+     905
+    ],
+    "scale": 0.49231,
+    "game_path": "map/zones/ceniza/forge.png",
+    "game_size": [
+     388,
+     446
+    ],
+    "bytes": 286394,
+    "anchors_native": {
+     "west": [
+      3.0,
+      460.0
+     ],
+     "east": [
+      783.0,
+      460.0
+     ],
+     "surface_center": [
+      393.0,
+      460.0
+     ],
+     "front": [
+      393.0,
+      615.22
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.48,
+      226.46
+     ],
+     "east": [
+      385.48,
+      226.46
+     ],
+     "surface_center": [
+      193.48,
+      226.46
+     ],
+     "front": [
+      193.48,
+      302.88
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      18,
+      234,
+      4
+     ],
+     "transparent_px": 597167,
+     "edge_band_px": 9430,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "rest": {
+    "source": "Zona_3/Pixel_art_floating_island_diorama_9a4d2480.jpg",
+    "sha256": "06d84ed92fa44e5e4b0108196996437eff12524628658504dab298da60a6be0f",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     64,
+     906,
+     829
+    ],
+    "native_size": [
+     788,
+     765
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/ceniza/rest.png",
+    "game_size": [
+     388,
+     377
+    ],
+    "bytes": 245226,
+    "anchors_native": {
+     "west": [
+      4.0,
+      316.0
+     ],
+     "east": [
+      783.0,
+      316.0
+     ],
+     "surface_center": [
+      393.5,
+      316.0
+     ],
+     "front": [
+      393.5,
+      471.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      155.77
+     ],
+     "east": [
+      385.97,
+      155.77
+     ],
+     "surface_center": [
+      193.97,
+      155.77
+     ],
+     "front": [
+      193.97,
+      232.18
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      19,
+      236,
+      0
+     ],
+     "transparent_px": 645729,
+     "edge_band_px": 5846,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "unknown": {
+    "source": "Zona_3/Monolith_in_ancient_ruins_659891d2.jpg",
+    "sha256": "1299a0c6b45ad597eda17e102a5d55739a8d6d9e9e3971df763458c8fb4110be",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     86,
+     906,
+     958
+    ],
+    "native_size": [
+     788,
+     872
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/ceniza/unknown.png",
+    "game_size": [
+     388,
+     430
+    ],
+    "bytes": 249658,
+    "anchors_native": {
+     "west": [
+      4.0,
+      423.0
+     ],
+     "east": [
+      783.0,
+      423.0
+     ],
+     "surface_center": [
+      393.5,
+      423.0
+     ],
+     "front": [
+      393.5,
+      578.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      208.51
+     ],
+     "east": [
+      385.97,
+      208.51
+     ],
+     "surface_center": [
+      193.97,
+      208.51
+     ],
+     "front": [
+      193.97,
+      284.93
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      21,
+      233,
+      4
+     ],
+     "transparent_px": 624766,
+     "edge_band_px": 8086,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "event": {
+    "source": "Zona_3/Floating_archive_diorama_design_de2c5277.jpg",
+    "sha256": "6b17246588b2822ea910cf80f8cd7bc1035a9873a8b8dfe522ab2a0b1b9910f6",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     118,
+     102,
+     906,
+     929
+    ],
+    "native_size": [
+     788,
+     827
+    ],
+    "scale": 0.49294,
+    "game_path": "map/zones/ceniza/event.png",
+    "game_size": [
+     388,
+     408
+    ],
+    "bytes": 276460,
+    "anchors_native": {
+     "west": [
+      4.0,
+      400.0
+     ],
+     "east": [
+      783.0,
+      400.0
+     ],
+     "surface_center": [
+      393.5,
+      400.0
+     ],
+     "front": [
+      393.5,
+      555.021
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.97,
+      197.18
+     ],
+     "east": [
+      385.97,
+      197.18
+     ],
+     "surface_center": [
+      193.97,
+      197.18
+     ],
+     "front": [
+      193.97,
+      273.59
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      22,
+      235,
+      3
+     ],
+     "transparent_px": 604434,
+     "edge_band_px": 7176,
+     "protected_green_px": 8
+    },
+    "green_residual": 0
+   }
+  },
+  "abismo": {
+   "background": {
+    "source": "Zona_4/Corrupted_astral_dimension_pixel#U2026_ec392594.jpg",
+    "sha256": "b589903e1829c2b96b854970d2e85fbbd8bb3f2f89822153a4c5e6ba66776c31",
+    "source_size": [
+     1584,
+     672
+    ],
+    "size": [
+     1584,
+     672
+    ],
+    "bytes": 271063,
+    "source_bytes": 783578,
+    "psnr_db": 40.92,
+    "method": "jpeg q90 4:4:4 progresivo",
+    "game_path": "map/zones/abismo/background.jpg"
+   },
+   "platform_master": {
+    "source": "Zona_4/Astral_island_pixel_art_asset_e0b903ea.jpg",
+    "sha256": "4362e1bc62a9e8c8ccc05f815fc7d1e8a4dbec4c4ea7f292a0ecf55a6b2168dc",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     167,
+     911,
+     942
+    ],
+    "native_size": [
+     797,
+     775
+    ],
+    "scale": 0.48669,
+    "game_path": "map/zones/abismo/platform_master.png",
+    "game_size": [
+     388,
+     377
+    ],
+    "bytes": 208877,
+    "anchors_native": {
+     "west": [
+      3.0,
+      186.0
+     ],
+     "east": [
+      792.0,
+      186.0
+     ],
+     "surface_center": [
+      397.5,
+      186.0
+     ],
+     "front": [
+      397.5,
+      343.01099999999997
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.46,
+      90.52
+     ],
+     "east": [
+      385.46,
+      90.52
+     ],
+     "surface_center": [
+      193.46,
+      90.52
+     ],
+     "front": [
+      193.46,
+      166.94
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      12,
+      246,
+      5
+     ],
+     "transparent_px": 655958,
+     "edge_band_px": 5584,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "combat": {
+    "source": "Zona_4/Pixel_art_tactical_RPG_diorama_6067b13e.jpg",
+    "sha256": "0a180b4c460297474ed13489ed9e127fb52dbda626bb19f034c7c7f159f6cb60",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     66,
+     911,
+     941
+    ],
+    "native_size": [
+     797,
+     875
+    ],
+    "scale": 0.48793,
+    "game_path": "map/zones/abismo/combat.png",
+    "game_size": [
+     389,
+     427
+    ],
+    "bytes": 247727,
+    "anchors_native": {
+     "west": [
+      4.0,
+      279.0
+     ],
+     "east": [
+      791.0,
+      279.0
+     ],
+     "surface_center": [
+      397.5,
+      279.0
+     ],
+     "front": [
+      397.5,
+      435.613
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.95,
+      136.13
+     ],
+     "east": [
+      385.95,
+      136.13
+     ],
+     "surface_center": [
+      193.95,
+      136.13
+     ],
+     "front": [
+      193.95,
+      212.55
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      20,
+      237,
+      4
+     ],
+     "transparent_px": 620042,
+     "edge_band_px": 9295,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "elite": {
+    "source": "Zona_4/Create_dark_fantasy_combat_diorama_7fa0044b.jpg",
+    "sha256": "bec7d878b5f533981bd78d8547ddae4722b9a7b455d17f5ebb29441dab521020",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     34,
+     911,
+     941
+    ],
+    "native_size": [
+     797,
+     907
+    ],
+    "scale": 0.48793,
+    "game_path": "map/zones/abismo/elite.png",
+    "game_size": [
+     389,
+     443
+    ],
+    "bytes": 257401,
+    "anchors_native": {
+     "west": [
+      4.0,
+      313.0
+     ],
+     "east": [
+      791.0,
+      313.0
+     ],
+     "surface_center": [
+      397.5,
+      313.0
+     ],
+     "front": [
+      397.5,
+      469.613
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.95,
+      152.72
+     ],
+     "east": [
+      385.95,
+      152.72
+     ],
+     "surface_center": [
+      193.95,
+      152.72
+     ],
+     "front": [
+      193.95,
+      229.14
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      24,
+      231,
+      7
+     ],
+     "transparent_px": 609446,
+     "edge_band_px": 10880,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "boss": {
+    "source": "Zona_4/Create_astral_sanctuary_diorama_9e320f7b.jpg",
+    "sha256": "eb7152460cd120cd57d128111aaa1a978c33573f190f592bfa5a64b81e6b7af2",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     73,
+     36,
+     964,
+     1016
+    ],
+    "native_size": [
+     891,
+     980
+    ],
+    "scale": 0.45988,
+    "game_path": "map/zones/abismo/boss.png",
+    "game_size": [
+     410,
+     451
+    ],
+    "bytes": 290531,
+    "anchors_native": {
+     "west": [
+      21.0,
+      520.0
+     ],
+     "east": [
+      856.0,
+      520.0
+     ],
+     "surface_center": [
+      438.5,
+      520.0
+     ],
+     "front": [
+      438.5,
+      686.165
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      9.66,
+      239.14
+     ],
+     "east": [
+      393.66,
+      239.14
+     ],
+     "surface_center": [
+      201.66,
+      239.14
+     ],
+     "front": [
+      201.66,
+      315.55
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      22,
+      229,
+      6
+     ],
+     "transparent_px": 507972,
+     "edge_band_px": 14479,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "merchant": {
+    "source": "Zona_4/Astral_merchant_diorama_creation_8cfaf8e4.jpg",
+    "sha256": "4d20cc93038459cf1a92f0843c3eca038ed4127a951f632d301045febdebf765",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     66,
+     911,
+     941
+    ],
+    "native_size": [
+     797,
+     875
+    ],
+    "scale": 0.48793,
+    "game_path": "map/zones/abismo/merchant.png",
+    "game_size": [
+     389,
+     427
+    ],
+    "bytes": 261179,
+    "anchors_native": {
+     "west": [
+      4.0,
+      280.0
+     ],
+     "east": [
+      791.0,
+      280.0
+     ],
+     "surface_center": [
+      397.5,
+      280.0
+     ],
+     "front": [
+      397.5,
+      436.613
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.95,
+      136.62
+     ],
+     "east": [
+      385.95,
+      136.62
+     ],
+     "surface_center": [
+      193.95,
+      136.62
+     ],
+     "front": [
+      193.95,
+      213.04
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      18,
+      234,
+      7
+     ],
+     "transparent_px": 609015,
+     "edge_band_px": 10745,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "sanctuary": {
+    "source": "Zona_4/Constructing_gothic_shrine_diorama_1b7062ff.jpg",
+    "sha256": "14e0fce0a4683050a918a60189d285ccc929f1dac25978ac316b5a1e17560577",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     32,
+     911,
+     941
+    ],
+    "native_size": [
+     797,
+     909
+    ],
+    "scale": 0.48793,
+    "game_path": "map/zones/abismo/sanctuary.png",
+    "game_size": [
+     389,
+     444
+    ],
+    "bytes": 255889,
+    "anchors_native": {
+     "west": [
+      4.0,
+      313.0
+     ],
+     "east": [
+      791.0,
+      313.0
+     ],
+     "surface_center": [
+      397.5,
+      313.0
+     ],
+     "front": [
+      397.5,
+      469.613
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.95,
+      152.72
+     ],
+     "east": [
+      385.95,
+      152.72
+     ],
+     "surface_center": [
+      193.95,
+      152.72
+     ],
+     "front": [
+      193.95,
+      229.14
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      18,
+      231,
+      7
+     ],
+     "transparent_px": 606194,
+     "edge_band_px": 12944,
+     "protected_green_px": 1000
+    },
+    "green_residual": 0
+   },
+   "forge": {
+    "source": "Zona_4/Creating_pixel_art_forge_diorama_b57abf11.jpg",
+    "sha256": "f5ba22d710938650253a6aef0baa71069c8edd50ca5bc2f4fbce17cd9dd68c72",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     41,
+     911,
+     941
+    ],
+    "native_size": [
+     797,
+     900
+    ],
+    "scale": 0.48731,
+    "game_path": "map/zones/abismo/forge.png",
+    "game_size": [
+     388,
+     439
+    ],
+    "bytes": 259647,
+    "anchors_native": {
+     "west": [
+      4.0,
+      311.0
+     ],
+     "east": [
+      792.0,
+      311.0
+     ],
+     "surface_center": [
+      398.0,
+      311.0
+     ],
+     "front": [
+      398.0,
+      467.812
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.95,
+      151.55
+     ],
+     "east": [
+      385.95,
+      151.55
+     ],
+     "surface_center": [
+      193.95,
+      151.55
+     ],
+     "front": [
+      193.95,
+      227.97
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      22,
+      232,
+      8
+     ],
+     "transparent_px": 605177,
+     "edge_band_px": 11562,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "rest": {
+    "source": "Zona_4/Creating_pixel_art_campfire_diorama_3f930be4.jpg",
+    "sha256": "c9000dfcc285ab827d34daa72adc80900390016556f7edae9697803fca9454e0",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     66,
+     911,
+     941
+    ],
+    "native_size": [
+     797,
+     875
+    ],
+    "scale": 0.48731,
+    "game_path": "map/zones/abismo/rest.png",
+    "game_size": [
+     388,
+     426
+    ],
+    "bytes": 253448,
+    "anchors_native": {
+     "west": [
+      4.0,
+      286.0
+     ],
+     "east": [
+      792.0,
+      286.0
+     ],
+     "surface_center": [
+      398.0,
+      286.0
+     ],
+     "front": [
+      398.0,
+      442.812
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.95,
+      139.37
+     ],
+     "east": [
+      385.95,
+      139.37
+     ],
+     "surface_center": [
+      193.95,
+      139.37
+     ],
+     "front": [
+      193.95,
+      215.79
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      21,
+      229,
+      8
+     ],
+     "transparent_px": 613894,
+     "edge_band_px": 12280,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "unknown": {
+    "source": "Zona_4/Creating_obsidian_monolith_diorama_8a6dff2d.jpg",
+    "sha256": "5fd138f642c1403d3be2a5ca7e61f1c16f2b778c5a90a04b887bf4b396039271",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     44,
+     911,
+     941
+    ],
+    "native_size": [
+     797,
+     897
+    ],
+    "scale": 0.48731,
+    "game_path": "map/zones/abismo/unknown.png",
+    "game_size": [
+     388,
+     437
+    ],
+    "bytes": 250502,
+    "anchors_native": {
+     "west": [
+      4.0,
+      308.0
+     ],
+     "east": [
+      792.0,
+      308.0
+     ],
+     "surface_center": [
+      398.0,
+      308.0
+     ],
+     "front": [
+      398.0,
+      464.812
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.95,
+      150.09
+     ],
+     "east": [
+      385.95,
+      150.09
+     ],
+     "surface_center": [
+      193.95,
+      150.09
+     ],
+     "front": [
+      193.95,
+      226.51
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      28,
+      219,
+      7
+     ],
+     "transparent_px": 614542,
+     "edge_band_px": 13119,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   },
+   "event": {
+    "source": "Zona_4/Create_astral_archive_pixel_diorama_0742b352.jpg",
+    "sha256": "bdf008daf0ba664c6bce24d95a139094128f00ddae85bd908acbdb53074c7daf",
+    "source_size": [
+     1024,
+     1024
+    ],
+    "crop_xyxy": [
+     114,
+     67,
+     911,
+     941
+    ],
+    "native_size": [
+     797,
+     874
+    ],
+    "scale": 0.48731,
+    "game_path": "map/zones/abismo/event.png",
+    "game_size": [
+     388,
+     426
+    ],
+    "bytes": 260853,
+    "anchors_native": {
+     "west": [
+      4.0,
+      284.0
+     ],
+     "east": [
+      792.0,
+      284.0
+     ],
+     "surface_center": [
+      398.0,
+      284.0
+     ],
+     "front": [
+      398.0,
+      440.812
+     ]
+    },
+    "anchors_game": {
+     "west": [
+      1.95,
+      138.4
+     ],
+     "east": [
+      385.95,
+      138.4
+     ],
+     "surface_center": [
+      193.95,
+      138.4
+     ],
+     "front": [
+      193.95,
+      214.81
+     ]
+    },
+    "alpha": {
+     "key_rgb": [
+      19,
+      231,
+      6
+     ],
+     "transparent_px": 612381,
+     "edge_band_px": 13951,
+     "protected_green_px": 0
+    },
+    "green_residual": 0
+   }
+  }
+ },
+ "stages": {
+  "bosque_claro": {
+   "source": "Zona_2_Mapas_combate/Corrupted_forest_tactical_combat#U2026_58d7cb3a.jpg",
+   "sha256": "60ad70162059b6039ad11dd302c70dc73adf1e5874b903e8bf47c762816b5474",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 354840,
+   "source_bytes": 835510,
+   "psnr_db": 40.87,
+   "method": "jpeg q92 4:4:4 progresivo",
+   "game_path": "stages/bosque_claro/bosque_claro.jpg"
+  },
+  "bosque_hondonada": {
+   "source": "Zona_2_Mapas_combate/Creating_corrupted_swamp_combat_#U2026_79e09f11.jpg",
+   "sha256": "0e135cf67de3c90113e44e52e6fa038626d1ba54d5343421b5c58955b3991b47",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 304097,
+   "source_bytes": 872496,
+   "psnr_db": 40.64,
+   "method": "jpeg q90 4:4:4 progresivo",
+   "game_path": "stages/bosque_hondonada/bosque_hondonada.jpg"
+  },
+  "bosque_templo": {
+   "source": "Zona_2_Mapas_combate/Gothic_sanctuary_tactical_combat#U2026_3c2fb56d.jpg",
+   "sha256": "9c2b994e701e5039c76ce1c92e1a03bdd438a892ee194483a67efcb3771f7999",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 369628,
+   "source_bytes": 870503,
+   "psnr_db": 40.68,
+   "method": "jpeg q92 4:4:4 progresivo",
+   "game_path": "stages/bosque_templo/bosque_templo.jpg"
+  },
+  "bosque_nido": {
+   "source": "Zona_2_Mapas_combate/Spider_nest_pixel_art_environment_6dfc116b.jpg",
+   "sha256": "9e6e9fb66b039c1a3ba01c42992dbdcb20b4d2cc07a198006164afdc51801680",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 314049,
+   "source_bytes": 867637,
+   "psnr_db": 40.14,
+   "method": "jpeg q90 4:4:4 progresivo",
+   "game_path": "stages/bosque_nido/bosque_nido.jpg"
+  },
+  "bosque_corazon": {
+   "source": "Zona_2_Mapas_combate/Corrupted_forest_boss_arena_design_37af5b85.jpg",
+   "sha256": "ff4efa3864adb82f0388d4807d8a5163f99152cb66a911351834243327241bf8",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 291530,
+   "source_bytes": 820037,
+   "psnr_db": 40.42,
+   "method": "jpeg q90 4:4:4 progresivo",
+   "game_path": "stages/bosque_corazon/bosque_corazon.jpg"
+  },
+  "ceniza_plaza": {
+   "source": "Zona_3_Mapas_combate/unnamed.webp_a33aa3b4.jpg",
+   "sha256": "907658671648c817241674fc2ee083d77359e91f4c2f29968a66adf429526e3d",
+   "source_size": [
+    1344,
+    756
+   ],
+   "size": [
+    1344,
+    756
+   ],
+   "bytes": 367725,
+   "source_bytes": 659231,
+   "psnr_db": 40.76,
+   "method": "jpeg q92 4:4:4 progresivo",
+   "game_path": "stages/ceniza_plaza/ceniza_plaza.jpg"
+  },
+  "ceniza_forja": {
+   "source": "Zona_3_Mapas_combate/Pixel_art_industrial_tactical_en#U2026_cec2e66f.jpg",
+   "sha256": "d58803c4e22691bac74621bcfda7f186ffe7337bb12194471201672d3eaefe1a",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 313147,
+   "source_bytes": 828368,
+   "psnr_db": 40.35,
+   "method": "jpeg q90 4:4:4 progresivo",
+   "game_path": "stages/ceniza_forja/ceniza_forja.jpg"
+  },
+  "ceniza_catedral": {
+   "source": "Zona_3_Mapas_combate/Pixel_art_gothic_cathedral_interior_55dd9f58.jpg",
+   "sha256": "c77466e97982da03e384421d6a11ffc743a0f75b3def7ceeb6b0bf103cef5504",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 404494,
+   "source_bytes": 911430,
+   "psnr_db": 40.17,
+   "method": "jpeg q92 4:4:4 progresivo",
+   "game_path": "stages/ceniza_catedral/ceniza_catedral.jpg"
+  },
+  "ceniza_falla": {
+   "source": "Zona_3_Mapas_combate/Volcanic_rift_pixel_art_environment_5e0439a3.jpg",
+   "sha256": "bc9a6a02b1fec88054fba1cdc21b3e3e3ac8ca92a7895b88eb38b97701568f20",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 320836,
+   "source_bytes": 834371,
+   "psnr_db": 40.26,
+   "method": "jpeg q90 4:4:4 progresivo",
+   "game_path": "stages/ceniza_falla/ceniza_falla.jpg"
+  },
+  "ceniza_trono": {
+   "source": "Zona_3_Mapas_combate/Creating_dark_fantasy_pixel_art_0775bbef.jpg",
+   "sha256": "c22e701b48cdfea2e2f3789b1d11c9dde2defbece158d940ca480b135f62acb8",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 407704,
+   "source_bytes": 932824,
+   "psnr_db": 40.16,
+   "method": "jpeg q92 4:4:4 progresivo",
+   "game_path": "stages/ceniza_trono/ceniza_trono.jpg"
+  },
+  "abismo_umbral": {
+   "source": "Zona_4_Mapas_combate/Pixel_art_dark_fantasy_battlefield_377f35c2.jpg",
+   "sha256": "9bb667e4b5324fa6c9aa3027a3c2b6236587f0a592580da0b75b47a2a9a54f80",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 389087,
+   "source_bytes": 877811,
+   "psnr_db": 40.17,
+   "method": "jpeg q92 4:4:4 progresivo",
+   "game_path": "stages/abismo_umbral/abismo_umbral.jpg"
+  },
+  "abismo_entranas": {
+   "source": "Zona_4_Mapas_combate/Pixel_art_tactical_combat_enviro#U2026_b36f619d.jpg",
+   "sha256": "3a22b185bcb75cf8693d2854f59cabccd457cb5b8382a03647510a2777cc396f",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 369818,
+   "source_bytes": 883600,
+   "psnr_db": 40.65,
+   "method": "jpeg q92 4:4:4 progresivo",
+   "game_path": "stages/abismo_entranas/abismo_entranas.jpg"
+  },
+  "abismo_santuario": {
+   "source": "Zona_4_Mapas_combate/Pixel_art_dark_fantasy_battlefield_2039118c.jpg",
+   "sha256": "722cbf173990f463289fff23a1c84e7adee0201a5b6d661d44d90a59ebdd1afb",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 373892,
+   "source_bytes": 876936,
+   "psnr_db": 40.87,
+   "method": "jpeg q92 4:4:4 progresivo",
+   "game_path": "stages/abismo_santuario/abismo_santuario.jpg"
+  },
+  "abismo_prision": {
+   "source": "Zona_4_Mapas_combate/Cosmic_prison_pixel_art_environment_ece4f86f.jpg",
+   "sha256": "69f92da4b283d0246eeb92da377e9952fc023d6da8f51d160e287e98084e6bed",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 265707,
+   "source_bytes": 856843,
+   "psnr_db": 41.2,
+   "method": "jpeg q90 4:4:4 progresivo",
+   "game_path": "stages/abismo_prision/abismo_prision.jpg"
+  },
+  "abismo_corazon": {
+   "source": "Zona_4_Mapas_combate/Pixel_art_boss_arena_c12140a3.jpg",
+   "sha256": "7f1496d85cee24dc82f49cd360b5787354f746d57cd61612ba9dc8d49e5c4027",
+   "source_size": [
+    1376,
+    768
+   ],
+   "size": [
+    1376,
+    768
+   ],
+   "bytes": 526296,
+   "source_bytes": 959738,
+   "psnr_db": 41.38,
+   "method": "jpeg q94 4:4:4 progresivo",
+   "game_path": "stages/abismo_corazon/abismo_corazon.jpg"
+  }
+ }
+}
