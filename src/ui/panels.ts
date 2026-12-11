@@ -31,6 +31,7 @@ import { frontVolume } from './frontArt';
 import { medal, ornButtonClass, ornamentalIcon, ornamentalInlineIcon, ornamentalSeparator, type OrnamentalIcon } from './ornamental';
 import { sfx } from '../audio/sfx';
 import type { Session } from '../game/session';
+import { zoneMapArt } from './mapZones';
 
 const RAR = ['ir0', 'ir1', 'ir2', 'ir3'];
 
@@ -47,7 +48,7 @@ export function sysButtons(): string {
   const control = (act: string, icon: OrnamentalIcon, label: string) => medal(`data-act="${act}" aria-label="${label}" ${tip(`<b>${label}</b>`)}`, ornamentalIcon(icon));
   const run = s?.run;
   // En la pantalla de mapa con escenario, el propio escenario es el mapa: no se superpone el tablero histórico.
-  const sceneMap = !!run && run.phase === 'map' && run.zone === 0;
+  const sceneMap = !!run && run.phase === 'map' && !!zoneMapArt(run.zone);
   return `${run && !run.arena && !initialRunePending(run).length && !sceneMap ? control('map', 'mapa', 'Mapa del acto (M)') : ''}${run && !run.arena ? control('stats', 'ficha', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button type="button" data-act="leave" class="${ornButtonClass('danger', 'sm')} orn-armed">${warn}</button>` : control('leave', 'abandonar', 'Abandonar la expedición')}`;
 }
 

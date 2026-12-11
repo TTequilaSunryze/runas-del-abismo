@@ -1,0 +1,743 @@
+{
+ "zones/bosque/background": {
+  "size": [
+   1376,
+   768
+  ],
+  "anchors": {}
+ },
+ "zones/bosque/platform_master": {
+  "size": [
+   388,
+   378
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    103.52
+   ],
+   "east": [
+    385.97,
+    103.52
+   ],
+   "surface_center": [
+    193.97,
+    103.52
+   ],
+   "front": [
+    193.97,
+    179.93
+   ]
+  }
+ },
+ "zones/bosque/combat": {
+  "size": [
+   388,
+   449
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    175.49
+   ],
+   "east": [
+    385.97,
+    175.49
+   ],
+   "surface_center": [
+    193.97,
+    175.49
+   ],
+   "front": [
+    193.97,
+    251.9
+   ]
+  }
+ },
+ "zones/bosque/elite": {
+  "size": [
+   416,
+   465
+  ],
+  "anchors": {
+   "west": [
+    18.73,
+    259.43
+   ],
+   "east": [
+    402.73,
+    259.43
+   ],
+   "surface_center": [
+    210.73,
+    259.43
+   ],
+   "front": [
+    210.73,
+    335.85
+   ]
+  }
+ },
+ "zones/bosque/boss": {
+  "size": [
+   397,
+   514
+  ],
+  "anchors": {
+   "west": [
+    3.02,
+    316.56
+   ],
+   "east": [
+    387.02,
+    316.56
+   ],
+   "surface_center": [
+    195.02,
+    316.56
+   ],
+   "front": [
+    195.02,
+    392.98
+   ]
+  }
+ },
+ "zones/bosque/merchant": {
+  "size": [
+   391,
+   443
+  ],
+  "anchors": {
+   "west": [
+    4.89,
+    168.76
+   ],
+   "east": [
+    388.89,
+    168.76
+   ],
+   "surface_center": [
+    196.89,
+    168.76
+   ],
+   "front": [
+    196.89,
+    245.18
+   ]
+  }
+ },
+ "zones/bosque/sanctuary": {
+  "size": [
+   398,
+   456
+  ],
+  "anchors": {
+   "west": [
+    8.14,
+    201.92
+   ],
+   "east": [
+    392.14,
+    201.92
+   ],
+   "surface_center": [
+    200.14,
+    201.92
+   ],
+   "front": [
+    200.14,
+    278.33
+   ]
+  }
+ },
+ "zones/bosque/forge": {
+  "size": [
+   388,
+   447
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    173.51
+   ],
+   "east": [
+    385.97,
+    173.51
+   ],
+   "surface_center": [
+    193.97,
+    173.51
+   ],
+   "front": [
+    193.97,
+    249.93
+   ]
+  }
+ },
+ "zones/bosque/rest": {
+  "size": [
+   388,
+   442
+  ],
+  "anchors": {
+   "west": [
+    0.97,
+    170.13
+   ],
+   "east": [
+    384.97,
+    170.13
+   ],
+   "surface_center": [
+    192.97,
+    170.13
+   ],
+   "front": [
+    192.97,
+    246.54
+   ]
+  }
+ },
+ "zones/bosque/unknown": {
+  "size": [
+   388,
+   439
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    165.63
+   ],
+   "east": [
+    385.97,
+    165.63
+   ],
+   "surface_center": [
+    193.97,
+    165.63
+   ],
+   "front": [
+    193.97,
+    242.04
+   ]
+  }
+ },
+ "zones/bosque/event": {
+  "size": [
+   388,
+   448
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    174.99
+   ],
+   "east": [
+    385.97,
+    174.99
+   ],
+   "surface_center": [
+    193.97,
+    174.99
+   ],
+   "front": [
+    193.97,
+    251.41
+   ]
+  }
+ },
+ "zones/ceniza/background": {
+  "size": [
+   1584,
+   672
+  ],
+  "anchors": {}
+ },
+ "zones/ceniza/platform_master": {
+  "size": [
+   393,
+   327
+  ],
+  "anchors": {
+   "west": [
+    3.97,
+    100.22
+   ],
+   "east": [
+    387.97,
+    100.22
+   ],
+   "surface_center": [
+    195.97,
+    100.22
+   ],
+   "front": [
+    195.97,
+    176.63
+   ]
+  }
+ },
+ "zones/ceniza/combat": {
+  "size": [
+   387,
+   465
+  ],
+  "anchors": {
+   "west": [
+    0.98,
+    244.36
+   ],
+   "east": [
+    384.98,
+    244.36
+   ],
+   "surface_center": [
+    192.98,
+    244.36
+   ],
+   "front": [
+    192.98,
+    320.78
+   ]
+  }
+ },
+ "zones/ceniza/elite": {
+  "size": [
+   387,
+   464
+  ],
+  "anchors": {
+   "west": [
+    0.98,
+    242.4
+   ],
+   "east": [
+    384.98,
+    242.4
+   ],
+   "surface_center": [
+    192.98,
+    242.4
+   ],
+   "front": [
+    192.98,
+    318.81
+   ]
+  }
+ },
+ "zones/ceniza/boss": {
+  "size": [
+   388,
+   462
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    239.08
+   ],
+   "east": [
+    385.97,
+    239.08
+   ],
+   "surface_center": [
+    193.97,
+    239.08
+   ],
+   "front": [
+    193.97,
+    315.49
+   ]
+  }
+ },
+ "zones/ceniza/merchant": {
+  "size": [
+   388,
+   410
+  ],
+  "anchors": {
+   "west": [
+    1.48,
+    206.28
+   ],
+   "east": [
+    385.48,
+    206.28
+   ],
+   "surface_center": [
+    193.48,
+    206.28
+   ],
+   "front": [
+    193.48,
+    282.69
+   ]
+  }
+ },
+ "zones/ceniza/sanctuary": {
+  "size": [
+   388,
+   426
+  ],
+  "anchors": {
+   "west": [
+    1.48,
+    207.26
+   ],
+   "east": [
+    385.48,
+    207.26
+   ],
+   "surface_center": [
+    193.48,
+    207.26
+   ],
+   "front": [
+    193.48,
+    283.68
+   ]
+  }
+ },
+ "zones/ceniza/forge": {
+  "size": [
+   388,
+   446
+  ],
+  "anchors": {
+   "west": [
+    1.48,
+    226.46
+   ],
+   "east": [
+    385.48,
+    226.46
+   ],
+   "surface_center": [
+    193.48,
+    226.46
+   ],
+   "front": [
+    193.48,
+    302.88
+   ]
+  }
+ },
+ "zones/ceniza/rest": {
+  "size": [
+   388,
+   377
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    155.77
+   ],
+   "east": [
+    385.97,
+    155.77
+   ],
+   "surface_center": [
+    193.97,
+    155.77
+   ],
+   "front": [
+    193.97,
+    232.18
+   ]
+  }
+ },
+ "zones/ceniza/unknown": {
+  "size": [
+   388,
+   430
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    208.51
+   ],
+   "east": [
+    385.97,
+    208.51
+   ],
+   "surface_center": [
+    193.97,
+    208.51
+   ],
+   "front": [
+    193.97,
+    284.93
+   ]
+  }
+ },
+ "zones/ceniza/event": {
+  "size": [
+   388,
+   408
+  ],
+  "anchors": {
+   "west": [
+    1.97,
+    197.18
+   ],
+   "east": [
+    385.97,
+    197.18
+   ],
+   "surface_center": [
+    193.97,
+    197.18
+   ],
+   "front": [
+    193.97,
+    273.59
+   ]
+  }
+ },
+ "zones/abismo/background": {
+  "size": [
+   1584,
+   672
+  ],
+  "anchors": {}
+ },
+ "zones/abismo/platform_master": {
+  "size": [
+   388,
+   377
+  ],
+  "anchors": {
+   "west": [
+    1.46,
+    90.52
+   ],
+   "east": [
+    385.46,
+    90.52
+   ],
+   "surface_center": [
+    193.46,
+    90.52
+   ],
+   "front": [
+    193.46,
+    166.94
+   ]
+  }
+ },
+ "zones/abismo/combat": {
+  "size": [
+   389,
+   427
+  ],
+  "anchors": {
+   "west": [
+    1.95,
+    136.13
+   ],
+   "east": [
+    385.95,
+    136.13
+   ],
+   "surface_center": [
+    193.95,
+    136.13
+   ],
+   "front": [
+    193.95,
+    212.55
+   ]
+  }
+ },
+ "zones/abismo/elite": {
+  "size": [
+   389,
+   443
+  ],
+  "anchors": {
+   "west": [
+    1.95,
+    152.72
+   ],
+   "east": [
+    385.95,
+    152.72
+   ],
+   "surface_center": [
+    193.95,
+    152.72
+   ],
+   "front": [
+    193.95,
+    229.14
+   ]
+  }
+ },
+ "zones/abismo/boss": {
+  "size": [
+   410,
+   451
+  ],
+  "anchors": {
+   "west": [
+    9.66,
+    239.14
+   ],
+   "east": [
+    393.66,
+    239.14
+   ],
+   "surface_center": [
+    201.66,
+    239.14
+   ],
+   "front": [
+    201.66,
+    315.55
+   ]
+  }
+ },
+ "zones/abismo/merchant": {
+  "size": [
+   389,
+   427
+  ],
+  "anchors": {
+   "west": [
+    1.95,
+    136.62
+   ],
+   "east": [
+    385.95,
+    136.62
+   ],
+   "surface_center": [
+    193.95,
+    136.62
+   ],
+   "front": [
+    193.95,
+    213.04
+   ]
+  }
+ },
+ "zones/abismo/sanctuary": {
+  "size": [
+   389,
+   444
+  ],
+  "anchors": {
+   "west": [
+    1.95,
+    152.72
+   ],
+   "east": [
+    385.95,
+    152.72
+   ],
+   "surface_center": [
+    193.95,
+    152.72
+   ],
+   "front": [
+    193.95,
+    229.14
+   ]
+  }
+ },
+ "zones/abismo/forge": {
+  "size": [
+   388,
+   439
+  ],
+  "anchors": {
+   "west": [
+    1.95,
+    151.55
+   ],
+   "east": [
+    385.95,
+    151.55
+   ],
+   "surface_center": [
+    193.95,
+    151.55
+   ],
+   "front": [
+    193.95,
+    227.97
+   ]
+  }
+ },
+ "zones/abismo/rest": {
+  "size": [
+   388,
+   426
+  ],
+  "anchors": {
+   "west": [
+    1.95,
+    139.37
+   ],
+   "east": [
+    385.95,
+    139.37
+   ],
+   "surface_center": [
+    193.95,
+    139.37
+   ],
+   "front": [
+    193.95,
+    215.79
+   ]
+  }
+ },
+ "zones/abismo/unknown": {
+  "size": [
+   388,
+   437
+  ],
+  "anchors": {
+   "west": [
+    1.95,
+    150.09
+   ],
+   "east": [
+    385.95,
+    150.09
+   ],
+   "surface_center": [
+    193.95,
+    150.09
+   ],
+   "front": [
+    193.95,
+    226.51
+   ]
+  }
+ },
+ "zones/abismo/event": {
+  "size": [
+   388,
+   426
+  ],
+  "anchors": {
+   "west": [
+    1.95,
+    138.4
+   ],
+   "east": [
+    385.95,
+    138.4
+   ],
+   "surface_center": [
+    193.95,
+    138.4
+   ],
+   "front": [
+    193.95,
+    214.81
+   ]
+  }
+ }
+}

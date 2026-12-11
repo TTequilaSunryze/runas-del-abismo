@@ -135,3 +135,17 @@
 #app .map-fixed-notices .chain-journal[open] > .chain-entries { position: static; border: 0; background: none; box-sizing: border-box; margin-top: 4px; padding: 18px 22px; width: min(420px, 38vw); max-height: 48vh; overflow: auto; text-align: left; border-image: url('/ui/ornamental-global/panel-consulta.png') 75 fill / 20px round; font: 400 15px/1.45 var(--font-story); color: #e6d9c1; }
 #app .map-fixed-notices .chain-entries h3 { font: 500 18px/1.25 var(--font-story); color: #e6c691; margin: 0 0 2px; }
 #app .map-fixed-notices .chain-entries .chain-status { font: 500 13px/1.2 var(--font-story); color: #d9b979; letter-spacing: .04em; }
+/* ART.MAP.07 — atmósfera de cada zona: el mismo mapa de la Zona 1 con su fondo, sus dioramas y la niebla de su luz.
+   El sello rúnico turquesa (sala accesible) es común a las cuatro zonas: la navegación se lee igual en toda la expedición. */
+.map-environment[data-zone="bosque"] { background: #0e1712; }
+.map-environment[data-zone="bosque"] .map-layer-atmosphere-back { background: linear-gradient(180deg,rgba(8,26,18,.16),transparent 30%,transparent 72%,rgba(10,28,20,.22)); }
+.map-environment[data-zone="bosque"] .map-layer-atmosphere-front { background: radial-gradient(ellipse at center,transparent 56%,rgba(6,18,12,.22) 100%); }
+.map-environment[data-zone="bosque"] .map-nav-ambient { background: radial-gradient(ellipse at center,rgba(110,230,170,.20) 0%,rgba(55,170,130,.10) 46%,transparent 72%); }
+.map-environment[data-zone="ceniza"] { background: #160f0d; }
+.map-environment[data-zone="ceniza"] .map-layer-atmosphere-back { background: linear-gradient(180deg,rgba(30,14,10,.18),transparent 30%,transparent 72%,rgba(40,14,8,.22)); }
+.map-environment[data-zone="ceniza"] .map-layer-atmosphere-front { background: radial-gradient(ellipse at center,transparent 56%,rgba(26,10,6,.24) 100%); }
+.map-environment[data-zone="ceniza"] .map-nav-ambient { background: radial-gradient(ellipse at center,rgba(255,150,90,.18) 0%,rgba(190,70,50,.09) 46%,transparent 72%); }
+.map-environment[data-zone="abismo"] { background: #0c0918; }
+.map-environment[data-zone="abismo"] .map-layer-atmosphere-back { background: linear-gradient(180deg,rgba(18,10,40,.16),transparent 30%,transparent 72%,rgba(20,10,44,.22)); }
+.map-environment[data-zone="abismo"] .map-layer-atmosphere-front { background: radial-gradient(ellipse at center,transparent 56%,rgba(12,6,30,.24) 100%); }
+.map-environment[data-zone="abismo"] .map-nav-ambient { background: radial-gradient(ellipse at center,rgba(190,120,255,.20) 0%,rgba(110,90,220,.10) 46%,transparent 72%); }
