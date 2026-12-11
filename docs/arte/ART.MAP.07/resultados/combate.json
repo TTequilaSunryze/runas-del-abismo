@@ -1,0 +1,2005 @@
+{
+ "combate": {
+  "osario-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 943,
+    "fps": 58,
+    "mediaMs": 17.2,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 50.1,
+    "sobre33ms": 10
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 14,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "osario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 59.8,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 33.3,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "osario-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "osario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 42,
+     "comprobadas": 42,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 42,
+     "comprobadas": 42,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 42,
+     "comprobadas": 42,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "capilla-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 732,
+    "fps": 56.7,
+    "mediaMs": 17.6,
+    "p95Ms": 16.8,
+    "p99Ms": 50,
+    "maxMs": 66.7,
+    "sobre33ms": 17
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 10,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "capilla",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 238,
+    "fps": 59.8,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 33.3,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "capilla-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "capilla",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 30,
+     "comprobadas": 30,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 30,
+     "comprobadas": 30,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 30,
+     "comprobadas": 30,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "cripta-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 4
+    },
+    "llega": {
+     "x": 9,
+     "y": 4
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 746,
+    "fps": 58.1,
+    "mediaMs": 17.2,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 50,
+    "sobre33ms": 9
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 2,
+    "acciones": 10,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "cripta",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "cripta-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 4
+    },
+    "llega": {
+     "x": 9,
+     "y": 4
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "cripta",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 22,
+     "comprobadas": 22,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 22,
+     "comprobadas": 22,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 22,
+     "comprobadas": 22,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "mazmorras-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1108,
+    "fps": 58.6,
+    "mediaMs": 17.1,
+    "p95Ms": 16.8,
+    "p99Ms": 33.3,
+    "maxMs": 66.6,
+    "sobre33ms": 9
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 17,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "mazmorras",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 240,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "mazmorras-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 8
+    },
+    "llega": {
+     "x": 9,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "mazmorras",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 37,
+     "comprobadas": 37,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 37,
+     "comprobadas": 37,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 37,
+     "comprobadas": 37,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "santuario-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 2305,
+    "fps": 57.9,
+    "mediaMs": 17.3,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.6,
+    "sobre33ms": 25
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 6,
+    "acciones": 36,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "santuario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 238,
+    "fps": 59.8,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 33.2,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "santuario-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 1,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "santuario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 34,
+     "comprobadas": 34,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 34,
+     "comprobadas": 34,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 34,
+     "comprobadas": 34,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "bosque_claro-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 10
+    },
+    "llega": {
+     "x": 9,
+     "y": 10
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1420,
+    "fps": 57.8,
+    "mediaMs": 17.3,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 83.4,
+    "sobre33ms": 17
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 4,
+    "acciones": 23,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "bosque_claro",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "bosque_claro-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 10
+    },
+    "llega": {
+     "x": 9,
+     "y": 10
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "bosque_claro",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 36,
+     "comprobadas": 36,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 36,
+     "comprobadas": 36,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 36,
+     "comprobadas": 36,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "bosque_hondonada-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 6,
+     "y": 8
+    },
+    "llega": {
+     "x": 6,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1264,
+    "fps": 57.4,
+    "mediaMs": 17.4,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 18
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 4,
+    "acciones": 20,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "bosque_hondonada",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "bosque_hondonada-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 6,
+     "y": 8
+    },
+    "llega": {
+     "x": 6,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "bosque_hondonada",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 26,
+     "comprobadas": 26,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 26,
+     "comprobadas": 26,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 26,
+     "comprobadas": 26,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "bosque_templo-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 7,
+     "y": 8
+    },
+    "llega": {
+     "x": 7,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1335,
+    "fps": 58,
+    "mediaMs": 17.3,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 50.1,
+    "sobre33ms": 17
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 4,
+    "acciones": 21,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "bosque_templo",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 238,
+    "fps": 59.8,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 33.3,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "bosque_templo-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 7,
+     "y": 8
+    },
+    "llega": {
+     "x": 7,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 2,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "bosque_templo",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 32,
+     "comprobadas": 32,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 32,
+     "comprobadas": 32,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 32,
+     "comprobadas": 32,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "bosque_nido-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 7,
+     "y": 8
+    },
+    "llega": {
+     "x": 7,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1467,
+    "fps": 58.5,
+    "mediaMs": 17.1,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 50,
+    "sobre33ms": 13
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 4,
+    "acciones": 23,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "bosque_nido",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "bosque_nido-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 7,
+     "y": 8
+    },
+    "llega": {
+     "x": 7,
+     "y": 8
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "bosque_nido",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 31,
+     "comprobadas": 31,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 31,
+     "comprobadas": 31,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 31,
+     "comprobadas": 31,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "bosque_corazon-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 10
+    },
+    "llega": {
+     "x": 9,
+     "y": 10
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1455,
+    "fps": 58.1,
+    "mediaMs": 17.2,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 18
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 4,
+    "acciones": 23,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "bosque_corazon",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "bosque_corazon-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 10
+    },
+    "llega": {
+     "x": 9,
+     "y": 10
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 2,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "bosque_corazon",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 47,
+     "comprobadas": 47,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 47,
+     "comprobadas": 47,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 47,
+     "comprobadas": 47,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "ceniza_plaza-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 8,
+     "y": 10
+    },
+    "llega": {
+     "x": 8,
+     "y": 10
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 2316,
+    "fps": 58,
+    "mediaMs": 17.2,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 25
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 10,
+    "acciones": 37,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "ceniza_plaza",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "ceniza_plaza-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 8,
+     "y": 10
+    },
+    "llega": {
+     "x": 8,
+     "y": 10
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "ceniza_plaza",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 46,
+     "comprobadas": 46,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 46,
+     "comprobadas": 46,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 46,
+     "comprobadas": 46,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "ceniza_forja-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 2172,
+    "fps": 58.3,
+    "mediaMs": 17.2,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 19
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 7,
+    "acciones": 37,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "ceniza_forja",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "ceniza_forja-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 5,
+     "y": 9
+    },
+    "llega": {
+     "x": 5,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "ceniza_forja",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 33,
+     "comprobadas": 33,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 33,
+     "comprobadas": 33,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 33,
+     "comprobadas": 33,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "ceniza_catedral-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 4,
+     "y": 7
+    },
+    "llega": {
+     "x": 4,
+     "y": 7
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 2452,
+    "fps": 57.8,
+    "mediaMs": 17.3,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 27
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 12,
+    "acciones": 38,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "ceniza_catedral",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "ceniza_catedral-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 4,
+     "y": 7
+    },
+    "llega": {
+     "x": 4,
+     "y": 7
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "ceniza_catedral",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 27,
+     "comprobadas": 27,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 27,
+     "comprobadas": 27,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 27,
+     "comprobadas": 27,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "ceniza_falla-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 6,
+     "y": 9
+    },
+    "llega": {
+     "x": 6,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 2071,
+    "fps": 57.9,
+    "mediaMs": 17.3,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.6,
+    "sobre33ms": 25
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 8,
+    "acciones": 35,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "ceniza_falla",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "ceniza_falla-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 6,
+     "y": 9
+    },
+    "llega": {
+     "x": 6,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "ceniza_falla",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 29,
+     "comprobadas": 29,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 29,
+     "comprobadas": 29,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 29,
+     "comprobadas": 29,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "ceniza_trono-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 6,
+     "y": 9
+    },
+    "llega": {
+     "x": 6,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 2239,
+    "fps": 57.9,
+    "mediaMs": 17.3,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 22
+   },
+   "fin": {
+    "resultado": "win",
+    "ronda": 10,
+    "acciones": 35,
+    "panel": "Victoria"
+   },
+   "repetir": {
+    "escenario": "ceniza_trono",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "ceniza_trono-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 6,
+     "y": 9
+    },
+    "llega": {
+     "x": 6,
+     "y": 9
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 2,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "ceniza_trono",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 35,
+     "comprobadas": 35,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 35,
+     "comprobadas": 35,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 35,
+     "comprobadas": 35,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "abismo_umbral-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 7,
+     "y": 11
+    },
+    "llega": {
+     "x": 7,
+     "y": 11
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 2113,
+    "fps": 57.8,
+    "mediaMs": 17.3,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 83.4,
+    "sobre33ms": 26
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 7,
+    "acciones": 32,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_umbral",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "abismo_umbral-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 7,
+     "y": 11
+    },
+    "llega": {
+     "x": 7,
+     "y": 11
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_umbral",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 44,
+     "comprobadas": 44,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 44,
+     "comprobadas": 44,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 44,
+     "comprobadas": 44,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "abismo_entranas-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 12
+    },
+    "llega": {
+     "x": 9,
+     "y": 12
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1142,
+    "fps": 57.9,
+    "mediaMs": 17.3,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 14
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 5,
+    "acciones": 15,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_entranas",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "abismo_entranas-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 9,
+     "y": 12
+    },
+    "llega": {
+     "x": 9,
+     "y": 12
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_entranas",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 49,
+     "comprobadas": 49,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 49,
+     "comprobadas": 49,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 49,
+     "comprobadas": 49,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "abismo_santuario-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 6,
+     "y": 10
+    },
+    "llega": {
+     "x": 6,
+     "y": 10
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1447,
+    "fps": 57.1,
+    "mediaMs": 17.5,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 83.4,
+    "sobre33ms": 24
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 5,
+    "acciones": 22,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_santuario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "abismo_santuario-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 6,
+     "y": 10
+    },
+    "llega": {
+     "x": 6,
+     "y": 10
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 3,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_santuario",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 44,
+     "comprobadas": 44,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 44,
+     "comprobadas": 44,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 44,
+     "comprobadas": 44,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "abismo_prision-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 7,
+     "y": 7
+    },
+    "llega": {
+     "x": 7,
+     "y": 7
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 1146,
+    "fps": 58.2,
+    "mediaMs": 17.2,
+    "p95Ms": 16.8,
+    "p99Ms": 33.3,
+    "maxMs": 66.6,
+    "sobre33ms": 9
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 5,
+    "acciones": 15,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_prision",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "abismo_prision-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 7,
+     "y": 7
+    },
+    "llega": {
+     "x": 7,
+     "y": 7
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 2,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_prision",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 31,
+     "comprobadas": 31,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 31,
+     "comprobadas": 31,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 31,
+     "comprobadas": 31,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  },
+  "abismo_corazon-1920": {
+   "movimiento": {
+    "destino": {
+     "x": 15,
+     "y": 13
+    },
+    "llega": {
+     "x": 15,
+     "y": 13
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "rendimiento": {
+    "fotogramas": 2199,
+    "fps": 58.3,
+    "mediaMs": 17.2,
+    "p95Ms": 16.8,
+    "p99Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 26
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 7,
+    "acciones": 35,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_corazon",
+    "ronda": 1,
+    "terminado": null
+   },
+   "rendimientoReposo": {
+    "fotogramas": 239,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "p99Ms": 16.8,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "errores": []
+  },
+  "abismo_corazon-1280": {
+   "movimiento": {
+    "destino": {
+     "x": 15,
+     "y": 13
+    },
+    "llega": {
+     "x": 15,
+     "y": 13
+    },
+    "pm": [
+     3,
+     1
+    ]
+   },
+   "finDeTurno": {
+    "cambia": true
+   },
+   "fin": {
+    "resultado": "lose",
+    "ronda": 4,
+    "acciones": 0,
+    "panel": "Derrota"
+   },
+   "repetir": {
+    "escenario": "abismo_corazon",
+    "ronda": 1,
+    "terminado": null
+   },
+   "cambioDeResolucion": {
+    "1920x1080": {
+     "correctas": 93,
+     "comprobadas": 93,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1600x900": {
+     "correctas": 93,
+     "comprobadas": 93,
+     "tapadas": 0,
+     "errores": 0
+    },
+    "1280x720": {
+     "correctas": 93,
+     "comprobadas": 93,
+     "tapadas": 0,
+     "errores": 0
+    }
+   },
+   "errores": []
+  }
+ },
+ "duracion_combate": 2497
+}

@@ -1,0 +1,204 @@
+{
+ "expedicion": {
+  "combates": [
+   {
+    "zona": 1,
+    "paso": 0,
+    "tipo": "combat",
+    "escenario": "osario",
+    "resultado": "map",
+    "acciones": 2
+   },
+   {
+    "zona": 1,
+    "paso": 1,
+    "tipo": "combat",
+    "escenario": "cripta",
+    "resultado": "map",
+    "acciones": 3
+   },
+   {
+    "zona": 1,
+    "paso": 2,
+    "tipo": "combat",
+    "escenario": "mazmorras",
+    "resultado": "event",
+    "acciones": 9
+   },
+   {
+    "zona": 1,
+    "paso": 2,
+    "tipo": "elite",
+    "escenario": "capilla",
+    "resultado": "map",
+    "acciones": 7
+   },
+   {
+    "zona": 1,
+    "paso": 4,
+    "tipo": "combat",
+    "escenario": "capilla",
+    "resultado": "map",
+    "acciones": 5
+   },
+   {
+    "zona": 1,
+    "paso": 8,
+    "tipo": "boss",
+    "escenario": "santuario",
+    "resultado": "win",
+    "acciones": 29
+   },
+   {
+    "zona": 2,
+    "paso": 1,
+    "tipo": "combat",
+    "escenario": "bosque_nido",
+    "resultado": "map",
+    "acciones": 1
+   },
+   {
+    "zona": 2,
+    "paso": 2,
+    "tipo": "combat",
+    "escenario": "bosque_hondonada",
+    "resultado": "map",
+    "acciones": 4
+   },
+   {
+    "zona": 2,
+    "paso": 3,
+    "tipo": "combat",
+    "escenario": "bosque_templo",
+    "resultado": "map",
+    "acciones": 3
+   },
+   {
+    "zona": 2,
+    "paso": 5,
+    "tipo": "combat",
+    "escenario": "bosque_templo",
+    "resultado": "map",
+    "acciones": 4
+   },
+   {
+    "zona": 2,
+    "paso": 10,
+    "tipo": "boss",
+    "escenario": "bosque_corazon",
+    "resultado": "win",
+    "acciones": 63
+   },
+   {
+    "zona": 3,
+    "paso": 3,
+    "tipo": "combat",
+    "escenario": "ceniza_plaza",
+    "resultado": "map",
+    "acciones": 1
+   },
+   {
+    "zona": 3,
+    "paso": 5,
+    "tipo": "combat",
+    "escenario": "ceniza_catedral",
+    "resultado": "map",
+    "acciones": 2
+   },
+   {
+    "zona": 3,
+    "paso": 7,
+    "tipo": "combat",
+    "escenario": "ceniza_catedral",
+    "resultado": "map",
+    "acciones": 4
+   },
+   {
+    "zona": 3,
+    "paso": 9,
+    "tipo": "combat",
+    "escenario": "ceniza_plaza",
+    "resultado": "map",
+    "acciones": 7
+   },
+   {
+    "zona": 3,
+    "paso": 12,
+    "tipo": "boss",
+    "escenario": "ceniza_trono",
+    "resultado": "win",
+    "acciones": 30
+   },
+   {
+    "zona": 4,
+    "paso": 1,
+    "tipo": "combat",
+    "escenario": "abismo_entranas",
+    "resultado": "map",
+    "acciones": 9
+   },
+   {
+    "zona": 4,
+    "paso": 2,
+    "tipo": "combat",
+    "escenario": "abismo_prision",
+    "resultado": "win",
+    "acciones": 56
+   },
+   {
+    "zona": 4,
+    "paso": 5,
+    "tipo": "combat",
+    "escenario": "abismo_santuario",
+    "resultado": "map",
+    "acciones": 14
+   },
+   {
+    "zona": 4,
+    "paso": 6,
+    "tipo": "combat",
+    "escenario": "abismo_entranas",
+    "resultado": "map",
+    "acciones": 7
+   },
+   {
+    "zona": 4,
+    "paso": 8,
+    "tipo": "combat",
+    "escenario": "abismo_entranas",
+    "resultado": "win",
+    "acciones": 53
+   },
+   {
+    "zona": 4,
+    "paso": 10,
+    "tipo": "boss",
+    "escenario": "abismo_corazon",
+    "resultado": "win",
+    "acciones": 77
+   }
+  ],
+  "zonas": [
+   {
+    "zona": 1,
+    "mapa": "catacumbas"
+   },
+   {
+    "zona": 2,
+    "mapa": null
+   },
+   {
+    "zona": 3,
+    "mapa": null
+   },
+   {
+    "zona": 4,
+    "mapa": null
+   }
+  ],
+  "pasos": 112,
+  "fin": "victoria",
+  "errores": []
+ },
+ "duracion_expedicion": 613
+}

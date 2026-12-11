@@ -1,0 +1,556 @@
+{
+ "mapas": {
+  "zona1": {
+   "1920x1080": {
+    "zona": 0,
+    "tema": "catacumbas",
+    "fondo": "/map/backgrounds/catacombs.png",
+    "fondoCargado": true,
+    "salas": 15,
+    "salasDelMapa": 15,
+    "recursos": [
+     "dioramas/boss",
+     "dioramas/combat",
+     "dioramas/elite",
+     "dioramas/forge",
+     "dioramas/merchant",
+     "dioramas/rest",
+     "dioramas/sanctuary",
+     "dioramas/unknown"
+    ],
+    "dioramasCargados": 15,
+    "sellos": 2,
+    "disponibles": 1,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.72",
+    "seleccion": {
+     "tipo": "combat",
+     "fase": "combat",
+     "escenario": "mazmorras"
+    }
+   },
+   "1600x900": {
+    "zona": 0,
+    "tema": "catacumbas",
+    "fondo": "/map/backgrounds/catacombs.png",
+    "fondoCargado": true,
+    "salas": 15,
+    "salasDelMapa": 15,
+    "recursos": [
+     "dioramas/boss",
+     "dioramas/combat",
+     "dioramas/elite",
+     "dioramas/forge",
+     "dioramas/merchant",
+     "dioramas/rest",
+     "dioramas/sanctuary",
+     "dioramas/unknown"
+    ],
+    "dioramasCargados": 15,
+    "sellos": 2,
+    "disponibles": 1,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.72",
+    "seleccion": {
+     "tipo": "combat",
+     "fase": "combat",
+     "escenario": "mazmorras"
+    }
+   },
+   "1280x720": {
+    "zona": 0,
+    "tema": "catacumbas",
+    "fondo": "/map/backgrounds/catacombs.png",
+    "fondoCargado": true,
+    "salas": 15,
+    "salasDelMapa": 15,
+    "recursos": [
+     "dioramas/boss",
+     "dioramas/combat",
+     "dioramas/elite",
+     "dioramas/forge",
+     "dioramas/merchant",
+     "dioramas/rest",
+     "dioramas/sanctuary",
+     "dioramas/unknown"
+    ],
+    "dioramasCargados": 15,
+    "sellos": 2,
+    "disponibles": 1,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.5155164040974626",
+    "seleccion": {
+     "tipo": "combat",
+     "fase": "combat",
+     "escenario": "mazmorras"
+    }
+   }
+  },
+  "zona2": {
+   "1920x1080": {
+    "zona": 1,
+    "tema": "bosque",
+    "fondo": "/map/zones/bosque/background.jpg",
+    "fondoCargado": true,
+    "salas": 22,
+    "salasDelMapa": 22,
+    "recursos": [
+     "zones/bosque/boss",
+     "zones/bosque/combat",
+     "zones/bosque/elite",
+     "zones/bosque/forge",
+     "zones/bosque/merchant",
+     "zones/bosque/rest",
+     "zones/bosque/sanctuary",
+     "zones/bosque/unknown"
+    ],
+    "dioramasCargados": 22,
+    "sellos": 6,
+    "disponibles": 3,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.339246678997814",
+    "seleccion": {
+     "tipo": "elite",
+     "fase": "combat",
+     "escenario": "bosque_corazon"
+    }
+   },
+   "1600x900": {
+    "zona": 1,
+    "tema": "bosque",
+    "fondo": "/map/zones/bosque/background.jpg",
+    "fondoCargado": true,
+    "salas": 22,
+    "salasDelMapa": 22,
+    "recursos": [
+     "zones/bosque/boss",
+     "zones/bosque/combat",
+     "zones/bosque/elite",
+     "zones/bosque/forge",
+     "zones/bosque/merchant",
+     "zones/bosque/rest",
+     "zones/bosque/sanctuary",
+     "zones/bosque/unknown"
+    ],
+    "dioramasCargados": 22,
+    "sellos": 6,
+    "disponibles": 3,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.2694635950899613",
+    "seleccion": {
+     "tipo": "elite",
+     "fase": "combat",
+     "escenario": "bosque_corazon"
+    }
+   },
+   "1280x720": {
+    "zona": 1,
+    "tema": "bosque",
+    "fondo": "/map/zones/bosque/background.jpg",
+    "fondoCargado": true,
+    "salas": 22,
+    "salasDelMapa": 22,
+    "recursos": [
+     "zones/bosque/boss",
+     "zones/bosque/combat",
+     "zones/bosque/elite",
+     "zones/bosque/forge",
+     "zones/bosque/merchant",
+     "zones/bosque/rest",
+     "zones/bosque/sanctuary",
+     "zones/bosque/unknown"
+    ],
+    "dioramasCargados": 22,
+    "sellos": 6,
+    "disponibles": 3,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.19715823104086092",
+    "seleccion": {
+     "tipo": "elite",
+     "fase": "combat",
+     "escenario": "bosque_corazon"
+    }
+   }
+  },
+  "zona3": {
+   "1920x1080": {
+    "zona": 2,
+    "tema": "ceniza",
+    "fondo": "/map/zones/ceniza/background.jpg",
+    "fondoCargado": true,
+    "salas": 26,
+    "salasDelMapa": 26,
+    "recursos": [
+     "zones/ceniza/boss",
+     "zones/ceniza/combat",
+     "zones/ceniza/elite",
+     "zones/ceniza/forge",
+     "zones/ceniza/merchant",
+     "zones/ceniza/rest",
+     "zones/ceniza/sanctuary",
+     "zones/ceniza/unknown"
+    ],
+    "dioramasCargados": 26,
+    "sellos": 8,
+    "disponibles": 4,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:3",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.2506117784430394",
+    "seleccion": {
+     "tipo": "elite",
+     "fase": "combat",
+     "escenario": "ceniza_catedral"
+    }
+   },
+   "1600x900": {
+    "zona": 2,
+    "tema": "ceniza",
+    "fondo": "/map/zones/ceniza/background.jpg",
+    "fondoCargado": true,
+    "salas": 26,
+    "salasDelMapa": 26,
+    "recursos": [
+     "zones/ceniza/boss",
+     "zones/ceniza/combat",
+     "zones/ceniza/elite",
+     "zones/ceniza/forge",
+     "zones/ceniza/merchant",
+     "zones/ceniza/rest",
+     "zones/ceniza/sanctuary",
+     "zones/ceniza/unknown"
+    ],
+    "dioramasCargados": 26,
+    "sellos": 8,
+    "disponibles": 4,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:3",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.1990609045625629",
+    "seleccion": {
+     "tipo": "elite",
+     "fase": "combat",
+     "escenario": "ceniza_catedral"
+    }
+   },
+   "1280x720": {
+    "zona": 2,
+    "tema": "ceniza",
+    "fondo": "/map/zones/ceniza/background.jpg",
+    "fondoCargado": true,
+    "salas": 26,
+    "salasDelMapa": 26,
+    "recursos": [
+     "zones/ceniza/boss",
+     "zones/ceniza/combat",
+     "zones/ceniza/elite",
+     "zones/ceniza/forge",
+     "zones/ceniza/merchant",
+     "zones/ceniza/rest",
+     "zones/ceniza/sanctuary",
+     "zones/ceniza/unknown"
+    ],
+    "dioramasCargados": 26,
+    "sellos": 8,
+    "disponibles": 4,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:3",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.1456467460839969",
+    "seleccion": {
+     "tipo": "elite",
+     "fase": "combat",
+     "escenario": "ceniza_catedral"
+    }
+   }
+  },
+  "zona4": {
+   "1920x1080": {
+    "zona": 3,
+    "tema": "abismo",
+    "fondo": "/map/zones/abismo/background.jpg",
+    "fondoCargado": true,
+    "salas": 21,
+    "salasDelMapa": 21,
+    "recursos": [
+     "zones/abismo/boss",
+     "zones/abismo/combat",
+     "zones/abismo/elite",
+     "zones/abismo/forge",
+     "zones/abismo/merchant",
+     "zones/abismo/rest",
+     "zones/abismo/sanctuary",
+     "zones/abismo/unknown"
+    ],
+    "dioramasCargados": 21,
+    "sellos": 8,
+    "disponibles": 4,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:3",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.24877002182517663",
+    "seleccion": {
+     "tipo": "event",
+     "fase": "event",
+     "escenario": null
+    }
+   },
+   "1600x900": {
+    "zona": 3,
+    "tema": "abismo",
+    "fondo": "/map/zones/abismo/background.jpg",
+    "fondoCargado": true,
+    "salas": 21,
+    "salasDelMapa": 21,
+    "recursos": [
+     "zones/abismo/boss",
+     "zones/abismo/combat",
+     "zones/abismo/elite",
+     "zones/abismo/forge",
+     "zones/abismo/merchant",
+     "zones/abismo/rest",
+     "zones/abismo/sanctuary",
+     "zones/abismo/unknown"
+    ],
+    "dioramasCargados": 21,
+    "sellos": 8,
+    "disponibles": 4,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:3",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.19759799750921714",
+    "seleccion": {
+     "tipo": "event",
+     "fase": "event",
+     "escenario": null
+    }
+   },
+   "1280x720": {
+    "zona": 3,
+    "tema": "abismo",
+    "fondo": "/map/zones/abismo/background.jpg",
+    "fondoCargado": true,
+    "salas": 21,
+    "salasDelMapa": 21,
+    "recursos": [
+     "zones/abismo/boss",
+     "zones/abismo/combat",
+     "zones/abismo/elite",
+     "zones/abismo/forge",
+     "zones/abismo/merchant",
+     "zones/abismo/rest",
+     "zones/abismo/sanctuary",
+     "zones/abismo/unknown"
+    ],
+    "dioramasCargados": 21,
+    "sellos": 8,
+    "disponibles": 4,
+    "accesibles": [
+     {
+      "id": "0:0",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:1",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:2",
+      "visible": true,
+      "encima": "sala"
+     },
+     {
+      "id": "0:3",
+      "visible": true,
+      "encima": "sala"
+     }
+    ],
+    "solapes": 0,
+    "zoom": "0.14457638195292175",
+    "seleccion": {
+     "tipo": "event",
+     "fase": "event",
+     "escenario": null
+    }
+   }
+  },
+  "errores1920": [],
+  "errores1600": [],
+  "errores1280": []
+ },
+ "duracion_mapas": 241
+}

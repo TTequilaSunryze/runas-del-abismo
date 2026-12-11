@@ -98,8 +98,11 @@ de la legibilidad. Aplica la [directiva CARD.001](docs/arte/ART_UI_CARD_001.md) 
 | `src/game/run.ts` | expedición: mapa, recompensas, tienda, `heroSpec`, `metaAction`, migraciones |
 | `src/game/pace.ts` | ritmo de la expedición (mapa compacto, tempo, economía) |
 | `src/game/session.ts` | sesión cooperativa (anfitrión y clientes) |
-| `src/game/stages.ts` | escenarios ilustrados de combate: calibración, suelo, obstáculos, oclusión, luces (único tablero desde ART.MAP.POC.04) |
-| `src/game/stageAssign.ts` | asignación determinista de escenario a cada combate, salas creadas y migración de combates guardados |
+| `src/game/stages.ts` | escenarios ilustrados de combate: calibración, suelo, obstáculos, oclusión, luces (único tablero desde ART.MAP.POC.04); salas de la Zona 1 y catálogo `STAGES` |
+| `src/game/stageZones.ts` | ART.MAP.07: los quince escenarios de las Zonas 2–4 (generado por `tools/arte/calibrar-escenarios-art-map-07.py`; no se edita a mano) |
+| `src/game/stageKit.ts` | tipos y utilidades comunes de los escenarios (`StageDef`, `figFor`, corte del HUD) |
+| `src/game/stageAssign.ts` | asignación determinista de escenario a cada combate por zona y tipo (`ZONE_STAGE_ROLES`), salas creadas y migración de combates guardados |
+| `src/ui/mapZones.ts` | ART.MAP.07: fondo y dioramas del mapa de ruta de cada zona y correspondencia tipo de sala → diorama |
 | `src/render/board.ts` | tablero en Canvas (proyección del escenario ilustrado) |
 | `src/ui/` | pantallas, paneles y HUD |
 | `tests/` | pruebas (`helpers.ts`: `autoplay`, `newRunClassic` para las reglas clásicas) |

@@ -66,3 +66,15 @@ Láminas con paneles: se limpia con «paneles» y se deja solo el interior de lo
 el chamán (tabla) con tolerancia mayor y quitando las líneas que cruzan toda la tabla.
 Pilar de huesos: un dibujo por estado de vida (`hpFrames`). Zorro: una animación por familia de hechizos (`spellAnim`).
 Cazador Silvano: la transformación es la última fila de la fase 1. Madre Raíz: la fila «death/transform» es su transformación.
+
+## ART.MAP.07 — Mapas y escenarios de las Zonas 2–4
+
+- `preparar-art-map-07.py <originales> <repo>`: extracción técnica de los recursos aprobados (fondos, plataformas y
+  dioramas de los mapas de ruta, quince escenarios de combate). Clave verde por componentes: los cristales esmeralda y
+  las setas turquesa se conservan; alfa duro; losa normalizada a 384 px; JPEG 4:4:4 progresivo con PSNR ≥ 40 dB. Copia
+  los originales intactos a `docs/arte/ART.MAP.07/originales` y escribe `src/ui/mapZoneLayout.json`.
+- `calibrar-escenarios-art-map-07.py [--revision DIR]`: fuente única de la calibración táctica de los quince escenarios
+  (rejilla, pavimento, agujeros, obstáculos, inicios, oclusores, luces). Genera `src/game/stageZones.ts` y, con
+  `--revision`, una imagen de control por escenario. Excluye los fragmentos de pavimento inalcanzables.
+- `validar-art-map-07.cjs <url> <carpeta>`: validación en el navegador (mapas, salas, combate, guardado, expedición,
+  cooperativo), con `PARTES`, `SALAS` y `ZONA_INICIAL` como variables de entorno.

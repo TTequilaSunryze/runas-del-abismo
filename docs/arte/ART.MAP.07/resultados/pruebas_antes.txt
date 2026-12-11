@@ -1,0 +1,992 @@
+
+ RUN  v2.1.9 /home/claude/runas-del-abismo
+
+ ✓ tests/relics.test.ts (137 tests) 307ms
+ ✓ tests/arquitecto2.test.ts (29 tests) 251ms
+ ✓ tests/runas2.test.ts (24 tests) 208ms
+ ✓ tests/runas.test.ts (34 tests) 5053ms
+   ✓ runas · espacios e inicio > cualquier clase puede equipar cualquier runa 916ms
+   ✓ expedición completa con runas > las ocho clases eligen runas en cada oferta y terminan la expedición sin atascos ni errores 3697ms
+ ✓ tests/q_jefes.test.ts (30 tests) 1971ms
+ ❯ tests/telemetry.test.ts (24 tests | 1 failed) 205ms
+   × experimentos de equilibrio > solo escala a los enemigos: aliados, héroes, campeones y muñecos no cambian 13ms
+     → expected 4.199999999999999 to be less than or equal to 1
+ ✓ tests/pistolero2.test.ts (24 tests) 119ms
+ ❯ tests/v9.test.ts (35 tests | 1 failed) 324ms
+   × pool de cada clase > 6 hechizos únicos y 10 bendiciones por clase, solo suyos 11ms
+     → zorro: expected [ 'zb_esencia', 'zb_danza', …(7) ] to have a length of 10 but got 9
+ ❯ tests/ritmo.test.ts (22 tests | 1 failed) 1701ms
+   × mapas > el perfil oficial genera exactamente los mismos mapas que antes de la Fase 1.2 790ms
+     → expected '470f1889' to be '66dfc137' // Object.is equality
+   ✓ mapas > los mapas compactos son válidos, variados y sin mapa de reserva 775ms
+ ✓ tests/g3_combate.test.ts (23 tests) 2196ms
+   ✓ G3.2 · invocaciones, fantasmas y esbirros > con 1-4 jugadores y 30 rondas, ningún jefe pasa de su tope a la vez ni del total por combate 545ms
+   ✓ G3 · combates completos > cada jefe se puede jugar entero en solitario y con 4, y es determinista 1565ms
+ ✓ tests/tejedora2.test.ts (21 tests) 75ms
+ ✓ tests/runas2SinLimite.test.ts (12 tests) 2840ms
+   ✓ guardados anteriores { mod, tf } > toda build válida de dos ranuras se conserva entera y resuelve igual antes y después de migrar 2781ms
+ ✓ tests/narrativeChains.test.ts (14 tests) 55ms
+ ❯ tests/events2.test.ts (9 tests | 1 failed) 34ms
+   × VS.03.9.2 > anfitrión e invitado confirman un aporte, recuperan el recibo y abren la ruta encadenada 7ms
+     → expected undefined to be 'g4_carto_refugio' // Object.is equality
+ ❯ tests/abyss_archive_phase_b.test.ts (23 tests | 9 failed) 88ms
+   × Fase B · Crónicas > los hitos se completan al alcanzar su porcentaje de colección 17ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Fase B · puntos de registro > entrar en una expedición registra zona, historia de zona e historia de clase, una sola vez 8ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Fase B · puntos de registro > pactos y presagios: encuentro al verlos y compleción al ganar con ellos 7ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Fase B · puntos de registro > secretos de combate: Relámpago y Intocables al ganar un élite rápido y sin bajas 5ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Fase B · puntos de registro > un combate normal no da Intocables, y una baja lo impide en un élite 5ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Fase B · puntos de registro > Al límite: héroe por debajo del 10% que sigue en pie al ganar 5ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Fase B · puntos de registro > final de partida: victoria y derrota desbloquean su final; la historia de clase se completa al ganar 3ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Fase B · puntos de registro > registra solo al jugador de la partida y no interrumpe con estados raros 8ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Fase B · persistencia, migración y conservación > conserva ecos, mejoras, maestría y logros al registrar y cobrar; no hay recompensas por descubrir 7ms
+     → expected 'event' to be 'combat' // Object.is equality
+ ✓ tests/tres-clases2.test.ts (19 tests) 49ms
+ ✓ tests/vs_hero_01.test.ts (12 tests) 48ms
+ ❯ tests/sim.test.ts (3 tests | 1 failed | 2 skipped) 18ms
+   × partidas con las clases nuevas terminan sin atascos (3 y 4 jugadores) 18ms
+     → expected [ 'won', 'lost' ] to include 'map'
+ ❯ tests/archivo.test.ts (19 tests | 9 failed) 77ms
+   × Archivo · registro automático > un enemigo que aparece queda descubierto, una sola vez por combate 16ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Archivo · registro automático > derrotar a un enemigo lo estudia y se cuenta una vez aunque el evento se repita 6ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Archivo · registro automático > documentado tras varias derrotas en combates distintos; recargar no recuenta 13ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Archivo · registro automático > registra la muerte aunque llegue en el mismo cambio en que acaba el combate 8ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Archivo · registro automático > hechizos y bendiciones que tienes quedan descubiertos; lanzarlos los marca como utilizados 5ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Archivo · registro automático > una reliquia encontrada queda descubierta una vez; solo registra al jugador que la tiene 4ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Archivo · registro automático > no da ecos ni cambia el resultado de la partida 6ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Archivo · registro automático > nunca interrumpe la partida: estado raro = sin cambios y sin excepción 4ms
+     → expected 'event' to be 'combat' // Object.is equality
+   × Archivo · persistencia y migración > conserva ecos, mejoras, maestría y logros al jugar y cobrar una partida con el Archivo activo 4ms
+     → expected 'event' to be 'combat' // Object.is equality
+ ✓ tests/shop.test.ts (17 tests) 23ms
+ ❯ tests/contracts.test.ts (17 tests | 3 failed) 55ms
+   × Fase C · conexión con el juego > derrotar enemigos en combate avanza los contratos de caza una vez por enemigo 19ms
+     → Cannot read properties of null (reading 'units')
+   × Fase C · conexión con el juego > lanzar hechizos con tu héroe avanza el contrato de su clase; repetir el lote no suma 7ms
+     → Cannot read properties of null (reading 'units')
+   × Fase C · conexión con el juego > runas de la partida (antes reliquias), eventos resueltos y jefes avanzan sus contratos 7ms
+     → expected +0 to be 1 // Object.is equality
+ ✓ tests/barbaro2.test.ts (11 tests) 53ms
+ ✓ tests/acechador2.test.ts (10 tests) 67ms
+ ❯ tests/specials.test.ts (14 tests | 1 failed) 47ms
+   × Fase D · validación de desafíos > desde la partida: un jefe ganado sin bajas completa su desafío; con una baja, no 19ms
+     → Cannot read properties of undefined (reading 'completed')
+ ❯ tests/v5.test.ts (16 tests | 1 failed) 62ms
+   × consumibles, bendiciones y botín > el anfitrión espera a que todos elijan y pulsen Listo 7ms
+     → expected [ 'a', 'b' ] to deeply equal [ 'b' ]
+ ✓ tests/sin_equipo.test.ts (11 tests) 98ms
+ ❯ tests/fullrun.test.ts (5 tests | 2 failed) 333ms
+   × Fase E · expedición completa hasta el jefe del Abismo (2 jugadores) > recorre las 4 zonas, registra el Archivo de cada uno sin alterar la partida y conserva el progreso antiguo 148ms
+     → expected 'map' to be 'won' // Object.is equality
+   × Fase E · expedición completa hasta el jefe del Abismo (2 jugadores) > una partida perdida también registra y cobra una sola vez 43ms
+     → expected 'map' to be 'lost' // Object.is equality
+ ✓ tests/catacombEvents.test.ts (64 tests) 239ms
+ ✓ tests/h5_contenido.test.ts (20 tests) 25ms
+ ❯ tests/salas_creadas.test.ts (11 tests | 1 failed) 106ms
+   × salas con historia, recompensa y evento > las salas de evento sustituyen a un evento del mapa y pagan su recompensa 25ms
+     → expected 0 to be greater than 0
+ ❯ tests/g4_rutas.test.ts (11 tests | 3 failed) 451ms
+   × G4 · rutas > el mapa solo muestra la leyenda; la Senda de sangre sale detrás de un «?» como mucho una vez por zona 394ms
+     → expected 0 to be greater than 20
+   × G4 · rutas > la Cámara Rúnica: con la llave de la zona, el siguiente «?» lleva a ella (y gasta la llave) 2ms
+     → expected 'map' to be 'event' // Object.is equality
+   × G4 · decisiones y acontecimientos ramificados > robarle el mapa al cartógrafo: llave ahora, cazarrecompensas en la zona siguiente 2ms
+     → expected 'g4_cartografo' to be 'g4_cazarrecompensas' // Object.is equality
+stdout | tests/unknownRooms.test.ts > VS.MAP.02.02 · salas desconocidas > 20.000 resoluciones y 10.000 rarezas: distribución compatible (tolerancia de cinco desviaciones típicas)
+VS.MAP.02.02 20000 {
+  event: 11992,
+  combat: 2353,
+  treasure: 1624,
+  shop: 1157,
+  rest: 1048,
+  shrine: 1037,
+  forge: 789
+}
+VS.MAP.02.02 10000 { common: 6421, rare: 3065, legendary: 514 }
+
+ ✓ tests/unknownRooms.test.ts (15 tests) 246ms
+ ✓ tests/escenarios.test.ts (6 tests) 755ms
+   ✓ escenarios ilustrados > todos los combates de expedición (cuatro zonas, 1-4 jugadores, normal/élite/jefe/emboscada) usan un escenario 581ms
+ ✓ tests/equip.test.ts (10 tests) 194ms
+ ✓ tests/catacombCatalogRetirement.test.ts (5 tests) 21ms
+ ✓ tests/fase0.test.ts (15 tests) 101ms
+ ✓ tests/ajuste_habilidades.test.ts (12 tests) 19ms
+ ✓ tests/narrativeEvents.test.ts (13 tests) 36ms
+ ✓ tests/h3_configurador.test.ts (10 tests) 44ms
+ ❯ tests/v4.test.ts (15 tests | 3 failed) 78ms
+   × salas, reliquias y presagios > jaula: el aliado lucha con el grupo y no cuenta para perder 6ms
+     → expected 'map' to be 'combat' // Object.is equality
+   × salas, reliquias y presagios > el modificador sin descanso quita las hogueras 2ms
+     → expected [ 'combat', 'combat', 'shrine', …(12) ] to not include 'rest'
+   × zona 4 > con el Abismo la partida sigue tras la zona 3 2ms
+     → expected 3 to be 2 // Object.is equality
+ ✓ tests/carcelero.test.ts (13 tests) 52ms
+ ❯ tests/rooms.test.ts (8 tests | 3 failed) 262ms
+   × salas especiales v14 > la Forja del Abismo sale detrás de un «?» (como mucho una por zona) y el Tesoro es cofre o santuario 200ms
+     → expected 0 to be greater than 3
+   × salas especiales v14 > forja: recalibrar, desguazar, templar y el calor endurece el siguiente combate 2ms
+     → expected 'map' to be 'room' // Object.is equality
+   × salas especiales v14 > descanso: cada uno elige descansar o meditar 3ms
+     → expected undefined to be 'rest' // Object.is equality
+ ✓ tests/red_implosion.test.ts (12 tests) 21ms
+ ✓ tests/tejedora.test.ts (14 tests) 43ms
+ ✓ tests/core.test.ts (12 tests) 96ms
+ ✓ tests/v8.test.ts (9 tests) 34ms
+ ✓ tests/v11.test.ts (9 tests) 266ms
+ ✓ tests/v3.test.ts (10 tests) 113ms
+ ✓ tests/parche_runas_hud.test.ts (11 tests) 119ms
+ ✓ tests/laminas_grid.test.ts (25 tests) 216ms
+ ✓ tests/merchant.test.ts (5 tests) 127ms
+ ✓ tests/nuevos.test.ts (11 tests) 19ms
+stdout | tests/expeditionMap.test.ts > VS.MAP.02.01 > zona 1: 1.000 semillas y todas las rutas válidas
+VS.MAP Z1: 1000 mapas, 996 distintos, 16911 recorridos validados
+
+stdout | tests/expeditionMap.test.ts > VS.MAP.02.01 > zona 2: 1.000 semillas y todas las rutas válidas
+VS.MAP Z2: 1000 mapas, 1000 distintos, 90753 recorridos validados
+
+stdout | tests/expeditionMap.test.ts > VS.MAP.02.01 > zona 3: 1.000 semillas y todas las rutas válidas
+VS.MAP Z3: 1000 mapas, 1000 distintos, 263232 recorridos validados
+
+stdout | tests/expeditionMap.test.ts > VS.MAP.02.01 > zona 4: 1.000 semillas y todas las rutas válidas
+VS.MAP Z4: 1000 mapas, 1000 distintos, 60960 recorridos validados
+
+ ✓ tests/expeditionMap.test.ts (18 tests) 2262ms
+   ✓ VS.MAP.02.01 > zona 2: 1.000 semillas y todas las rutas válidas 516ms
+   ✓ VS.MAP.02.01 > zona 3: 1.000 semillas y todas las rutas válidas 1158ms
+ ✓ tests/h4_bendiciones.test.ts (9 tests) 111ms
+stdout | tests/zona1_escenarios.test.ts > ART.MAP.POC.04 · Zona 1 completa sobre los escenarios > 4 jugadores, semilla 7: de la entrada a la derrota del jefe en el Santuario Abisal
+Z1 completa:
+  semilla 7: zona 2 · combat@mazmorras:win[0/0] · combat@cripta:win[1/1] · elite@capilla:win[2/2] · combat@mazmorras:win[4/3] · combat@capilla:win[6/4] · boss@santuario:win[8/5]
+
+stdout | tests/zona1_escenarios.test.ts > ART.MAP.POC.04 · Zona 1 completa sobre los escenarios > 1 jugador(es) (barbaro): todos los combates en escenario hasta el final de la expedición
+Z1 barbaro:
+  semilla 1: derrota · combat@cripta:win[0/0] · combat@capilla:win[1/1] · elite@mazmorras:win[3/2] · combat@cripta:win[6/3] · boss@santuario:lose[8/4]
+  semilla 2: derrota · combat@mazmorras:win[0/0] · combat@capilla:win[1/1] · elite@capilla:win[3/2] · combat@mazmorras:win[4/3] · combat@cripta:win[6/4] · boss@santuario:lose[8/5]
+  semilla 3: derrota · combat@osario:win[0/0] · combat@mazmorras:win[1/1] · combat@osario:win[4/2] · elite@osario:win[6/3] · boss@santuario:lose[8/4]
+  semilla 4: derrota · combat@capilla:win[0/0] · combat@osario:win[1/1] · combat@osario:lose[4/2]
+  semilla 5: derrota · combat@cripta:win[0/0] · combat@capilla:win[1/1] · combat@cripta:lose[3/2]
+  semilla 6: derrota · combat@osario:win[0/0] · combat@mazmorras:win[1/1] · combat@mazmorras:win[2/2] · combat@mazmorras:win[6/3] · boss@santuario:lose[8/4]
+
+stdout | tests/zona1_escenarios.test.ts > ART.MAP.POC.04 · Zona 1 completa sobre los escenarios > 2 jugador(es) (arquero, zorro): todos los combates en escenario hasta el final de la expedición
+Z1 arquero+zorro:
+  semilla 1: derrota · combat@cripta:win[0/0] · combat@capilla:win[1/1] · elite@mazmorras:win[3/2] · combat@cripta:win[6/3] · boss@santuario:lose[8/4]
+  semilla 2: derrota · combat@mazmorras:win[0/0] · combat@capilla:win[1/1] · elite@capilla:lose[3/2]
+  semilla 3: derrota · combat@osario:win[0/0] · combat@mazmorras:win[1/1] · combat@osario:win[4/2] · boss@santuario:lose[8/3]
+  semilla 4: derrota · combat@capilla:win[0/0] · combat@osario:win[1/1] · combat@cripta:win[2/2] · elite@mazmorras:lose[2/3]
+  semilla 5: derrota · combat@cripta:win[0/0] · combat@capilla:win[1/1] · combat@cripta:win[3/2] · combat@capilla:win[4/3] · boss@santuario:lose[8/4]
+  semilla 6: derrota · combat@osario:win[0/0] · combat@mazmorras:win[1/1] · combat@mazmorras:win[2/2] · combat@mazmorras:win[6/3] · boss@santuario:lose[8/4]
+
+stdout | tests/zona1_escenarios.test.ts > ART.MAP.POC.04 · Zona 1 completa sobre los escenarios > 3 jugador(es) (acechador, pistolero, esferas): todos los combates en escenario hasta el final de la expedición
+Z1 acechador+pistolero+esferas:
+  semilla 1: derrota · combat@cripta:win[0/0] · combat@capilla:win[1/1] · elite@mazmorras:lose[3/2]
+  semilla 2: derrota · combat@mazmorras:win[0/0] · combat@capilla:win[1/1] · elite@capilla:lose[3/2]
+  semilla 3: derrota · combat@osario:win[0/0] · combat@mazmorras:win[1/1] · combat@osario:win[4/2] · boss@santuario:lose[8/3]
+  semilla 4: derrota · combat@capilla:win[0/0] · combat@osario:win[1/1] · combat@cripta:win[2/2] · combat@capilla:lose[4/3]
+  semilla 5: derrota · combat@cripta:win[0/0] · combat@capilla:win[1/1] · combat@cripta:win[3/2] · combat@capilla:lose[4/3]
+  semilla 6: derrota · combat@osario:win[0/0] · combat@mazmorras:win[1/1] · combat@mazmorras:win[2/2] · combat@mazmorras:win[6/3] · boss@santuario:lose[8/4]
+
+ ✓ tests/zona1_escenarios.test.ts (4 tests) 1658ms
+   ✓ ART.MAP.POC.04 · Zona 1 completa sobre los escenarios > 4 jugadores, semilla 7: de la entrada a la derrota del jefe en el Santuario Abisal 456ms
+   ✓ ART.MAP.POC.04 · Zona 1 completa sobre los escenarios > 1 jugador(es) (barbaro): todos los combates en escenario hasta el final de la expedición 607ms
+   ✓ ART.MAP.POC.04 · Zona 1 completa sobre los escenarios > 3 jugador(es) (acechador, pistolero, esferas): todos los combates en escenario hasta el final de la expedición 307ms
+ ❯ tests/run.test.ts (5 tests | 1 failed) 289ms
+   × partida completa > de 1 a 4 jugadores y por distintas rutas del mapa, siempre llega a un final 273ms
+     → expected undefined to be truthy
+ ✓ tests/enemies.test.ts (8 tests) 39ms
+ ✓ tests/acechador.test.ts (9 tests) 46ms
+ ✓ tests/h2_habilidades.test.ts (6 tests) 14ms
+ ✓ tests/h1_catalogo.test.ts (9 tests) 14ms
+ ✓ tests/map.test.ts (6 tests) 861ms
+   ✓ mapa ramificado (14 salas + jefe) > 15 filas: la última es el jefe y la anterior, siempre descanso; solo los 6 tipos de la leyenda 493ms
+ ✓ tests/h6_animaciones.test.ts (8 tests) 28ms
+ ✓ tests/zorro.test.ts (7 tests) 14ms
+ ❯ tests/specialEvents.test.ts (5 tests | 1 failed) 63ms
+   × Fase G2 · eventos especiales > a lo largo de muchas expediciones salen especiales, como mucho uno por zona 26ms
+     → expected 0 to be greater than 0
+ ✓ tests/eventScene.test.ts (3 tests) 10ms
+ ✓ tests/modes.test.ts (5 tests) 93ms
+ ❯ tests/mods.test.ts (6 tests | 2 failed) 45ms
+   × Fase G1 · modificadores de expedición > sin modificadores la expedición es la de siempre 13ms
+     → expected '{"version":9,"eventV":"5bea9d0f-df75-…' to be '{"version":9,"eventV":"deabf28f-1287-…' // Object.is equality
+   × Fase G1 · modificadores de expedición > enemigos reforzados empiezan con escudo; riesgo creciente sube con la zona 5ms
+     → Cannot read properties of null (reading 'units')
+ ✓ tests/rebalance.test.ts (5 tests) 92ms
+ ✓ tests/equilibrio.test.ts (3 tests) 27ms
+ ✓ tests/artRewardPreview.test.ts (3 tests) 112ms
+ ✓ tests/creador_pruebas.test.ts (5 tests) 44ms
+ ✓ tests/meta.test.ts (3 tests) 11ms
+ ❯ tests/iso.test.ts (0 test)
+ ✓ tests/models.test.ts (5 tests) 61ms
+ ❯ tests/reglas_zona.test.ts (3 tests | 1 failed) 715ms
+   ✓ reglas de la zona > cada ruta tiene de 4 a 9 combates comunes y al menos un élite 406ms
+   × reglas de la zona > el «?» es un evento la mayoría de las veces 276ms
+     → expected 125 to be greater than 130
+ ✓ tests/narrativeSubmission.test.ts (3 tests) 2ms
+ ❯ tests/deploy.test.ts (1 test | 1 failed) 14ms
+   × fase de colocación: zona, intercambio y arranque 14ms
+     → Cannot read properties of null (reading 'deploy')
+ ✓ tests/testers.test.ts (1 test) 107ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/iso.test.ts [ tests/iso.test.ts ]
+ReferenceError: addEventListener is not defined
+ ❯ src/audio/sfx.ts:193:1
+    191| 
+    192| // los navegadores solo dejan sonar tras una interacción del usuario
+    193| addEventListener('pointerdown', () => { ac(); unlocked = true; playWan…
+       | ^
+    194| addEventListener('keydown', () => { ac(); unlocked = true; playWanted(…
+    195| 
+ ❯ src/render/board.ts:4:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/47]⎯
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 46 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · Crónicas > los hitos se completan al alcanzar su porcentaje de colección
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:85:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/47]⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · puntos de registro > entrar en una expedición registra zona, historia de zona e historia de clase, una sola vez
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:103:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/47]⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · puntos de registro > pactos y presagios: encuentro al verlos y compleción al ganar con ellos
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:112:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/47]⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · puntos de registro > secretos de combate: Relámpago y Intocables al ganar un élite rápido y sin bajas
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:138:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/47]⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · puntos de registro > un combate normal no da Intocables, y una baja lo impide en un élite
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:148:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/47]⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · puntos de registro > Al límite: héroe por debajo del 10% que sigue en pie al ganar
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:160:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/47]⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · puntos de registro > final de partida: victoria y derrota desbloquean su final; la historia de clase se completa al ganar
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:169:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/47]⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · puntos de registro > registra solo al jugador de la partida y no interrumpe con estados raros
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:178:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/47]⎯
+
+ FAIL  tests/abyss_archive_phase_b.test.ts > Fase B · persistencia, migración y conservación > conserva ecos, mejoras, maestría y logros al registrar y cobrar; no hay recompensas por descubrir
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/abyss_archive_phase_b.test.ts:15:133
+     13| 
+     14| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     15| const fight = (seed = 3): RunState => { const run = roomStep(newRunCla…
+       |                                                                                                                                     ^
+     16| const win = (run: RunState): void => { run.combat = null; run.fight++;…
+     17| const reset = (): void => { meta().archive = emptyArchive(); meta().ha…
+ ❯ tests/abyss_archive_phase_b.test.ts:230:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · registro automático > un enemigo que aparece queda descubierto, una sola vez por combate
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:69:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · registro automático > derrotar a un enemigo lo estudia y se cuenta una vez aunque el evento se repita
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:79:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · registro automático > documentado tras varias derrotas en combates distintos; recargar no recuenta
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:92:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · registro automático > registra la muerte aunque llegue en el mismo cambio en que acaba el combate
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:103:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · registro automático > hechizos y bendiciones que tienes quedan descubiertos; lanzarlos los marca como utilizados
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:111:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · registro automático > una reliquia encontrada queda descubierta una vez; solo registra al jugador que la tiene
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:132:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · registro automático > no da ecos ni cambia el resultado de la partida
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:142:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · registro automático > nunca interrumpe la partida: estado raro = sin cambios y sin excepción
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:150:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/47]⎯
+
+ FAIL  tests/archivo.test.ts > Archivo · persistencia y migración > conserva ecos, mejoras, maestría y logros al jugar y cobrar una partida con el Archivo activo
+AssertionError: expected 'event' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "event"
+
+ ❯ fight tests/archivo.test.ts:17:123
+     15| 
+     16| const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: […
+     17| const fight = (seed = 3) => { const run = roomStep(newRunClassic('ARCH…
+       |                                                                                                                           ^
+     18| const reset = (): void => { meta().archive = normalizeArchive(undefine…
+     19| 
+ ❯ tests/archivo.test.ts:212:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/47]⎯
+
+ FAIL  tests/contracts.test.ts > Fase C · conexión con el juego > derrotar enemigos en combate avanza los contratos de caza una vez por enemigo
+TypeError: Cannot read properties of null (reading 'units')
+ ❯ tests/contracts.test.ts:121:27
+    119|     const run = fight();
+    120|     recordArchive(run, 'a');
+    121|     const e = run.combat!.units.find((u) => u.team === 'enemy')!;
+       |                           ^
+    122|     const c = meta().contracts!.daily[0]!; c.targetType = 'kill'; c.ta…
+    123|     recordArchive(run, 'a', [{ t: 'death', unit: e.id }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/47]⎯
+
+ FAIL  tests/contracts.test.ts > Fase C · conexión con el juego > lanzar hechizos con tu héroe avanza el contrato de su clase; repetir el lote no suma
+TypeError: Cannot read properties of null (reading 'units')
+ ❯ tests/contracts.test.ts:131:27
+    129|     const run = fight();
+    130|     recordArchive(run, 'a');
+    131|     const u = run.combat!.units.find((x) => x.owner === 'a')!;
+       |                           ^
+    132|     const c = meta().contracts!.daily[0]!; c.targetType = 'cast'; c.ta…
+    133|     const sp = u.spells[0]!.id;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/47]⎯
+
+ FAIL  tests/contracts.test.ts > Fase C · conexión con el juego > runas de la partida (antes reliquias), eventos resueltos y jefes avanzan sus contratos
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/contracts.test.ts:153:29
+    151|     run.combat = null; run.fight++; run.phase = 'map';
+    152|     recordArchive(run, 'a'); recordArchive(run, 'a');
+    153|     expect(cs[1]!.progress).toBe(1);
+       |                             ^
+    154|   });
+    155|   it('otro jugador no hace avanzar tus contratos', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/47]⎯
+
+ FAIL  tests/deploy.test.ts > fase de colocación: zona, intercambio y arranque
+TypeError: Cannot read properties of null (reading 'deploy')
+ ❯ tests/deploy.test.ts:9:12
+      7|   chooseNode(run, 0);
+      8|   const c = run.combat!;
+      9|   expect(c.deploy?.cells.length).toBeGreaterThanOrEqual(3);
+       |            ^
+     10|   // casillas de inicio separadas entre sí
+     11|   const cells = c.deploy!.cells.map((k) => k.split(',').map(Number) as…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/47]⎯
+
+ FAIL  tests/events2.test.ts > VS.03.9.2 > anfitrión e invitado confirman un aporte, recuperan el recibo y abren la ruta encadenada
+AssertionError: expected undefined to be 'g4_carto_refugio' // Object.is equality
+
+- Expected: 
+"g4_carto_refugio"
+
++ Received: 
+undefined
+
+ ❯ tests/events2.test.ts:284:31
+    282|       expect(followUps(saved)[0]?.id).toBe('g4_carto_refugio');
+    283|       chooseNode(saved, 0);
+    284|       expect(saved.event?.id).toBe('g4_carto_refugio');
+       |                               ^
+    285|       expect(decideEvent(saved, 'h', action(saved, 'vote', 'prisionero…
+    286|       const gold = saved.heroes.map((h) => h.gold);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/47]⎯
+
+ FAIL  tests/fullrun.test.ts > Fase E · expedición completa hasta el jefe del Abismo (2 jugadores) > recorre las 4 zonas, registra el Archivo de cada uno sin alterar la partida y conserva el progreso antiguo
+AssertionError: expected 'map' to be 'won' // Object.is equality
+
+Expected: "won"
+Received: "map"
+
+ ❯ tests/fullrun.test.ts:76:23
+     74|       if (JSON.stringify(run) !== before) mutated++;
+     75|     });
+     76|     expect(run.phase).toBe('won');
+       |                       ^
+     77|     expect(run.zone).toBe(3);
+     78|     expect(n).toBeLessThan(600);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/47]⎯
+
+ FAIL  tests/fullrun.test.ts > Fase E · expedición completa hasta el jefe del Abismo (2 jugadores) > una partida perdida también registra y cobra una sola vez
+AssertionError: expected 'map' to be 'lost' // Object.is equality
+
+Expected: "lost"
+Received: "map"
+
+ ❯ tests/fullrun.test.ts:161:23
+    159|     let k = 0;
+    160|     playRun(run, (ev) => { as('a', () => recordArchive(run, 'a', ev));…
+    161|     expect(run.phase).toBe('lost');
+       |                       ^
+    162|     as('a', () => recordArchive(run, 'a'));
+    163|     as('a', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/47]⎯
+
+ FAIL  tests/g4_rutas.test.ts > G4 · rutas > el mapa solo muestra la leyenda; la Senda de sangre sale detrás de un «?» como mucho una vez por zona
+AssertionError: expected 0 to be greater than 20
+ ❯ tests/g4_rutas.test.ts:30:20
+     28|       expect(r.flags.filter((f) => f === `sangre_z${r.zone}`).length).…
+     29|     }
+     30|     expect(sangre).toBeGreaterThan(20);
+       |                    ^
+     31|   });
+     32|   it('la Cámara Rúnica: con la llave de la zona, el siguiente «?» llev…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/47]⎯
+
+ FAIL  tests/g4_rutas.test.ts > G4 · rutas > la Cámara Rúnica: con la llave de la zona, el siguiente «?» lleva a ella (y gasta la llave)
+AssertionError: expected 'map' to be 'event' // Object.is equality
+
+Expected: "event"
+Received: "map"
+
+ ❯ tests/g4_rutas.test.ts:37:21
+     35|     r.flags.push(keyFlag(r.zone));
+     36|     chooseNode(r, 0);
+     37|     expect(r.phase).toBe('event');
+       |                     ^
+     38|     expect(r.event?.id).toBe('g4_camara');
+     39|     expect(r.flags).not.toContain(keyFlag(r.zone));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/47]⎯
+
+ FAIL  tests/g4_rutas.test.ts > G4 · decisiones y acontecimientos ramificados > robarle el mapa al cartógrafo: llave ahora, cazarrecompensas en la zona siguiente
+AssertionError: expected 'g4_cartografo' to be 'g4_cazarrecompensas' // Object.is equality
+
+Expected: "g4_cazarrecompensas"
+Received: "g4_cartografo"
+
+ ❯ tests/g4_rutas.test.ts:89:27
+     87|       at(r, l, from);
+     88|       chooseNode(r, i);
+     89|       expect(r.event?.id).toBe('g4_cazarrecompensas');
+       |                           ^
+     90|     }
+     91|     decide(r, 'g4_cazarrecompensas', 1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/47]⎯
+
+ FAIL  tests/mods.test.ts > Fase G1 · modificadores de expedición > sin modificadores la expedición es la de siempre
+AssertionError: expected '{"version":9,"eventV":"5bea9d0f-df75-…' to be '{"version":9,"eventV":"deabf28f-1287-…' // Object.is equality
+
+Expected: "{"version":9,"eventV":"deabf28f-1287-4238-a51d-833259824109","pactless":1,"catacombs":1,"forest":1,"ash":1,"abisal":1,"code":"NORM","asc":0,"daily":null,"mods":[],"bossPick":[1,1,1,0],"abyss":false,"allies":[],"omen":null,"nextOmen":null,"cage":null,"ready":{},"stamp":0,"unlocked":[],"flags":[],"zone":0,"zoneFight":0,"rng":3290978225,"seed0":5,"fight":0,"step":0,"map":[["event","event","event"],["event","event","event"],["combat","combat"],["combat","event","event"],["event","combat"],["treasure","treasure","treasure"],["elite","combat"],["combat","combat"],["rest","rest"],["combat","event","event"],["event","event","treasure","event"],["combat","shop"],["elite","elite","elite"],["rest","rest","rest"],["boss"]],"links":[[[0],[0,1],[1,2]],[[0],[0,1],[1]],[[0,1],[1,2]],[[0],[0,1],[1]],[[0],[1,2]],[[0],[1],[1]],[[0],[0,1]],[[0],[1]],[[0],[1,2]],[[0,1],[1,2],[3]],[[0],[0],[0,1],[1]],[[0],[1,2]],[[0],[1],[2]],[[0],[0],[0]]],"at":-1,"trail":[],"phase":"map","kind":"combat","combat":null,"offers":{},"event":null,"eventsSeen":[],"shop":null,"ambush":false,"note":"Las Catacumbas Olvidadas se abren ante vosotros.","nemesis":[],"nemesisUsed":[],"heroes":[{"owner":"a","name":"A","cls":"arquero","routes":["base"],"hp":60,"level":1,"gold":0,"equip":{},"bag":[],"boon":{"hp":0},"stats":{"dmg":0,"kills":0,"falls":0,"heal":0,"maxGold":0},"relics":[],"runes":[],"runeBag":[],"runeOffers":[{"src":"start","runes":["savia","fragmentacion","cosecha"]}],"boons":[],"boonOffer":null,"bag2":{"c_vida":1},"ups":{},"bossOffer":null,"mastery":0}],"runeRng":4040645847}"
+Received: "{"version":9,"eventV":"5bea9d0f-df75-4716-b08c-6e6ed8e8f23f","pactless":1,"catacombs":1,"forest":1,"ash":1,"abisal":1,"code":"NORM","asc":0,"daily":null,"mods":[],"bossPick":[1,1,1,0],"abyss":false,"allies":[],"omen":null,"nextOmen":null,"cage":null,"ready":{},"stamp":0,"unlocked":[],"flags":[],"zone":0,"zoneFight":0,"rng":3290978225,"seed0":5,"fight":0,"step":0,"map":[["event","event","event"],["event","event","event"],["combat","combat"],["combat","event","event"],["event","combat"],["treasure","treasure","treasure"],["elite","combat"],["combat","combat"],["rest","rest"],["combat","event","event"],["event","event","treasure","event"],["combat","shop"],["elite","elite","elite"],["rest","rest","rest"],["boss"]],"links":[[[0],[0,1],[1,2]],[[0],[0,1],[1]],[[0,1],[1,2]],[[0],[0,1],[1]],[[0],[1,2]],[[0],[1],[1]],[[0],[0,1]],[[0],[1]],[[0],[1,2]],[[0,1],[1,2],[3]],[[0],[0],[0,1],[1]],[[0],[1,2]],[[0],[1],[2]],[[0],[0],[0]]],"at":-1,"trail":[],"phase":"map","kind":"combat","combat":null,"offers":{},"event":null,"eventsSeen":[],"shop":null,"ambush":false,"note":"Las Catacumbas Olvidadas se abren ante vosotros.","nemesis":[],"nemesisUsed":[],"heroes":[{"owner":"a","name":"A","cls":"arquero","routes":["base"],"hp":60,"level":1,"gold":0,"equip":{},"bag":[],"boon":{"hp":0},"stats":{"dmg":0,"kills":0,"falls":0,"heal":0,"maxGold":0},"relics":[],"runes":[],"runeBag":[],"runeOffers":[{"src":"start","runes":["savia","fragmentacion","cosecha"]}],"boons":[],"boonOffer":null,"bag2":{"c_vida":1},"ups":{},"bossOffer":null,"mastery":0}],"runeRng":4040645847}"
+
+ ❯ tests/mods.test.ts:27:31
+     25|     const a = newRunClassic('NORM', 5, P), b = newRunClassic('NORM', 5…
+     26|     expect(a.mods).toEqual([]);
+     27|     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+       |                               ^
+     28|     a.zone = 1; a.step = 3; a.phase = 'lost';
+     29|     const base = ecosFor(a);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/47]⎯
+
+ FAIL  tests/mods.test.ts > Fase G1 · modificadores de expedición > enemigos reforzados empiezan con escudo; riesgo creciente sube con la zona
+TypeError: Cannot read properties of null (reading 'units')
+ ❯ tests/mods.test.ts:39:25
+     37|   it('enemigos reforzados empiezan con escudo; riesgo creciente sube c…
+     38|     const r = roomStep(newRunClassic('REF', 3, P, { mods: ['reforzados…
+     39|     const e = r.combat!.units.find((u) => u.team === 'enemy')!;
+       |                         ^
+     40|     expect(e.shield).toBeGreaterThanOrEqual(Math.round(e.maxHp * 0.15)…
+     41|     const z0 = roomStep(newRunClassic('RSK', 3, P, { mods: ['riesgo'] …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/47]⎯
+
+ FAIL  tests/reglas_zona.test.ts > reglas de la zona > el «?» es un evento la mayoría de las veces
+AssertionError: expected 125 to be greater than 130
+ ❯ tests/reglas_zona.test.ts:29:20
+     27|       if (resolveNode(run, 'event') === 'event') events++;
+     28|     }
+     29|     expect(events).toBeGreaterThan(130);
+       |                    ^
+     30|   });
+     31| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/47]⎯
+
+ FAIL  tests/ritmo.test.ts > mapas > el perfil oficial genera exactamente los mismos mapas que antes de la Fase 1.2
+AssertionError: expected '470f1889' to be '66dfc137' // Object.is equality
+
+Expected: "66dfc137"
+Received: "470f1889"
+
+ ❯ tests/ritmo.test.ts:38:23
+     36|     // huellas tomadas con el generador anterior a la Fase 1.2
+     37|     expect(hash32(a)).toBe('c8281314');
+     38|     expect(hash32(b)).toBe('66dfc137');
+       |                       ^
+     39|   });
+     40| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/47]⎯
+
+ FAIL  tests/rooms.test.ts > salas especiales v14 > la Forja del Abismo sale detrás de un «?» (como mucho una por zona) y el Tesoro es cofre o santuario
+AssertionError: expected 0 to be greater than 3
+ ❯ tests/rooms.test.ts:34:24
+     32|       if (r2.room?.kind === 'chest') seen.chest++; else if (r2.room?.k…
+     33|     }
+     34|     expect(seen.forge).toBeGreaterThan(3);
+       |                        ^
+     35|     expect(seen.chest).toBeGreaterThan(20);
+     36|     expect(seen.shrine).toBeGreaterThan(20);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/47]⎯
+
+ FAIL  tests/rooms.test.ts > salas especiales v14 > forja: recalibrar, desguazar, templar y el calor endurece el siguiente combate
+AssertionError: expected 'map' to be 'room' // Object.is equality
+
+Expected: "room"
+Received: "map"
+
+ ❯ tests/rooms.test.ts:71:23
+     69|     const run = roomStep(newRun('T', 4, P));
+     70|     into(run, 'forge');
+     71|     expect(run.phase).toBe('room');
+       |                       ^
+     72|     const h = run.heroes[0]!;
+     73|     h.gold = 500;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/47]⎯
+
+ FAIL  tests/rooms.test.ts > salas especiales v14 > descanso: cada uno elige descansar o meditar
+AssertionError: expected undefined to be 'rest' // Object.is equality
+
+- Expected: 
+"rest"
+
++ Received: 
+undefined
+
+ ❯ tests/rooms.test.ts:122:28
+    120|     run.heroes[0]!.hp = 10;
+    121|     into(run, 'rest');
+    122|     expect(run.room?.kind).toBe('rest');
+       |                            ^
+    123|     metaAction(run, 'a', { a: 'room', op: 'rest', idx: 0 });
+    124|     metaAction(run, 'b', { a: 'room', op: 'rest', idx: 1 });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/47]⎯
+
+ FAIL  tests/run.test.ts > partida completa > de 1 a 4 jugadores y por distintas rutas del mapa, siempre llega a un final
+AssertionError: expected undefined to be truthy
+
+- Expected: 
+true
+
++ Received: 
+undefined
+
+ ❯ playRun tests/run.test.ts:34:33
+     32|       for (const h of run.heroes) metaAction(run, h.owner, { a: 'vote'…
+     33|       resolveEvent(run, 'p0');
+     34|       expect(run.event!.result).toBeTruthy();
+       |                                 ^
+     35|       leaveNode(run);
+     36|     } else if (run.phase === 'room') {
+ ❯ tests/run.test.ts:104:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/47]⎯
+
+ FAIL  tests/salas_creadas.test.ts > salas con historia, recompensa y evento > las salas de evento sustituyen a un evento del mapa y pagan su recompensa
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/salas_creadas.test.ts:133:18
+    131|     let run = fresh(1), hits = 0;
+    132|     for (let seed = 1; seed <= 60; seed++) { const x = fresh(seed); ch…
+    133|     expect(hits).toBeGreaterThan(0);
+       |                  ^
+    134|     expect(hits).toBeLessThan(40);
+    135|     // una vez usada en la zona, el siguiente «?» ya no la repite
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/47]⎯
+
+ FAIL  tests/sim.test.ts > partidas con las clases nuevas terminan sin atascos (3 y 4 jugadores)
+AssertionError: expected [ 'won', 'lost' ] to include 'map'
+ ❯ tests/sim.test.ts:179:29
+    177|   for (const [list, seed] of [[['esferas', 'zorro', 'barbaro'], 101], …
+    178|     const { run, stalls } = play([...list] as ClassId[], seed);
+    179|     expect(['won', 'lost']).toContain(run.phase);
+       |                             ^
+    180|     expect(stalls).toBe(0);
+    181|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/47]⎯
+
+ FAIL  tests/specialEvents.test.ts > Fase G2 · eventos especiales > a lo largo de muchas expediciones salen especiales, como mucho uno por zona
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/specialEvents.test.ts:51:18
+     49|       expect(r.flags.filter((f) => f.startsWith('g2z')).length).toBeLe…
+     50|     }
+     51|     expect(seen).toBeGreaterThan(0);
+       |                  ^
+     52|   });
+     53|   it('Desafío del Campeón: runa rara para cada uno al ganar la embosca…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/47]⎯
+
+ FAIL  tests/specials.test.ts > Fase D · validación de desafíos > desde la partida: un jefe ganado sin bajas completa su desafío; con una baja, no
+TypeError: Cannot read properties of undefined (reading 'completed')
+ ❯ tests/specials.test.ts:85:54
+     83|     run.combat = null; run.fight++; run.phase = 'map';
+     84|     recordArchive(run, 'a');
+     85|     expect(meta().contracts!.special![`boss_${boss0}`]!.completed).toB…
+       |                                                      ^
+     86|     reset();
+     87|     const b = bossFight();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/47]⎯
+
+ FAIL  tests/telemetry.test.ts > experimentos de equilibrio > solo escala a los enemigos: aliados, héroes, campeones y muñecos no cambian
+AssertionError: expected 4.199999999999999 to be less than or equal to 1
+ ❯ tests/telemetry.test.ts:384:93
+    382|     // enemigos: misma lista y semilla, ×0,8 y ×0,7 (±1 por redondeo)
+    383|     expect(b.enemies.length).toBe(a.enemies.length);
+    384|     for (const [i, hp] of a.enemies.entries()) { expect(Math.abs(b.ene…
+       |                                                                                             ^
+    385|   });
+    386| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/47]⎯
+
+ FAIL  tests/v4.test.ts > salas, reliquias y presagios > jaula: el aliado lucha con el grupo y no cuenta para perder
+AssertionError: expected 'map' to be 'combat' // Object.is equality
+
+Expected: "combat"
+Received: "map"
+
+ ❯ tests/v4.test.ts:104:23
+    102|     chooseNode(run, 0);
+    103|     // la jaula es un combate: el aliado se une al ganarlo
+    104|     expect(run.phase).toBe('combat');
+       |                       ^
+    105|     expect(run.allies).toHaveLength(0);
+    106|     run.combat!.over = 'win';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/47]⎯
+
+ FAIL  tests/v4.test.ts > salas, reliquias y presagios > el modificador sin descanso quita las hogueras
+AssertionError: expected [ 'combat', 'combat', 'shrine', …(12) ] to not include 'rest'
+ ❯ tests/v4.test.ts:124:115
+    122|   });
+    123|   it('el modificador sin descanso quita las hogueras', () => {
+    124|     for (let seed = 1; seed < 10; seed++) expect(newRun('T', seed, P, …
+       |                                                                                                                   ^
+    125|   });
+    126| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/47]⎯
+
+ FAIL  tests/v4.test.ts > zona 4 > con el Abismo la partida sigue tras la zona 3
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ tests/v4.test.ts:132:41
+    130|     const run = newRun('T', 3, P, { abyss: true });
+    131|     expect(lastZone(run)).toBe(3);
+    132|     expect(lastZone(newRun('T', 3, P))).toBe(2);
+       |                                         ^
+    133|     run.zone = 2; run.kind = 'boss'; run.phase = 'combat';
+    134|     run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], un…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/47]⎯
+
+ FAIL  tests/v5.test.ts > consumibles, bendiciones y botín > el anfitrión espera a que todos elijan y pulsen Listo
+AssertionError: expected [ 'a', 'b' ] to deeply equal [ 'b' ]
+
+- Expected
++ Received
+
+  Array [
++   "a",
+    "b",
+  ]
+
+ ❯ tests/v5.test.ts:208:66
+    206|     for (const h of run.heroes) h.runeOffers = [];
+    207|     run.offers.b = [];
+    208|     expect(waitingFor(run, ['a', 'b'], 'a').map((h) => h.owner)).toEqu…
+       |                                                                  ^
+    209|     expect(metaAction(run, 'b', { a: 'ready' })).toMatch(/Antes elige/…
+    210|     delete run.offers.b;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/47]⎯
+
+ FAIL  tests/v9.test.ts > pool de cada clase > 6 hechizos únicos y 10 bendiciones por clase, solo suyos
+AssertionError: zorro: expected [ 'zb_esencia', 'zb_danza', …(7) ] to have a length of 10 but got 9
+
+- Expected
++ Received
+
+- 10
++ 9
+
+ ❯ tests/v9.test.ts:35:24
+     33|       const spells = pool.filter((id) => SPELLS[id]), bless = pool.fil…
+     34|       expect(spells, c).toHaveLength(6);
+     35|       expect(bless, c).toHaveLength(10);
+       |                        ^
+     36|       for (const id of pool) { expect(seen.has(id), id).toBe(false); s…
+     37|       for (const id of bless) expect(BLESSINGS[id]!.cls).toBe(c);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/47]⎯
+
+ Test Files  21 failed | 57 passed (78)
+      Tests  46 failed | 1053 passed | 2 skipped (1101)
+   Start at  11:15:50
+   Duration  51.66s (transform 2.36s, setup 0ms, collect 13.17s, tests 26.77s, environment 18ms, prepare 3.01s)
+
+TEST_EXIT=1

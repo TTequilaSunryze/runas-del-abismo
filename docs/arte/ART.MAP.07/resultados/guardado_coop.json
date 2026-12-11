@@ -1,0 +1,116 @@
+{
+ "guardado": {
+  "partidaAnterior": {
+   "zona": 2,
+   "escenario": "osario",
+   "sinCambios": true,
+   "stagemode": true,
+   "resultado": "lose"
+  },
+  "siguienteCombate": "ceniza_catedral",
+  "recarga": {
+   "mismoEstado": true,
+   "escenario": "bosque_corazon"
+  },
+  "errores": []
+ },
+ "duracion_guardado": 70,
+ "coop": {
+  "zona2": {
+   "mismaSala": {
+    "anfitrion": "bosque_corazon",
+    "invitado": "bosque_corazon",
+    "iguales": true,
+    "invitadoEnEscenario": true,
+    "mismaConfiguracionTactica": true
+   },
+   "acciones": [
+    "invitado: move",
+    "invitado: end",
+    "anfitrión: move",
+    "anfitrión: end",
+    "invitado: end"
+   ],
+   "sincronizado": {
+    "posiciones": true,
+    "ronda": [
+     2,
+     2
+    ]
+   },
+   "reconexion": {
+    "escenario": "bosque_corazon",
+    "iguales": true,
+    "posiciones": true,
+    "mismaConfiguracionTactica": true
+   },
+   "errores": []
+  },
+  "zona3": {
+   "mismaSala": {
+    "anfitrion": "ceniza_trono",
+    "invitado": "ceniza_trono",
+    "iguales": true,
+    "invitadoEnEscenario": true,
+    "mismaConfiguracionTactica": true
+   },
+   "acciones": [
+    "invitado: move",
+    "invitado: end",
+    "anfitrión: move",
+    "anfitrión: cast b2_desgarrar",
+    "anfitrión: cast b2_desgarrar",
+    "anfitrión: cast b2_desgarrar",
+    "anfitrión: end",
+    "invitado: end"
+   ],
+   "sincronizado": {
+    "posiciones": true,
+    "ronda": [
+     2,
+     2
+    ]
+   },
+   "reconexion": {
+    "escenario": "ceniza_trono",
+    "iguales": true,
+    "posiciones": true,
+    "mismaConfiguracionTactica": true
+   },
+   "errores": []
+  },
+  "zona4": {
+   "mismaSala": {
+    "anfitrion": "abismo_corazon",
+    "invitado": "abismo_corazon",
+    "iguales": true,
+    "invitadoEnEscenario": true,
+    "mismaConfiguracionTactica": true
+   },
+   "acciones": [
+    "invitado: move",
+    "invitado: end",
+    "anfitrión: cast b2_desgarrar",
+    "anfitrión: cast b2_desgarrar",
+    "anfitrión: cast b2_desgarrar",
+    "anfitrión: end",
+    "invitado: end"
+   ],
+   "sincronizado": {
+    "posiciones": true,
+    "ronda": [
+     2,
+     2
+    ]
+   },
+   "reconexion": {
+    "escenario": "abismo_corazon",
+    "iguales": true,
+    "posiciones": true,
+    "mismaConfiguracionTactica": true
+   },
+   "errores": []
+  }
+ },
+ "duracion_coop": 184
+}

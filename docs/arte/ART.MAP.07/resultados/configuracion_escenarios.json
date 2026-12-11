@@ -1,0 +1,937 @@
+{
+ "osario": {
+  "zone": 0,
+  "name": "Osario",
+  "image": "stages/osario/osario.png",
+  "size": [
+   1672,
+   941
+  ],
+  "tile": [
+   127,
+   60.4
+  ],
+  "origin": [
+   808,
+   517.6
+  ],
+  "fig": 1.45,
+  "board": [
+   13,
+   13
+  ],
+  "walk": 124,
+  "free": 113,
+  "cap": 22,
+  "blocks": [
+   "columna central (2)",
+   "brasero (1)",
+   "arca junto al sarcófago (1)",
+   "sarcófago (7, visión libre*)"
+  ],
+  "occluders": [
+   "columna",
+   "brasero",
+   "sarcófago",
+   "arca",
+   "pilar en primer plano (primer plano)",
+   "pedestal de las velas (primer plano)"
+  ],
+  "lights": 10,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.1
+  }
+ },
+ "capilla": {
+  "zone": 0,
+  "name": "La Capilla Profanada",
+  "image": "stages/capilla/capilla.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   107,
+   47.6
+  ],
+  "origin": [
+   816.5,
+   545.1
+  ],
+  "fig": 1.22,
+  "board": [
+   11,
+   12
+  ],
+  "walk": 90,
+  "free": 85,
+  "cap": 17,
+  "blocks": [
+   "brasero (1)",
+   "muro bajo derruido (3, visión libre*)",
+   "lápida (1, visión libre*)"
+  ],
+  "occluders": [
+   "brasero",
+   "lápida",
+   "muro bajo derruido",
+   "ruinas delanteras izquierdas (primer plano)",
+   "muro de las velas (primer plano)"
+  ],
+  "lights": 12,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.08
+  }
+ },
+ "cripta": {
+  "zone": 0,
+  "name": "La Cripta Inundada",
+  "image": "stages/cripta/cripta.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   115,
+   52.4
+  ],
+  "origin": [
+   823.1,
+   489.5
+  ],
+  "fig": 1.31,
+  "board": [
+   11,
+   9
+  ],
+  "walk": 65,
+  "free": 64,
+  "cap": 12,
+  "blocks": [
+   "pilar derecho (1)"
+  ],
+  "occluders": [
+   "pilar derecho",
+   "arco delantero (primer plano)",
+   "arco delantero izquierdo (primer plano)"
+  ],
+  "lights": 8,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.16
+  }
+ },
+ "mazmorras": {
+  "zone": 0,
+  "name": "Las Mazmorras del Olvido",
+  "image": "stages/mazmorras/mazmorras.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   115,
+   51
+  ],
+  "origin": [
+   646,
+   516.9
+  ],
+  "fig": 1.31,
+  "board": [
+   13,
+   12
+  ],
+  "walk": 111,
+  "free": 104,
+  "cap": 20,
+  "blocks": [
+   "pilar central (2)",
+   "potro de tortura (4, visión libre*)",
+   "barricada de tablones (1)"
+  ],
+  "occluders": [
+   "pilar central",
+   "potro de tortura",
+   "barricada de tablones",
+   "brasero",
+   "ruinas delanteras (primer plano)"
+  ],
+  "lights": 5,
+  "holes": 0,
+  "exclude": 1,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.1
+  }
+ },
+ "santuario": {
+  "zone": 0,
+  "name": "El Santuario Abisal",
+  "image": "stages/santuario/santuario.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   113,
+   50.8
+  ],
+  "origin": [
+   659.7,
+   512
+  ],
+  "fig": 1.29,
+  "board": [
+   12,
+   14
+  ],
+  "walk": 101,
+  "free": 100,
+  "cap": 20,
+  "blocks": [
+   "brasero derecho (1)"
+  ],
+  "occluders": [
+   "brasero izquierdo",
+   "brasero derecho",
+   "pilar roto (primer plano)"
+  ],
+  "lights": 10,
+  "holes": 0,
+  "exclude": 1,
+  "roles": [
+   "boss"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.08
+  }
+ },
+ "bosque_claro": {
+  "zone": 1,
+  "name": "El Claro de las Raíces",
+  "image": "stages/bosque_claro/bosque_claro.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   102,
+   50
+  ],
+  "origin": [
+   690,
+   492.5
+  ],
+  "fig": 1.16,
+  "board": [
+   13,
+   12
+  ],
+  "walk": 107,
+  "free": 107,
+  "cap": 21,
+  "blocks": [],
+  "occluders": [
+   "arcos góticos (primer plano)",
+   "pilar caído (primer plano)",
+   "pilar inclinado (primer plano)",
+   "pilar roto (primer plano)"
+  ],
+  "lights": 4,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.08,
+   "fogRgb": "70,120,90"
+  }
+ },
+ "bosque_hondonada": {
+  "zone": 1,
+  "name": "La Hondonada Pútrida",
+  "image": "stages/bosque_hondonada/bosque_hondonada.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   100,
+   49
+  ],
+  "origin": [
+   901.2,
+   468.6
+  ],
+  "fig": 1.14,
+  "board": [
+   10,
+   12
+  ],
+  "walk": 76,
+  "free": 73,
+  "cap": 14,
+  "blocks": [
+   "pata izquierda del arco (1)",
+   "pata derecha del arco (1)",
+   "ruinas de la izquierda (1)"
+  ],
+  "occluders": [
+   "arco en ruinas",
+   "columna delantera (primer plano)"
+  ],
+  "lights": 6,
+  "holes": 1,
+  "exclude": 2,
+  "roles": [
+   "combat"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.14,
+   "fogRgb": "60,140,120"
+  }
+ },
+ "bosque_templo": {
+  "zone": 1,
+  "name": "El Templo Engullido",
+  "image": "stages/bosque_templo/bosque_templo.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   100,
+   49.4
+  ],
+  "origin": [
+   707.6,
+   496.6
+  ],
+  "fig": 1.14,
+  "board": [
+   14,
+   11
+  ],
+  "walk": 96,
+  "free": 94,
+  "cap": 18,
+  "blocks": [
+   "árbol de la columnata (2)"
+  ],
+  "occluders": [
+   "árbol",
+   "columna izquierda",
+   "columna delantera (primer plano)"
+  ],
+  "lights": 3,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.08,
+   "fogRgb": "70,120,90"
+  }
+ },
+ "bosque_nido": {
+  "zone": 1,
+  "name": "El Nido de la Tejedora",
+  "image": "stages/bosque_nido/bosque_nido.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   100,
+   50
+  ],
+  "origin": [
+   718.7,
+   442.4
+  ],
+  "fig": 1.14,
+  "board": [
+   13,
+   10
+  ],
+  "walk": 93,
+  "free": 89,
+  "cap": 17,
+  "blocks": [
+   "tronco caído con telarañas (2, visión libre*)",
+   "tronco caído (2, visión libre*)"
+  ],
+  "occluders": [
+   "tronco delantero (primer plano)",
+   "tocón con telarañas"
+  ],
+  "lights": 3,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.1,
+   "fogRgb": "80,120,100"
+  }
+ },
+ "bosque_corazon": {
+  "zone": 1,
+  "name": "El Corazón del Bosque",
+  "image": "stages/bosque_corazon/bosque_corazon.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   100,
+   48
+  ],
+  "origin": [
+   709.2,
+   532.1
+  ],
+  "fig": 1.14,
+  "board": [
+   16,
+   16
+  ],
+  "walk": 139,
+  "free": 139,
+  "cap": 27,
+  "blocks": [],
+  "occluders": [
+   "menhir izquierdo",
+   "menhir derecho",
+   "cristales"
+  ],
+  "lights": 6,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "elite",
+   "boss"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.08,
+   "fogRgb": "90,70,130"
+  }
+ },
+ "ceniza_plaza": {
+  "zone": 2,
+  "name": "La Plaza Calcinada",
+  "image": "stages/ceniza_plaza/ceniza_plaza.jpg",
+  "size": [
+   1344,
+   756
+  ],
+  "tile": [
+   106,
+   51.4
+  ],
+  "origin": [
+   694.6,
+   580.2
+  ],
+  "fig": 1.21,
+  "board": [
+   16,
+   16
+  ],
+  "walk": 136,
+  "free": 131,
+  "cap": 26,
+  "blocks": [
+   "muro bajo derruido (2, visión libre*)",
+   "brasero sobre pedestal (1)",
+   "columna rota (1)",
+   "cristal (1)"
+  ],
+  "occluders": [
+   "columna rota",
+   "brasero sobre pedestal",
+   "cristal"
+  ],
+  "lights": 8,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.06,
+   "fogRgb": "120,80,70"
+  }
+ },
+ "ceniza_forja": {
+  "zone": 2,
+  "name": "La Forja de los Condenados",
+  "image": "stages/ceniza_forja/ceniza_forja.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   121,
+   60.4
+  ],
+  "origin": [
+   433,
+   685.5
+  ],
+  "fig": 1.38,
+  "board": [
+   13,
+   12
+  ],
+  "walk": 99,
+  "free": 91,
+  "cap": 18,
+  "blocks": [
+   "máquina de vapor (4)",
+   "cajas y barriles (1)",
+   "yunque y banco (1)",
+   "torre de la grúa (1)",
+   "tablones y cajas (1)"
+  ],
+  "occluders": [
+   "torre de la grúa",
+   "máquina de vapor"
+  ],
+  "lights": 5,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.05,
+   "fogRgb": "120,80,70"
+  }
+ },
+ "ceniza_catedral": {
+  "zone": 2,
+  "name": "La Catedral de Ceniza",
+  "image": "stages/ceniza_catedral/ceniza_catedral.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   113,
+   55.4
+  ],
+  "origin": [
+   960,
+   548.3
+  ],
+  "fig": 1.29,
+  "board": [
+   12,
+   12
+  ],
+  "walk": 81,
+  "free": 74,
+  "cap": 14,
+  "blocks": [
+   "bancos (2, visión libre*)",
+   "sarcófago (2, visión libre*)",
+   "estatua (1)",
+   "banco del pasillo (1, visión libre*)",
+   "sarcófago delantero (1, visión libre*)"
+  ],
+  "occluders": [
+   "estatua",
+   "columna de la nave"
+  ],
+  "lights": 7,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.07,
+   "fogRgb": "90,70,120"
+  }
+ },
+ "ceniza_falla": {
+  "zone": 2,
+  "name": "La Falla Ardiente",
+  "image": "stages/ceniza_falla/ceniza_falla.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   109,
+   55.6
+  ],
+  "origin": [
+   567.5,
+   387
+  ],
+  "fig": 1.24,
+  "board": [
+   11,
+   11
+  ],
+  "walk": 87,
+  "free": 80,
+  "cap": 16,
+  "blocks": [
+   "ruinas centrales (6)",
+   "pilar roto (1)"
+  ],
+  "occluders": [
+   "columnas en ruinas",
+   "arco delantero (primer plano)"
+  ],
+  "lights": 7,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.05,
+   "fogRgb": "140,70,50"
+  }
+ },
+ "ceniza_trono": {
+  "zone": 2,
+  "name": "El Trono Calcinado",
+  "image": "stages/ceniza_trono/ceniza_trono.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   94.5,
+   46.35
+  ],
+  "origin": [
+   578.8,
+   572.4
+  ],
+  "fig": 1.08,
+  "board": [
+   12,
+   14
+  ],
+  "walk": 103,
+  "free": 94,
+  "cap": 18,
+  "blocks": [
+   "escombros (2)",
+   "columna caída (4)",
+   "brasero (1)",
+   "verja rota (2, visión libre*)"
+  ],
+  "occluders": [
+   "pilar derecho",
+   "columna rota delantera (primer plano)",
+   "pilar delantero (primer plano)"
+  ],
+  "lights": 7,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "elite",
+   "boss"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": true,
+   "fog": 0.05,
+   "fogRgb": "120,80,70"
+  }
+ },
+ "abismo_umbral": {
+  "zone": 3,
+  "name": "El Umbral del Abismo",
+  "image": "stages/abismo_umbral/abismo_umbral.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   102,
+   50
+  ],
+  "origin": [
+   590.3,
+   625.9
+  ],
+  "fig": 1.16,
+  "board": [
+   14,
+   14
+  ],
+  "walk": 132,
+  "free": 124,
+  "cap": 24,
+  "blocks": [
+   "muro derruido (3)",
+   "pilares rotos (3)",
+   "pedestal (1)",
+   "cráter (1)"
+  ],
+  "occluders": [
+   "pedestal",
+   "pilares rotos"
+  ],
+  "lights": 4,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.06,
+   "fogRgb": "70,90,160"
+  }
+ },
+ "abismo_entranas": {
+  "zone": 3,
+  "name": "Las Entrañas del Vacío",
+  "image": "stages/abismo_entranas/abismo_entranas.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   115,
+   58.6
+  ],
+  "origin": [
+   789.9,
+   585.7
+  ],
+  "fig": 1.31,
+  "board": [
+   16,
+   16
+  ],
+  "walk": 145,
+  "free": 138,
+  "cap": 27,
+  "blocks": [
+   "excrecencia del vacío (4)",
+   "fragmentos flotantes (1)",
+   "brote de sombra (2)"
+  ],
+  "occluders": [
+   "excrecencia del vacío",
+   "fragmentos flotantes"
+  ],
+  "lights": 4,
+  "holes": 1,
+  "exclude": 0,
+  "roles": [
+   "combat"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.05,
+   "fogRgb": "110,70,160"
+  }
+ },
+ "abismo_santuario": {
+  "zone": 3,
+  "name": "El Santuario de la Distorsión",
+  "image": "stages/abismo_santuario/abismo_santuario.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   97.5,
+   48.75
+  ],
+  "origin": [
+   858.5,
+   513
+  ],
+  "fig": 1.11,
+  "board": [
+   16,
+   16
+  ],
+  "walk": 132,
+  "free": 127,
+  "cap": 25,
+  "blocks": [
+   "obelisco (2)",
+   "obelisco caído (1)",
+   "cristales (2, visión libre*)"
+  ],
+  "occluders": [
+   "obelisco",
+   "obelisco caído"
+  ],
+  "lights": 4,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.05,
+   "fogRgb": "90,70,170"
+  }
+ },
+ "abismo_prision": {
+  "zone": 3,
+  "name": "La Prisión de los Olvidados",
+  "image": "stages/abismo_prision/abismo_prision.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   127,
+   62.8
+  ],
+  "origin": [
+   602.5,
+   623.5
+  ],
+  "fig": 1.45,
+  "board": [
+   12,
+   12
+  ],
+  "walk": 91,
+  "free": 85,
+  "cap": 17,
+  "blocks": [
+   "pilar rúnico (2)",
+   "pilar rúnico del fondo (3)",
+   "ancla encadenada (1, visión libre*)"
+  ],
+  "occluders": [
+   "pilar rúnico",
+   "pilar rúnico del fondo"
+  ],
+  "lights": 4,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "combat",
+   "elite"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.05,
+   "fogRgb": "120,60,110"
+  }
+ },
+ "abismo_corazon": {
+  "zone": 3,
+  "name": "El Corazón del Abismo",
+  "image": "stages/abismo_corazon/abismo_corazon.jpg",
+  "size": [
+   1376,
+   768
+  ],
+  "tile": [
+   87,
+   37.8
+  ],
+  "origin": [
+   687.5,
+   536.9
+  ],
+  "fig": 1.12,
+  "board": [
+   22,
+   22
+  ],
+  "walk": 279,
+  "free": 279,
+  "cap": 55,
+  "blocks": [],
+  "occluders": [
+   "cristales delanteros (primer plano)"
+  ],
+  "lights": 5,
+  "holes": 0,
+  "exclude": 0,
+  "roles": [
+   "elite",
+   "boss"
+  ],
+  "heroes": 6,
+  "fog": {
+   "motes": false,
+   "fog": 0.05,
+   "fogRgb": "110,70,170"
+  }
+ }
+}
