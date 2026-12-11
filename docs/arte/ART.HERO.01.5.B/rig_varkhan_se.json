@@ -1,0 +1,471 @@
+{
+ "_doc": "ART.HERO.01.5.B · Esqueleto 2D de Varkhan (vista SE). Coordenadas en píxeles del original 2048×2048 (originales/varkhan_estatico_se_2k.jpg). Cada pieza: polígono que toma píxeles del original (prioridad por orden de 'pieces'; lo que no pertenece a ninguna pieza es 'upper'), pivote (articulación con su padre) y 'extend': polígonos de zonas ocultas que se reconstruyen por difusión desde los píxeles de la pieza (quedan tapados en reposo). Las zonas 'extend' se reconstruyen por reflejo (espejo de los píxeles vecinos de la propia pieza a lo largo de la columna), que conserva textura y sombreado; la difusión queda sólo para lo que el reflejo no alcanza.",
+ "source": "originales/varkhan_estatico_se_2k.jpg",
+ "pieces": {
+  "front_foot": {
+   "parent": "front_shin",
+   "pivot": [
+    720,
+    1785
+   ],
+   "poly": [
+    [
+     540,
+     1772
+    ],
+    [
+     905,
+     1772
+    ],
+    [
+     905,
+     1990
+    ],
+    [
+     540,
+     1990
+    ]
+   ],
+   "extend": [
+    [
+     [
+      585,
+      1740
+     ],
+     [
+      880,
+      1740
+     ],
+     [
+      880,
+      1790
+     ],
+     [
+      585,
+      1790
+     ]
+    ]
+   ]
+  },
+  "front_shin": {
+   "parent": "front_thigh",
+   "pivot": [
+    770,
+    1455
+   ],
+   "poly": [
+    [
+     585,
+     1452
+    ],
+    [
+     915,
+     1452
+    ],
+    [
+     905,
+     1560
+    ],
+    [
+     885,
+     1640
+    ],
+    [
+     875,
+     1772
+    ],
+    [
+     560,
+     1772
+    ],
+    [
+     565,
+     1600
+    ]
+   ],
+   "extend": []
+  },
+  "front_thigh": {
+   "parent": "pelvis",
+   "pivot": [
+    805,
+    1170
+   ],
+   "poly": [
+    [
+     618,
+     1352
+    ],
+    [
+     700,
+     1342
+    ],
+    [
+     830,
+     1326
+    ],
+    [
+     852,
+     1288
+    ],
+    [
+     866,
+     1246
+    ],
+    [
+     916,
+     1238
+    ],
+    [
+     928,
+     1330
+    ],
+    [
+     915,
+     1452
+    ],
+    [
+     585,
+     1452
+    ],
+    [
+     600,
+     1400
+    ]
+   ],
+   "extend": [
+    [
+     [
+      770,
+      1130
+     ],
+     [
+      935,
+      1130
+     ],
+     [
+      935,
+      1260
+     ],
+     [
+      780,
+      1300
+     ]
+    ],
+    [
+     [
+      620,
+      1440
+     ],
+     [
+      905,
+      1440
+     ],
+     [
+      900,
+      1505
+     ],
+     [
+      625,
+      1505
+     ]
+    ]
+   ]
+  },
+  "back_foot": {
+   "parent": "back_shin",
+   "pivot": [
+    1272,
+    1562
+   ],
+   "poly": [
+    [
+     1118,
+     1558
+    ],
+    [
+     1490,
+     1558
+    ],
+    [
+     1490,
+     1720
+    ],
+    [
+     1118,
+     1720
+    ]
+   ],
+   "extend": [
+    [
+     [
+      1180,
+      1530
+     ],
+     [
+      1380,
+      1530
+     ],
+     [
+      1380,
+      1575
+     ],
+     [
+      1180,
+      1575
+     ]
+    ]
+   ]
+  },
+  "back_shin": {
+   "parent": "back_thigh",
+   "pivot": [
+    1262,
+    1312
+   ],
+   "poly": [
+    [
+     1160,
+     1306
+    ],
+    [
+     1355,
+     1306
+    ],
+    [
+     1395,
+     1400
+    ],
+    [
+     1395,
+     1558
+    ],
+    [
+     1120,
+     1558
+    ],
+    [
+     1120,
+     1445
+    ],
+    [
+     1106,
+     1440
+    ],
+    [
+     1150,
+     1400
+    ]
+   ],
+   "extend": []
+  },
+  "back_thigh": {
+   "parent": "pelvis",
+   "pivot": [
+    1238,
+    1140
+   ],
+   "poly": [
+    [
+     1196,
+     1132
+    ],
+    [
+     1345,
+     1132
+    ],
+    [
+     1385,
+     1200
+    ],
+    [
+     1392,
+     1306
+    ],
+    [
+     1196,
+     1306
+    ],
+    [
+     1188,
+     1220
+    ]
+   ],
+   "extend": [
+    [
+     [
+      1200,
+      1060
+     ],
+     [
+      1345,
+      1060
+     ],
+     [
+      1345,
+      1140
+     ],
+     [
+      1200,
+      1140
+     ]
+    ],
+    [
+     [
+      1185,
+      1295
+     ],
+     [
+      1370,
+      1295
+     ],
+     [
+      1370,
+      1345
+     ],
+     [
+      1185,
+      1345
+     ]
+    ]
+   ]
+  },
+  "skirt": {
+   "parent": "pelvis",
+   "pivot": [
+    1045,
+    1222
+   ],
+   "poly": [
+    [
+     905,
+     1214
+    ],
+    [
+     1196,
+     1214
+    ],
+    [
+     1196,
+     1306
+    ],
+    [
+     1160,
+     1306
+    ],
+    [
+     1150,
+     1400
+    ],
+    [
+     1104,
+     1440
+    ],
+    [
+     1104,
+     1500
+    ],
+    [
+     915,
+     1500
+    ],
+    [
+     904,
+     1400
+    ]
+   ],
+   "extend": [
+    [
+     [
+      860,
+      1214
+     ],
+     [
+      910,
+      1214
+     ],
+     [
+      910,
+      1420
+     ],
+     [
+      870,
+      1420
+     ]
+    ]
+   ]
+  }
+ },
+ "hierarchy": "pelvis → underlay · upper (torso, cabeza, brazos, manos y hacha: sólido, conserva el agarre) · skirt · front_thigh → front_shin → front_foot · back_thigh → back_shin → back_foot",
+ "layers": [
+  "underlay",
+  "back_thigh",
+  "back_foot",
+  "back_shin",
+  "skirt",
+  "front_thigh",
+  "front_foot",
+  "front_shin",
+  "upper"
+ ],
+ "pelvis": [
+  1060,
+  1180
+ ],
+ "facing": [
+  0.894,
+  0.447
+ ],
+ "lateral_right": [
+  -0.894,
+  0.447
+ ],
+ "underlay": {
+  "_doc": "relleno de sombra entre las piernas, unido a la pelvis: sólo existe bajo otras piezas en reposo y evita que se vea el fondo cuando un muslo se separa del faldón",
+  "color": [
+   30,
+   23,
+   25
+  ],
+  "poly": [
+   [
+    870,
+    1150
+   ],
+   [
+    1240,
+    1150
+   ],
+   [
+    1240,
+    1345
+   ],
+   [
+    870,
+    1345
+   ]
+  ]
+ },
+ "leftovers": {
+  "_doc": "píxeles de figura que no cubre ningún polígono por debajo de esta línea (o en la caja de la cadera trasera) se asignan a la pieza de pierna o faldón más cercana (sólo a la derecha de min_x: a la izquierda está la contera del mango, que es del hacha)",
+  "below_y": 1356,
+  "boxes": [
+   [
+    1340,
+    1180,
+    1420,
+    1340
+   ]
+  ],
+  "candidates": [
+   "front_thigh",
+   "front_shin",
+   "front_foot",
+   "back_thigh",
+   "back_shin",
+   "back_foot",
+   "skirt"
+  ],
+  "min_x": 585
+ }
+}

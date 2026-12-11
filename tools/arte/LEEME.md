@@ -98,3 +98,11 @@ Cazador Silvano: la transformación es la última fila de la fase 1. Madre Raíz
 - `comparar-varkhan-art-hero-01-2b.cjs <url> <carpeta> [antes]`: cambia en caliente archivo, `tilePx` y filtro de las
   vistas y captura en el juego real las cuatro orientaciones y el reposo. Variables `DPR`, `RES`, `SOLO`, `EXTRA`.
 - Los guiones de validación convierten casilla → pantalla con `canvasK()` (el lienzo ya no tiene el tamaño del escenario).
+
+## ART.HERO.01.5.B — Prueba de animación esquelética 2D (no integrada en el juego)
+
+- `esqueleto-varkhan-art-hero-01-5b.py`: recorta el estático SE 2048 según `docs/arte/ART.HERO.01.5.B/rig_varkhan_se.json`
+  (piezas, pivotes, capas, zonas ocultas reconstruidas por reflejo), anima un ciclo de caminar con IK de dos huesos y
+  exporta la tira 384 × 384 (estándar 01.2.B) y su PXO. En reposo reproduce el original sin diferencias.
+- `comparar-caminar-art-hero-01-5b.py`: normaliza la lámina de Flow con el mismo estándar y genera GIF lado a lado,
+  fotogramas y métricas de estabilidad.

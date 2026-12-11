@@ -1,0 +1,143 @@
+{
+ "cicloMs": 880,
+ "esqueleto": {
+  "fotogramas": [
+   {
+    "apoyo": [
+     190.5,
+     339
+    ],
+    "alto": 337,
+    "ancho": 280,
+    "techo": 31
+   },
+   {
+    "apoyo": [
+     190.0,
+     331
+    ],
+    "alto": 332,
+    "ancho": 281,
+    "techo": 31
+   },
+   {
+    "apoyo": [
+     191.5,
+     330
+    ],
+    "alto": 331,
+    "ancho": 282,
+    "techo": 30
+   },
+   {
+    "apoyo": [
+     192.5,
+     334
+    ],
+    "alto": 328,
+    "ancho": 281,
+    "techo": 31
+   },
+   {
+    "apoyo": [
+     190.0,
+     334
+    ],
+    "alto": 325,
+    "ancho": 280,
+    "techo": 31
+   },
+   {
+    "apoyo": [
+     190.0,
+     330
+    ],
+    "alto": 319,
+    "ancho": 280,
+    "techo": 30
+   },
+   {
+    "apoyo": [
+     191.5,
+     330
+    ],
+    "alto": 322,
+    "ancho": 280,
+    "techo": 28
+   },
+   {
+    "apoyo": [
+     192.5,
+     334
+    ],
+    "alto": 330,
+    "ancho": 280,
+    "techo": 30
+   }
+  ],
+  "variacionAlto": 18,
+  "variacionApoyoX": 2.5,
+  "variacionTecho": 3
+ },
+ "flow": {
+  "fotogramas": [
+   {
+    "apoyo": [
+     192.0,
+     336
+    ],
+    "alto": 330,
+    "ancho": 297,
+    "techo": 11
+   },
+   {
+    "apoyo": [
+     172.0,
+     341
+    ],
+    "alto": 334,
+    "ancho": 298,
+    "techo": 16
+   },
+   {
+    "apoyo": [
+     172.0,
+     336
+    ],
+    "alto": 344,
+    "ancho": 298,
+    "techo": 7
+   },
+   {
+    "apoyo": [
+     191.5,
+     334
+    ],
+    "alto": 332,
+    "ancho": 299,
+    "techo": 8
+   },
+   {
+    "apoyo": [
+     170.5,
+     344
+    ],
+    "alto": 335,
+    "ancho": 298,
+    "techo": 16
+   },
+   {
+    "apoyo": [
+     168.5,
+     349
+    ],
+    "alto": 342,
+    "ancho": 298,
+    "techo": 8
+   }
+  ],
+  "variacionAlto": 14,
+  "variacionApoyoX": 23.5,
+  "variacionTecho": 9
+ }
+}
