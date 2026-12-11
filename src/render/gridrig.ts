@@ -40,7 +40,20 @@ export interface ViewStrip {
   cols: number;
   /** ms por dibujo en el bucle de reposo (sin efecto con un único dibujo) */
   ms: number;
+  /**
+   * Ancho de casilla para el que se dibujó esta tira, si difiere del común de las vistas (p. ej. un original entregado
+   * a otra escala que se usa sin reducir). Mantiene el mismo tamaño visual en el tablero.
+   */
+  tilePx?: number;
 }
+
+/**
+ * ART.HERO.01.2.B · Cómo se lleva una vista de su resolución a la pantalla.
+ * - `high`: se compone a la resolución real del lienzo con remuestreo de alta calidad (una única reducción, cacheada
+ *   por tamaño) y se pega píxel a píxel. Estándar de héroes y enemigos con arte de alto detalle.
+ * - `bilinear` y `nearest`: dibujo directo con suavizado simple o sin él (sólo para comparar).
+ */
+export type ViewFilter = 'high' | 'bilinear' | 'nearest';
 
 /**
  * Vistas por orientación (estándar del remake de héroes, ART.HERO.01.2.A). Cada diagonal tiene su propio dibujo:
@@ -54,6 +67,14 @@ export interface DirectionalViews {
   tilePx: number;
   /** pies (centro de la casilla) dentro del fotograma, en fracción de su ancho y su alto */
   foot: [number, number];
+  /** remuestreo hasta la pantalla (por defecto `high`) */
+  filter?: ViewFilter;
+  /**
+   * Contorno del color del jugador. `outer`: sólo por fuera de la silueta, con los huecos interiores rellenos (no
+   * cruza el cuerpo). Sin valor, sin contorno. El contorno de las láminas antiguas (silueta desplazada) no se usa aquí:
+   * asomaba por los huecos entre el mango del hacha y las piernas como líneas que atravesaban al personaje.
+   */
+  outline?: 'outer';
 }
 
 export interface GridRig {
@@ -119,10 +140,14 @@ export const IDLE_FRAME_MS = 300;
 export const VARKHAN_IDLE_MS = 500;
 
 /**
- * Fotograma lógico de las vistas de héroe del remake (192 × 192). El cuerpo mide 168 px de la cabeza a la suela,
- * la misma altura que el bárbaro anterior, así que conserva `tilePx` y se ve al mismo tamaño junto a los demás.
+ * Fotograma de las vistas de héroe del remake (ART.HERO.01.2.B: 384 × 384, cuerpo de 336 px de la cabeza a la suela).
+ * Es el doble del tamaño de diseño (192, cuerpo 168, el del bárbaro anterior): el dibujo se ve al mismo tamaño en el
+ * tablero (`tilePx` proporcional) y conserva al menos 2,5 veces el detalle que la pantalla puede mostrar al tamaño
+ * máximo del lienzo; el filtro `high` lo reduce una sola vez hasta los píxeles reales.
  */
-export const HERO_VIEW_FRAME = 192;
+export const HERO_VIEW_FRAME = 384;
+/** Tamaño de diseño del fotograma: el que tendría la vista a la escala de los demás héroes. */
+const HERO_DESIGN_FRAME = 192;
 
 /** Las 8 direcciones del tablero (`sheetDir`: S, SE, E, NE, N, NO, O, SO) agrupadas en las 4 diagonales dibujadas. */
 const VIEW_OF_DIR: readonly ViewFacing[] = ['se', 'se', 'ne', 'ne', 'nw', 'nw', 'sw', 'sw'];
@@ -178,7 +203,7 @@ export const GRID_RIGS: Record<string, GridRig> = {
     // ART.HERO.01.2.A · Varkhan, el Quebrantado: una vista por diagonal, sin espejo. Sureste con su reposo de 4
     // dibujos; las otras tres, estáticas hasta que lleguen sus animaciones (sustituir la tira y subir `cols`).
     views: {
-      tilePx: ART_TILE / HERO_SCALE, foot: [0.5, 0.875],
+      tilePx: (ART_TILE / HERO_SCALE) * (HERO_VIEW_FRAME / HERO_DESIGN_FRAME), foot: [0.5, 0.875], filter: 'high',
       views: {
         se: { file: 'iso/units/varkhan/varkhan_se.png', cols: 4, ms: VARKHAN_IDLE_MS },
         sw: { file: 'iso/units/varkhan/varkhan_sw.png', cols: 1, ms: VARKHAN_IDLE_MS },

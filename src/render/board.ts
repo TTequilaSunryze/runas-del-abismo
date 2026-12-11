@@ -57,6 +57,7 @@ function statusIcon(k: string): HTMLImageElement | null {
 }
 import { ANIM_FRAMES, animFor, type Anim } from './models';
 import { FxLayer, fxCells, recipeFor } from './fx';
+import { MAX_CANVAS_PIXELS, MAX_DPR, baseTransform, canvasK, setCanvasK, stageTransform } from './resolution';
 import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, SHADOW_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, viewFacing, viewLoop, type DirectionalViews, type GridRig, type ViewStrip } from './gridrig';
 
 const TILE = 56;
@@ -311,6 +312,68 @@ function rigHead(rig: GridRig, img: HTMLImageElement): number {
   const head = Math.max(0, rig.foot[1] * h - top);
   rigHeads.set(rig.file, head);
   return head;
+}
+
+/** Un dibujo de una vista ya reducido a su tamaño exacto en el lienzo (y su máscara opaca para el contorno). */
+interface ViewFrameCache { canvas: HTMLCanvasElement; rings: Map<string, HTMLCanvasElement> }
+const viewFrames = new Map<string, ViewFrameCache>();
+/** Entradas máximas de la caché (tamaños × dibujos × vistas visibles); al pasar, se vacía la más antigua. */
+const VIEW_CACHE_MAX = 160;
+/**
+ * ART.HERO.01.2.B · Dibujo `col` de una tira reducido a `dw × dh` píxeles del lienzo con remuestreo de alta calidad. Se
+ * calcula una vez por tamaño (cambia al redimensionar la ventana o con la respiración de las vistas estáticas).
+ */
+function viewCache(img: HTMLImageElement, cols: number, col: number, dw: number, dh: number): ViewFrameCache {
+  const key = `${img.src}|${cols}|${col}|${dw}x${dh}`;
+  const hit = viewFrames.get(key);
+  if (hit) { viewFrames.delete(key); viewFrames.set(key, hit); return hit; }
+  const { w, h } = frameSize(img, cols, 1);
+  const cv = document.createElement('canvas'); cv.width = dw; cv.height = dh;
+  const g = cv.getContext('2d')!;
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, col * w, 0, w, h, 0, 0, dw, dh);
+  const entry = { canvas: cv, rings: new Map<string, HTMLCanvasElement>() };
+  viewFrames.set(key, entry);
+  if (viewFrames.size > VIEW_CACHE_MAX) viewFrames.delete(viewFrames.keys().next().value!);
+  return entry;
+}
+/**
+ * Contorno exterior de 1 px del color dado, del tamaño del dibujo + 2. Se rellenan antes los huecos interiores de la
+ * silueta (entre el hacha y las piernas, entre las placas del brazo): el contorno rodea la figura y nunca la cruza.
+ */
+function viewRing(frame: ViewFrameCache, color: string): HTMLCanvasElement {
+  const hit = frame.rings.get(color);
+  if (hit) return hit;
+  const W = frame.canvas.width + 2, H = frame.canvas.height + 2;
+  const src = frame.canvas.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, W - 2, H - 2).data;
+  const solid = new Uint8Array(W * H);
+  for (let y = 0; y < H - 2; y++) for (let x = 0; x < W - 2; x++) if (src[(y * (W - 2) + x) * 4 + 3]! >= 96) solid[(y + 1) * W + x + 1] = 1;
+  // fuera = lo transparente alcanzable desde el borde; lo demás (figura y sus huecos) es la silueta rellena
+  const out = new Uint8Array(W * H), stack: number[] = [];
+  for (let x = 0; x < W; x++) stack.push(x, (H - 1) * W + x);
+  for (let y = 0; y < H; y++) stack.push(y * W, y * W + W - 1);
+  while (stack.length) {
+    const i = stack.pop()!;
+    if (out[i] || solid[i]) continue;
+    out[i] = 1;
+    const x = i % W;
+    if (x > 0) stack.push(i - 1);
+    if (x < W - 1) stack.push(i + 1);
+    if (i >= W) stack.push(i - W);
+    if (i < W * (H - 1)) stack.push(i + W);
+  }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d')!, img = g.createImageData(W, H), d = img.data;
+  const [r, gr, b] = [1, 3, 5].map((k) => parseInt(color.slice(k, k + 2), 16));
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x;
+    if (!out[i]) continue;
+    if (!out[i - 1] || !out[i + 1] || !out[i - W] || !out[i + W]) { d[i * 4] = r!; d[i * 4 + 1] = gr!; d[i * 4 + 2] = b!; d[i * 4 + 3] = 255; }
+  }
+  g.putImageData(img, 0, 0);
+  frame.rings.set(color, cv);
+  return cv;
 }
 
 /** ART.HERO.01.2.A · Alto sobre los pies de una vista por orientación (su primer dibujo): pone la barra de vida. */
@@ -592,15 +655,15 @@ export class Board {
    * Conserva la transformación de quien llama.
    */
   private gridFrame(c: CombatState, img: HTMLImageElement, cols: number, rows: number, row: number, col: number, x: number, y: number,
-    o: { tilePx: number; foot: readonly [number, number]; flip?: boolean; alpha?: number; dx?: number; lift?: number; rim?: string; tint?: string; flash?: boolean; gray?: boolean; scale?: number; glow?: number; shade?: { color: string; k: number }; breath?: number; layers?: readonly HTMLImageElement[] }): void {
+    o: { tilePx: number; foot: readonly [number, number]; flip?: boolean; alpha?: number; dx?: number; lift?: number; rim?: string; tint?: string; flash?: boolean; gray?: boolean; scale?: number; glow?: number; shade?: { color: string; k: number }; breath?: number; layers?: readonly HTMLImageElement[]; smooth?: boolean }): void {
     const { w, h } = frameSize(img, cols, rows);
     const a = this.rigAnchor(c, x, y), k = (a.tile / o.tilePx) * (o.scale ?? 1), g = this.g;
     // respiración: estira el dibujo en vertical desde los pies (los pies no se mueven del suelo)
     const kb = k * (o.breath ?? 1);
     const sx = col * w, sy = row * h, dx = -o.foot[0] * w * k, dy = -o.foot[1] * h * kb, dw = w * k, dh = h * kb, alpha = o.alpha ?? 1;
     g.save();
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.imageSmoothingEnabled = false;
+    baseTransform(g);
+    g.imageSmoothingEnabled = !!o.smooth;
     g.translate(Math.round(a.px + (o.dx ?? 0)), Math.round(a.py - (o.lift ?? 0)));
     if (o.flip) g.scale(-1, 1);
     if (o.gray) g.filter = 'grayscale(1) brightness(0.7)';
@@ -776,11 +839,50 @@ export class Board {
     // las vistas de un solo dibujo respiran como los demás héroes; la que tiene reposo propio ya respira en su arte
     const breath = view.cols <= 1 && !acting && !moving ? 1 + BREATH * Math.sin((now + u.id * 397) / BREATH_MS * Math.PI * 2) : 1;
     const rim = u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
-    this.gridFrame(c, img, view.cols, 1, 0, col, px, py,
-      { tilePx: views.tilePx, foot: views.foot, dx: west ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1),
-        flash: this.flashing(u.id, now), breath });
-    if (u.metamorphosis && !u.statuses.invis) this.drawMetamorphosisFx(c, u, views.tilePx, px, py, lift, 0, 0, west, now);
-    return viewHead(views, view, img) * (ISO_W / views.tilePx) * fig();
+    const tilePx = view.tilePx ?? views.tilePx;
+    this.viewFrame(c, img, view, views, col, px, py,
+      { dx: west ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1), flash: this.flashing(u.id, now), breath });
+    if (u.metamorphosis && !u.statuses.invis) this.drawMetamorphosisFx(c, u, tilePx, px, py, lift, 0, 0, west, now);
+    return viewHead(views, view, img) * (ISO_W / tilePx) * fig();
+  }
+
+  /**
+   * ART.HERO.01.2.B · Un dibujo de una vista por orientación con los pies en la casilla (x, y).
+   *
+   * Con el filtro `high` (estándar) el dibujo se lleva de su resolución a la del lienzo en UNA sola reducción de alta
+   * calidad (remuestreo del navegador con `imageSmoothingQuality = 'high'`, alfa premultiplicado), cacheada por tamaño
+   * exacto en píxeles del lienzo, y se pega 1:1 en coordenadas enteras del lienzo: ni vecino más próximo a escala
+   * fraccionaria (dientes, líneas que aparecen y desaparecen) ni un segundo reescalado. El contorno del jugador va sólo
+   * por fuera de la silueta. `bilinear` y `nearest` dibujan directamente (comparativas).
+   */
+  private viewFrame(c: CombatState, img: HTMLImageElement, strip: ViewStrip, views: DirectionalViews, col: number, x: number, y: number,
+    o: { dx?: number; lift?: number; rim?: string; alpha?: number; flash?: boolean; gray?: boolean; breath?: number }): void {
+    const filter = views.filter ?? 'high', tilePx = strip.tilePx ?? views.tilePx;
+    const outline = views.outline === 'outer' ? o.rim : undefined;
+    if (filter !== 'high') {
+      const g = this.g;
+      g.save();
+      this.gridFrame(c, img, strip.cols, 1, 0, col, x, y, { tilePx, foot: views.foot, dx: o.dx, lift: o.lift, alpha: o.alpha, flash: o.flash, gray: o.gray, breath: o.breath,
+        rim: outline, smooth: filter === 'bilinear' });
+      g.restore();
+      return;
+    }
+    const K = canvasK(), a = this.rigAnchor(c, x, y), k = (a.tile / tilePx) * K;
+    const { w, h } = frameSize(img, strip.cols, 1);
+    const dw = Math.max(1, Math.round(w * k)), dh = Math.max(1, Math.round(h * k * (o.breath ?? 1)));
+    const frame = viewCache(img, strip.cols, col, dw, dh);
+    // pies en coordenadas del lienzo, redondeadas al píxel: el dibujo se pega 1:1, sin otra interpolación
+    const left = Math.round((a.px + (o.dx ?? 0)) * K - views.foot[0] * dw), top = Math.round((a.py - (o.lift ?? 0)) * K - views.foot[1] * dh);
+    const g = this.g, alpha = o.alpha ?? 1;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = false;
+    if (o.gray) g.filter = 'grayscale(1) brightness(0.7)';
+    if (outline) { g.globalAlpha = alpha * 0.55; g.drawImage(viewRing(frame, outline), left - 1, top - 1); }
+    g.globalAlpha = alpha;
+    g.drawImage(frame.canvas, left, top);
+    if (o.flash) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = alpha * 0.55; g.drawImage(frame.canvas, left, top); }
+    g.restore();
   }
 
   /**
@@ -833,7 +935,7 @@ export class Board {
     const a = this.rigAnchor(c, s.x, s.y), lift = a.tile * 0.34, k = Math.min(1, (u.seed ?? 0) / 10), g = this.g;
     const cy = a.py - lift, r = a.tile * 0.42;
     g.save();
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    baseTransform(g);
     const gl = g.createRadialGradient(a.px, cy, 2, a.px, cy, r);
     gl.addColorStop(0, `rgba(${Math.round(170 + 85 * k)},${Math.round(110 - 40 * k)},${Math.round(255 - 205 * k)},${(0.22 + 0.3 * k).toFixed(2)})`);
     gl.addColorStop(1, 'rgba(0,0,0,0)');
@@ -842,7 +944,7 @@ export class Board {
     this.gridFrame(c, img, SEED_RIG.cols, SEED_RIG.rows, SEED_RIG.idleRow, Math.floor((now + u.id * 211) / FRAME_MS) % SEED_RIG.cols, s.x, s.y,
       { tilePx: ART_TILE, foot: [0.5, 0.5], lift, flash: this.flashing(u.id, now) });
     if (u.seed) {
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      g.save(); baseTransform(g);
       g.font = labelFont(12); g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000';
       g.strokeText(`+${u.seed}`, a.px, cy + r * 0.9); g.fillStyle = '#fff'; g.fillText(`+${u.seed}`, a.px, cy + r * 0.9);
       g.restore();
@@ -859,7 +961,7 @@ export class Board {
     const x0 = pa.px, y0 = pa.py - lift, dx = pb.px - x0, dy = pb.py - lift - y0, len = Math.hypot(dx, dy);
     const band = h * 0.7, bh = band * (pa.tile / ART_TILE) * 0.45, col = Math.floor(now / SEED_BLAST_MS) % SEED_RIG.cols, g = this.g;
     g.save();
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    baseTransform(g);
     g.imageSmoothingEnabled = false;
     g.translate(x0, y0); g.rotate(Math.atan2(dy, dx));
     g.globalCompositeOperation = 'lighter';
@@ -911,7 +1013,7 @@ export class Board {
   private ground(): void {
     const [sx, sy] = this.shake;
     const o = isoPoint(0, 0), u = isoPoint(1, 0), v = isoPoint(0, 1);
-    this.g.setTransform((u.x - o.x) / TILE, (u.y - o.y) / TILE, (v.x - o.x) / TILE, (v.y - o.y) / TILE, o.x + sx, o.y + sy);
+    stageTransform(this.g, (u.x - o.x) / TILE, (u.y - o.y) / TILE, (v.x - o.x) / TILE, (v.y - o.y) / TILE, o.x + sx, o.y + sy);
   }
   /**
    * ART.MAP.POC.01: opacidad de una capa del escenario. Si tapa a la unidad que juega, a la señalada o a la que está bajo
@@ -959,14 +1061,31 @@ export class Board {
   private upright(x: number, y: number, scale = 1): void {
     const [sx, sy] = this.shake;
     const p = isoPoint(x + 0.5, y + 0.5), fx = (x + 0.5) * TILE, fy = (y + 1) * TILE, k = ISO_UP * scale;
-    this.g.setTransform(k, 0, 0, k, p.x - fx * k + sx, p.y + ISO_FOOT - fy * k + sy);
+    stageTransform(this.g, k, 0, 0, k, p.x - fx * k + sx, p.y + ISO_FOOT - fy * k + sy);
   }
   /** Sin transformación (luces, avisos y ventanas que ocupan todo el lienzo). */
-  private screen(): void { this.g.setTransform(1, 0, 0, 1, 0, 0); }
+  private screen(): void { baseTransform(this.g); }
+
+  /** Ancho CSS del lienzo (lo actualiza un ResizeObserver: leerlo en cada fotograma forzaría el cálculo del diseño). */
+  private cssWidth = 0;
+  /**
+   * ART.HERO.01.2.B · Resolución interna: píxeles del lienzo por píxel del escenario. Iguala el tamaño CSS del lienzo
+   * por devicePixelRatio (hasta MAX_DPR) para que el navegador no lo reescale, sin pasar de MAX_CANVAS_PIXELS.
+   * Mientras no se conoce el tamaño CSS, 1 (el comportamiento anterior).
+   */
+  private renderK(size: { w: number; h: number }): number {
+    if (!this.cssWidth) return 1;
+    const want = (this.cssWidth * Math.min(MAX_DPR, Math.max(1, window.devicePixelRatio || 1))) / size.w;
+    const cap = Math.sqrt(MAX_CANVAS_PIXELS / (size.w * size.h));
+    return Math.max(0.25, Math.min(want, cap));
+  }
 
   constructor(private canvas: HTMLCanvasElement, private session: Session) {
     this.g = canvas.getContext('2d')!;
     const options = { signal: this.listeners.signal };
+    const sizeWatch = new ResizeObserver(([entry]) => { this.cssWidth = entry?.contentRect.width ?? 0; });
+    sizeWatch.observe(canvas);
+    this.listeners.signal.addEventListener('abort', () => sizeWatch.disconnect());
     canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.setHover(this.cell(e)); }, options);
     canvas.addEventListener('mouseleave', () => { if (!this.touch) this.setHover(null); }, options);
     canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); this.select(null); }, options);
@@ -1022,7 +1141,7 @@ export class Board {
     if (!c) return null;
     const r = this.canvas.getBoundingClientRect();
     if (!this.useStage(c)) return null;
-    const q = isoCell(((e.clientX - r.left) / r.width) * this.canvas.width, ((e.clientY - r.top) / r.height) * this.canvas.height);
+    const size = isoSize(), q = isoCell(((e.clientX - r.left) / r.width) * size.w, ((e.clientY - r.top) / r.height) * size.h);
     const p = { x: Math.floor(q.x), y: Math.floor(q.y) };
     return p.x >= 0 && p.y >= 0 && p.x < c.w && p.y < c.h ? p : null;
   }
@@ -1463,7 +1582,7 @@ export class Board {
     const cv = gc ? viewsOf(u, gc) : undefined, cView = cv?.views[viewFacing(this.facing.get(u.id) ?? 0)], cImg = cView ? rigImage(cView.file) : null;
     if (cv && cView && cImg) {
       // ART.HERO.01.2.A: sin caída dibujada aún, el cuerpo queda en su vista, apagado y en gris (puede levantarse)
-      this.gridFrame(c, cImg, cView.cols, 1, 0, 0, u.pos.x, u.pos.y, { tilePx: cv.tilePx, foot: cv.foot, alpha: 0.6, gray: true });
+      this.viewFrame(c, cImg, cView, cv, 0, u.pos.x, u.pos.y, { alpha: 0.6, gray: true });
     } else if (gc && strip && deathImage) {
       const flip = (this.facing.get(u.id) ?? 0) >= 4;
       this.gridFrame(c, deathImage, strip.cols, strip.rows, 0, strip.cols - 1, u.pos.x, u.pos.y,
@@ -1584,12 +1703,16 @@ export class Board {
     const stage = this.useStage(c);
     if (!stage) return;
     const size = isoSize();
-    if (this.canvas.width !== size.w || this.canvas.height !== size.h) {
-      this.canvas.width = size.w;
-      this.canvas.height = size.h;
+    // ART.HERO.01.2.B: el lienzo a la resolución de la pantalla (tamaño CSS × devicePixelRatio, acotado); se dibuja en
+    // coordenadas del escenario con la transformación base `canvasK()`
+    const bw = Math.max(1, Math.round(size.w * this.renderK(size))), bh = Math.max(1, Math.round(size.h * (bw / size.w)));
+    if (this.canvas.width !== bw || this.canvas.height !== bh) {
+      this.canvas.width = bw;
+      this.canvas.height = bh;
       this.shown.clear();
     }
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    setCanvasK(bw / size.w);
+    baseTransform(g);
     g.clearRect(0, 0, size.w, size.h);
     const now = performance.now();
     this.syncVisualEpoch();
@@ -2220,8 +2343,7 @@ export class Board {
         const stays = !!unit && !unit.used;
         if (view) {
           const k = Math.min(1, elapsed / strip.ends.at(-1)!);
-          this.gridFrame(c, img, view.strip.cols, 1, 0, 0, d.x, d.y, {
-            tilePx: view.views.tilePx, foot: view.views.foot,
+          this.viewFrame(c, img, view.strip, view.views, 0, d.x, d.y, {
             alpha: reduced ? 0.6 : 1 - k * (stays ? 0.4 : 1), flash: !reduced && k < 0.2, gray: reduced || k > 0.35,
           });
           continue;
@@ -2878,7 +3000,7 @@ export class Board {
     const w = Math.max(...lines.map((l) => g.measureText(l).width)) + 14, hh = lines.length * 18 + 8;
     // la ventana va junto al rombo, en coordenadas de la imagen
     const p = isoPoint(h.x + 1, h.y);
-    const x = Math.max(4, Math.min(this.canvas.width - w - 4, p.x + 10)), y = Math.max(4, Math.min(this.canvas.height - hh - 4, p.y - 90));
+    const size = isoSize(), x = Math.max(4, Math.min(size.w - w - 4, p.x + 10)), y = Math.max(4, Math.min(size.h - hh - 4, p.y - 90));
     g.fillStyle = 'rgba(10,6,20,.93)'; g.fillRect(x, y, w, hh); g.strokeStyle = '#3b2f57'; g.lineWidth = 2; g.strokeRect(x, y, w, hh);
     L.forEach(([l, col], i) => { g.fillStyle = col; g.fillText(l, x + 7, y + 18 + i * 18); });
   }

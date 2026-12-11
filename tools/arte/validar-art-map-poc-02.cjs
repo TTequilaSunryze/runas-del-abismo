@@ -31,7 +31,8 @@ const cellPoint = (page, x, y) => page.evaluate(async ([x, y]) => {
   const { stageGeometry, stageOf } = await import('/src/game/stages.ts');
   const g = stageGeometry(stageOf('osario')), cv = document.getElementById('cv'), r = cv.getBoundingClientRect();
   const px = g.ox + (x + 0.5) * g.ux + (y + 0.5) * g.vx, py = g.oy + (x + 0.5) * g.uy + (y + 0.5) * g.vy;
-  return { x: r.left + (px / cv.width) * r.width, y: r.top + (py / cv.height) * r.height };
+  const K = (await import('/src/render/resolution.ts')).canvasK(); // ART.HERO.01.2.B: lienzo a resolución de pantalla
+  return { x: r.left + (px * K / cv.width) * r.width, y: r.top + (py * K / cv.height) * r.height };
 }, [x, y]);
 const state = (page) => page.evaluate(async () => {
   const { ui } = await import('/src/ui/ctx.ts'), { current } = await import('/src/core/combat/engine.ts');

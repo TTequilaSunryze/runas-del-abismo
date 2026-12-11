@@ -89,3 +89,12 @@ Cazador Silvano: la transformación es la última fila de la fase 1. Madre Raíz
 - `validar-art-hero-01-2a.cjs <url> <carpeta>`: validación en el navegador (orientaciones forzadas y movimiento real,
   grabación del reposo, tres resoluciones y una sala por zona, combate con victoria, daño y derrota, guardado,
   cooperativo). `ANTES=1` captura la versión anterior para comparar; `PARTES` elige partes.
+
+## ART.HERO.01.2.B — Corrección de calidad y renderizado (estándar de héroes y enemigos)
+
+- `variantes-varkhan-art-hero-01-2b.py`: desde los originales, croma a resolución nativa (erosión 1 px + despill),
+  registro y estabilización del reposo, y variantes 192/256/384/512/original con **un único Lanczos premultiplicado**.
+  Publica la variante `RUNTIME` (384) en `public/iso/units/varkhan/` con sus PXO verificados.
+- `comparar-varkhan-art-hero-01-2b.cjs <url> <carpeta> [antes]`: cambia en caliente archivo, `tilePx` y filtro de las
+  vistas y captura en el juego real las cuatro orientaciones y el reposo. Variables `DPR`, `RES`, `SOLO`, `EXTRA`.
+- Los guiones de validación convierten casilla → pantalla con `canvasK()` (el lienzo ya no tiene el tamaño del escenario).

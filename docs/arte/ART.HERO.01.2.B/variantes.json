@@ -1,0 +1,294 @@
+{
+ "phase": "ART.HERO.01.2.B",
+ "originals": {
+  "varkhan_estatico_ne.jpg": "8f08c12433a5c3d2f843b69232e0bbcf0f9c36e26f97a7c81c59649232b99964",
+  "varkhan_estatico_no.jpg": "ca12e4ad5017961e9e2b70c1b8e58fccdd5bd96a0bf4055277b583ddea0453ca",
+  "varkhan_estatico_se.jpg": "b27f2cdf3ccd7a6ac6537244b43c19f6a387c9b94ec66828125f9546f13071c1",
+  "varkhan_estatico_so.jpg": "da96204328cc18f237ed7449670b43a755a923d3b567d54ee02088b22f15e49e",
+  "varkhan_reposo_se_lamina_2x2.jpg": "efab360581bdd7ff033faba5d9d186b56c5a733cab9004a6529d67423b5e489b"
+ },
+ "method": "a resolución nativa: fondo si G − máx(R, B) > 45; motas fuera; erosión de 1 px del borde (el píxel de mezcla\n   con el verde); despill fuerte (G ≤ máx(R, B)) en la franja de 4 px junto al borde y suave (+4) en el resto.\n   Alfa duro a resolución nativa: el antialias lo pone el remuestreo.\n2. Reposo SE: cuatro celdas 512 (orden sup. izq. → sup. der. → inf. izq. → inf. der.), registro de piernas con el\n   primer fotograma y estabilización del ruido JPEG en botas (|ΔRGB| < 45 → 1.er fotograma). Escala común.\n3. Variantes: fotograma S × S con cuerpo S·168/192 y pies en (S/2, 0,875·S):\n   - 192, 256, 384, 512: Lanczos con alfa premultiplicado (sin halos), una sola pasada desde el original,\n     con caja de origen subpíxel para que el apoyo caiga exacto.\n   - «original»: sin remuestreo. Fotograma propio por vista (cuerpo nativo · 192/168) y desplazamiento entero.\n   Todas comparten el mismo tamaño visual en el tablero (el `tilePx` de cada vista es proporcional a su fotograma).",
+ "assets": {
+  "se": {
+   "body": 463.0,
+   "foot": [
+    254.5,
+    458
+   ],
+   "source": "varkhan_reposo_se_lamina_2x2.jpg",
+   "registration": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -1
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "heights": [
+    463,
+    463,
+    466,
+    460
+   ]
+  },
+  "sw": {
+   "body": 921.0,
+   "foot": [
+    536.0,
+    934
+   ],
+   "source": "varkhan_estatico_so.jpg"
+  },
+  "ne": {
+   "body": 924.0,
+   "foot": [
+    511.0,
+    943
+   ],
+   "source": "varkhan_estatico_ne.jpg"
+  },
+  "nw": {
+   "body": 916.0,
+   "foot": [
+    515.0,
+    942
+   ],
+   "source": "varkhan_estatico_no.jpg"
+  }
+ },
+ "variants": {
+  "192": {
+   "se": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/192/varkhan_se.png",
+    "frame": 192,
+    "cols": 4,
+    "bytes": 145749,
+    "resamples": 1,
+    "scale": 0.3629
+   },
+   "sw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/192/varkhan_sw.png",
+    "frame": 192,
+    "cols": 1,
+    "bytes": 34975,
+    "resamples": 1,
+    "scale": 0.1824
+   },
+   "ne": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/192/varkhan_ne.png",
+    "frame": 192,
+    "cols": 1,
+    "bytes": 36344,
+    "resamples": 1,
+    "scale": 0.1818
+   },
+   "nw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/192/varkhan_nw.png",
+    "frame": 192,
+    "cols": 1,
+    "bytes": 35373,
+    "resamples": 1,
+    "scale": 0.1834
+   }
+  },
+  "256": {
+   "se": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/256/varkhan_se.png",
+    "frame": 256,
+    "cols": 4,
+    "bytes": 237825,
+    "resamples": 1,
+    "scale": 0.4838
+   },
+   "sw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/256/varkhan_sw.png",
+    "frame": 256,
+    "cols": 1,
+    "bytes": 57720,
+    "resamples": 1,
+    "scale": 0.2432
+   },
+   "ne": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/256/varkhan_ne.png",
+    "frame": 256,
+    "cols": 1,
+    "bytes": 59530,
+    "resamples": 1,
+    "scale": 0.2424
+   },
+   "nw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/256/varkhan_nw.png",
+    "frame": 256,
+    "cols": 1,
+    "bytes": 57889,
+    "resamples": 1,
+    "scale": 0.2445
+   }
+  },
+  "384": {
+   "se": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/384/varkhan_se.png",
+    "frame": 384,
+    "cols": 4,
+    "bytes": 464616,
+    "resamples": 1,
+    "scale": 0.7257
+   },
+   "sw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/384/varkhan_sw.png",
+    "frame": 384,
+    "cols": 1,
+    "bytes": 115272,
+    "resamples": 1,
+    "scale": 0.3648
+   },
+   "ne": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/384/varkhan_ne.png",
+    "frame": 384,
+    "cols": 1,
+    "bytes": 117765,
+    "resamples": 1,
+    "scale": 0.3636
+   },
+   "nw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/384/varkhan_nw.png",
+    "frame": 384,
+    "cols": 1,
+    "bytes": 115286,
+    "resamples": 1,
+    "scale": 0.3668
+   }
+  },
+  "512": {
+   "se": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/512/varkhan_se.png",
+    "frame": 512,
+    "cols": 4,
+    "bytes": 749182,
+    "resamples": 1,
+    "scale": 0.9676
+   },
+   "sw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/512/varkhan_sw.png",
+    "frame": 512,
+    "cols": 1,
+    "bytes": 185478,
+    "resamples": 1,
+    "scale": 0.4864
+   },
+   "ne": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/512/varkhan_ne.png",
+    "frame": 512,
+    "cols": 1,
+    "bytes": 188845,
+    "resamples": 1,
+    "scale": 0.4848
+   },
+   "nw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/512/varkhan_nw.png",
+    "frame": 512,
+    "cols": 1,
+    "bytes": 186051,
+    "resamples": 1,
+    "scale": 0.4891
+   }
+  },
+  "original": {
+   "se": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/original/varkhan_se.png",
+    "frame": 529,
+    "cols": 4,
+    "bytes": 706086,
+    "resamples": 0,
+    "scale": 0.9997
+   },
+   "sw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/original/varkhan_sw.png",
+    "frame": 1053,
+    "cols": 1,
+    "bytes": 567877,
+    "resamples": 0,
+    "scale": 1.0004
+   },
+   "ne": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/original/varkhan_ne.png",
+    "frame": 1056,
+    "cols": 1,
+    "bytes": 571349,
+    "resamples": 0,
+    "scale": 1.0
+   },
+   "nw": {
+    "file": "docs/arte/ART.HERO.01.2.B/variantes/original/varkhan_nw.png",
+    "frame": 1047,
+    "cols": 1,
+    "bytes": 560470,
+    "resamples": 0,
+    "scale": 1.0001
+   }
+  }
+ },
+ "runtime": {
+  "variant": 384,
+  "files": {
+   "se": {
+    "runtime": "public/iso/units/varkhan/varkhan_se.png",
+    "sha256": "199e92bf2a9b2ca0f1787106c1b9e04aebdcf4c550d878640bbec5b4a48b0a80",
+    "size": [
+     1536,
+     384
+    ],
+    "cols": 4,
+    "pxo": "docs/arte/ART.HERO.01.2.B/maestros/varkhan_se.pxo",
+    "pxoRoundTripMaxDelta": 0,
+    "state": "integrado · pendiente de aprobación visual del director"
+   },
+   "sw": {
+    "runtime": "public/iso/units/varkhan/varkhan_sw.png",
+    "sha256": "b35739dfa2e5c5d2e1c56a55dae2be55ed5e8c1f86a7dc249eba62e5f5ee7094",
+    "size": [
+     384,
+     384
+    ],
+    "cols": 1,
+    "pxo": "docs/arte/ART.HERO.01.2.B/maestros/varkhan_sw.pxo",
+    "pxoRoundTripMaxDelta": 0,
+    "state": "integrado · pendiente de aprobación visual del director"
+   },
+   "ne": {
+    "runtime": "public/iso/units/varkhan/varkhan_ne.png",
+    "sha256": "8c45638e4c5b916ea48f23397a6ddee99e50f91c166ce08f0cdbaad0ee984f1b",
+    "size": [
+     384,
+     384
+    ],
+    "cols": 1,
+    "pxo": "docs/arte/ART.HERO.01.2.B/maestros/varkhan_ne.pxo",
+    "pxoRoundTripMaxDelta": 0,
+    "state": "integrado · pendiente de aprobación visual del director"
+   },
+   "nw": {
+    "runtime": "public/iso/units/varkhan/varkhan_nw.png",
+    "sha256": "bfba6cce5a150fefb11423f0eaa24b42e3cea2800eac3aa88fbde7af7008f5f1",
+    "size": [
+     384,
+     384
+    ],
+    "cols": 1,
+    "pxo": "docs/arte/ART.HERO.01.2.B/maestros/varkhan_nw.pxo",
+    "pxoRoundTripMaxDelta": 0,
+    "state": "integrado · pendiente de aprobación visual del director"
+   }
+  }
+ }
+}

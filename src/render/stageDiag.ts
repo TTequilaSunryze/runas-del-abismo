@@ -13,6 +13,7 @@
  *  - un medidor de FPS y tiempo de fotograma (medio, percentil 95 y coste del dibujo en JavaScript).
  * Sólo lee datos: el escenario y el motor no cambian por activarlo.
  */
+import { baseTransform, canvasK } from './resolution';
 import type { CombatState } from '../core/state';
 import type { StageArt } from './stageArt';
 
@@ -102,7 +103,7 @@ export function drawStageDiagnostics(g: CanvasRenderingContext2D, art: StageArt,
   const iMin = geo.iMin, jMin = geo.jMin, iMax = iMin + geo.w - 1, jMax = jMin + geo.h - 1;
   const blocked = new Map<string, { sight: boolean; id: string }>();
   for (const b of def.blocks) if (b.movement) for (const k of b.cells) blocked.set(k, { sight: b.sight, id: b.id });
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = 'round';
+  g.save(); baseTransform(g); g.lineJoin = 'round';
   // 1) casillas: pisables, bloqueadas y fuera del pavimento
   for (let i = iMin - 2; i <= iMax + 2; i++) for (let j = jMin - 2; j <= jMax + 2; j++) {
     const k = KEY(i, j), walk = geo.walk.has(KEY(i - iMin, j - jMin)), b = blocked.get(k);
@@ -154,7 +155,7 @@ export function drawStageDiagnostics(g: CanvasRenderingContext2D, art: StageArt,
     g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 7, cy); g.lineTo(cx + 7, cy); g.moveTo(cx, cy - 7); g.lineTo(cx, cy + 7); g.stroke();
   }
   // 6) márgenes de interfaz: los configurados (a la escala de esta ventana) y las cajas reales del HUD ahora mismo
-  const r = canvas.getBoundingClientRect(), kx = canvas.width / r.width, ky = canvas.height / r.height;
+  const r = canvas.getBoundingClientRect(), kx = canvas.width / canvasK() / r.width, ky = canvas.height / canvasK() / r.height;
   const toCanvas = (x: number, y: number): [number, number] => [(x - r.left) * kx, (y - r.top) * ky];
   const s = innerHeight / def.reference[1], m = def.uiSafe;
   const [lx0, ty0] = toCanvas(m.left * s, m.top * s), [rx1, by1] = toCanvas(innerWidth - m.right * s, innerHeight - m.bottom * s);

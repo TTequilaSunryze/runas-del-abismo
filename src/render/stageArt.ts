@@ -3,6 +3,7 @@
  * ilustración (sin retocarla) y un ambiente ligero (resplandor de las llamas, motas de polvo y niebla).
  * El lienzo del combate tiene el tamaño de la imagen original: fondo, unidades, cuadrícula y efectos escalan juntos con el CSS.
  */
+import { baseTransform } from './resolution';
 import { engineCell, stageGeometry, type StageDef, type StageGeometry } from '../game/stages';
 
 /**
@@ -84,7 +85,7 @@ export function stageArt(def: StageDef): StageArt {
 
 /** Fondo: la ilustración a su tamaño original (con el temblor de los golpes; lo que asoma se rellena de negro). */
 export function drawStageBackdrop(g: CanvasRenderingContext2D, art: StageArt, shake: readonly [number, number], w: number, h: number): void {
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.save(); baseTransform(g);
   g.fillStyle = '#050307'; g.fillRect(0, 0, w, h);
   if (art.ready() && stageFx.backdrop) { g.imageSmoothingEnabled = false; g.drawImage(art.img!, Math.round(shake[0]), Math.round(shake[1])); }
   g.restore();
@@ -93,7 +94,7 @@ export function drawStageBackdrop(g: CanvasRenderingContext2D, art: StageArt, sh
 /** Una capa de oclusión, en su sitio exacto sobre el fondo. */
 export function drawStageLayer(g: CanvasRenderingContext2D, l: StageLayer, shake: readonly [number, number], alpha: number): void {
   if (!l.canvas || !stageFx.layers) return;
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = alpha;
+  g.save(); baseTransform(g); g.imageSmoothingEnabled = false; g.globalAlpha = alpha;
   g.drawImage(l.canvas, l.box[0] + Math.round(shake[0]), l.box[1] + Math.round(shake[1]));
   g.restore();
 }
@@ -132,7 +133,7 @@ function fogBand(rgb: string | undefined, h: number): HTMLCanvasElement {
  */
 export function drawStageAmbience(g: CanvasRenderingContext2D, art: StageArt, now: number, reduced: boolean, shake: readonly [number, number]): void {
   const [sx, sy] = shake, t = reduced ? 0 : now;
-  g.save(); g.setTransform(1, 0, 0, 1, sx, sy); g.globalCompositeOperation = 'lighter';
+  g.save(); baseTransform(g, sx, sy); g.globalCompositeOperation = 'lighter';
   if (stageFx.glow) art.def.lights.forEach((l, i) => {
     g.globalAlpha = Math.max(0, l.a * (reduced ? 1 : 0.82 + 0.12 * Math.sin(t / 110 + i * 1.7) + 0.06 * Math.sin(t / 47 + i)));
     g.drawImage(glow(l.rgb, l.r), l.at[0] - l.r, l.at[1] - l.r);

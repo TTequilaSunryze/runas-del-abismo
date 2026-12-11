@@ -3,6 +3,9 @@
 Primer héroe del remake artístico. El Bárbaro (`id: 'barbaro'`, sin cambios) pasa a llamarse **Varkhan, el
 Quebrantado**: cuatro vistas propias sin espejo en el tablero y su primera animación de reposo (sureste).
 
+> **Sustituido por [ART.HERO.01.2.B](../ART.HERO.01.2.B/INFORME.md)** (no aprobado: degradación por reescalados sin
+> filtrar y líneas del contorno). Los recursos de 192 px y el dibujo por vecino más próximo de esta fase ya no se usan.
+>
 > **Estado artístico: integrado, pendiente de aprobación visual del director.** Esta fase no declara aprobada la
 > calidad definitiva de la animación. Las capturas y la grabación de este informe son ejecución real del juego
 > (servidor local, Chrome sin interfaz), salvo las hojas de `capturas/comparativas/`, que son montajes.
