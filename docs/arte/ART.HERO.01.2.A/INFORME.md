@@ -192,3 +192,11 @@ corpulenta que la SO por el propio original. **Pendiente de su revisión visual.
 | Validación | `validar-…cjs` como plantilla: orientaciones reales, grabación, 3 resoluciones, 4 zonas, combate, guardado, coop, antes/después |
 | Rutas | `docs/arte/ART.HERO.<n>/{originales,maestros,resultados,capturas}`, `public/iso/units/<heroe>/` |
 | Identidad | `ClassDef.name`, `epithet`, `lore`; el `id` de clase no cambia nunca |
+
+## 13. Publicación
+
+- Commit `dac0cf2` directamente en `main` (sin ramas, por indicación de la fase), `npm run build` limpio antes.
+- Flujo «Compilación y despliegue a GitHub Pages» (ejecución 48792693423): `build` ✔ y `deploy` ✔.
+- https://ttequilasunryze.github.io/runas-del-abismo/ responde con la portada del juego. Desde el entorno de esta
+  fase no se pudo descargar directamente el recurso publicado (dominio no permitido por la red de la sesión); la
+  comprobación visual del despliegue queda para el director.
