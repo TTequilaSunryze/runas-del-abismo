@@ -40,6 +40,16 @@ function insidePoly(poly: readonly (readonly [number, number])[], x: number, y: 
 }
 
 const CACHE = new Map<string, StageArt>();
+/**
+ * ART.MAP.07.7 — como mucho los escenarios de una zona y el que está en juego: con veinte ilustraciones de ≈4 MB
+ * decodificadas, cargarlas todas no hace falta. `preloadStages` prepara los de la zona (sin bloquear: la imagen se carga
+ * de fondo) y libera de la caché los demás; un tablero que siga usando uno liberado conserva su referencia.
+ */
+export function preloadStages(defs: readonly StageDef[]): void {
+  const keep = new Set(defs.map((d) => d.id));
+  for (const id of [...CACHE.keys()]) if (!keep.has(id)) CACHE.delete(id);
+  for (const d of defs) stageArt(d);
+}
 
 /** Escenario listo para dibujar (la imagen se carga una vez; las capas se recortan cuando ha cargado). */
 export function stageArt(def: StageDef): StageArt {
@@ -103,7 +113,18 @@ function glow(rgb: string, r: number): HTMLCanvasElement {
   GLOWS.set(key, cv);
   return cv;
 }
-let FOG: HTMLCanvasElement | null = null;
+/** Banda de niebla por color (ART.MAP.07: cada zona tiene su tono; las Catacumbas conservan el azul frío). */
+const FOGS = new Map<string, HTMLCanvasElement>();
+function fogBand(rgb: string | undefined, h: number): HTMLCanvasElement {
+  const key = `${rgb ?? 'catacumbas'}:${h}`, hit = FOGS.get(key);
+  if (hit) return hit;
+  const cv = document.createElement('canvas'); cv.width = 8; cv.height = Math.round(h * 0.45);
+  const fg = cv.getContext('2d')!, gr = fg.createLinearGradient(0, 0, 0, cv.height);
+  gr.addColorStop(0, rgb ? `rgba(${rgb},0)` : 'rgba(90,100,140,0)'); gr.addColorStop(1, rgb ? `rgba(${rgb},1)` : 'rgba(70,80,120,1)');
+  fg.fillStyle = gr; fg.fillRect(0, 0, 8, cv.height);
+  FOGS.set(key, cv);
+  return cv;
+}
 
 /**
  * Ambiente (efectos secundarios): resplandor cálido que late en cada llama, motas que suben junto al fuego y una niebla baja
@@ -132,13 +153,8 @@ export function drawStageAmbience(g: CanvasRenderingContext2D, art: StageArt, no
   // niebla baja: una banda fría y muy tenue que se desplaza lentamente sobre el pavimento
   const [w, h] = art.def.size, fog = art.def.ambience.fog;
   if (!fog) { g.restore(); return; }
-  if (!FOG) {
-    FOG = document.createElement('canvas'); FOG.width = 8; FOG.height = Math.round(h * 0.45);
-    const fg = FOG.getContext('2d')!, gr = fg.createLinearGradient(0, 0, 0, FOG.height);
-    gr.addColorStop(0, 'rgba(90,100,140,0)'); gr.addColorStop(1, 'rgba(70,80,120,1)');
-    fg.fillStyle = gr; fg.fillRect(0, 0, 8, FOG.height);
-  }
+  const band = fogBand(art.def.ambience.fogRgb, h);
   const drift = reduced ? 0 : Math.sin(now / 5200) * 40;
-  if (stageFx.fog) { g.globalAlpha = fog; g.drawImage(FOG, -60 + drift, h * 0.55, w + 120, h * 0.45); }
+  if (stageFx.fog) { g.globalAlpha = fog; g.drawImage(band, -60 + drift, h * 0.55, w + 120, h * 0.45); }
   g.restore();
 }

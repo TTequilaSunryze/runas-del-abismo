@@ -2591,7 +2591,8 @@ function labScene(run: RunState, scene: LabScene): string | null {
   } else if (scene.kind === 'stage') {
     const def = stageOf(scene.id);
     if (!def) return 'No se encuentra ese escenario';
-    run.zone = 0; run.kind = 'combat';
+    // ART.MAP.07: la guarnición de prueba es la de la zona del escenario
+    run.zone = def.zone; run.kind = 'combat';
     const setup = roomSetup(stageRoom(def), heroes, { players: heroes.length, depth: st.depth, opts: (id) => labOpts(run, id) }, seed, false);
     run.combat = createCombat(setup).state;
     run.combat.stage = def.id;

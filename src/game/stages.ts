@@ -11,86 +11,17 @@
  *  - luces y ambiente.
  * El motor no sabe nada de esto: recibe una sala normal (RoomDef) con muros, vacíos e inicios.
  * Añadir una sala nueva = añadir otra entrada a STAGES con su imagen, sin tocar el renderizador.
+ * ART.MAP.07: las salas de las Zonas 2, 3 y 4 viven en `stageZones.ts`; los tipos y utilidades comunes, en `stageKit.ts`.
  */
 import type { CellKind, RoomDef } from './salas';
+import { figFor, MAX_Y_768, UI_SAFE, type GridKey, type ImgPt, type StageDef } from './stageKit';
+import { ZONE_STAGES } from './stageZones';
 
-/** Punto en píxeles de la imagen original. */
-export type ImgPt = readonly [number, number];
-/** Casilla de la rejilla de la imagen («i,j»): i crece hacia abajo a la derecha y j hacia abajo a la izquierda. */
-export type GridKey = `${number},${number}`;
-
-export interface StageBlock {
-  /** nombre legible (informe, depuración) */
-  id: string;
-  cells: GridKey[];
-  /** impide pisar la casilla. false = elemento decorativo que se pisa (no genera nada en el motor). */
-  movement: boolean;
-  /**
-   * debería tapar la línea de visión. El motor sólo tiene obstáculos completos (muro: bloquea las dos cosas), así que
-   * `movement: true, sight: false` se registra pero se juega como muro hasta que exista un obstáculo bajo (no se añaden reglas).
-   */
-  sight: boolean;
-}
-
-export interface StageOccluder {
-  id: string;
-  /** silueta en píxeles de la imagen: se recorta de la ilustración original, sin retocarla */
-  poly: readonly ImgPt[];
-  /** casilla de profundidad (la más adelantada de su base); null = primer plano, siempre delante de las unidades */
-  anchor: GridKey | null;
-}
-
-export interface StageLight {
-  at: ImgPt;
-  /** radio en píxeles de la imagen */
-  r: number;
-  /** intensidad base (0–1) del resplandor aditivo */
-  a: number;
-  /** color «r,g,b» */
-  rgb: string;
-}
-
-export interface StageDef {
-  id: string;
-  name: string;
-  /** ruta bajo public/ */
-  image: string;
-  /** tamaño de la imagen original */
-  size: readonly [number, number];
-  /** resolución de referencia de la pantalla */
-  reference: readonly [number, number];
-  /**
-   * Escala de las figuras de pie (personajes, efectos anclados a ellos, barras) respecto a la casilla: la ilustración
-   * dibuja la arquitectura más grande que el tablero clásico (una puerta mide unos 200 px y una casilla 130).
-   */
-  figureScale: number;
-  /** vértice superior de la casilla (0,0) de la rejilla de la imagen y vectores de una casilla en x (i) y en y (j) */
-  grid: { origin: ImgPt; u: ImgPt; v: ImgPt };
-  /** contorno del pavimento visible */
-  floor: readonly ImgPt[];
-  /** las casillas cuyo centro queda por debajo de esta altura quedan fuera (bajo el HUD inferior, también a 1280 × 720) */
-  maxCenterY: number;
-  /** casillas del pavimento que no se pisan por otro motivo (bordes, escalones…) */
-  exclude: GridKey[];
-  /**
-   * márgenes que ocupa la interfaz, en píxeles de la resolución de referencia (barra superior, HUD inferior, carriles
-   * laterales). Sólo los dibuja el modo de diagnóstico; el límite que decide qué se pisa es `maxCenterY`.
-   */
-  uiSafe: { top: number; right: number; bottom: number; left: number };
-  blocks: StageBlock[];
-  /** decoración que se pisa (huesos, velas, sangre): sólo informativo */
-  decor: string[];
-  heroes: GridKey[];
-  enemies: Array<{ kind: string; at: GridKey }>;
-  occluders: StageOccluder[];
-  lights: StageLight[];
-  /** efectos ambientales: motas que suben de las llamas cálidas y banda de niebla baja (0 = sin niebla) */
-  ambience: { motes: boolean; fog: number };
-}
+export type { GridKey, ImgPt, StageBlock, StageDef, StageLight, StageOccluder } from './stageKit';
 
 /** Osario: la primera sala ilustrada (Catacumbas). Calibración en píxeles de la imagen de 1672 × 941. */
 const OSARIO: StageDef = {
-  id: 'osario',
+  id: 'osario', zone: 0,
   name: 'Osario',
   image: 'stages/osario/osario.png',
   size: [1672, 941],
@@ -139,24 +70,10 @@ const OSARIO: StageDef = {
 };
 
 
-/** Márgenes de la interfaz actual (px de 1920 × 1080): barra superior, carril de iniciativa, intención enemiga y HUD inferior. */
-const UI_SAFE = { top: 60, right: 0, bottom: 175, left: 0 } as const;
-/**
- * ART.MAP.POC.03 — escala de figura coherente entre salas: la misma por casilla. El Osario fija la referencia
- * (1,45 con casillas de 127 px de ancho); en el resto, figureScale = 1,45 × ancho de casilla / 127.
- */
-const figFor = (u: ImgPt): number => Math.round(((1.45 * u[0] * 2) / 127) * 100) / 100;
-/**
- * ART.UI.09: con el HUD por componentes, la franja inferior ocupa el 16 % de la pantalla; los centros de casilla llegan
- * hasta el 83,8 % de la altura (y = 643 en las ilustraciones de 1376 × 768). Las casillas que quedan bajo un componente
- * (recurso de clase, intención enemiga…) a 1920 × 1080 o 1280 × 720 se quitan una a una en `exclude` de cada sala.
- */
-const MAX_Y_768 = 643;
-
 const CAPILLA_GRID = { origin: [816.5, 545.1] as ImgPt, u: [53.5, 23.8] as ImgPt, v: [-53.5, 23.8] as ImgPt };
 /** La Capilla Profanada: suelo abierto y casi sin obstáculos en el centro (movilidad y combate a distancia). */
 const CAPILLA: StageDef = {
-  id: 'capilla',
+  id: 'capilla', zone: 0,
   name: 'La Capilla Profanada',
   image: 'stages/capilla/capilla.jpg',
   size: [1376, 768],
@@ -198,7 +115,7 @@ const CAPILLA: StageDef = {
 const CRIPTA_GRID = { origin: [823.1, 489.5] as ImgPt, u: [57.5, 26.2] as ImgPt, v: [-57.5, 26.2] as ImgPt };
 /** La Cripta Inundada: el agua no se pisa (sin mecánicas de agua ni desniveles); sala pequeña de escaramuza. */
 const CRIPTA: StageDef = {
-  id: 'cripta',
+  id: 'cripta', zone: 0,
   name: 'La Cripta Inundada',
   image: 'stages/cripta/cripta.jpg',
   size: [1376, 768],
@@ -232,7 +149,7 @@ const CRIPTA: StageDef = {
 const MAZMORRAS_GRID = { origin: [646, 516.9] as ImgPt, u: [57.5, 25.5] as ImgPt, v: [-57.5, 25.5] as ImgPt };
 /** Las Mazmorras del Olvido: pilar central y potro de tortura parten la sala en rutas alternativas. */
 const MAZMORRAS: StageDef = {
-  id: 'mazmorras',
+  id: 'mazmorras', zone: 0,
   name: 'Las Mazmorras del Olvido',
   image: 'stages/mazmorras/mazmorras.jpg',
   size: [1376, 768],
@@ -271,7 +188,7 @@ const MAZMORRAS: StageDef = {
 const SANTUARIO_GRID = { origin: [659.7, 512] as ImgPt, u: [56.5, 25.4] as ImgPt, v: [-56.5, 25.4] as ImgPt };
 /** El Santuario Abisal (jefe): explanada amplia; el círculo rúnico es decorativo; el trono y su escalinata, fuera. */
 const SANTUARIO: StageDef = {
-  id: 'santuario',
+  id: 'santuario', zone: 0,
   name: 'El Santuario Abisal',
   image: 'stages/santuario/santuario.jpg',
   size: [1376, 768],
@@ -302,7 +219,15 @@ const SANTUARIO: StageDef = {
   ambience: { motes: true, fog: 0.08 },
 };
 
-export const STAGES: Record<string, StageDef> = { osario: OSARIO, capilla: CAPILLA, cripta: CRIPTA, mazmorras: MAZMORRAS, santuario: SANTUARIO };
+/**
+ * Catálogo de escenarios por id. ART.MAP.07: a las cinco salas de las Catacumbas (zona 0) se suman las quince de las Zonas
+ * 2, 3 y 4 (`stageZones.ts`). Cada escenario declara su zona; la asignación (stageAssign) sólo elige salas de la zona del
+ * combate.
+ */
+export const STAGES: Record<string, StageDef> = {
+  osario: OSARIO, capilla: CAPILLA, cripta: CRIPTA, mazmorras: MAZMORRAS, santuario: SANTUARIO,
+  ...Object.fromEntries(ZONE_STAGES.map((d) => [d.id, d])),
+};
 export const stageOf = (id: string | undefined): StageDef | undefined => (id ? STAGES[id] : undefined);
 
 const parse = (k: GridKey): [number, number] => k.split(',').map(Number) as [number, number];
@@ -336,12 +261,12 @@ export interface StageGeometry {
 
 const GEOMETRY = new Map<string, StageGeometry>();
 
-/** Casilla de la imagen cuyo centro está en el pavimento y por encima del corte del HUD. */
+/** Casilla de la imagen cuyo centro está en el pavimento (fuera de sus agujeros) y por encima del corte del HUD. */
 function floorCells(def: StageDef): Array<[number, number]> {
   const { origin: [ax, ay], u: [ux, uy], v: [vx, vy] } = def.grid, out: Array<[number, number]> = [];
   for (let i = -40; i <= 40; i++) for (let j = -40; j <= 40; j++) {
     const cx = ax + (i + 0.5) * ux + (j + 0.5) * vx, cy = ay + (i + 0.5) * uy + (j + 0.5) * vy;
-    if (cy <= def.maxCenterY && inside(def.floor, cx, cy) && !def.exclude.includes(`${i},${j}`)) out.push([i, j]);
+    if (cy <= def.maxCenterY && inside(def.floor, cx, cy) && !def.holes?.some((h) => inside(h, cx, cy)) && !def.exclude.includes(`${i},${j}`)) out.push([i, j]);
   }
   return out;
 }
@@ -377,7 +302,7 @@ export function stageRoom(def: StageDef): RoomDef {
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (!g.walk.has(`${x},${y}`)) cells[`${x},${y}`] = 'void';
   for (const b of def.blocks) if (b.movement) for (const k of b.cells) { const p = engineCell(g, k); cells[`${p.x},${p.y}`] = 'wall'; }
   return {
-    id: `stage:${def.id}`, name: def.name, zone: 0, kind: 'combat', w: g.w, h: g.h, cells,
+    id: `stage:${def.id}`, name: def.name, zone: def.zone, kind: 'combat', w: g.w, h: g.h, cells,
     starts: def.heroes.map((k) => engineCell(g, k)),
     enemies: def.enemies.map((e) => ({ kind: e.kind, ...engineCell(g, e.at) })),
     goal: { kind: 'kill' }, published: false, chance: 0, t: 0,

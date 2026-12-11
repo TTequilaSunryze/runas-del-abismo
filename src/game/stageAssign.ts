@@ -1,8 +1,8 @@
 /**
- * ART.MAP.POC.03 / ART.MAP.POC.04 — Asignación de los escenarios ilustrados a todos los combates.
+ * ART.MAP.POC.03 / ART.MAP.POC.04 / ART.MAP.07 — Asignación de los escenarios ilustrados a todos los combates.
  *
- * Desde ART.MAP.POC.04 los cinco escenarios son el único tablero de combate del juego: el tablero clásico generado se
- * retiró. Este módulo decide en qué sala se juega cada encuentro y adapta a ella lo que venía pensado para un rectángulo:
+ * Desde ART.MAP.POC.04 los escenarios son el único tablero de combate del juego: el tablero clásico generado se retiró.
+ * Desde ART.MAP.07 cada zona juega en sus cinco escenarios (veinte en total). Este módulo decide en qué sala se juega cada encuentro y adapta a ella lo que venía pensado para un rectángulo:
  *  - `stageCandidates`/`stageFor`: sala de un encuentro según su tipo y su tamaño (determinista, sin gastar el azar de
  *    la expedición: la misma clave da siempre la misma sala, también en cooperativo, donde sólo el anfitrión la calcula);
  *  - `stagedRoom`: una sala creada (editor) trasladada a un escenario, conservando enemigos, oleadas, objetivo e historia;
@@ -22,8 +22,8 @@ export type StageRole = 'combat' | 'elite' | 'boss';
  * - Osario y Capilla Profanada: combates normales y élites;
  * - Cripta Inundada: encuentros de menor tamaño (su capacidad la deja fuera de los grandes);
  * - Mazmorras del Olvido: normales, élites y los que piden más superficie;
- * - Santuario Abisal: el jefe de la Zona 1. Los jefes de las demás zonas usan las salas más amplias.
- * Las zonas sin salas propias juegan en estas mismas cinco.
+ * - Santuario Abisal: el jefe de la Zona 1.
+ * Desde ART.MAP.07 son las salas de la Zona 1; cada zona tiene las suyas en `ZONE_STAGE_ROLES`.
  */
 export const STAGE_ROLES: Record<StageRole, readonly string[]> = {
   combat: ['osario', 'capilla', 'cripta', 'mazmorras'],
@@ -32,6 +32,33 @@ export const STAGE_ROLES: Record<StageRole, readonly string[]> = {
 };
 /** Jefe de la Zona 1 (índice 0): siempre el Santuario Abisal si cabe. */
 export const ZONE1_BOSS_STAGES: readonly string[] = ['santuario'];
+
+/**
+ * ART.MAP.07 — reparto por zona (índice de ZONES) y tipo de encuentro, según la asignación de MNT.01 §6.E: cuatro salas
+ * para los combates normales, cuatro para las élites (incluida la del jefe, la más amplia) y la sala del jefe para los
+ * dos jefes de cada zona. La Zona 1 conserva exactamente el reparto anterior.
+ */
+export const ZONE_STAGE_ROLES: readonly Readonly<Record<StageRole, readonly string[]>>[] = [
+  { ...STAGE_ROLES, boss: ZONE1_BOSS_STAGES },
+  {
+    combat: ['bosque_claro', 'bosque_hondonada', 'bosque_templo', 'bosque_nido'],
+    elite: ['bosque_claro', 'bosque_templo', 'bosque_nido', 'bosque_corazon'],
+    boss: ['bosque_corazon'],
+  },
+  {
+    combat: ['ceniza_plaza', 'ceniza_forja', 'ceniza_catedral', 'ceniza_falla'],
+    elite: ['ceniza_plaza', 'ceniza_forja', 'ceniza_catedral', 'ceniza_trono'],
+    boss: ['ceniza_trono'],
+  },
+  {
+    combat: ['abismo_umbral', 'abismo_entranas', 'abismo_santuario', 'abismo_prision'],
+    elite: ['abismo_umbral', 'abismo_santuario', 'abismo_prision', 'abismo_corazon'],
+    boss: ['abismo_corazon'],
+  },
+];
+
+/** Zona cuyas salas se usan: la del combate o, si no tiene escenarios propios, la Zona 1. */
+const stageZone = (zone: number): number => (ZONE_STAGE_ROLES[zone] ? zone : 0);
 
 /** Ocupación máxima del tablero: unidades / casillas libres. 0,2 deja holgura para moverse con el grupo completo. */
 export const STAGE_DENSITY = 0.2;
@@ -56,23 +83,24 @@ export function stageHash(text: string): number {
   return h >>> 0;
 }
 
-const ALL = (): StageDef[] => Object.values(STAGES);
+/** Escenarios de una zona (los de la Zona 1 para una zona sin escenarios propios). */
+export const zoneStages = (zone: number): StageDef[] => Object.values(STAGES).filter((d) => d.zone === stageZone(zone));
 const byCapacity = (a: StageDef, b: StageDef): number => stageCapacity(b) - stageCapacity(a) || a.id.localeCompare(b.id);
 
 /**
- * Las cinco salas en orden de preferencia para un encuentro de `units` unidades. La primera es la elegida; las demás son
- * el relevo si el reparto no cabe (nunca se vuelve a un tablero generado):
+ * Las salas de la zona en orden de preferencia para un encuentro de `units` unidades. La primera es la elegida; las
+ * demás son el relevo si el reparto no cabe (nunca se vuelve a un tablero generado ni se sale de la zona):
  *  1. las preferidas del tipo con sitio suficiente, empezando por la que marca el hash de `key`;
- *  2. el resto de salas con sitio, de más a menos amplia;
+ *  2. el resto de salas de la zona con sitio, de más a menos amplia;
  *  3. las que no llegan a la ocupación ideal, de más a menos amplia (el grupo cabe igual, sólo va más apretado).
  */
 export function stageCandidates(zone: number, role: StageRole, key: string, units: number): StageDef[] {
-  const ids = zone === 0 && role === 'boss' ? ZONE1_BOSS_STAGES : STAGE_ROLES[role];
+  const ids = ZONE_STAGE_ROLES[stageZone(zone)]![role];
   const fits = (d: StageDef): boolean => stageCapacity(d) >= units;
   const preferred = ids.map((id) => STAGES[id]).filter((d): d is StageDef => !!d && fits(d));
   const turn = preferred.length ? stageHash(key) % preferred.length : 0;
   const first = [...preferred.slice(turn), ...preferred.slice(0, turn)];
-  const rest = ALL().filter((d) => !first.includes(d));
+  const rest = zoneStages(zone).filter((d) => !first.includes(d));
   return [...first, ...rest.filter(fits).sort(byCapacity), ...rest.filter((d) => !fits(d)).sort(byCapacity)];
 }
 
