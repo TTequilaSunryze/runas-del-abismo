@@ -1,0 +1,210 @@
+{
+ "despues": {
+  "resoluciones": {
+   "1920x1080": {
+    "casillaPx": 114.2,
+    "errores": []
+   },
+   "rendimientoReposo": {
+    "fotogramas": 256,
+    "fps": 51.2,
+    "mediaMs": 19.5,
+    "p95Ms": 33.4,
+    "maxMs": 33.4,
+    "sobre33ms": 14
+   },
+   "1600x900": {
+    "casillaPx": 95.2,
+    "errores": []
+   },
+   "1280x720": {
+    "casillaPx": 76.1,
+    "errores": []
+   }
+  },
+  "duracion_resoluciones": 143,
+  "guardado": {
+   "reanudada": {
+    "clsGuardada": "barbaro",
+    "nombreVisible": "Varkhan",
+    "sobrenombre": "El Quebrantado",
+    "mismoCombate": false
+   },
+   "errores": []
+  },
+  "duracion_guardado": 42,
+  "coop": {
+   "acciones": [
+    "anfitrión: cast c_vida",
+    "anfitrión: end",
+    "invitado: cast b2_desgarrar",
+    "invitado: cast c_vida",
+    "invitado: move",
+    "invitado: cast b2_desgarrar"
+   ],
+   "sincronizado": true,
+   "errores": []
+  },
+  "duracion_coop": 26
+ },
+ "despuesCombate": {
+  "combate": {
+   "rendimiento": {
+    "fotogramas": 1255,
+    "fps": 56.8,
+    "mediaMs": 17.6,
+    "p95Ms": 16.8,
+    "maxMs": 83.4,
+    "sobre33ms": 27
+   },
+   "victoria": {
+    "resultado": "win",
+    "ronda": 3,
+    "acciones": 22,
+    "accionesVarkhan": [
+     "barbaro: cast b2_espinas",
+     "barbaro: cast b2_espinas",
+     "barbaro: move",
+     "barbaro: end",
+     "barbaro: cast b2_espinas",
+     "barbaro: cast b2_espinas",
+     "barbaro: move",
+     "barbaro: end",
+     "barbaro: cast b2_espinas",
+     "barbaro: cast b2_espinas",
+     "barbaro: move",
+     "barbaro: cast b2_desgarrar"
+    ],
+    "panel": "Victoria"
+   },
+   "erroresVictoria": [],
+   "danoRecibido": {
+    "capturas": 80,
+    "primerGolpeEnCaptura": 4,
+    "errores": []
+   },
+   "derrota": {
+    "resultado": "lose",
+    "panel": "Derrota",
+    "errores": []
+   }
+  },
+  "duracion_combate": 153
+ },
+ "despuesGuardadoCoop": {
+  "guardado": {
+   "reanudada": {
+    "clsGuardada": "barbaro",
+    "nombreVisible": "Varkhan",
+    "sobrenombre": "El Quebrantado",
+    "mismoEstado": true,
+    "nombresDeHeroeIntactos": true
+   },
+   "errores": []
+  },
+  "duracion_guardado": 40,
+  "coop": {
+   "acciones": [
+    "anfitrión: cast c_vida",
+    "anfitrión: end",
+    "invitado: cast b2_desgarrar",
+    "invitado: cast b2_desgarrar",
+    "invitado: cast b2_desgarrar",
+    "invitado: cast c_vida"
+   ],
+   "sincronizado": true,
+   "dosVarkhan": 2,
+   "errores": []
+  },
+  "duracion_coop": 26
+ },
+ "despuesZonas": {
+  "resoluciones": {
+   "1920x1080": {
+    "casillaPx": 114.2,
+    "errores": []
+   },
+   "rendimientoReposo": {
+    "fotogramas": 299,
+    "fps": 60,
+    "mediaMs": 16.7,
+    "p95Ms": 16.7,
+    "maxMs": 16.8,
+    "sobre33ms": 0
+   },
+   "1600x900": {
+    "casillaPx": 95.2,
+    "errores": []
+   },
+   "1280x720": {
+    "casillaPx": 76.1,
+    "errores": []
+   }
+  },
+  "duracion_resoluciones": 134
+ },
+ "antes": {
+  "reposo": {
+   "capturas": 24,
+   "caja": {
+    "x": 353,
+    "y": 288,
+    "width": 274,
+    "height": 331,
+    "tile": 114.19078451293815,
+    "id": 1
+   },
+   "tiempos": [
+    0,
+    233,
+    478,
+    762,
+    942,
+    1125,
+    1222,
+    1434,
+    1543,
+    1711,
+    1897,
+    2074,
+    2250,
+    2424,
+    2602,
+    2791,
+    2985,
+    3152,
+    3346,
+    3519,
+    3713,
+    3845,
+    3984,
+    4133
+   ],
+   "errores": []
+  },
+  "duracion_reposo": 46,
+  "resoluciones": {
+   "1920x1080": {
+    "casillaPx": 114.2,
+    "errores": []
+   },
+   "rendimientoReposoAntes": {
+    "fotogramas": 235,
+    "fps": 47,
+    "mediaMs": 21.3,
+    "p95Ms": 33.4,
+    "maxMs": 66.7,
+    "sobre33ms": 20
+   },
+   "1600x900": {
+    "casillaPx": 95.2,
+    "errores": []
+   },
+   "1280x720": {
+    "casillaPx": 76.1,
+    "errores": []
+   }
+  },
+  "duracion_resoluciones": 141
+ }
+}

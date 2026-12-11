@@ -78,3 +78,14 @@ Cazador Silvano: la transformación es la última fila de la fase 1. Madre Raíz
   `--revision`, una imagen de control por escenario. Excluye los fragmentos de pavimento inalcanzables.
 - `validar-art-map-07.cjs <url> <carpeta>`: validación en el navegador (mapas, salas, combate, guardado, expedición,
   cooperativo), con `PARTES`, `SALAS` y `ZONA_INICIAL` como variables de entorno.
+
+## ART.HERO.01.2.A — Varkhan, el Quebrantado (vistas por orientación y reposo)
+
+- `procesar-varkhan-art-hero-01-2a.py`: de `docs/arte/ART.HERO.01.2.A/originales` (intactos) a las tiras del juego
+  `public/iso/units/varkhan/varkhan_{se,sw,ne,nw}.png` (fotograma 192 × 192, cuerpo de 168 px, pies en `[0.5, 0.875]`).
+  Clave verde por dominancia (G − máx(R, B) > 45), reducción por **medoide** de bloque (sin interpolación ni colores
+  nuevos), despill, limpieza de motas, registro de piernas entre fotogramas del reposo y estabilización de botas. Genera
+  PXO v8 multifotograma (`maestros/`), variantes 192 y 256 con hojas de inspección (`resultados/`) y `manifest.json`.
+- `validar-art-hero-01-2a.cjs <url> <carpeta>`: validación en el navegador (orientaciones forzadas y movimiento real,
+  grabación del reposo, tres resoluciones y una sala por zona, combate con victoria, daño y derrota, guardado,
+  cooperativo). `ANTES=1` captura la versión anterior para comparar; `PARTES` elige partes.

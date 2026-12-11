@@ -1,0 +1,441 @@
+{
+ "phase": "ART.HERO.01.2.A",
+ "hero": {
+  "classId": "barbaro",
+  "name": "Varkhan",
+  "epithet": "El Quebrantado"
+ },
+ "originals": {
+  "varkhan_estatico_ne.jpg": {
+   "sha256": "8f08c12433a5c3d2f843b69232e0bbcf0f9c36e26f97a7c81c59649232b99964",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "varkhan_estatico_no.jpg": {
+   "sha256": "ca12e4ad5017961e9e2b70c1b8e58fccdd5bd96a0bf4055277b583ddea0453ca",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "varkhan_estatico_se.jpg": {
+   "sha256": "b27f2cdf3ccd7a6ac6537244b43c19f6a387c9b94ec66828125f9546f13071c1",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "varkhan_estatico_so.jpg": {
+   "sha256": "da96204328cc18f237ed7449670b43a755a923d3b567d54ee02088b22f15e49e",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  "varkhan_reposo_se_lamina_2x2.jpg": {
+   "sha256": "efab360581bdd7ff033faba5d9d186b56c5a733cab9004a6529d67423b5e489b",
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ },
+ "method": "(sin interpolación): los originales son pixel art reescalado a una retícula no entera (≈4 px en los\nestáticos, ≈2,6 px en la lámina). Cada píxel de destino toma el **medoide** de los píxeles de figura de su bloque\nde origen: siempre un color que ya existía, sin mezclas ni desenfoque. El fondo se separa por dominancia del\nverde (G − máx(R, B)); el halo se elimina con un umbral amplio, despill del verde y limpieza de motas.",
+ "variants": {
+  "192": {
+   "frame": [
+    192,
+    192
+   ],
+   "bodyPx": 168,
+   "foot": [
+    0.5,
+    0.875
+   ],
+   "footPx": [
+    96.0,
+    168
+   ],
+   "idle": {
+    "sourceCell": [
+     512,
+     512
+    ],
+    "order": "sup. izq. → sup. der. → inf. izq. → inf. der.",
+    "scaleSrcPerPx": 2.7693,
+    "registration": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "sourceHeights": [
+     465,
+     466,
+     468,
+     462
+    ]
+   },
+   "static": {
+    "se": {
+     "source": "varkhan_estatico_se.jpg",
+     "scaleSrcPerPx": 5.5357,
+     "sourceBox": [
+      216,
+      57,
+      992,
+      986
+     ]
+    },
+    "sw": {
+     "source": "varkhan_estatico_so.jpg",
+     "scaleSrcPerPx": 5.494,
+     "sourceBox": [
+      169,
+      57,
+      827,
+      979
+     ]
+    },
+    "ne": {
+     "source": "varkhan_estatico_ne.jpg",
+     "scaleSrcPerPx": 5.5119,
+     "sourceBox": [
+      55,
+      57,
+      858,
+      982
+     ]
+    },
+    "nw": {
+     "source": "varkhan_estatico_no.jpg",
+     "scaleSrcPerPx": 5.4702,
+     "sourceBox": [
+      55,
+      61,
+      818,
+      979
+     ]
+    }
+   },
+   "idleStability": {
+    "frames": [
+     {
+      "bbox": [
+       44,
+       13,
+       183,
+       180
+      ],
+      "foot": [
+       96.5,
+       168
+      ],
+      "opaque": 10863
+     },
+     {
+      "bbox": [
+       44,
+       12,
+       183,
+       180
+      ],
+      "foot": [
+       96.5,
+       168
+      ],
+      "opaque": 10869
+     },
+     {
+      "bbox": [
+       44,
+       12,
+       183,
+       180
+      ],
+      "foot": [
+       96.5,
+       168
+      ],
+      "opaque": 10881
+     },
+     {
+      "bbox": [
+       44,
+       14,
+       183,
+       180
+      ],
+      "foot": [
+       96.5,
+       168
+      ],
+      "opaque": 10822
+     }
+    ],
+    "legsDiffPctBeforeStabilize": [
+     0.0,
+     16.79,
+     16.43,
+     17.17
+    ],
+    "legsDiffPct": [
+     0.0,
+     1.65,
+     0.74,
+     2.03
+    ],
+    "heightRangePx": 2
+   }
+  },
+  "256": {
+   "frame": [
+    256,
+    256
+   ],
+   "bodyPx": 224,
+   "foot": [
+    0.5,
+    0.875
+   ],
+   "footPx": [
+    128.0,
+    224
+   ],
+   "idle": {
+    "sourceCell": [
+     512,
+     512
+    ],
+    "order": "sup. izq. → sup. der. → inf. izq. → inf. der.",
+    "scaleSrcPerPx": 2.077,
+    "registration": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "sourceHeights": [
+     465,
+     466,
+     468,
+     462
+    ]
+   },
+   "static": {
+    "se": {
+     "source": "varkhan_estatico_se.jpg",
+     "scaleSrcPerPx": 4.1518,
+     "sourceBox": [
+      216,
+      57,
+      992,
+      986
+     ]
+    },
+    "sw": {
+     "source": "varkhan_estatico_so.jpg",
+     "scaleSrcPerPx": 4.1205,
+     "sourceBox": [
+      169,
+      57,
+      827,
+      979
+     ]
+    },
+    "ne": {
+     "source": "varkhan_estatico_ne.jpg",
+     "scaleSrcPerPx": 4.1339,
+     "sourceBox": [
+      55,
+      57,
+      858,
+      982
+     ]
+    },
+    "nw": {
+     "source": "varkhan_estatico_no.jpg",
+     "scaleSrcPerPx": 4.1027,
+     "sourceBox": [
+      55,
+      61,
+      818,
+      979
+     ]
+    }
+   },
+   "idleStability": {
+    "frames": [
+     {
+      "bbox": [
+       58,
+       17,
+       244,
+       240
+      ],
+      "foot": [
+       128.0,
+       224
+      ],
+      "opaque": 19476
+     },
+     {
+      "bbox": [
+       58,
+       16,
+       244,
+       240
+      ],
+      "foot": [
+       128.0,
+       224
+      ],
+      "opaque": 19509
+     },
+     {
+      "bbox": [
+       58,
+       15,
+       244,
+       240
+      ],
+      "foot": [
+       128.0,
+       224
+      ],
+      "opaque": 19534
+     },
+     {
+      "bbox": [
+       58,
+       18,
+       244,
+       240
+      ],
+      "foot": [
+       128.0,
+       224
+      ],
+      "opaque": 19388
+     }
+    ],
+    "legsDiffPctBeforeStabilize": [
+     0.0,
+     16.78,
+     16.5,
+     17.11
+    ],
+    "legsDiffPct": [
+     0.0,
+     2.36,
+     1.29,
+     2.59
+    ],
+    "heightRangePx": 3
+   }
+  }
+ },
+ "runtime": {
+  "frame": 192,
+  "files": {
+   "se": {
+    "runtime": "public/iso/units/varkhan/varkhan_se.png",
+    "sha256": "bbc75a059fe3a9b8c6e717bead5256db809153e4a9e56936905fa287cdeecb6c",
+    "size": [
+     768,
+     192
+    ],
+    "cols": 4,
+    "pxo": "docs/arte/ART.HERO.01.2.A/maestros/varkhan_se.pxo",
+    "pxoVersion": 8,
+    "pxoLayers": [
+     "Original adaptado",
+     "Retoque"
+    ],
+    "pxoRoundTripMaxDelta": 0,
+    "origin": "adaptado",
+    "state": "integrado · pendiente de aprobación visual del director"
+   },
+   "sw": {
+    "runtime": "public/iso/units/varkhan/varkhan_sw.png",
+    "sha256": "06530b82dbdcc0e0c4e4a80a50287479472d9af9665e482e5fb2d3b109f12c12",
+    "size": [
+     192,
+     192
+    ],
+    "cols": 1,
+    "pxo": "docs/arte/ART.HERO.01.2.A/maestros/varkhan_sw.pxo",
+    "pxoVersion": 8,
+    "pxoLayers": [
+     "Original adaptado",
+     "Retoque"
+    ],
+    "pxoRoundTripMaxDelta": 0,
+    "origin": "adaptado",
+    "state": "integrado · pendiente de aprobación visual del director"
+   },
+   "ne": {
+    "runtime": "public/iso/units/varkhan/varkhan_ne.png",
+    "sha256": "3ff75497aca6c62e54e544393c8afe340a2d24d123a5111182916c2b2a13f3a0",
+    "size": [
+     192,
+     192
+    ],
+    "cols": 1,
+    "pxo": "docs/arte/ART.HERO.01.2.A/maestros/varkhan_ne.pxo",
+    "pxoVersion": 8,
+    "pxoLayers": [
+     "Original adaptado",
+     "Retoque"
+    ],
+    "pxoRoundTripMaxDelta": 0,
+    "origin": "adaptado",
+    "state": "integrado · pendiente de aprobación visual del director"
+   },
+   "nw": {
+    "runtime": "public/iso/units/varkhan/varkhan_nw.png",
+    "sha256": "220ba0827ad5d1eaa4f210c36a2bbc757addaa33212c92c0f45d1609957bdefb",
+    "size": [
+     192,
+     192
+    ],
+    "cols": 1,
+    "pxo": "docs/arte/ART.HERO.01.2.A/maestros/varkhan_nw.pxo",
+    "pxoVersion": 8,
+    "pxoLayers": [
+     "Original adaptado",
+     "Retoque"
+    ],
+    "pxoRoundTripMaxDelta": 0,
+    "origin": "adaptado",
+    "state": "integrado · pendiente de aprobación visual del director"
+   }
+  }
+ }
+}

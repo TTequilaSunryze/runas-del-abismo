@@ -573,7 +573,7 @@ function heroSelectScreen(): void {
       ${lobbyPlayers()}
     </header>
     <section class="hsel-card orn-frame" aria-labelledby="hsel-name" ${inert}><div class="orn-frame-body orn-scroll">
-      <h1 id="hsel-name">${esc(cls.name)}</h1>
+      <h1 id="hsel-name">${esc(cls.name)}</h1>${cls.epithet ? `<p class="hsel-epithet">${esc(cls.epithet)}</p>` : ''}
       <dl class="hsel-stats">${stats.map(([label, icon, value]) => `<div class="orn-row"><dt><img src="${artUrl(`icons/${icon}.png`)}" alt="">${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
       <p>${esc(CLASS_STORY[me.cls] ?? 'Un superviviente que ha aprendido a desafiar al Abismo.')}</p>
       ${passive ? `<div class="hsel-passive"><b>Pasiva · ${esc(passive.name)}</b><span>${esc(passive.text)}</span></div>` : ''}

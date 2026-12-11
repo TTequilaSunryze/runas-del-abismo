@@ -26,6 +26,36 @@ interface GridStrip {
   rows: 1;
 }
 
+/**
+ * ART.HERO.01.2.A · Orientación diagonal de una vista dibujada a mano. Las cuatro direcciones de casilla del tablero
+ * isométrico caen exactamente en estas cuatro diagonales de pantalla.
+ */
+export type ViewFacing = 'se' | 'sw' | 'ne' | 'nw';
+
+/** Tira de una fila con los dibujos de una orientación (1 = estático hasta que llegue su animación). */
+export interface ViewStrip {
+  /** archivo en public/ (sin la base) */
+  file: string;
+  /** dibujos de la tira (columnas) */
+  cols: number;
+  /** ms por dibujo en el bucle de reposo (sin efecto con un único dibujo) */
+  ms: number;
+}
+
+/**
+ * Vistas por orientación (estándar del remake de héroes, ART.HERO.01.2.A). Cada diagonal tiene su propio dibujo:
+ * NUNCA se obtiene una orientación invirtiendo otra, porque los héroes son asimétricos (el brazo corrompido de Varkhan
+ * siempre va en su lado derecho anatómico). Mientras una clase no tenga arte de acción nuevo, el tablero anima sus
+ * acciones con la vista en reposo (embestida hacia el objetivo, retroceso al recibir daño, saltito al andar).
+ */
+export interface DirectionalViews {
+  views: Record<ViewFacing, ViewStrip>;
+  /** ancho de casilla, en píxeles de la tira, para el que se dibujaron (misma convención que `GridRig.tilePx`) */
+  tilePx: number;
+  /** pies (centro de la casilla) dentro del fotograma, en fracción de su ancho y su alto */
+  foot: [number, number];
+}
+
 export interface GridRig {
   /** archivo en public/ (sin la base) */
   file: string;
@@ -49,6 +79,11 @@ export interface GridRig {
   furious?: string;
   /** animaciones que brillan (el fuego del aura): se les suma una pasada en modo «lighter» con esta fuerza */
   glow?: Record<string, number>;
+  /**
+   * Vistas por orientación sin espejo (ART.HERO.01.2.A). Si están, sustituyen a la lámina en rejilla en el tablero;
+   * la rejilla queda para lo que aún no tiene arte nuevo (el Avatar de la metamorfosis).
+   */
+  views?: DirectionalViews;
   /** fotograma con el que se dibuja la Sombra del acechador */
   shadow?: { row: number; col: number };
   /** hechizo → secuencia de animaciones (p. ej. canalizar y detonar) */
@@ -75,6 +110,32 @@ export const HERO_SCALE = 0.72;
  * diferencia de píxeles) y a un ritmo más pausado; la respiración suave la pone el tablero por encima.
  */
 export const IDLE_FRAME_MS = 300;
+
+/**
+ * ART.HERO.01.2.A · Reposo de Varkhan: 4 dibujos a 500 ms (ciclo de 2 s). Se evaluaron 250–400 ms: a ese ritmo la
+ * respiración se lee como jadeo nervioso y el pulso de las grietas parpadea; 500 ms da un aliento pausado y pesado
+ * (ver docs/arte/ART.HERO.01.2.A/INFORME.md).
+ */
+export const VARKHAN_IDLE_MS = 500;
+
+/**
+ * Fotograma lógico de las vistas de héroe del remake (192 × 192). El cuerpo mide 168 px de la cabeza a la suela,
+ * la misma altura que el bárbaro anterior, así que conserva `tilePx` y se ve al mismo tamaño junto a los demás.
+ */
+export const HERO_VIEW_FRAME = 192;
+
+/** Las 8 direcciones del tablero (`sheetDir`: S, SE, E, NE, N, NO, O, SO) agrupadas en las 4 diagonales dibujadas. */
+const VIEW_OF_DIR: readonly ViewFacing[] = ['se', 'se', 'ne', 'ne', 'nw', 'nw', 'sw', 'sw'];
+/** Vista que corresponde a una dirección del tablero (0 → sureste, de frente a la cámara). */
+export function viewFacing(dir: number): ViewFacing {
+  return VIEW_OF_DIR[((Math.round(dir) % 8) + 8) % 8]!;
+}
+
+/** Dibujo de una vista en bucle a los `now` ms (desfasado por unidad, para que dos héroes no respiren a la vez). */
+export function viewLoop(view: ViewStrip, now: number, phase = 0): number {
+  if (view.cols <= 1) return 0;
+  return ((Math.floor((now + phase) / view.ms) % view.cols) + view.cols) % view.cols;
+}
 
 const ALL = [0, 1, 2, 3];
 const framesOf = (a: GridAnim): number[] => a.frames ?? ALL;
@@ -114,6 +175,17 @@ export const GRID_RIGS: Record<string, GridRig> = {
       ...each(['b_tajo', 'b_colosal', 'b_decapitar', 'b_salto', 'b_agarre', 'b_embiste', 'b_cuchillada'], ['attack']),
     },
     dmg: ['attack'], util: ['rage'],
+    // ART.HERO.01.2.A · Varkhan, el Quebrantado: una vista por diagonal, sin espejo. Sureste con su reposo de 4
+    // dibujos; las otras tres, estáticas hasta que lleguen sus animaciones (sustituir la tira y subir `cols`).
+    views: {
+      tilePx: ART_TILE / HERO_SCALE, foot: [0.5, 0.875],
+      views: {
+        se: { file: 'iso/units/varkhan/varkhan_se.png', cols: 4, ms: VARKHAN_IDLE_MS },
+        sw: { file: 'iso/units/varkhan/varkhan_sw.png', cols: 1, ms: VARKHAN_IDLE_MS },
+        ne: { file: 'iso/units/varkhan/varkhan_ne.png', cols: 1, ms: VARKHAN_IDLE_MS },
+        nw: { file: 'iso/units/varkhan/varkhan_nw.png', cols: 1, ms: VARKHAN_IDLE_MS },
+      },
+    },
   }),
   // fila 0 reposo · 1 guadaña (amago, barrido espectral) · 2 lanza la cadena y tira · 3 magia de almas. Sin herido.
   carcelero: hero('carcelero', {

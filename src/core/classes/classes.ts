@@ -25,6 +25,13 @@ export interface ClassDef {
   routes: RouteDef[];
   /** retirada de la selección (sus hechizos se conservan para el futuro) */
   hidden?: boolean;
+  /**
+   * ART.HERO.01: identidad del héroe en el remake artístico. Solo texto visible: el motor, los guardados y los
+   * catálogos siguen usando `id` (estable), así que cambiar el nombre no afecta a partidas ni a la metaprogresión.
+   */
+  epithet?: string;
+  /** historia oficial del héroe (párrafos) */
+  lore?: readonly string[];
 }
 
 const R = (id: string, name: string, opposite: string, spells: string[], text: string): RouteDef => ({ id, name, opposite, spells, text });
@@ -99,7 +106,14 @@ export const CLASSES: Record<ClassId, ClassDef> = {
     ],
   },
   barbaro: {
-    id: 'barbaro', name: 'Bárbaro Desatado', hp: 60, armor: 1, power: 0, crit: 5, ap: 6, mp: 3, initiative: 11, base: ['b_sed', 'b_tajo', 'b_embiste'],
+    // ART.HERO.01.2.A: el Bárbaro pasa a ser Varkhan, el Quebrantado (id 'barbaro' intacto por los guardados)
+    epithet: 'El Quebrantado',
+    lore: [
+      'Cuando el Abismo devoró a su tribu, Varkhan fue el único superviviente. La corrupción que debía consumirlo quedó atrapada en su brazo derecho, transformando lentamente su carne en obsidiana.',
+      'Desde entonces, cada batalla alimenta su maldición. Cuanto mayor es su furia, más poderoso se vuelve y menos humano permanece.',
+      'Recorre las tierras olvidadas buscando el origen de aquello que le arrebató todo, sin saber si encontrará su salvación o su condena definitiva.',
+    ],
+    id: 'barbaro', name: 'Varkhan', hp: 60, armor: 1, power: 0, crit: 5, ap: 6, mp: 3, initiative: 11, base: ['b_sed', 'b_tajo', 'b_embiste'],
     routes: [
       R('base', 'Clásico', '', ['b_sed', 'b_tajo', 'b_embiste'], 'El kit inicial: cúrate con tu Furia, golpea con el Tajo y entra en combate con el Embiste.'),
     ],

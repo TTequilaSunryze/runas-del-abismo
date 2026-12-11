@@ -410,6 +410,8 @@ body:has(.front-art) #tip {
 
 #app .hsel .hsel-card p,
 #app .hsel .hsel-passive span { font-size: 17px; line-height: 1.18; }
+/* ART.HERO.01.2.A: sobrenombre del héroe bajo su nombre */
+#app .hsel .hsel-card p.hsel-epithet { margin-top: -6px; font: italic 600 18px/1.1 var(--head); color: #c9a26a; letter-spacing: .5px; }
 #app .hsel .hsel-passive b { font-size: 19px; color: #d4a45e; }
 #app .hsel .hsel-passive { padding: 0; border-image: none; background: none; }
 

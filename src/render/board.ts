@@ -57,7 +57,7 @@ function statusIcon(k: string): HTMLImageElement | null {
 }
 import { ANIM_FRAMES, animFor, type Anim } from './models';
 import { FxLayer, fxCells, recipeFor } from './fx';
-import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, SHADOW_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, type GridRig } from './gridrig';
+import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, SHADOW_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, viewFacing, viewLoop, type DirectionalViews, type GridRig, type ViewStrip } from './gridrig';
 
 const TILE = 56;
 
@@ -233,6 +233,7 @@ for (const r of [...Object.values(GRID_RIGS), ORB_RIG, SEED_RIG]) rigImage(r.fil
 for (const r of Object.values(GRID_RIGS)) {
   if (r.walkStrip) rigImage(r.walkStrip.file);
   if (r.deathStrip) rigImage(r.deathStrip.file);
+  for (const v of Object.values(r.views?.views ?? {})) rigImage(v.file);
 }
 const BARBARIAN_MUTATION_LAYERS = [
   ['piernas', 'iso/units/barbaro_legs_l1_front_grid.png'],
@@ -311,6 +312,28 @@ function rigHead(rig: GridRig, img: HTMLImageElement): number {
   rigHeads.set(rig.file, head);
   return head;
 }
+
+/** ART.HERO.01.2.A · Alto sobre los pies de una vista por orientación (su primer dibujo): pone la barra de vida. */
+const viewHeads = new Map<string, number>();
+function viewHead(views: DirectionalViews, view: ViewStrip, img: HTMLImageElement): number {
+  const hit = viewHeads.get(view.file);
+  if (hit !== undefined) return hit;
+  const { w, h } = frameSize(img, view.cols, 1), W = Math.round(w), H = Math.round(h);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(img, 0, 0, w, h, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data;
+  let top = H;
+  for (let y = 0; y < H && top === H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]! > 128) { top = y; break; }
+  const head = Math.max(0, views.foot[1] * h - top);
+  viewHeads.set(view.file, head);
+  return head;
+}
+
+/** Vistas por orientación de una unidad, salvo el Avatar de la metamorfosis (conserva su lámina propia). */
+const viewsOf = (u: Unit, rig: GridRig): DirectionalViews | undefined => (rig.views && !(u.kind === 'barbaro' && isAvatar(u)) ? rig.views : undefined);
+/** Una orientación mira a la izquierda de la pantalla (para el sentido del retroceso y de los efectos). */
+const westward = (dir: number): boolean => viewFacing(dir) === 'sw' || viewFacing(dir) === 'nw';
 
 /** Clases con retrato ilustrado propio (public/heroes/<clase>_retrato.jpg): la apariencia actual de los héroes. */
 const HERO_PORTRAITS: ReadonlySet<string> = new Set(['zorro', 'esferas', 'acechador', 'carcelero', 'barbaro', 'arquitecto', 'pistolero', 'arquero']);
@@ -619,6 +642,11 @@ export class Board {
    * Devuelve su alto en pantalla, para poner encima la barra de vida.
    */
   private drawGridUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, img: HTMLImageElement, now: number, moving: boolean, heroIdx: number | undefined, travelLift = 0): number {
+    const views = viewsOf(u, rig);
+    if (views) {
+      const h = this.drawViewUnit(c, u, s, rig, views, now, moving, heroIdx, travelLift);
+      if (h !== null) return h;
+    }
     const ac = this.acts.get(u.id);
     let f: { row: number; col: number; anim?: string } | null = ac && now >= ac.t0 && now - ac.t0 < (ac.ms ?? Infinity) ? rigFrame(rig, rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)), now - ac.t0) : null;
     const since = now - (this.hurtAt.get(u.id) ?? -1e9);
@@ -692,24 +720,67 @@ export class Board {
         { x: anchor.px + (i - (stock.length - 1) / 2) * 13, y: anchor.py + 10 - lift }, 0.28, reduced));
       g.restore();
     }
-    if (u.metamorphosis && !u.statuses.invis) {
-      const anchor = this.rigAnchor(c, px, py);
-      const g = this.g, reduced = this.reducedMotion.matches;
-      const pose = this.runeTimeline.mutationPose(u.id, now);
-      g.save();
-      this.screen();
-      if (pose) {
-        const anatomy = mutationAnchor(pose.region, f.row, f.col);
-        const scale = anchor.tile / rig.tilePx;
-        const x = anchor.px + anatomy.x * scale * (flip ? -1 : 1);
-        const y = anchor.py - lift - anatomy.y * scale;
-        drawFxAtlas(g, pose.atlas, reduced ? fxAtlasDuration(pose.atlas) / 2 : pose.elapsed,
-          x, y, scale * anatomy.scale, 0, 0, flip);
-      }
-      drawMutationIndicators(g, u, anchor.px, anchor.py + 10 - lift);
-      g.restore();
-    }
+    if (u.metamorphosis && !u.statuses.invis) this.drawMetamorphosisFx(c, u, rig.tilePx, px, py, lift, f.row, f.col, flip, now);
     return head;
+  }
+
+  /** Efecto de la parte que muta (sobre su anatomía) y los indicadores de mutación del bárbaro. */
+  private drawMetamorphosisFx(c: CombatState, u: Unit, tilePx: number, px: number, py: number, lift: number, row: number, col: number, flip: boolean, now: number): void {
+    const anchor = this.rigAnchor(c, px, py);
+    const g = this.g, reduced = this.reducedMotion.matches;
+    const pose = this.runeTimeline.mutationPose(u.id, now);
+    g.save();
+    this.screen();
+    if (pose) {
+      const anatomy = mutationAnchor(pose.region, row, col);
+      const scale = anchor.tile / tilePx;
+      const x = anchor.px + anatomy.x * scale * (flip ? -1 : 1);
+      const y = anchor.py - lift - anatomy.y * scale;
+      drawFxAtlas(g, pose.atlas, reduced ? fxAtlasDuration(pose.atlas) / 2 : pose.elapsed,
+        x, y, scale * anatomy.scale, 0, 0, flip);
+    }
+    drawMutationIndicators(g, u, anchor.px, anchor.py + 10 - lift);
+    g.restore();
+  }
+
+  /**
+   * ART.HERO.01.2.A · Héroe con vistas por orientación (Varkhan). Dibuja la vista de la diagonal hacia la que mira,
+   * SIN espejo (anatomía asimétrica), con su reposo en bucle si la vista tiene varios dibujos. Mientras no haya arte de
+   * acción nuevo, las acciones se leen con la vista en reposo: se adelanta hacia el objetivo con el mismo ritmo y
+   * momento de golpe que la secuencia del hechizo (el combate no cambia de tiempos), retrocede y destella al recibir
+   * daño y da un saltito por casilla al andar. Devuelve su alto en pantalla, o null si la vista aún no ha cargado
+   * (entonces se dibuja la lámina anterior).
+   */
+  private drawViewUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, views: DirectionalViews, now: number, moving: boolean, heroIdx: number | undefined, travelLift: number): number | null {
+    const ac = this.acts.get(u.id);
+    const seq = ac ? rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)) : [];
+    const acting = !!ac && now >= ac.t0 && now - ac.t0 < (ac.ms ?? Infinity) && rigFrame(rig, seq, now - ac.t0) !== null;
+    const since = now - (this.hurtAt.get(u.id) ?? -1e9);
+    // el golpe puede estar programado para el impacto (hurtAt en el futuro): hasta entonces, nada de retroceso
+    const recoil = !acting && since >= 0 && since < RECOIL_MS ? Math.sin(Math.min(1, since / RECOIL_MS) * Math.PI) * 6 : 0;
+    let lift = travelLift;
+    if (!acting && moving) { const sg = this.walkSeg.get(u.id); if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * ISO_W * HOP; }
+    // embestida: se adelanta hacia el objetivo hasta el golpe y vuelve (los saltos y cargas ya mueven la figura)
+    let px = s.x, py = s.y;
+    const lg = this.lunge.get(u.id);
+    if (acting && ac && lg && ac.spell && ac.spell !== 'b2_salto' && ac.spell !== 'b2_embestida' && SPELLS[ac.spell]?.dmg) {
+      const t = rigTiming(rig, seq), e = now - ac.t0;
+      const k = e < t.hit ? easeOut(e / Math.max(1, t.hit)) : 1 - easeOut((e - t.hit) / Math.max(1, t.ms - t.hit));
+      px += lg.dx * k * LUNGE_TILES; py += lg.dy * k * LUNGE_TILES;
+    }
+    this.gridFacesLeft(c, u, s, moving, acting);
+    const dir = this.facing.get(u.id) ?? 0, west = westward(dir);
+    const view = views.views[viewFacing(dir)], img = rigImage(view.file);
+    if (!img) return null;
+    const col = viewLoop(view, now, u.id * 397);
+    // las vistas de un solo dibujo respiran como los demás héroes; la que tiene reposo propio ya respira en su arte
+    const breath = view.cols <= 1 && !acting && !moving ? 1 + BREATH * Math.sin((now + u.id * 397) / BREATH_MS * Math.PI * 2) : 1;
+    const rim = u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
+    this.gridFrame(c, img, view.cols, 1, 0, col, px, py,
+      { tilePx: views.tilePx, foot: views.foot, dx: west ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1),
+        flash: this.flashing(u.id, now), breath });
+    if (u.metamorphosis && !u.statuses.invis) this.drawMetamorphosisFx(c, u, views.tilePx, px, py, lift, 0, 0, west, now);
+    return viewHead(views, view, img) * (ISO_W / views.tilePx) * fig();
   }
 
   /**
@@ -1389,7 +1460,11 @@ export class Board {
     const strip = gc?.deathStrip;
     const avatarDeath = u.kind === 'barbaro' && isAvatar(u) ? rigImage(BARBARIAN_AVATAR.death) : null;
     const deathImage = strip ? avatarDeath ?? rigImage(strip.file) : null;
-    if (gc && strip && deathImage) {
+    const cv = gc ? viewsOf(u, gc) : undefined, cView = cv?.views[viewFacing(this.facing.get(u.id) ?? 0)], cImg = cView ? rigImage(cView.file) : null;
+    if (cv && cView && cImg) {
+      // ART.HERO.01.2.A: sin caída dibujada aún, el cuerpo queda en su vista, apagado y en gris (puede levantarse)
+      this.gridFrame(c, cImg, cView.cols, 1, 0, 0, u.pos.x, u.pos.y, { tilePx: cv.tilePx, foot: cv.foot, alpha: 0.6, gray: true });
+    } else if (gc && strip && deathImage) {
       const flip = (this.facing.get(u.id) ?? 0) >= 4;
       this.gridFrame(c, deathImage, strip.cols, strip.rows, 0, strip.cols - 1, u.pos.x, u.pos.y,
         { tilePx: gc.tilePx, foot: gc.foot, flip, alpha: 0.6, gray: true });
@@ -2123,8 +2198,14 @@ export class Board {
     // (devorados, alzados, revividos o usados por una runa); se dibujan antes que los vivos de su misma diagonal
     this.ghosts = this.ghosts.filter((d) => now - d.t0 < (GRID_RIGS[d.kind]?.deathStrip?.ends.at(-1)
       ?? (d.sheet ? 1600 * animMul(d.kind, 'death', d.team === 'enemy') : isModel(d.kind) ? DEATH_MS : 600))).slice(-12);
-    const falls = this.ghosts.flatMap((d) => {
+    type Fall = { d: Ghost; rig: GridRig; strip: NonNullable<GridRig['deathStrip']>; img: HTMLImageElement; view?: { views: DirectionalViews; strip: ViewStrip } };
+    const falls = this.ghosts.flatMap((d): Fall[] => {
       const rig = GRID_RIGS[d.kind], strip = rig?.deathStrip;
+      // ART.HERO.01.2.A: con vistas por orientación y sin caída nueva, su vista destella, se apaga y se desvanece
+      // (no se recurre a la caída del diseño anterior)
+      const dv = rig && !d.barbarianAvatar ? rig.views : undefined, dView = dv?.views[viewFacing(d.dir ?? 0)];
+      const dImg = dView ? rigImage(dView.file) : null;
+      if (rig && strip && dv && dView && dImg) return [{ d, rig, strip, img: dImg, view: { views: dv, strip: dView } }];
       const avatarDeath = d.barbarianAvatar ? rigImage(BARBARIAN_AVATAR.death) : null;
       const img = strip ? avatarDeath ?? rigImage(strip.file) : null;
       return rig && strip && img ? [{ d, rig, strip, img }] : [];
@@ -2132,11 +2213,19 @@ export class Board {
     let fallIndex = 0;
     const flushFalls = (through: number): void => {
       while (falls[fallIndex] && depth(falls[fallIndex]!.d) <= through) {
-        const { d, rig, strip, img } = falls[fallIndex++]!;
+        const { d, rig, strip, img, view } = falls[fallIndex++]!;
         const elapsed = now - d.t0;
         const unit = c.units.find((u) => u.id === d.id);
         if (elapsed < 0 || (unit && alive(unit))) continue;
         const stays = !!unit && !unit.used;
+        if (view) {
+          const k = Math.min(1, elapsed / strip.ends.at(-1)!);
+          this.gridFrame(c, img, view.strip.cols, 1, 0, 0, d.x, d.y, {
+            tilePx: view.views.tilePx, foot: view.views.foot,
+            alpha: reduced ? 0.6 : 1 - k * (stays ? 0.4 : 1), flash: !reduced && k < 0.2, gray: reduced || k > 0.35,
+          });
+          continue;
+        }
         const col = reduced && stays ? strip.cols - 1 : strip.ends.findIndex((end) => elapsed < end);
         if (col < 0 || (reduced && !stays)) continue;
         const lastStart = strip.ends[strip.cols - 2]!;
