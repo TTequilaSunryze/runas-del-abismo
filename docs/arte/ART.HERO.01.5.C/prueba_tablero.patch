@@ -1,0 +1,48 @@
+diff --git a/src/render/board.ts b/src/render/board.ts
+index dd6accb..8cf025d 100644
+--- a/src/render/board.ts
++++ b/src/render/board.ts
+@@ -474,7 +474,11 @@ const ENEMY_STEP_MS = 240;
+ /** Fase 1.2 (tiempos ágiles): aliados e invocaciones andan al paso de los enemigos. Lo pone la pantalla de combate según la partida. */
+ let auxFast = false;
+ export function setAuxFast(on: boolean): void { auxFast = on; }
+-const stepMs = (u: { team: string; summoner?: number } | undefined): number => (u?.team === 'enemy' || (auxFast && u?.summoner !== undefined) ? ENEMY_STEP_MS : STEP_MS);
++/** PRUEBA TEMPORAL ART.HERO.01.5.C (no se publica): marcha esquelética de Varkhan sincronizada con el desplazamiento. */
++interface WalkTest { file: string; cols: number; cyclesPerTile: number; msPerTile: number }
++const walkTest = (): WalkTest | undefined => (globalThis as { __varkhanWalk?: WalkTest }).__varkhanWalk;
++const stepMs = (u: { team: string; summoner?: number; kind?: string } | undefined): number => (walkTest() && u?.kind === 'barbaro' ? walkTest()!.msPerTile
++  : u?.team === 'enemy' || (auxFast && u?.summoner !== undefined) ? ENEMY_STEP_MS : STEP_MS);
+ /** duración de la transformación de fase de los jefes */
+ const PHASE_MS = 1600;
+ 
+@@ -822,7 +826,9 @@ export class Board {
+     // el golpe puede estar programado para el impacto (hurtAt en el futuro): hasta entonces, nada de retroceso
+     const recoil = !acting && since >= 0 && since < RECOIL_MS ? Math.sin(Math.min(1, since / RECOIL_MS) * Math.PI) * 6 : 0;
+     let lift = travelLift;
+-    if (!acting && moving) { const sg = this.walkSeg.get(u.id); if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * ISO_W * HOP; }
++    const wt = walkTest(), wseg = moving ? this.walkSeg.get(u.id) : undefined;
++    if (wt) rigImage(wt.file);   // precarga de la tira de la prueba
++    if (!acting && moving && !wt) { const sg = this.walkSeg.get(u.id); if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * ISO_W * HOP; }
+     // embestida: se adelanta hacia el objetivo hasta el golpe y vuelve (los saltos y cargas ya mueven la figura)
+     let px = s.x, py = s.y;
+     const lg = this.lunge.get(u.id);
+@@ -833,9 +839,17 @@ export class Board {
+     }
+     this.gridFacesLeft(c, u, s, moving, acting);
+     const dir = this.facing.get(u.id) ?? 0, west = westward(dir);
+-    const view = views.views[viewFacing(dir)], img = rigImage(view.file);
++    // PRUEBA ART.HERO.01.5.C: al andar hacia el SE, el dibujo sale de la distancia recorrida (casillas) y no del
++    // reloj: el pie apoyado retrocede justo lo que avanza la figura y queda quieto sobre el suelo
++    const walking = !!wt && !acting && !!wseg && viewFacing(dir) === 'se';
++    const view = walking ? { ...views.views.se, file: wt!.file, cols: wt!.cols } : views.views[viewFacing(dir)], img = rigImage(view.file);
+     if (!img) return null;
+-    const col = viewLoop(view, now, u.id * 397);
++    const col = walking ? Math.floor(wseg!.dist * wt!.cyclesPerTile * wt!.cols) % wt!.cols : viewLoop(view, now, u.id * 397);
++    if (walking) {
++      // la figura avanza a saltos de dibujo (1/(ciclos·dibujos) de casilla): el pie apoyado no se desliza ni un píxel
++      const perTile = wt!.cyclesPerTile * wt!.cols, dq = Math.floor(wseg!.dist * perTile) / perTile - wseg!.dist;
++      px += wseg!.dx * dq; py += wseg!.dy * dq;
++    }
+     // las vistas de un solo dibujo respiran como los demás héroes; la que tiene reposo propio ya respira en su arte
+     const breath = view.cols <= 1 && !acting && !moving ? 1 + BREATH * Math.sin((now + u.id * 397) / BREATH_MS * Math.PI * 2) : 1;
+     const rim = u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';

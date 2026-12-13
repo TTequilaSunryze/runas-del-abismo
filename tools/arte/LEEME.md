@@ -106,3 +106,11 @@ Cazador Silvano: la transformación es la última fila de la fase 1. Madre Raíz
   exporta la tira 384 × 384 (estándar 01.2.B) y su PXO. En reposo reproduce el original sin diferencias.
 - `comparar-caminar-art-hero-01-5b.py`: normaliza la lámina de Flow con el mismo estándar y genera GIF lado a lado,
   fotogramas y métricas de estabilidad.
+
+## ART.HERO.01.5.C — Marcha de Varkhan sincronizada (prueba, no integrada)
+
+- `esqueleto-varkhan-art-hero-01-5c.py [S ...]`: ciclo de 12 dibujos con marcha pesada (caída amortiguada, peso lateral,
+  oscilación de torso) sobre el rig de 01.5.B, para cada zancada S; calcula pasos y ciclos por casilla (1 casilla ≈
+  1500 px del original).
+- `grabar-marcha-art-hero-01-5c.cjs`: con `docs/arte/ART.HERO.01.5.C/prueba_tablero.patch` aplicado en local, graba en
+  MP4 a Varkhan recorriendo cinco casillas (dibujo según la distancia, figura a saltos de dibujo: el pie no patina).
