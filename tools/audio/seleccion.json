@@ -1,0 +1,325 @@
+{
+  "ui_click": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmsf4k7qw000604l5s21946xk",
+        "titulo": "Click Snap",
+        "segundos": 0.3,
+        "url": "https://soundza.com/sound/click-snap"
+      }
+    ]
+  },
+  "my_turn": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmv8yukmlivmxqyjfv7mje8g8",
+        "titulo": "Fantasy Crystal Chime",
+        "segundos": 1.27,
+        "url": "https://soundza.com/sound/fantasy-crystal-chime"
+      },
+      {
+        "id": "gvbi8ruir6aa8zihq0e0rea7",
+        "titulo": "Gentle Harp Notification 3 (IA)",
+        "segundos": 1.84,
+        "url": "https://soundza.com/sound/gentle-harp-notification-3"
+      }
+    ]
+  },
+  "move_step": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmwy6kbt300jq07lehr1nkzyt",
+        "titulo": "Stone Step",
+        "segundos": 0.29,
+        "url": "https://soundza.com/sound/stone-step"
+      },
+      {
+        "id": "f0dt6emb6yrgrlh7qwfucbkh",
+        "titulo": "Footstep 7",
+        "segundos": 0.24,
+        "url": "https://soundza.com/sound/footstep-7"
+      },
+      {
+        "id": "cmwy5loe500en07lea72gx9f1",
+        "titulo": "Armor Step 4",
+        "segundos": 0.25,
+        "url": "https://soundza.com/sound/armor-step-4"
+      }
+    ]
+  },
+  "cast_arcane": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmwy6t8xf00l607leml0bge9g",
+        "titulo": "Magic Spell 6",
+        "segundos": 1.11,
+        "url": "https://soundza.com/sound/magic-spell-6"
+      },
+      {
+        "id": "cmvjodtl8w9dtoxqe6fgddjsg",
+        "titulo": "Fast Magic Spell Cast",
+        "segundos": 1.62,
+        "url": "https://soundza.com/sound/fast-magic-spell-cast"
+      },
+      {
+        "id": "cmv5myxln00ra06l4qy82wi2y",
+        "titulo": "Fire Spell 7",
+        "segundos": 0.65,
+        "url": "https://soundza.com/sound/fire-spell-7"
+      }
+    ]
+  },
+  "cast_rune": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmvjoh7qkrtklg4854hh476zg",
+        "titulo": "Deep Spell Cast",
+        "segundos": 0.86,
+        "url": "https://soundza.com/sound/deep-spell-cast"
+      },
+      {
+        "id": "cmwy6t8xf00l707leo0orhwpc",
+        "titulo": "Magic Spell 5",
+        "segundos": 1.44,
+        "url": "https://soundza.com/sound/magic-spell-5"
+      },
+      {
+        "id": "cmwy6t8xf00l907lewoc3h5jq",
+        "titulo": "Magic Spell 3",
+        "segundos": 1.82,
+        "url": "https://soundza.com/sound/magic-spell-3"
+      }
+    ]
+  },
+  "melee_hit": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmvib8b2xbqzugez3jwcg4fvr",
+        "titulo": "Sword Impact on Armor",
+        "segundos": 0.32,
+        "url": "https://soundza.com/sound/sword-impact-on-armor"
+      },
+      {
+        "id": "cmvib7xucp8r49k5cozwro4cd",
+        "titulo": "Sword Impact Metal",
+        "segundos": 0.42,
+        "url": "https://soundza.com/sound/sword-impact-metal"
+      },
+      {
+        "id": "cmv0fptxo000506jt6alneg9l",
+        "titulo": "Sword Clash 4",
+        "segundos": 0.92,
+        "url": "https://soundza.com/sound/sword-clash-4"
+      }
+    ]
+  },
+  "critical_hit": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmvibgfobrkmml5i7wpg1fhou",
+        "titulo": "Heavy Sword Impact",
+        "segundos": 1.3,
+        "url": "https://soundza.com/sound/heavy-sword-impact"
+      },
+      {
+        "id": "cmvibac8f84zjj08ty41wpo4e",
+        "titulo": "Epic Sword Clang",
+        "segundos": 1.58,
+        "url": "https://soundza.com/sound/epic-sword-clang-2"
+      },
+      {
+        "id": "cmujfkyorac6fikgzp46xlfch",
+        "titulo": "Cinematic Impact Hit",
+        "segundos": 1.89,
+        "url": "https://soundza.com/sound/cinematic-impact-hit"
+      }
+    ]
+  },
+  "heal": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmvjoj7cxljsfvfcmd2pbtkmd",
+        "titulo": "Healing Spell Cast",
+        "segundos": 1.23,
+        "url": "https://soundza.com/sound/healing-spell-cast"
+      },
+      {
+        "id": "cmvjogk2mpctfslfc8ij98oz0",
+        "titulo": "Healing Chime",
+        "segundos": 0.68,
+        "url": "https://soundza.com/sound/healing-chime"
+      },
+      {
+        "id": "cmvjohvnll18iua359edznip7",
+        "titulo": "Magical Heal Chime",
+        "segundos": 0.57,
+        "url": "https://soundza.com/sound/magical-heal-chime"
+      }
+    ]
+  },
+  "shield": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmvjp01zbfst0vzwft9ffaegs",
+        "titulo": "Dark Magic Barrier",
+        "segundos": 1.33,
+        "url": "https://soundza.com/sound/dark-magic-barrier"
+      },
+      {
+        "id": "cmvjoivvqphpu36iura9k5ryd",
+        "titulo": "Spell Cast Buff",
+        "segundos": 1.69,
+        "url": "https://soundza.com/sound/spell-cast-buff"
+      }
+    ]
+  },
+  "death": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmwx9flwg00hd08jpba5xtnsj",
+        "titulo": "Wraith Death",
+        "segundos": 0.82,
+        "url": "https://soundza.com/sound/wraith-death"
+      },
+      {
+        "id": "cmvr6nzkbhk6sxqtcaroemhni",
+        "titulo": "Medium Monster Death",
+        "segundos": 0.9,
+        "url": "https://soundza.com/sound/medium-monster-death"
+      },
+      {
+        "id": "cmv5myxln00pm06l4arh0xr2r",
+        "titulo": "Creature Die 1",
+        "segundos": 1.06,
+        "url": "https://soundza.com/sound/creature-die-1"
+      }
+    ]
+  },
+  "explosion": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmvjp3bj82dtole9tvoyhmju8",
+        "titulo": "Fireball Explosion",
+        "segundos": 1.08,
+        "url": "https://soundza.com/sound/fireball-explosion"
+      },
+      {
+        "id": "cmvjoyzat8mizido5vyx9laom",
+        "titulo": "Fireball Impact",
+        "segundos": 1.63,
+        "url": "https://soundza.com/sound/fireball-impact"
+      },
+      {
+        "id": "cmvjo6for9gvwygz2dv910y84",
+        "titulo": "Magic Projectile Impact",
+        "segundos": 1.94,
+        "url": "https://soundza.com/sound/magic-projectile-impact"
+      }
+    ]
+  },
+  "teleport": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmuymqzsj002406n5itlkgr1k",
+        "titulo": "Shade Sound 14",
+        "segundos": 0.56,
+        "url": "https://soundza.com/sound/shade-sound-14"
+      },
+      {
+        "id": "cmvjpgxym9ugxn6hzysnic55m",
+        "titulo": "Smoke Poof",
+        "segundos": 1.18,
+        "url": "https://soundza.com/sound/smoke-poof"
+      }
+    ]
+  },
+  "trap": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmvr2h1fyi3gp7rh5pd6wgai7",
+        "titulo": "Trap Springing Shut",
+        "segundos": 1.0,
+        "url": "https://soundza.com/sound/trap-springing-shut"
+      }
+    ]
+  },
+  "summon": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmw7ojxct56gw6gs1pe11pwyz",
+        "titulo": "Dark Metallic Whoosh",
+        "segundos": 1.86,
+        "url": "https://soundza.com/sound/dark-metallic-whoosh"
+      },
+      {
+        "id": "cmvjpfjy5e6dvid9c7eev0154",
+        "titulo": "Retro Portal Opening",
+        "segundos": 0.81,
+        "url": "https://soundza.com/sound/retro-portal-opening"
+      }
+    ]
+  },
+  "boss_enter": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmujfj249qoihsspc4q3yzwqj",
+        "titulo": "Dark Boom Impact",
+        "segundos": 2.04,
+        "url": "https://soundza.com/sound/dark-boom-impact"
+      }
+    ]
+  },
+  "boss_phase": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmvr814noebn3n4r82ujic98q",
+        "titulo": "Monster Death Roar",
+        "segundos": 1.91,
+        "url": "https://soundza.com/sound/monster-death-roar"
+      },
+      {
+        "id": "cmw7ojxct56gw6gs1pe11pwyz",
+        "titulo": "Dark Metallic Whoosh",
+        "segundos": 1.86,
+        "url": "https://soundza.com/sound/dark-metallic-whoosh"
+      }
+    ]
+  },
+  "victory": {
+    "elegidos": [],
+    "candidatos": [
+      {
+        "id": "cmwy5kh7300dt07le0rb7dgsy",
+        "titulo": "Win Sting (Strings)",
+        "segundos": 3.78,
+        "url": "https://soundza.com/sound/win-sting-strings"
+      },
+      {
+        "id": "cmwy6ue4q00m307lesmwyatxm",
+        "titulo": "Grizzly Dwarf Battle Victory Intro",
+        "segundos": 2.03,
+        "url": "https://soundza.com/sound/grizzly-dwarf-battle-victory-intro"
+      }
+    ]
+  },
+  "defeat": {
+    "elegidos": [],
+    "candidatos": []
+  }
+}

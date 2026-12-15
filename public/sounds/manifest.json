@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "slots": {
+    "ui_click": {
+      "volume": 0.35,
+      "files": []
+    },
+    "my_turn": {
+      "volume": 0.45,
+      "files": []
+    },
+    "move_step": {
+      "volume": 0.3,
+      "files": []
+    },
+    "cast_arcane": {
+      "volume": 0.45,
+      "files": []
+    },
+    "cast_rune": {
+      "volume": 0.45,
+      "files": []
+    },
+    "melee_hit": {
+      "volume": 0.5,
+      "files": []
+    },
+    "critical_hit": {
+      "volume": 0.6,
+      "files": []
+    },
+    "heal": {
+      "volume": 0.45,
+      "files": []
+    },
+    "shield": {
+      "volume": 0.45,
+      "files": []
+    },
+    "death": {
+      "volume": 0.5,
+      "files": []
+    },
+    "explosion": {
+      "volume": 0.55,
+      "files": []
+    },
+    "teleport": {
+      "volume": 0.45,
+      "files": []
+    },
+    "trap": {
+      "volume": 0.5,
+      "files": []
+    },
+    "summon": {
+      "volume": 0.5,
+      "files": []
+    },
+    "boss_enter": {
+      "volume": 0.65,
+      "files": []
+    },
+    "boss_phase": {
+      "volume": 0.6,
+      "files": []
+    },
+    "victory": {
+      "volume": 0.55,
+      "files": []
+    },
+    "defeat": {
+      "volume": 0.5,
+      "files": []
+    }
+  }
+}

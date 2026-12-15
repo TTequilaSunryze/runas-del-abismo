@@ -1,5 +1,6 @@
-// Efectos sintetizados con Web Audio y música en archivos (public/music).
+// Efectos (muestras de public/sounds, con respaldo sintetizado en Web Audio) y música en archivos (public/music).
 import type { GameEvent } from '../core/state';
+import { loadSamples, playSample, stopSamples, type SampleSlot } from './samples';
 
 let ctx: AudioContext | null = null;
 let muted = false;
@@ -29,19 +30,50 @@ function tone(freq: number, dur: number, type: OscillatorType = 'square', vol = 
   o.stop(t + dur);
 }
 
+/** Intenta la muestra del slot; false si no hay y toca el efecto sintetizado. */
+function sample(slot: SampleSlot, delay = 0): boolean {
+  const a = muted ? null : ac();
+  return !!a && playSample(a, slot, delay);
+}
+
 export const sfx = {
-  click: (): void => tone(660, 0.05, 'square', 0.03),
-  myTurn: (): void => { tone(523, 0.1, 'triangle', 0.06); tone(784, 0.16, 'triangle', 0.06, 0, 0.1); },
-  win: (): void => [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'square', 0.045, 0, i * 0.1)),
-  lose: (): void => [330, 262, 196, 131].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.05, 0, i * 0.2)),
+  click: (): void => { if (!sample('ui_click')) tone(660, 0.05, 'square', 0.03); },
+  myTurn: (): void => { if (sample('my_turn')) return; tone(523, 0.1, 'triangle', 0.06); tone(784, 0.16, 'triangle', 0.06, 0, 0.1); },
+  win: (): void => { if (!sample('victory')) [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'square', 0.045, 0, i * 0.1)); },
+  lose: (): void => { if (!sample('defeat')) [330, 262, 196, 131].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.05, 0, i * 0.2)); },
   coin: (): void => { tone(988, 0.06, 'square', 0.04); tone(1319, 0.12, 'square', 0.04, 0, 0.06); },
 };
+
+/**
+ * Slot de muestra de un evento de combate. null: sin muestra propia todavía, suena el sintetizado
+ * (tambor del Pistolero, mutaciones y prisión son identidad de clase y van en el lote P1; `over` lo resuelve sfx.win/lose).
+ */
+function slotOf(e: GameEvent): SampleSlot | null {
+  switch (e.t) {
+    case 'cast': return e.runeVisual?.drum || e.runeVisual?.mutation ? null : e.runeVisual ? 'cast_rune' : 'cast_arcane';
+    case 'damage': return e.crit ? 'critical_hit' : 'melee_hit';
+    case 'heal': return e.mutationRegen ? null : 'heal';
+    case 'shield': return 'shield';
+    case 'death': return 'death';
+    case 'move': return 'move_step';
+    case 'summon': return 'summon';
+    case 'phase': return 'boss_phase';
+    case 'bossEnter': return 'boss_enter';
+    case 'explode': return 'explosion';
+    case 'runeContact': return e.kind === 'burst' ? 'explosion' : null;
+    case 'blink': return 'teleport';
+    case 'trap': case 'snare': return 'trap';
+    default: return null;
+  }
+}
 
 /** Efectos para lo que acaba de pasar en combate. */
 export function playEvents(events: GameEvent[]): void {
   let i = 0;
   for (const e of events) {
     const d = Math.min(0.5, i * 0.06);
+    const slot = slotOf(e);
+    if (slot && sample(slot, d)) { i++; continue; }
     if (e.t === 'cast' && e.runeVisual?.drum) {
       if (e.spell === 'p2_recarga' || e.spell === 'p2_inicial' || e.spell === 'p2_giro') {
         tone(410, 0.045, 'square', 0.026, -90, d);
@@ -186,9 +218,16 @@ export function isMuted(): boolean {
 export function toggleMute(): void {
   muted = !muted;
   try { localStorage.setItem('rda_mute', muted ? '1' : '0'); } catch { /* sin almacenamiento */ }
+  if (muted) stopSamples();
   if (muted) { const p = playing; if (p) fade(p, 0, () => { if (muted) p.pause(); }); } else playWanted();
 }
 
 // los navegadores solo dejan sonar tras una interacción del usuario
-addEventListener('pointerdown', () => { ac(); unlocked = true; playWanted(); }, { once: true });
-addEventListener('keydown', () => { ac(); unlocked = true; playWanted(); }, { once: true });
+function unlock(): void {
+  const a = ac();
+  if (a) void loadSamples(a);
+  unlocked = true;
+  playWanted();
+}
+addEventListener('pointerdown', unlock, { once: true });
+addEventListener('keydown', unlock, { once: true });
