@@ -1,6 +1,8 @@
 {
   "ui_click": {
-    "elegidos": [],
+    "elegidos": [
+      "cmsf4k7qw000604l5s21946xk"
+    ],
     "candidatos": [
       {
         "id": "cmsf4k7qw000604l5s21946xk",
@@ -11,7 +13,9 @@
     ]
   },
   "my_turn": {
-    "elegidos": [],
+    "elegidos": [
+      "cmv8yukmlivmxqyjfv7mje8g8"
+    ],
     "candidatos": [
       {
         "id": "cmv8yukmlivmxqyjfv7mje8g8",
@@ -28,7 +32,9 @@
     ]
   },
   "move_step": {
-    "elegidos": [],
+    "elegidos": [
+      "cmwy6kbt300jq07lehr1nkzyt"
+    ],
     "candidatos": [
       {
         "id": "cmwy6kbt300jq07lehr1nkzyt",
@@ -51,7 +57,9 @@
     ]
   },
   "cast_arcane": {
-    "elegidos": [],
+    "elegidos": [
+      "cmwy6t8xf00l607leml0bge9g"
+    ],
     "candidatos": [
       {
         "id": "cmwy6t8xf00l607leml0bge9g",
@@ -74,7 +82,9 @@
     ]
   },
   "cast_rune": {
-    "elegidos": [],
+    "elegidos": [
+      "cmvjoh7qkrtklg4854hh476zg"
+    ],
     "candidatos": [
       {
         "id": "cmvjoh7qkrtklg4854hh476zg",
@@ -97,7 +107,9 @@
     ]
   },
   "melee_hit": {
-    "elegidos": [],
+    "elegidos": [
+      "cmvib8b2xbqzugez3jwcg4fvr"
+    ],
     "candidatos": [
       {
         "id": "cmvib8b2xbqzugez3jwcg4fvr",
@@ -120,7 +132,9 @@
     ]
   },
   "critical_hit": {
-    "elegidos": [],
+    "elegidos": [
+      "cmvibgfobrkmml5i7wpg1fhou"
+    ],
     "candidatos": [
       {
         "id": "cmvibgfobrkmml5i7wpg1fhou",
@@ -143,7 +157,9 @@
     ]
   },
   "heal": {
-    "elegidos": [],
+    "elegidos": [
+      "cmvjoj7cxljsfvfcmd2pbtkmd"
+    ],
     "candidatos": [
       {
         "id": "cmvjoj7cxljsfvfcmd2pbtkmd",
@@ -166,7 +182,9 @@
     ]
   },
   "shield": {
-    "elegidos": [],
+    "elegidos": [
+      "cmvjp01zbfst0vzwft9ffaegs"
+    ],
     "candidatos": [
       {
         "id": "cmvjp01zbfst0vzwft9ffaegs",
@@ -183,7 +201,9 @@
     ]
   },
   "death": {
-    "elegidos": [],
+    "elegidos": [
+      "cmwx9flwg00hd08jpba5xtnsj"
+    ],
     "candidatos": [
       {
         "id": "cmwx9flwg00hd08jpba5xtnsj",
@@ -206,7 +226,9 @@
     ]
   },
   "explosion": {
-    "elegidos": [],
+    "elegidos": [
+      "cmvjp3bj82dtole9tvoyhmju8"
+    ],
     "candidatos": [
       {
         "id": "cmvjp3bj82dtole9tvoyhmju8",
@@ -229,7 +251,9 @@
     ]
   },
   "teleport": {
-    "elegidos": [],
+    "elegidos": [
+      "cmuymqzsj002406n5itlkgr1k"
+    ],
     "candidatos": [
       {
         "id": "cmuymqzsj002406n5itlkgr1k",
@@ -246,7 +270,9 @@
     ]
   },
   "trap": {
-    "elegidos": [],
+    "elegidos": [
+      "cmvr2h1fyi3gp7rh5pd6wgai7"
+    ],
     "candidatos": [
       {
         "id": "cmvr2h1fyi3gp7rh5pd6wgai7",
@@ -257,7 +283,9 @@
     ]
   },
   "summon": {
-    "elegidos": [],
+    "elegidos": [
+      "cmw7ojxct56gw6gs1pe11pwyz"
+    ],
     "candidatos": [
       {
         "id": "cmw7ojxct56gw6gs1pe11pwyz",
@@ -274,7 +302,9 @@
     ]
   },
   "boss_enter": {
-    "elegidos": [],
+    "elegidos": [
+      "cmujfj249qoihsspc4q3yzwqj"
+    ],
     "candidatos": [
       {
         "id": "cmujfj249qoihsspc4q3yzwqj",
@@ -285,7 +315,9 @@
     ]
   },
   "boss_phase": {
-    "elegidos": [],
+    "elegidos": [
+      "cmvr814noebn3n4r82ujic98q"
+    ],
     "candidatos": [
       {
         "id": "cmvr814noebn3n4r82ujic98q",
@@ -302,7 +334,9 @@
     ]
   },
   "victory": {
-    "elegidos": [],
+    "elegidos": [
+      "cmwy5kh7300dt07le0rb7dgsy"
+    ],
     "candidatos": [
       {
         "id": "cmwy5kh7300dt07le0rb7dgsy",

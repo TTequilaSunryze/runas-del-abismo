@@ -1,6 +1,6 @@
 # AUDIO.DEMO.01 — Inventario de producción sonora
 
-Estado: **candidatos localizados e integración preparada; ninguna muestra descargada ni aprobada**.
+Estado: **candidatos localizados e integración preparada; recomendados seleccionados para una prueba en juego; aún sin descargar ni aprobar tras escucharlos**.
 La skill de Soundza se encuentra en `.claude/skills/soundza/SKILL.md`.
 
 ## Contexto técnico verificado
@@ -95,4 +95,4 @@ Elegidos por título, duración y descripción, **sin escucharlos**. El primero 
 
 El volumen (`volume`) de cada slot se ajusta a mano en el manifiesto y el importador lo respeta.
 
-**Bloqueo externo actual:** falta la aprobación del director y una clave o conexión de Soundza para descargar.
+**Bloqueo externo actual:** falta escuchar y aprobar los sonidos en el juego, y una clave o conexión de Soundza para descargar.
