@@ -75,6 +75,21 @@ export interface DirectionalViews {
    * asomaba por los huecos entre el mango del hacha y las piernas como líneas que atravesaban al personaje.
    */
   outline?: 'outer';
+  /** ART.HERO.3D.01 · acciones dibujadas; sin ellas, las acciones se leen con la vista en reposo */
+  actions?: Partial<Record<ViewAction, Record<ViewFacing, ActionStrip>>>;
+}
+
+/**
+ * ART.HERO.3D.01 · Acciones con dibujo propio por orientación (propuesta pendiente de aprobación). Cada acción es una
+ * tira de una fila por diagonal, con el mismo apoyo (`foot`) y la misma escala (`tilePx`) que las vistas de reposo; el
+ * fotograma puede ser mayor que el de reposo (el ataque y la caída usan 768 × 768 para que el hacha no se corte):
+ * como el apoyo va en fracción del fotograma y el cuerpo mide lo mismo en píxeles, el tablero lo coloca igual.
+ */
+export type ViewAction = 'walk' | 'attack' | 'hurt' | 'death';
+
+/** Tira de una acción. `hit`: dibujo del impacto (ataque), alineado con el momento de golpe de la secuencia. */
+export interface ActionStrip extends ViewStrip {
+  hit?: number;
 }
 
 export interface GridRig {
@@ -149,6 +164,9 @@ export const HERO_VIEW_FRAME = 384;
 /** Tamaño de diseño del fotograma: el que tendría la vista a la escala de los demás héroes. */
 const HERO_DESIGN_FRAME = 192;
 
+/** Casilla (en píxeles de las vistas de Varkhan) para la que se dibujaron: el doble del diseño, a la escala de héroe. */
+const VARKHAN_VIEW_TILE = (ART_TILE / HERO_SCALE) * (HERO_VIEW_FRAME / HERO_DESIGN_FRAME);
+
 /** Las 8 direcciones del tablero (`sheetDir`: S, SE, E, NE, N, NO, O, SO) agrupadas en las 4 diagonales dibujadas. */
 const VIEW_OF_DIR: readonly ViewFacing[] = ['se', 'se', 'ne', 'ne', 'nw', 'nw', 'sw', 'sw'];
 /** Vista que corresponde a una dirección del tablero (0 → sureste, de frente a la cámara). */
@@ -161,6 +179,27 @@ export function viewLoop(view: ViewStrip, now: number, phase = 0): number {
   if (view.cols <= 1) return 0;
   return ((Math.floor((now + phase) / view.ms) % view.cols) + view.cols) % view.cols;
 }
+
+/**
+ * ART.HERO.3D.01 · Dibujo de un ataque a los `elapsed` ms de una secuencia que dura `total` ms y golpea a los `hitMs`.
+ * Los dibujos previos al impacto se reparten hasta el golpe y los posteriores hasta el final: el combate conserva sus
+ * tiempos y el hacha llega justo cuando el motor aplica el daño.
+ */
+export function actionCol(strip: ActionStrip, elapsed: number, total: number, hitMs: number): number {
+  const n = strip.cols, hit = Math.min(n - 1, Math.max(0, strip.hit ?? Math.floor(n / 2)));
+  if (!(elapsed > 0)) return 0;
+  if (elapsed < hitMs && hit > 0) return Math.min(hit - 1, Math.floor((elapsed / Math.max(1, hitMs)) * hit));
+  const k = (elapsed - hitMs) / Math.max(1, total - hitMs);
+  return Math.min(n - 1, hit + Math.floor(Math.max(0, k) * (n - hit)));
+}
+
+/** Dibujo de una acción que se reproduce una vez (herido, caída); se queda en el último. */
+export function actionOnce(strip: ActionStrip, elapsed: number): number {
+  return Math.min(strip.cols - 1, Math.max(0, Math.floor(elapsed / strip.ms)));
+}
+
+/** Duración de una acción que se reproduce una vez. */
+export const actionMs = (strip: ActionStrip): number => strip.cols * strip.ms;
 
 const ALL = [0, 1, 2, 3];
 const framesOf = (a: GridAnim): number[] => a.frames ?? ALL;
@@ -203,7 +242,7 @@ export const GRID_RIGS: Record<string, GridRig> = {
     // ART.HERO.01.2.A · Varkhan, el Quebrantado: una vista por diagonal, sin espejo. Sureste con su reposo de 4
     // dibujos; las otras tres, estáticas hasta que lleguen sus animaciones (sustituir la tira y subir `cols`).
     views: {
-      tilePx: (ART_TILE / HERO_SCALE) * (HERO_VIEW_FRAME / HERO_DESIGN_FRAME), foot: [0.5, 0.875], filter: 'high',
+      tilePx: VARKHAN_VIEW_TILE, foot: [0.5, 0.875], filter: 'high',
       views: {
         se: { file: 'iso/units/varkhan/varkhan_se.png', cols: 4, ms: VARKHAN_IDLE_MS },
         sw: { file: 'iso/units/varkhan/varkhan_sw.png', cols: 1, ms: VARKHAN_IDLE_MS },
@@ -321,6 +360,28 @@ export const GRID_RIGS: Record<string, GridRig> = {
     },
     dmg: ['slam'], util: ['gesture'],
   }),
+};
+
+const FACINGS: readonly ViewFacing[] = ['se', 'sw', 'ne', 'nw'];
+/** Las cuatro tiras (una por diagonal) de una animación de Varkhan 3D. */
+const varkhan3d = (anim: string, cols: number, ms: number, hit?: number): Record<ViewFacing, ActionStrip> =>
+  Object.fromEntries(FACINGS.map((f) => [f, { file: `iso/units/varkhan3d/varkhan3d_${anim}_${f}.png`, cols, ms, ...(hit === undefined ? {} : { hit }) }])) as Record<ViewFacing, ActionStrip>;
+
+/**
+ * ART.HERO.3D.01 · Propuesta: Varkhan renderizado desde su modelo 3D (hoja «Varkhan · Modelo 3D»), con reposo, marcha,
+ * hachazo, herida y caída en las cuatro diagonales, sin espejo. Mismo estándar que ART.HERO.01.2.B (cuerpo de 336 px,
+ * apoyo [0.5, 0.875], filtro `high`). NO sustituye a las vistas aprobadas: el tablero sólo la usa con `?varkhan3d`
+ * hasta que el director la apruebe (docs/arte/ART.HERO.3D.01/INFORME.md).
+ */
+export const VARKHAN_3D_VIEWS: DirectionalViews = {
+  tilePx: VARKHAN_VIEW_TILE, foot: [0.5, 0.875], filter: 'high',
+  views: varkhan3d('idle', 4, VARKHAN_IDLE_MS),
+  actions: {
+    walk: varkhan3d('walk', 8, 110),
+    attack: varkhan3d('attack', 6, 110, 3),
+    hurt: varkhan3d('hurt', 3, 110),
+    death: varkhan3d('death', 6, 150),
+  },
 };
 
 /** Esfera oscura: una fila de 4 en bucle. Semilla oscura: reposo, detonación y el rayo que las une. */

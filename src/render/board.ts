@@ -58,7 +58,7 @@ function statusIcon(k: string): HTMLImageElement | null {
 import { ANIM_FRAMES, animFor, type Anim } from './models';
 import { FxLayer, fxCells, recipeFor } from './fx';
 import { MAX_CANVAS_PIXELS, MAX_DPR, baseTransform, canvasK, setCanvasK, stageTransform } from './resolution';
-import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, SHADOW_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, viewFacing, viewLoop, type DirectionalViews, type GridRig, type ViewStrip } from './gridrig';
+import { ART_TILE, FRAME_MS, GRID_RIGS, ORB_RIG, SEED_BLAST_MS, SEED_RIG, SHADOW_RIG, frameSize, hurtMs, rigFrame, rigLoop, rigSequence, rigSpan, rigTiming, viewFacing, viewLoop, actionCol, actionMs, actionOnce, VARKHAN_3D_VIEWS, type ActionStrip, type DirectionalViews, type GridRig, type ViewFacing, type ViewStrip } from './gridrig';
 
 const TILE = 56;
 
@@ -222,6 +222,12 @@ export const sheetPreview = (kind: string, hero = false): { img: Sheet['img']; f
 const sheetReady = (s: Sheet): boolean => Object.values(s.img).every((i) => ready(i ?? null));
 
 // ---------------------------------------------------------------- láminas en rejilla (src/render/gridrig.ts)
+/**
+ * ART.HERO.3D.01 · Propuesta de Varkhan 3D (pendiente de aprobación del director): sólo se ve con `?varkhan3d` en la
+ * dirección del juego; sin el parámetro, el tablero usa las vistas aprobadas.
+ */
+const VARKHAN_3D = typeof location !== 'undefined' && new URLSearchParams(location.search).has('varkhan3d');
+
 /** Imágenes de las láminas en rejilla, pedidas una sola vez (null mientras cargan). */
 const RIG_IMG = new Map<string, HTMLImageElement | null>();
 function rigImage(file: string): HTMLImageElement | null {
@@ -235,6 +241,10 @@ for (const r of Object.values(GRID_RIGS)) {
   if (r.walkStrip) rigImage(r.walkStrip.file);
   if (r.deathStrip) rigImage(r.deathStrip.file);
   for (const v of Object.values(r.views?.views ?? {})) rigImage(v.file);
+}
+if (VARKHAN_3D) {
+  for (const v of Object.values(VARKHAN_3D_VIEWS.views)) rigImage(v.file);
+  for (const a of Object.values(VARKHAN_3D_VIEWS.actions ?? {})) for (const v of Object.values(a)) rigImage(v.file);
 }
 const BARBARIAN_MUTATION_LAYERS = [
   ['piernas', 'iso/units/barbaro_legs_l1_front_grid.png'],
@@ -394,7 +404,17 @@ function viewHead(views: DirectionalViews, view: ViewStrip, img: HTMLImageElemen
 }
 
 /** Vistas por orientación de una unidad, salvo el Avatar de la metamorfosis (conserva su lámina propia). */
-const viewsOf = (u: Unit, rig: GridRig): DirectionalViews | undefined => (rig.views && !(u.kind === 'barbaro' && isAvatar(u)) ? rig.views : undefined);
+const viewsOf = (u: Unit, rig: GridRig): DirectionalViews | undefined => {
+  if (!rig.views || (u.kind === 'barbaro' && isAvatar(u))) return undefined;
+  return VARKHAN_3D && u.kind === 'barbaro' ? VARKHAN_3D_VIEWS : rig.views;
+};
+
+/** Tira de una acción dibujada para una orientación, si existe y ya ha cargado (si no, se usa la vista en reposo). */
+function actionStrip(views: DirectionalViews, action: 'walk' | 'attack' | 'hurt' | 'death', facing: ViewFacing): { strip: ActionStrip; img: HTMLImageElement } | null {
+  const strip = views.actions?.[action]?.[facing];
+  const img = strip ? rigImage(strip.file) : null;
+  return strip && img ? { strip, img } : null;
+}
 /** Una orientación mira a la izquierda de la pantalla (para el sentido del retroceso y de los efectos). */
 const westward = (dir: number): boolean => viewFacing(dir) === 'sw' || viewFacing(dir) === 'nw';
 
@@ -819,10 +839,17 @@ export class Board {
     const seq = ac ? rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)) : [];
     const acting = !!ac && now >= ac.t0 && now - ac.t0 < (ac.ms ?? Infinity) && rigFrame(rig, seq, now - ac.t0) !== null;
     const since = now - (this.hurtAt.get(u.id) ?? -1e9);
+    const dir = this.facing.get(u.id) ?? 0, facing = viewFacing(dir);
+    // ART.HERO.3D.01: acciones dibujadas (si la clase las tiene y han cargado) en lugar de la vista en reposo
+    const dmgSpell = !!(ac?.spell && SPELLS[ac.spell]?.dmg);
+    const attack = acting && dmgSpell ? actionStrip(views, 'attack', facing) : null;
+    const hurtArt = !acting ? actionStrip(views, 'hurt', facing) : null;
+    const hurting = !!hurtArt && since >= 0 && since < actionMs(hurtArt.strip);
+    const walkArt = !acting && !hurting && moving ? actionStrip(views, 'walk', facing) : null;
     // el golpe puede estar programado para el impacto (hurtAt en el futuro): hasta entonces, nada de retroceso
-    const recoil = !acting && since >= 0 && since < RECOIL_MS ? Math.sin(Math.min(1, since / RECOIL_MS) * Math.PI) * 6 : 0;
+    const recoil = !acting && !hurting && since >= 0 && since < RECOIL_MS ? Math.sin(Math.min(1, since / RECOIL_MS) * Math.PI) * 6 : 0;
     let lift = travelLift;
-    if (!acting && moving) { const sg = this.walkSeg.get(u.id); if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * ISO_W * HOP; }
+    if (!acting && moving && !walkArt) { const sg = this.walkSeg.get(u.id); if (sg) lift = Math.abs(Math.sin(sg.dist * Math.PI)) * ISO_W * HOP; }
     // embestida: se adelanta hacia el objetivo hasta el golpe y vuelve (los saltos y cargas ya mueven la figura)
     let px = s.x, py = s.y;
     const lg = this.lunge.get(u.id);
@@ -832,12 +859,20 @@ export class Board {
       px += lg.dx * k * LUNGE_TILES; py += lg.dy * k * LUNGE_TILES;
     }
     this.gridFacesLeft(c, u, s, moving, acting);
-    const dir = this.facing.get(u.id) ?? 0, west = westward(dir);
-    const view = views.views[viewFacing(dir)], img = rigImage(view.file);
-    if (!img) return null;
-    const col = viewLoop(view, now, u.id * 397);
+    const west = westward(dir);
+    const rest = views.views[facing], restImg = rigImage(rest.file);
+    if (!restImg) return null;
+    let view: ViewStrip = rest, img = restImg, col = viewLoop(rest, now, u.id * 397);
+    if (attack && ac) {
+      const t = rigTiming(rig, seq);
+      view = attack.strip; img = attack.img; col = actionCol(attack.strip, now - ac.t0, t.ms, t.hit);
+    } else if (hurting && hurtArt) {
+      view = hurtArt.strip; img = hurtArt.img; col = actionOnce(hurtArt.strip, since);
+    } else if (walkArt) {
+      view = walkArt.strip; img = walkArt.img; col = viewLoop(walkArt.strip, now, u.id * 397);
+    }
     // las vistas de un solo dibujo respiran como los demás héroes; la que tiene reposo propio ya respira en su arte
-    const breath = view.cols <= 1 && !acting && !moving ? 1 + BREATH * Math.sin((now + u.id * 397) / BREATH_MS * Math.PI * 2) : 1;
+    const breath = view === rest && view.cols <= 1 && !acting && !moving ? 1 + BREATH * Math.sin((now + u.id * 397) / BREATH_MS * Math.PI * 2) : 1;
     const rim = u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
     const tilePx = view.tilePx ?? views.tilePx;
     this.viewFrame(c, img, view, views, col, px, py,
@@ -1580,7 +1615,11 @@ export class Board {
     const avatarDeath = u.kind === 'barbaro' && isAvatar(u) ? rigImage(BARBARIAN_AVATAR.death) : null;
     const deathImage = strip ? avatarDeath ?? rigImage(strip.file) : null;
     const cv = gc ? viewsOf(u, gc) : undefined, cView = cv?.views[viewFacing(this.facing.get(u.id) ?? 0)], cImg = cView ? rigImage(cView.file) : null;
-    if (cv && cView && cImg) {
+    const cFall = cv ? actionStrip(cv, 'death', viewFacing(this.facing.get(u.id) ?? 0)) : null;
+    if (cv && cFall) {
+      // ART.HERO.3D.01: el cuerpo queda en el último dibujo de su caída, apagado y en gris (puede levantarse)
+      this.viewFrame(c, cFall.img, cFall.strip, cv, cFall.strip.cols - 1, u.pos.x, u.pos.y, { alpha: 0.6, gray: true });
+    } else if (cv && cView && cImg) {
       // ART.HERO.01.2.A: sin caída dibujada aún, el cuerpo queda en su vista, apagado y en gris (puede levantarse)
       this.viewFrame(c, cImg, cView, cv, 0, u.pos.x, u.pos.y, { alpha: 0.6, gray: true });
     } else if (gc && strip && deathImage) {
@@ -2341,6 +2380,15 @@ export class Board {
         const unit = c.units.find((u) => u.id === d.id);
         if (elapsed < 0 || (unit && alive(unit))) continue;
         const stays = !!unit && !unit.used;
+        const fallArt = view ? actionStrip(view.views, 'death', viewFacing(d.dir ?? 0)) : null;
+        if (view && fallArt) {
+          // ART.HERO.3D.01: la caída dibujada; el cuerpo que se queda termina apagado y en gris, el que no, se desvanece
+          const tail = Math.max(0, (elapsed - actionMs(fallArt.strip) * 0.8) / Math.max(1, strip.ends.at(-1)! - actionMs(fallArt.strip) * 0.8));
+          this.viewFrame(c, fallArt.img, fallArt.strip, view.views, reduced ? fallArt.strip.cols - 1 : actionOnce(fallArt.strip, elapsed), d.x, d.y, {
+            alpha: reduced ? 0.6 : 1 - Math.min(1, tail) * (stays ? 0.4 : 1), gray: reduced || (stays && tail > 0),
+          });
+          continue;
+        }
         if (view) {
           const k = Math.min(1, elapsed / strip.ends.at(-1)!);
           this.viewFrame(c, img, view.strip, view.views, 0, d.x, d.y, {
