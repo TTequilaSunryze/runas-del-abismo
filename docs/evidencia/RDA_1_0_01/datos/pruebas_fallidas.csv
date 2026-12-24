@@ -1,0 +1,48 @@
+archivo,prueba,primer mensaje
+abyss_archive_phase_b.test.ts,Fase B · Crónicas los hitos se completan al alcanzar su porcentaje de colección,AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts,"Fase B · puntos de registro entrar en una expedición registra zona, historia de zona e historia de clase, una sola vez",AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts,Fase B · puntos de registro pactos y presagios: encuentro al verlos y compleción al ganar con ellos,AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts,Fase B · puntos de registro secretos de combate: Relámpago y Intocables al ganar un élite rápido y sin bajas,AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts,"Fase B · puntos de registro un combate normal no da Intocables, y una baja lo impide en un élite",AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts,Fase B · puntos de registro Al límite: héroe por debajo del 10% que sigue en pie al ganar,AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts,Fase B · puntos de registro final de partida: victoria y derrota desbloquean su final; la historia de clase se completa al ganar,AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts,Fase B · puntos de registro registra solo al jugador de la partida y no interrumpe con estados raros,AssertionError: expected 'event' to be 'combat' // Object.is equality
+abyss_archive_phase_b.test.ts,"Fase B · persistencia, migración y conservación conserva ecos, mejoras, maestría y logros al registrar y cobrar; no hay recompensas por descubrir",AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,"Archivo · registro automático un enemigo que aparece queda descubierto, una sola vez por combate",AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,Archivo · registro automático derrotar a un enemigo lo estudia y se cuenta una vez aunque el evento se repita,AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,Archivo · registro automático documentado tras varias derrotas en combates distintos; recargar no recuenta,AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,Archivo · registro automático registra la muerte aunque llegue en el mismo cambio en que acaba el combate,AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,Archivo · registro automático hechizos y bendiciones que tienes quedan descubiertos; lanzarlos los marca como utilizados,AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,Archivo · registro automático una reliquia encontrada queda descubierta una vez; solo registra al jugador que la tiene,AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,Archivo · registro automático no da ecos ni cambia el resultado de la partida,AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,Archivo · registro automático nunca interrumpe la partida: estado raro = sin cambios y sin excepción,AssertionError: expected 'event' to be 'combat' // Object.is equality
+archivo.test.ts,"Archivo · persistencia y migración conserva ecos, mejoras, maestría y logros al jugar y cobrar una partida con el Archivo activo",AssertionError: expected 'event' to be 'combat' // Object.is equality
+contracts.test.ts,Fase C · conexión con el juego derrotar enemigos en combate avanza los contratos de caza una vez por enemigo,TypeError: Cannot read properties of null (reading 'units')
+contracts.test.ts,Fase C · conexión con el juego lanzar hechizos con tu héroe avanza el contrato de su clase; repetir el lote no suma,TypeError: Cannot read properties of null (reading 'units')
+contracts.test.ts,"Fase C · conexión con el juego runas de la partida (antes reliquias), eventos resueltos y jefes avanzan sus contratos",AssertionError: expected +0 to be 1 // Object.is equality
+deploy.test.ts,"fase de colocación: zona, intercambio y arranque",TypeError: Cannot read properties of null (reading 'deploy')
+events2.test.ts,"VS.03.9.2 anfitrión e invitado confirman un aporte, recuperan el recibo y abren la ruta encadenada",AssertionError: expected undefined to be 'g4_carto_refugio' // Object.is equality
+fullrun.test.ts,"Fase E · expedición completa hasta el jefe del Abismo (2 jugadores) recorre las 4 zonas, registra el Archivo de cada uno sin alterar la partida y conserva el progreso antiguo",AssertionError: expected 'map' to be 'won' // Object.is equality
+fullrun.test.ts,Fase E · expedición completa hasta el jefe del Abismo (2 jugadores) una partida perdida también registra y cobra una sola vez,AssertionError: expected 'map' to be 'lost' // Object.is equality
+g4_rutas.test.ts,G4 · rutas el mapa solo muestra la leyenda; la Senda de sangre sale detrás de un «?» como mucho una vez por zona,AssertionError: expected 0 to be greater than 20
+g4_rutas.test.ts,"G4 · rutas la Cámara Rúnica: con la llave de la zona, el siguiente «?» lleva a ella (y gasta la llave)",AssertionError: expected 'map' to be 'event' // Object.is equality
+g4_rutas.test.ts,"G4 · decisiones y acontecimientos ramificados robarle el mapa al cartógrafo: llave ahora, cazarrecompensas en la zona siguiente",AssertionError: expected 'g4_cartografo' to be 'g4_cazarrecompensas' // Object.is equality
+iso.test.ts,(no se ejecuta),addEventListener is not defined
+mods.test.ts,Fase G1 · modificadores de expedición sin modificadores la expedición es la de siempre,"AssertionError: expected '{""version"":9,""eventV"":""a42b595d-9fe9-…' to be '{""version"":9,""eventV"":""d0edb9d9-056c-…' // Object.is equality"
+mods.test.ts,Fase G1 · modificadores de expedición enemigos reforzados empiezan con escudo; riesgo creciente sube con la zona,TypeError: Cannot read properties of null (reading 'units')
+reglas_zona.test.ts,reglas de la zona el «?» es un evento la mayoría de las veces,AssertionError: expected 125 to be greater than 130
+ritmo.test.ts,mapas el perfil oficial genera exactamente los mismos mapas que antes de la Fase 1.2,AssertionError: expected '470f1889' to be '66dfc137' // Object.is equality
+rooms.test.ts,salas especiales v14 la Forja del Abismo sale detrás de un «?» (como mucho una por zona) y el Tesoro es cofre o santuario,AssertionError: expected 0 to be greater than 3
+rooms.test.ts,"salas especiales v14 forja: recalibrar, desguazar, templar y el calor endurece el siguiente combate",AssertionError: expected 'map' to be 'room' // Object.is equality
+rooms.test.ts,salas especiales v14 descanso: cada uno elige descansar o meditar,AssertionError: expected undefined to be 'rest' // Object.is equality
+run.test.ts,"partida completa de 1 a 4 jugadores y por distintas rutas del mapa, siempre llega a un final",AssertionError: expected undefined to be truthy
+salas_creadas.test.ts,"salas con historia, recompensa y evento las salas de evento sustituyen a un evento del mapa y pagan su recompensa",AssertionError: expected 0 to be greater than 0
+sim.test.ts,partidas con las clases nuevas terminan sin atascos (3 y 4 jugadores),"AssertionError: expected [ 'won', 'lost' ] to include 'map'"
+specialEvents.test.ts,"Fase G2 · eventos especiales a lo largo de muchas expediciones salen especiales, como mucho uno por zona",AssertionError: expected 0 to be greater than 0
+specials.test.ts,"Fase D · validación de desafíos desde la partida: un jefe ganado sin bajas completa su desafío; con una baja, no",TypeError: Cannot read properties of undefined (reading 'completed')
+telemetry.test.ts,"experimentos de equilibrio solo escala a los enemigos: aliados, héroes, campeones y muñecos no cambian",AssertionError: expected 4.199999999999999 to be less than or equal to 1
+v4.test.ts,"salas, reliquias y presagios jaula: el aliado lucha con el grupo y no cuenta para perder",AssertionError: expected 'map' to be 'combat' // Object.is equality
+v4.test.ts,"salas, reliquias y presagios el modificador sin descanso quita las hogueras","AssertionError: expected [ 'combat', 'combat', 'shrine', …(12) ] to not include 'rest'"
+v4.test.ts,zona 4 con el Abismo la partida sigue tras la zona 3,AssertionError: expected 3 to be 2 // Object.is equality
+v5.test.ts,"consumibles, bendiciones y botín el anfitrión espera a que todos elijan y pulsen Listo","AssertionError: expected [ 'a', 'b' ] to deeply equal [ 'b' ]"
+v9.test.ts,"pool de cada clase 6 hechizos únicos y 10 bendiciones por clase, solo suyos","AssertionError: zorro: expected [ 'zb_esencia', 'zb_danza', …(7) ] to have a length of 10 but got 9"

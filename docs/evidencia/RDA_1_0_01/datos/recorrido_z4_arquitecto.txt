@@ -1,0 +1,37 @@
+NODOS 4
+map-z4 {"ph":"map","z":3,"st":0,"kind":"boss","merch":false,"zc":false,"note":"El grupo recoge las recompensas del guardián.","rel":0,"run":0,"hp":96,"gold":4715,"receipt":false,"err":[]}
+  z4s0 node forge ui
+room-forge-z4 {"ph":"room","z":3,"st":0,"kind":"boss","room":"forge","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":96,"gold":4715,"receipt":false,"err":[]}
+  z4s0 leave map
+  z4s1 node combat SIN-NODO-UI
+combat-combat_deploy-z4 {"ph":"combat","z":3,"st":1,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":96,"gold":4715,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":1,"me":96,"my":false}
+combat-combat-z4 {"ph":"combat","z":3,"st":1,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":4715,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":1,"me":900,"my":true}
+  z4s2 node combat ui
+  z4s3 node elite SIN-NODO-UI
+combat-elite_deploy-z4 {"ph":"combat","z":3,"st":3,"kind":"elite","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":96,"gold":5791,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":2,"me":96,"my":false}
+combat-elite-z4 {"ph":"combat","z":3,"st":3,"kind":"elite","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":5791,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":2,"me":900,"my":true}
+map-reliquia-z4 {"ph":"map","z":3,"st":4,"kind":"elite","merch":false,"zc":false,"note":"Victoria: cada uno gana 311 de oro. También: H0: Runa del élite.","rel":1,"run":1,"hp":96,"gold":6613,"receipt":false,"err":[]}
+  z4s4 {"a":"relic","op":"take","key":"elite:1062548681:R31,L15,R12:1","id":"R12"}
+map-runa-z4 {"ph":"map","z":3,"st":4,"kind":"elite","merch":false,"zc":false,"note":"Victoria: cada uno gana 311 de oro. También: H0: Runa del élite.","rel":0,"run":1,"hp":96,"gold":6613,"receipt":false,"err":[]}
+  z4s4 {"a":"rune","op":"apply","idx":1,"spell":"a2_lanza","offer":"3763989546:elite:r2_a_refugio,r2_eco,r2_sacrificio:1"}
+  z4s4 node event ui
+event-g4_sed-z4 {"ph":"event","z":3,"st":4,"kind":"elite","ev":"g4_sed","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":96,"gold":6613,"receipt":false,"err":[]}
+  z4s4 {"a":"vote","idx":0}
+  z4s4 ev1
+  z4s5 node combat SIN-NODO-UI
+  z4s6 node event SIN-NODO-UI
+  z4s7 node combat SIN-NODO-UI
+  z4s8 node event SIN-NODO-UI
+  z4s9 node rest SIN-NODO-UI
+room-rest-z4 {"ph":"room","z":3,"st":9,"kind":"combat","room":"rest","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":86,"gold":9255,"receipt":false,"err":[]}
+  z4s9 {"a":"room","op":"rest","idx":2,"spell":"a2_bastion","up":"alc"}
+  z4s9 leave map
+  z4s10 node boss SIN-NODO-UI
+combat-boss_deploy-z4 {"ph":"combat","z":3,"st":10,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":86,"gold":9255,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":4,"me":86,"my":false}
+combat-boss-z4 {"ph":"combat","z":3,"st":10,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":9255,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":4,"me":885,"my":true}
+combat-boss-z4 {"ph":"combat","z":3,"st":10,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":9255,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":false,"en":5,"me":899,"my":true}
+combat-boss_jefe-z4 {"ph":"combat","z":3,"st":10,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":9255,"receipt":false,"err":[],"round":5,"over":null,"deploy":false,"bossIn":true,"en":6,"me":893,"my":true}
+FIN {"ph":"won","z":3,"st":11,"kind":"boss","merch":false,"zc":false,"note":"Las voces de todos los que cayeron antes que vosotros se callan, por fin en paz. Habéis cerrado el Abismo.","rel":0,"run":1,"hp":96,"gold":10075,"receipt":false,"err":[]}
+["map||Mapa del acto (M)","stats||Ficha del personaje (S)","mute||Silenciar el sonido","leave||Abandonar la expedición","||Cristal de concentración, Rara","||Mano de Midas, Legendaria","||Diente vampírico, Común","||Pacto de la eternidad, Legendaria","||Sangre de dragón, Rara","||Piedra de la trascendencia, Legendaria","||Espejo del verdugo, Rara","||Filo del verdugo, Legendaria","champsave||Guardar en el Salón","again||Jugar otra partida","home||Volver al inicio","sidetab|hechizos|Hechizos","sidetab|runas|Runas: espacios, sinergias y habilidades modificadas","sidetab|grupo|Grupo"]
+ERRORES []
+t=82292

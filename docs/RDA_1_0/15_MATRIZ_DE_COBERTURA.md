@@ -1,0 +1,55 @@
+# 15 · Matriz de cobertura
+
+RDA 1.0.01 · SHA auditado `03366be`. Aquí se dice qué se comprobó, cómo y qué quedó fuera. Los estados se refieren a **la cobertura de la auditoría**, no a la calidad del área: 🟢 cubierta, 🟡 parcial, 🟠 insuficiente, ⚪ sin verificar.
+
+| Apartado del encargo | Método | Cobertura | Qué falta | Informe |
+| --- | --- | --- | --- | --- |
+| 6 · Flujo completo | Navegador, motor | 🟡 | Sin victoria natural. Tramo 3 → 4 no visto en navegador | 01, 10 |
+| 7 · Motor de combate | Lectura, 2.600 combates aleatorios, sesión real | 🟢 | Combates de evento y duelo fuera del barrido | 02 |
+| 8 · Héroes | Lectura, scripts, simulación, 7 de 8 vistos en navegador (falta la Tejedora) | 🟡 | Animaciones en movimiento; rendimiento en cooperativo por héroe | 02 |
+| 9 · Habilidades activas | 72 de 72 lanzadas por script | 🟢 | Efectos visuales uno a uno | 03 |
+| 10 · Runas | Matriz de runa por habilidad | 🟢 | Combinaciones de más de 8 runas en partida real | 03 |
+| 11 · Reliquias | 112 de 112: 96 por comparación, 16 por pruebas | 🟢 | Si L16, L18 y L20 desequilibran | 03 |
+| 12 · Enemigos e IA | Lectura, scripts, daño por turno | 🟡 | 11 de 13 afijos y las Némesis | 04 |
+| 13 · Zonas | Script y navegador | 🟢 | — | 04 |
+| 14 · Jefes y final | Lectura, simulación; 4 de 8 vistos en navegador (Plañidera, Madre Raíz, Rey Calcinado y Eco) | 🟡 | Fases y anuncios con una persona | 04 |
+| 15 · Mapa, salas y eventos | 40.000 mapas y 50.358 opciones | 🟢 | Aspecto de cada evento | 05 |
+| 16 · Economía | 240 expediciones forzadas | 🟡 | Con combates jugados | 05 |
+| 17 · Metaprogresión | Scripts y lectura; paneles abiertos en navegador | 🟢 | Contratos en días reales | 06 |
+| 18 · Cooperativo | En memoria y 2-4 pestañas | 🟠 | **Dispositivos, redes y Supabase real** | 07 |
+| 19 · Guardados | 1.625 estados; navegador | 🟡 | Nube y cuenta reales | 06 |
+| 20 · Arte | Hojas de contacto y navegador | 🟡 | Cada animación en movimiento | 08, 14 |
+| 21 · Experiencia | Navegador en cuatro resoluciones | 🟡 | Personas que no conozcan el juego | 08 |
+| 22 · Audio | Código y medición de sonoridad | ⚪ | **Escucha** | 08 |
+| 23 · Técnica y rendimiento | Compilación, suite, dependencias, carga | 🟡 | Fluidez, memoria larga, Firefox, Safari y móvil | 09 |
+| 24 · Simulaciones | 1.211 expediciones, tres bots | 🟡 | Zona 4 sin ayuda; ascensiones | 10 |
+
+## Nivel de confianza
+
+| Conclusión | Confianza | Motivo |
+| --- | --- | --- |
+| Cuelgues, runas nulas, caducidad del guardado, bloqueo cooperativo | Alta | Reproducidos; los cuelgues y las runas, por dos vías |
+| Objetivos y artículos inútiles, economía | Alta | Cálculo sobre el catálogo completo |
+| Pérdida entre dispositivos | Media-alta | Funciones reales, sin la nube real |
+| Dificultad excesiva en solitario | Media | Tres bots coinciden, pero ninguno es una persona |
+| Diferencias entre héroes | Media-baja | El bot no usa igual de bien a todas las clases |
+| Cooperativo en redes reales, fluidez y sonido | Ninguna | No verificado |
+
+## Sin verificar
+
+1. Cooperativo con dos o más dispositivos y redes distintas.
+2. Supabase real: guardado en la nube, cuentas, clasificación diaria y si las migraciones coinciden con lo desplegado.
+3. La web publicada: se comprobó que el despliegue terminó bien, no se abrió.
+4. Fluidez y consumo de memoria en equipos reales y en sesiones largas.
+5. Firefox, Safari, móviles y pantallas táctiles.
+6. Escucha del audio.
+7. Dificultad con personas y comprensión de un jugador nuevo.
+8. Ascensiones 1 a 10 y modificadores, salvo «Sin descanso».
+9. Combates especiales de evento, Némesis y 11 afijos.
+10. Partidas guardadas antiguas reales; solo se probaron copias artificiales.
+
+## Integridad
+
+- Datos de prueba propios y perfiles de navegador nuevos; las peticiones a Supabase se bloquearon.
+- Sin cambios en `src/`, `tests/`, `public/`, `supabase/` ni dependencias.
+- Herramientas temporales fuera del repositorio.

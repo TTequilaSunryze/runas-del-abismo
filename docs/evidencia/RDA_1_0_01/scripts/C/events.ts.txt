@@ -1,0 +1,76 @@
+import { newRun, chooseNode, leaveNode, metaAction, resolveEvent, heroMaxHp, eventDef, giveRuneOffer, type RunState } from '/home/user/runas-del-abismo/src/game/run';
+import { NARRATIVE_EVENTS } from '/home/user/runas-del-abismo/src/content/narrativeEvents';
+import { ZONES } from '/home/user/runas-del-abismo/src/content/zones';
+import { COMMON_EVENTS } from '/home/user/runas-del-abismo/src/content/commonEvents';
+import { SPECIAL_EVENTS } from '/home/user/runas-del-abismo/src/content/specialEvents';
+import { BRANCH_EVENTS, optionOpen, mark, giveKey } from '/home/user/runas-del-abismo/src/content/branching';
+import { openEvent, activeEvent2, eventControls } from '/home/user/runas-del-abismo/src/game/events2';
+import { grantRelic } from '/home/user/runas-del-abismo/src/game/relicLoot';
+import { isChainContinuation } from '/home/user/runas-del-abismo/src/game/narrativeChains';
+import { drain, playEvent2, win, nan } from './lib';
+const CLS=['arquero','barbaro','zorro','pistolero','arquitecto','esferas','carcelero','acechador'];import { learnablePool } from '/home/user/runas-del-abismo/src/core/classes/redesign';
+type St='pobre'|'medio'|'rico';
+function mk(z:number,n:number,st:St,seed:number):RunState{
+  const r=newRun('EV',seed,Array.from({length:n},(_,i)=>({owner:'p'+i,name:'H'+i,cls:CLS[(i+seed)%8] as never,routes:['base']})));
+  while(r.zone<z){r.zone++;r.mapResolved={};r.map=[];r.links=[];const m=newRun('EV',seed+z,[{owner:'x',name:'x',cls:'arquero',routes:['base']}]);r.map=m.map;r.links=m.links;}
+  for(const h of r.heroes){h.relicOffers=[];h.runeOffers=[];h.bossOffer=null;
+    if(st!=='pobre'){giveRuneOffer(r,h,'event');giveRuneOffer(r,h,'event',true);giveRuneOffer(r,h,'event');drain(r,h);grantRelic(h,'C15');grantRelic(h,'R13');}
+    if(st==='rico'){for(const q of learnablePool(h as never).slice(0,2))(h as any).boons.push(q);grantRelic(h,'C16');(h.boon as any).armor=2;h.gold=500;h.escofinas=8;h.bag2={c_vida:2,c_fuego:1,c_humo:1,c_resu:1};grantRelic(h,'L01');h.hp=Math.ceil(heroMaxHp(h)*.6);(h as any).eventMarks=['altruista'];}
+    else if(st==='medio'){h.gold=60;h.escofinas=2;h.hp=Math.ceil(heroMaxHp(h)*.5);h.bag2={c_vida:1};}
+    else{h.gold=0;h.hp=1;h.bag2={};h.escofinas=0;}
+  }
+  const d=r.map.findIndex((x,i)=>i>1&&x.includes('event')),i=r.map[d]!.indexOf('event');r.step=d;r.at=i;r.trail=Array.from({length:d+1},(_,k)=>k===d?i:0);
+  return r;
+}
+const pick=(h:any)=>{const {stats,evUsed,...x}=h;return x;};
+const snap=(r:RunState)=>JSON.stringify([r.heroes.map(pick),r.ambush,r.nextOmen,r.allies,r.overload,r.flags.filter(f=>!f.startsWith('evroom')),r.eventFight,r.map,r.links,r.mapRevealed,r.narrativeChains?.length]);
+const S:St[]=['pobre','medio','rico'];const rows:any[]=[];const bad:string[]=[];let execs=0;
+function run1(id:string,z:number,opt:string|number,n:number,st:St,seed:number,pay:boolean){
+  const r=mk(z,n,st,seed);const k=BRANCH_EVENTS.find(e=>e.id===id);
+  if(k?.requires){r.zone=z-1;for(const m of ['g4_carto_amigo','g4_carto_robado','g4_preso_libre','g4_preso_vendido','g4_fuente_bebida'])mark(r,m);r.zone=z;}
+  r.event=openEvent(r,id);r.phase='event';const before=snap(r);let err:string|null=null,res='',avail=true;const tag=`${id}/${opt} z${z+1} n${n} ${st} s${seed}`;
+  try{
+    if(activeEvent2(r)){
+      const c=eventControls(r,r.heroes[0]!.owner).find(c=>c.id===opt);if(c?.reason&&!(n>1&&eventControls(r,r.heroes[1]!.owner).find(c=>c.id===opt&&!c.reason)))avail=false;
+      if(!avail)return {avail};
+      const inst=r.event.v2!.instance;err=playEvent2(r,()=>String(opt),pay);
+      const again=metaAction(r,r.heroes[0]!.owner,{a:'event2',instance:inst,op:'choose',option:String(opt)} as never);const s=snap(r);if(!again&&s!==snap(r))bad.push(tag+' reenvío aceptado');
+      res=r.event?.v2?.participants[0]?.result??r.event?.result??'';
+    }else{const def=eventDef(r)!;const o=def.options[opt as number]!;if(!optionOpen(r,o))return {avail:false};
+      for(const h of r.heroes)metaAction(r,h.owner,{a:'vote',idx:opt} as never);resolveEvent(r,'p0');res=r.event!.result??'';}
+    if(err){bad.push(tag+' '+err);return {avail};}
+    const after=snap(r);const hp0=r.heroes.some(h=>h.hp<=0);if(hp0)bad.push(tag+' héroe con vida 0 tras el evento');
+    const x=nan(r);if(x.length)bad.push(tag+' NaN '+x.join());
+    if(r.heroes.some(h=>h.gold<0||(h.escofinas??0)<0||h.hp>heroMaxHp(h)))bad.push(tag+' valor negativo o vida por encima del máximo');
+    const eff=after!==before;const fight=!!r.eventFight;
+    leaveNode(r);let g=0;
+    while(g++<8){if(r.phase==='combat'){win(r);continue;}if(r.phase==='event'){if(activeEvent2(r))playEvent2(r,(ids)=>ids[0]!);leaveNode(r);continue;}break;}
+    if(r.phase!=='map')bad.push(tag+' no vuelve al mapa: '+r.phase);
+    for(const h of r.heroes){const e=drain(r,h);if(e)bad.push(tag+' pendiente sin salida: '+e);}
+    if(nan(r).length)bad.push(tag+' NaN final '+nan(r).join());
+    execs++;return {avail,eff,res,fight,after};
+  }catch(e:any){bad.push(tag+' EXCEPCIÓN '+e.message+' '+(e.stack?.split('\n')[1]??''));return {avail};}
+}
+function all(id:string,z:number){
+  const r=mk(z,2,'rico',1);r.event=openEvent(r,id);r.phase='event';const a=activeEvent2(r);
+  const opts:(string|number)[]=a?a.def.options.map((o:any)=>o.id):eventDef(r)!.options.map((_,i)=>i);
+  const lab=a?a.def.options.map((o:any)=>o.label):eventDef(r)!.options.map(o=>o.label);const hint=a?[]:eventDef(r)!.options.map(o=>o.hint);
+  const sig:Record<string,string>={};
+  opts.forEach((o,i)=>{const s:any={av:{},eff:0,no:0,res:new Set<string>()};
+    for(const n of [1,4])for(const st of S)for(let seed=1;seed<=8;seed++)for(const pay of [true,false]){const x:any=run1(id,z,o,n,st,seed,pay);if(!x.avail){s.av[st+n]??=0;continue;}s.av[st+n]=1;if(x.eff)s.eff++;else s.no++;if(x.res)s.res.add(x.res);if(n===1&&st==='rico'&&seed===1&&pay)sig[o]=x.after;}
+    const never=!Object.values(s.av).some(Boolean);const blocked=Object.entries(s.av).filter(([,v])=>!v).map(([k])=>k);
+    rows.push({id,z:z+1,mode:a?a.def.mode:'clásico',opt:o,label:lab[i],eff:s.eff,no:s.no,blocked,never,res:[...s.res].map((t:any)=>t.length)});
+    if([...s.res].some((t:any)=>/undefined|NaN|\[object/i.test(t)||t.trim().length<8))bad.push(`${id}/${o} texto sospechoso ${[...s.res].join('|').slice(0,200)}`);
+  });
+  const e=Object.entries(sig);for(let i=0;i<e.length;i++)for(let j=i+1;j<e.length;j++)if(e[i]![1]===e[j]![1])console.log('IDÉNTICAS',id,e[i]![0],e[j]![0]);
+}
+const which=process.env.W??'1';
+if(which==='1')for(const e of Object.values(NARRATIVE_EVENTS))if(!e.internal&&!isChainContinuation(e.id))all(e.id,0);
+if(which!=='1')for(const z of [1,2,3]){for(const e of ZONES[z]!.events)all(e.id,z);for(const e of [...COMMON_EVENTS,...SPECIAL_EVENTS])if(z===Number(which)-1)all(e.id,z);for(const e of BRANCH_EVENTS)if(z===Number(which)-1&&(!e.zones||e.zones.includes(z)||e.requires))all(e.id,z);}
+console.log('ejecuciones',execs,'opciones',rows.length,'eventos',new Set(rows.map(r=>r.id)).size);
+console.log('NUNCA DISPONIBLES');for(const r of rows)if(r.never)console.log(' ',r.id,r.opt,r.label);
+console.log('SIN EFECTO (siempre)');for(const r of rows)if(!r.never&&!r.eff)console.log(' ',r.id,'z'+r.z,r.opt,r.label);
+console.log('A VECES SIN EFECTO');for(const r of rows)if(r.eff&&r.no)console.log(' ',r.id,'z'+r.z,r.opt,r.label,`con ${r.eff} sin ${r.no}`);
+console.log('BLOQUEADAS');for(const r of rows)if(!r.never&&r.blocked.length)console.log(' ',r.id,r.opt,r.label,r.blocked.join());
+const g=new Map<string,number>();for(const b of bad){const k=b.replace(/ s\d+/,'');g.set(k,(g.get(k)??0)+1);}
+console.log('PROBLEMAS',bad.length);for(const [k,n] of [...g].slice(0,60))console.log(' ',n+'x',k);

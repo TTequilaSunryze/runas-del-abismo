@@ -1,0 +1,163 @@
+// Bot de auditoría (herramienta temporal, fuera del repositorio). Decide con las reglas reales del motor.
+import { SPELLS } from '/home/user/runas-del-abismo/src/core/classes/spells';
+import { runAiTurn } from '/home/user/runas-del-abismo/src/core/combat/ai';
+import { cast, castProblem, current, endTurn, move, startCombat, spellOf } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { dist, reachable } from '/home/user/runas-del-abismo/src/core/combat/grid';
+import { key, type CombatState, type Unit } from '/home/user/runas-del-abismo/src/core/state';
+import { REGIONS } from '/home/user/runas-del-abismo/src/core/combat/metamorphosis';
+import { CONDITIONS } from '/home/user/runas-del-abismo/src/core/combat/alchemy';
+import { availableNodes, bossInfo, heroMaxHp, runeSkills, type HeroSave, type RunState } from '/home/user/runas-del-abismo/src/game/run';
+import { relicOfferKey } from '/home/user/runas-del-abismo/src/game/relicLoot';
+import { compatibleSkills, offerKey2 } from '/home/user/runas-del-abismo/src/game/runes2Loot';
+import { RUNES2 } from '/home/user/runas-del-abismo/src/core/runes2';
+import { activeEvent2, eventControls, narrativePick } from '/home/user/runas-del-abismo/src/game/events2';
+import { merchantProblem, merchantSockets } from '/home/user/runas-del-abismo/src/game/merchant';
+import { restUpgrades } from '/home/user/runas-del-abismo/src/game/rooms';
+import { learnedOf, skillsFull } from '/home/user/runas-del-abismo/src/core/classes/redesign';
+import { expeditionNodeId } from '/home/user/runas-del-abismo/src/game/expeditionMap';
+
+export type Act = { a: string; [k: string]: unknown };
+const RUNE_VAL: Record<string, number> = { common: 1, rare: 2, legendary: 3 };
+
+/** Siguiente acción fuera del combate para el dueño; null = nada pendiente. */
+export function metaStep(run: RunState, owner: string, rnd: () => number): Act | null {
+  const h = run.heroes.find((x) => x.owner === owner)!;
+  if (h.relicOffers?.length) { const o = h.relicOffers[0]!; return { a: 'relic', op: 'take', key: relicOfferKey(o, h.relicOffers.length), id: o.ids[Math.floor(rnd() * o.ids.length)] }; }
+  if (h.runeOffers?.length) {
+    const o = h.runeOffers[0]!, k = offerKey2(o, h.runeOffers.length), sk = runeSkills(h);
+    const opts = o.runes.map((id, idx) => ({ idx, r: RUNES2[id]!, sp: compatibleSkills(h, sk, RUNES2[id]!) })).filter((x) => x.sp.length).sort((a, b) => RUNE_VAL[b.r.rarity]! - RUNE_VAL[a.r.rarity]!);
+    if (!opts.length) return { a: 'rune', op: 'skip', offer: k };
+    // engarza en la habilidad con más runas ya puestas (concentra)
+    const b = opts[0]!, sp = b.sp.sort((x, y) => (h.skillRunes?.[y.id]?.length ?? 0) - (h.skillRunes?.[x.id]?.length ?? 0))[0]!;
+    return { a: 'rune', op: 'apply', idx: b.idx, spell: sp.id, offer: k };
+  }
+  if (h.evoOffer?.length) return { a: 'evolve', idx: Math.floor(rnd() * h.evoOffer.length) };
+  if (h.boonOffer) return { a: 'boon', idx: 0 };
+  if (h.bossOffer) {
+    const o = h.bossOffer; let i = o.findIndex((x) => x.kind === 'spell' && !(x as { swap?: boolean }).swap);
+    if (i < 0 || skillsFull(h)) i = Math.max(0, o.findIndex((x) => x.kind === 'up'));
+    const x = o[i]!;
+    const need = x.kind === 'spell' && (skillsFull(h) || (x as { swap?: boolean }).swap);
+    return { a: 'bossreward', idx: i, ...(need ? { replace: learnedOf(h)[0] } : {}) };
+  }
+  if (run.phase === 'event') {
+    const act = activeEvent2(run);
+    if (!act) return run.event && !run.event.result && run.event.votes[owner] === undefined ? { a: 'vote', idx: 0 } : null;
+    const p = act.state.participants.find((x) => x.owner === owner);
+    if (!p) return null;
+    if (p.receipt && !p.receipt.continued) return { a: 'event2', instance: act.state.instance, op: 'continue', option: p.receipt.id };
+    if (p.receipt) return null;
+    const pk = narrativePick(run, owner);
+    if (pk) { const c = pk.options.filter((x) => !x.disabled); return { a: 'event2', instance: act.state.instance, op: 'pick', option: c[Math.floor(rnd() * c.length)]!.id }; }
+    const c = eventControls(run, owner).filter((x) => !x.reason && !(x as {selected?: boolean}).selected);
+    if (!c.length) return null;
+    if (p.vote && !c.some((x) => x.op === 'pay' || x.op === 'pass')) return null;
+    if (p.contribution) return null;
+    const pick = c[Math.floor(rnd() * c.length)]!;
+    return { a: 'event2', instance: act.state.instance, op: pick.op, option: pick.id };
+  }
+  if (run.phase === 'room' && run.room) {
+    const r = run.room;
+    if (r.kind === 'rest' && r.picks[owner] === undefined) {
+      const up = restUpgrades(h)[0];
+      if (h.hp / heroMaxHp(h) < 0.7 || !up) return { a: 'room', op: 'rest', idx: 0 };
+      return { a: 'room', op: 'rest', idx: 2, spell: up.spell, up: up.up };
+    }
+    if (r.kind === 'chest' && !r.opened) return { a: 'room', op: 'open' };
+    return null;
+  }
+  if (run.phase === 'shop' && run.merchant) {
+    const offers = run.merchant.offers[owner] ?? [], low = h.hp / heroMaxHp(h) < 0.6;
+    const order = low ? ['heal', 'rune', 'learn', 'upgrade', 'provision'] : ['rune', 'learn', 'upgrade', 'heal', 'provision'];
+    const c = offers.map((o, index) => ({ o, index })).filter(({ o }) => !merchantProblem(run, h, o) && !(o.product.kind === 'learn' && skillsFull(h)) && !(o.product.kind === 'provision' && o.product.id !== 'c_vida' && o.product.id !== 'c_resu')).sort((a, b) => order.indexOf(a.o.product.kind) - order.indexOf(b.o.product.kind))[0];
+    if (!c) return null;
+    return { a: 'merchantbuy', nonce: run.merchant.nonce, index: c.index, left: c.o.left, ...(c.o.product.kind === 'rune' ? { target: merchantSockets(h, (c.o.product as { id: string }).id).find((x) => !x.problem)!.spell } : {}) };
+  }
+  if (run.phase === 'shop' && run.shop) {
+    const up = run.shop.findIndex((s) => s.upgrade && !s.boughtBy?.includes(owner) && h.gold >= s.price); if (up >= 0) return { a: 'buy', idx: up };
+  }
+  return null;
+}
+/** Nodo del mapa. policy: 'media' alterna; 'segura' evita élites. */
+export function nodePick(run: RunState, rnd: () => number, policy = 'media'): number {
+  const av = availableNodes(run), row = run.map[run.step]!;
+  const low = run.heroes.reduce((a, h) => a + h.hp / heroMaxHp(h), 0) / run.heroes.length < 0.6;
+  const pref = low || policy === 'segura' ? ['rest', 'shrine', 'event', 'shop', 'combat', 'elite'] : ['shrine', 'elite', 'event', 'shop', 'combat', 'rest'];
+  return av.slice().sort((a, b) => pref.indexOf(row[a]!) - pref.indexOf(row[b]!) || rnd() - 0.5)[0]!;
+}
+
+/* ---------- combate: búsqueda voraz a un paso ---------- */
+const eff = (u: Unit): number => u.hp + u.shield * 0.8;
+function evalState(s: CombatState, meId: number): number {
+  if (s.over === 'win') return 1e6; if (s.over === 'lose') return -1e6;
+  let v = 0; const me = s.units.find((x) => x.id === meId);
+  for (const u of s.units) {
+    if (u.hp <= 0) continue;
+    if (u.team === 'enemy') { v -= eff(u) + 14; const n = Object.keys(u.statuses).length; v += n * 2 - u.apMod * -2 + (u.apMod < 0 ? 3 : 0); }
+    else if (u.summoner === undefined) v += (u.hp + u.shield * 0.6) * 1.1 + 40; else v += 4;
+  }
+  if (me && me.hp > 0) { const f = s.units.filter((x) => x.team === 'enemy' && x.hp > 0).map((x) => dist(x.pos, me.pos)); const n = Math.min(...f, 30); v -= n * 0.35; v += me.ap * 0.25; v += (s.marks?.filter((m) => (m as { owner?: number }).owner === meId).length ?? 0) * 1.5; }
+  return v;
+}
+const cl = <T,>(x: T): T => structuredClone(x);
+export interface CAct { a: 'move' | 'cast' | 'end'; to?: { x: number; y: number }; spell?: string; at?: { x: number; y: number }; opts?: object }
+function optsFor(s: CombatState, u: Unit, id: string): object[] {
+  const out: object[] = [{}];
+  if (id.startsWith('b2_')) for (const region of REGIONS) out.push({ region });
+  if (id.startsWith('s2_')) for (const x of u.shadowEchoes ?? []) out.push({ shadowId: x.id });
+  if (id.startsWith('k2_')) for (const soul of ['vital', 'atormentada', 'protectora']) out.push({ soul });
+  if (id.startsWith('p2_')) for (const a of ['fire', 'ice', 'volt']) out.push({ ammo: [a, a, a] }, { ammo: [a, 'fire', 'ice'] }, { ammo: [a] }, { ammo: [a], slot: 0 });
+  if (id.startsWith('z2_')) for (const condition of CONDITIONS as readonly string[]) out.push({ condition });
+  return out;
+}
+function casts(s: CombatState, u: Unit): CAct[] {
+  const out: CAct[] = [], foes = s.units.filter((x) => x.team === 'enemy' && x.hp > 0), pals = s.units.filter((x) => x.team === 'hero' && x.hp > 0);
+  const near = new Map<string, { x: number; y: number }>();
+  for (const f of [...foes, ...pals]) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) near.set(key({ x: f.pos.x + dx!, y: f.pos.y + dy! }), { x: f.pos.x + dx!, y: f.pos.y + dy! });
+  for (const m of s.marks ?? []) near.set(key(m.pos), m.pos);
+  for (const sl of u.spells) {
+    const def = SPELLS[sl.id]; if (!def || sl.cd > 0 || sl.charges === 0) continue;
+    if (sl.charges !== undefined && !(sl.id === 'c_vida' && u.hp < u.maxHp * 0.45) && !(sl.id === 'c_resu') && !(sl.id === 'c_fuego')) continue;
+    const cells = (spellOf(u, sl.id)?.range[1] ?? def.range[1]) === 0 ? [u.pos] : [...near.values()].filter((c) => c.x >= 0 && c.y >= 0 && c.x < s.w && c.y < s.h);
+    for (const at of cells) { for (const o of optsFor(s, u, sl.id)) { if (castProblem(s, u, def, at, o as never) === null) { out.push({ a: 'cast', spell: sl.id, at, opts: o });  } } }
+  }
+  return out;
+}
+export function applyC(s: CombatState, id: number, c: CAct) { return c.a === 'move' ? move(s, id, c.to!) : c.a === 'cast' ? cast(s, id, c.spell!, c.at!, (c.opts ?? {}) as never) : endTurn(s, id); }
+/** Mejor acción siguiente del héroe en turno. */
+export function bestAction(s: CombatState): CAct {
+  const u = current(s)!, base = evalState(s, u.id);
+  let best: { v: number; c: CAct } = { v: base + 0.6, c: { a: 'end' } };
+  const consider = (st: CombatState, first: CAct | null, pen: number) => {
+    const me = st.units.find((x) => x.id === u.id)!;
+    for (const c of casts(st, me)) {
+      const t = cl(st); const r = applyC(t, u.id, c); if (!r.ok) continue;
+      const cons = me.spells.find((x) => x.id === c.spell)?.charges !== undefined ? 6 : 0;
+      const v = evalState(t, u.id) - pen - cons; if (v > best.v + 1e-9) best = { v, c: first ?? c };
+    }
+  };
+  consider(s, null, 0);
+  if (u.mp > 0) {
+    const foes = s.units.filter((x) => x.team === 'enemy' && x.hp > 0);
+    const maxR = Math.max(1, ...u.spells.filter((x) => x.charges === undefined).map((x) => spellOf(u, x.id)?.range[1] ?? 1));
+    const cells = [...reachable(s, u.pos, u.mp).cost.keys()].map((k) => { const [x, y] = k.split(',').map(Number); return { x: x!, y: y! }; }).filter((c) => c.x !== u.pos.x || c.y !== u.pos.y);
+    const nd = (c: { x: number; y: number }) => Math.min(...foes.map((f) => dist(f.pos, c)), 40);
+    const scored = cells.map((c) => ({ c, d: nd(c) }));
+    const pickd = [...scored].sort((a, b) => Math.abs(a.d - maxR) - Math.abs(b.d - maxR)).slice(0, 3).concat([...scored].sort((a, b) => a.d - b.d).slice(0, 4));
+    const seen = new Set<string>();
+    for (const { c } of pickd) { const k = key(c); if (seen.has(k)) continue; seen.add(k); const t = cl(s); const r = move(t, u.id, c); if (!r.ok || t.over || current(t)?.id !== u.id) continue; consider(t, { a: 'move', to: c }, 0.5); if (evalState(t, u.id) - 0.4 > best.v) best = { v: evalState(t, u.id) - 0.4, c: { a: 'move', to: c } }; }
+  }
+  return best.c;
+}
+export interface FightLog { kind: string; zone: number; rounds: number; over: string; stall: boolean; boss?: string; enemies: number; hp0: number; hp1: number }
+/** Juega un combate completo. mode 'champ' = IA de campeón del juego; 'greedy' = búsqueda voraz. */
+export function playFight(run: RunState, mode: 'champ' | 'greedy', maxTurns = 900): boolean {
+  const s = run.combat!; if (s.deploy) startCombat(s);
+  if (mode === 'champ') for (const u of s.units) if (u.team === 'hero' && u.ai === null) u.ai = 'champ';
+  for (let i = 0; i < maxTurns && !s.over; i++) {
+    const u = current(s)!; if (u.ai) { runAiTurn(s, bossInfo(run)); continue; }
+    for (let n = 0; n < 14 && !s.over && current(s)?.id === u.id; n++) { const c = bestAction(s); const r = applyC(s, u.id, c); if (!r.ok) { break; } if (c.a === 'end') break; }
+    if (!s.over && current(s)?.id === u.id) endTurn(s, u.id);
+  }
+  return !!s.over;
+}

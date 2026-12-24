@@ -1,0 +1,14 @@
+sala TUDC ["J0:barbaro","J1:zorro"]
+inicio sincronía IGUAL
+map|0|0|combat sincronía IGUAL
+combat|0|0|combat sincronía IGUAL
+map|0|1|combat sincronía IGUAL
+combat|0|1|combat sincronía IGUAL
+map|0|2|combat sincronía IGUAL
+combat|0|2|combat sincronía IGUAL
+--- recarga de J1 en pleno combate
+botón continuar true
+tras reconexión sincronía IGUAL
+--- cierre del anfitrión
+cliente sin anfitrión: fase ["combat","",null]
+ERR []

@@ -1,0 +1,30 @@
+import {setup,foe,ally,go,round,P,CL,REDESIGNS,SPELLS,heroSave} from './lib';
+import {RUNE2_LIST,runeProblem,placeProblem,spellTags,resolveSkill} from '/home/user/runas-del-abismo/src/core/runes2';
+import {UPGRADES,tuned,canUpgrade} from '/home/user/runas-del-abismo/src/core/upgrades';
+// escenarios de cada hechizo con daño: distintos blancos
+const setupPre=(cls:string,id:string)=>(s:any,u:any)=>{ if(cls==='carcelero')u.prison2={souls:['atormentada','vital','protectora'],marks:[2],extracted:{}}; if(cls==='pistolero')u.drum=['fire','volt','ice','fire']; if(cls==='barbaro')u.metamorphosis={levels:{brazos:1,piernas:1}}; };
+const opts:any={r2_bifurcada:{anchor:P(4,9)},r2_rebote:{anchor:P(4,6)}};
+const atOf=(id:string)=>{const r=SPELLS[id].range; if(id==='r2_rebote')return P(3,4); if(r[1]===0)return P(4,4); return r[1]===1||id==='k2_guadana'||id==='b2_embestida'?P(5,4):P(7,4);};
+export function battery(cls:string,id:string,o:any){ // devuelve firmas
+ const at=atOf(id); const out:string[]=[]; const costs:number[]=[];
+ for(const [n,mk] of Object.entries({
+  vivo:()=>[foe(at.x===4?P(5,4):at,{armor:6}),foe(P((at.x===4?5:at.x),5),{armor:6}),foe(P(at.x===4?6:at.x+1,4),{armor:6}),foe(P(at.x===4?5:at.x,2),{armor:6})],
+  remate:()=>[foe(at.x===4?P(5,4):at,{hp:5,maxHp:60,st:{poison:{turns:3,stacks:2}}}),foe(P(at.x===4?5:at.x,5)),foe(P(at.x===4?6:at.x+1,4))],
+  escudo:()=>[foe(at.x===4?P(5,4):at,{shield:3}),foe(P(at.x===4?5:at.x,5))],
+ })){ let foes=mk(); if(id==='r2_rebote')foes[0].pos=P(2,5);
+  if(id==='r2_rebote')foes=[{...foes[0]}, foe(P(2,6)),foe(P(1,5))];
+  const {s,u}=setup(cls,foes,{boons:REDESIGNS[cls as 'zorro']!.learnable,ap:12,obs:id==='r2_rebote'?[P(4,6)]:id==='r2_ejecucion'?[]:[],...o}); setupPre(cls,id)(s,u); u.hp=30;
+  const r:any=go(s,u,id,at,{...(opts[id]??{}),...(id==='k2_siega'||id==='k2_cadena'?{soul:'vital'}:{})}); if(r.err){out.push(n+':ERR '+r.err);continue;} costs.push(r.cost);
+  const snap=()=>JSON.stringify([s.units.map((x:any)=>[x.id,x.hp,x.shield,x.id===1?0:x.ap,x.mp,x.pos,Object.entries(x.statuses).filter(([k,v]:any)=>v).map(([k,v]:any)=>[k,v.turns,v.stacks])]),(s.marks??[]).map((m:any)=>[m.kind,m.pos,m.turns]),u.ap+r.cost,u.shadowEchoes,s.fire]);
+  let sig=snap(); if(!s.over)round(s,u); sig+=snap(); out.push(n+':'+sig); }
+ return {out,cost:costs.join('/')};
+}
+if(process.argv[2]==='tags'){ for(const cls of CL)for(const id of [...REDESIGNS[cls]!.start,...REDESIGNS[cls]!.learnable])console.log(cls,id,[...spellTags(SPELLS[id])].join(','),'el',SPELLS[id].element); process.exit(); }
+const gen=RUNE2_LIST.filter(r=>r.category!=='exclusive'); let hoy:any={};
+console.log('runa | hechizo compatible → efecto');
+for(const r of gen){ for(const cls of CL){ const res:string[]=[]; for(const id of [...REDESIGNS[cls]!.start,...REDESIGNS[cls]!.learnable]){ 
+   let pre:string[]=[]; let p=placeProblem(r as any,SPELLS[id],cls,[]); if(p&&r.id==='r2_persistencia'){pre=['r2_brasa'];p=placeProblem(r as any,SPELLS[id],cls,pre);} if(p)continue;
+   const a=battery(cls,id,{runes:pre.length?{[id]:pre}:{}}),b=battery(cls,id,{runes:{[id]:[...pre,r.id]}}); const diff=a.out.map((x,i)=>x!==b.out[i]?x.split(':')[0]:'').filter(Boolean); const err=b.out.filter(x=>x.includes('ERR'));
+   res.push(`${id}:${diff.length?'SI('+diff.join(',')+')':'NADA'}${a.cost!==b.cost?' coste '+a.cost+'→'+b.cost:''}${err.length?' '+err[0]:''}`); }
+  console.log(r.id,r.category,r.rarity,'|',cls,'|',res.join('; ')||'— ninguna'); } }
+if(process.argv[2]==='ups'){ console.log('\nMEJORAS'); for(const cls of CL)for(const id of [...REDESIGNS[cls]!.start,...REDESIGNS[cls]!.learnable]){ const l:string[]=[]; for(const up of Object.keys(UPGRADES)){ if(!canUpgrade(SPELLS[id],[],up))continue; const o:any={ups:{[id]:[up]}}; const crit=up==='cri'; let d=false; for(let sd=1;sd<=(crit?25:1);sd++){const a=battery(cls,id,{seed:sd,crit:crit?1:0}),b=battery(cls,id,{...o,seed:sd,crit:crit?1:0}); if(a.out.join()!==b.out.join()||a.cost!==b.cost){d=true;break;}} l.push(up+(d?'✓':'✗')); } console.log(id,l.join(' ')); } }

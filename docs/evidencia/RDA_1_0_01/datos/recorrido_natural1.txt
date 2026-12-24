@@ -1,0 +1,45 @@
+["stats||Ficha del personaje (S)","mute||Silenciar el sonido","leave||Abandonar la expedición","||Elegir: Corazón marchito","||Elegir: Fragmento carmesí","||Elegir: Vendas encantadas","||Saltar ⏭"]
+map-reliquia-z1 {"ph":"map","z":0,"st":0,"kind":"combat","merch":false,"zc":false,"note":"Las Catacumbas Olvidadas se abren ante vosotros.","rel":1,"run":0,"hp":60,"gold":0,"receipt":false,"err":[]}
+  z1s0 {"a":"relic","op":"take","key":"start:2235657313:C26,C13,C27:1","id":"C27"}
+map-z1 {"ph":"map","z":0,"st":0,"kind":"combat","merch":false,"zc":false,"note":"Las Catacumbas Olvidadas se abren ante vosotros.","rel":0,"run":0,"hp":60,"gold":0,"receipt":false,"err":[]}
+  z1s0 node combat ui
+combat-combat_deploy-z1 {"ph":"combat","z":0,"st":0,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":0,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":1,"me":60,"my":false}
+combat-combat-z1 {"ph":"combat","z":0,"st":0,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":0,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":1,"me":60,"my":true}
+map-mejora-z1 {"ph":"map","z":0,"st":1,"kind":"combat","merch":false,"zc":false,"note":"Victoria: cada uno gana 45 de oro. También: Héroe: 💨 Bomba de humo · Héroe: elige un hechizo nuevo.","rel":0,"run":0,"boss":"spell,spell,spell","hp":60,"gold":60,"receipt":false,"err":[]}
+  z1s1 {"a":"bossreward","idx":0}
+  z1s1 node combat ui
+map-runa-z1 {"ph":"map","z":0,"st":2,"kind":"combat","merch":false,"zc":false,"note":"Victoria: cada uno gana 59 de oro.","rel":0,"run":1,"hp":60,"gold":119,"receipt":false,"err":[]}
+  z1s2 {"a":"rune","op":"apply","idx":0,"spell":"b2_desgarrar","offer":"1593440725:start:r2_b_colmillo,r2_persecucion,r2_presteza:1"}
+  z1s2 node shrine ui
+room-shrine-mejora-z1 {"ph":"room","z":0,"st":2,"kind":"combat","room":"shrine","merch":false,"zc":false,"note":"","rel":0,"run":0,"boss":"up,up,up","hp":60,"gold":119,"receipt":false,"err":[]}
+  z1s2 {"a":"bossreward","idx":0}
+room-shrine-z1 {"ph":"room","z":0,"st":2,"kind":"combat","room":"shrine","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":119,"receipt":false,"err":[]}
+  z1s2 leave map
+  z1s3 node forge SIN-NODO-UI
+room-forge-z1 {"ph":"room","z":0,"st":3,"kind":"combat","room":"forge","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":119,"receipt":false,"err":[]}
+  z1s3 leave map
+  z1s4 node event SIN-NODO-UI
+event-EVC.027-z1 {"ph":"event","z":0,"st":4,"kind":"combat","ev":"EVC.027","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":119,"receipt":false,"err":[]}
+  z1s4 {"a":"event2","instance":"7402a458-c1a0-4f8e-8c86-aae0c4fe5464:0:4:1:EVC.027","op":"choose","option":"figura"}
+event-EVC.027-recibo-z1 {"ph":"event","z":0,"st":4,"kind":"combat","ev":"EVC.027","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":51,"gold":119,"receipt":true,"err":[]}
+  z1s4 {"a":"event2","instance":"7402a458-c1a0-4f8e-8c86-aae0c4fe5464:0:4:1:EVC.027","op":"continue","option":"7402a458-c1a0-4f8e-8c86-aae0c4fe5464:0:4:1:EVC.027:ibxxs
+  z1s5 node combat SIN-NODO-UI
+  z1s6 node event SIN-NODO-UI
+event-EVC.030-z1 {"ph":"event","z":0,"st":6,"kind":"combat","ev":"EVC.030","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":54,"gold":223,"receipt":false,"err":[]}
+  z1s6 {"a":"event2","instance":"7402a458-c1a0-4f8e-8c86-aae0c4fe5464:0:6:0:EVC.030","op":"vote","option":"voluntario"}
+  z1s6 {"a":"event2","instance":"7402a458-c1a0-4f8e-8c86-aae0c4fe5464:0:6:0:EVC.030","op":"pass","option":"voluntario"}
+event-EVC.030-recibo-z1 {"ph":"event","z":0,"st":6,"kind":"combat","ev":"EVC.030","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":54,"gold":223,"receipt":true,"err":[]}
+  z1s6 {"a":"event2","instance":"7402a458-c1a0-4f8e-8c86-aae0c4fe5464:0:6:0:EVC.030","op":"continue","option":"7402a458-c1a0-4f8e-8c86-aae0c4fe5464:0:6:0:EVC.030:ibxxs
+  z1s7 node rest SIN-NODO-UI
+room-rest-z1 {"ph":"room","z":0,"st":7,"kind":"combat","room":"rest","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":54,"gold":223,"receipt":false,"err":[]}
+  z1s7 {"a":"room","op":"rest","idx":2,"spell":"b2_desgarrar","up":"cri"}
+  z1s7 leave map
+  z1s8 node boss SIN-NODO-UI
+combat-boss_deploy-z1 {"ph":"combat","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":54,"gold":223,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":4,"me":54,"my":false}
+combat-boss-z1 {"ph":"combat","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":54,"gold":223,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":4,"me":50,"my":true}
+combat-boss-z1 {"ph":"combat","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":54,"gold":223,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":false,"en":4,"me":60,"my":true}
+combat-boss_jefe-z1 {"ph":"combat","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":54,"gold":223,"receipt":false,"err":[],"round":5,"over":null,"deploy":false,"bossIn":true,"en":5,"me":40,"my":true}
+FIN {"ph":"lost","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":54,"gold":223,"receipt":false,"err":[]}
+["map||Mapa del acto (M)","stats||Ficha del personaje (S)","mute||Silenciar el sonido","leave||Abandonar la expedición","||Vendas encantadas, Común","champsave||Guardar en el Salón","again||Jugar otra partida","home||Volver al inicio","sidetab|hechizos|Hechizos","sidetab|runas|Runas: espacios, sinergias y habilidades modificadas","sidetab|grupo|Grupo"]
+ERRORES []
+t=64665

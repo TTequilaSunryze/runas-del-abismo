@@ -1,0 +1,6 @@
+const {open,S}=require('./play.cjs');(async()=>{const {b,p}=await open();const r=await p.evaluate(async()=>{const R=await import('/src/game/run.ts');const {ui}=await import('/src/ui/ctx.ts');return 1});
+await p.click('[data-act=tutoskip]');await p.click('[data-id=play]');await p.click('[data-act=abyssgo]');await p.waitForTimeout(1500);await p.click('[data-act=herook]');await p.waitForTimeout(1500);
+const g=f=>p.evaluate(f);await p.evaluate(()=>document.querySelector('polygon[data-spot=puerta]').dispatchEvent(new MouseEvent('click',{bubbles:true})));await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelector('[data-act=start]').dispatchEvent(new MouseEvent('click',{bubbles:true})));await p.waitForTimeout(1000);
+await p.evaluate(async S=>{const m=await import('/@fs'+S+'/scripts/bot.ts');const {ui}=await import('/src/ui/ctx.ts');window.s=ui.session;s.act(m.metaStep(s.run,s.myId,Math.random));s.choose(m.nodePick(s.run,Math.random));s.act({a:'deployready'})},S);
+for(const t of [1,20,45,62,66]){await p.waitForTimeout(t===1?1000:t===20?19000:t===45?25000:t===62?17000:4000);console.log(t+'s',await p.evaluate(()=>{const c=s.run.combat;return JSON.stringify([c.round,c.turn,s.isMyTurn(),c.units.map(u=>u.name+':'+u.hp),Math.round((s.turnEndsAt-Date.now())/1000)])}))}
+await b.close()})()

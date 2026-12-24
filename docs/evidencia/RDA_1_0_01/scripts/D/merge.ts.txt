@@ -1,0 +1,31 @@
+import {clk,run,rng,room,LS,M,classes,cheatWin,arch,eng,snap,S,T,Bus,nextAct,fixVote} from './lib';import {drive} from './coop';
+const P=(...a:any[])=>console.log(...a);const cl=(x:any)=>JSON.parse(JSON.stringify(x));const R0='/home/user/runas-del-abismo/src/';
+const AD=await import(R0+'game/archiveData.ts').catch(()=>null) as any;
+const mA=await import(R0+'game/archive.ts') as any;
+const fs=await import('node:fs');const src=fs.readFileSync('/home/user/runas-del-abismo/src/net/account.ts','utf8');P('importa:',src.match(/import .*merge.*\n/g));
+const imp:any={};for(const f of ['archive','archiveData','contracts','contractsData','cosmetics','atlasData','atlas','chronicles'])try{Object.assign(imp,await import(R0+'game/'+f+'.ts'));}catch{}
+const {mergeArchive,mergeContracts,mergeCosmetics}=imp;P('fusiones',!!mergeArchive,!!mergeContracts,!!mergeCosmetics);
+// réplica literal de attach() con la nube simulada; `load` cambia de navegador
+let cloud:any=null;const attach=()=>{const local=M.meta();const c=cl(cloud);if(local.acct!=='U')M.replaceMeta({...M.mergeMeta(local,c),acct:'U'});else if((c.t??0)>local.t&&c.v===1)M.replaceMeta({...c,acct:'U',ecos:M.mergedEcos(c,local),archive:mergeArchive(local.archive,c.archive),contracts:mergeContracts(local.contracts,c.contracts),cosmetics:mergeCosmetics(local.cosmetics,c.cosmetics)});M.saveMeta();};
+const push=()=>{cloud=cl(M.meta());};const load=(m:any)=>M.replaceMeta(cl(m));const sum=()=>{const m=M.meta();return {ecos:m.ecos,logros:m.achievements,maestria:m.mastery,partidas:m.stats.runs,maxAsc:m.maxAsc,salon:m.hall.length};};
+const blank=()=>({v:1,ecos:0,unlocked:[],maxAsc:0,achievements:[],stats:{runs:0,wins:0,kills:0,bosses:0,bestZone:0},claimed:[],mastery:{},hall:[],team:[],t:clk.now,acct:'U',friends:[]});
+// A y B parten igual con 100 ecos
+load({...blank(),ecos:100});push();const start=cl(cloud);
+// A juega sin conexión: +200, logro, maestría, ascensión
+clk.run(1000);load(start);{const m=M.meta();m.ecos+=200;m.achievements.push('victoria');m.mastery.zorro=300;m.stats.runs=5;m.maxAsc=1;M.saveMeta();}const A=cl(M.meta());
+// B juega después y sube
+clk.run(1000);load(start);{const m=M.meta();m.ecos+=150;m.achievements.push('rico');m.mastery.arquero=120;m.stats.runs=3;M.saveMeta();}push();P('B sube',sum());
+load(A);P('A antes de entrar',sum());attach();P('A tras entrar (nube más nueva):',sum());
+// caso inverso: local más nuevo que la nube
+load({...blank(),...start});clk.run(1000);load(start);{const m=M.meta();m.ecos+=150;m.achievements.push('rico');M.saveMeta();}push();clk.run(1000);load(A);M.meta().t=0;M.saveMeta();P('A abre y toca algo (local más nuevo):',sum());attach();push();P('  resultado subido a la nube:',sum(),'¿logro de B?',cloud.achievements.includes('rico'));
+// caso arranque: home() toca antes de attach
+clk.run(86400000*2);load(start);const c=await import(R0+'game/contracts.ts');const t0=M.meta().t;arch.archive?.();P('t local tras cargar',t0===start.t);
+// otra cuenta en el mismo navegador
+load({...A,acct:'OTRO'});cloud=cl({...blank(),ecos:10});attach();P('cuenta nueva en el navegador de otra persona hereda:',sum());
+// doble pestaña: dos caches
+// snapshot TTL limpio
+const R=room(['zorro']);R.ss[0].startRun();drive(R,rng(5),{cheat:()=>true,until:(rn)=>rn.phase==='map'&&rn.zone===2});const b=cl(R.ss[0].run);R.ss[0].leave();clk.run(5000);snap.saveSnapshot({code:'AAAA',host:true,local:true,run:b},true);clk.run(29*60000);P('snapshot a 29 min',!!snap.readSnapshot());clk.run(2*60000);P('snapshot a 31 min',!!snap.readSnapshot(),'en disco sigue',!!LS.rda_snap);
+// doble cobro reanudando copia previa al final
+load(blank());const w=cl(b);const end=(dmg:number)=>{const r=cl(w);r.phase='won';r.zone=3;r.fight=20;r.heroes[0].stats.dmg+=dmg;return r;};const e1=M.settle(end(500),'h');const e2=M.settle(end(640),'h');const e3=M.settle(end(640),'h');P('cobros: 1ª',e1?.ecos,'2ª (misma partida, combate final repetido)',e2?.ecos,'3ª idéntica devuelve',e3===e2,'saldo',M.meta().ecos,'partidas',M.meta().stats.runs);
+// tamaño meta
+P('meta bytes',JSON.stringify(M.meta()).length);process.exit(0);

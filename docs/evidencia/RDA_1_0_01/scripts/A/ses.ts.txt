@@ -1,0 +1,30 @@
+// Reproduce el bloqueo con la Session real (anfitrión) y reloj real
+import { mkRun, bossInfo } from './lib';
+import { buildFight, newRun } from '/home/user/runas-del-abismo/src/game/run';
+import { createCombat, startCombat, current } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { Session } from '/home/user/runas-del-abismo/src/game/session';
+const T:any={kind:'local',send(){},on(){},setPresence(){},peers(){return []},onPeers(){},leave(){},connected(){return true}};
+(globalThis as any).localStorage={m:{},getItem(k:string){return this.m[k]??null},setItem(k:string,v:string){this.m[k]=v},removeItem(k:string){delete this.m[k]}};
+let exc=0; process.on('uncaughtException',(e)=>{exc++;console.log('EXCEPCION NO CAPTURADA en temporizador:',e.message,(e.stack??'').split('\n').slice(1,4).map(x=>x.trim().slice(0,110)).join(' | '));});
+// combate con una Salamandra Escindida junto al héroe
+const run=mkRun(7,['barbaro'],{zone:2,fights:1,kind:'combat'}); run.phase='combat';
+const { makeEnemy }=await import('/home/user/runas-del-abismo/src/content/enemies');
+const set=buildFight(run); const sal:any=makeEnemy('salamandra',{x:0,y:0},2,1,{affixes:['escindido'],ash:true} as any);
+const i=set.units.findIndex((u:any)=>u.team==='enemy'); sal.pos=set.units[i]!.pos; set.units=[...set.units.filter((u:any)=>u.team==='hero'),sal,...set.units.filter((u:any,j:number)=>u.team==='enemy'&&j!==i)];
+const c=createCombat(set); run.combat=c.state; const s=c.state; startCombat(s);
+const S=new Session(T,'p0','AUD',true,'x'); S.resume(run);
+const st=S.run!.combat!; const h=st.units.find(u=>u.owner)!, e=st.units.find(u=>u.kind==='salamandra')!;
+console.log('salamandra',e.name,e.traits,JSON.stringify(e.ash)); e.hp=1; h.hp=h.maxHp=9999; h.armor=50;
+const sleep=(m:number)=>new Promise(r=>setTimeout(r,m));
+const {isFree}=await import('/home/user/runas-del-abismo/src/core/combat/grid');
+const spot=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].map(d=>({x:e.pos.x+d.x,y:e.pos.y+d.y})).find(p=>isFree(st,p))!; 
+let killed=false,last='',same=0;
+for(let t=0;t<160;t++){ const u=current(st)!; if(st.over||S.run!.phase!=='combat')break; const k=st.round+':'+st.turn; if(k===last)same++;else same=0; last=k;
+  if(u===h&&!killed&&!exc){ h.pos={...spot}; const sp=h.spells.find(x=>x.id==='b2_desgarrar')!; S.act({a:'cast',spell:sp.id,at:e.pos} as any); killed=e.hp<=0; console.log('muere en ronda',st.round,killed,st.units.filter(x=>x.kind==='salamandra').map(x=>[x.id,x.hp,JSON.stringify(x.ash)].join(':')).join(' ')); S.act({a:'end'} as any);} else if(u===h&&!exc) S.act({a:'end'} as any);
+  await sleep(150); if(exc&&same>25){console.log('SIN AVANCE tras excepción: ronda',st.round,'turno',st.turn,'actual',current(st)!.kind,'PA',current(st)!.ap,'¿turno IA?',!!current(st)!.ai);break;} }
+const cur=current(S.run!.combat!)!; console.log('actual tras fallo:',cur.kind,'isMyTurn',S.isMyTurn(),'PA',cur.ap,'PM',cur.mp);
+if(cur===h){S.act({a:'end'} as any); await sleep(3000); console.log('tras pulsar fin de turno: ronda',st.round,'turno',st.turn,current(st)!.kind);} else {await sleep(5000);console.log('5 s después sigue en',current(st)!.kind,'ronda',st.round);}
+// recarga: el estado guardado en JSON
+const snap=JSON.parse((globalThis as any).localStorage.m['rda_snap']??'null'); console.log('snapshot',!!snap, snap&&Object.keys(snap)); 
+if(snap?.run){ S.leave(); const S2=new Session(T,'p0','AUD',true,'x'); S2.resume(snap.run); const b=exc; const s2=S2.run!.combat!; const a=s2.round+':'+s2.turn; for(let t=0;t<40&&!s2.over;t++){ if(current(s2)!.owner)S2.act({a:'end'} as any); await sleep(150);} console.log('recarga: de',a,'a',s2.round+':'+s2.turn,'nuevas excepciones',exc-b);} 
+process.exit(0);

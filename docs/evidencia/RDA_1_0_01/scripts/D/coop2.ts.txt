@@ -1,0 +1,33 @@
+import {clk,run,rng,room,nextAct,fixVote,cheatWin,S,T,Bus,E2,NE,LS,snap,eng} from './lib';import {drive,desync} from './coop';
+const P=(t:string,...a:any[])=>console.log('\n## '+t+'\n',...a);
+const evs=(NE as any);
+function toEvent(n:number,mode:string|null,seed:number){for(let k=0;k<40;k++){const R=room(['zorro','arquitecto','pistolero','esferas'].slice(0,n));clk.run(7);R.ss[0].startRun();const x=drive(R,rng(seed+k*13),{cheat:()=>true,until:(rn)=>rn.phase==='event'&&!!rn.event?.v2&&!rn.event.v2.narrativeResolved&&!!E2.activeEvent2(rn)&&(E2.activeEvent2(rn) as any).event.id.length>0&&!!((E2.activeEvent2(rn) as any).def.mode===mode)&&!!isN(rn)});if(R.ss[0].run?.phase==='event')return R;R.ss.forEach((s:any)=>s.leave());}return null;}
+const isN=(rn:any)=>Object.values(NE).some((f:any)=>typeof f==='function'&&f.name==='narrativeEvent'&&f(rn.event.id));
+for(const mode of ['individual','group','mixed'])for(const how of ['desconectado','AFK conectado']){const R=toEvent(3,mode,5);if(!R){P(`${mode}/${how}: no encontrado`);continue;}
+ const h=R.ss[0],id=h.run.event.id;const off=R.ss[2];if(how==='desconectado')off.t.drop();clk.run(10000);
+ const rnd=rng(3);for(let i=0;i<40&&h.run.phase==='event';i++){for(const s of R.ss.slice(0,2)){const a=nextAct(s.run,s.myId,rnd);if(a)s.act(a);clk.run(50);}}
+ const before=h.run.phase;h.resolve();clk.run(500);h.leaveNode();clk.run(500);for(let i=0;i<10&&h.run.phase==='event';i++){for(const s of R.ss.slice(0,2)){const a=nextAct(s.run,s.myId,rnd);if(a)s.act(a);clk.run(50);}h.resolve();h.leaveNode();h.forceReady();clk.run(50);}
+ clk.run(600000);
+ P(`evento narrativo ${mode} (${id}) con 1 ${how}: fase tras decidir los otros 2=${before}, tras resolve/leaveNode/forceReady y 10 min=${h.run.phase}`,'errores anfitrión',[...new Set(h.errs)],'participantes',h.run.event?.v2?.participants.map((p:any)=>[p.owner,!!p.receipt,!!p.receipt?.continued]));
+ if(how==='desconectado'){off.t.back();clk.run(4000);for(let i=0;i<10&&h.run.phase==='event';i++){for(const s of R.ss){const a=s.run&&nextAct(s.run,s.myId,rnd);if(a)s.act(a);clk.run(50);}}P('  al reconectar y decidir:',h.run.phase,'desync',desync(R));}
+ R.ss.forEach((s:any)=>s.leave());}
+{ // AFK con recompensa pendiente
+ const R=room(['zorro','arquitecto']);R.ss[0].startRun();const x=drive(R,rng(9),{cheat:()=>true,until:(rn)=>rn.phase==='map'&&rn.fight>0});
+ const h=R.ss[0];P('mapa tras combate: pendientes',h.run.heroes.map((q:any)=>[q.owner,run.pendingOf(h.run,q)]));
+ const rnd=rng(4);for(let i=0;i<30;i++){const a=fixVote(h.run,nextAct(h.run,'h',rnd));if(a)h.act(a);clk.run(50);h.goNow();h.forceReady();}
+ P('AFK conectado con recompensa pendiente, anfitrión fuerza:',h.run.phase,'sala',h.run.step,[...new Set(h.errs)]);
+ R.ss[1].t.drop();clk.run(10000);h.goNow();clk.run(100);P('  y si se desconecta:',h.run.phase,'sala',h.run.step);
+ R.ss[1].t.back();clk.run(5000);P('  al volver conserva lo pendiente:',run.pendingOf(h.run,h.run.heroes[1]),'desync',desync(R));R.ss.forEach((s:any)=>s.leave());}
+{ // recompensas iniciales y desconexión
+ const R=room(['zorro','arquitecto']);R.ss[0].startRun();clk.run(100);const h=R.ss[0];const rnd=rng(4);R.ss[1].t.drop();clk.run(10000);
+ for(let i=0;i<30;i++){const a=fixVote(h.run,nextAct(h.run,'h',rnd));if(a)h.act(a);clk.run(50);h.goNow();h.forceReady();}
+ P('jugador desconectado con reliquia/runa INICIAL sin elegir:',h.run.phase,'sala',h.run.step,[...new Set(h.errs)],'fase inicial pendiente',run.initialRelicPending(h.run).length,run.initialRunePending(h.run).length);R.ss.forEach((s:any)=>s.leave());}
+{ // AFK en combate
+ const R=room(['zorro','arquitecto']);R.ss[0].startRun();drive(R,rng(9),{until:(rn)=>rn.phase==='combat'});const h=R.ss[0];const c=h.run.combat;const t0=clk.now;let turns=0;R.ss[1].t.drop();clk.run(60000);P('despliegue con uno desconectado, tras 60 s sigue desplegando:',!!c.deploy);
+ for(let i=0;i<400&&!c.over&&c.round<3;i++){const u=eng.current(c);if(u?.owner==='h')h.act({a:'end'});clk.run(1000);}P('jugador desconectado en combate: ronda',c.round,'segundos',(clk.now-t0)/1000,'over',c.over);R.ss.forEach((s:any)=>s.leave());}
+{ // suplantación
+ const R=room(['zorro','arquitecto']);R.ss[0].startRun();drive(R,rng(9),{until:(rn)=>rn.phase==='combat'&&!rn.combat.deploy&&eng.current(rn.combat)?.owner==='h'});const h=R.ss[0],c=h.run.combat;const u=eng.current(c);
+ R.ss[1].act({a:'end'});clk.run(50);P('cliente envía «end» en turno ajeno: cambia turno?',eng.current(c)!==u);
+ const evil=new T('h',R.bus);R.bus.hook=(f,t)=>t==='h'&&f==='h'?1:1;evil.send('act',{a:'end'});clk.run(50);P('emisor falso con id del anfitrión: cambia turno?',eng.current(c)!==u);
+ const cl=R.ss[1];const fake=JSON.parse(JSON.stringify(cl.run));fake.heroes[0].gold=99999;const e2=new T('zz',R.bus);e2.send('sync',{run:fake,ev:[],revision:9e15});clk.run(50);P('sync falso (revision 9e15) de un tercero aceptado:',cl.run.heroes[0].gold);h.broadcast([]);clk.run(10000);P('  tras 10 s y sync legítimos el cliente sigue con el falso:',cl.run.heroes[0].gold);
+ R.ss.forEach((s:any)=>s.leave());}

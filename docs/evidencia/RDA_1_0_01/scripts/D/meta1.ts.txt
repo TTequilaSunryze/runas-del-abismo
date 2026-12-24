@@ -1,0 +1,12 @@
+import {clk,run,rng,room,LS,M,classes,red,cheatWin,arch,snap,S,T,Bus,eng,H,E2,NE,nextAct,fixVote} from './lib';import {drive,desync} from './coop';
+const P=(...a:any[])=>console.log(...a);const R0='/home/user/runas-del-abismo/src/';
+const shop=await import(R0+'game/shop.ts');const cat=await import(R0+'content/spellCatalog.ts');
+P('## jugables sin rediseño:',classes.PLAYABLE.filter((c:any)=>!red.REDESIGNS[c]),'| rediseñadas:',classes.PLAYABLE.filter((c:any)=>red.REDESIGNS[c]));
+const C=shop.CATALOG();const by:any={};for(const x of C){const k=x.cat;(by[k]??=[0,0,0]);by[k][0]++;if(x.price)by[k][1]+=x.price;if(!x.available)by[k][2]++;}P('catálogo [n, ecos, no disponibles]',by);
+const sp=C.filter((x:any)=>x.cat==='spell');const useless=sp.filter((x:any)=>{const r=red.REDESIGNS[x.cls];return r&&![...r.start,...r.learnable,...(r.aux??[])].includes(x.ref);});P('habilidades en venta',sp.length,'para clase rediseñada y fuera de su repertorio',useless.length,'coste',useless.reduce((a:number,x:any)=>a+(x.price??0),0),'visible/disponible',useless.filter((x:any)=>x.available).length);
+// confirmación: kit comprado no llega a la partida
+const r0=run.newRun('KIT1',5,[{owner:'h',name:'h',cls:'zorro',routes:['base'],kit:['z_espejismo','z_vortice','z_seduccion','z_estallido'],mastery:0}],{asc:0,abyss:true});P('zorro con kit comprado en partida nueva: hechizos',run.heroSpec(r0.heroes[0]).spells.map((s:any)=>s.id),'classV',r0.heroes[0].classV,'oro',r0.heroes[0].gold);
+for(const m of [0,1,4,5]){const r=run.newRun('KIT1',5,[{owner:'h',name:'h',cls:'zorro',routes:['base'],mastery:m}],{asc:0,abyss:true});P('maestría',m,'oro inicial',r.heroes[0].gold);}
+for(const c of classes.PLAYABLE)P('texto maestría',c,[0,1,2,3,4].map(i=>M.masteryText(c,i)).join(' | '),classes.CLASSES[c].routes.length);
+// títulos/objetos con requisito imposible
+P('requisitos no-precio:',[...new Set(C.filter((x:any)=>x.req).map((x:any)=>`${x.cat}:${x.name}<=${shop.reqText(x.req)}`))].join('\n  '));

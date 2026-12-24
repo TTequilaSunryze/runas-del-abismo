@@ -1,0 +1,18 @@
+import { generateExpeditionMap } from '/home/user/runas-del-abismo/src/game/expeditionMap';
+import { seedFrom } from '/home/user/runas-del-abismo/src/core/rng';
+const N=5000;
+for(const noRest of [false,true])for(let z=0;z<4;z++){
+ let err=0,thr=0;const seen=new Set<string>(),nodes:any={},path:any={},has:any={};let sizes=0,forced=0,choices=0,single=0,cross=0,three=0,shopNever=0,sameChoice=0,rows=0;const comb:number[]=[];
+ for(let s=1;s<=N;s++){let m:any;try{m=generateExpeditionMap({rng:seedFrom(`vs-map:${s*7919}:${z}`)},z,noRest,true);}catch(e){thr++;continue;}
+  seen.add(JSON.stringify(m));const L=m.layers,K=m.links;
+  // alcanzable hacia delante y hacia atrás (validador propio)
+  let fw=new Set(L[0].map((_:any,i:number)=>i));for(let l=0;l<L.length-1;l++){const nx=new Set<number>();for(const i of fw as Set<number>){if(!K[l][i]?.length)err++;for(const j of K[l][i]){if(j<0||j>=L[l+1].length)err++;nx.add(j);}}if(nx.size!==L[l+1].length)err++;fw=nx;}
+  L.flat().forEach((k:string)=>nodes[k]=(nodes[k]??0)+1);
+  // camino aleatorio
+  let i=Math.floor((s*0.618%1)*L[0].length);const p=[L[0][i]];let h=s;for(let l=0;l<L.length-1;l++){const o=K[l][i];h=(h*1103515245+12345)&0x7fffffff;i=o[(h>>8)%o.length];p.push(L[l+1][i]);rows++;const kinds=new Set(o.map((j:number)=>L[l+1][j]));if(o.length===1)single++;else if(kinds.size===1)sameChoice++;}
+  for(const k of new Set(p))has[k]=(has[k]??0)+1;for(const k of p)path[k]=(path[k]??0)+1;
+  for(let l=0;l<K.length;l++)for(let a=0;a<K[l].length;a++)for(let b=a+1;b<K[l].length;b++)if(K[l][a].some((x:number)=>K[l][b].some((y:number)=>y<x)))cross++;
+ }
+ const f=(o:any,d=N)=>Object.fromEntries(Object.entries(o).map(([k,v]:any)=>[k,+(v/d).toFixed(2)]));
+ console.log(`Z${z+1}${noRest?' sin_descanso':''} errores ${err} excepciones ${thr} distintos ${seen.size}/${N}\n nodos/mapa`,f(nodes),'\n ruta azar media',f(path),'\n % rutas con',f(has,N/100),`\n paso sin elección ${(100*single/rows).toFixed(0)}% · elección con todas iguales ${(100*sameChoice/rows).toFixed(1)}% · mapas con cruces de línea ${(cross/N).toFixed(1)}/mapa`);
+}

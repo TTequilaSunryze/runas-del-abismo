@@ -1,0 +1,14 @@
+import {heroSave,CL,REDESIGNS,SPELLS} from './lib';
+import {rewardUpgradeChoices,runeSkills,applySpellUpgrade} from '/home/user/runas-del-abismo/src/game/run';
+import {makeOffer2} from '/home/user/runas-del-abismo/src/game/runes2Loot';
+import {RUNES2,placeProblem} from '/home/user/runas-del-abismo/src/core/runes2';
+import {readFileSync} from 'node:fs';
+const log=readFileSync('/tmp/claude-0/s/596562342423/scratchpad/scripts/B/matrix.log','utf8');
+// pares (runa,hechizo) nulos medidos: NADA en genéricas salvo presteza y Reflejo (escenario)
+const dead=new Set<string>();for(const l of log.split('\n')){const m=l.split(' | ');if(m.length===3&&/^r2_/.test(m[0])&&!m[0].startsWith('r2_presteza')&&!m[0].startsWith('r2_reflejo'))for(const x of m[2].split('; '))if(x.includes(':NADA')){dead.add(m[0].split(' ')[0]+'|'+x.split(':')[0]);}}
+dead.delete('r2_ruptura|p2_ruptura');for(const k of [...dead])if(k.endsWith('|r2_rebote')&&0)dead.delete(k);
+const deadUp=new Set<string>();for(const l of log.split('MEJORAS')[1].split('\n')){const [id,...r]=l.split(' ');for(const x of r)if(x.endsWith('✗')&&/^(cri|el_)/.test(x))deadUp.add(id+'|'+x.slice(0,-1));}
+for(const cls of CL){ let n=0,bad=0,full=0,tot=0; const src:any[]=['combat','elite','chest','shop','event','boss'];
+ for(const kit of [[],REDESIGNS[cls]!.learnable.slice(0,3)])for(const s of src)for(let i=0;i<400;i++){const {h}=heroSave(cls,{boons:kit});const box={rng:i*7919+13};const o=makeOffer2(box as any,h,runeSkills(h),s,{zone:i%4,size:3} as any);let b=0;for(const id of o.runes){n++;const sk=runeSkills(h).filter((k:any)=>!placeProblem(RUNES2[id],k.def,cls,[]));if(sk.length&&sk.every((k:any)=>dead.has(id+'|'+k.id))){bad++;b++;}}tot++;if(b)full++;}
+ const {h}=heroSave(cls);const ups=REDESIGNS[cls]!.start.flatMap((id:string)=>rewardUpgradeChoices(h,id).map(u=>id+'|'+u));const ud=ups.filter(x=>deadUp.has(x));
+ console.log(cls,`runas ofrecidas sin NINGÚN hechizo donde funcionen: ${bad}/${n} (${(100*bad/n).toFixed(1)}%), ofertas con ≥1: ${(100*full/tot).toFixed(1)}% | mejoras básicas nulas: ${ud.length}/${ups.length}`,ud.join(' ')); }

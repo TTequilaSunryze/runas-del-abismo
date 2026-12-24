@@ -1,0 +1,8 @@
+cd /home/user/runas-del-abismo
+job(){ timeout 900 npx vite-node /tmp/claude-0/s/596562342423/scratchpad/scripts/sim.ts -- "$@"; }
+export -f job
+{ for c in zorro esferas acechador carcelero barbaro arquitecto pistolero arquero; do echo "greedy $c 1000 30 media 0 /tmp/claude-0/s/596562342423/scratchpad/sim/solo_$c.jsonl"; echo "champ $c 1000 100 media 0 /tmp/claude-0/s/596562342423/scratchpad/sim/champ_$c.jsonl"; echo "greedy $c 5000 5 media 0 /tmp/claude-0/s/596562342423/scratchpad/sim/assist_$c.jsonl assist"; done
+for g in barbaro+pistolero zorro+carcelero arquitecto+arquero esferas+acechador; do echo "greedy $g 2000 15 media 0 /tmp/claude-0/s/596562342423/scratchpad/sim/duo_$g.jsonl"; done
+for g in barbaro+pistolero+carcelero zorro+arquitecto+arquero esferas+acechador+barbaro; do echo "greedy $g 3000 12 media 0 /tmp/claude-0/s/596562342423/scratchpad/sim/trio_$g.jsonl"; done
+for g in barbaro+pistolero+carcelero+zorro esferas+acechador+arquitecto+arquero; do echo "greedy $g 4000 10 media 0 /tmp/claude-0/s/596562342423/scratchpad/sim/quad_$g.jsonl"; done; } | xargs -P 2 -I{} bash -c 'job {}'
+echo FIN > /tmp/claude-0/s/596562342423/scratchpad/sim/FIN

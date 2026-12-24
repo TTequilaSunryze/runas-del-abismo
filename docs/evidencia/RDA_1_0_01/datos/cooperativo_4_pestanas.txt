@@ -1,0 +1,23 @@
+sala ACMH ["J0:barbaro","J1:zorro","J2:carcelero","J3:arquero"]
+inicio sincronía IGUAL
+map|0|0|combat sincronía IGUAL
+combat|0|0|combat sincronía IGUAL
+map|0|1|combat sincronía IGUAL
+combat|0|1|combat sincronía IGUAL
+map|0|2|combat sincronía IGUAL
+room|0|2|combat sincronía IGUAL
+map|0|3|combat sincronía IGUAL
+room|0|3|combat sincronía IGUAL
+map|0|4|combat sincronía IGUAL
+event|0|4|combat sincronía IGUAL
+map|0|5|combat sincronía IGUAL
+combat|0|5|combat sincronía IGUAL
+--- recarga de J3 en pleno combate
+botón continuar true
+tras reconexión sincronía IGUAL
+--- recarga del ANFITRIÓN
+continuar anfitrión true
+tras volver el anfitrión sincronía IGUAL
+--- cierre del anfitrión
+cliente sin anfitrión: fase ["combat","",null]
+ERR []

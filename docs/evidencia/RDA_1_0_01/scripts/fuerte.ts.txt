@@ -1,0 +1,50 @@
+// Jugador fuerte: planifica turnos completos y simula la respuesta enemiga exacta (conoce el azar). Cota optimista del juego humano.
+import { newRun, bossInfo, buildFight, finishFight, chooseNode, leaveNode, metaAction, bossOf, resolveEvent, heroMaxHp, type RunState } from '/home/user/runas-del-abismo/src/game/run';
+import { settleEvent2, activeEvent2 } from '/home/user/runas-del-abismo/src/game/events2';
+import { castProblem, createCombat, current, endTurn, startCombat } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { reachable, dist } from '/home/user/runas-del-abismo/src/core/combat/grid';
+import { runAiTurn } from '/home/user/runas-del-abismo/src/core/combat/ai';
+import type { CombatState } from '/home/user/runas-del-abismo/src/core/state';
+import { applyC, bestAction, metaStep, nodePick, playFight, type CAct } from './bot';
+import { appendFileSync } from 'node:fs';
+const cl = <T,>(x: T): T => structuredClone(x);
+const val = (s: CombatState) => { if (s.over === 'win') return 1e6 + s.units.filter(u => u.team === 'hero').reduce((a, u) => a + Math.max(0, u.hp), 0); if (s.over === 'lose') return -1e6 - s.units.filter(u => u.team === 'enemy').reduce((a, u) => a + Math.max(0, u.hp), 0); let v = 0; for (const u of s.units) { if (u.hp <= 0) continue; if (u.team === 'enemy') v -= u.hp + u.shield * .8 + 14; else if (u.summoner === undefined) v += (u.hp + .5 * u.shield) * 1.7; else v += 5; } for (const w of s.waves ?? []) for (const x of w.units) v -= x.hp + 14; return v; };
+function rest(s: CombatState, run: RunState, id: number) { if (!s.over && current(s)?.id === id) endTurn(s, id); for (let i = 0; i < 60 && !s.over; i++) { const u = current(s)!; if (u.ai) runAiTurn(s, bossInfo(run)); else return; } }
+function turno(s: CombatState, id: number, start: CAct[], retreat: number, r: () => number): CAct[] {
+  const plan: CAct[] = [];
+  for (const c of start) { if (applyC(s, id, c).ok) plan.push(c); }
+  for (let n = 0; n < 12 && !s.over && current(s)?.id === id; n++) { const c = bestAction(s); if (c.a === 'end') break; if (c.a === 'move' && retreat && n > 0) break; if (!applyC(s, id, c).ok) break; plan.push(c); if (r() < .06) break; }
+  if (!s.over && current(s)?.id === id) { const u = current(s)!; if (retreat && u.mp > 0) { const f = s.units.filter(x => x.team === 'enemy' && x.hp > 0); const cs = [...reachable(s, u.pos, u.mp).cost.keys()].map(k => { const [x, y] = k.split(',').map(Number); return { x: x!, y: y! } }); const sc = cs.map(c => ({ c, d: Math.min(...f.map(e => dist(e.pos, c))) + f.reduce((a, e) => a + dist(e.pos, c), 0) / (f.length * 3 || 1) + r() * retreat })).sort((a, b) => b.d - a.d)[0]; if (sc) { const m: CAct = { a: 'move', to: sc.c }; if (applyC(s, id, m).ok) plan.push(m); } } }
+  return plan;
+}
+export function playStrong(run: RunState, cand: number, r: () => number) {
+  const s = run.combat!; if (s.deploy) startCombat(s);
+  for (let i = 0; i < 900 && !s.over; i++) {
+    const u = current(s)!; if (u.ai) { runAiTurn(s, bossInfo(run)); continue; }
+    let best: { v: number; p: CAct[] } | null = null;
+    for (let k = 0; k < cand; k++) {
+      const t = cl(s), st: CAct[] = [];
+      if (k > 1) { // arranque alternativo: casilla al azar o hechizo legal al azar
+        const cs = [...reachable(t, u.pos, u.mp).cost.keys()].map(q => { const [x, y] = q.split(',').map(Number); return { x: x!, y: y! } });
+        if (r() < .7 && cs.length) st.push({ a: 'move', to: cs[Math.floor(r() * cs.length)]! });
+      }
+      const p = turno(t, u.id, st, k % 2 ? 1 + 3 * r() : 0, r); rest(t, run, u.id);
+      let v = val(t); if (!t.over && current(t) && !current(t)!.ai) { const q = cl(t), id2 = current(q)!.id; turno(q, id2, [], 0, () => 1); rest(q, run, id2); v = v * .5 + val(q) * .5; }
+      if (!best || v > best.v) best = { v, p };
+    }
+    for (const c of best!.p) { if (s.over || !applyC(s, u.id, c).ok) break; }
+    if (!s.over && current(s)?.id === u.id) endTurn(s, u.id);
+  }
+}
+const [cls, from, n, cand, out, lim] = process.argv.slice(2); const T0 = Date.now();
+for (let q = 0; q < +n! && Date.now() - T0 < +(lim ?? 55000); q++) {
+  const seed = +from! + q; let z = (seed * 2654435761) >>> 0; const rnd = () => { z = (z + 0x6d2b79f5) >>> 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const run = newRun('SIM', seed, cls!.split('+').map((c, i) => ({ owner: 'p' + i, name: 'H' + i, cls: c as never, routes: ['base'] })), {}); run.eventV = 'sim-' + seed; const F: object[] = []; const own = run.heroes.map(h => h.owner);
+  for (let i = 0; i < 900 && run.phase !== 'won' && run.phase !== 'lost'; i++) {
+    if (run.phase === 'combat') { const hp0 = run.heroes.map(h => +(h.hp / heroMaxHp(h)).toFixed(2)); const c = run.combat!; if (run.kind === 'combat' && !run.zone) playFight(run, 'greedy'); else playStrong(run, +cand!, rnd); if (!c.over) c.over = 'lose'; F.push({ kind: run.kind, zone: run.zone, rounds: c.round, over: c.over, hp0, ...(run.kind === 'boss' ? { boss: (bossOf(run) as never as { id: string }).id } : {}), ...(c.over === 'lose' ? { left: c.units.filter(u => u.team === 'enemy').reduce((a, u) => a + Math.max(0, u.hp), 0) } : {}) }); finishFight(run); continue; }
+    for (const h of run.heroes) for (let k = 0; k < 30; k++) { const a = metaStep(run, h.owner, rnd); if (!a || metaAction(run, h.owner, a as never)) break; if (run.phase as string === 'event') settleEvent2(run, 'p0', own); }
+    if (run.phase === 'event') { const act = activeEvent2(run); if (act) { settleEvent2(run, 'p0', own); if (act.event.result) leaveNode(run); } else { if (!run.event!.result) resolveEvent(run, 'p0'); leaveNode(run); } }
+    else if (run.phase === 'room' || run.phase === 'shop') leaveNode(run); else if (run.phase === 'map') { if (run.zoneClear) leaveNode(run); else chooseNode(run, nodePick(run, rnd, 'media')); }
+  }
+  appendFileSync(out!, JSON.stringify({ classes: cls!.split('+'), seed, end: run.phase, zone: run.zone, step: run.step, fights: F, err: '', ms: Date.now() - T0 }) + '\n');
+}

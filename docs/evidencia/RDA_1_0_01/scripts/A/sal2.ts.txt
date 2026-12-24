@@ -1,0 +1,11 @@
+// reproduce la excepción de la Salamandra: envuelve ashRound a través de runAiTurn
+import { mkRun, PLAYABLE, bossInfo } from './lib';
+import { buildFight, newRun } from '/home/user/runas-del-abismo/src/game/run';
+import { createCombat, startCombat, endTurn, current } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { runAiTurn } from '/home/user/runas-del-abismo/src/core/combat/ai';
+const {createCombat:cc}={createCombat};
+let found=0,n=0,sal=0,two=0;
+import { autoplay } from './autoplay';
+for(let seed=1;seed<3000&&found<8;seed++){ const cls=['zorro','barbaro','arquero','pistolero'].slice(0,1+seed%4); const run=mkRun(seed,cls,{zone:2,fights:seed%4,kind:seed%5===0?'elite':'combat'}); const c=cc(buildFight(run)); const s=c.state; const k=s.units.filter((u:any)=>u.kind==='salamandra').length; if(!k)continue; n++; if(k>1)two++;
+ try{autoplay(s,3000,bossInfo(run));}catch(e:any){found++;console.log(seed,cls.join('+'),'salamandras',k,'ronda',s.round,e.message, s.units.filter((u:any)=>u.kind==='salamandra').map((u:any)=>JSON.stringify([u.id,u.hp,u.pos,u.ash])).join(' '), s.over);} }
+console.log({combatesConSalamandra:n,conDos:two,excepciones:found});

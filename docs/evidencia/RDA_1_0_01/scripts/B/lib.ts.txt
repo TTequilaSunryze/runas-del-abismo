@@ -1,0 +1,14 @@
+import { newRun, heroSpec } from '/home/user/runas-del-abismo/src/game/run';
+import { createCombat, cast, castProblem, endTurn, current, spellOf, apCost, move } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { SPELLS } from '/home/user/runas-del-abismo/src/core/classes/spells';
+import { REDESIGNS } from '/home/user/runas-del-abismo/src/core/classes/redesign';
+export { newRun, heroSpec, cast, castProblem, endTurn, current, spellOf, apCost, SPELLS, REDESIGNS, createCombat, move };
+export const CL = ['zorro','esferas','acechador','carcelero','barbaro','arquitecto','pistolero','arquero'] as const;
+export const P=(x:number,y:number)=>({x,y});
+export function heroSave(cls:any, o:any={}){ const r=newRun('AUD',1,[{owner:'a',name:'H',cls,routes:[]} as any],{}); const h:any=r.heroes[0]; h.boons=o.boons??[]; h.skillRunes=o.runes??{}; h.evolutions=o.evo??[]; h.ups=o.ups??{}; h.relics=o.relics??[]; return {r,h}; }
+export const foe=(pos:any,o:any={})=>({team:'enemy',kind:'maniqui',name:o.name??'E',owner:null,pos,hp:o.hp??500,maxHp:o.maxHp??o.hp??500,shield:o.shield??0,armor:o.armor??0,power:0,powerPhys:0,powerMagic:0,crit:0,ap:6,maxAp:6,mp:3,maxMp:3,initiative:o.ini??1,apMod:0,mpMod:0,resist:{},statusBonus:0,statuses:o.st??{},spells:o.spells??[],ai:o.ai??'melee',...(o.rank?{rank:o.rank}:{}),...(o.traits?{traits:o.traits}:{})}) as any;
+export function setup(cls:any,foes:any[],o:any={}){ const {h}=heroSave(cls,o); const u:any=heroSpec(h,o.pos??P(4,4)); u.crit=o.crit??0; u.initiative=99; u.ap=u.maxAp=o.ap??6; if(o.hp)u.hp=o.hp; const units=[u,...(o.allies??[]),...foes]; const {state}=createCombat({seed:o.seed??7,w:10,h:10,obstacles:o.obs??[],units} as any); return {s:state as any,u:state.units[0] as any}; }
+export const ally=(pos:any,o:any={})=>({...foe(pos,o),team:'hero',owner:'b',name:'Aliado',ai:null,initiative:50,hp:o.hp??40,maxHp:60});
+export function go(s:any,u:any,id:string,at:any,opts:any={}){ const cost=apCost(u,id,s); const r:any=cast(s,u.id,id,at,opts); if(!r.ok) return {err:r.reason,cost}; return {ev:r.events,cost}; }
+export function round(s:any,u:any){ for(let i=0;i<40&&!s.over;i++){ const c:any=current(s); endTurn(s,c.id); if(current(s)?.id===u.id) return; } }
+export const show=(ev:any[])=>ev?.filter((e:any)=>['damage','heal','shield','status','push','blink','move','drain','death','markAdd','markGone','note','resist','reset'].includes(e.t)).map((e:any)=>e.t==='damage'?`dmg#${e.unit}:${e.amount}${e.absorbed?`(+${e.absorbed}abs)`:''}[${e.source}]`:e.t==='heal'?`heal#${e.unit}:${e.amount}`:e.t==='shield'?`sh#${e.unit}:${e.amount}`:e.t==='status'?`st#${e.unit}:${e.kind}/${e.turns}`:e.t==='push'||e.t==='blink'?`${e.t}#${e.unit}→${e.to.x},${e.to.y}`:e.t==='drain'?`Δ#${e.unit}:ap${e.ap}mp${e.mp}`:e.t==='death'?`†#${e.unit}`:e.t==='markAdd'||e.t==='markGone'?`${e.t}:${e.kind}@${e.at.x},${e.at.y}`:e.t==='note'?`"${e.text}"`:e.t==='resist'?`<${e.what}>`:e.t).join(' ');

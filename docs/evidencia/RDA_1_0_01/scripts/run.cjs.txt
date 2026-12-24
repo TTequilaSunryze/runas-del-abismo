@@ -1,0 +1,28 @@
+// node run.cjs <clase> <semilla|-> <asistida 0/1> <etiqueta> [vw vh]
+const {open,btns,S}=require('./play.cjs');const fs=require('fs');const [cls,seed,assist,tag,vw,vh]=process.argv.slice(2);
+(async()=>{const vp={width:+(vw||1280),height:+(vh||720)};const {b,c,p,errs}=await open({vp});const D=S+'/shots/'+tag;fs.mkdirSync(D,{recursive:true});let n=0;const shot=async x=>{try{await p.screenshot({path:`${D}/${String(n++).padStart(3,'0')}_${x}.png`})}catch(e){}};
+const L=[];const log=x=>{L.push(x);fs.writeFileSync(D+'/log.txt',L.join('\n'))};
+await p.click('[data-act=tutoskip]');await p.click('[data-id=play]');await p.waitForTimeout(500);await p.click('[data-act=abyssgo]');await p.waitForTimeout(2000);await p.click(`[data-act=cls][data-id=${cls}]`);await p.waitForTimeout(600);await p.mouse.move(5,300);await shot('heroe');await p.click('[data-act=herook]');await p.waitForTimeout(1500);
+await p.evaluate(()=>document.querySelector('polygon[data-spot=puerta]').dispatchEvent(new MouseEvent('click',{bubbles:true})));await p.waitForTimeout(2000);await shot('puerta');
+if(seed!=='-')await p.evaluate(sd=>{const o=Date.now;const r=Math.random;Date.now=()=>sd;Math.random=()=>0;setTimeout(()=>{Date.now=o;Math.random=r},0);const e=document.querySelector('[data-act=start]');e.dispatchEvent(new MouseEvent('click',{bubbles:true}))},+seed);else await p.evaluate(()=>document.querySelector('[data-act=start]').dispatchEvent(new MouseEvent('click',{bubbles:true})));
+await p.waitForTimeout(2500);await shot('primera_pantalla');log(JSON.stringify(await btns(p)));
+await p.evaluate(async S=>{const m=await import('/@fs'+S+'/scripts/bot.ts');const {ui}=await import('/src/ui/ctx.ts');const run=await import('/src/game/run.ts');window.__m=m;window.__ui=ui;window.__run=run;window.__err=[];const s=ui.session,oe=s.onError;s.onError=t=>{window.__err.push(t);oe(t)}},S);
+const seen={};let lastPhase='',steps=0,stuck=0,lastKey='';const t0=Date.now();
+while(Date.now()-t0<+(process.env.MAXMS||560000)){
+ const st=await p.evaluate(({assist})=>{const s=__ui.session,r=s.run;if(!r)return{ph:'none'};const h=r.heroes[0];const info={ph:r.phase,z:r.zone,st:r.step,kind:r.kind,ev:r.event?.id,room:r.room?.kind,merch:!!r.merchant,zc:!!r.zoneClear,note:r.note,rel:h.relicOffers?.length,run:h.runeOffers?.length,evo:h.evoOffer?.length,boss:h.bossOffer?.map(x=>x.kind).join(','),hp:h.hp,gold:h.gold,receipt:!!(r.event?.v2?.participants[0]?.receipt),err:__err.splice(0)};
+  if(r.phase==='combat'){const c=r.combat;info.round=c.round;info.over=c.over;info.deploy=!!c.deploy;info.bossIn=c.units.some(u=>u.rank==='boss'&&u.hp>0);info.en=c.units.filter(u=>u.team==='enemy'&&u.hp>0).length;const me=c.units.find(u=>u.owner===s.myId&&u.summoner===undefined);info.me=me?.hp;info.my=s.isMyTurn();if(assist&&me&&me.hp>0&&me.hp<me.maxHp*0.5){me.hp=me.maxHp;info.healed=1}}return info},{assist:assist==='1'});
+ if(st.err?.length)log('ERR '+JSON.stringify(st.err));
+ if(st.ph==='none'||st.ph==='won'||st.ph==='lost'){log('FIN '+JSON.stringify(st));await p.waitForTimeout(3000);await shot('final_'+st.ph);log(JSON.stringify(await btns(p)));break}
+ const label=[st.ph,st.ph==='combat'?(st.kind+(st.deploy?'_deploy':st.bossIn?'_jefe':'')):'',st.ev||'',st.receipt?'recibo':'',st.room||'',st.merch?'mercader':'',st.rel?'reliquia':st.run?'runa':st.evo?'evo':st.boss?'mejora':'',st.zc?'zonaclara':'', 'z'+(st.z+1)].filter(Boolean).join('-');
+ if(!seen[label]||(st.ph==='combat'&&st.round===3&&!seen[label+'r3'])){seen[label]=1;if(st.round===3)seen[label+'r3']=1;await p.waitForTimeout(st.ph==='combat'?900:1500);await p.mouse.move(3,400);await shot(label);log(label+' '+JSON.stringify(st))}
+ const key=JSON.stringify([st.ph,st.z,st.st,st.round,st.en,st.me,st.ev,st.receipt,st.rel,st.run,st.evo,st.boss,st.gold,st.hp,st.zc]);if(key===lastKey)stuck++;else stuck=0;lastKey=key;
+ if(stuck>60){log('BLOQUEO '+JSON.stringify(st)+JSON.stringify(await btns(p)));await shot('bloqueo');break}
+ const did=await p.evaluate(()=>{const s=__ui.session,r=s.run,m=__m,rnd=Math.random;if(r.phase==='combat'){const c=r.combat;if(c.over)return'over';if(c.deploy){s.act({a:'deployready'});return'dep'}if(!s.isMyTurn())return'wait';const a=m.bestAction(c);s.act(a.a==='cast'?{a:'cast',spell:a.spell,at:a.at,...a.opts}:a.a==='move'?{a:'move',to:a.to}:{a:'end'});return a.a+(a.spell||'')}
+  const a=m.metaStep(r,s.myId,rnd);if(a){s.act(a);return JSON.stringify(a)}
+  if(r.phase==='event'){if(r.event.v2){if(r.event.result){s.leaveNode();return'leave'}s.resolve();return'resolve'}if(!r.event.result)s.resolve();else s.leaveNode();return'ev1'}
+  if(r.phase==='map'){if(r.zoneClear){s.leaveNode();return'zona'}const i=m.nodePick(r,rnd,'media');const el=document.querySelector(`[data-act=node][data-id="${i}"]`);s.choose(i);return'node '+r.map[r.step]?.[i]+(el?' ui':' SIN-NODO-UI')}
+  s.leaveNode();return'leave '+r.phase});
+ if(!/^(cast|move|end|wait|over|dep)/.test(did))log(`  z${st.z+1}s${st.st} ${did.slice(0,160)}`);
+ await p.waitForTimeout(/^(cast|move)/.test(did)?120:did==='wait'?250:did==='over'?600:350);steps++;
+}
+log('ERRORES '+JSON.stringify(errs));log('t='+(Date.now()-t0));await b.close();console.log(L.slice(-6).join('\n').slice(0,2500))})().catch(e=>{console.error(e);process.exit(1)})

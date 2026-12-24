@@ -1,0 +1,35 @@
+import {clk,run,rng,room,nextAct,fixVote,cheatWin,S,T,Bus,LS,snap,eng} from './lib';import {drive,desync} from './coop';
+const P=(t:string,...a:any[])=>console.log('\n## '+t+'\n',...a);
+{ const R=room(['zorro','arquitecto']);R.ss[0].startRun();drive(R,rng(9),{cheat:()=>true,until:(rn)=>rn.phase==='map'&&rn.fight>0});const h=R.ss[0];const rnd=rng(4);
+ R.ss[1].t.drop();clk.run(10000);for(let i=0;i<10;i++){const a=fixVote(h.run,nextAct(h.run,'h',rnd));if(a)h.act(a);clk.run(100);if(h.run.phase!=='map')break;}h.goNow();clk.run(300);P('desconectado con recompensa: avanza?',h.run.phase,h.run.step,h.errs,'esperando',h.waiting().map((x:any)=>x.owner),'votos',h.run.mapVotes,'pend h',run.pendingOf(h.run,h.run.heroes.find((x:any)=>x.owner==='h')));R.ss.forEach((s:any)=>s.leave());}
+// red ruidosa
+for(const [n,name,hook] of [[3,'20% perdidos',(r:any)=>()=>r()<.2?0:1],[3,'20% duplicados',(r:any)=>()=>r()<.2?2:1],[4,'15% perdidos+15% duplicados',(r:any)=>()=>{const x=r();return x<.15?0:x<.3?2:1;}]] as any){
+ const R=room(['zorro','arquitecto','pistolero','esferas'].slice(0,n));const r=rng(55);R.bus.hook=hook(r);R.ss[0].startRun();clk.run(9000);const x=drive(R,rng(21),{cheat:(rn)=>rn.combat.round>2,maxSteps:2500});R.bus.hook=()=>1;clk.run(12000);
+ const h=R.ss[0].run;P(`${n}J ${name}`,h.phase,'zona',h.zone+1,'sala',h.step,x,'desync al recuperar',desync(R),'errs',[...new Set(R.ss.flatMap((s:any)=>s.errs))]);R.ss.forEach((s:any)=>s.leave());}
+// reordenación: el sync antiguo llega después
+{const R=room(['zorro','arquitecto']);R.ss[0].startRun();clk.run(100);const h=R.ss[0],c=R.ss[1];const old={run:JSON.parse(JSON.stringify(h.run)),ev:[],revision:h.syncRevision};const rnd=rng(4);for(let i=0;i<4;i++){const a=fixVote(h.run,nextAct(h.run,'h',rnd));if(a)h.act(a);clk.run(50);}
+ c.t.emit('sync',old,'h');P('sync antiguo reordenado descartado:',desync(R).length===0);
+ // doble envío
+ const a=nextAct(c.run,'c1',rnd);const b0=JSON.stringify(h.run);c.act(a);const b1=JSON.stringify(h.run);c.act(a);const b2=JSON.stringify(h.run);P('doble envío de',a?.a,': 1º cambia',b0!==b1,'2º cambia',b1!==b2,c.errs);R.ss.forEach((s:any)=>s.leave());}
+// doble envío masivo: todos los actos duplicados -> oro/runas iguales a sin duplicar
+{const fin=(dup:number)=>{const s0=clk.now;clk.now=Date.UTC(2027,0,1);const mr=Math.random;Math.random=()=>.4242;const R=room(['zorro','arquitecto']);R.ss[0].startRun();Math.random=mr;R.bus.hook=(f,t,e)=>e==='act'?dup:1;const x=drive(R,rng(31),{cheat:()=>true});const h=R.ss[0].run;const o=JSON.stringify(h.heroes.map((q:any)=>[q.gold,q.relics,q.skillRunes,q.boons]))+h.phase+h.zone+h.step;R.ss.forEach((s:any)=>s.leave());clk.now=Math.max(s0,clk.now);return o;};
+ const a=fin(1),b=fin(2);P('expedición completa con todas las acciones del invitado duplicadas = sin duplicar:',a===b,a.length,'\n',a.slice(0,500),'\n',b.slice(0,500));}
+// reincorporación
+{const R=room(['zorro','arquitecto','pistolero']);R.ss[0].startRun();drive(R,rng(77),{until:(rn)=>rn.phase==='combat'&&!rn.combat.deploy});const h=R.ss[0];R.ss[1].t.drop();clk.run(20000);R.ss[1].t.back();clk.run(200);P('reconexión en combate, mismo cliente: desync',desync(R));
+ // recarga del invitado: nueva Session con el mismo id
+ delete LS.rda_snap;R.ss[1].leave();clk.run(9000);const s=new S.Session(new T('c1',R.bus) as any,'c1','ROOM',false,'') as any;s.errs=[];s.onError=(t:string)=>s.errs.push(t);clk.run(3500);P('recarga del invitado (nueva sesión, mismo id): recibe estado',!!s.run,'unidad propia',s.myUnit()?.owner);
+ // un id nuevo (otro navegador)
+ const s2=new S.Session(new T('nuevo',R.bus) as any,'nuevo','ROOM',false,'') as any;clk.run(3500);P('jugador con id nuevo entra a mitad: ve partida',!!s2.run,'unidad',s2.myUnit());
+ // snapshot de invitado
+ clk.run(3000);P('rda_snap tras jugar (lo escribe el anfitrión en este proceso):',JSON.parse(LS.rda_snap??'null')?.host);
+ // caída del anfitrión
+ const snapRun=JSON.parse(JSON.stringify(h.run));h.leave();clk.run(20000);P('anfitrión ausente 20 s: cliente ve hostPresent',s.hostPresent(),'puede actuar?',(()=>{const b=JSON.stringify(s.run);s.act({a:'end'});clk.run(2000);return JSON.stringify(s.run)!==b;})());
+ const h2=new S.Session(new T('h',R.bus) as any,'h','ROOM',true,'secretosecretosecreto') as any;h2.errs=[];h2.onError=()=>{};h2.announce({name:'h',cls:'zorro',routes:['base'],host:true});h2.resume(snapRun);clk.run(3500);P('anfitrión vuelve y reanuda: clientes sincronizados',JSON.stringify(s.run)===JSON.stringify(h2.run));
+ // segundo anfitrión
+ const h3=new S.Session(new T('intruso',R.bus) as any,'intruso','ROOM',true,'otrosecretootrosecreto') as any;h3.announce({name:'intruso',cls:'zorro',routes:['base'],host:true,ready:true,mods:[]});clk.run(3000);h3.startRun();clk.run(4000);P('segundo anfitrión con el mismo código: el cliente pasa a ver la partida de',s.run?.heroes.map((q:any)=>q.owner),'real:',h2.run?.heroes.map((q:any)=>q.owner));}
+{// snapshot de invitado aislado
+ for(const k in LS)delete LS[k];const R=room(['zorro','arquitecto']);R.ss[0].startRun();const o=snap;delete LS.rda_snap;clk.run(1500);delete LS.rda_snap;const c=R.ss[1];
+ // desactiva escritura del host
+ const set=(globalThis as any).localStorage.setItem;const who:any[]=[];(globalThis as any).localStorage.setItem=(k:string,v:string)=>{if(k==='rda_snap')who.push(JSON.parse(v).host);set(k,v);};drive(R,rng(2),{cheat:()=>true,maxSteps:80});P('escrituras de rda_snap: host',who.filter(Boolean).length,'invitado',who.filter((x)=>!x).length);}
+// 5 jugadores
+{const bus=new Bus();const R=room(['zorro','arquitecto','pistolero','esferas','arquero']);R.ss[0].startRun();clk.run(200);P('sala con 5: héroes',R.ss[0].run.heroes.map((q:any)=>q.owner),'5º ve',!!R.ss[4].run);R.ss.forEach((s:any)=>s.leave());}

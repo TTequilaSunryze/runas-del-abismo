@@ -1,0 +1,51 @@
+import { metaAction, pendingOf, runeSkills, finishFight, leaveNode, type RunState, type HeroSave } from '/home/user/runas-del-abismo/src/game/run';
+import { relicOfferKey } from '/home/user/runas-del-abismo/src/game/relicLoot';
+import { offerKey2, compatibleSkills } from '/home/user/runas-del-abismo/src/game/runes2Loot';
+import { RUNES2 } from '/home/user/runas-del-abismo/src/core/runes2';
+import { learnedOf } from '/home/user/runas-del-abismo/src/core/classes/redesign';
+import { narrativeEvent } from '/home/user/runas-del-abismo/src/content/narrativeEvents';
+import { activeEvent2, eventControls, settleEvent2, narrativePick } from '/home/user/runas-del-abismo/src/game/events2';
+export const problems:string[]=[];
+export const got:Record<string,number>={};
+const inc=(k:string)=>{got[k]=(got[k]??0)+1;};
+/** resuelve todo lo pendiente de un héroe; devuelve lo que no pudo */
+export function drain(run:RunState,h:HeroSave,pick:'first'|'gold'='first'):string|null{
+  for(let n=0;n<40;n++){
+    if(!pendingOf(run,h).length)return null;
+    let e:string|null='nada que hacer: '+pendingOf(run,h).join();
+    if(h.relicOffers?.length){const o=h.relicOffers[0]!;const best=[...o.ids].sort((a,b)=>'LRC'.indexOf(a[0]!)-'LRC'.indexOf(b[0]!))[0]!;e=metaAction(run,h.owner,{a:'relic',op:'take',key:relicOfferKey(o,h.relicOffers.length),id:best} as never);if(!e)inc('reliquia:'+o.source);}
+    else if(h.evoOffer?.length){e=metaAction(run,h.owner,{a:'evolve',idx:0} as never);if(!e)inc('evolucion');}
+    else if(h.bossOffer){let i=h.bossOffer.findIndex((o:any)=>o.kind==='spell');if(i<0||run.fight%2)i=Math.max(0,h.bossOffer.findIndex((o:any)=>o.kind==='up'));const o:any=h.bossOffer[i];const L=learnedOf(h);
+      e=metaAction(run,h.owner,{a:'bossreward',idx:i} as never);if(e&&L.length)e=metaAction(run,h.owner,{a:'bossreward',idx:i,replace:L[0]} as never);
+      if(e)for(let k=0;k<h.bossOffer!.length&&e;k++)e=metaAction(run,h.owner,{a:'bossreward',idx:k} as never);
+      if(!e)inc('oferta:'+o.kind);}
+    else if(h.boonOffer)e=metaAction(run,h.owner,{a:'boon',idx:0} as never);
+    else if(h.runeOffers?.length){const o=h.runeOffers[0]!,key=offerKey2(o,h.runeOffers.length);
+      out:for(let i=0;i<o.runes.length;i++){const r=RUNES2[o.runes[i]!]!;for(const s of compatibleSkills(h as never,runeSkills(h),r)){e=metaAction(run,h.owner,{a:'rune',op:'apply',idx:i,spell:s.id,offer:key} as never);if(!e){inc('runa:'+o.src+':'+r.rarity);break out;}}}
+      if(e){const why=e;e=metaAction(run,h.owner,{a:'rune',op:'skip',offer:key} as never);inc('runa rechazada:'+o.src);if(e)e='runa '+o.src+' ['+o.runes+'] sin salida: '+why+' / '+e;}}
+    else if(run.offers[h.owner])e=metaAction(run,h.owner,{a:'pick',idx:0} as never);
+    else if(run.room?.kind==='blessing')return 'BENDICION';
+    if(e)return e;
+  }
+  return 'bucle';
+}
+/** cierra un evento 2.0 con la elección `opt` para todos. */
+export function playEvent2(run:RunState,opt:(ids:string[],owner:string)=>string,payAll=true):string|null{
+  const P=run.heroes.map(h=>h.owner);
+  for(let n=0;n<30;n++){
+    const a=activeEvent2(run);if(!a)return null;if(a.event.result)return null;
+    const lives=a.state.participants.map(p=>p.owner);
+    for(const o of lives){
+      const p=a.state.participants.find(x=>x.owner===o)!;const inst=a.state.instance;
+      if(p.receipt&&!p.receipt.continued){const e=metaAction(run,o,{a:'event2',instance:inst,op:'continue',option:p.receipt.id} as never);if(e)return e;continue;}
+      const pk=narrativePick(run,o);if(pk){const c=pk.options.find((x:any)=>!x.disabled);if(!c)return 'selector sin candidatos';const e=metaAction(run,o,{a:'event2',instance:inst,op:'pick',option:c.id} as never);if(e)return e;continue;}
+      const cs=eventControls(run,o).filter(c=>!c.reason);if(!cs.length)continue;
+      if(cs.some(c=>c.op==='pay'||c.op==='pass')){const c=cs.find(c=>c.op===(payAll?'pay':'pass'))??cs[0]!;const e=metaAction(run,o,{a:'event2',instance:inst,op:c.op,option:c.id} as never);if(e)return e;continue;}
+      const id=opt(cs.map(c=>c.id),o),c=cs.find(c=>c.id===id)??cs[0]!;const e=metaAction(run,o,{a:'event2',instance:inst,op:c.op,option:c.id} as never);if(e)return e;
+    }
+    settleEvent2(run,P[0]!,P);
+  }
+  const a=activeEvent2(run);return a&&!a.event.result?'ATASCO evento '+a.event.id:null;
+}
+export function win(run:RunState){const c=run.combat!;c.deploy=undefined as never;for(const u of c.units)if(u.team==='enemy')u.hp=0;c.waves=undefined as never;c.over='win';finishFight(run);}
+export function nan(x:any,p='',out:string[]=[]):string[]{if(typeof x==='number'){if(!Number.isFinite(x))out.push(p);}else if(x&&typeof x==='object')for(const [k,v] of Object.entries(x))nan(v,p+'.'+k,out);return out;}

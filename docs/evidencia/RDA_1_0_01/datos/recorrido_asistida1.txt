@@ -1,0 +1,149 @@
+["stats||Ficha del personaje (S)","mute||Silenciar el sonido","leave||Abandonar la expedición","||Elegir: Corazón carmesí","||Elegir: Semilla de savia","||Elegir: Corazón del esfuerzo","||Saltar ⏭"]
+map-reliquia-z1 {"ph":"map","z":0,"st":0,"kind":"combat","merch":false,"zc":false,"note":"Las Catacumbas Olvidadas se abren ante vosotros.","rel":1,"run":0,"hp":60,"gold":0,"receipt":false,"err":[]}
+  z1s0 {"a":"relic","op":"take","key":"start:983096268:R09,C25,R31:1","id":"R09"}
+map-z1 {"ph":"map","z":0,"st":0,"kind":"combat","merch":false,"zc":false,"note":"Las Catacumbas Olvidadas se abren ante vosotros.","rel":0,"run":0,"hp":60,"gold":0,"receipt":false,"err":[]}
+  z1s0 node combat ui
+combat-combat_deploy-z1 {"ph":"combat","z":0,"st":0,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":0,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":1,"me":60,"my":false}
+combat-combat-z1 {"ph":"combat","z":0,"st":0,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":0,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":1,"me":60,"my":true}
+map-mejora-z1 {"ph":"map","z":0,"st":1,"kind":"combat","merch":false,"zc":false,"note":"Victoria: cada uno gana 45 de oro. También: Héroe: elige un hechizo nuevo.","rel":0,"run":0,"boss":"spell,spell,spell","hp":60,"gold":75,"receipt":false,"err":[]}
+  z1s1 {"a":"bossreward","idx":0}
+  z1s1 node combat ui
+map-runa-z1 {"ph":"map","z":0,"st":2,"kind":"combat","merch":false,"zc":false,"note":"Victoria: cada uno gana 59 de oro. También: Héroe: 💣 Bomba de fuego.","rel":0,"run":1,"hp":57,"gold":149,"receipt":false,"err":[]}
+  z1s2 {"a":"rune","op":"apply","idx":0,"spell":"p2_fusion","offer":"3039571498:start:r2_p_catalizador,r2_p_perforante,r2_p_reserva:1"}
+  z1s2 node event ui
+event-EVC.029-z1 {"ph":"event","z":0,"st":2,"kind":"combat","ev":"EVC.029","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":57,"gold":149,"receipt":false,"err":[]}
+  z1s2 {"a":"event2","instance":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:2:1:EVC.029","op":"choose","option":"rechazar"}
+event-EVC.029-recibo-z1 {"ph":"event","z":0,"st":2,"kind":"combat","ev":"EVC.029","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":57,"gold":149,"receipt":true,"err":[]}
+  z1s2 {"a":"event2","instance":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:2:1:EVC.029","op":"continue","option":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:2:1:EVC.029:haqz4
+  z1s3 node forge SIN-NODO-UI
+room-forge-z1 {"ph":"room","z":0,"st":3,"kind":"combat","room":"forge","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":57,"gold":149,"receipt":false,"err":[]}
+  z1s3 leave map
+  z1s4 node event SIN-NODO-UI
+event-EVC.030-z1 {"ph":"event","z":0,"st":4,"kind":"combat","ev":"EVC.030","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":57,"gold":149,"receipt":false,"err":[]}
+  z1s4 {"a":"event2","instance":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:4:1:EVC.030","op":"vote","option":"voluntario"}
+  z1s4 {"a":"event2","instance":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:4:1:EVC.030","op":"pass","option":"voluntario"}
+event-EVC.030-recibo-z1 {"ph":"event","z":0,"st":4,"kind":"combat","ev":"EVC.030","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":57,"gold":149,"receipt":true,"err":[]}
+  z1s4 {"a":"event2","instance":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:4:1:EVC.030","op":"continue","option":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:4:1:EVC.030:haqz4
+  z1s5 node combat SIN-NODO-UI
+combat-combat-z1 {"ph":"combat","z":0,"st":5,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":57,"gold":149,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":false,"en":1,"me":53,"my":true}
+  z1s6 node event SIN-NODO-UI
+event-EVR.011-z1 {"ph":"event","z":0,"st":6,"kind":"combat","ev":"EVR.011","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":53,"gold":238,"receipt":false,"err":[]}
+  z1s6 {"a":"event2","instance":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:6:0:EVR.011","op":"vote","option":"marcharse"}
+event-EVR.011-recibo-z1 {"ph":"event","z":0,"st":6,"kind":"combat","ev":"EVR.011","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":53,"gold":238,"receipt":true,"err":[]}
+  z1s6 {"a":"event2","instance":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:6:0:EVR.011","op":"continue","option":"e13474a9-d11d-40aa-8f1f-1605a4321099:0:6:0:EVR.011:haqz4
+  z1s7 node rest SIN-NODO-UI
+room-rest-z1 {"ph":"room","z":0,"st":7,"kind":"combat","room":"rest","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":53,"gold":238,"receipt":false,"err":[]}
+  z1s7 {"a":"room","op":"rest","idx":2,"spell":"p2_disparo","up":"pot"}
+  z1s7 leave map
+  z1s8 node boss SIN-NODO-UI
+combat-boss_deploy-z1 {"ph":"combat","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":53,"gold":238,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":4,"me":53,"my":false}
+combat-boss-z1 {"ph":"combat","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":53,"gold":238,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":4,"me":53,"my":true}
+combat-boss-z1 {"ph":"combat","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":53,"gold":238,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":false,"en":4,"me":39,"my":true}
+combat-boss_jefe-z1 {"ph":"combat","z":0,"st":8,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":53,"gold":238,"receipt":false,"err":[],"round":5,"over":null,"deploy":false,"bossIn":true,"en":5,"me":43,"my":true}
+map-runa-zonaclara-z1 {"ph":"map","z":0,"st":9,"kind":"boss","merch":false,"zc":true,"note":"El lamento se apaga por fin. Entre el silencio, una escalera de raíces sube hacia la superficie. Elegid vuestras recompensas y descended a la siguiente zona cuando estéis listos.","rel":0,"run":1,"hp":60,"gold":402,"receipt":false,"err":[]}
+  z1s9 {"a":"rune","op":"apply","idx":2,"spell":"p2_disparo","offer":"512228818:boss:r2_p_tactica,r2_contagio,r2_eco:1"}
+map-zonaclara-z1 {"ph":"map","z":0,"st":9,"kind":"boss","merch":false,"zc":true,"note":"El lamento se apaga por fin. Entre el silencio, una escalera de raíces sube hacia la superficie. Elegid vuestras recompensas y descended a la siguiente zona cuando estéis listos.","rel":0,"run":0,"hp":60,"gold":402,"receipt":false,"err":[]}
+  z1s9 zona
+room-blessing-evo-z2 {"ph":"room","z":1,"st":0,"kind":"boss","room":"blessing","merch":false,"zc":false,"note":"El lamento se apaga por fin. Entre el silencio, una escalera de raíces sube hacia la superficie. Salís a un bosque enfermo: la savia es negra y los árboles os miran. Recuperáis el 50% de la vida.","rel":0,"run":0,"evo":3,"hp":60,"gold":402,"receipt":false,"err":[]}
+  z2s0 {"a":"evolve","idx":2}
+room-blessing-z2 {"ph":"room","z":1,"st":0,"kind":"boss","room":"blessing","merch":false,"zc":false,"note":"El lamento se apaga por fin. Entre el silencio, una escalera de raíces sube hacia la superficie. Salís a un bosque enfermo: la savia es negra y los árboles os miran. Recuperáis el 50% de la vida.","rel":0,"run":0,"hp":60,"gold":402,"receipt":false,"err":[]}
+  z2s0 leave map
+map-z2 {"ph":"map","z":1,"st":0,"kind":"boss","merch":false,"zc":false,"note":"El grupo recoge las recompensas del guardián.","rel":0,"run":0,"hp":60,"gold":402,"receipt":false,"err":[]}
+  z2s0 node forge ui
+room-forge-z2 {"ph":"room","z":1,"st":0,"kind":"boss","room":"forge","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":402,"receipt":false,"err":[]}
+  z2s0 leave map
+  z2s1 node event SIN-NODO-UI
+combat-combat_deploy-z2 {"ph":"combat","z":1,"st":1,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":402,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":1,"me":60,"my":false}
+combat-combat-z2 {"ph":"combat","z":1,"st":1,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":402,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":1,"me":60,"my":true}
+combat-combat-z2 {"ph":"combat","z":1,"st":1,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":402,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":false,"en":1,"me":50,"my":true}
+  z2s2 node event SIN-NODO-UI
+event-g4_camara-z2 {"ph":"event","z":1,"st":2,"kind":"combat","ev":"g4_camara","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":31,"gold":520,"receipt":false,"err":[]}
+  z2s2 {"a":"vote","idx":0}
+event-g4_camara-runa-z2 {"ph":"event","z":1,"st":2,"kind":"combat","ev":"g4_camara","merch":false,"zc":false,"note":"","rel":0,"run":1,"hp":31,"gold":520,"receipt":false,"err":[]}
+  z2s2 {"a":"rune","op":"apply","idx":0,"spell":"p2_disparo","offer":"2279853434:event:r2_p_replica,r2_contagio,r2_p_residual:1"}
+  z2s2 ev1
+  z2s3 node combat SIN-NODO-UI
+  z2s4 node combat SIN-NODO-UI
+  z2s5 node event SIN-NODO-UI
+  z2s6 node shrine SIN-NODO-UI
+room-shrine-mejora-z2 {"ph":"room","z":1,"st":6,"kind":"combat","room":"shrine","merch":false,"zc":false,"note":"","rel":0,"run":0,"boss":"up,up,up","hp":60,"gold":974,"receipt":false,"err":[]}
+  z2s6 {"a":"bossreward","idx":0}
+room-shrine-z2 {"ph":"room","z":1,"st":6,"kind":"combat","room":"shrine","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":974,"receipt":false,"err":[]}
+  z2s6 leave map
+  z2s7 node combat SIN-NODO-UI
+  z2s8 node event SIN-NODO-UI
+  z2s8 leave map
+  z2s9 node rest SIN-NODO-UI
+room-rest-z2 {"ph":"room","z":1,"st":9,"kind":"combat","room":"rest","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1294,"receipt":false,"err":[]}
+  z2s9 {"a":"room","op":"rest","idx":2,"spell":"p2_disparo","up":"alc"}
+  z2s9 leave map
+  z2s10 node boss SIN-NODO-UI
+combat-boss_deploy-z2 {"ph":"combat","z":1,"st":10,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1294,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":true,"en":8,"me":60,"my":false}
+combat-boss_jefe-z2 {"ph":"combat","z":1,"st":10,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1294,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":true,"en":8,"me":60,"my":true}
+combat-boss_jefe-z2 {"ph":"combat","z":1,"st":10,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1294,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":true,"en":7,"me":44,"my":true}
+combat-boss-z2 {"ph":"combat","z":1,"st":10,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1294,"receipt":false,"err":[],"round":25,"over":"win","deploy":false,"bossIn":false,"en":0,"me":60,"my":false}
+map-runa-zonaclara-z2 {"ph":"map","z":1,"st":11,"kind":"boss","merch":false,"zc":true,"note":"La Madre Raíz se seca y se parte. Tras ella, el horizonte arde. Elegid vuestras recompensas y descended a la siguiente zona cuando estéis listos.","rel":0,"run":1,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z2s11 {"a":"rune","op":"apply","idx":0,"spell":"p2_fusion","offer":"4047478050:boss:r2_p_trifusion,r2_p_propulsora,r2_p_residual:1"}
+map-zonaclara-z2 {"ph":"map","z":1,"st":11,"kind":"boss","merch":false,"zc":true,"note":"La Madre Raíz se seca y se parte. Tras ella, el horizonte arde. Elegid vuestras recompensas y descended a la siguiente zona cuando estéis listos.","rel":0,"run":0,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z2s11 zona
+room-blessing-evo-z3 {"ph":"room","z":2,"st":0,"kind":"boss","room":"blessing","merch":false,"zc":false,"note":"La Madre Raíz se seca y se parte. Tras ella, el horizonte arde. Un reino entero convertido en brasas. Algo sigue reinando sobre ellas. Recuperáis el 50% de la vida.","rel":0,"run":0,"evo":2,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z3s0 {"a":"evolve","idx":1}
+room-blessing-z3 {"ph":"room","z":2,"st":0,"kind":"boss","room":"blessing","merch":false,"zc":false,"note":"La Madre Raíz se seca y se parte. Tras ella, el horizonte arde. Un reino entero convertido en brasas. Algo sigue reinando sobre ellas. Recuperáis el 50% de la vida.","rel":0,"run":0,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z3s0 leave map
+map-z3 {"ph":"map","z":2,"st":0,"kind":"boss","merch":false,"zc":false,"note":"El grupo recoge las recompensas del guardián.","rel":0,"run":0,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z3s0 node shrine ui
+room-shrine-mejora-z3 {"ph":"room","z":2,"st":0,"kind":"boss","room":"shrine","merch":false,"zc":false,"note":"","rel":0,"run":0,"boss":"up,up,gold","hp":60,"gold":1545,"receipt":false,"err":[]}
+  z3s0 {"a":"bossreward","idx":0}
+room-shrine-z3 {"ph":"room","z":2,"st":0,"kind":"boss","room":"shrine","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z3s0 leave map
+  z3s1 node event SIN-NODO-UI
+event-g4_camara-z3 {"ph":"event","z":2,"st":1,"kind":"boss","ev":"g4_camara","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z3s1 {"a":"vote","idx":0}
+event-g4_camara-runa-z3 {"ph":"event","z":2,"st":1,"kind":"boss","ev":"g4_camara","merch":false,"zc":false,"note":"","rel":0,"run":1,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z3s1 {"a":"rune","op":"apply","idx":0,"spell":"p2_recarga","offer":"1520135370:event:r2_p_pura,r2_contagio,r2_sacrificio:1"}
+  z3s1 ev1
+  z3s2 node event SIN-NODO-UI
+shop-z3 {"ph":"shop","z":2,"st":2,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1545,"receipt":false,"err":[]}
+  z3s2 {"a":"buy","idx":3}
+shop-mejora-z3 {"ph":"shop","z":2,"st":2,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"boss":"spell,spell,up","hp":60,"gold":1435,"receipt":false,"err":[]}
+  z3s2 {"a":"bossreward","idx":0}
+  z3s2 leave map
+  z3s3 node combat SIN-NODO-UI
+combat-combat_deploy-z3 {"ph":"combat","z":2,"st":3,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1435,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":1,"me":60,"my":false}
+combat-combat-z3 {"ph":"combat","z":2,"st":3,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1435,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":1,"me":60,"my":true}
+combat-combat-z3 {"ph":"combat","z":2,"st":3,"kind":"combat","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1435,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":false,"en":1,"me":44,"my":true}
+  z3s4 node combat ui
+  z3s5 node elite SIN-NODO-UI
+combat-elite_deploy-z3 {"ph":"combat","z":2,"st":5,"kind":"elite","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1857,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":2,"me":60,"my":false}
+combat-elite-z3 {"ph":"combat","z":2,"st":5,"kind":"elite","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1857,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":2,"me":60,"my":true}
+combat-elite-z3 {"ph":"combat","z":2,"st":5,"kind":"elite","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":1857,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":false,"en":2,"me":60,"my":true}
+map-reliquia-z3 {"ph":"map","z":2,"st":6,"kind":"elite","merch":false,"zc":false,"note":"Victoria: cada uno gana 254 de oro. También: Héroe: Runa del élite.","rel":1,"run":1,"hp":60,"gold":2126,"receipt":false,"err":[]}
+  z3s6 {"a":"relic","op":"take","key":"elite:2118885214:R32,R08,C03:1","id":"R32"}
+map-runa-z3 {"ph":"map","z":2,"st":6,"kind":"elite","merch":false,"zc":false,"note":"Victoria: cada uno gana 254 de oro. También: Héroe: Runa del élite.","rel":0,"run":1,"hp":60,"gold":2126,"receipt":false,"err":[]}
+  z3s6 {"a":"rune","op":"apply","idx":1,"spell":"p2_disparo","offer":"1392252976:elite:r2_p_reserva,r2_contagio,r2_presteza:1"}
+  z3s6 node event ui
+event-c_explorador-z3 {"ph":"event","z":2,"st":6,"kind":"elite","ev":"c_explorador","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":60,"gold":2126,"receipt":false,"err":[]}
+  z3s6 {"a":"vote","idx":0}
+  z3s6 ev1
+  z3s7 node combat SIN-NODO-UI
+  z3s8 node forge SIN-NODO-UI
+room-forge-z3 {"ph":"room","z":2,"st":8,"kind":"combat","room":"forge","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":37,"gold":2413,"receipt":false,"err":[]}
+  z3s8 leave map
+  z3s9 node event SIN-NODO-UI
+event-herrero-z3 {"ph":"event","z":2,"st":9,"kind":"combat","ev":"herrero","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":37,"gold":2413,"receipt":false,"err":[]}
+  z3s9 {"a":"vote","idx":0}
+  z3s9 ev1
+  z3s10 node combat SIN-NODO-UI
+  z3s11 node rest ui
+room-rest-z3 {"ph":"room","z":2,"st":11,"kind":"combat","room":"rest","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":44,"gold":2660,"receipt":false,"err":[]}
+  z3s11 {"a":"room","op":"rest","idx":2,"spell":"p2_fusion","up":"alc"}
+  z3s11 leave map
+  z3s12 node boss SIN-NODO-UI
+combat-boss_deploy-z3 {"ph":"combat","z":2,"st":12,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":44,"gold":2660,"receipt":false,"err":[],"round":1,"over":null,"deploy":true,"bossIn":false,"en":6,"me":44,"my":false}
+combat-boss-z3 {"ph":"combat","z":2,"st":12,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":44,"gold":2660,"receipt":false,"err":[],"round":1,"over":null,"deploy":false,"bossIn":false,"en":6,"me":44,"my":true}
+combat-boss-z3 {"ph":"combat","z":2,"st":12,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":44,"gold":2660,"receipt":false,"err":[],"round":3,"over":null,"deploy":false,"bossIn":false,"en":9,"me":49,"my":true}
+combat-boss_jefe-z3 {"ph":"combat","z":2,"st":12,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":44,"gold":2660,"receipt":false,"err":[],"round":5,"over":null,"deploy":false,"bossIn":true,"en":13,"me":36,"my":true}
+FIN {"ph":"lost","z":2,"st":12,"kind":"boss","merch":false,"zc":false,"note":"","rel":0,"run":0,"hp":44,"gold":2660,"receipt":false,"err":[]}
+["map||Mapa del acto (M)","stats||Ficha del personaje (S)","mute||Silenciar el sonido","leave||Abandonar la expedición","||Corazón carmesí, Rara","||Corazón de adamantita, Legendaria","||Corona del azar, Legendaria","||Cristal de estasis, Rara","champsave||Guardar en el Salón","again||Jugar otra partida","home||Volver al inicio","sidetab|hechizos|Hechizos","sidetab|runas|Runas: espacios, sinergias y habilidades modificadas","sidetab|grupo|Grupo"]
+ERRORES []
+t=595101

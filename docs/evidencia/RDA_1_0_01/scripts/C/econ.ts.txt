@@ -1,0 +1,50 @@
+import { newRun, chooseNode, leaveNode, metaAction, resolveEvent, heroMaxHp, availableNodes, eventDef, finishFight, runeSkills, upgradeChoices, type RunState } from '/home/user/runas-del-abismo/src/game/run';
+import { activeEvent2 } from '/home/user/runas-del-abismo/src/game/events2';
+import { restUpgrades } from '/home/user/runas-del-abismo/src/game/rooms';
+import { narrativeEvent } from '/home/user/runas-del-abismo/src/content/narrativeEvents';
+import { skillRuneIds } from '/home/user/runas-del-abismo/src/core/runes2';
+import { linkCandidates } from '/home/user/runas-del-abismo/src/game/eventEffects';
+import { drain, playEvent2, win, got, nan } from './lib';
+const CLS=['arquero','barbaro','zorro','pistolero','arquitecto','esferas','carcelero','acechador'];
+const N=Number(process.env.N??40),pol=process.env.POL??'azar',size=Number(process.env.SZ??1);
+let seedr=1;const R=()=>{seedr=(seedr*1103515245+12345)&0x7fffffff;return (seedr>>8)/8388608;};
+const Z=[0,1,2,3].map(()=>({gold:{} as any,spent:{} as any,room:{} as any,forge0:0,forge:0,empty:0,ev:{} as any,n:0,endGold:0,esc:0,potN:0,shopGold:[] as number[],afford:[] as number[]}));
+const add=(o:any,k:string,v=1)=>{o[k]=(o[k]??0)+v;};
+const fin:any={gold:[],runas:[],rel:[],leg:[],ups:[],learn:[],evo:[],cons:[],esc:[],maxhp:[],fights:[],perSpell:[]};const stuck:string[]=[];let link=0,arch=0;const seenEv:any={};
+for(let s=1;s<=N;s++){
+ seedr=s*7919;const r=newRun('EC',s*7919,Array.from({length:size},(_,i)=>({owner:'p'+i,name:'H'+i,cls:CLS[(i+s)%8] as never,routes:['base']})));
+ const g=()=>r.heroes.reduce((a,h)=>a+h.gold,0)/size;let last='';let same=0;
+ const pend=()=>{for(const h of r.heroes){const e=drain(r,h);if(e&&e!=='BENDICION'&&!e.includes('descanso'))stuck.push(`s${s} z${r.zone+1} ${e}`);}};
+ for(let st=0;st<400&&r.phase!=='won'&&r.phase!=='lost';st++){
+  const z=Z[r.zone]!;const key=[r.zone,r.step,r.phase,r.fight,r.event?.id].join();if(key===last){if(++same>4){stuck.push(`s${s} ATASCO ${key} ${r.note}`);break;}}else{same=0;last=key;}
+  const g0=g();
+  if(r.phase==='combat'){const k=r.kind+(r.eventFight?'(evento)':''),zz=r.zone;for(const u of r.combat!.units)if(u.team==='hero'&&u.summoner===undefined)u.hp=Math.max(1,Math.round(u.hp-u.maxHp*(.1+.25*R())));win(r);add(Z[zz]!.gold,k,g()-g0);add(Z[zz]!.room,k);const a=g();pend();add(Z[zz]!.gold,'rechazo runa/oferta',g()-a);continue;}
+  if(r.phase==='event'){const id=r.event!.id;add(seenEv,(narrativeEvent(id)?'nuevo':'antiguo')+' z'+(r.zone+1));add(z.room,'evento');if(id==='EVR.011'){arch++;if(linkCandidates(r).length)link++;}
+   if(activeEvent2(r)){const e=playEvent2(r,ids=>ids[Math.floor(R()*ids.length)]!,R()<.6);if(e)stuck.push(e);}
+   else{const n=eventDef(r)!.options.length,i=Math.floor(R()*n);for(const h of r.heroes)metaAction(r,h.owner,{a:'vote',idx:i} as never);resolveEvent(r,'p0');}
+   const d=g()-g0;add(d>=0?z.gold:z.spent,'evento',Math.abs(d));leaveNode(r);if(r.phase!=='event'&&r.phase!=='combat')pend();continue;}
+  if(r.phase==='shop'){add(z.room,'tienda');z.shopGold.push(g());let can=0;
+   for(const h of r.heroes){for(let i=0;i<r.shop!.length;i++){const sl=r.shop![i]!;const b=h.gold;const kind=sl.rune?'runa':sl.upgrade?'mejora':'consumible';if(h.gold>=sl.price)can++;if(kind==='consumible'&&(h.bag2[sl.consumable!]??0)>=1)continue;if(!metaAction(r,h.owner,{a:'buy',idx:i} as never)){add(z.spent,'tienda:'+kind,(b-h.gold)/size);add(z,'n'+kind as never);drain(r,h);}}
+    const b=h.gold;if(h.hp<heroMaxHp(h)*.6&&!metaAction(r,h.owner,{a:'potion'} as never)){add(z.spent,'tienda:poción',(b-h.gold)/size);z.potN++;}}
+   z.afford.push(can/size/r.shop!.length);leaveNode(r);continue;}
+  if(r.phase==='room'){const k=r.room!.kind;add(z.room,k);
+   if(k==='forge'){z.forge++;const can=r.heroes.filter(h=>(h.escofinas??0)>=3).length;if(!can)z.forge0++;for(const h of r.heroes)while((h.escofinas??0)>=3){const sk=runeSkills(h).find(x=>upgradeChoices(h,x.id).length);if(!sk)break;if(metaAction(r,h.owner,{a:'room',op:'hone',spell:sk.id,up:upgradeChoices(h,sk.id)[0]} as never))break;add(got,'mejora:forja');}}
+   if(k==='rest')for(const h of r.heroes){if(h.hp<heroMaxHp(h)*.55)metaAction(r,h.owner,{a:'room',op:'rest',idx:0} as never);else{const u=restUpgrades(h)[0];if(u)metaAction(r,h.owner,{a:'room',op:'rest',idx:2,spell:u.spell,up:u.up.id??u.up} as never)||add(got,'mejora:hoguera');else metaAction(r,h.owner,{a:'room',op:'rest',idx:0} as never);}}
+   if(k==='rest')for(const h of r.heroes)if((r.room as any).picks[h.owner]===undefined){stuck.push('descanso sin elegir');metaAction(r,h.owner,{a:'room',op:'rest',idx:0} as never);}
+   pend();leaveNode(r);continue;}
+  pend();
+  if(r.zoneClear){z.n++;z.endGold+=g();z.esc+=r.heroes.reduce((a,h)=>a+(h.escofinas??0),0)/size;leaveNode(r);continue;}
+  const row=r.map[r.step]!,av=availableNodes(r);const pr:any={economia:['shop','event','elite','forge','shrine','combat'],elite:['elite','shrine','event','forge','combat','shop'],azar:null}[pol];
+  const i=pr?[...av].sort((a,b)=>(pr.indexOf(row[a]!)+99)%99-(pr.indexOf(row[b]!)+99)%99)[0]!:av[Math.floor(R()*av.length)]!;
+  const s0=r.step;chooseNode(r,i);if(r.phase==='map'&&r.step===s0+1)z.empty++;
+  if(nan(r).length)stuck.push('NaN '+nan(r).join());
+ }
+ if(r.phase!=='won')stuck.push('s'+s+' termina en '+r.phase+' z'+(r.zone+1)+' paso '+r.step);
+ else{Z[3]!.n++;Z[3]!.endGold+=g();for(const h of r.heroes){fin.gold.push(h.gold);const ru=Object.values(h.skillRunes??{}).map(x=>skillRuneIds(x as never).length);fin.runas.push(ru.reduce((a,b)=>a+b,0));fin.perSpell.push(Math.max(0,...ru));fin.rel.push(h.relics.length);fin.leg.push(h.relics.filter(x=>x[0]==='L').length);fin.ups.push(Object.values(h.ups).flat().length);fin.learn.push(h.boons.length);fin.evo.push(h.evolutions?.length??0);fin.cons.push(Object.values(h.bag2).reduce((a:any,b:any)=>a+b,0));fin.esc.push(h.escofinas??0);fin.maxhp.push(heroMaxHp(h));}fin.fights.push(r.fight);}
+}
+const m=(a:number[])=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)+` [${Math.min(...a)}–${Math.max(...a)}]`:'—';
+console.log(`### ${pol} · ${size} jug · ${N} expediciones (combates ganados a la fuerza)`);
+Z.forEach((z,i)=>{const f=(o:any)=>Object.entries(o).map(([k,v]:any)=>`${k} ${(v/N).toFixed(1)}`).join(', ');const T=(o:any)=>(Object.values(o).reduce((a:any,b:any)=>a+b,0) as number/N).toFixed(0);console.log(`Z${i+1} oro +${T(z.gold)} (${f(z.gold)}) | gasto −${T(z.spent)} (${f(z.spent)}) | saldo fin ${(z.endGold/(z.n||1)).toFixed(0)} escofinas ${(z.esc/(z.n||1)).toFixed(1)}\n   salas ${f(z.room)} | forja sin escofinas ${z.forge0}/${z.forge} | cámaras vacías ${z.empty} | oro al entrar en tienda ${m(z.shopGold)} catálogo pagable ${(100*z.afford.reduce((a,b)=>a+b,0)/(z.afford.length||1)).toFixed(0)}%`);});
+for(const [k,v] of Object.entries(fin))console.log('  final',k,m(v as number[]));
+console.log('  obtenido/héroe',Object.entries(got).map(([k,v])=>`${k} ${(v/N/size).toFixed(2)}`).join(', '));
+console.log('  eventos',seenEv,'EVR.011',arch,'con pasadizo',link);console.log('  incidencias',stuck.length,[...new Set(stuck.map(x=>x.replace(/^s\d+ /,'')))].slice(0,15));

@@ -1,0 +1,17 @@
+import { newRun, buildFight } from '/home/user/runas-del-abismo/src/game/run';
+import { createCombat, startCombat, cast, castProblem, current, endTurn } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { SPELLS } from '/home/user/runas-del-abismo/src/core/classes/spells';
+const sp: Record<string,string> = { zorro: 'z2_llama', arquero: 'r2_lanza', pistolero: 'p2_disparo', esferas: 'o2_pulso', barbaro:'b2_desgarrar', acechador:'s2_incision', carcelero:'k2_' };
+for (const cls of ['zorro','acechador','barbaro','carcelero','arquero','pistolero']) { const res: string[] = [];
+ for (const runes of [[], ['r2_verdugo'], ['r2_persecucion'], ['r2_brasa']]) {
+  const run = newRun('V', 5, [{ owner: 'p', name: 'H', cls: cls as never, routes: ['base'] }]); const h = run.heroes[0]!; run.kind = 'combat'; run.step = 1;
+  const ids = Object.keys((h as never as { skillRunes: object }).skillRunes ?? {}); void ids;
+  const { state: s0 } = createCombat({ ...buildFight(run) }); if (s0.deploy) startCombat(s0); let out = 'x';
+  const me = s0.units.find(u => u.team === 'hero')!; const e = s0.units.find(u => u.team === 'enemy')!; for (const u of s0.units) if (u.team==='enemy'&&u!==e) u.hp = 0;
+  const ids2 = me.spells.map(x => x.id).filter(i => SPELLS[i] && (SPELLS[i] as never as {base?:unknown}).base);
+  // reconstruye con la runa puesta en todas las habilidades de daño
+  h.skillRunes = Object.fromEntries(me.spells.map(x => [x.id, runes])) as never; const { state: s } = createCombat({ ...buildFight(run) }); if (s.deploy) startCombat(s);
+  const m = s.units.find(u => u.team === 'hero')!, t = s.units.find(u => u.team === 'enemy' )!; for (let i=0;i<5&&current(s)!.id!==m.id;i++) endTurn(s,current(s)!.id);
+  t.maxHp = 200; t.hp = runes[0]==='r2_verdugo'||!runes.length ? 5 : 100; outer: for (const x of m.spells.map(q=>q.id)) for (let d=1; d<6; d++) for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const pos={x:t.pos.x+dx!*d,y:t.pos.y+dy!*d}; if (pos.x<0||pos.y<0||pos.x>=s.w||pos.y>=s.h||s.units.some(u=>u.pos.x===pos.x&&u.pos.y===pos.y)) continue; const old=m.pos; m.pos=pos; if (castProblem(s,m,SPELLS[x]!,t.pos,{} as never)===null){ const hp0=t.hp,ap0=m.ap,mp0=m.mp; const r=cast(s,m.id,x,t.pos); if(r.ok&&t.hp<hp0){ out=`${x} pa ${ap0}→${m.ap} pm ${mp0}→${m.mp} vida ${hp0}→${t.hp} est ${Object.keys(t.statuses)}`; break outer; } } m.pos=old; }
+  res.push((runes[0]??'sin runa')+': '+out); void ids2; void out; }
+ console.log(cls, '\n   ' + res.join('\n   ')); }

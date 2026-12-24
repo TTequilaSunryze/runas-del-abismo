@@ -1,0 +1,62 @@
+// Reloj falso (antes de importar el juego)
+const R='/home/user/runas-del-abismo/src/';
+let now=Date.UTC(2026,11,24,12); let id=1; const q=new Map<number,{at:number,fn:()=>void,ev?:number}>();
+export const clk={ get now(){return now;}, set now(v){now=v;},
+  run(ms:number){const end=now+ms;for(let g=0;g<1e6;g++){let b:[number,any]|null=null;for(const e of q)if(e[1].at<=end&&(!b||e[1].at<b[1].at))b=e;if(!b)break;now=Math.max(now,b[1].at);if(b[1].ev)b[1].at=now+b[1].ev;else q.delete(b[0]);b[1].fn();}now=end;}, get n(){return q.size;} };
+const g=globalThis as any;
+Date.now=()=>now;
+g.setTimeout=(fn:any,ms=0)=>{q.set(id,{at:now+ms,fn});return id++;}; g.setInterval=(fn:any,ms=0)=>{q.set(id,{at:now+ms,fn,ev:ms||1});return id++;};
+g.clearTimeout=g.clearInterval=(i:any)=>{q.delete(i);};
+export const LS:Record<string,string>={};
+g.localStorage={getItem:(k:string)=>LS[k]??null,setItem:(k:string,v:string)=>{LS[k]=String(v);},removeItem:(k:string)=>{delete LS[k];}};
+export const run=await import(R+'game/run.ts'); export const S=await import(R+'game/session.ts'); export const E2=await import(R+'game/events2.ts');
+export const relic=await import(R+'game/relicLoot.ts'); export const r2=await import(R+'game/runes2Loot.ts'); export const red=await import(R+'core/classes/redesign.ts');
+export const eng=await import(R+'core/combat/engine.ts'); export const ai=await import(R+'core/combat/ai.ts'); export const H=await import('./auto.ts');
+export const NE=await import(R+'content/narrativeEvents.ts'); export const classes=await import(R+'core/classes/classes.ts'); export const pace=await import(R+'game/pace.ts');
+export const arch=await import(R+'game/archive.ts'); export const M=await import(R+'game/meta.ts'); export const snap=await import(R+'game/snapshot.ts');
+export const R2=await import(R+'core/runes2.ts');
+/** acción pendiente (fuera del combate) que haría el jugador `o`; null si nada */
+export function nextAct(rn:any,o:string,rnd:()=>number):any{
+  const h=rn.heroes.find((x:any)=>x.owner===o); if(!h)return null;
+  const pickN=(n:number)=>Math.floor(rnd()*n);
+  if(rn.phase==='combat')return null;
+  if(rn.phase==='event'&&rn.event){
+    if(rn.event.v2){const p=rn.event.v2.participants.find((x:any)=>x.owner===o),ins=rn.event.v2.instance;
+      if(p?.receipt&&!p.receipt.continued)return {a:'event2',instance:ins,op:'continue',option:p.receipt.id};
+      if(p?.picking){const k=E2.narrativePick(rn,o);const c=k?.options.filter((x:any)=>!x.disabled);if(c?.length)return {a:'event2',instance:ins,op:'pick',option:c[pickN(c.length)].id};}
+      const cs=E2.eventControls(rn,o).filter((c:any)=>!c.reason);
+      if(cs.length){const c=cs[pickN(cs.length)] as any;return {a:'event2',instance:ins,op:c.op,option:c.id};}
+    } else if(!rn.event.result&&rn.event.votes[o]===undefined){const d=run.eventDef(rn);if(d){return {a:'vote',idx:pickN(d.options.length)};}}
+  }
+  if(h.relicOffers?.length){const of=h.relicOffers[0];return {a:'relic',op:'take',key:relic.relicOfferKey(of,h.relicOffers.length),id:of.ids[pickN(of.ids.length)]};}
+  if(h.bossOffer){const i=pickN(h.bossOffer.length),b=h.bossOffer[i];const need=b.kind==='spell'&&(red.skillsFull(h)||b.swap);return {a:'bossreward',idx:i,...(need?{replace:red.learnedOf(h)[0]}:{})};}
+  if(h.evoOffer?.length)return {a:'evolve',idx:pickN(h.evoOffer.length)};
+  if(h.boonOffer)return {a:'boon',idx:pickN(h.boonOffer.spells.length)};
+  if(h.runeOffers?.length){const of=h.runeOffers[0],key=r2.offerKey2(of,h.runeOffers.length),sk=run.runeSkills(h);
+    for(let i=0;i<of.runes.length;i++){const c=r2.compatibleSkills(h,sk,R2.RUNES2[of.runes[i]]);if(c.length)return {a:'rune',op:'apply',idx:i,spell:c[pickN(c.length)].id,offer:key};}
+    return {a:'rune',op:'skip',offer:key};}
+  if(rn.phase==='room'&&rn.room?.kind==='rest'&&rn.room.picks[o]===undefined)return {a:'room',op:'rest',idx:0};
+  if(rn.phase==='room'&&rn.room?.kind==='chest'&&!rn.room.opened)return {a:'room',op:'open'};
+  if(rn.phase==='map'&&!rn.zoneClear&&rn.mapVotes?.[o]===undefined&&!run.initialRunePending(rn).length&&!run.initialRelicPending(rn).length){const av=run.availableNodes(rn);const i=av[pickN(av.length)];return {a:'mapvote',idx:i,...(rn.mapV===1?{nodeId:`z${rn.zone}`}:{}),_n:1};}
+  if(rn.stamp>0&&rn.ready[o]!==rn.stamp)return {a:'ready'};
+  return null;
+}
+export const XM=await import(R+'game/expeditionMap.ts');
+export const fixVote=(rn:any,a:any)=>{if(a?._n){delete a._n;if(rn.mapV===1)a.nodeId=XM.expeditionNodeId(rn.zone,rn.step,a.idx);}return a;};
+export const rng=(s:number)=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+export class Bus{list:T[]=[];hook:(from:string,to:string,e:string,p:any)=>number=()=>1;stats:Record<string,{n:number,b:number,max:number}>={};}
+export class T{kind='online' as any;hs=new Map<string,any[]>();data:any={};pc:any[]=[];on2=true;rc:any[]=[];
+  constructor(readonly id:string,readonly bus:Bus,kind='local'){this.kind=kind;bus.list.push(this);}
+  send(e:string,p:any){if(!this.on2)return;const s=JSON.stringify(p??null);const st=(this.bus.stats[e]??={n:0,b:0,max:0});st.n++;st.b+=s.length;st.max=Math.max(st.max,Buffer.byteLength(s));
+    for(const o of [...this.bus.list])if(o!==this&&o.on2){const k=this.bus.hook(this.id,o.id,e,p);for(let i=0;i<k;i++)o.emit(e,JSON.parse(s),this.id);}}
+  emit(e:string,p:any,f:string){for(const c of this.hs.get(e)??[])c(p,f);}
+  on(e:string,c:any){this.hs.set(e,[...(this.hs.get(e)??[]),c]);}
+  setPresence(d:any){this.data=d;for(const o of this.bus.list)for(const c of o.pc)c();}
+  peers(){return this.bus.list.filter(o=>o!==this&&o.on2&&this.on2).map(o=>({id:o.id,data:o.data}));}
+  onPeers(c:any){this.pc.push(c);} onReconnect(c:any){this.rc.push(c);} connected(){return this.on2;}
+  drop(){this.on2=false;for(const o of this.bus.list)for(const c of o.pc)c();} back(){this.on2=true;for(const c of this.rc)c();}
+  leave(){this.bus.list=this.bus.list.filter(o=>o!==this);} }
+export function room(cls:string[],o:any={}){const bus=new Bus();const ids=cls.map((_,i)=>i?`c${i}`:'h');const ss=ids.map((x,i)=>{const s=new S.Session(new T(x,bus) as any,x,'ROOM',i===0,'secretosecretosecreto');s.errs=[] as string[];s.onError=(t:string)=>s.errs.push(t);return s as any;});
+  ss.forEach((s,i)=>s.announce({name:ids[i],cls:cls[i],routes:['base'],host:i===0,mastery:0,mods:[],asc:o.asc??0,daily:o.daily??null,abyss:true,ready:true}));return {bus,ids,ss};}
+/** gana el combate a la fuerza */
+export function cheatWin(rn:any){const c=rn.combat;for(const u of c.units)if(u.team==='enemy')u.hp=0;delete c.waves;c.over='win';}
