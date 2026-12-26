@@ -189,6 +189,9 @@ export function toggleMute(): void {
   if (muted) { const p = playing; if (p) fade(p, 0, () => { if (muted) p.pause(); }); } else playWanted();
 }
 
-// los navegadores solo dejan sonar tras una interacción del usuario
-addEventListener('pointerdown', () => { ac(); unlocked = true; playWanted(); }, { once: true });
-addEventListener('keydown', () => { ac(); unlocked = true; playWanted(); }, { once: true });
+// los navegadores solo dejan sonar tras una interacción del usuario (sin ventana, p. ej. en las pruebas, no hay nada que desbloquear)
+if (typeof window !== 'undefined') {
+  const unlock = (): void => { ac(); unlocked = true; playWanted(); };
+  addEventListener('pointerdown', unlock, { once: true });
+  addEventListener('keydown', unlock, { once: true });
+}

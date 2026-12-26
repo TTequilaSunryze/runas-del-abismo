@@ -85,7 +85,8 @@ function strike(s: CombatState, u: Unit, origin: Pos, cells: Pos[], attack: Shad
     if (!alive(t)) continue;
     const marked = stored && t.shadowMarkedBy?.includes(u.id);
     if (ctx.hit(s, u, t, origin, attack, marked ? ECHO_MARK_DAMAGE : 0, ev) <= 0) continue;
-    if (marked) t.shadowMarkedBy = t.shadowMarkedBy!.filter((id) => id !== u.id);
+    // El golpe puede acabar el combate, y entonces clearEchoes ya ha retirado todas las marcas.
+    if (marked) t.shadowMarkedBy = t.shadowMarkedBy?.filter((id) => id !== u.id);
     hits.push(t);
   }
   return hits;
