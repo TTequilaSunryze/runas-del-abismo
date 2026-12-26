@@ -1,6 +1,6 @@
-# RDA 26 · Animaciones del tablero · Propuesta 1
+# RDA 26 · Animaciones del tablero · Versión 1 aprobada
 
-Base de revisión `91e4500`. Los 26 diseños de partida cuentan con aprobación del director. Las poses de acción y su adaptación al tablero quedan para revisión. Producción desde Codex con generación de imágenes referenciada, recorte por componentes, anclaje y empaquetado de PNG sin Pixelorama.
+Base de revisión `91e4500`. Los 26 diseños de partida cuentan con aprobación del director. El director aprobó también las animaciones y su adaptación al tablero presentadas en `94f6ce7`. Producción desde Codex con generación de imágenes referenciada, recorte por componentes, anclaje y empaquetado de PNG sin Pixelorama.
 
 ## Cobertura
 
@@ -15,5 +15,4 @@ Base de revisión `91e4500`. Los 26 diseños de partida cuentan con aprobación 
 - Doce comprobaciones de `tests/vs_hero_01.test.ts` superadas.
 - Chromium en perfiles aislados con el laboratorio de combate. Siete configuraciones en 1280 × 720 y 1920 × 1080. Se sustituyeron las formaciones en memoria para inspección, con posiciones controladas y eventos visuales de ataque y fase. Se comprobaron la carga y las dimensiones de las 899 celdas. Las capturas son del tablero real en laboratorio. No acreditan una expedición natural ni validación multijugador.
 - El código de combate y de persistencia permanece intacto. Los recursos heredados de los personajes reemplazados no se han eliminado del repositorio. La revisión de licencias y su retirada de la distribución siguen pendientes.
-- La suite completa y la publicación en Pages corresponden a la integración tras la aprobación visual.
-
+- El flujo de Pages exige la suite completa y la compilación antes de publicar.
