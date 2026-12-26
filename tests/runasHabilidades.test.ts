@@ -1,13 +1,14 @@
 // RDA-TEC-213: cada runa genérica engarzada en cada habilidad vigente (kit 2.0) debe cambiar algo al jugarla.
 // Se lanza la habilidad con y sin la runa en tres situaciones (objetivo vivo, remate y escudo) y se compara el combate
-// al lanzarla y una ronda después. Las parejas que hoy no hacen nada son el defecto abierto RDA-BUG-201 (fase 1.0.05):
-// van con `it.fails`, así que avisarán en cuanto se corrijan y habrá que sacarlas de la lista.
+// al lanzarla y una ronda después. Hasta RDA 1.0.05 había 140 parejas sin efecto (RDA-BUG-201), marcadas con `it.fails`:
+// ahora son pruebas normales.
 import { describe, expect, it } from 'vitest';
 import { PLAYABLE } from '../src/core/classes/classes';
 import { REDESIGNS } from '../src/core/classes/redesign';
 import { SPELLS } from '../src/core/classes/spells';
 import { apCost, cast, createCombat, current, endTurn, spellOf, type UnitSpec } from '../src/core/combat/engine';
 import { RUNE2_LIST, placeProblem } from '../src/core/runes2';
+import { UPGRADES, canUpgrade } from '../src/core/upgrades';
 import type { ClassId, CombatState, Pos, Unit } from '../src/core/state';
 import { heroSpec, newRun } from '../src/game/run';
 
@@ -19,14 +20,14 @@ const dummy = (pos: Pos, o: Partial<UnitSpec> = {}): UnitSpec => ({
 const spellsOf = (cls: ClassId): string[] => [...REDESIGNS[cls]!.start, ...REDESIGNS[cls]!.learnable];
 
 /** Casilla a la que se apunta y opciones propias de algunas habilidades. */
-const aim = (id: string): Pos => (id === 'r2_rebote' ? P(3, 4) : id === 'a2_bastion' ? P(4, 6) : SPELLS[id]!.range[1] === 0 ? P(4, 4) : SPELLS[id]!.range[1] === 1 || id === 'k2_guadana' || id === 'b2_embestida' ? P(5, 4) : P(7, 4));
+const aim = (id: string): Pos => (id === 'r2_rebote' ? P(0, 5) : id === 'k2_redencion' ? P(4, 4) : id === 'a2_bastion' ? P(4, 6) : SPELLS[id]!.range[1] === 0 ? P(4, 4) : SPELLS[id]!.range[1] === 1 || id === 'k2_guadana' || id === 'b2_embestida' ? P(5, 4) : P(7, 4));
 const OPTS: Record<string, object> = { r2_bifurcada: { anchor: P(4, 9) }, r2_rebote: { anchor: P(4, 6) }, k2_siega: { soul: 'vital' }, k2_cadena: { soul: 'vital' } };
 
-function board(cls: ClassId, id: string, runes: string[], foes: UnitSpec[]): { s: CombatState; u: Unit } {
+function board(cls: ClassId, id: string, runes: string[], foes: UnitSpec[], ups: string[] = [], seed = 7): { s: CombatState; u: Unit } {
   const h = newRun('MATRIZ', 1, [{ owner: 'a', name: 'H', cls, routes: ['base'] }]).heroes[0]!;
-  h.boons = [...REDESIGNS[cls]!.learnable]; h.relics = []; h.skillRunes = runes.length ? { [id]: runes } : {};
+  h.boons = [...REDESIGNS[cls]!.learnable]; h.relics = []; h.skillRunes = runes.length ? { [id]: runes } : {}; if (ups.length) h.ups[id] = ups;
   const hero = heroSpec(h, P(4, 4));
-  const { state: s } = createCombat({ seed: 7, w: 10, h: 10, obstacles: id === 'r2_rebote' ? [P(4, 6)] : [], units: [{ ...hero, crit: 0, initiative: 99, ap: 12, maxAp: 12, hp: 30 }, ...(id === 'a2_bastion' ? [dummy(P(4, 6), { team: 'hero', owner: 'b', ai: null, initiative: 50, hp: 40, maxHp: 60 })] : []), ...foes] });
+  const { state: s } = createCombat({ seed, w: 10, h: 10, obstacles: id === 'r2_rebote' ? [P(4, 6)] : [], units: [{ ...hero, crit: 0, initiative: 99, ap: 12, maxAp: 12, hp: 30 }, ...(id === 'a2_bastion' ? [dummy(P(4, 6), { team: 'hero', owner: 'b', ai: null, initiative: 50, hp: 40, maxHp: 60 })] : []), ...foes] });
   const u = s.units[0]!;
   // recursos de clase que algunas habilidades necesitan
   if (cls === 'carcelero') u.prison2 = { souls: ['atormentada', 'vital', 'protectora'], marks: [2], extracted: {} };
@@ -36,20 +37,20 @@ function board(cls: ClassId, id: string, runes: string[], foes: UnitSpec[]): { s
 }
 
 /** Todo lo que un jugador podría notar: vida, recursos, posiciones, estados, marcas, fuego, sombras y coste. */
-function outcomes(cls: ClassId, id: string, runes: string[]): string[] {
+function outcomes(cls: ClassId, id: string, runes: string[], ups: string[] = [], seed = 7): string[] {
   const at = aim(id), x = at.x === 4 ? 5 : at.x, front = at.x === 4 ? P(5, 4) : at;
   const cases: UnitSpec[][] = id === 'r2_rebote'
-    ? [{ armor: 6 }, { hp: 5, maxHp: 60 }, { shield: 3 }].map((o) => [dummy(P(2, 5), o), dummy(P(2, 6)), dummy(P(1, 5))])
+    ? [{ armor: 6 }, { hp: 5, maxHp: 60, statuses: { poison: { turns: 3, stacks: 2 } } }, { shield: 3 }].map((o) => [dummy(P(2, 5), o), dummy(P(2, 6)), dummy(P(1, 5))])
     : [
       [dummy(front, { armor: 6 }), dummy(P(x, 5), { armor: 6 }), dummy(P(x + 1, 4), { armor: 6 }), dummy(P(x, 2), { armor: 6 })],
       [dummy(front, { hp: 5, maxHp: 60, statuses: { poison: { turns: 3, stacks: 2 } } }), dummy(P(x, 5)), dummy(P(x + 1, 4))],
       [dummy(front, { shield: 3 }), dummy(P(x, 5))],
     ];
   return cases.map((foes) => {
-    const { s, u } = board(cls, id, runes, foes), cost = apCost(u, id, s);
+    const { s, u } = board(cls, id, runes, foes, ups, seed), cost = apCost(u, id, s);
     const r = cast(s, u.id, id, at, OPTS[id] ?? {});
     if (!r.ok) return `NO ${r.reason}`; // p. ej. habilidades que exigen un estado previo en el objetivo
-    const look = (): string => JSON.stringify([s.units.map((q) => [q.hp, q.shield, q === u ? q.ap + cost : q.ap, q.mp, q.pos, Object.entries(q.statuses)]), s.marks, u.shadowEchoes, s.fire]);
+    const look = (): string => JSON.stringify([s.units.map((q) => [q.hp, q.shield, q === u ? q.ap + cost : q.ap, q.mp, q.pos, Object.entries(q.statuses)]), s.marks, u.shadowEchoes, s.fire, u.spells.find((x) => x.id === id)?.cd]);
     let out = `${cost}|${look()}`;
     for (let i = 0; i < 40 && !s.over; i++) { endTurn(s, current(s)!.id); if (current(s)?.id === u.id) break; }
     out += look();
@@ -57,8 +58,8 @@ function outcomes(cls: ClassId, id: string, runes: string[]): string[] {
   });
 }
 
-/** Runas genéricas que ninguna habilidad vigente admite (RDA-CONT-204). */
-const NO_SKILL = ['r2_persistencia', 'r2_repulsion', 'r2_balsamo', 'r2_fragmentacion', 'r2_perforacion', 'r2_metralla', 'r2_supernova'];
+/** Runas sin ninguna habilidad vigente que las admita: están ocultas y nunca se ofrecen (RDA-CONT-204). */
+const NO_SKILL = ['r2_repulsion'];
 const generic = RUNE2_LIST.filter((r) => r.category !== 'exclusive');
 interface Pair { rune: string; cls: ClassId; spell: string }
 const pairs: Pair[] = generic.flatMap((r) => PLAYABLE.flatMap((cls) => spellsOf(cls).flatMap((spell) => {
@@ -74,36 +75,33 @@ function acts({ rune, cls, spell }: Pair): boolean {
   return with1.some((x, i) => x !== without[i]);
 }
 
-/** Habilidades de daño con resolución propia en las que las runas de golpe no llegan a aplicarse (RDA-BUG-201). */
-const OWN = {
-  zorro: ['z2_llama', 'z2_fuego', 'z2_fractura'],
-  acechador: ['s2_incision', 's2_corte', 's2_lluvia', 's2_sentencia'],
-  carcelero: ['k2_cadena', 'k2_siega', 'k2_guadana'],
-  barbaro: ['b2_desgarrar', 'b2_embestida', 'b2_mandibula', 'b2_catastrofe'],
-  arquero: ['r2_perforante', 'r2_rebote', 'r2_parabolica', 'r2_anclaje', 'r2_bifurcada', 'r2_arrastre', 'r2_horizonte'],
-};
-const ALL_OWN = Object.values(OWN).flat();
-const KNOWN = new Set([
-  ...['r2_verdugo', 'r2_persecucion', 'r2_ruptura', 'r2_brasa', 'r2_contagio', 'r2_eco'].flatMap((r) => ALL_OWN.map((s) => `${r}/${s}`)),
-  ...[...OWN.zorro, ...OWN.carcelero, ...OWN.arquero].map((s) => `r2_penetracion/${s}`),
-  // el propio disparo rompe el escudo antes del golpe y la runa ya no encuentra ninguno que romper
-  'r2_ruptura/p2_ruptura',
-]);
-const known = (p: Pair): boolean => KNOWN.has(`${p.rune}/${p.spell}`);
-
 describe('runas genéricas en las habilidades vigentes', () => {
-  it('la matriz cubre todas las runas genéricas y a los ocho héroes', () => {
+  it('la matriz cubre todas las runas que se ofrecen y a los ocho héroes', () => {
     expect(new Set(pairs.map((p) => p.cls)).size).toBe(8);
-    // el juego nunca las ofrece porque ninguna habilidad vigente las admite; si una nueva lo hace, entra sola en la matriz
-    const without = generic.filter((r) => !pairs.some((p) => p.rune === r.id)).map((r) => r.id);
-    expect(without).toEqual(NO_SKILL);
-    expect([...KNOWN].filter((k) => !pairs.some((p) => `${p.rune}/${p.spell}` === k))).toEqual([]);
+    // RDA-CONT-204: toda runa del catálogo que pueda salir tiene al menos una habilidad que la admite
+    const without = generic.filter((r) => !pairs.some((p) => p.rune === r.id));
+    expect(without.map((r) => r.id)).toEqual(NO_SKILL);
+    expect(without.every((r) => r.hidden)).toBe(true);
   });
-  it.each(pairs.filter((p) => !known(p)).map((p) => [label(p), p] as const))('%s hace algo', (_, p) => { expect(acts(p)).toBe(true); });
+  it.each(pairs.map((p) => [label(p), p] as const))('%s hace algo', (_, p) => { expect(acts(p)).toBe(true); });
 });
 
-describe('RDA-BUG-201 · parejas que hoy no hacen nada (defecto abierto, fase 1.0.05)', () => {
-  it.fails.each(pairs.filter(known).map((p) => [label(p), p] as const))('%s', (_, p) => { expect(acts(p)).toBe(true); });
+interface UpPair { up: string; cls: ClassId; spell: string }
+const upPairs: UpPair[] = PLAYABLE.flatMap((cls) => spellsOf(cls).flatMap((spell) => Object.keys(UPGRADES).filter((up) => canUpgrade(SPELLS[spell]!, [], up)).map((up) => ({ up, cls, spell }))));
+function upgradeActs({ up, cls, spell }: UpPair): boolean {
+  if (up === 'alc') return spellOf(board(cls, spell, [], [], [up]).u, spell)!.range[1] === spellOf(board(cls, spell, [], []).u, spell)!.range[1] + 1;
+  // Presto y Eficiente cambian lo que cobra el motor, sin depender de esferas, nodos o casillas libres
+  if (up === 'rap') return spellOf(board(cls, spell, [], [], [up]).u, spell)!.cd === spellOf(board(cls, spell, [], []).u, spell)!.cd - 1;
+  if (up === 'efi') { const cost = (ups: string[]): number => { const { s, u } = board(cls, spell, [], [], ups); return apCost(u, spell, s); }; return cost([up]) === cost([]) - 1; }
+  // Certero es una probabilidad: basta con que en alguna de estas semillas aparezca un crítico que antes no salía
+  return (up === 'cri' ? [...Array(40).keys()] : [7]).some((seed) => {
+    const without = outcomes(cls, spell, [], [], seed), with1 = outcomes(cls, spell, [], [up], seed);
+    if (without.every((x) => x.startsWith('NO '))) throw new Error(`${spell} no se ha podido lanzar: ${without[0]}`);
+    return with1.some((x, i) => x !== without[i]);
+  });
+}
+describe('RDA-BUG-202 · mejoras de habilidad en las habilidades vigentes', () => {
+  it.each(upPairs.map((p) => [`${p.up} en ${p.spell}`, p] as const))('%s hace algo', (_, p) => { expect(upgradeActs(p)).toBe(true); });
 });
 
 describe('límites de las runas en habilidades vigentes', () => {

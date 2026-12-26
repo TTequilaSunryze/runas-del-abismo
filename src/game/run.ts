@@ -8,7 +8,7 @@ import { runAiTurn, type BossInfo } from '../core/combat/ai';
 import { RELIC_EVENTS } from '../content/relics';
 import { RELIC_CATALOG, relicText } from '../core/relicCatalog';
 import { relicStats } from '../core/combat/relicEffects';
-import { grantRelic, makeRelicOffer, queueRelicOffer, relicAction, relicBox, relicExtra, relicProgress, relicPrice, relicHealing, type RelicOffer, type RelicProgress } from './relicLoot';
+import { grantRelic, idleRelics, makeRelicOffer, queueRelicOffer, relicAction, relicBox, relicExtra, relicProgress, relicPrice, relicHealing, type RelicOffer, type RelicProgress } from './relicLoot';
 import {
   CATACOMB_STARTERS, catacombEventDisplay, catacombEvents, nextCatacombEvent, settleCatacombDebts,
   type CatacombAlly, type CatacombTactic,
@@ -23,7 +23,7 @@ import { BLESSINGS, BOON_MODS } from '../core/boonmods';
 import { CLASSES, MAX_LEVEL, PLAYABLE, canPickRoute } from '../core/classes/classes';
 import { SPELLS } from '../core/classes/spells';
 import { MAX_SPELL_UPS, UPGRADES, canUpgrade, tuned } from '../core/upgrades';
-import { RARITY2_CSS, RUNES2, cleanSkillRunes, migrateSkillRunes, placeProblem, resolveSkill, runeEligible, skillRuneIds, type SkillRunes } from '../core/runes2';
+import { RARITY2_CSS, RUNE2_LIST, RUNES2, cleanSkillRunes, migrateSkillRunes, placeProblem, resolveSkill, runeEligible, skillRuneIds, type Rarity2, type SkillRunes } from '../core/runes2';
 import { EVOLUTIONS, EVOLUTIONS_PER_RUN, cleanEvolutions, evolutionsOf } from '../core/evolutions';
 import { REDESIGNS, learnablePool, learnedOf, redesignOf, skillsFull } from '../core/classes/redesign';
 import { fitsSkills, makeOffer2, offerKey2, rejectGold, runeAction2, type Rune2Action, type SkillView } from './runes2Loot';
@@ -41,7 +41,7 @@ import { COMPACT, earlyRuneFlag, earlyUpFlag, mapProfileOf, paceOf, rhythmFor, z
 import { cleanRoom, roomSetup, type RoomDef } from './salas';
 import BUILTIN_ROOMS from '../content/salas.json';
 import { buyMerchant, openMerchant, usesMerchant, type MerchantPurchase, type MerchantVisit } from './merchant';
-import type { ClassId, CombatState, EncounterWave, GameEvent, Pos } from '../core/state';
+import type { ClassId, CombatState, EncounterWave, GameEvent, Pos, Unit } from '../core/state';
 import { enterRoom, roomAction, roomDone, roomPending, type RoomOp, type RoomState } from './rooms';
 import { pactEnemyHp, pactEnemyPower } from '../content/pacts';
 import { SPECIAL_CHANCE, SPECIAL_EVENTS, specialCandidates, specialWeight } from '../content/specialEvents';
@@ -513,7 +513,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   setMap(run);
   run.bossPick = ZONES.map((z) => randInt(run, 0, z.bosses.length - 1));
   for (const h of run.heroes) {
-    if (rhythm&&opts.relics!==false) { h.relicV=1; h.relicProgress={kills:0}; h.relicOffers=[]; queueRelicOffer(run,h,'start'); }
+    if (rhythm&&opts.relics!==false) { h.relicV=1; h.relicProgress={kills:0}; h.relicOffers=[]; }
     const base = heroMaxHp(h);
     h.boon.hp = run.mods.includes('cristal') ? Math.round(base * -0.25) : run.mods.includes('maldicion') ? Math.round(base * -0.1) : 0;
     if (run.mods.includes('cristal')) h.boon.power = 3;
@@ -525,6 +525,8 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
       h.skillRunes = {}; h.evolutions = [];
       // Fase 4.0: las clases rediseñadas usan su versión nueva en las expediciones del Sistema Rúnico 2.0
       if (REDESIGNS[h.cls]) h.classV = 2;
+      // después de fijar la versión de la clase: decide qué reliquias podría usar el héroe
+      if (h.relicV === 1) queueRelicOffer(run, h, 'start');
       if(run.mapV!==1)queueOffer(h, makeOffer2(runeBox(run), h, runeSkills(h), 'start'));
     }
     else queueOffer(h, makeOffer(runeBox(run), h, 'start'));
@@ -581,6 +583,7 @@ export function giveRuneOffer(run: RunState, h: HeroSave, src: RuneSource = 'eve
  * (si ya es legendaria, en otra legendaria). Devuelve el texto del cambio o null si no lleva runas.
  */
 export function transformRune(run: RunState, h: HeroSave): string | null {
+  if (h.skillRunes) return transformRune2(run, h);
   const eq = h.runes ?? [];
   if (!eq.length) return null;
   const old = RUNES[eq[0]!]!;
@@ -592,6 +595,33 @@ export function transformRune(run: RunState, h: HeroSave): string | null {
   eq[0] = nu.id;
   h.hp = Math.max(1, Math.min(heroMaxHp(h), h.hp + Math.max(0, heroMaxHp(h) - before)));
   return `${h.name}: ${old.name} → ${nu.name}`;
+}
+/** ¿Lleva alguna runa que los acontecimientos rúnicos puedan transformar o fundir? */
+export const hasRunes = (h: HeroSave): boolean => h.skillRunes ? Object.values(h.skillRunes).some((x) => skillRuneIds(x).length) : !!h.runes?.length;
+/**
+ * Reforjar en el Sistema Rúnico 2.0: la primera runa engarzada se cambia por otra que encaje, con las demás, en su misma
+ * habilidad. Una común pasa a rara; una rara o legendaria, a otra de su rareza. Se prefiere la misma familia; si la
+ * habilidad no admite ninguna, la nueva va a otra habilidad del héroe. Nunca baja la rareza ni toca las demás runas.
+ */
+function transformRune2(run: RunState, h: HeroSave): string | null {
+  const skills = runeSkills(h), order: Rarity2[] = ['common', 'rare', 'legendary'];
+  for (const from of skills) {
+    const ids = skillRuneIds(h.skillRunes?.[from.id]), old = RUNES2[ids[0] ?? ''];
+    if (!old) continue;
+    const rest = ids.slice(1), floor = order.indexOf(old.rarity), want = order[Math.max(1, floor)]!;
+    for (const to of [from, ...skills.filter((x) => x !== from)]) {
+      const worn = to === from ? rest : skillRuneIds(h.skillRunes?.[to.id]);
+      const fits = RUNE2_LIST.filter((r) => !r.hidden && r.id !== old.id && order.indexOf(r.rarity) >= floor && !placeProblem(r, to.def, h.cls, worn));
+      const tiers = [fits.filter((r) => r.rarity === want && r.family === old.family), fits.filter((r) => r.rarity === want), fits.filter((r) => r.rarity === old.rarity), fits];
+      const pool = tiers.find((x) => x.length);
+      if (!pool) continue;
+      const nu = pick(runeBox(run), pool), map = h.skillRunes!;
+      if (rest.length) map[from.id] = rest; else delete map[from.id];
+      map[to.id] = [...worn, nu.id];
+      return `${h.name}: ${old.name} → ${nu.name} (${to.def.name})`;
+    }
+  }
+  return null;
 }
 /** Eventos rúnicos: sacrifica la última runa equipada (la pierde). Devuelve su nombre o null. */
 export function sacrificeRune(h: HeroSave): string | null {
@@ -1795,6 +1825,21 @@ export const EVENT_WAVE_ID = 'EVR.013.W';
  * Victoria en un combate especial: vida y consumibles se conservan, sin curación gratuita ni recompensas normales.
  * Cada héroe participante recibe la recompensa personal indicada. Con oleadas pendientes, el grupo decide si sigue.
  */
+/**
+ * Reliquias que actúan al acabar un combate ganado, sea normal o de un acontecimiento (RDA-BUG-305): bajas de L02, curación
+ * de C22 y R23, y oro de C11, C43, R37 y L21 (`gold` es el oro del combate que duplica Mano de Midas). `left` es la vida con
+ * la que terminó, antes de cualquier recuperación.
+ */
+function closeRelics(h: HeroSave, u: Unit | undefined, left: number, gold: number, loot: FightReport['loot']): void {
+  if(h.relicV!==1)return;
+  const max=heroMaxHp(h);
+  if(u)relicProgress(h).kills=u.relicKills??relicProgress(h).kills;
+  h.hp=Math.min(max,h.hp+(h.relics.includes('C22')?relicHealing(h,3):0)+(h.relics.includes('R23')&&left<max*.4?relicHealing(h,10):0));
+  const bonus=(u?.relicBattle?.gold??0)+(h.relics.includes('C43')?5:0)+(h.relics.includes('R37')?15:0)+(h.relics.includes('L21')?gold:0);
+  h.gold+=bonus;
+  if(bonus)loot.push({owner:h.owner,icon:'💰',name:`+${bonus} de oro`,text:'Bonificaciones de reliquias personales'});
+}
+
 function finishEventFight(run: RunState): void {
   const c = run.combat!, f = run.eventFight!, wave = eventFightWave(run)!;
   const loot: FightReport['loot'] = [];
@@ -1804,10 +1849,12 @@ function finishEventFight(run: RunState): void {
     const max = heroMaxHp(h);
     h.hp = !u || u.hp <= 0 ? Math.ceil(max * 0.3) : Math.min(max, u.hp);
     for (const t of settleEventFx(run, h, u?.evUsed ?? [], 0)) loot.push({ owner: h.owner, icon: '', name: t, text: 'Acontecimiento' });
-    if (!f.owners.includes(h.owner)) continue;
+    const purse = h.gold, relics = (): void => closeRelics(h, u, u?.hp ?? 0, Math.max(0, h.gold - purse), loot);
+    if (!f.owners.includes(h.owner)) { relics(); continue; }
     const ctx = { notes: [] as string[], src: f.source };
     applyAll(run, h, wave.rewards, ctx);
     for (const t of ctx.notes) loot.push({ owner: h.owner, icon: '', name: t, text: 'Recompensa del combate especial' });
+    relics();
   }
   run.stamp++;
   run.report = { stamp: run.stamp, kind: run.kind, turns: c.round, gold: 0, loot, items: [], damage: [] };
@@ -2043,7 +2090,6 @@ export function finishFight(run: RunState): void {
   if (run.kind === 'boss') run.flags.push(`boss_${run.zone}`);
   for (const h of run.heroes) {
     const u = c.units.find((x) => x.owner === h.owner && x.summoner === undefined);
-    if(h.relicV===1&&u) relicProgress(h).kills=u.relicKills??relicProgress(h).kills;
     const left = u ? u.hp : h.hp;
     // los consumibles gastados no vuelven
     if (u) for (const sp of u.spells) if (sp.charges !== undefined) h.bag2[sp.id] = Math.max(0, sp.charges);
@@ -2071,12 +2117,9 @@ export function finishFight(run: RunState): void {
     const healPct = run.kind === 'boss' && run.pact !== 'desatada' ? healOf(run, h, 0.5) : 0;
     h.hp = left <= 0 ? Math.max(Math.ceil(max * 0.3), Math.ceil(max * healPct)) : Math.min(max, left + relicHealing(h,Math.ceil(max * healPct)));
     if(h.relicV===1){
-      h.hp=Math.min(max,h.hp+(h.relics.includes('C22')?relicHealing(h,3):0)+(h.relics.includes('R23')&&left<max*.4?relicHealing(h,10):0));
-      const bonus=(u?.relicBattle?.gold??0)+(h.relics.includes('C43')?5:0)+(h.relics.includes('R37')?15:0)+(midasOwners.has(h.owner)?gold:0);
-      h.gold+=bonus;
-      if(bonus)loot.push({owner:h.owner,icon:'💰',name:`+${bonus} de oro`,text:'Bonificaciones de reliquias personales'});
+      closeRelics(h,u,left,gold,loot);
       if(run.kind==='boss'){
-        const o=makeRelicOffer(relicBox(run),h.relics,'boss');
+        const o=makeRelicOffer(relicBox(run),h.relics,'boss',idleRelics(run,h));
         if(o.exhausted.length){(h.relicExhausted??=[]).push(...o.exhausted);loot.push({owner:h.owner,icon:'',name:'Catálogo legendario agotado',text:'Sin sustitución de recompensa; pendiente de decisión de diseño.'});}
         const id=o.ids[0];if(id){const before=heroMaxHp(h);if(grantRelic(h,id)) {
           h.hp=Math.min(heroMaxHp(h),h.hp+Math.max(0,heroMaxHp(h)-before));

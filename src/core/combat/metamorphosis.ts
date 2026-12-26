@@ -13,7 +13,7 @@ import { relicSpellShield,relicSpellHealing,relicWalk,relicThreshold } from './r
 export const MUTATIONS = {
   brazos: { name: 'Brazos', form: 'Garras abisales', cost: 6, short: '+4 de daño · golpes en cruz', hint: '+4 de daño en todos tus golpes. Desgarrar y Mandíbula también alcanzan los dos costados y la casilla detrás del objetivo.', upgrade: 'Alcance cuerpo a cuerpo de hasta 2 casillas.' },
   piernas: { name: 'Piernas', form: 'Tendones depredadores', cost: 6, short: '+2 PM máximos · atraviesa', hint: '+2 PM máximos, disponibles al instante. Embestida atraviesa enemigos.', upgrade: 'Mantienes +2 PM máximos y Embestida atraviesa enemigos.' },
-  torso: { name: 'Torso', form: 'Coraza de espinas', cost: 6, short: 'Represalia cuerpo a cuerpo', hint: 'El primer golpe cuerpo a cuerpo de cada ronda recibe represalia.', upgrade: 'Hasta dos represalias por ronda.' },
+  torso: { name: 'Torso', form: 'Coraza de espinas', cost: 6, short: 'Represalia cuerpo a cuerpo', hint: `El primer golpe cuerpo a cuerpo de cada ronda recibe ${heroDmg(5)} de daño de represalia.`, upgrade: 'Hasta dos represalias por ronda.' },
   corazon: { name: 'Corazón', form: 'Núcleo abisal', cost: 6, short: 'Cuatro partes: Avatar', hint: 'Requiere dos partes sacrificadas. Con las cuatro, despierta Avatar del Abismo.', upgrade: 'En forma Avatar, recupera 2 PA una vez por combate.' },
 } as const;
 export const REGIONS = Object.keys(MUTATIONS) as MutationRegion[];

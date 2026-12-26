@@ -32,7 +32,7 @@ export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
     learnable: ['a2_pulso', 'a2_sobrecarga', 'a2_transposicion', 'a2_ciudadela', 'a2_sello', 'a2_prisma'],
     maxSkills: 6,
     trait: 'circuitos',
-    passive: { name: 'Geometría Bélica', icon: '🔶', text: 'Al empezar tu turno sobre tu red o junto a uno de tus nodos: +4 de escudo. La primera activación de tu red en cada turno tiene +2 a su efecto principal.' },
+    passive: { name: 'Geometría Bélica', icon: '🔶', text: 'Al empezar tu turno sobre tu red o junto a uno de tus nodos: +4 de escudo. La primera activación de tu red en cada turno hace {2} más de daño o da 2 más de escudo.' },
   },
   esferas: {
     cls: 'esferas',
@@ -50,12 +50,12 @@ export const REDESIGNS: Partial<Record<ClassId, ClassRedesign>> = {
   arquero: {
     cls: 'arquero', start: ["r2_perforante","r2_rebote","r2_ejecucion"],
     learnable: ["r2_parabolica","r2_anclaje","r2_salto","r2_bifurcada","r2_arrastre","r2_horizonte"], maxSkills: 6, trait: 'balistica2',
-    passive: { name: 'Geometría letal', icon: '◆', text: 'El primer tiro táctico exitoso de cada ciclo causa daño adicional.' },
+    passive: { name: 'Geometría letal', icon: '◆', text: 'El primer tiro táctico exitoso de cada ciclo causa {3} de daño adicional.' },
   },
   zorro: {
     cls: 'zorro', start: ["z2_llama","z2_transmutacion","z2_paso"],
     learnable: ["z2_espejo","z2_maldicion","z2_fuego","z2_fractura","z2_danza","z2_eclipse"], maxSkills: 6, trait: 'alquimia2',
-    passive: { name: 'Resonancia espiritual', icon: '◆', text: 'La primera transmutación del turno devuelve 1 PA. Cada tercera potencia el siguiente ataque directo.' },
+    passive: { name: 'Resonancia espiritual', icon: '◆', text: 'La primera transmutación del turno devuelve 1 PA. Cada tercera potencia el siguiente ataque directo en {4} de daño.' },
   },
   barbaro: {
     cls: 'barbaro',

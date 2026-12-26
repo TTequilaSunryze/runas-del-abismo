@@ -2,7 +2,8 @@
 // Desconocido tengan variedad suficiente. Se vota y el resultado afecta a todos por igual, como el resto de eventos.
 import { MAX_CONSUMABLE } from './boons';
 import { OMENS } from './modes';
-import { giveReward, giveRuneOffer, sacrificeRune, transformRune, type HeroSave, type RuneOffer, type RunState } from '../game/run';
+import { giveReward, giveRuneOffer, hasRunes, sacrificeRune, transformRune, type HeroSave, type RuneOffer, type RunState } from '../game/run';
+import type { BranchOption } from './branching';
 import { rand, pick } from '../core/rng';
 import { boon, healPct, losePct, type EventDef } from './zona1/events';
 
@@ -15,7 +16,11 @@ const addConsumable = (h: HeroSave, id: string): boolean => {
 const relicNames = (run: RunState, ids: Array<RuneOffer | null>): string => ids.some(Boolean) ? `Cada uno elegirá una runa: ${ids.map((o, i) => (o ? `${run.heroes[i]!.name} (${o.runes.length} opciones)` : '')).filter(Boolean).join(' · ')}.` : '';
 const itemNames = (run: RunState, f: (h: HeroSave) => { name: string }): string => run.heroes.map((h) => `${h.name}: ${f(h).name}`).join(' · ');
 
-export const COMMON_EVENTS: EventDef[] = [
+/** Reforjar y fundir exigen que alguien lleve una runa: sin ninguna, la opción se ve bloqueada con su motivo. */
+const anyRune = (run: RunState): boolean => run.heroes.some(hasRunes);
+const NEED_RUNE = 'Nadie lleva una runa engarzada';
+
+export const COMMON_EVENTS: Array<EventDef & { options: BranchOption[] }> = [
   {
     id: 'c_despojos', title: 'El Montón de Despojos',
     text: 'Una montaña de armas rotas, abalorios y huesos que otros dejaron atrás. La pila se mueve y emite un ruido sordo, como si algo creciera dentro. Si rebuscas en la superficie, puede que encuentres algo decente. Si te zambulles, quizá algo antiguo.',
@@ -101,8 +106,8 @@ export const COMMON_EVENTS: EventDef[] = [
     id: 'c_forja_runas', title: 'La Forja de Runas Rotas',
     text: 'Un yunque cubierto de esquirlas rúnicas aún tibias. Quien trabajó aquí sabía rehacer una runa en otra más poderosa… o fundirla para siempre.',
     options: [
-      { label: 'Reforjar la runa', hint: 'Cada uno: su primera runa equipada se transforma en otra de la misma familia y una rareza más (hasta épica).', apply: (run) => { const t = run.heroes.map((h) => transformRune(run, h)).filter(Boolean); return t.length ? `El yunque canta. ${t.join(' · ')}.` : 'Nadie lleva runas que reforjar.'; } },
-      { label: 'Fundir la runa', hint: 'Cada uno: pierde su última runa equipada; a cambio, 90 de oro y recupera el 30% de la vida.', apply: (run) => { const t = run.heroes.map((h) => { const n = sacrificeRune(h); if (!n) return ''; h.gold += 90; healPct(h, 0.3); return `${h.name} funde ${n}`; }).filter(Boolean); return t.length ? `${t.join(' · ')}. El metal rúnico se vende bien.` : 'Nadie lleva runas que fundir.'; } },
+      { label: 'Reforjar la runa', hint: 'Cada uno: su primera runa engarzada se transforma en otra que encaje, nunca de menor rareza.', when: anyRune, need: NEED_RUNE, apply: (run) => { const t = run.heroes.map((h) => transformRune(run, h)).filter(Boolean); return t.length ? `El yunque canta. ${t.join(' · ')}.` : 'Nadie lleva runas que reforjar.'; } },
+      { label: 'Fundir la runa', hint: 'Cada uno: pierde su última runa equipada; a cambio, 90 de oro y recupera el 30% de la vida.', when: anyRune, need: NEED_RUNE, apply: (run) => { const t = run.heroes.map((h) => { const n = sacrificeRune(h); if (!n) return ''; h.gold += 90; healPct(h, 0.3); return `${h.name} funde ${n}`; }).filter(Boolean); return t.length ? `${t.join(' · ')}. El metal rúnico se vende bien.` : 'Nadie lleva runas que fundir.'; } },
       { label: 'Llevarse las esquirlas', hint: 'Cada uno: una runa a elegir.', apply: (run) => `Entre las esquirlas, alguna aún brilla. ${relicNames(run, run.heroes.map((h) => giveRuneOffer(run, h, 'event')))}` },
     ],
   },

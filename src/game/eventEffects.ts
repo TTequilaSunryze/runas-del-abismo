@@ -20,7 +20,7 @@ import { RUNE2_LIST, RUNES2, placeProblem, removeRuneProblem, skillRuneIds, swap
 import { MAX_SPELL_UPS } from '../core/upgrades';
 import { EVENT_COMBAT as C } from '../core/combat/eventMechanics';
 import { expeditionNodeId, type EventRarity } from './expeditionMap';
-import { grantRelic, relicBox } from './relicLoot';
+import { grantRelic, idleRelics, relicBox, relicExtra } from './relicLoot';
 import { queueOffer } from './runeLoot';
 import { rejectGold } from './runes2Loot';
 import {
@@ -254,17 +254,20 @@ function queueRune(run: RunState, h: HeroSave, rarity: Rarity2, size: number, sp
   const skills = runeSkills(h).filter((s) => !spell || s.id === spell);
   const pool = RUNE2_LIST.filter((r) => !r.hidden && r.id !== exclude && r.rarity === rarity && skills.some((sk) => !placeProblem(r, sk.def, h.cls, h.skillRunes?.[sk.id])));
   const box = runeBox(run);
+  // Lupas del aprendiz y del tasador (C47, R38): también en las runas de los acontecimientos
+  if (pool.length > size && h.relicV === 1) size += relicExtra(h, run.zone, 'rune');
   const ids = shuffle(box, pool).slice(0, size).map((r) => r.id);
   if (!ids.length) { const g = rejectGold(run.zone); h.gold += g; return `+${g} oro (sin runas compatibles)`; }
   queueOffer(h, { src: 'event', runes: ids, sys: 2, nonce: box.rng });
-  return size > 1 ? `Elige una runa ${RARITY_LABEL[rarity]}` : `Runa ${RARITY_LABEL[rarity]}: ${RUNES2[ids[0]!]!.name}`;
+  return ids.length > 1 ? `Elige una runa ${RARITY_LABEL[rarity]}` : `Runa ${RARITY_LABEL[rarity]}: ${RUNES2[ids[0]!]!.name}`;
 }
 const RARITY_LABEL: Record<Rarity2, string> = { common: 'común', rare: 'rara', legendary: 'legendaria' };
 const RELIC_LABEL: Record<RelicRarity, string> = { common: 'común', rare: 'rara', legendary: 'legendaria' };
 
 /** Reliquia personal aleatoria sin duplicados; con el catálogo agotado no se sustituye (pendiente de diseño). */
 export function grantRandomRelic(run: RunState, h: HeroSave, rarity: RelicRarity, exclude: readonly string[] = []): string {
-  const pool = RELIC_LIST.filter((r) => r.rarity === rarity && !h.relics.includes(r.id) && !exclude.includes(r.id));
+  const idle = idleRelics(run, h);
+  const pool = RELIC_LIST.filter((r) => r.rarity === rarity && !h.relics.includes(r.id) && !exclude.includes(r.id) && !idle.includes(r.id));
   if (!pool.length || h.relicV !== 1) return `Sin reliquias ${RELIC_LABEL[rarity]}s disponibles`;
   const r = pick(relicBox(run), pool), before = maxHp(h);
   grantRelic(h, r.id);
@@ -307,14 +310,16 @@ export function applyFx(run: RunState, h: HeroSave, fx: Fx, ctx: FxCtx): void {
       const pool = learnablePool(h);
       if (!pool.length && fx.orUpgrade) { applyFx(run, h, { kind: 'upgrade' }, ctx); break; }
       if (!pool.length) break;
-      if (fx.choices <= 1 && !skillsFull(h)) {
+      // Página olvidada y Páginas del sabio (C48, R40): también en los hechizos de los acontecimientos
+      const choices = Math.max(1, fx.choices) + (h.relicV === 1 && pool.length > Math.max(1, fx.choices) ? relicExtra(h, run.zone, 'spell') : 0);
+      if (choices <= 1 && !skillsFull(h)) {
         const id = pick(run, pool);
         h.boons.push(id);
         for (let i = 0; i < (fx.lv ?? 0); i++) { const c = rewardUpgradeChoices(h, id); if (c.length) applySpellUpgrade(h, id, pick(run, c)); }
         note(`Hechizo nuevo: ${SPELLS[id]?.name ?? id}`);
       } else {
-        (h.eventPicks ??= []).push({ kind: 'learn', choices: Math.max(1, fx.choices), ...(fx.lv ? { lv: fx.lv } : {}) });
-        note(fx.choices <= 1 ? 'Hechizo nuevo: elige cuál sustituir' : `Elige un hechizo nuevo entre ${fx.choices}`);
+        (h.eventPicks ??= []).push({ kind: 'learn', choices, ...(fx.lv ? { lv: fx.lv } : {}) });
+        note(choices <= 1 ? 'Hechizo nuevo: elige cuál sustituir' : `Elige un hechizo nuevo entre ${choices}`);
       }
       break;
     }

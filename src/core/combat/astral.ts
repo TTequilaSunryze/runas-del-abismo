@@ -23,7 +23,7 @@ import type { SpellDef } from '../classes/spells';
 import { captureRuneResults, heroDmg } from './circuits';
 import type { BoardMark, CombatState, GameEvent, Pos, Unit } from '../state';
 import { key } from '../state';
-import { alive, isFree, same } from './grid';
+import { alive, isFree, same, unitAt } from './grid';
 import { marksOf, removeMark } from './marks';
 import { relicSpellShield } from './relicEffects';
 
@@ -329,6 +329,8 @@ export function astralProblem(s: CombatState, u: Unit, def: SpellDef, at: Pos): 
     const reach = bounce ? 99 : ASTRAL.pushTravel + (def.orbTravel ?? 0);
     return orbToward(s, u, at, reach, diag) ? null : diag ? 'Ninguna esfera tuya en diagonal con esa casilla' : 'Ninguna esfera tuya alineada con esa casilla';
   }
+  // dos unidades nunca comparten casilla: si otra pisó la esfera, no hay sitio al que ir
+  if (sp === 'o2swap' && ownOrbAt(s, u, at)) { const other = unitAt(s, at); if (other && other !== u) return 'Hay alguien en la casilla de esa esfera'; }
   if (sp === 'o2collapse' || sp === 'o2swap' || sp === 'o2shards') return ownOrbAt(s, u, at) ? null : 'Elige una de tus esferas';
   if (sp === 'o2nova') return orbsOfOwner(s, u.id).length ? undefined : 'No tienes esferas';
   return undefined;

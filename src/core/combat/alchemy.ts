@@ -214,9 +214,9 @@ export function castAlchemy(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts:
     if (s.over || !alive(u) || !alive(other)) break;
     ctx.hit(s,u,other,(d.dmg?.[0] ?? 0)+(bonus && i===0 ? heroDmg(u.evolutions?.includes('z2_eclipse_evo') ? 6 : 4) : 0),d.id,ev,{direct:true});
     if (bonus && i === 0) effects?.push({ kind: 'resonance', at: { ...other.pos } });
-    if (d.id==='z2_fractura') ctx.status(other,'vuln',1,1,ev);
+    if (d.id==='z2_fractura') ctx.status(other,'vuln',d.classStatus?.turns ?? 1,1,ev);
     else {
-      const applied = burn(u,other,2+(d.tacticMod ?? 0),!!d.tacticRare,ctx,ev);
+      const applied = burn(u,other,(d.classStatus?.turns ?? 2)+(d.tacticMod ?? 0),!!d.tacticRare,ctx,ev);
       const stamp = turnStamp(s);
       if (applied && d.tacticLegend && st.spread!==stamp) {
         st.spread=stamp;

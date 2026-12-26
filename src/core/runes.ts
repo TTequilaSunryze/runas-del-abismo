@@ -92,6 +92,9 @@ const isDamaging = (s: SpellDef): boolean => !!s.dmg || !!s.followUp || !!s.deto
 const healsOrShields = (s: SpellDef): boolean => !!s.heal || !!s.healPct || !!s.shield || !!s.selfShield || !!s.lantern || !!s.sphereShield || !!s.soulShield;
 const heals = (s: SpellDef): boolean => !!s.heal || !!s.healPct || !!s.lantern?.heal;
 const shields = (s: SpellDef): boolean => !!s.shield || !!s.selfShield || !!s.lantern || !!s.sphereShield || !!s.soulShield;
+/** Disparos de clase que resuelven su daño en el camino común del motor: su golpe puede pasar a ser un área (Supernova). */
+const BLAST = new Set(['a2lance', 'o2pulse', 'p2shot', 'p2break']);
+export const canBlast = (s: SpellDef): boolean => singleTarget(s.special && BLAST.has(s.special) ? { ...s, special: undefined } : s);
 const singleTarget = (s: SpellDef): boolean => !!s.dmg && (s.target === 'enemy' || s.target === 'ground') && !s.area && !s.line && !s.cone && !s.special && s.range[1] > 0;
 const melee = (s: SpellDef): boolean => !!s.dmg && s.target === 'enemy' && s.range[1] <= 1 && !s.cone && !s.area && !s.special && s.range[1] > 0;
 const mulPair = (p: [number, number], f: number): [number, number] => [Math.round(p[0] * f), Math.round(p[1] * f)];
@@ -166,6 +169,7 @@ function applyOp(s: SpellDef, op: RuneOp): string | null {
       let any = false;
       for (const st of [s.status, s.extraStatus, s.buff, s.selfBuff2]) if (st && st.kind !== 'stun' && st.kind !== 'frozen') { st.turns += op.v; any = true; }
       for (const st of s.runeStatus ?? []) { st.turns += op.v; any = true; }
+      if (s.classStatus) { s.classStatus.turns += op.v; any = true; }
       return any ? `estados +${op.v} turno${op.v > 1 ? 's' : ''}` : null;
     }
     case 'trigger': {
@@ -181,7 +185,7 @@ function applyOp(s: SpellDef, op: RuneOp): string | null {
       return FX_TEXT[op.t];
     }
     case 'mutate': {
-      if (op.m === 'nova') { if (!singleTarget(s)) return null; s.area = op.v; s.square = true; s.fullArea = true; s.ap += 1; return `MUTACIÓN: área ${op.v} a daño completo (+1 PA)`; }
+      if (op.m === 'nova') { if (!canBlast(s)) return null; s.area = op.v; s.square = true; s.fullArea = true; s.ap += 1; return `MUTACIÓN: área ${op.v} a daño completo (+1 PA)`; }
       if (op.m === 'lance') { if (!melee(s)) return null; s.range = [2, op.v]; s.line = true; s.straight = true; s.los = true; delete s.dash; delete s.behind; return `MUTACIÓN: lanza en línea recta 2-${op.v} que atraviesa`; }
       if (op.m === 'twin') {
         if (!dmg) return null;

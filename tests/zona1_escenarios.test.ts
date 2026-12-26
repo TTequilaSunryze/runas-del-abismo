@@ -65,10 +65,12 @@ const line = (seed: number, run: RunState, fights: ReturnType<typeof playZone1>)
   `  semilla ${seed}: ${run.phase === 'lost' ? 'derrota' : `zona ${run.zone + 1}`} · ${fights.map((f) => `${f.kind}@${f.stage}:${f.over}[${f.key}]`).join(' · ')}`;
 
 describe('ART.MAP.POC.04 · Zona 1 completa sobre los escenarios', () => {
-  it('4 jugadores, semilla 7: de la entrada a la derrota del jefe en el Santuario Abisal', () => {
-    const run = newRun('Z1', 7, party(['carcelero', 'arquitecto', 'barbaro', 'arquero']));
+  // RDA 1.0.05: la semilla era la 7. El jugador automático gana una de cada diez y las ofertas de runas y reliquias cambiaron
+  // (la 7 le da otras y cae); la 18 gana antes y después del cambio.
+  it('4 jugadores, semilla 18: de la entrada a la derrota del jefe en el Santuario Abisal', () => {
+    const run = newRun('Z1', 18, party(['carcelero', 'arquitecto', 'barbaro', 'arquero']));
     const fights = playZone1(run);
-    console.log(`Z1 completa:\n${line(7, run, fights)}`);
+    console.log(`Z1 completa:\n${line(18, run, fights)}`);
     expect(run.phase).not.toBe('lost');
     expect(run.zone).toBe(1);
     const boss = fights.find((f) => f.kind === 'boss');

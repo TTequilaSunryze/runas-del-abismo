@@ -27,7 +27,7 @@ import type { BoardMark, CombatState, GameEvent, Pos, RuneCastVisual, StatusKind
 import { key } from '../state';
 import { NEGATIVE_STATUSES } from '../statuses';
 import { relicSpellShield } from './relicEffects';
-import { alive, same } from './grid';
+import { alive, isAlone, same } from './grid';
 import { marksOf, removeMark } from './marks';
 
 /** Parámetros del Arquitecto 2.0 (provisionales: aquí se equilibra todo). */
@@ -582,7 +582,7 @@ export function circuitTurnStart(s: CombatState, u: Unit, ctx: CircuitCtx, ev: G
     ev.push({ t: 'resist', unit: u.id, what: 'Geometría Bélica' });
     finishContact(contact, ev, s);
   }
-  if (hasEvo(u, EVO_VIVIENTE)) for (const a of unitsOn(s, net, (x) => alliesOf(u)(x) && x.id !== u.id)) {
+  if (hasEvo(u, EVO_VIVIENTE)) for (const a of unitsOn(s, net, (x) => alliesOf(u)(x) && (x.id !== u.id || isAlone(s, u)))) {
     const contact = runeContact(ev, 'living', a.pos);
     giveShield(a, CIRCUIT.livingShield, ev);
     finishContact(contact, ev, s);
@@ -606,7 +606,7 @@ export function circuitStep(s: CombatState, mover: Unit, p: Pos, ctx: CircuitCtx
     finishContact(contact, ev, s);
   }
   for (const a of s.units) {
-    if (!alive(a) || a.team !== mover.team || a.id === mover.id || !isCircuitUnit(a)) continue;
+    if (!alive(a) || a.team !== mover.team || (a.id === mover.id && !isAlone(s, a)) || !isCircuitUnit(a)) continue;
     const prot = ctx.defOf(a, 'a2_bastion')?.protector ?? 0;
     if (!prot) continue;
     for (const l of circuitLinks(s, a)) {

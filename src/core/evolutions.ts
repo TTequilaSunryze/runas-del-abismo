@@ -33,13 +33,13 @@ const E = (d: EvolutionDef): EvolutionDef => ({ ...d, text: heroText(d.text) });
  */
 export const EVOLUTIONS: Record<string, EvolutionDef> = Object.fromEntries([
   E({ id: 'a2_nucleo', name: 'Núcleo inestable', cls: 'arquitecto', text: 'Cuando uno de tus nodos caduca o es sustituido, los nodos conectados a él estallan en cadena ({6} de daño a los enemigos pegados a cada uno) y desaparecen. Cada nodo estalla una sola vez.' }),
-  E({ id: 'a2_viviente', name: 'Fortaleza viviente', cls: 'arquitecto', text: 'Al empezar tu turno, los aliados que estén sobre tu red reciben 4 de escudo.' }),
+  E({ id: 'a2_viviente', name: 'Fortaleza viviente', cls: 'arquitecto', text: 'Al empezar tu turno, los aliados que estén sobre tu red reciben 4 de escudo. Si combates en solitario, lo recibes tú.' }),
   E({ id: 'a2_imposible', name: 'Geometría imposible', cls: 'arquitecto', text: 'Puedes mantener 5 nodos y todos ellos se conectan también en diagonal.' }),
   // Tejedora de Esferas 2.0 (efectos en core/combat/astral.ts; valores provisionales)
   E({ id: 't2_colisionadora', name: 'Colisionadora', cls: 'esferas', text: 'Tus explosiones de esfera hacen {4} más y apartan una casilla a los enemigos alcanzados (élites y jefes no se mueven).' }),
   E({ id: 't2_gravitacional', name: 'Gravitacional', cls: 'esferas', text: 'Tus atracciones mueven dos casillas y el daño del Colapso alcanza una casilla más.' }),
-  E({ id: 'k2_segunda', name: 'Pacto de segunda vida', cls: 'carcelero', text: 'Consume un alma vital para salvar una vez a un aliado protegido y dejarlo con hasta 10 PV.' }),
-  E({ id: 'k2_puertas', name: 'Guardián de las puertas', cls: 'carcelero', text: 'Al romperse un escudo que otorgaste, otro aliado cercano recibe 4 de escudo. Hasta dos veces por ronda.' }),
+  E({ id: 'k2_segunda', name: 'Pacto de segunda vida', cls: 'carcelero', text: 'Consume un alma vital para salvar una vez a un aliado protegido y dejarlo con hasta 10 PV. Si combates en solitario, te salva a ti.' }),
+  E({ id: 'k2_puertas', name: 'Guardián de las puertas', cls: 'carcelero', text: 'Al romperse un escudo que otorgaste, otro aliado cercano recibe 4 de escudo. Hasta dos veces por ronda. Si combates en solitario, lo recibes tú.' }),
   E({ id: 'k2_rey', name: 'Rey del purgatorio', cls: 'carcelero', text: 'Cada tres almas gastadas, una onda inflige {8} de daño a enemigos en radio dos.' }),
   E({ id: 'r2_horizonte_evo', name: 'Más allá del horizonte', cls: 'arquero', text: 'Tus flechas perforantes conservan su daño y acumulan hasta {3} para el siguiente disparo.' }),
   E({ id: 'r2_geometria', name: 'Geometría trascendente', cls: 'arquero', text: 'Una vez por turno puedes elegir una casilla libre como punto de rebote.' }),
