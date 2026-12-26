@@ -1,0 +1,11 @@
+ ❯ tests/rda104.test.ts (5 tests | 5 failed) 1314ms
+   × 403 · unión completa con fecha remota 3 1144ms
+     → expected [ 'victoria' ] to deeply equal ArrayContaining ["rico", "victoria"]
+   × 403 · unión completa con fecha remota 5 44ms
+     → expected [ 'victoria' ] to deeply equal ArrayContaining ["rico", "victoria"]
+   × 403 · unión completa con fecha remota 8 42ms
+     → expected [ 'rico' ] to deeply equal ArrayContaining ["rico", "victoria"]
+   × 411 · entrar con otra cuenta no hereda la anterior 42ms
+     → expected [ 'victoria', 'rico' ] to deeply equal [ 'rico' ]
+   × 412 · un perfil cortado queda recuperable antes de cualquier escritura 42ms
+     → expected [ Array(1) ] to include '{"ecos":352,'

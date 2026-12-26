@@ -1,5 +1,9 @@
 # 06 · Metaprogresión, Refugio y guardados
 
+**Actualización [RDA 1.0.04](FASE_04_PROGRESO_SEGURO.md) · `8f2e72d`.** Resueltas RDA-SAVE-403, 411, 412 y 420. Las pruebas cubren cambios de cuenta, fusión en ambos sentidos, reintentos, copias de recuperación y dos pestañas reales de Chromium. Las respuestas de la nube se simularon. La retención del final cooperativo sustituido sigue abierta en RDA-SAVE-413.
+
+## Diagnóstico original
+
 RDA 1.0.01 · SHA auditado `03366be`. Métodos: **L** lectura de código, **S** script contra el código real, **T** prueba automatizada existente. No se ha probado en navegador ni contra Supabase.
 
 ## Cuadro resumen

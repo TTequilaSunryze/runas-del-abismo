@@ -76,3 +76,13 @@ Lo anterior describe la auditoría y no se ha modificado. Esta fase añade:
 | Redes y dispositivos | Sin verificar | Criterio 28 y RDA-COOP-613 |
 
 [Informe completo de cooperativo](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md).
+
+## RDA 1.0.04 · Guardados
+
+| Entorno | Cobertura y evidencia | Límite |
+| --- | --- | --- |
+| [26 pruebas de regresión](../../tests/rda104.test.ts) | Progreso antiguo, dos dispositivos, colisiones de escritura, reintentos, perfiles, finales y cuota | Datos sintéticos y transporte simulado |
+| [Chromium local](../evidencia/RDA_1_0_04/) | Pestañas con almacenamiento compartido y perfiles aislados, sin red externa, 1280 × 720 y 1920 × 1080 | Mismo equipo y motor de navegador |
+| Servicio desplegado | Sin escrituras de prueba sobre cuentas reales | Falta comprobar la nube real en redes y equipos distintos |
+
+[Informe de progreso seguro](FASE_04_PROGRESO_SEGURO.md).

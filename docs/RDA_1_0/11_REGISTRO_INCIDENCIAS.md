@@ -4,14 +4,16 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 
 **RDA 1.0.03 · 100 incidencias, 14 resueltas y 86 abiertas.** Cinco cierres y un avance parcial en RDA-SAVE-413. Los textos de diagnóstico de las fichas describen la versión auditada. [Pruebas y límites de la fase](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md).
 
+**RDA 1.0.04 · 100 incidencias, 18 resueltas y 82 abiertas.** La fase cierra cuatro incidencias de guardado. [Pruebas y límites](FASE_04_PROGRESO_SEGURO.md).
+
 ## Recuento
 
 | Prioridad | Significado | Total | Resueltas | Abiertas |
 | --- | --- | --- | --- | --- |
 | P0 | Bloqueante: cuelgue, pérdida de la expedición o meta inalcanzable | 5 | 4 | 1 |
-| P1 | Imprescindible para la 1.0 | 16 | 3 | 13 |
-| P2 | Importante | 46 | 5 | 41 |
-| P3 | Menor | 29 | 2 | 27 |
+| P1 | Imprescindible para la 1.0 | 16 | 4 | 12 |
+| P2 | Importante | 46 | 7 | 39 |
+| P3 | Menor | 29 | 3 | 26 |
 | P4 | Futuro | 4 | 0 | 4 |
 
 | Tipo | Total |
@@ -40,7 +42,7 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-TEC-505](#rda-tec-505) | 46 pruebas rojas permanentes y publicación sin ejecutar pruebas | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-UX-601](#rda-ux-601) | El reloj de 60 s corre también en solitario y no hay pausa | P1 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-401](#rda-coop-401) | Un jugador conectado pero ausente bloquea al grupo sin que el anfitrión pueda saltarlo ni expulsarlo | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
-| [RDA-SAVE-403](#rda-save-403) | Jugar en dos dispositivos con la misma cuenta borra logros, maestría, ascensión y estadísticas | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.04 | — |
+| [RDA-SAVE-403](#rda-save-403) | Jugar en dos dispositivos con la misma cuenta borra logros, maestría, ascensión y estadísticas | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.04 | RDA 1.0.04 · `8f2e72d` |
 | [RDA-BUG-201](#rda-bug-201) | Siete runas genéricas no hacen nada en cinco de los ocho héroes | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.05 | — |
 | [RDA-BUG-202](#rda-bug-202) | Las mejoras Certero y elementales no hacen nada en cinco héroes | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.05 | — |
 | [RDA-BAL-102](#rda-bal-102) | El afijo Explosivo mata de un golpe a quien remata cuerpo a cuerpo desde la Zona 2 | P1 | 🔴 ROTO | Problema de equilibrio | S | RDA 1.0.06 | — |
@@ -58,8 +60,8 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-COOP-408](#rda-coop-408) | El invitado que recarga no puede volver con «Continuar» | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-COOP-409](#rda-coop-409) | Sin relevo cuando el anfitrión desaparece | P2 | 🟢 RESUELTO | Problema de diseño | L | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-SAVE-413](#rda-save-413) | Una partida en línea terminada sigue ofreciendo «Continuar» y puede volver a cobrarse | P2 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.03 | — |
-| [RDA-SAVE-411](#rda-save-411) | Entrar con otra cuenta en el mismo navegador hereda el progreso de la anterior | P2 | 🔴 ROTO | Error confirmado | S | RDA 1.0.04 | — |
-| [RDA-SAVE-412](#rda-save-412) | Los fallos de guardado son silenciosos y un progreso corrupto se reemplaza sin copia | P2 | 🟡 PARCIAL | Error confirmado | M | RDA 1.0.04 | — |
+| [RDA-SAVE-411](#rda-save-411) | Entrar con otra cuenta en el mismo navegador hereda el progreso de la anterior | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.04 | RDA 1.0.04 · `8f2e72d` |
+| [RDA-SAVE-412](#rda-save-412) | Los fallos de guardado son silenciosos y un progreso corrupto se reemplaza sin copia | P2 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.04 | RDA 1.0.04 · `8f2e72d` |
 | [RDA-BAL-205](#rda-bal-205) | Sacrificio duplica el daño por sí sola y, con Eficiente, lo multiplica por 3,4-3,6 | P2 | 🟡 PARCIAL | Problema de equilibrio | S | RDA 1.0.05 | — |
 | [RDA-BAL-206](#rda-bal-206) | Evoluciones, runas y un hechizo que no sirven en solitario | P2 | 🟡 PARCIAL | Problema de diseño | S | RDA 1.0.05 | — |
 | [RDA-BUG-203](#rda-bug-203) | La runa Sacrificio es gratis en cinco héroes | P2 | 🔴 ROTO | Error confirmado | S | RDA 1.0.05 | — |
@@ -127,7 +129,7 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-TEC-519](#rda-tec-519) | Peso del repositorio y ramas sin limpiar | P3 | 🟡 PARCIAL | Riesgo técnico | M | RDA 1.0.17 | — |
 | [RDA-TEC-520](#rda-tec-520) | Deuda estructural: dependencias circulares, archivos muy grandes y código sin uso | P3 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.17 | — |
 | [RDA-TEC-522](#rda-tec-522) | La portada depende de Google Fonts | P3 | 🟡 PARCIAL | Riesgo técnico | XS | RDA 1.0.17 | — |
-| [RDA-SAVE-420](#rda-save-420) | Dos pestañas en solitario se pisan la partida guardada | P3 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.04 | — |
+| [RDA-SAVE-420](#rda-save-420) | Dos pestañas en solitario se pisan la partida guardada | P3 | 🟢 RESUELTO | Riesgo técnico | S | RDA 1.0.04 | RDA 1.0.04 · `8f2e72d` |
 | [RDA-AUD-525](#rda-aud-525) | La música sigue sonando con la pestaña oculta y el volumen anula la atenuación del vídeo | P4 | 🟡 PARCIAL | Riesgo técnico | XS | RDA 1.0.15 | — |
 | [RDA-ART-524](#rda-art-524) | Recursos publicados sin referencias (alrededor de 1,1 MB) | P4 | 🟡 PARCIAL | Mejora opcional | S | RDA 1.0.17 | — |
 | [RDA-TEC-212](#rda-tec-212) | Contenido 1.0 inaccesible dentro del código activo | P4 | 🔵 POSTERIOR A 1.0 | Riesgo técnico | L | RDA 1.0.17 | — |
@@ -290,6 +292,10 @@ Diagnóstico original
 - **Criterio de aceptación:** Prueba en memoria: el anfitrión avanza con un inactivo conectado y no se pierde ni duplica nada.
 
 ### RDA-SAVE-403
+
+**RDA 1.0.04 · `8f2e72d`** Se fusionan las dos copias al entrar y antes de cada envío. Los finales nuevos aportan Ecos, experiencia y estadísticas una sola vez. Un conflicto de versión obliga a releer.
+
+Diagnóstico original
 
 **Jugar en dos dispositivos con la misma cuenta borra logros, maestría, ascensión y estadísticas** · P1 · 🔴 ROTO · Error confirmado · categoría SAVE · sistema: Metaprogresión · fusión con la nube
 
@@ -614,6 +620,10 @@ Diagnóstico original
 
 ### RDA-SAVE-411
 
+**RDA 1.0.04 · `8f2e72d`** El navegador reserva la copia de cada cuenta y separa sus partidas. El invitado puede aportar progreso al entrar. Una pestaña con otra identidad no puede sustituir la cuenta activa.
+
+Diagnóstico original
+
 **Entrar con otra cuenta en el mismo navegador hereda el progreso de la anterior** · P2 · 🔴 ROTO · Error confirmado · categoría SAVE · sistema: Cuenta · cierre de sesión
 
 - **Descripción:** Cerrar sesión no separa el progreso local; la cuenta siguiente lo fusiona como si fuera progreso de invitado.
@@ -630,6 +640,10 @@ Diagnóstico original
 - **Criterio de aceptación:** B conserva su progreso y A no pierde el suyo.
 
 ### RDA-SAVE-412
+
+**RDA 1.0.04 · `8f2e72d`** Los fallos de cuota, red y guardado de sala se muestran en pantalla. El texto ilegible se respalda antes de escribir. Si no cabe la copia, se conserva el original.
+
+Diagnóstico original
 
 **Los fallos de guardado son silenciosos y un progreso corrupto se reemplaza sin copia** · P2 · 🟡 PARCIAL · Error confirmado · categoría SAVE · sistema: Guardado · errores
 
@@ -1863,6 +1877,10 @@ Diagnóstico original
 - **Criterio de aceptación:** Ningún otro modo toca la expedición guardada.
 
 ### RDA-SAVE-420
+
+**RDA 1.0.04 · `8f2e72d`** El acceso al guardado individual se reserva antes de comenzar, continuar, sustituir o abandonar. La segunda pestaña muestra un aviso y no escribe.
+
+Diagnóstico original
 
 **Dos pestañas en solitario se pisan la partida guardada** · P3 · 🟡 PARCIAL · Riesgo técnico · categoría SAVE · sistema: Guardado
 

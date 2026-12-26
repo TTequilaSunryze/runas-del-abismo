@@ -1,0 +1,11 @@
+RDA 1.0.04 · 8f2e72d · npm test
+ ✓ tests/rda104.test.ts (26 tests) 4154ms
+ ✓ tests/sim.test.ts (3 tests | 2 skipped) 4085ms
+ Test Files  84 passed (84)
+      Tests  1551 passed | 2 skipped (1553)
+
+npm run build
+> tsc --noEmit && vite build
+✓ 269 modules transformed.
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 4.06s

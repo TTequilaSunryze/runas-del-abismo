@@ -1,0 +1,7 @@
+pestana OK
+Relevo de pestaña y storage bidireccional OK
+respaldo OK
+sin-red OK
+Dos perfiles, fusión tras reconexión y cambio de cuenta OK
+cuota OK
+Sin excepciones de página
