@@ -1,3 +1,4 @@
+import { saved, warnSave } from './saveStatus';
 import type { RunState } from './run';
 import { saveRun } from '../net/transport';
 import { confirmFinal, isClosed, keepFinal, pendingFinal, readHost } from './snapshot';
@@ -28,8 +29,13 @@ async function flushCloud(code: string, queue: { busy: boolean; next?: Write }):
       const { state, secret, failed } = queue.next;
       queue.next = undefined;
       const ok = await saveRun(code, secret, state).catch(() => false);
-      if (!ok) failed();
-      else if (terminal(state)) confirmFinal(state, secret);
+      if (!ok) {
+        warnSave('room','No se pudo guardar la sala en la nube. Comprueba la conexión. Volveremos a intentarlo.');
+        failed();
+      } else {
+        saved('room');
+        if (terminal(state)) confirmFinal(state, secret);
+      }
     }
   } finally { queues.delete(code); }
 }

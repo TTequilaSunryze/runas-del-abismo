@@ -1,8 +1,6 @@
 // Cuenta opcional (email y contraseña): guarda el progreso en la nube para no perderlo al cambiar de dispositivo.
-import { mergeArchive } from '../game/archiveData';
-import { mergeContracts } from '../game/contractsData';
-import { mergeCosmetics } from '../game/cosmetics';
-import { mergedEcos, mergeMeta, meta, myTeam, replaceMeta, saveMeta, setCreatorAccount, setSaveHook, type Meta } from '../game/meta';
+import { bindProfile, cloudMeta, detachProfile, meta, myTeam, setCreatorAccount, setSaveHook, type Meta } from '../game/meta';
+import { saved, warnSave } from '../game/saveStatus';
 import { goOffline, goOnline } from './social';
 import { supabase } from './transport';
 
@@ -28,44 +26,139 @@ const errText = (m: string): string =>
   : /fetch|network/i.test(m) ? 'Sin conexión con el servidor.'
   : m;
 
-async function push(): Promise<void> {
+const fields = 'name, meta, updated_at';
+const pending = 'No se pudo sincronizar la cuenta. El progreso local sigue disponible. Reintentaremos al recuperar la conexión.';
+let generation = 0;
+let sending: Promise<void> | null = null;
+let dirty = false;
+let retryRestore = false;
+let retryDelay = 3000;
+
+function schedule(ms = 1500): void {
   if (!account) return;
-  const m = meta();
-  await supabase().from('profiles').update({ meta: m, team: myTeam(), updated_at: new Date().toISOString() }).eq('user_id', account.id);
+  dirty = true;
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => { timer = null; void push(); }, ms);
+}
+function stopSync(): void {
+  generation++;
+  retryRestore = false;
+  setSaveHook(null);
+  if (timer) clearTimeout(timer);
+  timer = null;
+  dirty = false;
+  sending = null;
+}
+function prepare(id: string, value: unknown, activate = true): Meta | null {
+  try {
+    return bindProfile(id, cloudMeta(value,id), value, activate);
+  } catch {
+    warnSave('cloud','El perfil remoto es ilegible o pertenece a otra cuenta. Se ha detenido la sincronización.');
+    return null;
+  }
 }
 
-/** Tras entrar: carga (o crea) el perfil y deja el progreso local igual al de la cuenta. */
-async function attach(user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> }): Promise<string | null> {
-  const db = supabase();
-  let { data: row, error } = await db.from('profiles').select('name, meta').eq('user_id', user.id).maybeSingle();
-  if (error) return errText(error.message);
-  const local = meta();
-  if (!row) {
-    const name = String(user.user_metadata?.name ?? '').trim();
-    if (!NAME_RE.test(name)) return 'Nombre de cuenta no válido (3 a 14 letras o números, sin espacios).';
-    local.acct = user.id;
-    const ins = await db.from('profiles').insert({ user_id: user.id, name, meta: local, team: myTeam() }).select('name, meta').single();
-    if (ins.error) return errText(ins.error.message);
-    row = ins.data;
+/** Comparación optimista mediante la columna existente. Cero filas afectadas indica conflicto. */
+async function upload(id: string, epoch: number): Promise<boolean> {
+  const valid = () => generation===epoch && account?.id===id && meta().acct===id;
+  for (let attempt=0; attempt<3 && valid(); attempt++) {
+    const { data: row,error } = await supabase().from('profiles').select(fields).eq('user_id',id).maybeSingle();
+    if (!valid()) return true;
+    if (error || !row || !Number.isFinite(Date.parse(row.updated_at))) return false;
+    const merged = prepare(id,row.meta);
+    if (!merged) return false;
+    // Un cambio local mientras viaja la petición tendrá su propio envío.
+    const updated_at = new Date(Math.max(Date.now(),Date.parse(row.updated_at)+1)).toISOString();
+    const update = { meta: structuredClone(merged),team: myTeam(merged),updated_at };
+    const result = await supabase().from('profiles').update(update).eq('user_id',id)
+      .eq('updated_at',row.updated_at).select('updated_at').maybeSingle();
+    if (result.error) return false;
+    if (result.data) return true;
   }
-  const cloud = (row!.meta ?? {}) as Partial<Meta>;
-  // primer uso de esta cuenta en este navegador: se une todo; después manda lo más reciente
-  if (local.acct !== user.id) replaceMeta({ ...mergeMeta(local, cloud), acct: user.id });
-  else if ((cloud.t ?? 0) > local.t && cloud.v === 1) replaceMeta({ ...(cloud as Meta), acct: user.id, ecos: mergedEcos(cloud as Meta, local), archive: mergeArchive(local.archive, cloud.archive), contracts: mergeContracts(local.contracts, cloud.contracts), cosmetics: mergeCosmetics(local.cosmetics, cloud.cosmetics) });
-  account = { id: user.id, email: user.email ?? '', name: row!.name as string };
+  return false;
+}
+
+async function push(): Promise<void> {
+  if (sending) return sending;
+  if (!account || !dirty) return;
+  const {id} = account, epoch = generation;
+  sending = (async () => {
+    while (dirty && epoch===generation) {
+      dirty = false;
+      const ok = await upload(id,epoch).catch(()=>false);
+      if (epoch!==generation) return;
+      if (!ok) {
+        warnSave('cloud',pending);
+        schedule(retryDelay);
+        retryDelay = Math.min(60000,retryDelay*2);
+        return;
+      }
+      saved('cloud');
+      retryDelay = 3000;
+    }
+  })();
+  try { await sending; }
+  finally { if (epoch===generation) sending = null; }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online',()=>{
+    if (account) schedule(0);
+    else if (retryRestore) void restoreAccount();
+  });
+  window.addEventListener('focus',()=>{ if (account) schedule(); });
+}
+
+/** La invitación a fusionar sólo alcanza al invitado sin titular y a la misma cuenta. */
+async function attach(user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> }): Promise<string | null> {
+  stopSync();
+  const epoch = generation, db = supabase();
+  const { data: row,error } = await db.from('profiles').select(fields).eq('user_id',user.id).maybeSingle();
+  if (epoch!==generation) return 'La sesión ha cambiado.';
+  if (error) { warnSave('cloud',pending); return errText(error.message); }
+  const name = row?.name ?? String(user.user_metadata?.name ?? '').trim();
+  if (!row && !NAME_RE.test(name)) return 'Nombre de cuenta no válido (3 a 14 letras o números, sin espacios).';
+  const next = prepare(user.id,row?.meta,!!row);
+  if (!next) return 'No se pudo unir el progreso de forma segura. Revisa el almacenamiento y vuelve a entrar.';
+  if (!row) {
+    const ins = await db.from('profiles').insert({ user_id:user.id,name,meta:structuredClone(next),team:myTeam(next) }).select(fields).single();
+    if (epoch!==generation) return 'La sesión ha cambiado.';
+    if (ins.error || !ins.data) {
+      warnSave('cloud','No se pudo crear el perfil en la nube. El progreso se conserva localmente.');
+      return errText(ins.error?.message ?? 'No se pudo guardar el perfil.');
+    }
+    // El invitado sigue activo si la creación falla. Recoger también lo jugado durante la petición.
+    if (!prepare(user.id,ins.data.meta)) return 'Perfil creado. Vuelve a entrar para completar la sincronización.';
+  }
+  account = { id: user.id, email: user.email ?? '', name };
   setCreatorAccount(account.email);
   goOnline(account.name);
-  setSaveHook(() => { if (timer) clearTimeout(timer); timer = setTimeout(() => void push(), 1500); });
-  saveMeta();
+  setSaveHook(schedule);
+  schedule();
   return null;
 }
 
-/** Recupera la sesión guardada en este navegador, si la hay. */
+/** Al arrancar no se renueva un perfil ajeno como si fuera de invitado. */
 export async function restoreAccount(): Promise<void> {
+  const epoch = generation;
   try {
-    const { data } = await supabase().auth.getSession();
-    if (data.session?.user) await attach(data.session.user);
-  } catch { /* sin conexión: se sigue como invitado */ }
+    const { data, error } = await supabase().auth.getSession();
+    if (epoch!==generation) return;
+    if (error) throw error;
+    retryRestore = false;
+    if (data.session?.user) {
+      const problem = await attach(data.session.user);
+      if (generation === epoch + 1 && problem) retryRestore = true;
+    } else {
+      if (meta().acct) detachProfile();
+      saved('cloud');
+    }
+  } catch {
+    if (!account && (generation === epoch || generation === epoch + 1)) {
+      retryRestore = true;
+      warnSave('cloud',pending);
+    }
+  }
 }
 
 export async function signUp(email: string, password: string, name: string): Promise<string | null> {
@@ -91,14 +184,19 @@ export async function signIn(email: string, password: string): Promise<string | 
   }
 }
 
-export async function signOut(): Promise<void> {
+export async function signOut(): Promise<string | null> {
   if (timer) clearTimeout(timer);
-  await push().catch(() => {});
-  setSaveHook(null);
+  await push();
+  if (!detachProfile()) return 'No se pudo conservar una copia local. Libera espacio antes de salir.';
+  stopSync();
   account = null;
   setCreatorAccount(null);
   goOffline();
-  try { await supabase().auth.signOut(); } catch { /* da igual */ }
+  try {
+    const result = await supabase().auth.signOut();
+    if (result.error) return 'No se pudo confirmar la salida en el servidor.';
+  } catch { return 'No se pudo confirmar la salida en el servidor.'; }
+  return null;
 }
 
 /** Equipo de duelo de otro jugador, por su nombre de cuenta. */

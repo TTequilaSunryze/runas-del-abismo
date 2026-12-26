@@ -15,7 +15,7 @@ import { type Peer, type Transport } from '../net/transport';
 import { actionScope, decision, DECISION_MS, holdOffers, identify, restoreOffers, terminal } from './cooperation';
 import { persistRoom } from './roomSave';
 import { clearSnapshot, forgetRoom, isClosed, pendingFinal, readHost, saveSnapshot } from './snapshot';
-import { canTest, isCreatorAccount } from './meta';
+import { canTest, isCreatorAccount, profileSlot } from './meta';
 import { appliedBalanceInfo } from '../net/balance';
 import { applyRunExperiment, restoreOfficialScaling } from './telemetry';
 import { TelemetryHub, newRunExperiment } from './telemetryStore';
@@ -538,7 +538,7 @@ export class Session {
     // se guarda ya: hasta aquí sigue intacta la expedición anterior, si la había
     if (!this.local) identify(this.run, this.myId, crypto.randomUUID());
     if (!this.local) {
-      try { localStorage.setItem('rda_host', JSON.stringify({ code: this.code, secret: this.secret })); }
+      try { localStorage.setItem(profileSlot('rda_host'), JSON.stringify({ code: this.code, secret: this.secret })); }
       catch { this.onError('El navegador no permite guardar la sala.'); }
     }
     this.beginPresence(this.run);

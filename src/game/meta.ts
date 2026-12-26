@@ -1,5 +1,6 @@
 // Progresión entre partidas: ecos (para la tienda de cosméticos), maestría, logros, ascensión y Archivo.
 // Se guarda en el navegador de cada jugador.
+import { saved, warnSave } from './saveStatus';
 import { CLASSES } from '../core/classes/classes';
 import { MAX_ASC, modEcos } from '../content/modes';
 import type { ClassId } from '../core/state';
@@ -42,6 +43,15 @@ export interface Meta {
   /** última modificación (ms) y cuenta a la que está ligado */
   t: number;
   acct: string | null;
+  /** Distingue a dos invitados separados por un cambio de cuenta. */
+  guestId?: string;
+  /** Ingresos con origen conocido. El saldo anterior se conserva como base histórica. */
+  credits?: Record<string,number>;
+  /** Aportes de finales nuevos. Los totales anteriores sólo admiten máximos. */
+  results?: Record<string, { cls:string; xp:number; wins:number; kills:number; bosses:number }>;
+  teamAt?: number;
+  /** Revisión de pertenencia por amigo o campeón. Impar indica baja, par indica alta. */
+  membership?: Record<string,number>;
   /** nombres de cuenta de mis amigos */
   friends: string[];
   /** Archivo del Abismo (bestiario, grimorio, reliquias). Opcional: las Meta anteriores no lo tienen. */
@@ -136,67 +146,278 @@ export function refundPerks(m: Meta): number {
 const fresh = (): Meta => ({ v: 1, ecos: 0, unlocked: [], maxAsc: 0, achievements: [], stats: { runs: 0, wins: 0, kills: 0, bosses: 0, bestZone: 0 }, seenTutorial: false, combats: 0, claimed: [], mastery: {}, hall: [], team: [], t: 0, acct: null, friends: [], archive: normalizeArchive(undefined), contracts: normalizeContracts(undefined), cosmetics: normalizeCosmetics(undefined) });
 
 let cache: Meta | null = null;
+let observed: string | null | undefined;
+let onSave: (() => void) | null = null;
+let onExternal: () => void = () => {};
+const detached = (id: string) => KEY + ':account:' + id;
+const record = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const numeric = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+/** Admite campos ausentes en partidas anteriores, pero nunca sustituye una versión desconocida. */
+function decode(value: unknown): Meta {
+  if (!record(value) || value.v !== 1 || !numeric(value.ecos) ||
+      (value.acct != null && typeof value.acct !== 'string')) throw new Error('Perfil ilegible');
+  if (value.results !== undefined && (!record(value.results) || Object.values(value.results).some(r=>
+    !record(r) || typeof r.cls!=='string' || ![r.xp,r.wins,r.kills,r.bosses].every(numeric)))) throw new Error('Final ilegible');
+  for (const k of ['maxAsc','combats','t','teamAt']) if (k in value && !numeric(value[k])) throw new Error('Contador ilegible');
+  for (const k of ['stats','mastery','credits','membership']) {
+    const field = value[k];
+    if (field !== undefined && (!record(field) || !Object.values(field).every(numeric))) throw new Error('Progreso ilegible');
+  }
+  for (const k of ['achievements','research','unlocked','claimed','friends','team','roomsGone']) {
+    const field = value[k];
+    if (field !== undefined && (!Array.isArray(field) || field.some(x => typeof x !== 'string'))) throw new Error('Lista ilegible');
+  }
+  for (const k of ['cosmetics','archive','contracts','npcSeen','kits','perks','perksRefunded']) {
+    if (value[k] !== undefined && !record(value[k])) throw new Error('Colección ilegible');
+  }
+  for (const k of ['hall','rooms','testers']) {
+    const field = value[k];
+    if (field !== undefined && (!Array.isArray(field) || field.some(x => !record(x)))) throw new Error('Colección ilegible');
+  }
+  const m = value as unknown as Meta, base = fresh();
+  const result = { ...base, ...m, stats: { ...base.stats, ...m.stats }, archive: normalizeArchive(m.archive),
+    contracts: normalizeContracts(m.contracts), cosmetics: normalizeCosmetics(m.cosmetics) };
+  if (!m.mastery && result.stats.runs > 0) {
+    for (const c of Object.keys(CLASSES)) result.mastery[c] = result.achievements.includes(`clase_${c}`) ? MASTERY_XP[1]! : MASTERY_XP[0]!;
+  }
+  refundPerks(result);
+  return result;
+}
+
+function backup(key: string, raw: string): void {
+  if (localStorage.getItem(key) === raw) return;
+  localStorage.setItem(key,raw);
+  if (localStorage.getItem(key) !== raw) throw new Error('Copia no verificada');
+}
+function storageFailure(): void {
+  warnSave('local','No se pudo guardar el progreso. Libera espacio o habilita el almacenamiento y reintenta antes de cerrar.');
+}
+function preserveBroken(raw: string): void {
+  backup(KEY + ':recovery:' + Date.now() + '-' + crypto.randomUUID(), raw);
+  warnSave('corrupt','El perfil local era ilegible. Se ha conservado una copia de recuperación en este navegador.');
+}
+
 export function meta(): Meta {
   if (cache) return cache;
+  cache = fresh();
   try {
-    const m = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Meta | null;
-    cache = m && m.v === 1 ? { ...fresh(), ...m, stats: { ...fresh().stats, ...m.stats }, archive: normalizeArchive(m.archive), contracts: normalizeContracts(m.contracts), cosmetics: normalizeCosmetics(m.cosmetics) } : fresh();
-    if (refundPerks(cache)) saveMeta(false);
-    // quien ya jugaba antes de la maestría no empieza de cero
-    if (m && m.v === 1 && !m.mastery && cache.stats.runs > 0) {
-      for (const c of Object.keys(CLASSES)) cache.mastery[c] = cache.achievements.includes(`clase_${c}`) ? MASTERY_XP[1]! : MASTERY_XP[0]!;
+    const raw = localStorage.getItem(KEY);
+    if (raw !== null) {
+      try { cache = decode(JSON.parse(raw)); }
+      catch { preserveBroken(raw); }
     }
-  } catch {
-    cache = fresh();
-  }
+    observed = raw;
+  } catch { storageFailure(); }
   return cache;
 }
-let onSave: (() => void) | null = null;
-/** La cuenta se engancha aquí para subir el progreso a la nube tras cada cambio. */
 export function setSaveHook(fn: (() => void) | null): void { onSave = fn; }
+export function onOtherTab(fn: () => void): void { onExternal = fn; }
 
-export function saveMeta(touch = true): void {
+/** Antes de escribir se comprueba la copia compartida, incluso si el evento storage sigue en cola. */
+function readChanges(): boolean {
   const m = meta();
-  if (touch) m.t = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* sin almacenamiento */ }
-  if (touch) onSave?.();
+  const raw = localStorage.getItem(KEY);
+  if (observed === raw) return true;
+  if (raw !== null) {
+    let other: Meta;
+    try { other = decode(JSON.parse(raw)); }
+    catch { preserveBroken(raw); observed = raw; return true; }
+    if (other.acct !== m.acct || (!m.acct && other.guestId !== m.guestId)) {
+      if (m.acct) {
+        const key = detached(m.acct);
+        const archived = localStorage.getItem(key);
+        const older = archived === null ? null : decode(JSON.parse(archived));
+        if (older && older.acct !== m.acct) throw new Error('Perfil distinto');
+        backup(key, JSON.stringify(older ? mergeMeta(m,older) : m));
+      }
+      warnSave('profile','La cuenta cambió en otra pestaña. Esta pestaña no sobrescribirá ese perfil. Vuelve a abrir el juego.');
+      return false;
+    }
+    const combined = mergeMeta(other,m);
+    Object.assign(m, combined);
+  }
+  observed = raw;
+  return true;
 }
 
-/** Sustituye el progreso local (al cargar el de la cuenta). */
+function writeActive(m: Meta): void {
+  const raw = JSON.stringify(m);
+  if (raw !== observed) localStorage.setItem(KEY,raw);
+  observed = raw;
+  cache = m;
+  saved('local');
+}
+
+export function saveMeta(touch = true): boolean {
+  const m = meta();
+  if (touch) m.t = Date.now();
+  try {
+    if (!readChanges()) return false;
+    writeActive(m);
+  } catch { storageFailure(); return false; }
+  if (touch) onSave?.();
+  return true;
+}
+
+if (typeof window !== 'undefined') window.addEventListener('storage', e => {
+  if (e.key !== KEY || !cache) return;
+  try {
+    if (!readChanges()) return;
+    // Un guardado simultáneo pudo llegar después del nuestro. Reparar sólo si falta información.
+    const raw = JSON.stringify(cache);
+    if (observed !== raw) {
+      writeActive(cache);
+      onSave?.();
+    }
+    onExternal();
+  } catch { storageFailure(); }
+});
+
+/** Importación explícita de una copia local. */
 export function replaceMeta(m: Meta): void {
-  cache = { ...fresh(), ...m, stats: { ...fresh().stats, ...m.stats }, archive: normalizeArchive(m.archive), contracts: normalizeContracts(m.contracts), cosmetics: normalizeCosmetics(m.cosmetics) };
-  refundPerks(cache);
-  saveMeta(false);
+  const next = decode(m);
+  cache = next;
+  try { writeActive(next); } catch { storageFailure(); }
+}
+
+export function cloudMeta(value: unknown, id: string): Meta {
+  if (value == null || (record(value) && !Object.keys(value).length)) return { ...fresh(), acct:id };
+  const remote = decode(value);
+  if (remote.acct != null && remote.acct !== id) throw new Error('El perfil remoto pertenece a otra cuenta.');
+  return remote;
+}
+
+// Los tres guardados de navegador anteriores a 1.0.04 siguen en su ubicación.
+// El primer titular los conserva. Las demás cuentas tienen espacios independientes.
+const originalOwner = 'rda_original_profile';
+function reserveOriginal(id:string): void {
+  if (!localStorage.getItem(originalOwner)) backup(originalOwner,id);
+}
+export function profileSlot(key:string):string {
+  const first=localStorage.getItem(originalOwner);
+  if (!first) return key;
+  const id=meta().acct;
+  return first===id ? key : key+':'+(id ?? 'guest');
+}
+
+/** Sólo se publica una fusión si las copias anteriores quedaron a salvo. */
+export function bindProfile(id: string, cloud: Meta, original: unknown, activate = true): Meta | null {
+  try {
+    if (!readChanges()) return null;
+    const m = meta();
+    const previous = JSON.stringify(m);
+    backup(KEY + ':before:' + (m.acct ?? 'guest'),previous);
+    if (m.acct && m.acct !== id) backup(detached(m.acct),previous);
+    if (original != null) backup(KEY + ':remote:' + id,JSON.stringify(original));
+    let local = m;
+    if (m.acct !== id) {
+      const raw = localStorage.getItem(detached(id));
+      const personal = raw === null ? fresh() : decode(JSON.parse(raw));
+      if (personal.acct && personal.acct !== id) throw new Error('Perfil distinto');
+      local = m.acct ? personal : mergeMeta(m,personal);
+    }
+    const next = mergeMeta(local,cloud);
+    if (localStorage.getItem(KEY)!==observed) throw new Error('El perfil cambió durante la copia');
+    next.acct = id;
+    delete next.guestId;
+    if (activate) {
+      reserveOriginal(m.acct ?? id);
+      writeActive(next);
+    }
+    saved('backup');
+    return next;
+  } catch {
+    warnSave('backup','No se pudo respaldar el progreso. Se detuvo la sincronización para conservar los originales.');
+    return null;
+  }
+}
+
+/** Cerrar sesión archiva la cuenta. El siguiente invitado no recibe sus datos. */
+export function detachProfile(): boolean {
+  try {
+    if (!readChanges()) return false;
+    const m = meta();
+    if (!m.acct) return true;
+    reserveOriginal(m.acct);
+    backup(detached(m.acct),JSON.stringify(m));
+    if (localStorage.getItem(KEY)!==observed) throw new Error('El perfil cambió durante la copia');
+    writeActive({ ...fresh(), guestId: crypto.randomUUID() });
+    return true;
+  } catch { storageFailure(); return false; }
 }
 
 const uniq = <T,>(a: T[]): T[] => [...new Set(a)];
-/**
- * Ecos al unir dos dispositivos. Lo ganado nunca baja, así que el total ganado (saldo + gastado en la tienda) de cada uno es
- * fiable: se toma el mayor y se le resta lo gastado en ambos (sin duplicar compras). Así una compra hecha en un dispositivo
- * no se «devuelve» al fusionar con otro que aún no la tenía, ni se cobra dos veces.
- */
-export function mergedEcos(a: Pick<Meta, 'ecos' | 'cosmetics'>, b: Partial<Pick<Meta, 'ecos' | 'cosmetics'>>): number {
-  const gross = Math.max(a.ecos + spentTotal(a.cosmetics), (b.ecos ?? 0) + spentTotal(b.cosmetics));
-  return Math.max(0, gross - spentTotal(mergeCosmetics(a.cosmetics, b.cosmetics)));
+type Wallet = Pick<Meta,'ecos'|'cosmetics'|'credits'|'achievements'|'claimed'|'contracts'>;
+
+/** Una compra o un ingreso identificado cuentan una vez. No se suman saldos históricos sin procedencia. */
+export function mergedEcos(a: Pick<Wallet,'ecos'|'cosmetics'> & Partial<Wallet>, b: Partial<Wallet>): number {
+  const credits = { ...a.credits, ...b.credits };
+  const total = (m: Partial<Wallet>) => {
+    let gross = (m.ecos ?? 0) + spentTotal(m.cosmetics);
+    if (!m.credits) return gross;
+    for (const [key,amount] of Object.entries(credits)) {
+      if (Object.hasOwn(m.credits,key)) continue;
+      if (key.startsWith('achievement/') && m.achievements?.includes(key.slice(12))) continue;
+      if (key.startsWith('run/') && m.claimed?.includes(key.slice(4))) continue;
+      if (key.startsWith('contract/') && m.contracts?.paid.includes(key.slice(9))) continue;
+      gross += amount;
+    }
+    return gross;
+  };
+  return Math.max(0, Math.max(total(a),total(b)) - spentTotal(mergeCosmetics(a.cosmetics,b.cosmetics)));
 }
-/** Une dos progresos sin perder nada: lo mayor de cada cosa. Se usa la primera vez que un navegador entra en una cuenta. */
 function mergeSeen(a: Record<string, NpcSeen> = {}, b: Record<string, NpcSeen> = {}): Record<string, NpcSeen> {
   const out: Record<string, NpcSeen> = { ...a };
   for (const [k, v] of Object.entries(b)) { const o = out[k]; out[k] = o ? { runs: Math.max(o.runs, v.runs), wins: Math.max(o.wins, v.wins), bosses: Math.max(o.bosses, v.bosses), bestZone: Math.max(o.bestZone, v.bestZone) } : v; }
   return out;
 }
+// Una baja gana frente a una copia anterior. Un alta explícita posterior puede revertirla.
+export function setMembership(m: Meta, key: string, active: boolean): void {
+  const versions = m.membership ??= {};
+  const revision = versions[key] ?? 0;
+  if ((revision % 2 === 0) !== active) versions[key] = revision + 1;
+}
+
 export function mergeMeta(a: Meta, b: Partial<Meta>): Meta {
   const f = fresh();
   const maxRec = (x: Record<string, number | undefined> = {}, y: Record<string, number | undefined> = {}): Record<string, number> =>
     Object.fromEntries(uniq([...Object.keys(x), ...Object.keys(y)]).map((k) => [k, Math.max(Number(x[k]) || 0, Number(y[k]) || 0)]));
+  const membership = maxRec(a.membership,b.membership);
+  const active = (key: string) => (membership[key] ?? 0) % 2 === 0;
   const hall = [...(a.hall ?? [])];
   for (const c of b.hall ?? []) if (!hall.some((x) => x.id === c.id)) hall.push(c);
+  const heroes = hall.filter(h => active('hero/'+h.id)).slice(-HALL_SIZE);
+  const preferred = (a.teamAt ?? 0) !== (b.teamAt ?? 0)
+    ? ((a.teamAt ?? 0) > (b.teamAt ?? 0) ? a : b) : a.team?.length ? a : b;
+  const stats = maxRec(a.stats,b.stats) as Meta['stats'];
+  const mastery = maxRec(a.mastery,b.mastery);
+  // Se añaden al total de cada lado sólo los resultados que todavía no había contado.
+  // El máximo de los dos totales ampliados conserva la base histórica común.
+  const results = { ...a.results, ...b.results };
+  for (const side of [a,b]) {
+    const totals = { ...f.stats, ...side.stats }, xp = { ...side.mastery };
+    for (const [key,res] of Object.entries(results)) {
+      if (Object.hasOwn(side.results ?? {},key) || side.claimed?.includes(key)) continue;
+      totals.runs++;
+      totals.wins+=res.wins;
+      totals.kills+=res.kills;
+      totals.bosses+=res.bosses;
+      xp[res.cls]=(xp[res.cls]??0)+res.xp;
+    }
+    for (const k of ['runs','wins','kills','bosses'] as const) stats[k]=Math.max(stats[k],totals[k]);
+    for (const [cls,n] of Object.entries(xp)) mastery[cls]=Math.max(mastery[cls]??0,n);
+  }
   return {
-    ...f, v: 1, ecos: mergedEcos(a, b), perks: maxRec(a.perks, b.perks), perksRefunded: maxRec(a.perksRefunded, b.perksRefunded), perksRefundEcos: Math.max(a.perksRefundEcos ?? 0, b.perksRefundEcos ?? 0), refundSeen: !!(a.refundSeen || b.refundSeen), unlocked: uniq([...a.unlocked, ...(b.unlocked ?? [])]),
+    ...f, v: 1, ecos: mergedEcos(a, b), credits: maxRec(a.credits,b.credits),
+    membership, guestId: a.guestId, creator: a.creator ?? b.creator,
+     perks: maxRec(a.perks, b.perks), perksRefunded: maxRec(a.perksRefunded, b.perksRefunded), perksRefundEcos: Math.max(a.perksRefundEcos ?? 0, b.perksRefundEcos ?? 0), refundSeen: !!(a.refundSeen || b.refundSeen), unlocked: uniq([...a.unlocked, ...(b.unlocked ?? [])]),
     maxAsc: Math.max(a.maxAsc, b.maxAsc ?? 0), achievements: uniq([...a.achievements, ...(b.achievements ?? [])]),
-    stats: maxRec(a.stats, b.stats) as Meta['stats'], seenTutorial: a.seenTutorial || !!b.seenTutorial, combats: Math.max(a.combats, b.combats ?? 0),
-    claimed: claims(uniq([...a.claimed, ...(b.claimed ?? [])]),40), mastery: maxRec(a.mastery, b.mastery), hall: hall.slice(-HALL_SIZE),
-    team: (a.team?.length ? a.team : b.team) ?? [], t: Date.now(), acct: a.acct, friends: uniq([...(a.friends ?? []), ...(b.friends ?? [])]).slice(0, 30),
+    stats, results, teamAt:Math.max(a.teamAt??0,b.teamAt??0), seenTutorial: a.seenTutorial || !!b.seenTutorial, combats: Math.max(a.combats, b.combats ?? 0),
+    claimed: claims(uniq([...a.claimed, ...(b.claimed ?? [])]),40), mastery, hall: heroes,
+    team: (preferred.team ?? a.team ?? []).filter(id=>heroes.some(h=>h.id===id)).slice(0,3),
+    t: Math.max(a.t ?? 0,b.t ?? 0), acct: a.acct,
+    friends: uniq([...(a.friends ?? []), ...(b.friends ?? [])]).filter(n=>active('friend/'+n.toLowerCase())).slice(0, 30),
     archive: mergeArchive(a.archive, b.archive),
     research: uniq([...(a.research ?? []), ...(b.research ?? [])]),
     npcSeen: mergeSeen(a.npcSeen, b.npcSeen),
@@ -281,6 +502,8 @@ export function masteryXpFor(run: RunState): number {
 export const HALL_SIZE = 12;
 export function saveChampion(c: Champion): void {
   const m = meta();
+  setMembership(m,'hero/'+c.id,true);
+  m.teamAt=Date.now();
   m.hall = [...m.hall.filter((x) => x.id !== c.id), c].slice(-HALL_SIZE);
   if (m.team.length < 3 && !m.team.includes(c.id)) m.team.push(c.id);
   m.team = m.team.filter((id) => m.hall.some((x) => x.id === id));
@@ -288,17 +511,20 @@ export function saveChampion(c: Champion): void {
 }
 export function removeChampion(id: string): void {
   const m = meta();
+  m.teamAt=Date.now();
+  setMembership(m,'hero/'+id,false);
   m.hall = m.hall.filter((x) => x.id !== id);
   m.team = m.team.filter((x) => x !== id);
   saveMeta();
 }
 export function toggleTeam(id: string): void {
   const m = meta();
+  m.teamAt=Date.now();
   if (m.team.includes(id)) m.team = m.team.filter((x) => x !== id);
   else if (m.team.length < 3 && m.hall.some((x) => x.id === id)) m.team.push(id);
   saveMeta();
 }
-export const myTeam = (): Champion[] => meta().team.map((id) => meta().hall.find((c) => c.id === id)).filter((c): c is Champion => !!c);
+export const myTeam = (m: Meta = meta()): Champion[] => m.team.map((id) => m.hall.find((c) => c.id === id)).filter((c): c is Champion => !!c);
 /** El héroe más fuerte del salón: el que puede volver como némesis. */
 export const myNemesis = (): Champion | null => meta().hall.slice().sort((a, b) => b.level + b.asc * 2 + Number(b.won) * 5 - (a.level + a.asc * 2 + Number(a.won) * 5))[0] ?? null;
 
@@ -386,26 +612,30 @@ export function settle(run: RunState, myId: string): Settlement | null {
     if (!m.claimed.includes(key)) { m.claimed.push(key); saveMeta(); }
     return null;
   }
-  if (settled.has(key)) return settled.get(key)!;
-  if (m.claimed.includes(key)) return null;
+  const cacheKey = JSON.stringify([m.acct,m.guestId,key]);
+  if (settled.has(cacheKey)) return settled.get(cacheKey)!;
+  if (m.claimed.includes(key) || Object.hasOwn(m.credits ?? {}, 'run/'+key)) return null;
   const xp = masteryXpFor(run), had = m.mastery[h.cls] ?? 0;
   m.mastery[h.cls] = had + xp;
   const res: Settlement = { ecos: ecosFor(run), achievements: [], asc: null, mastery: { cls: h.cls, xp, before: masteryLevel(had), after: masteryLevel(had + xp), total: had + xp } };
+  (m.credits ??= {})['run/'+key] = res.ecos;
   m.ecos += res.ecos;
   m.stats.runs++;
   if (won(run)) m.stats.wins++;
   m.stats.kills += h.stats.kills;
-  m.stats.bosses += run.flags.filter((f) => f.startsWith('boss_')).length;
+  const bosses = run.flags.filter((f) => f.startsWith('boss_')).length;
+  m.stats.bosses += bosses;
+  (m.results ??= {})[key] = { cls:h.cls, xp, wins:won(run)?1:0, kills:h.stats.kills, bosses };
   m.stats.bestZone = Math.max(m.stats.bestZone, won(run) ? (run.abyss ? 5 : 4) : run.zone + 1);
   if (won(run) && !run.daily && run.asc >= m.maxAsc && m.maxAsc < MAX_ASC) { m.maxAsc = run.asc + 1; res.asc = m.maxAsc; }
   for (const a of ACHIEVEMENTS) {
     if (m.achievements.includes(a.id) || !a.check(run, h, m)) continue;
     m.achievements.push(a.id);
-    if (a.ecos) m.ecos += a.ecos;
+    if (a.ecos) { m.credits['achievement/'+a.id] = a.ecos; m.ecos += a.ecos; }
     res.achievements.push(a);
   }
   m.claimed = claims([...m.claimed, key],31);
   saveMeta();
-  settled.set(key, res);
+  settled.set(cacheKey, res);
   return res;
 }

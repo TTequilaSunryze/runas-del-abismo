@@ -1,7 +1,7 @@
 // Amigos e invitaciones. Los conectados con cuenta comparten un canal de presencia: así se ve quién está en línea
 // y se le puede invitar a una sala. La lista de amigos se guarda en el progreso de la cuenta (meta.friends).
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { meta, saveMeta } from '../game/meta';
+import { meta, saveMeta, setMembership } from '../game/meta';
 import { supabase } from './transport';
 
 export interface Invite { from: string; code: string; at: number }
@@ -72,6 +72,7 @@ export async function addFriend(name: string): Promise<string | null> {
     if (error) return 'No se pudo comprobar (¿has entrado con tu cuenta?).';
     if (!data) return `No existe ninguna cuenta llamada «${name}».`;
     const m = meta();
+    setMembership(m,'friend/'+String(data).toLowerCase(),true);
     m.friends = [...m.friends, String(data)].slice(0, 30);
     saveMeta();
     onChange();
@@ -83,6 +84,7 @@ export async function addFriend(name: string): Promise<string | null> {
 
 export function removeFriend(name: string): void {
   const m = meta();
+  setMembership(m,'friend/'+name.toLowerCase(),false);
   m.friends = m.friends.filter((f) => f.toLowerCase() !== name.toLowerCase());
   saveMeta();
   onChange();

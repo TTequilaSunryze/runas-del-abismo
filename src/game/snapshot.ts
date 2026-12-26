@@ -1,4 +1,7 @@
+import { profileSlot } from './meta';
 // Copia local de la partida en curso para poder volver tras cerrar el juego, una desconexión o una recarga.
+import { ownsSolo, releaseSolo } from './soloLock';
+import { saved, warnSave } from './saveStatus';
 import { loadable, type RunState } from './run';
 
 /**
@@ -36,6 +39,7 @@ export function onSnapshotFail(cb: () => void): void { onFail = cb; }
 
 /** Guarda la partida (como mucho una vez por segundo). */
 export function saveSnapshot(s: Omit<Snapshot, 'at'>, immediate = false): void {
+  if (s.local && !ownsSolo()) return;
   if (pending && (pending.local !== s.local || pending.code !== s.code)) flush();
   pending = s;
   const now = Date.now();
@@ -44,32 +48,40 @@ export function saveSnapshot(s: Omit<Snapshot, 'at'>, immediate = false): void {
 }
 
 function flush(): void {
-  if (!pending) return;
+  if (!pending || (pending.local && !ownsSolo())) return;
   last = Date.now();
   // setItem sustituye el valor entero o falla sin tocarlo: si no cabe, la copia anterior sigue ahí
-  try { localStorage.setItem(pending.local ? SOLO : ROOM, JSON.stringify({ ...pending, at: last })); failed = false; }
+  try { localStorage.setItem(profileSlot(pending.local ? SOLO : ROOM), JSON.stringify({ ...pending, at: last })); failed = false; saved('snapshot'); }
   catch { if (!failed) { failed = true; onFail(); } }
   pending = null;
 }
 
 // lo último que se jugó antes de cerrar la pestaña también se guarda
-if (typeof window !== 'undefined') addEventListener('pagehide', flush);
+export function closeSolo(): void {
+  if (pending?.local) flush();
+  releaseSolo();
+}
+if (typeof window !== 'undefined') addEventListener('pagehide', () => { flush(); releaseSolo(); });
 
-const raw = (key: string): string | null => { try { return localStorage.getItem(key); } catch { return null; } };
+const raw = (key: string): string | null => { try { return localStorage.getItem(profileSlot(key)); } catch {
+  warnSave('snapshot','No se puede leer el guardado del navegador. Revisa los permisos antes de jugar.');
+  return null;
+} };
 const parse = (text: string | null): Partial<Snapshot> | null => {
   try { const v: unknown = JSON.parse(text ?? 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; }
 };
 
 /** Borra la copia en solitario o la de la sala en línea; nunca las dos a la vez. */
 export function clearSnapshot(local: boolean): void {
+  if (local && !ownsSolo()) return;
   if (pending?.local === local) pending = null;
   try {
-    if (local) localStorage.removeItem(SOLO);
+    if (local) localStorage.removeItem(profileSlot(SOLO));
     else {
-      localStorage.removeItem(ROOM);
-      if (parse(raw(SOLO))?.local === false) localStorage.removeItem(SOLO); // sala de una versión anterior
+      localStorage.removeItem(profileSlot(ROOM));
+      if (parse(raw(SOLO))?.local === false) localStorage.removeItem(profileSlot(SOLO)); // sala de una versión anterior
     }
-  } catch { /* sin almacenamiento */ }
+  } catch { onFail(); }
 }
 
 /** La expedición en solitario, sin límite de tiempo. Leerla no cambia lo guardado, aunque no se pueda abrir. */
@@ -108,10 +120,10 @@ export function forgetRoom(code:string,id?:string,closed=false):void {
   const matches=(s:Partial<Snapshot>|null)=>s?.code===code && (s.expedition??s.run?.coop?.id)===id;
   if (pending && !pending.local && matches(pending)) pending=null;
   try {
-    if (closed && id) localStorage.setItem('rda_closed/'+id,'1');
-    if (matches(parse(raw(ROOM)))) localStorage.removeItem(ROOM);
+    if (closed && id) localStorage.setItem(profileSlot('rda_closed/'+id),'1');
+    if (matches(parse(raw(ROOM)))) localStorage.removeItem(profileSlot(ROOM));
     const old=parse(raw(SOLO));
-    if (old?.local===false && matches(old)) localStorage.removeItem(SOLO);
+    if (old?.local===false && matches(old)) localStorage.removeItem(profileSlot(SOLO));
   } catch { onFail(); }
 }
 
@@ -120,15 +132,25 @@ export function pendingFinal(code:string):RunState|undefined {
   if (r?.code===code && r.coop && (r.phase==='won'||r.phase==='lost')) return r;
 }
 export function keepFinal(run:RunState):void {
-  try { localStorage.setItem('rda_final/'+run.code,JSON.stringify({run})); }
-  catch { onFail(); }
+  try { localStorage.setItem(profileSlot('rda_final/'+run.code),JSON.stringify({run})); }
+  // Si el final no cabe, conservar el último punto recuperable hasta que la nube lo confirme.
+  catch { onFail(); return; }
   forgetRoom(run.code,run.coop?.id,true);
 }
 export function confirmFinal(run:RunState,secret:string):void {
   const h=readHost();
-  if (pendingFinal(run.code)?.coop?.id!==run.coop?.id) return;
+  const final = pendingFinal(run.code);
+  if (!final && run.coop?.id) {
+    // La confirmación puede llegar aunque no hubiera cuota para guardar el final local.
+    const room = parse(raw(ROOM));
+    if (room?.code === run.code && (room.expedition ?? room.run?.coop?.id) === run.coop.id) {
+      forgetRoom(run.code,run.coop.id,true);
+    }
+    return;
+  }
+  if (final?.coop?.id!==run.coop?.id) return;
   try {
-    localStorage.removeItem('rda_final/'+run.code);
-    if (h?.code===run.code && h.secret===secret) localStorage.removeItem('rda_host');
+    localStorage.removeItem(profileSlot('rda_final/'+run.code));
+    if (h?.code===run.code && h.secret===secret) localStorage.removeItem(profileSlot('rda_host'));
   } catch { onFail(); }
 }

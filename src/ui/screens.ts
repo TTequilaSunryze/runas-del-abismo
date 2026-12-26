@@ -345,7 +345,7 @@ function accountPanel(front = false): string {
   const a = currentAccount();
   return `<div class="panel${front ? ' orn-frame' : ''}">${front ? '' : '<h3>Cuenta</h3>'}${ui.acctMsg ? `<div class="pill sm" role="status" tabindex="-1">${esc(ui.acctMsg)}</div>` : ''}
   ${a ? `<p>Has entrado como <b>${esc(a.name)}</b> <span class="dim sm">(${esc(a.email)})</span>.</p><div class="dim sm">Tu progreso (ecos, mejoras, maestrías, logros y Salón) se guarda en la cuenta y te sigue a cualquier dispositivo. Tus amigos pueden retar a tu equipo buscando “${esc(a.name)}”.</div><p><button class="${front ? ornButtonClass('sec') : ''}" data-act="logout" ${ui.busy ? 'disabled' : ''}>Cerrar sesión</button></p>`
-    : `<div class="dim sm">Opcional. Sin cuenta, tu progreso vive solo en este navegador. Con cuenta se guarda en la nube; al entrar por primera vez se une con lo que ya tengas aquí.</div>
+    : `<div class="dim sm">Opcional. Sin cuenta, tu progreso vive solo en este navegador. Al entrar, se une el progreso de invitado con el de tu cuenta. Cada cuenta conserva sus propios logros y Ecos.</div>
     <div class="form"><label>Email <input id="acemail" type="email" autocomplete="email" value="${esc(ui.acEmail)}"></label><label>Contraseña <input id="acpass" type="password" autocomplete="current-password" minlength="6"></label>
     <label>Nombre de cuenta <span class="dim sm">(solo al crearla; así te encuentran tus amigos)</span> <input id="acname" maxlength="14" value="${esc(ui.acName || ui.me.name.replace(/[^A-Za-z0-9_ñÑáéíóúÁÉÍÓÚ-]/g, ''))}"></label></div>
     <div class="row"><button class="pri${front ? ` ${ornButtonClass('pri')}` : ''}" data-act="login" ${ui.busy ? 'disabled' : ''}>Entrar</button><button class="${front ? ornButtonClass('sec') : ''}" data-act="signup" ${ui.busy ? 'disabled' : ''}>Crear cuenta</button></div>`}</div>`;
@@ -459,7 +459,7 @@ export function homeScreen(msg: string): void {
     </div>`;
   } else {
     body = `<div class="fhead">${backBtn('menu', true)}<h2>${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</h2></div>
-    <div class="fpanel">${accountPanel(true)}${acct ? '<div class="panel orn-frame dim sm">Para cambiar de cuenta, cierra la sesión y entra con otra. Para salir del juego, cierra esta pestaña: tu progreso ya está guardado.</div>' : ''}</div>`;
+    <div class="fpanel">${accountPanel(true)}${acct ? '<div class="panel orn-frame dim sm">Para cambiar de cuenta, cierra la sesión y entra con otra. Si aparece un aviso de guardado, resuélvelo antes de cerrar la pestaña.</div>' : ''}</div>`;
   }
   const tutorial = tutorialHtml(refined), dialog = tutorial ? '' : saveDialogHtml();
   ui.root.innerHTML = `<div data-front="${ui.front}" class="front front-${ui.front}${refined ? ' front-art' : ''}" ${(refined && tutorial) || dialog ? 'inert' : ''}>${frontProfile(refined)}<div class="fvol">${refined ? frontVolume() : volumeControl()}</div>

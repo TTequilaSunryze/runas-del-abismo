@@ -102,12 +102,13 @@ export function trackContract(meta: Pick<Meta, 'contracts'>, e: ContractEvent, n
  * Cobra la recompensa de un contrato completado. Solo acredita ecos una vez: exige que esté completado, no caducado,
  * no cobrado y que su id no figure entre los ya pagados. Devuelve los ecos acreditados (0 si no procede).
  */
-export function claimContractReward(meta: Pick<Meta, 'contracts' | 'ecos'>, contractId: string, now = Date.now()): number {
+export function claimContractReward(meta: Pick<Meta, 'contracts' | 'ecos' | 'credits'>, contractId: string, now = Date.now()): number {
   refreshContracts(meta, now);
   const b = book(meta), c = [...b.daily, ...b.weekly].find((x) => x.id === contractId);
   if (!c || !c.completed || c.claimed || now >= c.expiresAt || b.paid.includes(c.id)) return 0;
   c.claimed = true;
   b.paid = [...b.paid, c.id].slice(-PAID_MAX);
+  (meta.credits ??= {})['contract/'+c.id] = c.rewardEcos;
   meta.ecos += c.rewardEcos;
   return c.rewardEcos;
 }

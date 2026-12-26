@@ -14,7 +14,10 @@ import { joinRoom, loadRun, submitDaily, topDaily } from '../net/transport';
 import { retryFinal, persistRoom } from '../game/roomSave';
 import { identify, terminal } from '../game/cooperation';
 import { showCoop } from './coop';
-import { forgetRoom, clearSnapshot, onSnapshotFail, readHost, readRoom, readSolo } from '../game/snapshot';
+import { acquireSolo } from '../game/soloLock';
+import { warnSave } from '../game/saveStatus';
+import { installSaveStatus } from './saveStatus';
+import { closeSolo, forgetRoom, clearSnapshot, onSnapshotFail, readHost, readRoom, readSolo } from '../game/snapshot';
 import { descendFx, fadeTo, finishTyping, lobbyScene, placeParent, talkLines } from './settlement';
 import { NPCS } from '../content/dialogues';
 import { investigate } from '../game/research';
@@ -47,7 +50,7 @@ import { setCombatBg, setMenuScene, setSceneHeat, type MenuScene } from '../rend
 import { HEAT_MAX } from '../content/pacts';
 import { eventDef, type RunState as RunS } from '../game/run';
 import { claimSpecialReward, equipCosmetic } from '../game/specials';
-import { settle, canRooms, canTest, onRoleChange, creatorOn, isCreatorAccount, maxAscOf, masteryOf, meta, myNemesis, myRooms, myTeam, openRoutes, removeChampion, saveChampion, saveMeta, toggleTeam } from '../game/meta';
+import { onOtherTab, settle, canRooms, canTest, onRoleChange, creatorOn, isCreatorAccount, maxAscOf, masteryOf, meta, myNemesis, myRooms, myTeam, openRoutes, removeChampion, saveChampion, saveMeta, toggleTeam } from '../game/meta';
 import { currentAccount, fetchTeam, restoreAccount, signIn, signOut, signUp } from '../net/account';
 import { addFriend, invite, removeFriend, setRoom, socialHandlers } from '../net/social';
 import { championOf } from '../game/run';
@@ -78,6 +81,7 @@ function home(msg = ''): void {
   setZoneMusic('menu');
   setRoom(null);
   ui.session?.leave();
+  closeSolo();
   ui.session = null;
   ui.board?.destroy();
   ui.board = null;
@@ -336,7 +340,7 @@ async function stagePrototype(id: string, group?: ClassId[]): Promise<void> {
 function openBalance(cls?: ClassId): void {
   if (!isCreatorAccount()) return;
   if (ui.screen === 'editor') closeEditor();
-  if (ui.session) { ui.session.leave(); ui.session = null; ui.board?.destroy(); ui.board = null; setRoom(null); }
+  if (ui.session) { ui.session.leave(); closeSolo(); ui.session = null; ui.board?.destroy(); ui.board = null; setRoom(null); }
   hideTip();
   setMenuScene(null);
   setCombatBg(0);
@@ -346,7 +350,7 @@ function openBalance(cls?: ClassId): void {
 /** Editor de salas (solo cuentas de creador). Sale de la partida o del laboratorio en el que esté. */
 function openEditor(id?: string): void {
   if (!canRooms()) return;
-  if (ui.session) { ui.session.leave(); ui.session = null; ui.board?.destroy(); ui.board = null; setRoom(null); }
+  if (ui.session) { ui.session.leave(); closeSolo(); ui.session = null; ui.board?.destroy(); ui.board = null; setRoom(null); }
   hideTip();
   setMenuScene(null);
   setCombatBg(0);
@@ -411,7 +415,15 @@ document.addEventListener('click', (e) => {
     case 'abandon':
       if (!ui.abandonArmed) { ui.abandonArmed = true; homeScreen(''); setTimeout(() => { if (ui.abandonArmed) { ui.abandonArmed = false; if (ui.screen === 'home') homeScreen(''); } }, 4000); break; }
       ui.abandonArmed = false;
-      if (id === 'solo') clearSnapshot(true);
+      if (id === 'solo') {
+        void acquireSolo().then(ok=>{
+          if (!ok) return;
+          clearSnapshot(true);
+          closeSolo();
+          homeScreen(readSolo().state==='none' ? 'Partida abandonada.' : 'No se pudo retirar la partida guardada.');
+        });
+        break;
+      }
       else {
         const snap=readRoom(), host=readHost();
         if (snap?.host && snap.run && host?.code===snap.code && loadable(snap.run) && !terminal(snap.run)) {
@@ -429,7 +441,16 @@ document.addEventListener('click', (e) => {
       ui.saveDialog = null;
       ui.daily = next === 'dailygo';
       if (ui.daily) ui.mods = [];
-      void enter(randomText(4, CODE_CHARS), true, true);
+      void acquireSolo().then(ok=>{
+        if (!ok) return;
+        if (solo==='none' && readSolo().state!=='none') {
+          closeSolo();
+          ui.saveDialog={kind:'replace',next};
+          homeScreen('');
+          return;
+        }
+        void enter(randomText(4, CODE_CHARS), true, true);
+      });
       break;
     }
     case 'saveback': closeSaveDialog(); break;
@@ -497,7 +518,17 @@ document.addEventListener('click', (e) => {
       if (!snap) { homeScreen('La partida guardada ya no está disponible.'); break; }
       ui.saveDialog = null;
       if (snap.owner && snap.owner!==ui.myId) { homeScreen('Esta sala pertenece a otro héroe.'); break; }
-      void enter(snap.code, snap.host, snap.local, true).then(() => { if (snap.host && ui.saved) { ui.log.length = 0; ui.session?.resume(ui.saved); } });
+      void (async()=>{
+        if (snap.local) {
+          if (!(await acquireSolo())) return;
+          const current=readSolo();
+          if (current.state!=='ok' || current.snap.code!==snap.code) {
+            closeSolo(); homeScreen('La partida cambió en otra pestaña. Vuelve a elegir.'); return;
+          }
+        }
+        await enter(snap.code,snap.host,snap.local,true);
+        if (snap.host && ui.saved) { ui.log.length=0; ui.session?.resume(ui.saved); }
+      })();
       break;
     }
     case 'resume': { const h = readRoom(); if (h?.host) void enter(h.code, true, false, true); break; }
@@ -734,12 +765,12 @@ document.addEventListener('click', (e) => {
       if (signup && pass.length < 6) { ui.acctMsg = 'La contraseña debe tener al menos 6 caracteres.'; homeScreen(''); break; }
       ui.busy = true; ui.acctMsg = 'Conectando…'; homeScreen('');
       void (signup ? signUp(email, pass, name) : signIn(email, pass)).then((err) => {
-        ui.busy = false; ui.acctMsg = err ?? 'Has entrado. Tu progreso ya se guarda en la cuenta.';
+        ui.busy = false; ui.acctMsg = err ?? 'Has entrado. Sincronizando tu progreso.';
         if (ui.screen === 'home' || ui.screen === 'lobby') homeScreen('');
       });
       break;
     }
-    case 'logout': ui.busy = true; void signOut().then(() => { ui.busy = false; ui.acctMsg = 'Sesión cerrada. Tu progreso sigue en este navegador.'; if (ui.screen === 'home' || ui.screen === 'lobby') homeScreen(''); }); break;
+    case 'logout': ui.busy = true; void signOut().then(err => { ui.busy = false; ui.acctMsg = err ?? 'Sesión cerrada. Tu progreso está reservado para tu cuenta.'; if (ui.screen === 'home' || ui.screen === 'lobby') homeScreen(''); }); break;
     case 'end': s?.act({ a: 'end' }); break;
     case 'mutationpick':
       if (ui.board?.sel === 'b2_sacrificio' && isRegion(id)) { ui.board.mutationPicked = id; ui.rerender(); }
@@ -839,7 +870,7 @@ function closeSaveDialog(): void {
   ui.root.querySelector<HTMLElement>(next ? `[data-act="${next}"]` : '[data-act="savebroken"]')?.focus();
 }
 // una partida que no se puede guardar se avisa: el jugador decide si sigue
-onSnapshotFail(() => ui.session?.onError('No se ha podido guardar la partida: el navegador no deja escribir más datos.'));
+onSnapshotFail(() => warnSave('snapshot','No se pudo guardar la partida. Libera espacio antes de cerrar el juego.'));
 
 document.addEventListener('keydown', (e) => {
   if (ui.saveDialog && e.key === 'Escape') { e.preventDefault(); closeSaveDialog(); return; }
@@ -967,6 +998,8 @@ socialHandlers(() => { if (ui.screen === 'home' || ui.screen === 'lobby') homeSc
 });
 
 export function boot(): void {
+  installSaveStatus();
+  onOtherTab(()=>{ if (ui.screen==='home' && ui.front==='menu') homeScreen(''); });
   if (!params.has('local')) {
     retryFinal();
     setInterval(()=>{ if (!ui.session?.run) retryFinal(); },5000);
@@ -976,5 +1009,5 @@ export function boot(): void {
   const group = (params.get('grupo') ?? '').split(',').filter((c): c is ClassId => (PLAYABLE as string[]).includes(c));
   if (stage && stageOf(stage)) void stagePrototype(stage, group);
   // si había sesión de cuenta, se recupera y se refresca la pantalla de inicio
-  void restoreAccount().then(() => { if (ui.screen === 'home' && currentAccount()) { homeScreen(''); unlockGifts(); } });
+  void restoreAccount().then(() => { if (ui.screen === 'home' && (ui.front==='menu' || currentAccount())) { homeScreen(''); unlockGifts(); } });
 }
