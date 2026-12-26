@@ -1,5 +1,7 @@
 # 03 · Hechizos, runas y reliquias
 
+**Actualización [RDA 1.0.05](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md) · `4abb59b`.** Resueltas las trece incidencias de runas, mejoras y reliquias. El resto del documento describe la versión auditada.
+
 **Resumen.** Las 72 habilidades activas funcionan y tienen icono propio. De las 90 runas, 72 exclusivas actúan y 6 genéricas no se pueden conseguir. Otras 7 genéricas no hacen nada en entre tres y cinco héroes (RDA-BUG-201). **Quitar el límite de runas por hechizo no crea un problema estructural**: el exceso viene de una sola runa, Sacrificio (RDA-BAL-205).
 
 | Apartado | Estado | Evidencia y método |

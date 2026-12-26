@@ -86,3 +86,15 @@ Lo anterior describe la auditoría y no se ha modificado. Esta fase añade:
 | Servicio desplegado | Sin escrituras de prueba sobre cuentas reales | Falta comprobar la nube real en redes y equipos distintos |
 
 [Informe de progreso seguro](FASE_04_PROGRESO_SEGURO.md).
+
+## RDA 1.0.05 · Runas, mejoras y reliquias
+
+| Entorno | Cobertura y evidencia | Límite |
+| --- | --- | --- |
+| [Matrices automáticas](../../tests/runasHabilidades.test.ts) | 558 pruebas: toda pareja de runa genérica o mejora y habilidad que el juego ofrece cambia el resultado | Combates preparados. Las runas exclusivas tienen sus propias pruebas |
+| [36 regresiones](../../tests/rda105.test.ts) | Una o más por incidencia, con 1.000 mapas del modificador y todas las runas por Reforjar | Datos sintéticos |
+| Combates aleatorios | 368 combates y 19.249 acciones, sin excepciones ni casillas compartidas | Jugador al azar |
+| [Chromium local](../evidencia/RDA_1_0_05/) | Reforjar bloqueada y disponible, Sacrificio y Pacto en solitario a 1280 × 720 | Escenas preparadas en una partida real. Otras resoluciones, sin verificar |
+| Equilibrio | Sin medir: corresponde a RDA 1.0.06 | Cinco héroes son ahora más fuertes |
+
+[Informe de la fase](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md).

@@ -1,5 +1,7 @@
 # 02 · Combate y héroes
 
+**Actualización [RDA 1.0.05](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md) · `4abb59b`.** Resueltas las trece incidencias de runas, mejoras y reliquias. El resto del documento describe la versión auditada.
+
 **Resumen.** Los ocho héroes jugables tienen kit completo. Las 72 habilidades, las 24 evoluciones y las 72 runas exclusivas producen efecto. El fallo principal está en la capa común: en cinco héroes, siete runas genéricas y hasta cinco mejoras no hacen nada (RDA-BUG-201, RDA-BUG-202). En equilibrio, Varkhan destaca con claridad en el simulador (RDA-BAL-207).
 
 | Apartado | Estado | Evidencia y método |

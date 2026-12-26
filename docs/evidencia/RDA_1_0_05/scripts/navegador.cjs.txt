@@ -1,0 +1,22 @@
+const {open}=require('./play.cjs');const D='/home/user/runas-del-abismo/docs/evidencia/RDA_1_0_05';
+(async()=>{const {b,p,errs}=await open({vp:{width:1280,height:720}});const w=x=>p.waitForTimeout(x);
+await p.click('[data-act=tutoskip]');await p.click('[data-id=play]');await w(300);await p.click('[data-act=abyssgo]');await w(2000);await p.click('[data-act=cls][data-id=carcelero]');await w(300);await p.click('[data-act=herook]');await w(1500);
+await p.evaluate(()=>document.querySelector('polygon[data-spot=puerta]').dispatchEvent(new MouseEvent('click',{bubbles:true})));await w(1300);await p.evaluate(()=>document.querySelector('[data-act=start]').dispatchEvent(new MouseEvent('click',{bubbles:true})));await w(3000);await p.evaluate(()=>{document.querySelector('video')?.dispatchEvent(new Event('ended'));});await w(1000);
+const scene=(runes)=>p.evaluate(r=>{const s=__rda.session,h=s.run.heroes[0];h.relicOffers=[];h.runeOffers=[];h.skillRunes=r;s.run.phase='event';s.run.event={id:'c_forja_runas',votes:{},result:null};s.onChange([]);},runes);
+const opts=()=>p.evaluate(()=>[...document.querySelectorAll('.evcard')].map(e=>(e.disabled?'DIS ':'')+e.innerText.replace(/\s+/g,' ')));
+await scene({});await w(1500);console.log(await opts());await p.screenshot({path:D+'/forja_sin_runas_1280x720.png'});
+await scene({k2_cadena:['r2_presteza']});await w(1500);console.log(await opts());await p.screenshot({path:D+'/forja_con_runa_1280x720.png'});
+await p.click('.evcard[data-id="0"]');await w(500);await p.click('[data-act=resolve]').catch(()=>{});await w(800);
+console.log(await p.evaluate(()=>[document.querySelector('.evresult')?.innerText,JSON.stringify(__rda.session.run.heroes[0].skillRunes)]));await p.screenshot({path:D+'/forja_resultado_1280x720.png'});
+// combate: Sacrificio y Pacto del guardián en solitario
+await p.evaluate(()=>{const s=__rda.session,h=s.run.heroes[0];h.boons=['k2_pacto'];h.skillRunes={k2_cadena:['r2_sacrificio']};h.relicOffers=[];s.run.event=null;s.run.phase='map';s.onChange([])});await w(800);
+await p.evaluate(()=>{const s=__rda.session;for(let i=0;i<3&&s.run.phase==='map';i++)s.choose(i)});await w(2500);
+console.log('fase',await p.evaluate(()=>__rda.session.run.phase));
+await p.evaluate(()=>__rda.session.act({a:'deployready'}));for(let i=0;i<30&&!(await p.evaluate(()=>__rda.session.isMyTurn()));i++)await w(500);await w(1500);
+await p.evaluate(()=>{const s=__rda.session,u=s.run.combat.units[0];u.prison2={souls:['protectora'],marks:[],extracted:{}};s.onChange([])});await w(500);
+await p.hover('[data-act=spell][data-id=k2_cadena]');await w(700);await p.screenshot({path:D+'/sacrificio_tooltip_1280x720.png'});
+console.log('tooltip',await p.evaluate(()=>[...document.querySelectorAll('.tooltip,.tip,#tip,[role=tooltip]')].map(e=>e.innerText).join(' / ').slice(0,900)));
+await p.click('[data-act=spell][data-id=k2_pacto]').catch(e=>console.log('sin pacto',e.message.slice(0,80)));await w(700);await p.screenshot({path:D+'/pacto_solitario_1280x720.png'});
+console.log('ayuda',await p.evaluate(()=>document.querySelector('.h8-aim')?.innerText));
+const r=await p.evaluate(()=>{const s=__rda.session,u=s.run.combat.units[0];s.act({a:'cast',spell:'k2_pacto',at:{...u.pos}});return JSON.stringify([s.run.combat.units[0].prison2,s.run.combat.units[0].ap])});console.log('pacto',r);
+console.log('errores',JSON.stringify(errs));await b.close()})().catch(e=>{console.log('FALLO',e.message);process.exit(1)});

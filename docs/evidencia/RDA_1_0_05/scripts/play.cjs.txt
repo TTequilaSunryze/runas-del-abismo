@@ -1,0 +1,7 @@
+// Conduce el juego real en Chromium: controles de la interfaz para todo salvo las acciones de combate, que pasan por Session.act.
+const { chromium } = require('playwright');const S='/tmp/claude-0/s/596562342423/scratchpad';
+exports.open=async(o={})=>{const b=await chromium.launch({args:['--mute-audio']});const c=await b.newContext({viewport:o.vp||{width:1280,height:720}});const p=await c.newPage();
+const errs=[];p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED/.test(m.text()))errs.push(m.text().slice(0,300))});p.on('pageerror',e=>errs.push('PAGEERROR '+(e.stack||e.message).slice(0,500)));p.on('response',r=>{if(r.status()>=400)errs.push(r.status()+' '+r.url())});
+await c.route(/supabase\.co/,r=>r.abort());await p.goto((o.url||'http://localhost:5201/')+(o.q||''));await p.waitForTimeout(1500);return{b,c,p,errs}};
+exports.S=S;
+exports.btns=p=>p.evaluate(()=>[...document.querySelectorAll('button,[data-act]')].filter(e=>e.offsetParent).map(e=>(e.dataset.act||'')+'|'+(e.dataset.id||'')+'|'+(e.innerText||e.getAttribute('aria-label')||'').replace(/\s+/g,' ').slice(0,60)+(e.disabled?'|DIS':'')));

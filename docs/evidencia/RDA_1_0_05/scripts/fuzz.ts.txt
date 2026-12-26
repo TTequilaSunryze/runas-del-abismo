@@ -1,0 +1,119 @@
+import { mkRun, PLAYABLE, SPELLS, bossInfo } from './lib';
+import { buildFight } from '/home/user/runas-del-abismo/src/game/run';
+import { cast, castProblem, createCombat, startCombat, deployMove, endTurn, move, movePreview, current, spellOf } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { runAiTurn } from '/home/user/runas-del-abismo/src/core/combat/ai';
+import { alive, reachable, isFree, dist } from '/home/user/runas-del-abismo/src/core/combat/grid';
+import { circuitPlan } from '/home/user/runas-del-abismo/src/core/combat/circuits';
+import { astralPlan } from '/home/user/runas-del-abismo/src/core/combat/astral';
+import { drumPlan } from '/home/user/runas-del-abismo/src/core/combat/drum';
+import { shotPlan } from '/home/user/runas-del-abismo/src/core/combat/ballistics';
+import { rand, randInt, shuffle } from '/home/user/runas-del-abismo/src/core/rng';
+import { aimProblem, aimConditions, firstAim } from '/home/user/runas-del-abismo/src/render/targeting';
+const T0=Date.now(), LIMIT=+(process.env.MS??50000), START=+(process.env.S??1), STEP=+(process.env.K??1);
+const issues=new Map<string,{n:number;ex:string}>();
+const rep=(k:string,ex:string)=>{const i=issues.get(k); if(i)i.n++; else issues.set(k,{n:1,ex});};
+const stats={fights:0,actions:0,casts:0,illegal:0,over:{win:0,lose:0,null:0} as any,maxRound:0,sudden:0,moves:0,pvMove:0};
+const castsBy:Record<string,number>={};
+let dead:Record<string,string[]>={};
+function inv(s:any,ctx:string){
+  const pos=new Map<string,any>();
+  for(const u of s.units){
+    for(const k of ['hp','maxHp','shield','armor','power','ap','mp','maxAp','maxMp','apMod','mpMod','crit','initiative']) if(!Number.isFinite(u[k])) rep('nofinito:'+k+':'+u.kind,ctx);
+    if(u.ap<0) rep('PA<0:'+u.kind,ctx+' ap='+u.ap); if(u.mp<0) rep('PM<0:'+u.kind,ctx+' mp='+u.mp);
+    if(u.ap>30||u.mp>30) rep('PA/PM enorme:'+u.kind,ctx+` ap=${u.ap} mp=${u.mp}`);
+    if(u.hp>u.maxHp) rep('hp>max:'+u.kind,ctx+` ${u.hp}/${u.maxHp}`);
+    if(u.hp<0) rep('hp<0:'+u.kind,ctx);
+    if(!Number.isInteger(u.hp)) rep('hp no entero:'+u.kind,ctx+' '+u.hp);
+    if(!Number.isInteger(u.shield)) rep('escudo no entero:'+u.kind,ctx+' '+u.shield);
+    if(u.shield<0) rep('escudo<0',ctx);
+    if(!alive(u))continue;
+    if(u.pos.x<0||u.pos.y<0||u.pos.x>=s.w||u.pos.y>=s.h) rep('fuera tablero:'+u.kind,ctx);
+    const k=u.pos.x+','+u.pos.y; if(pos.has(k)) rep('dos unidades en casilla:'+u.kind+'+'+pos.get(k).kind,ctx+' '+k); pos.set(k,u);
+    if(s.obstacles.includes(k)) rep('unidad en obstaculo:'+u.kind,ctx+' '+k);
+    if((s.abyss??[]).includes(k)) rep('unidad en abismo:'+u.kind,ctx);
+    for(const [n,v] of Object.entries(u.statuses) as any) if(!v||!Number.isFinite(v.turns)||!Number.isFinite(v.stacks)||v.turns<0) rep('estado raro:'+n,ctx+JSON.stringify(v));
+  }
+  if(!s.over&&!s.deploy){const c=current(s); if(!c) rep('sin unidad actual',ctx); else if(!alive(c)) rep('turno de muerto:'+c.kind,ctx);}
+}
+const strip=(s:any)=>JSON.stringify(s);
+function run1(seed:number,log?:string[],doChecks=true,rt=false){
+  const b={rng:seed*7919>>>0};
+  const n=1+seed%4, zone=Math.floor(seed/4)%4, kind=(['combat','combat','elite','boss'] as const)[Math.floor(seed/16)%4]!, boss=Math.floor(seed/64)%2;
+  const cls=Array.from({length:n},(_,i)=>PLAYABLE[(seed*3+i*(1+seed%3))%PLAYABLE.length]!);
+  const r=mkRun(seed,cls,{zone,fights:kind==='boss'?4:Math.floor(seed/32)%5,kind,boss,gear:process.env.NOGEAR?false:true,asc:seed%7===0?10:0});
+  const ctx0=`semilla ${seed} z${zone+1} ${kind}${kind==='boss'?boss:''} ${cls.join('+')}`;
+  let c; try{ c=createCombat({...buildFight(r),deploy:true}); }catch(e:any){ rep('excepcion buildFight: '+e.message,ctx0); return ''; }
+  let s=c.state; const info=bossInfo(r);
+  // alcanzables
+  const wk=reachable(s,s.units[0]!.pos,99,true).cost; for(const u of s.units) if(!wk.has(u.pos.x+','+u.pos.y)) rep('inalcanzable al inicio:'+u.kind,ctx0);
+  if(rand(b)<.5) for(const h of s.units.filter((x:any)=>x.owner)) { const k=s.deploy!.cells[randInt(b,0,s.deploy!.cells.length-1)]!.split(',').map(Number); deployMove(s,h.id,{x:k[0]!,y:k[1]!}); }
+  startCombat(s); stats.fights++;
+  let guard=0;
+  while(!s.over&&guard++<900){ if(rt) s=JSON.parse(JSON.stringify(s));
+    const u=current(s); const ctx=ctx0+` r${s.round} ${u?.kind}`;
+    if(doChecks) inv(s,ctx); if(!u)break;
+    if(u.ai){ const id=u.id,rd=s.round; try{ runAiTurn(s,info);}catch(e:any){rep('EXC IA '+u.kind+': '+e.message,ctx+' '+(e.stack??'').split('\n')[1]);return strip(s);} if(!s.over&&current(s)?.id===id&&s.round===rd&&s.order.length>1) rep('IA no termina turno:'+u.kind,ctx); log?.push(strip(s)); continue; }
+    const acts=randInt(b,1,9);
+    for(let i=0;i<acts&&!s.over&&current(s)===u;i++){
+      const q=rand(b); stats.actions++;
+      if(q<.08&&doChecks){ // ilegal
+        const before=strip(s); stats.illegal++;
+        const other=s.units[randInt(b,0,s.units.length-1)]!; const p={x:randInt(b,-3,s.w+3),y:randInt(b,-3,s.h+3)}; const sp=u.spells[randInt(b,0,u.spells.length-1)]!;
+        const rs=[ other.id!==u.id&&move(s,other.id,p), other.id!==u.id&&cast(s,other.id,sp.id,p), cast(s,u.id,'no_existe',p), move(s,u.id,{x:-1,y:0}), move(s,u.id,u.pos), move(s,u.id,{x:NaN as any,y:1})];
+        for(const x of rs) if(x&&x.ok) rep('ilegal aceptada',ctx);
+        if(strip(s)!==before) rep('ilegal muta estado',ctx+' '+sp.id);
+        continue;
+      }
+      if(q<.4&&u.mp>0){ const cs=[...reachable(s,u.pos,u.mp,false,!!u.traits?.includes('ghost')).cost.keys()].slice(1).map(k=>k.split(',').map(Number)).filter(a=>isFree(s,{x:a[0]!,y:a[1]!}));
+        if(!cs.length)continue; const a=cs[randInt(b,0,cs.length-1)]!,to={x:a[0]!,y:a[1]!}; const bs=doChecks?strip(s):''; const pv=movePreview(s,u,to); if(doChecks&&strip(s)!==bs) rep('movePreview muta',ctx);
+        const hp=u.hp; const res=move(s,u.id,to); stats.moves++; if(!res.ok) rep('move legal rechazado',ctx); else if(pv){ stats.pvMove++; const exp=pv.portal??(pv.stop?pv.path[pv.stop-1]:undefined); if(alive(u)&&exp&&(exp.x!==u.pos.x||exp.y!==u.pos.y)) rep('movePreview != real: '+[...new Set(res.events.map((e:any)=>e.t+(e.kind??'')))].filter(x=>x!=='move').join(','),ctx+` prev ${exp.x},${exp.y} real ${u.pos.x},${u.pos.y}`); }
+        continue; }
+      // hechizo
+      const opts:any[]=[]; 
+      for(const sp of shuffle(b,u.spells)){ const def=spellOf(u,sp.id)!; if(!def)continue; const cells=shuffle(b,Array.from({length:s.w*s.h},(_,i)=>({x:i%s.w,y:Math.floor(i/s.w)})));
+        let base:any={}; if(def.special?.startsWith('s2')){ const e=((u as any).shadowEchoes??(u as any).echoes??[])[0]; if(e)base.shadowId=e.id; }
+        if(/^b2/.test(def.special??'')) base.region=['blood','bone','claw'][randInt(b,0,2)];
+        for(const at of cells){ let o={...base}; if(castProblem(s,u,SPELLS[sp.id]!,at,o)===null){opts.push({sp,def,at,o});break;} }
+        if(opts.length)break; }
+      if(!opts.length)continue;
+      const {sp,def,at,o}=opts[0];
+      const bs=strip(s); let pred:Map<number,number>|null=null;
+      try{ const pl:any=def.special?.startsWith('a2')?circuitPlan(s,u,def,at):def.special?.startsWith('o2')?astralPlan(s,u,def,at):def.special?.startsWith('p2')?drumPlan(s,u,def,at,o):def.id.startsWith('r2_')?shotPlan(s,u,def,at,o):null;
+        if(pl?.targets){pred=new Map();for(const t of pl.targets)if(t.kind===undefined||t.kind==='dmg')pred.set(t.unit,(pred.get(t.unit)??0)+t.amount);} else if(pl?.hits){pred=new Map(pl.hits.map((h:any)=>[h.unit.id,h.damage]));}
+      }catch(e:any){rep('EXC plan '+def.id+': '+e.message,ctx);}
+      if(strip(s)!==bs) rep('previsualizacion muta: '+def.id,ctx);
+      const relocation=undefined; let res; try{res=cast(s,u.id,sp.id,at,o);}catch(e:any){rep('EXC cast '+sp.id+': '+e.message,ctx+' '+(e.stack??'').split('\n').slice(1,3).join('|'));return strip(s);}
+      if(!res.ok){ rep('castProblem null pero cast rechaza: '+sp.id+' '+res.reason,ctx); if(strip(s)!==bs)rep('cast rechazado muta: '+sp.id,ctx); continue;}
+      stats.casts++; castsBy[sp.id]=(castsBy[sp.id]??0)+1;
+      if(pred&&(globalThis as any).PV) (globalThis as any).PV(sp.id,pred,res.events,s,u,JSON.parse(bs));
+    }
+    if(!s.over&&current(s)===u){ const e=endTurn(s,u.id); if(!e.ok) rep('endTurn falla',ctx);} 
+    if(!alive(u)&&!s.over&&current(s)===u) rep('muerto conserva turno',ctx);
+    log?.push(strip(s));
+  }
+  inv(s,ctx0+' final');
+  stats.over[String(s.over)]++; if(!s.over) rep('COMBATE NO TERMINA',ctx0+' r'+s.round+' vivos '+s.units.filter(alive).map((x:any)=>x.kind+':'+x.hp).join());
+  stats.maxRound=Math.max(stats.maxRound,s.round); if(s.round>=30)stats.sudden++;
+  return strip(s);
+}
+// comparación previsión / real
+const pv:Record<string,{n:number;eq:number;crit:number;pre:number;real:number;why:Record<string,number>;ex?:string}>={};
+(globalThis as any).PV=(id:string,pred:Map<number,number>,ev:any[],s:any,u:any,b:any)=>{
+  const real=new Map<number,number>(); let crit=false,sec=false; for(const e of ev) if(e.t==='damage'&&e.unit!==u.id&&(e.source===id)){ if(e.crit)crit=true; real.set(e.unit,(real.get(e.unit)??0)+e.amount+(e.absorbed??0)); }
+  const all=new Map<number,number>(); for(const e of ev) if(e.t==='damage'){ all.set(e.unit,(all.get(e.unit)??0)+e.amount+(e.absorbed??0)); }
+  const p=(pv[id]??={n:0,eq:0,crit:0,pre:0,real:0,why:{}}); 
+  for(const [t,a] of pred){ const T=b.units.find((x:any)=>x.id===t); if(!T||T.team===u.team)continue; const got=all.get(t)??0; p.n++; p.pre+=a;p.real+=got; if(crit){p.crit++;continue;} if(Math.abs(got-a)<=1||got>=T.hp+T.shield&&a>=T.hp){p.eq++;continue;}
+    const why=[T.ai==='boss'&&'jefe(protección)',T.statuses.exposed&&'expuesto',T.shield>0&&'escudo',T.statuses.weak&&'x',u.statuses.weak&&'debilitado',T.statuses.guarded&&'guard',u.relics?.length&&'reliquias',got===0&&'sin daño real'].filter(Boolean).join('+')||'otro'; p.why[why]=(p.why[why]??0)+1; p.ex??=`prev ${a} real ${got} ${T.kind} ${why} sem ${b.seed0}`; }
+};
+let sd=START, det=0,js=0;
+while(Date.now()-T0<LIMIT){ 
+  const keep=JSON.stringify([...issues]); 
+  const a:string[]=[]; run1(sd,a);
+  if(sd%5===0){ const c:string[]=[]; const keepPV=(globalThis as any).PV; (globalThis as any).PV=null; run1(sd,c); (globalThis as any).PV=keepPV; det++; const i=a.findIndex((x,j)=>x!==c[j]); if(i>=0||a.length!==c.length) rep('NO DETERMINISTA','semilla '+sd+' paso '+i); }
+  if(sd%3===0){const c:string[]=[];const k=(globalThis as any).PV;(globalThis as any).PV=null;run1(sd,c,true,true);(globalThis as any).PV=k;js++;const i=a.findIndex((x,j)=>x!==c[j]);if(i>=0||a.length!==c.length){const A=JSON.parse(a[i]??'{}'),B=JSON.parse(c[i]??'{}');const d=(A.units??[]).filter((u:any,j:number)=>JSON.stringify(u)!==JSON.stringify(B.units?.[j])).map((u:any)=>u.kind+(u.traits?.includes('split')?'*':''))[0]??Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k])).join();rep('DIVERGE TRAS SERIALIZAR: '+d,'semilla '+sd+' paso '+i+' r'+A.round+' '+(A.units??[]).map((u:any)=>u.name).filter((n:string)=>/menor/.test(n)).join());}}
+  sd+=STEP;
+}
+console.log(JSON.stringify({ultima:sd,det,js,stats},null,0));
+for(const [k,v] of [...issues].sort((x,y)=>y[1].n-x[1].n)) console.log(v.n,'×',k,'—',v.ex);
+console.log('PREV:'); for(const [k,p] of Object.entries(pv)) console.log(k,`n=${p.n} igual(±1)=${p.eq} crit=${p.crit} media prev ${(p.pre/p.n).toFixed(1)} real ${(p.real/p.n).toFixed(1)}`,JSON.stringify(p.why),p.ex??'');
+console.log('hechizos lanzados',Object.keys(castsBy).length, Object.entries(castsBy).map(([k,v])=>k+':'+v).join(' '));
