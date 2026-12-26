@@ -22,7 +22,7 @@ import { cancel, every, later, type Timer } from '../net/clock';
 import { initialRunePending, initialRelicPending, pendingOf, waitingFor, type HeroSave } from './run';
 import { mapChoice } from './run';
 import { expeditionNodeId } from './expeditionMap';
-import { bossInfo, chooseNode, recordEvents, finishFight, isTraining, labAction, labOn, labTick, leaveNode, metaAction, migrateRun, newArena, newRun, newTraining, resolveEvent, type LabScene, type LabSetup, type MetaAction, type RunState } from './run';
+import { bossInfo, chooseNode, recordEvents, finishFight, isSoloRun, isTraining, labAction, labOn, labTick, leaveNode, metaAction, migrateRun, newArena, newRun, newTraining, resolveEvent, type LabScene, type LabSetup, type MetaAction, type RunState } from './run';
 
 export type Action = { a: 'soulmercy'; enabled: boolean } | { a: 'move'; to: Pos } | ({ a: 'cast'; spell: string; at: Pos; ammo?: string[]; slot?: number; shadowId?: number; region?: import('../core/state').MutationRegion } & TacticalOpts) | { a: 'end' } | { a: 'deploy'; to: Pos } | { a: 'deployready'; force?: boolean } | MetaAction;
 
@@ -76,7 +76,10 @@ export class Session {
   }
   /** cambió la lista de jugadores de la sala */
   onLobby: () => void = () => {};
+  /** fin del turno en curso; 0 = sin límite (solitario, laboratorio o turno de la IA) */
   turnEndsAt = 0;
+  /** la partida venía de una copia guardada (no se repite la entrada al Abismo) */
+  resumed = false;
   private mine: Record<string, unknown> = {};
   private beacons = new Map<string, { data: Record<string, unknown>; at: number }>();
   private beaconTimer: Timer;
@@ -245,6 +248,9 @@ export class Session {
       .sort((a, b) => Number(b.host) - Number(a.host) || a.id.localeCompare(b.id));
   }
 
+  /** Sin sala en línea: la copia de la partida vive solo en este navegador. */
+  private get local(): boolean { return this.t.kind !== 'online'; }
+
   hostPresent(): boolean {
     return this.isHost || this.everyone().some((p) => p.data.host);
   }
@@ -284,7 +290,8 @@ export class Session {
         // Fases 1.1 y 1.2: experimentos (vida A/B/C, mapa compacto, tiempos ágiles). Solo el creador como anfitrión;
         // quedan fijos para toda la expedición. Sin elegir nada (o fuera de esos casos), la expedición es la oficial.
         exp: newRunExperiment({ creator: isCreatorAccount(), host: this.isHost }, { daily: host?.daily ?? null }) });
-    this.afterChange([]);
+    // se guarda ya: hasta aquí sigue intacta la expedición anterior, si la había
+    this.afterChange([], true);
   }
 
   /** Duelo 3 contra 3. Si el rival no tiene dueño, lo lleva la IA. */
@@ -314,6 +321,7 @@ export class Session {
   resume(run: RunState): void {
     if (!this.isHost) return;
     migrateRun(run);
+    this.resumed = true;
     this.eventPresenceGrace = activeEvent2(run) ? Date.now() + BEACON_TTL : 0;
     this.run = run;
     this.afterChange([]);
@@ -324,8 +332,10 @@ export class Session {
     if (!this.isHost) return;
     this.telemetry.close();
     restoreOfficialScaling();
+    // un duelo o el laboratorio no tienen copia propia: no deben llevarse la expedición guardada
+    if (this.run && !this.run.arena) clearSnapshot(this.local);
     this.run = null;
-    clearSnapshot();
+    this.resumed = false;
     cancel(this.aiTimer);
     for (let i = 0; i < 3; i++) setTimeout(() => this.t.send('reset', null), i * 700);
     this.onChange([]);
@@ -500,7 +510,7 @@ export class Session {
     const unknown=run.mapV===1&&run.map[run.step]?.[run.trail[run.step]??-1]==='event';
     const unknownService=unknown&&(run.phase==='room'||run.phase==='event'||run.phase==='shop');
     const immediate = this.isHost && !run.arena && (saveNow || !!run.merchant||unknownService);
-    if (immediate) saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run }, true);
+    if (immediate) saveSnapshot({ code: run.code, host: true, local: this.local, run }, true);
     this.syncRevision++;
     this.broadcast(events);
     this.noteTurn();
@@ -510,12 +520,12 @@ export class Session {
     const event = activeEvent2(run);
     const ended = run.phase === 'won' || run.phase === 'lost';
     if (this.isHost && !run.arena) {
-      if (ended) clearSnapshot();
-      else if (!immediate) saveSnapshot({ code: run.code, host: true, local: this.t.kind !== 'online', run }, !!event);
+      if (ended) clearSnapshot(this.local);
+      else if (!immediate) saveSnapshot({ code: run.code, host: true, local: this.local, run }, !!event);
       const previousUnknown=run.mapV===1&&run.phase==='map'&&run.step>0&&run.map[run.step-1]?.[run.trail[run.step-1]??-1]==='event';
       if (!ended && this.t.kind === 'online') this.persistCloud(run,unknownService||(saveNow&&(unknown||previousUnknown)));
     } else if (!this.isHost && !run.arena) {
-      if (ended) clearSnapshot();
+      if (ended) clearSnapshot(false);
       else saveSnapshot({ code: run.code, host: false, local: false });
     }
     const c = run.combat;
@@ -625,9 +635,10 @@ export class Session {
     if (k === this.lastTurnKey) return;
     this.lastTurnKey = k;
     cancel(this.turnTimer);
-    const lab = isTraining(this.run);
-    this.turnEndsAt = u && !u.ai && !lab ? Date.now() + TURN_SECONDS * 1000 : c?.deploy && this.deployEndsAt ? this.deployEndsAt : 0;
-    if (this.isHost && c && u && !u.ai && !lab) {
+    // en solitario se piensa sin límite: el reloj solo existe cuando hay otro jugador esperando
+    const timed = !isTraining(this.run) && !isSoloRun(this.run);
+    this.turnEndsAt = u && !u.ai && timed ? Date.now() + TURN_SECONDS * 1000 : c?.deploy && this.deployEndsAt ? this.deployEndsAt : 0;
+    if (this.isHost && c && u && !u.ai && timed) {
       this.turnTimer = later(() => {
         if (this.run?.combat !== c || current(c)?.id !== u.id) return;
         this.telemetry.beforeEnd(c, u.id, 'timeout');

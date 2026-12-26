@@ -1850,12 +1850,70 @@ export function resolveEvent(run: RunState, hostId: string): void {
 }
 
 /** Cierra el combate terminado: vida, nivel, oro y botín. */
-/** ¿Se puede continuar esta partida guardada? (versión actual y clases que existen) */
+/**
+ * ¿Se puede continuar esta partida guardada? Completa los campos que aún no existían cuando se guardó y la migra.
+ * Lo guardado viene de fuera (puede estar cortado o ser de otra versión): si le falta algo esencial, devuelve false.
+ */
 export function loadable(run: RunState | null): run is RunState {
-  const ok = !!run && run.version === 9 && run.heroes.every((h) => h.cls in CLASSES);
-  if (ok) migrateRun(run!);
-  return ok;
+  if (!run || run.version !== 9 || !sound(run)) return false;
+  try {
+    completeRun(run);
+    migrateRun(run);
+    // última comprobación: el motor sabe construir a todos los héroes con lo que llevan
+    for (const h of run.heroes) heroSpec(h);
+    return true;
+  } catch {
+    return false;
+  }
 }
+
+/** Lo que no se puede reconstruir: héroes, mapa, sala actual y el contenido de la fase en la que se guardó. */
+function sound(run: RunState): boolean {
+  const { heroes, map, zone, step, phase, combat: c } = run;
+  if (!Array.isArray(heroes) || !heroes.length || !heroes.every((h) => h && typeof h.owner === 'string' && Object.hasOwn(CLASSES, h.cls) && Number.isFinite(h.hp))) return false;
+  if (!ZONES[zone] || !Number.isInteger(step) || step < 0 || !Array.isArray(map) || !map.every(Array.isArray)) return false;
+  if (!run.arena && (!map.length || !Array.isArray(run.links) || (!Array.isArray(run.trail) && step > 0))) return false;
+  if (phase === 'combat') return !!c && Array.isArray(c.units) && c.units.every((u) => u?.pos && u.statuses && Array.isArray(u.spells)) && Array.isArray(c.order) && Array.isArray(c.obstacles) && Number.isInteger(c.turn);
+  if (phase === 'event') return !!run.event;
+  if (phase === 'shop') return !!run.shop || !!run.merchant;
+  if (phase === 'room') return !!run.room;
+  return phase === 'map' || phase === 'won' || phase === 'lost';
+}
+
+/** Rellena los campos que faltan en guardados antiguos y retira las referencias a contenido que ya no existe. */
+function completeRun(run: RunState): void {
+  const base: Partial<RunState> = {
+    links: [], trail: [], flags: [], eventsSeen: [], nemesis: [], nemesisUsed: [], allies: [], unlocked: [], mods: [], bossPick: [],
+    offers: {}, ready: {}, zoneFight: 0, fight: 0, stamp: 0, asc: 0, daily: null, note: '', kind: 'combat', combat: null, event: null, shop: null,
+    ambush: false, abyss: false, omen: null, nextOmen: null, cage: null,
+  };
+  for (const [k, v] of Object.entries(base)) (run as unknown as Record<string, unknown>)[k] ??= v;
+  run.at ??= run.trail.at(-1) ?? -1;
+  if (!Number.isFinite(run.rng)) run.rng = run.seed0 ?? seedFrom(run.code);
+  for (const h of run.heroes) {
+    const hero: Partial<HeroSave> = {
+      name: CLASSES[h.cls].name, routes: ['base'], level: 1, gold: 0, equip: {}, bag: [], boon: {}, ups: {}, mastery: 0,
+      stats: { dmg: 0, kills: 0, falls: 0, heal: 0, maxGold: 0 }, bossOffer: null, relics: [], boons: [], boonOffer: null, bag2: {},
+    };
+    for (const [k, v] of Object.entries(hero)) (h as unknown as Record<string, unknown>)[k] ??= v;
+    if (h.kit) h.kit = h.kit.filter((id) => SPELLS[id]);
+    h.boons = h.boons.filter((id) => SPELLS[id] || BLESSINGS[id] || BOON_MODS[id]);
+    if (h.relicV === 1) h.relics = h.relics.filter((id) => RELIC_CATALOG[id]);
+    if (h.evolutions) h.evolutions = h.evolutions.filter((id) => EVOLUTIONS[id]);
+  }
+  for (const u of run.combat?.units ?? []) u.spells = u.spells.filter((sp) => SPELLS[sp.id]);
+}
+
+/**
+ * ¿La juega una sola persona? Se decide por los héroes de la expedición, no por quién está conectado: un grupo con
+ * jugadores ausentes sigue siendo un grupo. En los duelos cuentan también los dueños de las unidades.
+ */
+export function isSoloRun(run: RunState | null | undefined): boolean {
+  if (!run) return false;
+  const owners = [...run.heroes, ...(run.arena ? run.combat?.units ?? [] : [])].flatMap((x) => (x.owner ? [x.owner] : []));
+  return new Set(owners).size <= 1;
+}
+
 /** Migra en el sitio una partida guardada a las runas (idempotente: volver a llamarla no cambia nada). */
 export function migrateRun(run: RunState): boolean {
   let changed = false;
