@@ -1,21 +1,21 @@
 # 11 · Registro maestro de incidencias
 
-RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de seguimiento de las fases siguientes: al cerrar una incidencia, actualiza aquí su estado y el SHA que la resuelve.
+Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RDA 1.0.02: **100 incidencias, 9 resueltas y 91 abiertas**. Es la tabla de seguimiento de las fases siguientes: al cerrar una incidencia, actualiza aquí su estado y el SHA que la resuelve.
 
 ## Recuento
 
-| Prioridad | Significado | Total |
-| --- | --- | --- |
-| P0 | Bloqueante: cuelgue, pérdida de la expedición o meta inalcanzable | 5 |
-| P1 | Imprescindible para la 1.0 | 16 |
-| P2 | Importante | 44 |
-| P3 | Menor | 28 |
-| P4 | Futuro | 4 |
+| Prioridad | Significado | Total | Resueltas | Abiertas |
+| --- | --- | --- | --- | --- |
+| P0 | Bloqueante: cuelgue, pérdida de la expedición o meta inalcanzable | 5 | 3 | 2 |
+| P1 | Imprescindible para la 1.0 | 16 | 2 | 14 |
+| P2 | Importante | 46 | 3 | 43 |
+| P3 | Menor | 29 | 1 | 28 |
+| P4 | Futuro | 4 | 0 | 4 |
 
 | Tipo | Total |
 | --- | --- |
-| Error confirmado | 43 |
-| Riesgo técnico | 15 |
+| Error confirmado | 45 |
+| Riesgo técnico | 16 |
 | Carencia artística | 12 |
 | Problema de diseño | 11 |
 | Problema de equilibrio | 8 |
@@ -30,13 +30,13 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 
 | ID | Título | Prioridad | Estado | Tipo | Complejidad | Fase | Resuelta en |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [RDA-BUG-100](#rda-bug-100) | «Hora del ocaso» cuelga el combate si mata al último enemigo marcado por Sentencia | P0 | 🔴 ROTO | Error confirmado | XS | RDA 1.0.02 | — |
-| [RDA-BUG-101](#rda-bug-101) | Los enemigos «Escindidos» comparten estado interno y la Salamandra puede colgar el combate | P0 | 🔴 ROTO | Error confirmado | XS | RDA 1.0.02 | — |
-| [RDA-SAVE-402](#rda-save-402) | La expedición en solitario deja de poder continuarse 30 minutos después de cerrarla | P0 | 🔴 ROTO | Error confirmado | S | RDA 1.0.02 | — |
+| [RDA-BUG-100](#rda-bug-100) | «Hora del ocaso» cuelga el combate si mata al último enemigo marcado por Sentencia | P0 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
+| [RDA-BUG-101](#rda-bug-101) | Los enemigos «Escindidos» comparten estado interno y la Salamandra puede colgar el combate | P0 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
+| [RDA-SAVE-402](#rda-save-402) | La expedición en solitario deja de poder continuarse 30 minutos después de cerrarla | P0 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-400](#rda-coop-400) | Un jugador que se va bloquea para siempre la expedición del grupo | P0 | 🔴 ROTO | Error confirmado | M | RDA 1.0.03 | — |
 | [RDA-BAL-103](#rda-bal-103) | En solitario ninguna simulación completa la expedición: la vida de enemigos y jefes crece mucho más que el héroe | P0 | 🟠 PROVISIONAL | Problema de equilibrio | M | RDA 1.0.06 | — |
-| [RDA-TEC-505](#rda-tec-505) | 46 pruebas rojas permanentes y publicación sin ejecutar pruebas | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.02 | — |
-| [RDA-UX-601](#rda-ux-601) | El reloj de 60 s corre también en solitario y no hay pausa | P1 | 🔴 ROTO | Error confirmado | S | RDA 1.0.02 | — |
+| [RDA-TEC-505](#rda-tec-505) | 46 pruebas rojas permanentes y publicación sin ejecutar pruebas | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.02 | RDA 1.0.02 |
+| [RDA-UX-601](#rda-ux-601) | El reloj de 60 s corre también en solitario y no hay pausa | P1 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-401](#rda-coop-401) | Un jugador conectado pero ausente bloquea al grupo sin que el anfitrión pueda saltarlo ni expulsarlo | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.03 | — |
 | [RDA-SAVE-403](#rda-save-403) | Jugar en dos dispositivos con la misma cuenta borra logros, maestría, ascensión y estadísticas | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.04 | — |
 | [RDA-BUG-201](#rda-bug-201) | Siete runas genéricas no hacen nada en cinco de los ocho héroes | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.05 | — |
@@ -51,8 +51,8 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 | [RDA-AUD-503](#rda-aud-503) | Procedencia y licencia de las 11 pistas de música y del vídeo de introducción sin documentar | P1 | ⚪ NO VERIFICADO | Comprobación pendiente | XS | RDA 1.0.15 | — |
 | [RDA-AUD-509](#rda-aud-509) | Todos los efectos de sonido son tonos sintetizados provisionales | P1 | 🟠 PROVISIONAL | Carencia artística | L | RDA 1.0.15 | — |
 | [RDA-COOP-613](#rda-coop-613) | El cooperativo no se ha probado con dispositivos ni redes reales | P1 | ⚪ NO VERIFICADO | Comprobación pendiente | M | RDA 1.0.18 | — |
-| [RDA-SAVE-416](#rda-save-416) | La carga no resiste guardados incompletos y una partida nueva pisa la anterior sin avisar | P2 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.02 | — |
-| [RDA-TEC-213](#rda-tec-213) | Las pruebas de runas genéricas usan hechizos retirados | P2 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.02 | — |
+| [RDA-SAVE-416](#rda-save-416) | La carga no resiste guardados incompletos y una partida nueva pisa la anterior sin avisar | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
+| [RDA-TEC-213](#rda-tec-213) | Las pruebas de runas genéricas usan hechizos retirados | P2 | 🟢 RESUELTO | Riesgo técnico | S | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-408](#rda-coop-408) | El invitado que recarga no puede volver con «Continuar» | P2 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.03 | — |
 | [RDA-COOP-409](#rda-coop-409) | Sin relevo cuando el anfitrión desaparece | P2 | ⚫ AUSENTE | Problema de diseño | L | RDA 1.0.03 | — |
 | [RDA-SAVE-413](#rda-save-413) | Una partida en línea terminada sigue ofreciendo «Continuar» y puede volver a cobrarse | P2 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.03 | — |
@@ -95,7 +95,9 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 | [RDA-PERF-612](#rda-perf-612) | Fluidez, memoria y arranque sin medir en equipos reales | P2 | ⚪ NO VERIFICADO | Comprobación pendiente | S | RDA 1.0.17 | — |
 | [RDA-COOP-410](#rda-coop-410) | Cualquiera con el código puede suplantar a un jugador o falsear el estado | P2 | 🟠 PROVISIONAL | Riesgo técnico | L | RDA 1.0.18 | — |
 | [RDA-TEC-415](#rda-tec-415) | Reto diario falsificable y partidas legibles por código en Supabase | P2 | 🟠 PROVISIONAL | Riesgo técnico | M | RDA 1.0.18 | — |
-| [RDA-TEC-506](#rda-tec-506) | Las pruebas de proyección no se ejecutan porque el módulo de audio toca el navegador al importarse | P3 | 🔴 ROTO | Error confirmado | XS | RDA 1.0.02 | — |
+| [RDA-BUG-112](#rda-bug-112) | «Intercambio dimensional» puede dejar dos unidades en la misma casilla | P2 | 🔴 ROTO | Error confirmado | XS | RDA 1.0.05 | — |
+| [RDA-SAVE-419](#rda-save-419) | Terminar un duelo o el laboratorio borraba la expedición, y jugar en línea la sustituía | P2 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
+| [RDA-TEC-506](#rda-tec-506) | Las pruebas de proyección no se ejecutan porque el módulo de audio toca el navegador al importarse | P3 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-414](#rda-coop-414) | Detalles de sala: código repetido, «Listo» reversible y quinto jugador | P3 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.03 | — |
 | [RDA-BUG-306](#rda-bug-306) | Las reliquias de más opciones no afectan a las ofertas de eventos | P3 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.05 | — |
 | [RDA-UX-208](#rda-ux-208) | Textos de habilidades y runas sin cifras o con la cifra equivocada | P3 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.05 | — |
@@ -123,6 +125,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 | [RDA-TEC-519](#rda-tec-519) | Peso del repositorio y ramas sin limpiar | P3 | 🟡 PARCIAL | Riesgo técnico | M | RDA 1.0.17 | — |
 | [RDA-TEC-520](#rda-tec-520) | Deuda estructural: dependencias circulares, archivos muy grandes y código sin uso | P3 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.17 | — |
 | [RDA-TEC-522](#rda-tec-522) | La portada depende de Google Fonts | P3 | 🟡 PARCIAL | Riesgo técnico | XS | RDA 1.0.17 | — |
+| [RDA-SAVE-420](#rda-save-420) | Dos pestañas en solitario se pisan la partida guardada | P3 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.04 | — |
 | [RDA-AUD-525](#rda-aud-525) | La música sigue sonando con la pestaña oculta y el volumen anula la atenuación del vídeo | P4 | 🟡 PARCIAL | Riesgo técnico | XS | RDA 1.0.15 | — |
 | [RDA-ART-524](#rda-art-524) | Recursos publicados sin referencias (alrededor de 1,1 MB) | P4 | 🟡 PARCIAL | Mejora opcional | S | RDA 1.0.17 | — |
 | [RDA-TEC-212](#rda-tec-212) | Contenido 1.0 inaccesible dentro del código activo | P4 | 🔵 POSTERIOR A 1.0 | Riesgo técnico | L | RDA 1.0.17 | — |
@@ -132,7 +135,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 
 ### RDA-BUG-100
 
-**«Hora del ocaso» cuelga el combate si mata al último enemigo marcado por Sentencia** · P0 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Motor de combate · Acechador
+**«Hora del ocaso» cuelga el combate si mata al último enemigo marcado por Sentencia** · P0 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Motor de combate · Acechador
 
 - **Descripción:** Al morir el último enemigo, checkOver llama a clearEchoes, que borra shadowMarkedBy; strike() lee después ese campo y lanza una excepción. El estado queda con over=win, pero la sesión no llega a programar el final del combate.
 - **Impacto:** La victoria no se cobra y el combate no avanza. En cooperativo afecta a todos, porque la excepción ocurre en el anfitrión. Se recupera recargando (la copia es anterior al lanzamiento), pero repetir la misma jugada vuelve a colgarlo.
@@ -146,10 +149,12 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** Ninguna
 - **Complejidad y fase:** XS · RDA 1.0.02
 - **Criterio de aceptación:** Prueba con Session: matar al último enemigo marcado con Ocaso lleva a recompensas.
+- **Resolución (RDA 1.0.02, antes 🔴 ROTO):** La lectura de la marca tras el golpe admite que el combate haya terminado (`shadowEchoes.ts`). El resto de sombras y marcas se resuelve igual que antes.
+- **Evidencia del cierre:** `tests/rda102Motor.test.ts`; `datos/ocaso_antes.txt` y `ocaso_despues.txt`: la misma jugada pasa de excepción a victoria y mapa.
 
 ### RDA-BUG-101
 
-**Los enemigos «Escindidos» comparten estado interno y la Salamandra puede colgar el combate** · P0 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Motor de combate · Afijos
+**Los enemigos «Escindidos» comparten estado interno y la Salamandra puede colgar el combate** · P0 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Motor de combate · Afijos
 
 - **Descripción:** splitUnit y summon copian la unidad en superficie: las dos copias y el original comparten el mismo objeto ash, forest o catacomb. En la Salamandra, al detonar un núcleo se borra el de todas y ashRound lanza una excepción durante el turno de la IA.
 - **Impacto:** Salamandra Escindida: el turno queda detenido hasta recargar. Resto de escindidos: la partida evoluciona distinto si se recarga, porque el JSON separa los objetos.
@@ -163,10 +168,12 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** Ninguna
 - **Complejidad y fase:** XS · RDA 1.0.02
 - **Criterio de aceptación:** Fuzzer sin divergencias al serializar en cada turno y sin excepciones con Salamandra Escindida.
+- **Resolución (RDA 1.0.02, antes 🔴 ROTO):** Cada unidad creada por escisión, invocación, oleada o eco recibe su propia copia del estado (`ownState`, `splitState` en `engine.ts`; eco del Heraldo en `abyss.ts`).
+- **Evidencia del cierre:** `tests/rda102Motor.test.ts`; Salamandra: de 8 excepciones en 97 combates a 0 en 529; 794 combates aleatorios sin excepciones; la expedición de semilla 4006 supera el punto del cuelgue.
 
 ### RDA-SAVE-402
 
-**La expedición en solitario deja de poder continuarse 30 minutos después de cerrarla** · P0 · 🔴 ROTO · Error confirmado · categoría SAVE · sistema: Guardado · solitario
+**La expedición en solitario deja de poder continuarse 30 minutos después de cerrarla** · P0 · 🟢 RESUELTO · Error confirmado · categoría SAVE · sistema: Guardado · solitario
 
 - **Descripción:** La única copia de una partida en solitario es rda_snap, con caducidad de 30 minutos. En solitario no se guarda copia en la nube ni rda_host.
 - **Impacto:** Se pierde la expedición en curso con solo cerrar el juego y volver más tarde: incumple «guardar y reanudar», criterio obligatorio de la 1.0.
@@ -180,6 +187,8 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** Ninguna
 - **Complejidad y fase:** S · RDA 1.0.02
 - **Criterio de aceptación:** Una copia en solitario de hace 7 días se continúa; las de sala conservan su límite.
+- **Resolución (RDA 1.0.02, antes 🔴 ROTO):** La expedición en solitario no caduca. La sala en línea conserva sus 30 minutos y se guarda en otra clave (`rda_room`).
+- **Evidencia del cierre:** `tests/rda102Guardados.test.ts` y navegador: copias de 31 min, 25 h, 7 y 30 días reanudadas idénticas. Con el código anterior, la de 25 h no ofrecía «Continuar».
 
 ### RDA-COOP-400
 
@@ -217,7 +226,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 
 ### RDA-TEC-505
 
-**46 pruebas rojas permanentes y publicación sin ejecutar pruebas** · P1 · 🔴 ROTO · Error confirmado · categoría TEC · sistema: Pruebas / CI
+**46 pruebas rojas permanentes y publicación sin ejecutar pruebas** · P1 · 🟢 RESUELTO · Error confirmado · categoría TEC · sistema: Pruebas / CI
 
 - **Descripción:** La suite da 46 fallos fijos en 21 archivos. El triaje individual no encuentra ningún fallo real del juego: son expectativas de reglas sustituidas. El despliegue y la validación de PR solo compilan.
 - **Impacto:** Una regresión nueva se confunde con los fallos conocidos y puede publicarse sin aviso; no hay criterio automático para cerrar 1.0.
@@ -231,10 +240,12 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** Autorización del director (AGENTS.md limita la ejecución habitual)
 - **Complejidad y fase:** M · RDA 1.0.02
 - **Criterio de aceptación:** 0 fallos y el despliegue se detiene si aparece uno.
+- **Resolución (RDA 1.0.02, antes 🔴 ROTO):** Las 46 pruebas obsoletas se adaptaron sin borrar ni omitir ninguna, y `deploy.yml` ejecuta la suite completa antes de compilar y publicar.
+- **Evidencia del cierre:** `datos/suite_antes.txt` y `suite_despues.txt`: de 46 fallos a 0.
 
 ### RDA-UX-601
 
-**El reloj de 60 s corre también en solitario y no hay pausa** · P1 · 🔴 ROTO · Error confirmado · categoría UX · sistema: Sesión
+**El reloj de 60 s corre también en solitario y no hay pausa** · P1 · 🟢 RESUELTO · Error confirmado · categoría UX · sistema: Sesión
 
 - **Descripción:** El turno se termina solo a los 60 s jugando en solitario, sin forma de pausar. Al recargar en pleno combate vuelve a salir el vídeo de la zona sobre la partida mientras el reloj sigue bajando.
 - **Impacto:** El jugador que lee sus habilidades o se levanta pierde turnos, y en los jefes un turno perdido cuesta la expedición.
@@ -248,6 +259,8 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** —
 - **Complejidad y fase:** S · RDA 1.0.02
 - **Criterio de aceptación:** En solitario un turno puede durar 10 minutos sin perderse y el vídeo no reaparece al recargar.
+- **Resolución (RDA 1.0.02, antes 🔴 ROTO):** Sin límite de turno cuando la expedición es de una sola persona, decidido por los héroes de la partida y no por quién está conectado. El vídeo de entrada solo sale al comenzar.
+- **Evidencia del cierre:** Navegador: 206 s reales sin cambios, 75 de ellos en otra pestaña; recarga sin vídeo. En cooperativo el turno sigue venciendo a los 60 s.
 
 ### RDA-COOP-401
 
@@ -299,6 +312,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** —
 - **Complejidad y fase:** M · RDA 1.0.05
 - **Criterio de aceptación:** Prueba parametrizada: toda pareja que placeProblem acepta cambia el resultado en al menos un escenario.
+- **Nota de RDA 1.0.02:** sigue abierta. `tests/runasHabilidades.test.ts` enumera las 140 parejas de runa y habilidad sin efecto con `it.fails`: la prueba avisará cuando cada una se corrija. Se añade una que no constaba: Ruptura en «Disparo de ruptura», porque el disparo rompe el escudo antes del golpe y la runa ya no encuentra ninguno.
 
 ### RDA-BUG-202
 
@@ -489,7 +503,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 
 ### RDA-SAVE-416
 
-**La carga no resiste guardados incompletos y una partida nueva pisa la anterior sin avisar** · P2 · 🟡 PARCIAL · Error confirmado · categoría SAVE · sistema: Guardado · robustez
+**La carga no resiste guardados incompletos y una partida nueva pisa la anterior sin avisar** · P2 · 🟢 RESUELTO · Error confirmado · categoría SAVE · sistema: Guardado · robustez
 
 - **Descripción:** loadable lanza excepción si faltan heroes, map o trail, o routes y equip de un héroe. rda_host se interpreta sin captura en el menú. «Jugar» reemplaza la única copia sin confirmación.
 - **Impacto:** Caso raro, pero puede dejar la pantalla en «Conectando» o impedir el menú.
@@ -503,10 +517,12 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** Ninguna
 - **Complejidad y fase:** S · RDA 1.0.02
 - **Criterio de aceptación:** Todos los casos incompletos devuelven false sin excepción.
+- **Resolución (RDA 1.0.02, antes 🟡 PARCIAL):** Validación completa de la copia sin excepciones, explicación cuando no se puede abrir y aviso antes de sustituir. La copia anterior sigue guardada hasta que la nueva expedición existe.
+- **Evidencia del cierre:** `tests/rda102Guardados.test.ts` y navegador a 1280×720 y 1920×1080 (`capturas/modal_*.jpg`).
 
 ### RDA-TEC-213
 
-**Las pruebas de runas genéricas usan hechizos retirados** · P2 · 🟡 PARCIAL · Riesgo técnico · categoría TEC · sistema: Pruebas
+**Las pruebas de runas genéricas usan hechizos retirados** · P2 · 🟢 RESUELTO · Riesgo técnico · categoría TEC · sistema: Pruebas
 
 - **Descripción:** Los casos de Verdugo, Eco y del engarce sin límite se ejecutan sobre «flecha» y «tiro_rasante» (kit 1.0). Ninguna prueba comprueba que una runa genérica actúe en una habilidad 2.0.
 - **Impacto:** La suite pasa mientras siete runas no funcionan en cinco héroes.
@@ -520,6 +536,8 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** RDA-BUG-201
 - **Complejidad y fase:** S · RDA 1.0.02
 - **Criterio de aceptación:** La prueba falla hoy y pasa tras corregir RDA-BUG-201.
+- **Resolución (RDA 1.0.02, antes 🟡 PARCIAL):** Matriz de cada runa genérica sobre las habilidades vigentes de los ocho héroes. Las parejas sin efecto quedan escritas como defecto abierto con `it.fails`.
+- **Evidencia del cierre:** `tests/runasHabilidades.test.ts`: 262 pruebas.
 
 ### RDA-COOP-408
 
@@ -605,6 +623,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** Ninguna
 - **Complejidad y fase:** M · RDA 1.0.04
 - **Criterio de aceptación:** Cada fallo simulado produce un aviso y no destruye los datos originales.
+- **Nota de RDA 1.0.02:** los fallos al guardar la **expedición** ya se avisan. Siguen pendientes los de la metaprogresión.
 
 ### RDA-BAL-205
 
@@ -724,6 +743,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** RDA-BUG-201
 - **Complejidad y fase:** S · RDA 1.0.05
 - **Criterio de aceptación:** Toda runa no oculta tiene al menos una habilidad compatible y efectiva.
+- **Nota de RDA 1.0.02:** son siete, no seis. Persistencia tampoco encaja después de Brasa: `placeProblem` la rechaza en las 72 habilidades, con o sin Brasa.
 
 ### RDA-CONT-304
 
@@ -1237,7 +1257,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 
 ### RDA-TEC-506
 
-**Las pruebas de proyección no se ejecutan porque el módulo de audio toca el navegador al importarse** · P3 · 🔴 ROTO · Error confirmado · categoría TEC · sistema: Pruebas / audio
+**Las pruebas de proyección no se ejecutan porque el módulo de audio toca el navegador al importarse** · P3 · 🟢 RESUELTO · Error confirmado · categoría TEC · sistema: Pruebas / audio
 
 - **Descripción:** tests/iso.test.ts importa el tablero, que importa sfx.ts, que llama a `addEventListener` al cargarse; en Node el archivo falla antes de ejecutar sus pruebas.
 - **Impacto:** La conversión casilla ↔ pantalla queda sin cobertura automática.
@@ -1251,6 +1271,8 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** Ninguna
 - **Complejidad y fase:** XS · RDA 1.0.02
 - **Criterio de aceptación:** iso.test.ts pasa sin parches.
+- **Resolución (RDA 1.0.02, antes 🔴 ROTO):** Los oyentes de audio solo se registran si hay navegador; el sonido no cambia.
+- **Evidencia del cierre:** `tests/iso.test.ts` vuelve a ejecutarse: 3 de 3.
 
 ### RDA-COOP-414
 
@@ -1319,6 +1341,7 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Dependencias:** Ninguna
 - **Complejidad y fase:** XS · RDA 1.0.06
 - **Criterio de aceptación:** La prueba distingue y pasa.
+- **Nota de RDA 1.0.02:** la prueba que lo describe queda en `tests/telemetry.test.ts` con `it.fails` hasta su fase.
 
 ### RDA-BAL-307
 
@@ -1779,3 +1802,53 @@ RDA 1.0.01 · SHA auditado `03366be` · **97 incidencias**. Es la tabla de segui
 - **Complejidad y fase:** S · RDA 1.0.17
 - **Criterio de aceptación:** npm audit sin críticos.
 
+### RDA-BUG-112
+
+**«Intercambio dimensional» puede dejar dos unidades en la misma casilla** · P2 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Habilidades · Tejedora de Esferas
+
+- **Descripción:** Las esferas pueden compartir casilla con una unidad. Al intercambiarse con una de ellas, la Tejedora ocupa esa casilla sin comprobar si está libre.
+- **Impacto:** Dos unidades superpuestas: los golpes a esa casilla y el dibujo se vuelven ambiguos hasta que una se mueve. No bloquea el combate.
+- **Evidencia:** Fuzzer con semillas 75, 10019 y 10075: en las tres, la primera superposición aparece justo después de `o2_intercambio`. El código anterior a esta fase también lo hace (semilla 75).
+- **Archivos:** `src/core/combat/astral.ts:286`, `src/core/combat/astral.ts:332`
+- **Pasos:** 1) Colocar una esfera en una casilla. 2) Que otra unidad entre en ella. 3) Lanzar Intercambio dimensional sobre esa esfera.
+- **Resultado actual:** Las dos unidades quedan en la misma casilla.
+- **Resultado esperado:** El lanzamiento se rechaza con un motivo, o la unidad cambia también de sitio.
+- **Causa probable:** La validación solo comprueba que haya una esfera propia.
+- **Recomendación:** Rechazar el lanzamiento si la casilla está ocupada.
+- **Dependencias:** Ninguna
+- **Complejidad y fase:** XS · RDA 1.0.05
+- **Criterio de aceptación:** Fuzzer sin unidades superpuestas.
+
+### RDA-SAVE-419
+
+**Terminar un duelo o el laboratorio borraba la expedición, y jugar en línea la sustituía** · P2 · 🟢 RESUELTO · Error confirmado · categoría SAVE · sistema: Guardado
+
+- **Descripción:** Al terminar un duelo o salir del laboratorio se borraba la única copia local, aunque fuese de otra partida. Una sala en línea escribía sobre esa misma copia.
+- **Impacto:** Pérdida de la expedición en solitario sin aviso. Se incluyó en la fase porque quitar la caducidad no servía de nada mientras otro modo pudiera borrar la partida.
+- **Evidencia:** Lectura de `Session.backToLobby` y de `snapshot.ts`; pruebas nuevas en `tests/rda102Guardados.test.ts`.
+- **Archivos:** `src/game/session.ts`, `src/game/snapshot.ts`
+- **Pasos:** 1) Dejar una expedición a medias. 2) Abrir y cerrar el laboratorio, o crear una sala en línea.
+- **Resultado actual:** La expedición desaparecía.
+- **Resultado esperado:** La expedición sigue ahí.
+- **Causa probable:** Una sola clave para todos los modos y borrado sin comprobar cuál terminaba.
+- **Recomendación:** Claves separadas y borrado solo de la que corresponde.
+- **Dependencias:** RDA-SAVE-402
+- **Complejidad y fase:** XS · RDA 1.0.02
+- **Criterio de aceptación:** Ningún otro modo toca la expedición guardada.
+
+### RDA-SAVE-420
+
+**Dos pestañas en solitario se pisan la partida guardada** · P3 · 🟡 PARCIAL · Riesgo técnico · categoría SAVE · sistema: Guardado
+
+- **Descripción:** La copia en solitario es una por navegador. Si se juega en dos pestañas a la vez, queda la última que escribe.
+- **Impacto:** Caso raro. La segunda pestaña avisa antes de empezar otra expedición, pero «Continuar» en las dos abre la misma partida por duplicado.
+- **Evidencia:** Lectura de código; ya ocurría antes.
+- **Archivos:** `src/game/snapshot.ts`
+- **Pasos:** Pulsar Continuar en dos pestañas y avanzar en ambas.
+- **Resultado actual:** Gana la última que guarda.
+- **Resultado esperado:** Aviso de que la partida está abierta en otra pestaña.
+- **Causa probable:** Sin marca de propiedad de la copia.
+- **Recomendación:** Marca de pestaña activa al reanudar.
+- **Dependencias:** Ninguna
+- **Complejidad y fase:** S · RDA 1.0.04
+- **Criterio de aceptación:** La segunda pestaña avisa y no escribe.

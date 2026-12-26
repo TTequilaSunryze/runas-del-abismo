@@ -1,0 +1,35 @@
+{"ultima":193,"det":19,"js":32,"stats":{"fights":147,"actions":13954,"casts":7027,"illegal":1129,"over":{"win":29,"lose":118,"null":0},"maxRound":27,"sudden":0,"moves":3086,"pvMove":3086}}
+7 × movePreview != real: snare,damage — semilla 115 z1 boss1 esferas+carcelero+arquitecto+arquero r5 arquitecto prev 8,8 real 8,7
+6 × dos unidades en casilla:barbaro+esferas — semilla 75 z3 combat esferas+acechador+carcelero+barbaro r3 tirador 6,10
+PREV:
+a2_bastion n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+a2_inscripcion n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+a2_lanza n=105 igual(±1)=73 crit=6 media prev 17.5 real 18.8 {"reliquias":24,"escudo+reliquias":1,"jefe(protección)+reliquias":1} prev 16 real 21 tejedora reliquias sem 1357657947
+o2_pulso n=10 igual(±1)=6 crit=2 media prev 14.3 real 16.0 {"reliquias":2} prev 13 real 26 alfa reliquias sem 380539370
+o2_colapso n=51 igual(±1)=28 crit=0 media prev 20.8 real 16.8 {"reliquias":14,"reliquias+sin daño real":9} prev 40 real 19 ojo reliquias sem 1408350141
+r2_salto n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+r2_ejecucion n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+r2_perforante n=48 igual(±1)=21 crit=7 media prev 19.8 real 20.0 {"reliquias":19,"escudo+reliquias":1} prev 20 real 38 vacio reliquias sem 207252013
+r2_horizonte n=15 igual(±1)=11 crit=1 media prev 28.0 real 27.7 {"reliquias":3} prev 28 real 30 sabueso reliquias sem 343927548
+r2_arrastre n=68 igual(±1)=37 crit=11 media prev 12.0 real 14.0 {"reliquias":18,"escudo+reliquias":2} prev 12 real 16 ojo reliquias sem 1408350141
+a2_sobrecarga n=13 igual(±1)=4 crit=6 media prev 26.4 real 36.7 {"escudo+reliquias":1,"reliquias":2} prev 24 real 38 ent escudo+reliquias sem 801746551
+o2_fragmentacion n=9 igual(±1)=6 crit=0 media prev 13.0 real 14.2 {"reliquias":3} prev 14 real 17 vacio reliquias sem 1408350141
+o2_impulso n=23 igual(±1)=21 crit=0 media prev 11.9 real 12.3 {"reliquias":2} prev 12 real 17 sabueso reliquias sem 645066181
+o2_rebote n=7 igual(±1)=7 crit=0 media prev 13.6 real 13.6 {} 
+o2_orbita n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+r2_anclaje n=42 igual(±1)=10 crit=7 media prev 16.0 real 17.1 {"reliquias":19,"escudo+reliquias":4,"jefe(protección)+reliquias":2} prev 16 real 34 vacio reliquias sem 207252013
+r2_parabolica n=60 igual(±1)=33 crit=10 media prev 24.0 real 27.0 {"reliquias":14,"escudo+reliquias":2,"jefe(protección)+reliquias":1} prev 24 real 42 larva reliquias sem 207252013
+p2_ruptura n=13 igual(±1)=5 crit=6 media prev 24.5 real 26.5 {"reliquias":2} prev 28 real 32 vacio reliquias sem 207252013
+p2_reaccion n=10 igual(±1)=10 crit=0 media prev 7.2 real 7.2 {} 
+a2_transposicion n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+a2_prisma n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+p2_fusion n=65 igual(±1)=46 crit=0 media prev 21.3 real 21.8 {"reliquias":16,"reliquias+sin daño real":3} prev 20 real 25 tejedora reliquias sem 972423394
+p2_disparo n=88 igual(±1)=63 crit=14 media prev 16.1 real 17.5 {"reliquias":11} prev 14 real 17 tejedora reliquias sem 1386726119
+a2_ciudadela n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+o2_singularidad n=32 igual(±1)=12 crit=0 media prev 9.2 real 8.4 {"reliquias":12,"reliquias+sin daño real":8} prev 10 real 14 salamandra reliquias sem 51007367
+o2_supernova n=16 igual(±1)=14 crit=0 media prev 26.4 real 24.9 {"jefe(protección)+reliquias":1,"reliquias":1} prev 23 real 9 madre jefe(protección)+reliquias sem 801746551
+o2_intercambio n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+p2_ultima n=26 igual(±1)=21 crit=0 media prev 13.3 real 14.4 {"reliquias":5} prev 12 real 16 guardian reliquias sem 1016955161
+a2_sello n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+a2_pulso n=0 igual(±1)=0 crit=0 media prev NaN real NaN {} 
+hechizos lanzados 71 c_humo:406 c_fuego:423 k2_cadena:473 c_vida:412 a2_bastion:133 a2_inscripcion:177 a2_lanza:185 k2_liberacion:98 s2_presencia:249 b2_embestida:213 b2_desgarrar:111 s2_incision:143 o2_pulso:245 o2_colapso:70 s2_sentencia:73 r2_salto:202 s2_errante:126 r2_ejecucion:333 s2_ocaso:80 r2_perforante:338 r2_horizonte:103 r2_arrastre:89 a2_sobrecarga:32 k2_guadana:12 o2_fragmentacion:24 k2_siega:101 o2_impulso:116 o2_rebote:33 b2_espinas:79 b2_rugido:97 s2_lluvia:53 b2_salto:82 s2_paso:51 c_resu:68 o2_orbita:72 r2_anclaje:54 r2_parabolica:86 p2_paso:30 p2_recarga:101 z2_paso:126 z2_fuego:72 p2_inicial:35 z2_llama:138 z2_fractura:37 z2_transmutacion:35 p2_ruptura:23 p2_reaccion:30 a2_transposicion:26 a2_prisma:37 p2_fusion:40 p2_disparo:97 z2_eclipse:24 z2_danza:113 p2_giro:32 a2_ciudadela:16 o2_singularidad:22 b2_hemorragia:79 o2_supernova:29 s2_reflejo:36 o2_intercambio:16 z2_espejo:25 p2_ultima:19 p2_fantasma:10 p2_camara:27 a2_sello:20 a2_pulso:21 s2_corte:20 k2_prision:12 b2_mandibula:27 k2_pacto:1 k2_juicio:9

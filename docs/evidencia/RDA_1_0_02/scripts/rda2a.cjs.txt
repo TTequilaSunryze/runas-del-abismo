@@ -1,0 +1,20 @@
+const {open,S}=require('./play.cjs');const D='/home/user/runas-del-abismo/docs/evidencia/RDA_1_0_02';const out=[];const L=(...a)=>{console.log(...a)};
+(async()=>{for(const [W,H] of [[1280,720],[1920,1080]]){const {b,c,p,errs}=await open({vp:{width:W,height:H}});const w=x=>p.waitForTimeout(x);
+const snap=()=>p.evaluate(()=>localStorage.getItem('rda_snap'));const id=t=>{const s=JSON.parse(t||'null');return s&&[s.code,s.run?.heroes?.[0]?.cls,s.run?.zone,s.run?.step,s.run?.phase]};
+const refugio=async cls=>{await w(2000);await p.click(`[data-act=cls][data-id=${cls}]`);await w(300);await p.click('[data-act=herook]');await w(1500)};
+const salir=async()=>{await p.evaluate(()=>document.querySelector('polygon[data-spot=puerta]').dispatchEvent(new MouseEvent('click',{bubbles:true})));await w(1300);await p.evaluate(()=>document.querySelector('[data-act=start]').dispatchEvent(new MouseEvent('click',{bubbles:true})));await w(3000)};
+await p.click('[data-act=tutoskip]');await p.click('[data-id=play]');await w(400);await p.click('[data-act=abyssgo]');L(W,'sin partida: aviso?',!!(await p.$('.save-dialog')));await refugio('barbaro');await salir();
+L(W,'A',id(await snap()));const video1=await p.evaluate(()=>!!document.querySelector('video'));await w(1500);const metaA=await p.evaluate(()=>localStorage.getItem('rda_meta'));
+await p.reload();await w(1800);const A=await snap();L(W,'botones',(await p.$$eval('.fmenu .fitem',e=>e.map(x=>x.innerText.trim()))).join(' | '));
+await p.click('[data-id=play]');await w(400);await p.click('[data-act=abyssgo]');await w(600);
+await p.screenshot({path:`${D}/modal_sustituir_${W}x${H}.png`});
+L(W,'modal',await p.evaluate(()=>{const d=document.querySelector('.save-dialog');const r=d.getBoundingClientRect();return JSON.stringify({texto:d.innerText.replace(/\n+/g,' / '),dentro:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,caja:[r.x,r.y,r.width,r.height].map(Math.round),foco:document.activeElement?.dataset.act,desborda:[...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+1).length,fondoInerte:document.querySelector('.front').inert})}));
+await p.click('[data-act=saveback]');await w(300);L(W,'Volver: intacta',(await snap())===A,'aviso cerrado',!(await p.$('.save-dialog')),'foco',await p.evaluate(()=>document.activeElement?.dataset.act));
+await p.click('[data-act=abyssgo]');await w(300);await p.keyboard.press('Escape');await w(300);L(W,'Escape: intacta',(await snap())===A);
+// confirmar, entrar en el Refugio y salir sin empezar
+await p.click('[data-act=abyssgo]');await w(300);await p.click('.save-dialog [data-confirmed]');await refugio('zorro');L(W,'en el Refugio: intacta',(await snap())===A);await p.reload();await w(1800);L(W,'recarga desde el Refugio: intacta',(await snap())===A,'continuar',!!(await p.$('[data-act=soloresume]')));
+// continuar desde el modal
+await p.click('[data-id=play]');await w(300);await p.click('[data-act=abyssgo]');await w(300);await p.click('.save-dialog [data-act=soloresume]');await w(2500);L(W,'Continuar desde el aviso',await p.evaluate(()=>{const s=__rda.session.run;return JSON.stringify([s.code,s.heroes[0].cls,s.phase])}),'vídeo al reanudar',await p.evaluate(()=>!!document.querySelector('video')),'| vídeo al empezar',video1);
+// sustituir de verdad
+await p.reload();await w(1800);await p.click('[data-id=play]');await w(300);await p.click('[data-act=abyssgo]');await w(300);await p.click('.save-dialog [data-confirmed]');await refugio('zorro');await salir();L(W,'sustituida',id(await snap()));
+L(W,'Meta igual (sin t)',await p.evaluate(a=>{const f=x=>{const m=JSON.parse(x);delete m.t;return JSON.stringify(m)};return f(a)===f(localStorage.getItem('rda_meta'))},metaA));L(W,'errores',JSON.stringify(errs));await b.close()}})().catch(e=>{console.log('FALLO',e.message);process.exit(1)});

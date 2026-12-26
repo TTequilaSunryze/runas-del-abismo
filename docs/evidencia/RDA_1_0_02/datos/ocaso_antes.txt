@@ -1,0 +1,16 @@
+--- último enemigo: false
+ok
+ok [{"id":4,"pos":{"x":5,"y":7},"turns":3,"attack":{"spell":"s2_incision","offset":{"x":1,"y":0},"damage":[18,18],"bleed":0,"double":false}}]
+ok marcado [ 1 ] hp 10
+ocaso: ok hp 0 over null fase combat
+6 s después: fase combat over null
+fin de turno: ok
+fase combat
+--- último enemigo: true
+ok
+ok [{"id":4,"pos":{"x":5,"y":7},"turns":3,"attack":{"spell":"s2_incision","offset":{"x":1,"y":0},"damage":[18,18],"bleed":0,"double":false}}]
+ok marcado [ 1 ] hp 10
+ocaso: EXCEPCION: Cannot read properties of undefined (reading 'filter') hp 0 over win fase combat
+6 s después: fase combat over win
+fin de turno: ok
+fase combat

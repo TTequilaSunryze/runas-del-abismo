@@ -1,0 +1,33 @@
+const R='/home/user/runas-del-abismo/src/';
+import { newRun, buildFight, bossInfo, heroMaxHp, type RunState } from '/home/user/runas-del-abismo/src/game/run';
+import { createCombat, startCombat } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { learnablePool } from '/home/user/runas-del-abismo/src/core/classes/redesign';
+import { RUNE2_LIST, placeProblem } from '/home/user/runas-del-abismo/src/core/runes2';
+import { RELIC_LIST } from '/home/user/runas-del-abismo/src/core/relicCatalog';
+import { evolutionsOf } from '/home/user/runas-del-abismo/src/core/evolutions';
+import { SPELLS } from '/home/user/runas-del-abismo/src/core/classes/spells';
+import { PLAYABLE } from '/home/user/runas-del-abismo/src/core/classes/classes';
+import { rand, randInt, shuffle, pick } from '/home/user/runas-del-abismo/src/core/rng';
+export { PLAYABLE, SPELLS, bossInfo, heroMaxHp };
+export function mkRun(seed:number, classes:string[], o:{zone:number;fights:number;kind:'combat'|'elite'|'boss';boss?:number;gear?:boolean;asc?:number}): RunState {
+  const run=newRun('AUD',seed,classes.map((cls,i)=>({owner:'p'+i,name:'H'+i,cls:cls as never,routes:['base']})),{asc:o.asc??0});
+  run.zone=o.zone; run.zoneFight=o.fights; run.fight=o.zone*5+o.fights; run.kind=o.kind; if(o.boss!==undefined) run.bossPick[o.zone]=o.boss;
+  run.map=[];run.links=[];run.trail=[];
+  const box={rng:(seed*2654435761)>>>0};
+  if(o.gear!==false) for(const h of run.heroes){
+    const nsp=Math.min(4,o.zone+ (o.fights>0?1:0)+(o.zone>0?1:0));
+    for(const id of shuffle(box,learnablePool(h)).slice(0,nsp)) if(!h.boons.includes(id)) h.boons.push(id);
+    const nr=o.zone*3+Math.min(2,o.fights);
+    const base=heroSpells(h);
+    let placed=0;
+    for(const r of shuffle(box,RUNE2_LIST)){ if(placed>=nr)break;
+      for(const sp of shuffle(box,base)){ h.skillRunes??={}; const cur=h.skillRunes[sp]; if(placeProblem(r,SPELLS[sp],h.cls,cur)===null){ h.skillRunes[sp]=[...(cur??[]),r.id]; placed++; break; } } }
+    h.relics=shuffle(box,RELIC_LIST).slice(0,1+o.zone*2).map(r=>r.id);
+    h.evolutions=shuffle(box,evolutionsOf(h.cls)).slice(0,Math.min(2,o.zone)).map(e=>e.id);
+    h.bag2={c_vida:1,c_fuego:1,c_humo:1,c_resu:1};
+    h.hp=heroMaxHp(h);
+  }
+  return run;
+}
+import { skillsOf } from '/home/user/runas-del-abismo/src/core/classes/redesign';
+const heroSpells=(h:any):string[]=>skillsOf(h);

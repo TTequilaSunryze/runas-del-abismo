@@ -1,0 +1,2 @@
+ANTES 0.1 h Continuar: true
+ANTES 25 h Continuar: false

@@ -1,6 +1,6 @@
 # 13 · Hoja de ruta definitiva hasta la 1.0
 
-RDA 1.0.01 · SHA auditado `03366be`. El contenido está congelado: ninguna fase añade héroes, zonas, enemigos, runas, reliquias ni eventos nuevos.
+Trazada en RDA 1.0.01 (SHA auditado `03366be`) y actualizada en RDA 1.0.02. El director aprobó el **escenario B**. El contenido está congelado: ninguna fase añade héroes, zonas, enemigos, runas, reliquias ni eventos nuevos.
 
 **Propuesta: 18 fases más, de RDA 1.0.02 a RDA 1.0.19, y 2 de reserva.** El orden responde a las dependencias: primero lo que rompe o pierde partidas, después los sistemas, luego el equilibrio, que solo se puede ajustar cuando las runas funcionan, y al final presentación y validación.
 
@@ -20,11 +20,11 @@ Una «fase» equivale a un encargo completo con su validación. Las de arte y eq
 
 | Fase | Nombre | Incidencias | P0 / P1 | Complejidad | Necesita al director |
 | --- | --- | --- | --- | --- | --- |
-| RDA 1.0.01 | Auditoría integral | — | — | — | Revisar este informe |
-| RDA 1.0.02 | Cuelgues, guardado y red de pruebas | 8 | 3 / 2 | M | Confirmar que las pruebas se exigen antes de publicar |
+| RDA 1.0.01 ✅ | Auditoría integral | — | — | — | Hecho |
+| RDA 1.0.02 ✅ | Cuelgues, guardado y red de pruebas | 8, más 1 encontrada | 3 / 2 | M | Hecho: pruebas obligatorias antes de publicar |
 | RDA 1.0.03 | Cooperativo sin bloqueos | 6 | 1 / 1 | L | Decidir qué recibe el ausente y si se quiere relevo de anfitrión en la 1.0 |
-| RDA 1.0.04 | Progreso seguro entre dispositivos | 3 | 0 / 1 | M | Ninguna; no exige cambiar Supabase |
-| RDA 1.0.05 | Runas, mejoras y reliquias que cumplen lo que dicen | 12 | 0 / 2 | L | Decidir si las cuatro reliquias sin uso se corrigen o se cambian por otro efecto |
+| RDA 1.0.04 | Progreso seguro entre dispositivos | 4 | 0 / 1 | M | Ninguna; no exige cambiar Supabase |
+| RDA 1.0.05 | Runas, mejoras y reliquias que cumplen lo que dicen | 13 | 0 / 2 | L | Decidir si las cuatro reliquias sin uso se corrigen o se cambian por otro efecto |
 | RDA 1.0.06 | Equilibrio I: solitario y curva de dificultad | 6 | 1 / 2 | L | **Jugar al menos 8 expediciones, una por héroe**, y fijar la dificultad deseada |
 | RDA 1.0.07 | Economía, mapa y salas | 8 | 0 / 1 | M | Forja y Mercader Errante: arreglar o retirar |
 | RDA 1.0.08 | Metaprogresión coherente | 7 | 0 / 1 | L | Devolución de los Ecos gastados y si los duelos entran en la 1.0 |
@@ -43,6 +43,8 @@ Una «fase» equivale a un encargo completo con su validación. Las de arte y eq
 ## Detalle de cada fase
 
 ### RDA 1.0.02 — Cuelgues, guardado y red de pruebas
+
+> ✅ **Completada.** Informe: [FASE_02](FASE_02_ESTABILIDAD_GUARDADOS_PRUEBAS.md). Se añadió RDA-SAVE-419, necesaria para no perder la expedición.
 
 **Objetivo.** Que ningún combate se quede colgado, que una expedición en solitario no se pierda nunca y que las pruebas vuelvan a proteger el proyecto.
 
@@ -86,7 +88,7 @@ Una «fase» equivale a un encargo completo con su validación. Las de arte y eq
 
 | Apartado | Contenido |
 | --- | --- |
-| Incidencias | RDA-SAVE-403 (P1), RDA-SAVE-411 (P2), RDA-SAVE-412 (P2) |
+| Incidencias | RDA-SAVE-403 (P1), RDA-SAVE-411 (P2), RDA-SAVE-412 (P2), RDA-SAVE-420 (P3) |
 | Alcance exacto | Fusión completa siempre, no solo la primera vez; separación por cuenta; aviso y copia cuando falle un guardado. |
 | Sistemas | Metaprogresión, cuenta |
 | Archivos | `account.ts`, `meta.ts`, `screens.ts` |
@@ -105,7 +107,7 @@ Una «fase» equivale a un encargo completo con su validación. Las de arte y eq
 
 | Apartado | Contenido |
 | --- | --- |
-| Incidencias | RDA-BUG-201 (P1), RDA-BUG-202 (P1), RDA-BAL-205 (P2), RDA-BAL-206 (P2), RDA-BUG-203 (P2), RDA-BUG-301 (P2), RDA-BUG-302 (P2), RDA-BUG-305 (P2), RDA-CONT-204 (P2), RDA-CONT-304 (P2), RDA-BUG-306 (P3), RDA-UX-208 (P3) |
+| Incidencias | RDA-BUG-201 (P1), RDA-BUG-202 (P1), RDA-BAL-205 (P2), RDA-BAL-206 (P2), RDA-BUG-203 (P2), RDA-BUG-112 (P2), RDA-BUG-301 (P2), RDA-BUG-302 (P2), RDA-BUG-305 (P2), RDA-CONT-204 (P2), RDA-CONT-304 (P2), RDA-BUG-306 (P3), RDA-UX-208 (P3) |
 | Alcance exacto | Efectos comunes en las cinco resoluciones propias de héroe; Sacrificio con coste y tope; compatibilidad de runas inalcanzables; reliquias sin uso; «Reforjar la runa»; «Sin descanso». |
 | Sistemas | Motor, runas, reliquias, eventos |
 | Archivos | `engine.ts`, `runefx.ts`, `runes2.ts`, `runes2Loot.ts`, `relicEffects.ts`, `run.ts` |
@@ -396,4 +398,4 @@ Las dos fases de reserva cubren lo que esta auditoría no pudo comprobar: cooper
 
 ## Siguiente fase
 
-**RDA 1.0.02 — Cuelgues, guardado y red de pruebas.** No debe empezar hasta que el director la pida.
+**RDA 1.0.03 — Cooperativo sin bloqueos.** No debe empezar hasta que el director la pida.

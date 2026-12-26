@@ -1,0 +1,128 @@
+pruebas 1107 · correctas 1059 · fallidas 46 · omitidas 2 · archivos 79
+abyss_archive_phase_b.test.ts: 14/23  
+   FALLA · los hitos se completan al alcanzar su porcentaje de colección
+   FALLA · entrar en una expedición registra zona, historia de zona e historia de clase, una sola vez
+   FALLA · pactos y presagios: encuentro al verlos y compleción al ganar con ellos
+   FALLA · secretos de combate: Relámpago y Intocables al ganar un élite rápido y sin bajas
+   FALLA · un combate normal no da Intocables, y una baja lo impide en un élite
+   FALLA · Al límite: héroe por debajo del 10% que sigue en pie al ganar
+   FALLA · final de partida: victoria y derrota desbloquean su final; la historia de clase se completa al ganar
+   FALLA · registra solo al jugador de la partida y no interrumpe con estados raros
+   FALLA · conserva ecos, mejoras, maestría y logros al registrar y cobrar; no hay recompensas por descubrir
+acechador.test.ts: 9/9
+acechador2.test.ts: 10/10
+ajuste_habilidades.test.ts: 12/12
+archivo.test.ts: 10/19  
+   FALLA · un enemigo que aparece queda descubierto, una sola vez por combate
+   FALLA · derrotar a un enemigo lo estudia y se cuenta una vez aunque el evento se repita
+   FALLA · documentado tras varias derrotas en combates distintos; recargar no recuenta
+   FALLA · registra la muerte aunque llegue en el mismo cambio en que acaba el combate
+   FALLA · hechizos y bendiciones que tienes quedan descubiertos; lanzarlos los marca como utilizados
+   FALLA · una reliquia encontrada queda descubierta una vez; solo registra al jugador que la tiene
+   FALLA · no da ecos ni cambia el resultado de la partida
+   FALLA · nunca interrumpe la partida: estado raro = sin cambios y sin excepción
+   FALLA · conserva ecos, mejoras, maestría y logros al jugar y cobrar una partida con el Archivo activo
+arquitecto2.test.ts: 29/29
+artRewardPreview.test.ts: 3/3
+art_map_07.test.ts: 3/3
+barbaro2.test.ts: 11/11
+carcelero.test.ts: 13/13
+catacombCatalogRetirement.test.ts: 5/5
+catacombEvents.test.ts: 64/64
+contracts.test.ts: 14/17  
+   FALLA · derrotar enemigos en combate avanza los contratos de caza una vez por enemigo
+   FALLA · lanzar hechizos con tu héroe avanza el contrato de su clase; repetir el lote no suma
+   FALLA · runas de la partida (antes reliquias), eventos resueltos y jefes avanzan sus contratos
+core.test.ts: 12/12
+creador_pruebas.test.ts: 5/5
+deploy.test.ts: 0/1  
+   FALLA · fase de colocación: zona, intercambio y arranque
+enemies.test.ts: 8/8
+equilibrio.test.ts: 3/3
+equip.test.ts: 10/10
+escenarios.test.ts: 9/9
+eventScene.test.ts: 3/3
+events2.test.ts: 8/9  
+   FALLA · anfitrión e invitado confirman un aporte, recuperan el recibo y abren la ruta encadenada
+expeditionMap.test.ts: 18/18
+fase0.test.ts: 15/15
+fullrun.test.ts: 3/5  
+   FALLA · recorre las 4 zonas, registra el Archivo de cada uno sin alterar la partida y conserva el progreso antiguo
+   FALLA · una partida perdida también registra y cobra una sola vez
+g3_combate.test.ts: 23/23
+g4_rutas.test.ts: 8/11  
+   FALLA · el mapa solo muestra la leyenda; la Senda de sangre sale detrás de un «?» como mucho una vez por zona
+   FALLA · la Cámara Rúnica: con la llave de la zona, el siguiente «?» lleva a ella (y gasta la llave)
+   FALLA · robarle el mapa al cartógrafo: llave ahora, cazarrecompensas en la zona siguiente
+h1_catalogo.test.ts: 9/9
+h2_habilidades.test.ts: 6/6
+h3_configurador.test.ts: 10/10
+h4_bendiciones.test.ts: 9/9
+h5_contenido.test.ts: 20/20
+h6_animaciones.test.ts: 8/8
+iso.test.ts: 0/0  addEventListener is not defined
+laminas_grid.test.ts: 25/25
+map.test.ts: 6/6
+merchant.test.ts: 5/5
+meta.test.ts: 3/3
+models.test.ts: 5/5
+modes.test.ts: 5/5
+mods.test.ts: 4/6  
+   FALLA · sin modificadores la expedición es la de siempre
+   FALLA · enemigos reforzados empiezan con escudo; riesgo creciente sube con la zona
+narrativeChains.test.ts: 14/14
+narrativeEvents.test.ts: 13/13
+narrativeSubmission.test.ts: 3/3
+nuevos.test.ts: 11/11
+parche_runas_hud.test.ts: 11/11
+pistolero2.test.ts: 24/24
+q_jefes.test.ts: 30/30
+rebalance.test.ts: 5/5
+red_implosion.test.ts: 12/12
+reglas_zona.test.ts: 2/3  
+   FALLA · el «?» es un evento la mayoría de las veces
+relics.test.ts: 137/137
+ritmo.test.ts: 21/22  
+   FALLA · el perfil oficial genera exactamente los mismos mapas que antes de la Fase 1.2
+rooms.test.ts: 5/8  
+   FALLA · la Forja del Abismo sale detrás de un «?» (como mucho una por zona) y el Tesoro es cofre o santuario
+   FALLA · forja: recalibrar, desguazar, templar y el calor endurece el siguiente combate
+   FALLA · descanso: cada uno elige descansar o meditar
+run.test.ts: 4/5  
+   FALLA · de 1 a 4 jugadores y por distintas rutas del mapa, siempre llega a un final
+runas.test.ts: 34/34
+runas2.test.ts: 24/24
+runas2SinLimite.test.ts: 12/12
+salas_creadas.test.ts: 10/11  
+   FALLA · las salas de evento sustituyen a un evento del mapa y pagan su recompensa
+shop.test.ts: 17/17
+sim.test.ts: 0/3  
+   FALLA · partidas con las clases nuevas terminan sin atascos (3 y 4 jugadores)
+   OMITIDA · simulación de equilibrio (3 y 4 jugadores)
+   OMITIDA · simulación comparativa de vida enemiga (A/B/C) por tamaño de grupo
+sin_equipo.test.ts: 11/11
+specialEvents.test.ts: 4/5  
+   FALLA · a lo largo de muchas expediciones salen especiales, como mucho uno por zona
+specials.test.ts: 13/14  
+   FALLA · desde la partida: un jefe ganado sin bajas completa su desafío; con una baja, no
+tejedora.test.ts: 14/14
+tejedora2.test.ts: 21/21
+telemetry.test.ts: 23/24  
+   FALLA · solo escala a los enemigos: aliados, héroes, campeones y muñecos no cambian
+testers.test.ts: 1/1
+tres-clases2.test.ts: 19/19
+unknownRooms.test.ts: 15/15
+v11.test.ts: 9/9
+v3.test.ts: 10/10
+v4.test.ts: 12/15  
+   FALLA · jaula: el aliado lucha con el grupo y no cuenta para perder
+   FALLA · el modificador sin descanso quita las hogueras
+   FALLA · con el Abismo la partida sigue tras la zona 3
+v5.test.ts: 15/16  
+   FALLA · el anfitrión espera a que todos elijan y pulsen Listo
+v8.test.ts: 9/9
+v9.test.ts: 34/35  
+   FALLA · 6 hechizos únicos y 10 bendiciones por clase, solo suyos
+vs_hero_01.test.ts: 12/12
+zona1_escenarios.test.ts: 4/4
+zorro.test.ts: 7/7

@@ -1,0 +1,24 @@
+1280 sin partida: aviso? false
+1280 A [ 'JBJT', 'barbaro', 0, 0, 'map' ]
+1280 botones Continuar | Jugar | Abandonar partida | Multijugador | Ajustes | Cuenta
+1280 modal {"texto":"Expedición en curso / Ya tienes una expedición sin terminar. / Si comienzas una nueva expedición, perderás el progreso de la expedición actual. / ¿Deseas continuar? / Volver / Continuar expedición / Comenzar nueva expedición","dentro":true,"caja":[410,196,460,329],"foco":"saveback","desborda":0,"fondoInerte":true}
+1280 Volver: intacta true aviso cerrado true foco abyssgo
+1280 Escape: intacta true
+1280 en el Refugio: intacta true
+1280 recarga desde el Refugio: intacta true continuar true
+1280 Continuar desde el aviso ["JBJT","barbaro","map"] vídeo al reanudar false | vídeo al empezar true
+1280 sustituida [ 'KCHF', 'zorro', 0, 0, 'map' ]
+1280 Meta igual (sin t) false
+1280 errores []
+1920 sin partida: aviso? false
+1920 A [ 'DDUJ', 'barbaro', 0, 0, 'map' ]
+1920 botones Continuar | Jugar | Abandonar partida | Multijugador | Ajustes | Cuenta
+1920 modal {"texto":"Expedición en curso / Ya tienes una expedición sin terminar. / Si comienzas una nueva expedición, perderás el progreso de la expedición actual. / ¿Deseas continuar? / Volver / Continuar expedición / Comenzar nueva expedición","dentro":true,"caja":[730,325,460,431],"foco":"saveback","desborda":0,"fondoInerte":true}
+1920 Volver: intacta true aviso cerrado true foco abyssgo
+1920 Escape: intacta true
+1920 en el Refugio: intacta true
+1920 recarga desde el Refugio: intacta true continuar true
+1920 Continuar desde el aviso ["DDUJ","barbaro","map"] vídeo al reanudar false | vídeo al empezar true
+1920 sustituida [ 'GWVH', 'zorro', 0, 0, 'map' ]
+1920 Meta igual (sin t) false
+1920 errores []

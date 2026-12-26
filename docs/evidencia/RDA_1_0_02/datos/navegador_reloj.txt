@@ -1,0 +1,10 @@
+0 s {"fase":"combat","ronda":1,"turno":0,"mio":true,"vidas":[60,19],"fin":0,"reloj":"","visible":"none 0"}
+70 s idéntico
+146 s, con 75 s en otra pestaña idéntico
+206 s idéntico
+tras recargar, vídeo en portada false
+reanudado, vídeo false mismo combate true {"fase":"combat","ronda":1,"turno":0,"mio":true,"vidas":[60,19],"fin":0,"reloj":"","visible":"none 0"}
+fin de turno a mano {"fase":"combat","ronda":2,"turno":0,"mio":true,"vidas":[57,19],"fin":0,"reloj":"","visible":"none 0"}
+combate completado → fase map
+guardado ["map",1]
+errores []
