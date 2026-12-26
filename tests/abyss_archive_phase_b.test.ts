@@ -3,8 +3,8 @@ import { ATLAS, CHRONICLES, atlasEntry, chronicleEntry, chronicleState, register
 import { BESTIARY, LV, discover, recordArchive, resetArchiveTracking, setLevel, catalogIds, completion } from '../src/game/archive';
 import { MASTERED_AT, emptyArchive, mergeArchive, normalizeArchive } from '../src/game/archiveData';
 import { MASTERY_XP, ecosFor, mergeMeta, meta, replaceMeta, saveMeta, settle } from '../src/game/meta';
-import { chooseNode, type RunState } from '../src/game/run';
-import { roomStep, newRunClassic } from './helpers';
+import type { RunState } from '../src/game/run';
+import { enterNode, roomStep, newRunClassic } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = {
@@ -12,7 +12,7 @@ const store: Record<string, string> = {};
 } as Storage;
 
 const P = [{ owner: 'a', name: 'A', cls: 'arquero' as const, routes: [] as string[] }];
-const fight = (seed = 3): RunState => { const run = roomStep(newRunClassic('ATLS', seed, P)); chooseNode(run, 0); expect(run.phase).toBe('combat'); return run; };
+const fight = (seed = 3): RunState => { const run = enterNode(newRunClassic('ATLS', seed, P), 'combat'); expect(run.phase).toBe('combat'); return run; };
 const win = (run: RunState): void => { run.combat = null; run.fight++; run.phase = 'map'; };
 const reset = (): void => { meta().archive = emptyArchive(); meta().hall = []; resetArchiveTracking(); };
 
@@ -236,7 +236,7 @@ describe('Fase B · persistencia, migración y conservación', () => {
     expect(m.perks).toEqual(before.perks);
     expect(m.achievements).toEqual(before.ach);
     expect(m.mastery).toEqual(before.mastery);
-    run.phase = 'lost';
+    run.phase = 'lost'; run.step = 3; // los Ecos de una derrota salen de las salas superadas
     const r = settle(run, 'a')!;
     expect(r.ecos).toBeGreaterThan(0);
     expect(m.ecos).toBe(before.ecos + r.ecos);

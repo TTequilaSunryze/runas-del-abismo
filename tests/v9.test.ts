@@ -26,13 +26,18 @@ const me = (s: CombatState): Unit => { const u = s.units[0]!; for (let i = 0; i 
 const ok = (s: CombatState, u: Unit, id: string, at: { x: number; y: number }) => { const r = cast(s, u.id, id, at); expect(r.ok, r.ok ? id : `${id}: ${r.reason}`).toBe(true); return r.ok ? r.events : []; };
 
 describe('pool de cada clase', () => {
-  it('6 hechizos únicos y 10 bendiciones por clase, solo suyos', () => {
+  it('6 hechizos únicos y las bendiciones de su catálogo por clase, solo suyos', () => {
     const seen = new Set<string>();
+    const LEFT: Partial<Record<ClassId, number>> = { zorro: 9, esferas: 10, carcelero: 8, acechador: 9, barbaro: 10 };
     for (const c of NEW) {
       const pool = patronsOf(c).flatMap((p) => p.spells);
       const spells = pool.filter((id) => SPELLS[id]), bless = pool.filter((id) => BLESSINGS[id]);
       expect(spells, c).toHaveLength(6);
-      expect(bless, c).toHaveLength(10);
+      // las expediciones vigentes no ofrecen bendiciones, pero las antiguas sí: se fija el catálogo que queda de cada clase
+      expect(bless, c).toHaveLength(LEFT[c]!);
+      expect([...bless].sort()).toEqual(Object.values(BLESSINGS).filter((b) => b.cls === c).map((b) => b.id).sort());
+      // nada del catálogo apunta a algo que ya no existe
+      expect([...spells, ...bless].sort()).toEqual([...pool].sort());
       for (const id of pool) { expect(seen.has(id), id).toBe(false); seen.add(id); }
       for (const id of bless) expect(BLESSINGS[id]!.cls).toBe(c);
     }

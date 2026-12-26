@@ -7,7 +7,7 @@ import { makeHero } from '../src/core/classes/factory';
 import { SPELLS } from '../src/core/classes/spells';
 import { runAiTurn } from '../src/core/combat/ai';
 import { cast, createCombat, current, endTurn, type UnitSpec } from '../src/core/combat/engine';
-import { bossOf, buildFight, chooseNode, finishFight, heroSpec, lastZone, leaveNode, newRun } from '../src/game/run';
+import { bossOf, buildFight, finishFight, heroSpec, lastZone, leaveNode, newRun } from '../src/game/run';
 import { spellGlyphErrors, spellSummary } from '../src/ui/spellicons';
 
 const hero = (pos = { x: 1, y: 3 }): UnitSpec => makeHero({ cls: 'guerrero', name: 'H', owner: 'p0', routes: ['baluarte'], pos, level: 3 });
@@ -97,9 +97,7 @@ describe('salas, reliquias y presagios', () => {
     expect(Object.keys(RELICS).length).toBeGreaterThanOrEqual(20);
   });
   it('jaula: el aliado lucha con el grupo y no cuenta para perder', () => {
-    const run = roomStep(newRun('T', 3, P));
-    run.map[run.step] = ['cage'];
-    chooseNode(run, 0);
+    const run = enterNode(newRun('T', 3, P), 'cage');
     // la jaula es un combate: el aliado se une al ganarlo
     expect(run.phase).toBe('combat');
     expect(run.allies).toHaveLength(0);
@@ -120,20 +118,32 @@ describe('salas, reliquias y presagios', () => {
     const u = buildFight(run).units[0]!;
     expect(u.ap).toBe(heroSpec(run.heroes[0]!).ap + 1);
   });
-  it('el modificador sin descanso quita las hogueras', () => {
-    for (let seed = 1; seed < 10; seed++) expect(newRun('T', seed, P, { mods: ['sin_descanso'] }).map.flat()).not.toContain('rest');
+  it('el modificador sin descanso quita las hogueras, salvo la obligatoria antes del jefe', () => {
+    for (let seed = 1; seed < 10; seed++) {
+      const { map } = newRun('T', seed, P, { mods: ['sin_descanso'] });
+      expect(map.at(-2)).toEqual(['rest']);
+      expect(map.slice(0, -2).flat()).not.toContain('rest');
+      // el ritmo clásico no tiene ese descanso obligatorio
+      expect(newRunClassic('T', seed, P, { mods: ['sin_descanso'] }).map.flat()).not.toContain('rest');
+    }
   });
 });
 
 describe('zona 4', () => {
   it('con el Abismo la partida sigue tras la zona 3', () => {
-    const run = newRun('T', 3, P, { abyss: true });
+    const descend = (run: ReturnType<typeof newRun>) => {
+      run.zone = 2; run.kind = 'boss'; run.phase = 'combat';
+      run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(run.heroes[0]!, { x: 1, y: 1 })] }).state;
+      run.combat.over = 'win';
+      finishFight(run);
+    };
+    // la reliquia de grupo al bajar es de las expediciones clásicas
+    const run = newRunClassic('T', 3, P, { abyss: true });
     expect(lastZone(run)).toBe(3);
-    expect(lastZone(newRun('T', 3, P))).toBe(2);
-    run.zone = 2; run.kind = 'boss'; run.phase = 'combat';
-    run.combat = createCombat({ seed: 1, w: 8, h: 5, obstacles: [], units: [heroSpec(run.heroes[0]!, { x: 1, y: 1 })] }).state;
-    run.combat.over = 'win';
-    finishFight(run);
+    // en las expediciones vigentes el Abismo es siempre la última zona; en las clásicas sigue siendo opcional
+    expect(lastZone(newRun('T', 3, P))).toBe(3);
+    expect(lastZone(newRunClassic('T', 3, P))).toBe(2);
+    descend(run);
     // primero las recompensas del jefe en la zona vencida; luego el descenso
     expect(run.zone).toBe(2);
     expect(run.zoneClear).toBe(true);
@@ -149,10 +159,17 @@ describe('zona 4', () => {
     expect(run.step).toBe(0);
     expect(run.phase).toBe('event');
     expect(run.event!.id).toBe('reliquia_2');
+    // en las vigentes cada héroe tiene sus reliquias: tras la recompensa del jefe se vuelve directamente al mapa del Abismo
+    const now = takeOpening(newRun('T', 3, P));
+    descend(now);
+    expect(now.zoneClear).toBe(true);
+    settleChoices(now);
+    leaveNode(now); settleChoices(now); leaveNode(now);
+    expect(now).toMatchObject({ zone: 3, step: 0, phase: 'map', event: null });
   });
   it('el reto diario nunca incluye el Abismo', () => {
     expect(newRun('T', 3, P, { abyss: true, daily: '2026-11-16' }).abyss).toBe(false);
   });
 });
 
-import { roomStep, newRunClassic } from './helpers';
+import { enterNode, roomStep, newRunClassic, settleChoices, takeOpening } from './helpers';

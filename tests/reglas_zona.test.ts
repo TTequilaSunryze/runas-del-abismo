@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { allPaths, makeActMap, pathStats } from '../src/game/map';
 import { COMMON_EVENTS } from '../src/content/commonEvents';
-import { UNKNOWN_ODDS, resolveNode } from '../src/game/run';
+import { UNKNOWN_ODDS, newRun, resolveNode } from '../src/game/run';
+import { UNKNOWN_ROOM_WEIGHTS_NO_TREASURE } from '../src/game/expeditionMap';
 import { newRunClassic } from './helpers';
 
 describe('reglas de la zona', () => {
@@ -21,12 +22,17 @@ describe('reglas de la zona', () => {
 
   it('el «?» es un evento la mayoría de las veces', () => {
     expect(UNKNOWN_ODDS.combat + UNKNOWN_ODDS.cage + UNKNOWN_ODDS.sangre).toBeLessThan(0.25);
-    let events = 0;
-    for (let seed = 1; seed <= 200; seed++) {
-      const run = newRunClassic('Q', seed, [{ owner: 'me', name: 'Yo', cls: 'carcelero', routes: ['base'] }]);
-      if (resolveNode(run, 'event') === 'event') events++;
+    // cada regla frente a su probabilidad teórica, con un margen de cuatro desviaciones típicas
+    const N = 2000, P = [{ owner: 'me', name: 'Yo', cls: 'carcelero' as const, routes: ['base'] }];
+    for (const [make, p] of [
+      [(seed: number) => newRunClassic('Q', seed, P), 1 - Object.values(UNKNOWN_ODDS).reduce((a, b) => a + b, 0)],
+      [(seed: number) => newRun('Q', seed, P), UNKNOWN_ROOM_WEIGHTS_NO_TREASURE.event / 100],
+    ] as const) {
+      expect(p).toBeGreaterThan(0.6);
+      let events = 0;
+      for (let seed = 1; seed <= N; seed++) if (resolveNode(make(seed), 'event') === 'event') events++;
+      expect(Math.abs(events / N - p)).toBeLessThan(4 * Math.sqrt(p * (1 - p) / N));
     }
-    expect(events).toBeGreaterThan(130);
   });
 
   it('los eventos comunes se aplican sin errores', () => {

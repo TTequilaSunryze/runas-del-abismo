@@ -31,11 +31,14 @@ describe('mapas', () => {
   it('el perfil oficial genera exactamente los mismos mapas que antes de la Fase 1.2', () => {
     let a = '';
     for (let s = 1; s <= 500; s++) a += hash32(JSON.stringify(makeActMap({ rng: s })));
-    let b = '';
-    for (let s = 1; s <= 100; s++) { const r = newRunClassic('FP', s * 31, [{ owner: 'a', name: 'a', cls: 'zorro', routes: ['base'] }]); b += hash32(JSON.stringify([r.map, r.links, r.rng])); }
-    // huellas tomadas con el generador anterior a la Fase 1.2
+    // la expedición clásica usa ese mismo generador con su semilla. Se compara el mapa entero y no una huella del azar
+    // restante, que cambia cuando `newRun` tira algo más después (jefes, ofertas) sin que el mapa varíe
+    for (let s = 1; s <= 100; s++) {
+      const r = newRunClassic('FP', s * 31, [{ owner: 'a', name: 'a', cls: 'zorro', routes: ['base'] }]), m = makeActMap({ rng: s * 31 });
+      expect([r.map, r.links]).toEqual([m.layers, m.links]);
+    }
+    // huella tomada con el generador anterior a la Fase 1.2
     expect(hash32(a)).toBe('c8281314');
-    expect(hash32(b)).toBe('66dfc137');
   });
 
   it('los mapas compactos son válidos, variados y sin mapa de reserva', () => {

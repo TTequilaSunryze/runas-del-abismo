@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DAILY_MODS, DAILY_POOL, MOD_ECOS, cleanMods, modConflict, modEcos } from '../src/content/modes';
 import { ecosFor } from '../src/game/meta';
-import { chooseNode, heroMaxHp, shrineSize } from '../src/game/run';
-import { roomStep, newRunClassic } from './helpers';
+import { heroMaxHp, shrineSize } from '../src/game/run';
+import { enterNode, newRunClassic } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } as Storage;
@@ -24,6 +24,9 @@ describe('Fase G1 · modificadores de expedición', () => {
   it('sin modificadores la expedición es la de siempre', () => {
     const a = newRunClassic('NORM', 5, P), b = newRunClassic('NORM', 5, P, { mods: [] });
     expect(a.mods).toEqual([]);
+    // `eventV` es un identificador aleatorio propio de cada expedición: es lo único que puede variar
+    expect(a.eventV).not.toBe(b.eventV);
+    b.eventV = a.eventV;
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     a.zone = 1; a.step = 3; a.phase = 'lost';
     const base = ecosFor(a);
@@ -35,11 +38,11 @@ describe('Fase G1 · modificadores de expedición', () => {
     expect(m.heroes[0]!.runeOffers!.length).toBe(n.heroes[0]!.runeOffers!.length + 1);
   });
   it('enemigos reforzados empiezan con escudo; riesgo creciente sube con la zona', () => {
-    const r = roomStep(newRunClassic('REF', 3, P, { mods: ['reforzados'] })); chooseNode(r, 0);
+    const r = enterNode(newRunClassic('REF', 3, P, { mods: ['reforzados'] }), 'combat');
     const e = r.combat!.units.find((u) => u.team === 'enemy')!;
     expect(e.shield).toBeGreaterThanOrEqual(Math.round(e.maxHp * 0.15));
-    const z0 = roomStep(newRunClassic('RSK', 3, P, { mods: ['riesgo'] })); chooseNode(z0, 0);
-    const n0 = roomStep(newRunClassic('RSK', 3, P)); chooseNode(n0, 0);
+    const z0 = enterNode(newRunClassic('RSK', 3, P, { mods: ['riesgo'] }), 'combat');
+    const n0 = enterNode(newRunClassic('RSK', 3, P), 'combat');
     expect(z0.combat!.units.filter((u) => u.team === 'enemy').map((u) => u.maxHp)).toEqual(n0.combat!.units.filter((u) => u.team === 'enemy').map((u) => u.maxHp));
   });
   it('santuario agrietado: una opción menos (mínimo 2)', () => {

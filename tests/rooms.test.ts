@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { CURSES, HEAT_OVERLOAD, PACTS } from '../src/content/pacts';
 import { makeActMap } from '../src/game/map';
-import { availableNodes, chooseNode, heroSpec, migrateRun, upgradeChoices, leaveNode, metaAction, newRun, type RunState } from '../src/game/run';
+import { availableNodes, heroSpec, migrateRun, upgradeChoices, leaveNode, metaAction, newRun, type NodeKind, type RunState } from '../src/game/run';
 import { enterRoom, recalStats } from '../src/game/rooms';
-import { roomStep, newRunClassic } from './helpers';
+import { enterNode, roomStep, newRunClassic } from './helpers';
 
 const P = [{ owner: 'a', name: 'A', cls: 'barbaro' as const, routes: [] }, { owner: 'b', name: 'B', cls: 'zorro' as const, routes: [] }];
 
-function into(run: RunState, kind: string): void {
-  run.map[run.step] = [kind as never];
-  run.at = -1;
-  chooseNode(run, 0);
+function into(run: RunState, kind: NodeKind): void {
+  enterNode(run, kind);
   // un Tesoro puede ser cofre o santuario: para probar el cofre, se fuerza
   if (kind === 'treasure' && run.room?.kind !== 'chest') { for (const h of run.heroes) h.bossOffer = null; enterRoom(run, 'chest'); }
 }
@@ -20,20 +18,32 @@ describe('salas especiales v14', () => {
     expect(PACTS.length).toBeGreaterThanOrEqual(10);
     expect(CURSES.length).toBeGreaterThanOrEqual(5);
   });
-  it('la Forja del Abismo sale detrás de un «?» (como mucho una por zona) y el Tesoro es cofre o santuario', () => {
+  it('ritmo clásico: la Forja del Abismo sale detrás de un «?» (como mucho una por zona) y el Tesoro es cofre o santuario', () => {
     for (let seed = 1; seed < 40; seed++) expect(makeActMap({ rng: seed * 31 }).layers.flat()).not.toContain('forge');
     const seen = { forge: 0, chest: 0, shrine: 0 };
     for (let seed = 1; seed < 120; seed++) {
-      const run = roomStep(newRun('T', seed, P));
-      run.map[run.step] = ['event']; run.at = -1; chooseNode(run, 0);
+      const fresh = (): RunState => newRunClassic('T', seed, P);
+      const run = enterNode(fresh(), 'event');
       if (run.room?.kind === 'forge') { seen.forge++; expect(run.flags).toContain(`forja_z${run.zone}`); }
-      const r2 = roomStep(newRun('T', seed, P));
-      r2.map[r2.step] = ['treasure']; r2.at = -1; chooseNode(r2, 0);
+      const r2 = enterNode(fresh(), 'treasure');
       if (r2.room?.kind === 'chest') seen.chest++; else if (r2.room?.kind === 'shrine') seen.shrine++;
     }
     expect(seen.forge).toBeGreaterThan(3);
     expect(seen.chest).toBeGreaterThan(20);
     expect(seen.shrine).toBeGreaterThan(20);
+  });
+  it('mapa oficial: la Forja sale en el mapa o detrás de un «?», y no hay salas del tesoro', () => {
+    let marked = 0, hidden = 0;
+    for (let seed = 1; seed < 120; seed++) {
+      const run = newRun('T', seed, P);
+      expect(run.map.flat()).not.toContain('treasure');
+      marked += Number(run.map.flat().includes('forge'));
+      enterNode(run, 'event');
+      expect(run.room?.kind).not.toBe('chest');
+      if (run.room?.kind === 'forge') hidden++;
+    }
+    expect(marked).toBeGreaterThan(20);
+    expect(hidden).toBeGreaterThan(0);
   });
   it('las expediciones nuevas empiezan en el mapa, también en clásico y diario', () => {
     for (const opts of [{}, { rhythm: 'classic' as const }, { daily: '2026-11-30' }, { daily: '2026-12-01' }]) {

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createCombat, endTurn, current } from '../src/core/combat/engine';
 import { cleanRoom, mergeRooms, newRoom, roomSetup, roomWarnings, templateRoom, type RoomDef } from '../src/game/salas';
-import { chooseNode, finishFight, labAction, labOn, labSceneOf, newTraining, buildFight, newRun, setRoomSource } from '../src/game/run';
+import { finishFight, labAction, labOn, labSceneOf, newTraining, buildFight, newRun, setRoomSource } from '../src/game/run';
 import { heroSpec } from '../src/game/run';
+import { enterNode } from './helpers';
 import { withoutRoom } from '../src/net/salas';
 
 const hero = (): ReturnType<typeof heroSpec> => heroSpec(newRun('H', 1, [{ owner: 'me', name: 'Yo', cls: 'carcelero', routes: ['base'] }]).heroes[0]!);
@@ -124,16 +125,17 @@ describe('salas con historia, recompensa y evento', () => {
   });
 
   it('las salas de evento sustituyen a un evento del mapa y pagan su recompensa', () => {
-    const r = cleanRoom({ ...room(), kind: 'event', published: true, chance: 100, outro: 'Fin', reward: { gold: 40, escofinas: 1 } })!;
+    // la Zona 1 usa el catálogo oficial de acontecimientos; las salas de evento creadas entran desde la Zona 2
+    const r = cleanRoom({ ...room(), zone: 1, kind: 'event', published: true, chance: 100, outro: 'Fin', reward: { gold: 40, escofinas: 1 } })!;
     setRoomSource(() => [r]);
     // como mucho un 30% y una por zona: se buscan semillas hasta que toque
-    const fresh = (seed: number) => { const x = newRun('E', seed, [{ owner: 'me', name: 'Yo', cls: 'carcelero', routes: ['base'] }]); x.phase = 'map'; x.map[x.step] = ['event']; x.at = -1; x.links = []; return x; };
+    const fresh = (seed: number) => { const x = newRun('E', seed, [{ owner: 'me', name: 'Yo', cls: 'carcelero', routes: ['base'] }]); x.zone = 1; x.links = []; return x; };
     let run = fresh(1), hits = 0;
-    for (let seed = 1; seed <= 60; seed++) { const x = fresh(seed); chooseNode(x, 0); if (x.phase === 'combat' && x.combat?.reward) { hits++; if (run.phase !== 'combat') run = x; } }
+    for (let seed = 1; seed <= 60; seed++) { const x = enterNode(fresh(seed), 'event'); if (x.phase === 'combat' && x.combat?.reward) { hits++; if (run.phase !== 'combat') run = x; } }
     expect(hits).toBeGreaterThan(0);
     expect(hits).toBeLessThan(40);
     // una vez usada en la zona, el siguiente «?» ya no la repite
-    const again = fresh(2); again.flags.push('evroom_z0'); chooseNode(again, 0);
+    const again = fresh(2); again.flags.push('evroom_z1'); enterNode(again, 'event');
     expect(again.combat?.reward).toBeUndefined();
     setRoomSource(() => []);
     expect(run.phase).toBe('combat');

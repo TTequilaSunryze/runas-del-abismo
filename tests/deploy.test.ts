@@ -1,15 +1,22 @@
 import { it, expect } from 'vitest';
-import { chooseNode } from '../src/game/run';
-import { roomStep, newRunClassic } from './helpers';
+import { STAGES, engineCell, stageGeometry } from '../src/game/stages';
+import { enterNode, newRunClassic } from './helpers';
 import { current, deployMove, startCombat } from '../src/core/combat/engine';
 it('fase de colocación: zona, intercambio y arranque', () => {
-  const run = roomStep(newRunClassic('T', 3, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }, { owner: 'b', name: 'B', cls: 'zorro', routes: [] }]));
-  chooseNode(run, 0);
+  const run = enterNode(newRunClassic('T', 3, [{ owner: 'a', name: 'A', cls: 'barbaro', routes: [] }, { owner: 'b', name: 'B', cls: 'zorro', routes: [] }]), 'combat');
   const c = run.combat!;
   expect(c.deploy?.cells.length).toBeGreaterThanOrEqual(3);
-  // casillas de inicio separadas entre sí
+  // las casillas de inicio son las que fija el escenario ilustrado: distintas, pisables y libres de enemigos.
+  // La separación mínima de 2 era del tablero generado, ya retirado; si debe volver se decide en RDA-BAL-515.
   const cells = c.deploy!.cells.map((k) => k.split(',').map(Number) as [number, number]);
-  for (const [i, p] of cells.entries()) for (const q of cells.slice(i + 1)) expect(Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1])).toBeGreaterThanOrEqual(2);
+  expect(new Set(c.deploy!.cells).size).toBe(cells.length);
+  const stage = Object.values(STAGES).find((s) => s.id === c.stage)!, geo = stageGeometry(stage);
+  const starts = stage.heroes.map((k) => engineCell(geo, k)).map((p) => `${p.x},${p.y}`);
+  for (const k of c.deploy!.cells) {
+    expect(starts).toContain(k);
+    expect(c.obstacles).not.toContain(k);
+    expect(c.units.some((u) => u.team === 'enemy' && `${u.pos.x},${u.pos.y}` === k)).toBe(false);
+  }
   // enemigos a 5 casillas como mucho de alguna casilla de inicio (y nunca pegados)
   for (const e of c.units.filter((u) => u.team === 'enemy')) {
     const d = Math.min(...cells.map(([x, y]) => Math.abs(x - e.pos.x) + Math.abs(y - e.pos.y)));

@@ -2,8 +2,8 @@
 // Larga: solo corre con SIMN=<partidas> (p. ej. `SIMN=60 npx vitest run tests/sim.test.ts`).
 // La versión corta comprueba siempre que las clases nuevas no atascan los combates.
 import { expect, it } from 'vitest';
-import { availableNodes, heroMaxHp, DIFF, bossInfo, chooseNode, finishFight, leaveNode, metaAction, newRun, resolveEvent, type RunState } from '../src/game/run';
-import { autoplay, roomStep } from './helpers';
+import { availableNodes, heroMaxHp, DIFF, bossInfo, chooseNode, finishFight, leaveNode, metaAction, newRun, type RunState } from '../src/game/run';
+import { autoplay, roomStep, settleChoices } from './helpers';
 import type { ClassId } from '../src/core/state';
 import { ENEMY_SCALING } from '../src/core/tuning';
 import { PLAYABLE } from '../src/core/classes/classes';
@@ -29,10 +29,7 @@ function play(classes: ClassId[], seed: number, o: { exp?: ExperimentId; flatHp?
   let stalls = 0;
   for (let step = 0; step < 200 && run.phase !== 'won' && run.phase !== 'lost'; step++) {
     scale();
-    for (const h of run.heroes) {
-      if (h.bossOffer) metaAction(run, h.owner, { a: 'bossreward', idx: 0 });
-      for (let k = 0; k < 6 && h.boonOffer; k++) metaAction(run, h.owner, { a: 'boon', idx: k % 3 } as never);
-    }
+    settleChoices(run); // reliquia inicial, runas, evoluciones, jefes y acontecimientos
     if (run.phase === 'map' && run.zoneClear) leaveNode(run);
     else if (run.phase === 'map') {
       // alijo: cada objeto al primero que tenga libre esa ranura; si no, se reparte
@@ -43,8 +40,7 @@ function play(classes: ClassId[], seed: number, o: { exp?: ExperimentId; flatHp?
       const pref = low ? ['rest', 'treasure', 'shrine', 'event', 'shop', 'combat', 'elite'] : ['treasure', 'shrine', 'combat', 'event', 'rest', 'shop', 'elite'];
       chooseNode(run, av.slice().sort((a, b) => pref.indexOf(nodes[a]!) - pref.indexOf(nodes[b]!))[0]!);
     } else if (run.phase === 'event') {
-      for (const h of run.heroes) metaAction(run, h.owner, { a: 'vote', idx: 0 });
-      resolveEvent(run, 'p0'); leaveNode(run);
+      leaveNode(run);
     } else if (run.phase === 'room') {
       roomStep(run);
     } else if (run.phase === 'shop') {

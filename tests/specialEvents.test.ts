@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPECIAL_EVENTS, specialCandidates } from '../src/content/specialEvents';
 import { ATLAS } from '../src/game/atlas';
 import { availableNodes, chooseNode, eventDef, finishFight, heroMaxHp, newRun, resolveEvent, vote, type RunState } from '../src/game/run';
-import { roomStep } from './helpers';
+import { enterNode, roomStep, takeOpening } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } as Storage;
@@ -38,14 +38,9 @@ describe('Fase G2 · eventos especiales', () => {
   it('a lo largo de muchas expediciones salen especiales, como mucho uno por zona', () => {
     let seen = 0;
     for (let seed = 1; seed <= 60; seed++) {
-      const r = roomStep(newRun('G2F', seed, P));
-      const ev = r.map.findIndex((row) => row.includes('event'));
-      if (ev < 0) continue;
-      r.step = ev; r.trail = Array.from({ length: ev }, () => 0);
-      const i = r.map[ev]!.indexOf('event');
-      if (!availableNodes(r).includes(i)) continue;
-      chooseNode(r, i);
-      if (eventDef(r)?.special) seen++;
+      // la Zona 1 tiene su propio catálogo oficial: los especiales salen de la Zona 2 en adelante
+      const r = takeOpening(newRun('G2F', seed, P)); r.zone = 1;
+      for (let n = 0; n < 4; n++) { r.step = n; r.phase = 'map'; if (eventDef(enterNode(r, 'event'))?.special) seen++; }
       expect(r.flags.filter((f) => f.startsWith('g2z')).length).toBeLessThanOrEqual(1);
     }
     expect(seen).toBeGreaterThan(0);
