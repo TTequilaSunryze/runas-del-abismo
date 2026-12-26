@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ZONA1_ITEMS } from '../src/content/zona1/items';
 import { SLOTS, genItem, statDiff } from '../src/core/items/items';
-import { availableNodes, bossInfo, chooseNode, finishFight, heroMaxHp, leaveNode, metaAction, resolveEvent, type RunState } from '../src/game/run';
-import { autoplay, roomStep, newRunClassic } from './helpers';
+import { availableNodes, bossInfo, chooseNode, finishFight, heroMaxHp, leaveNode, metaAction, type RunState } from '../src/game/run';
+import { autoplay, roomStep, newRunClassic, settleChoices } from './helpers';
 
 const CLS = [
   { cls: 'guerrero', routes: ['baluarte', 'duelista'] }, { cls: 'mago', routes: ['fuego', 'tormenta'] },
@@ -16,7 +16,7 @@ const make = (n: number, seed: number): RunState =>
 function playRun(n: number, seed: number, prefer: string): RunState {
   const run = make(n, seed);
   for (let step = 0; step < 150 && run.phase !== 'won' && run.phase !== 'lost'; step++) {
-    for (const h of run.heroes) if (h.bossOffer) expect(metaAction(run, h.owner, { a: 'bossreward', idx: 0 })).toBeNull();
+    settleChoices(run); // reliquia inicial, runas, evoluciones, jefes y acontecimientos
     if (run.phase === 'map' && run.zoneClear) leaveNode(run);
     else if (run.phase === 'map') {
       for (const h of run.heroes) {
@@ -29,8 +29,6 @@ function playRun(n: number, seed: number, prefer: string): RunState {
       const nodes = run.map[run.step]!, av = availableNodes(run);
       chooseNode(run, av.find((i) => nodes[i] === prefer) ?? av[0]!);
     } else if (run.phase === 'event') {
-      for (const h of run.heroes) metaAction(run, h.owner, { a: 'vote', idx: 0 });
-      resolveEvent(run, 'p0');
       expect(run.event!.result).toBeTruthy();
       leaveNode(run);
     } else if (run.phase === 'room') {

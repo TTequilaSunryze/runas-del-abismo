@@ -4,12 +4,15 @@ import { followUps, hasMark, secretOpen } from '../src/content/branching';
 import { decideEvent, openEvent, settleEvent2, type EventDecision } from '../src/game/events2';
 import { chooseNode, eventDef, heroMaxHp, leaveNode, loadable, newRun, resolveEvent, type RunState } from '../src/game/run';
 import { Session } from '../src/game/session';
-import { readSnapshot } from '../src/game/snapshot';
+import { readSolo } from '../src/game/snapshot';
 import type { Peer, Transport } from '../src/net/transport';
 import { allPaths } from '../src/game/map';
 import { expeditionNodeId, resolveUnknown, resolveEventRarity } from '../src/game/expeditionMap';
-import { isolateNarrativeCatalog } from './helpers';
+import { isolateNarrativeCatalog, takeOpening } from './helpers';
 isolateNarrativeCatalog();
+
+/** Copia guardada de la partida; el transporte de estas pruebas es local. */
+const solo = (): RunState => { const s = readSolo(); if (s.state !== 'ok') throw new Error(`guardado: ${s.state}`); return s.snap.run; };
 
 function setup(id: string, owners = ['h']): RunState {
   const run = newRun('EVENTS', 19, owners.map((owner) => ({ owner, name: owner,
@@ -74,7 +77,7 @@ describe('VS.03.9.2', () => {
       const pay=action(guest.run!,'choose','minerales');
       guest.act(pay);guest.act(pay);
       expect(host.run!.heroes[1]!.escofinas).toBe(ore+2);
-      const snapshot=readSnapshot()!.run!;
+      const snapshot=solo();
       expect(snapshot.event!.v2!.participants.find(p=>p.owner==='c')!.receipt?.outcome).toBe('minerales');
       guestLink.connect(false);host.resume(snapshot);
       host.act(action(snapshot,'choose','beber'));
@@ -93,7 +96,7 @@ describe('VS.03.9.2', () => {
       expect(host.run!.mapRewards?.[id]).toBe(true);
       expect(host.run!.mapUnknownEvents?.[id]?.resolution?.participants.every(p=>p.receipt?.continued)).toBe(true);
       expect(host.run!.heroes[1]!.escofinas).toBe(ore+2);
-      expect(readSnapshot()!.run!.mapUnknownEvents?.[id]?.resolution).toEqual(host.run!.mapUnknownEvents?.[id]?.resolution);
+      expect(solo().mapUnknownEvents?.[id]?.resolution).toEqual(host.run!.mapUnknownEvents?.[id]?.resolution);
     } finally {host.leave();guest.leave();}
   });
   it('VS.MAP.02.02: desconexión del cliente y restauración del anfitrión tras revelar un acontecimiento',()=>{
@@ -115,7 +118,7 @@ describe('VS.03.9.2', () => {
       host.resume(run);guest.choose(idx);host.choose(idx);
       expect(guest.run!.phase).toBe('event');
       expect(guest.run!.mapResolved?.[id]).toBe('event');
-      const saved=readSnapshot()!.run!;
+      const saved=solo();
       expect(saved.mapUnknownEvents?.[id]?.eventId).toBe(guest.run!.event!.id);
       guestLink.connect(false);host.resume(saved);
       guestLink.connect(true);
@@ -261,7 +264,7 @@ describe('VS.03.9.2', () => {
       const payment = action(guest.run!, 'pay', 'escoltar');
       guest.act(payment);
       guest.act(payment);
-      const saved = readSnapshot()!.run!;
+      const saved = solo();
       expect(saved.heroes.map((h) => h.hp)).toEqual([hp[0], hp[1]! - Math.ceil(hp[1]! * 0.15)]);
       expect(saved.event!.v2!.participants.find((p) => p.owner === 'c')?.contribution).toBe('pay');
       guestLink.connect(false);
@@ -279,6 +282,10 @@ describe('VS.03.9.2', () => {
       saved.at = -1;
       saved.map = [['event']];
       saved.links = [];
+      saved.trail = [];
+      takeOpening(saved); // obligatoria antes de la primera sala
+      // la continuación manda sobre los demás acontecimientos cuando la sala desconocida resulta ser uno
+      for (let rng = 0; ; rng++) if (resolveUnknown({ rng }, saved.noTreasure === 1) === 'event') { saved.rng = rng; break; }
       expect(followUps(saved)[0]?.id).toBe('g4_carto_refugio');
       chooseNode(saved, 0);
       expect(saved.event?.id).toBe('g4_carto_refugio');

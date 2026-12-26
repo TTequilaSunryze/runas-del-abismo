@@ -53,3 +53,15 @@ RDA 1.0.01 · SHA auditado `03366be`. Aquí se dice qué se comprobó, cómo y q
 - Datos de prueba propios y perfiles de navegador nuevos; las peticiones a Supabase se bloquearon.
 - Sin cambios en `src/`, `tests/`, `public/`, `supabase/` ni dependencias.
 - Herramientas temporales fuera del repositorio.
+
+## Cobertura añadida en RDA 1.0.02
+
+Lo anterior describe la auditoría y no se ha modificado. Esta fase añade:
+
+| Área | Método | Cobertura | Qué falta |
+| --- | --- | --- | --- |
+| Motor de combate | Regresiones con sesión real y 794 combates aleatorios nuevos | 🟢 | Combates de evento y duelo fuera del barrido |
+| Runas | Matriz automática permanente: 258 parejas de runa genérica y habilidad vigente | 🟢 | Las runas exclusivas siguen con sus propias pruebas |
+| Guardados en solitario | 29 pruebas y navegador, con antigüedad simulada hasta 30 días | 🟢 | Una copia real de una versión publicada antigua |
+| Reloj de turno | Navegador en tiempo real: 206 s en solitario, 65 s en cooperativo entre pestañas | 🟢 | Cooperativo con equipos distintos (RDA-COOP-613) |
+| Suite de pruebas | Completa y obligatoria antes de publicar | 🟢 | Dos simulaciones largas de equilibrio, bajo petición |

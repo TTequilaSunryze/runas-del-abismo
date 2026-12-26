@@ -95,3 +95,76 @@ export function isolateNarrativeCatalog(): void {
   beforeAll(() => { for (const id of Object.keys(catalog)) if (id !== 'EVC.001') { saved[id] = catalog[id]; delete catalog[id]; } });
   afterAll(() => { for (const [id, e] of Object.entries(saved)) catalog[id] = e; });
 }
+
+import type { NodeKind } from '../src/game/run';
+import { chooseNode, heroMaxHp, resolveEvent, runeSkills, vote } from '../src/game/run';
+import { activeEvent2, eventControls, narrativePick, settleEvent2 } from '../src/game/events2';
+import { relicOfferKey } from '../src/game/relicLoot';
+import { compatibleSkills, offerKey2 } from '../src/game/runes2Loot';
+import { restUpgrades } from '../src/game/rooms';
+import { learnedOf, skillsFull } from '../src/core/classes/redesign';
+import { RUNES2 } from '../src/core/runes2';
+
+/** Elige la reliquia inicial de cada héroe (obligatoria antes de la primera sala en las expediciones vigentes). */
+export function takeOpening<T extends RunState>(run: T): T {
+  for (const h of run.heroes) while (h.relicOffers?.[0]?.source === 'start') {
+    const o = h.relicOffers[0], error = metaAction(run, h.owner, { a: 'relic', op: 'take', key: relicOfferKey(o, h.relicOffers.length), id: o.ids[0]! });
+    if (error) throw new Error(error);
+  }
+  return run;
+}
+
+/** Entra en una sala del tipo pedido, sin depender de qué tipo de sala da el mapa con esa semilla. */
+export function enterNode<T extends RunState>(run: T, kind: NodeKind): T {
+  takeOpening(run);
+  run.map[run.step] = [kind];
+  run.at = -1;
+  chooseNode(run, 0);
+  return run;
+}
+
+/** Resuelve todo lo pendiente fuera del combate: ofertas de cada héroe, acontecimientos (antiguos y nuevos) y salas. */
+export function settleChoices(run: RunState): void {
+  for (let n = 0; n < 60; n++) {
+    let acted = false;
+    for (const h of run.heroes) { const e = nextChoice(run, h.owner); if (e === null) acted = true; else if (e !== undefined) throw new Error(`${run.phase}/${run.event?.id ?? run.room?.kind ?? ''}: ${e}`); }
+    if (activeEvent2(run) && settleEvent2(run, run.heroes[0]!.owner, run.heroes.map((h) => h.owner))) acted = true;
+    if (!acted) break;
+  }
+  if (run.phase === 'event' && !activeEvent2(run) && !run.event!.result) { for (const h of run.heroes) vote(run, h.owner, 0); resolveEvent(run, run.heroes[0]!.owner); }
+}
+
+/** Una elección del héroe: null = hecha, undefined = nada pendiente, texto = la regla que la rechazó. */
+function nextChoice(run: RunState, owner: string): string | null | undefined {
+  const h = run.heroes.find((x) => x.owner === owner)!;
+  const act = (m: Parameters<typeof metaAction>[2]): string | null => metaAction(run, owner, m);
+  if (h.relicOffers?.length) { const o = h.relicOffers[0]!; return act({ a: 'relic', op: 'take', key: relicOfferKey(o, h.relicOffers.length), id: o.ids[0]! }); }
+  if (h.runeOffers?.length && run.runeSys === 2) {
+    const offer = offerKey2(h.runeOffers[0]!, h.runeOffers.length), skills = runeSkills(h);
+    for (const [idx, id] of h.runeOffers[0]!.runes.entries()) { const sk = compatibleSkills(h, skills, RUNES2[id]!)[0]; if (sk) return act({ a: 'rune', op: 'apply', idx, spell: sk.id, offer }); }
+    return act({ a: 'rune', op: 'skip', offer });
+  }
+  if (h.evoOffer?.length) return act({ a: 'evolve', idx: 0 });
+  if (h.boonOffer) return act({ a: 'boon', idx: 0 });
+  if (h.bossOffer) {
+    const first = h.bossOffer.findIndex((x) => x.kind !== 'spell'), idx = skillsFull(h) && first >= 0 ? first : 0, o = h.bossOffer[idx]!;
+    return act({ a: 'bossreward', idx, ...(o.kind === 'spell' && (o.swap || skillsFull(h)) ? { replace: learnedOf(h)[0]! } : {}) });
+  }
+  const ev = activeEvent2(run);
+  if (ev) {
+    const p = ev.state.participants.find((x) => x.owner === owner), instance = ev.state.instance;
+    if (!p) return undefined;
+    if (p.receipt) return p.receipt.continued ? undefined : act({ a: 'event2', instance, op: 'continue', option: p.receipt.id });
+    const pick = narrativePick(run, owner)?.options.find((x) => !x.disabled);
+    if (pick) return act({ a: 'event2', instance, op: 'pick', option: pick.id });
+    const c = eventControls(run, owner).filter((x) => !x.reason), pay = c.find((x) => x.op === 'pay' || x.op === 'pass');
+    if (!c.length || p.contribution || (p.vote && !pay)) return undefined;
+    const go = p.vote ? pay! : c[0]!;
+    return act({ a: 'event2', instance, op: go.op, option: go.id });
+  }
+  if (run.phase === 'room' && run.room?.kind === 'rest' && run.room.picks[owner] === undefined) {
+    const up = run.mapV === 1 ? restUpgrades(h)[0] : undefined;
+    return act(up && h.hp / heroMaxHp(h) > 0.7 ? { a: 'room', op: 'rest', idx: 2, spell: up.spell, up: up.up } : { a: 'room', op: 'rest', idx: 0 });
+  }
+  return undefined;
+}

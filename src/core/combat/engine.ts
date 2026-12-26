@@ -206,8 +206,14 @@ export function interleave(units: Array<Pick<Unit, 'id' | 'team' | 'initiative'>
   return out;
 }
 
+/**
+ * Copia una unidad con todo su estado propio (contadores de zona, runas, resistencias, hechizos…). Toda unidad que entra
+ * en un combate pasa por aquí: una copia superficial dejaría a dos unidades escribiendo sobre los mismos objetos.
+ */
+const ownState = <T extends UnitSpec>(u: T): T => structuredClone(u);
+
 export function createCombat(setup: CombatSetup): { state: CombatState; events: GameEvent[] } {
-  const units: Unit[] = setup.units.map((u, i) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((s) => ({ ...s })), ...(u.catacomb && { catacomb: { ...u.catacomb } }), ...(u.forest && { forest: { ...u.forest } }), ...(u.ash && { ash: { ...u.ash } }), ...(u.abisal && { abisal: { ...u.abisal } }), id: i + 1 }));
+  const units: Unit[] = setup.units.map((u, i) => ({ ...ownState(u), id: i + 1 }));
   for(const u of units){
     delete u.relicBattle; // los límites de combate nunca se heredan de una unidad reutilizada
     if(u.relics)u.relics=[...new Set(u.relics)];
@@ -222,7 +228,7 @@ export function createCombat(setup: CombatSetup): { state: CombatState; events: 
   if (setup.goal) state.goal = { ...setup.goal };
   if (setup.story) state.story = { ...setup.story };
   if (setup.reward) state.reward = { ...setup.reward };
-  if (setup.waves?.length) state.waves = setup.waves.filter((w) => w.units.length).map((w) => ({ ...w, round: Math.max(2, Math.floor(w.round)), units: w.units.map((u) => ({ ...u, pos: { ...u.pos }, statuses: { ...u.statuses }, spells: u.spells.map((sp) => ({ ...sp })) })) })).sort((a, b) => a.round - b.round);
+  if (setup.waves?.length) state.waves = setup.waves.filter((w) => w.units.length).map((w) => ({ ...w, round: Math.max(2, Math.floor(w.round)), units: w.units.map(ownState) })).sort((a, b) => a.round - b.round);
   if (setup.encounter) state.encounter = { ...setup.encounter };
   const events: GameEvent[] = [];
   if (setup.intro) events.push({ t: 'note', text: setup.intro });
@@ -717,12 +723,28 @@ function gainSoul(s: CombatState, k: Unit, at: Pos, ev: GameEvent[]): void {
   if (!marksAt(s, 'soul', at).length) addMark(s, { kind: 'soul', pos: at, team: k.team, turns: 99 }, ev);
 }
 
+/**
+ * Lo que hereda cada copia de su estado de zona: acumulaciones y contadores, pero no lo que el original dejó pendiente.
+ * Los anuncios (cuyas marcas son del original) y el núcleo inestable mueren con él; las copias no vuelven a detonarlo.
+ */
+function splitState(u: Unit): Pick<Unit, 'catacomb' | 'forest' | 'ash' | 'abisal'> {
+  const { catacomb, forest, ash, abisal } = structuredClone({ catacomb: u.catacomb, forest: u.forest, ash: u.ash, abisal: u.abisal });
+  if (catacomb) delete catacomb.intent;
+  if (forest) delete forest.intent;
+  if (ash) {
+    delete ash.intent;
+    if (ash.core) { delete ash.core; ash.spentCore = true; }
+  }
+  if (abisal) { delete abisal.intent; delete abisal.watch; delete abisal.imitation; }
+  return { ...(catacomb && { catacomb }), ...(forest && { forest }), ...(ash && { ash }), ...(abisal && { abisal }) };
+}
+
 /** Se divide en dos copias más pequeñas que no vuelven a dividirse. */
 function splitUnit(s: CombatState, u: Unit, ev: GameEvent[]): void {
   ev.push({ t: 'split', unit: u.id });
   const hp = Math.ceil(u.maxHp * 0.4);
   for (let i = 0; i < 2; i++) {
-    summon(s, { ...u, name: `${u.name.split(' · ')[0]} menor`, hp, maxHp: hp, shield: 0, statuses: {}, traits: (u.traits ?? []).filter((t) => t !== 'split' && t !== 'bomb'), spells: u.spells.map((sp) => ({ ...sp, cd: 0 })), used: false, summoner: u.summoner }, u.pos, ev);
+    summon(s, { ...u, ...splitState(u), name: `${u.name.split(' · ')[0]} menor`, hp, maxHp: hp, shield: 0, statuses: {}, traits: (u.traits ?? []).filter((t) => t !== 'split' && t !== 'bomb'), spells: u.spells.map((sp) => ({ ...sp, cd: 0 })), used: false, summoner: u.summoner }, u.pos, ev);
   }
 }
 
@@ -2117,7 +2139,7 @@ export function summon(s: CombatState, spec: UnitSpec, near: Pos, ev: GameEvent[
   for (const [k] of cells) {
     const [x, y] = k.split(',').map(Number) as [number, number];
     if (!isFree(s, { x, y })) continue;
-    const u: Unit = { ...spec, pos: { x, y }, statuses: {}, spells: spec.spells.map((sp) => ({ ...sp })), id: s.nextId++ };
+    const u: Unit = { ...ownState(spec), pos: { x, y }, statuses: {}, id: s.nextId++ };
     // Los señuelos y otras copias de un héroe nunca adquieren ni comparten su inventario personal.
     delete u.relics;delete u.relicBattle;delete u.relicKills;
     s.units.push(u);

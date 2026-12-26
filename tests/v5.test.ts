@@ -5,6 +5,7 @@ import { makeHero } from '../src/core/classes/factory';
 import { SPELLS } from '../src/core/classes/spells';
 import { cast, castProblem, createCombat, current, endTurn, move, movePreview, type UnitSpec } from '../src/core/combat/engine';
 import { finishFight, heroMaxHp, heroSpec, metaAction, migrateRun, newRun, waitingFor } from '../src/game/run';
+import { takeOpening } from './helpers';
 import { spellKind } from '../src/ui/spellicons';
 
 const hero = (cls: 'guerrero' | 'mago' | 'picaro' | 'arquero' | 'clerigo' = 'guerrero', pos = { x: 1, y: 3 }, routes: string[] = []): UnitSpec => makeHero({ cls, name: 'H', owner: 'p0', routes, pos, level: 3 });
@@ -201,6 +202,7 @@ describe('consumibles, bendiciones y botín', () => {
   it('el anfitrión espera a que todos elijan y pulsen Listo', () => {
     const run = newRun('T', 3, [{ owner: 'a', name: 'A', cls: 'guerrero', routes: ['baluarte'] }, { owner: 'b', name: 'B', cls: 'mago', routes: ['fuego'] }]);
     run.stamp = 1;
+    takeOpening(run); // la reliquia inicial también se espera
     for (const h of run.heroes) h.boonOffer = null;
     // la runa inicial también se espera; aquí ya está elegida
     for (const h of run.heroes) h.runeOffers = [];

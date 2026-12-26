@@ -1,0 +1,25 @@
+Meta al empezar una expedición, campos que cambian: [
+  't: 1798295287744 → 1798295293370',
+  'archive: {"v":1,"bestiary":{},"grimoire":{},"relics":{},"runes":{},"synergies":{},"atlas" → {"v":1,"bestiary":{},"grimoire":{"b2_desgarrar":{"lv":1,"seen":1,"n":0},"b2_embe',
+  'contracts: {"v":1,"day":"","week":"","daily":[],"weekly":[],"seen":[],"paid":[],"special":{ → {"v":1,"day":"","week":"","daily":[],"weekly":[],"seen":[],"paid":[],"special":{'
+]
+31 min edad guardada (h) 0.5 Continuar true reanudada true
+25 h edad guardada (h) 25.0 Continuar true reanudada true
+7 d edad guardada (h) 168.0 Continuar true reanudada true
+30 d edad guardada (h) 720.0 Continuar true reanudada true
+JSON truncado → Expedición guardada / Hay una expedición guardada en este navegador, pero está dañada o es de una versión que ya no se puede abrir. / No se ha borrado, y tus Ecos, mejoras y logros no se ven afectados. / Puedes volver al menú o descartarla con «Abandonar partida». / Volver
+   intacta tras volver true
+   avisa al empezar otra true
+   sigue ahí tras recargar true
+sin héroes → Expedición guardada / Hay una expedición guardada en este navegador, pero está dañada o es de una versión que ya no se puede abrir. / No se ha borrado, y tus Ecos, mejoras y logros no se ven afectados. / Puedes volver al menú o descartarla con «Abandonar partida». / Volver
+   intacta tras volver true
+   avisa al empezar otra true
+   sigue ahí tras recargar true
+clase retirada → Expedición guardada / Hay una expedición guardada en este navegador, pero está dañada o es de una versión que ya no se puede abrir. / No se ha borrado, y tus Ecos, mejoras y logros no se ven afectados. / Puedes volver al menú o descartarla con «Abandonar partida». / Volver
+   intacta tras volver true
+   avisa al empezar otra true
+   sigue ahí tras recargar true
+Meta tras guardados dañados, cambios: []
+menú con las dos Continuar | Volver a la sala | Jugar | Abandonar partida | Multijugador | Ajustes | Cuenta cabe true
+abandonar expedición: solo null sala conservada true
+errores []

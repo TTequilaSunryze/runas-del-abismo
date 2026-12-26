@@ -5,7 +5,8 @@ import { atlasEntry, chronicleState } from '../src/game/atlas';
 import { REWARD, refreshContracts } from '../src/game/contracts';
 import { claimSpecialReward, specialRows } from '../src/game/specials';
 import { mergeMeta, meta, replaceMeta, saveMeta, settle, type Meta } from '../src/game/meta';
-import { availableNodes, chooseNode, finishFight, lastZone, leaveNode, metaAction, newRun, resolveEvent, vote, type RunState } from '../src/game/run';
+import { availableNodes, chooseNode, finishFight, lastZone, leaveNode, metaAction, newRun, type RunState } from '../src/game/run';
+import { settleChoices } from './helpers';
 
 const store: Record<string, string> = {};
 (globalThis as unknown as { localStorage: Storage }).localStorage = {
@@ -21,10 +22,7 @@ const P = [{ owner: 'a', name: 'Ana', cls: 'arquero' as const, routes: [] as str
 function playRun(run: RunState, step: (ev: GameEvent[]) => void): number {
   let n = 0;
   for (; n < 600 && run.phase !== 'won' && run.phase !== 'lost'; n++) {
-    for (const h of run.heroes) {
-      if (h.bossOffer) metaAction(run, h.owner, { a: 'bossreward', idx: 0 });
-      if (h.boonOffer) metaAction(run, h.owner, { a: 'boon', idx: 0 });
-    }
+    settleChoices(run); // reliquia inicial, runas, evoluciones, jefes y acontecimientos
     if (run.phase === 'room') {
       const r = run.room!;
       if (r.kind === 'chest') metaAction(run, run.heroes[0]!.owner, { a: 'room', op: 'open' });
@@ -44,7 +42,6 @@ function playRun(run: RunState, step: (ev: GameEvent[]) => void): number {
       c.over = 'win';
       finishFight(run); step([]);
     } else if (run.phase === 'event') {
-      if (!run.event!.result) { for (const h of run.heroes) vote(run, h.owner, 0); resolveEvent(run, run.heroes[0]!.owner); }
       step([]); leaveNode(run); step([]);
     } else if (run.phase === 'shop') { step([]); leaveNode(run); step([]); }
   }

@@ -119,6 +119,8 @@ export const ui = {
   front: 'menu' as 'menu' | 'play' | 'multi' | 'settings' | 'account',
   /** «Abandonar partida» pide un segundo clic */
   abandonArmed: false,
+  /** aviso abierto en la portada: sustituir la expedición en curso o explicar que no se puede abrir */
+  saveDialog: null as null | { kind: 'replace'; next: 'abyssgo' | 'dailygo' } | { kind: 'broken'; next?: 'abyssgo' | 'dailygo' },
   /** dentro de la sala: elegir héroe o el Asentamiento */
   lobbyStage: 'hero' as 'hero' | 'settlement',
   /** capa abierta sobre la selección de héroe: habilidades o modificadores */

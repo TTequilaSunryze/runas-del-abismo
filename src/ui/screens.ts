@@ -13,12 +13,12 @@ import { friendsStatus } from '../net/social';
 import type { Champion } from '../game/run';
 import { ASCENSION, DAILY_MODS, MAX_MODS, OMENS, modConflict, modDef, modEcos } from '../content/modes';
 import { ALLIES } from '../content/enemies';
-import { readSnapshot } from '../game/snapshot';
+import { readHost, readRoom, readSolo } from '../game/snapshot';
 import { RELICS } from '../content/relics';
 import { runeArchivePanel } from './runes';
 import { championOf, dailyOf, dailyScore, gearless, lastZone, rewardHint } from '../game/run';
 import { CLASS_STORY, ENDING_LOST, ENDING_WON, TUTORIAL, ZONE_STORY } from '../content/story';
-import { esc, mine, store, tip, today, ui } from './ctx';
+import { esc, mine, tip, today, ui } from './ctx';
 import { itemIcon, spellIcon, spellTip } from './icons';
 import { gi, NODE_ART } from './gameicons';
 import { advanceBar, blessingBar, blessingOptions, boonRow, evolutionRow, itemHtml, lootRow, mapSvg, modernRewardKind, pendingRows, shrineOptions, sidePanel, sideRail, stashRow, topBar, volumeControl } from './panels';
@@ -362,12 +362,32 @@ export function champCard(c: Champion, inTeam: boolean, actions = true): string 
   ${actions ? `<div class="row"><button class="orn-btn orn-sm mini ${inTeam ? 'pri' : ''}" data-act="champteam" data-id="${esc(c.id)}">${inTeam ? '✔ En el equipo' : 'Añadir al equipo'}</button><span class="grow"></span><button class="orn-btn orn-sm mini" data-act="champdel" data-id="${esc(c.id)}">Borrar</button></div>` : ''}</div>`;
 }
 
-/** Hay una partida que se puede continuar: interrumpida hace poco o guardada en la nube como anfitrión. */
-function savedGame(): { act: string; text: string } | null {
-  const snap = readSnapshot();
-  if (snap) return { act: 'reconnect', text: `Sala ${snap.code}${snap.run ? ` · zona ${snap.run.zone + 1}, sala ${snap.run.step + 1}` : ''}` };
-  const host = JSON.parse(store.get('rda_host') ?? 'null') as { code: string } | null;
-  return host ? { act: 'resume', text: `Sala ${host.code}` } : null;
+interface SavedGame { act: string; text: string; solo: boolean }
+const place = (run: { zone: number; step: number }): string => `zona ${run.zone + 1}, sala ${run.step + 1}`;
+/** Partidas que se pueden continuar: la expedición en solitario y la última sala en línea. */
+function savedGames(): { main: SavedGame; room?: SavedGame } | null {
+  const solo = readSolo(), snap = readRoom();
+  const room = snap ? { act: 'reconnect', text: `Sala ${snap.code}${snap.run ? ` · ${place(snap.run)}` : ''}`, solo: false } : undefined;
+  if (solo.state === 'ok') return { main: { act: 'soloresume', text: `Expedición en solitario · ${place(solo.snap.run)}`, solo: true }, room };
+  if (solo.state === 'broken') return { main: { act: 'savebroken', text: 'La expedición guardada no se puede abrir', solo: true }, room };
+  if (room) return { main: room };
+  const host = readHost();
+  return host ? { main: { act: 'resume', text: `Sala ${host.code}`, solo: false } } : null;
+}
+
+/** Aviso antes de sustituir la expedición en solitario, o explicación de por qué no se puede abrir. */
+function saveDialogHtml(): string {
+  const d = ui.saveDialog;
+  if (!d) return '';
+  const back = `<button class="${ornButtonClass('sec')}" data-act="saveback">Volver</button>`;
+  const fresh = (next: string): string => `<button class="${ornButtonClass('danger')}" data-act="${next}" data-confirmed>Comenzar nueva expedición</button>`;
+  const [title, text, actions] = d.kind === 'replace'
+    ? ['Expedición en curso', '<p>Ya tienes una expedición sin terminar.</p><p>Si comienzas una nueva expedición, perderás el progreso de la expedición actual.</p><p>¿Deseas continuar?</p>',
+      `${back}<button class="${ornButtonClass('pri')}" data-act="soloresume">Continuar expedición</button>${fresh(d.next)}`]
+    : ['Expedición guardada', `<p>Hay una expedición guardada en este navegador, pero está dañada o es de una versión que ya no se puede abrir.</p><p>No se ha borrado, y tus Ecos, mejoras y logros no se ven afectados.</p>${d.next ? '<p>Si comienzas una nueva expedición, la sustituirá.</p>' : '<p>Puedes volver al menú o descartarla con «Abandonar partida».</p>'}`,
+      `${back}${d.next ? fresh(d.next) : ''}`];
+  return `<div class="modal front-art" role="alertdialog" aria-modal="true" aria-labelledby="save-dialog-title" aria-describedby="save-dialog-text"><div class="panel orn-frame orn-dialog save-dialog"><h2 id="save-dialog-title">${title}</h2><div id="save-dialog-text">${text}</div>
+  <div class="row">${actions}</div></div></div>`;
 }
 
 /** Perfil arriba a la izquierda: abre la cuenta. */
@@ -390,7 +410,7 @@ export function homeScreen(msg: string): void {
   setMenuScene('home');
   setCombatBg(null);
   document.body.classList.toggle('menu-dim', ui.front !== 'menu');
-  const m = meta(), acct = currentAccount(), saved = savedGame();
+  const m = meta(), acct = currentAccount(), games = savedGames(), saved = games?.main;
   const refined = ui.front === 'menu' || ui.front === 'settings' || ui.front === 'account' || ui.front === 'play' || ui.front === 'multi';
   const active = document.activeElement?.closest<HTMLElement>('.front-art [data-act]');
   const focusKey = active?.dataset.act;
@@ -401,8 +421,9 @@ export function homeScreen(msg: string): void {
     body = `<div class="fstack"><h1 class="flogo"><img src="${frontArt}art-ui-02-1/logotipo.png" width="368" height="178" alt="Runas del Abismo"></h1>
     <nav class="fmenu" aria-label="Menú principal">
       ${saved ? `<button class="fitem ${ornButtonClass('pri', 'lg')}" data-act="${saved.act}" ${tip(esc(saved.text))}>Continuar</button>` : ''}
+      ${games?.room ? `<button class="fitem ${ornButtonClass('sec', 'lg')}" data-act="${games.room.act}" ${tip(esc(games.room.text))}>Volver a la sala</button>` : ''}
       <button class="fitem ${ornButtonClass(saved ? 'sec' : 'pri', 'lg')}" data-act="front" data-id="play">Jugar</button>
-      ${saved ? `<button class="fitem ${ornButtonClass('danger', 'lg')}" data-act="abandon" ${ui.abandonArmed ? 'data-confirming' : ''}>${ui.abandonArmed ? '¿Seguro? Pulsa otra vez' : 'Abandonar partida'}</button>` : ''}
+      ${saved ? `<button class="fitem ${ornButtonClass('danger', 'lg')}" data-act="abandon" data-id="${saved.solo ? 'solo' : 'sala'}" ${ui.abandonArmed ? 'data-confirming' : ''}>${ui.abandonArmed ? '¿Seguro? Pulsa otra vez' : 'Abandonar partida'}</button>` : ''}
       <button class="fitem ${ornButtonClass('sec', 'lg')}" data-act="front" data-id="multi">Multijugador</button>
       <button class="fitem ${ornButtonClass('sec', 'lg')}" data-act="front" data-id="settings">Ajustes</button>
       <button class="fitem ${ornButtonClass('sec', 'lg')}" data-act="front" data-id="account">${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</button>
@@ -440,9 +461,10 @@ export function homeScreen(msg: string): void {
     body = `<div class="fhead">${backBtn('menu', true)}<h2>${acct ? 'Salir o cambiar cuenta' : 'Cuenta'}</h2></div>
     <div class="fpanel">${accountPanel(true)}${acct ? '<div class="panel orn-frame dim sm">Para cambiar de cuenta, cierra la sesión y entra con otra. Para salir del juego, cierra esta pestaña: tu progreso ya está guardado.</div>' : ''}</div>`;
   }
-  const tutorial = tutorialHtml(refined);
-  ui.root.innerHTML = `<div data-front="${ui.front}" class="front front-${ui.front}${refined ? ' front-art' : ''}" ${refined && tutorial ? 'inert' : ''}>${frontProfile(refined)}<div class="fvol">${refined ? frontVolume() : volumeControl()}</div>
-    ${msg ? `<p class="bad fmsg" role="status">${esc(msg)}</p>` : ''}${body}</div>${tutorial}`;
+  const tutorial = tutorialHtml(refined), dialog = tutorial ? '' : saveDialogHtml();
+  ui.root.innerHTML = `<div data-front="${ui.front}" class="front front-${ui.front}${refined ? ' front-art' : ''}" ${(refined && tutorial) || dialog ? 'inert' : ''}>${frontProfile(refined)}<div class="fvol">${refined ? frontVolume() : volumeControl()}</div>
+    ${msg ? `<p class="bad fmsg" role="status">${esc(msg)}</p>` : ''}${body}</div>${tutorial}${dialog}`;
+  if (dialog) { ui.root.querySelector<HTMLElement>('.save-dialog .pri, .save-dialog [data-act="saveback"]')?.focus(); return; }
   if (refined && tutorial) {
     ui.root.querySelector<HTMLElement>('.modal [data-act="tutonext"]')?.focus();
     return;

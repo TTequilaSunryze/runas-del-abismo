@@ -7,25 +7,35 @@ tablero en Canvas 2D, metaprogresión y partidas cooperativas con anfitrión que
 
 ```bash
 npm install
-npm test        # suite completa disponible bajo petición expresa
+npm test        # suite completa: obligatoria antes de desplegar (el despliegue la exige)
 npm run build   # tsc --noEmit + vite build: debe compilar limpio
 npm run dev     # servidor local
 ```
 
-Antes de dar por terminado cualquier cambio, ejecuta `npm run build`. Conserva las pruebas existentes. En el flujo habitual no ejecutes ni programes la suite completa y no añadas pruebas rutinarias. Usa pruebas focalizadas si se piden o si hace falta cubrir una regresión concreta. La validación jugable habitual se hace manualmente.
+Antes de dar por terminado cualquier cambio, ejecuta `npm run build`. Política de pruebas (desde RDA 1.0.02):
+
+- **Durante el desarrollo**, valida con las pruebas focalizadas de lo que tocas (`npx vitest run tests/<archivo>`). No hace
+  falta la suite completa en cada cambio ni añadir pruebas rutinarias; sí una prueba de regresión para cada error corregido.
+- **Antes de publicar en `main`**, ejecuta la suite completa (`npm test`) y corrige lo que falle. El despliegue la repite y
+  no publica nada si falla una prueba o la compilación.
+- Conserva las pruebas existentes. Si una queda obsoleta por un cambio de reglas aprobado, adáptala manteniendo su
+  intención; no la borres, no la omitas (`skip`) ni rebajes lo que comprueba sin justificarlo.
+- Un defecto conocido y aplazado se deja escrito con `it.fails` y su incidencia: la prueba avisa cuando se corrige.
+- La validación jugable habitual se hace manualmente.
 
 ## Flujo de git
 
 1. `git pull` de la rama en la que trabajas.
 2. Fusiona los cambios de `main` (`git fetch origin && git merge origin/main`) y resuelve los conflictos.
-3. `npm run build`.
+3. `npm test` y `npm run build`.
 4. Commit con un mensaje descriptivo (qué cambia y por qué).
 5. `git push` de la rama.
 6. Integra la rama en `main` y publica `main` para activar el despliegue automático. Respeta las protecciones del repositorio y verifica el despliegue de Pages. Si una protección requiere PR, usa ese flujo y comunica cualquier bloqueo que impida completarlo.
 
 Reglas:
 - Cada fase va en su propia rama (`feature/…`) salvo que se indique lo contrario. Publica en `main` únicamente la integración de la rama validada. No hagas force push sin instrucción expresa.
-- Un push a `main` lanza el despliegue (`.github/workflows/deploy.yml`). `[skip ci]` en el mensaje lo evita.
+- Un push a `main` lanza el despliegue (`.github/workflows/deploy.yml`): instala, pasa la suite completa, compila y solo
+  entonces publica en Pages. `[skip ci]` en el mensaje lo evita: úsalo solo en cambios de documentación.
 - Empieza la fase siguiente solo cuando se pida.
 
 ## Reglas permanentes
@@ -98,6 +108,7 @@ de la legibilidad. Aplica la [directiva CARD.001](docs/arte/ART_UI_CARD_001.md) 
 | `src/game/run.ts` | expedición: mapa, recompensas, tienda, `heroSpec`, `metaAction`, migraciones |
 | `src/game/pace.ts` | ritmo de la expedición (mapa compacto, tempo, economía) |
 | `src/game/session.ts` | sesión cooperativa (anfitrión y clientes) |
+| `src/game/snapshot.ts` | copias locales: expedición en solitario (sin caducidad) y sala en línea (30 minutos), en claves separadas |
 | `src/game/stages.ts` | escenarios ilustrados de combate: calibración, suelo, obstáculos, oclusión, luces (único tablero desde ART.MAP.POC.04); salas de la Zona 1 y catálogo `STAGES` |
 | `src/game/stageZones.ts` | ART.MAP.07: los quince escenarios de las Zonas 2–4 (generado por `tools/arte/calibrar-escenarios-art-map-07.py`; no se edita a mano) |
 | `src/game/stageKit.ts` | tipos y utilidades comunes de los escenarios (`StageDef`, `figFor`, corte del HUD) |

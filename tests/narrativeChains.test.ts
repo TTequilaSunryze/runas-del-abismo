@@ -6,13 +6,15 @@ import {allPaths} from '../src/game/map';
 import {chooseNode,leaveNode,advanceZone,newRun,migrateRun,revealedMapKind,type RunState} from '../src/game/run';
 import {decideEvent,settleEvent2,selectNarrativeEvent,type EventDecision} from '../src/game/events2';
 import {Session} from '../src/game/session';
-import {readSnapshot} from '../src/game/snapshot';
+import {readSolo} from '../src/game/snapshot';
 import type {Peer,Transport} from '../src/net/transport';
 import {EVENT_SCENE_CATALOG,EVENT_SCENES} from '../src/render/eventScenes';
 
 const catalog=NARRATIVE_EVENTS as Record<string,NarrativeEvent>;
 import { isolateNarrativeCatalog } from './helpers';
 isolateNarrativeCatalog();
+/** Copia guardada de la partida; el transporte de estas pruebas es local. */
+const solo=():RunState=>{const s=readSolo();if(s.state!=='ok')throw new Error(`guardado: ${s.state}`);return s.snap.run;};
 const fixtures=new Set<string>();
 const ids=Object.keys(CATACOMB_CHAINS) as (keyof typeof CATACOMB_CHAINS)[];
 const rarityOf=(id:string):EventRarity=>id.startsWith('EVC')?'common':id.startsWith('EVR')?'rare':'legendary';
@@ -220,7 +222,7 @@ it('Session: anfitrión guarda la reserva y recupera recibo tras reconexión, si
   const host=new Session(hl,'h',run.code,true,''),guest=new Session(cl,'c',run.code,false,'');
   try{
     host.resume(run);const start=action(guest.run!,'choose','aceptar');guest.act(start);guest.act(start);
-    const saved=readSnapshot()!.run!;expect(saved.narrativeChains).toHaveLength(1);
+    const saved=solo();expect(saved.narrativeChains).toHaveLength(1);
     expect(saved.narrativeChains![0]!.accepted.c!.receipt.outcome).toBe('aceptar');
     cl.connect(false);host.resume(saved);host.act(action(saved,'choose','pasar'));
     cl.connect(true);expect(guest.run!.narrativeChains).toEqual(saved.narrativeChains);
@@ -228,7 +230,7 @@ it('Session: anfitrión guarda la reserva y recupera recibo tras reconexión, si
     guest.act(action(guest.run!,'continue',guest.run!.event!.v2!.participants.find(p=>p.owner==='c')!.receipt!.id));
     expect(host.run!.phase).toBe('map');goReserved(host.run!,paths,'EVC.018');host.resume(host.run!);
     const ore=host.run!.heroes[1]!.escofinas??0,resolve=action(guest.run!,'choose','resolver');guest.act(resolve);guest.act(resolve);
-    const pending=readSnapshot()!.run!;cl.connect(false);host.resume(pending);cl.connect(true);
+    const pending=solo();cl.connect(false);host.resume(pending);cl.connect(true);
     expect(guest.run!.heroes[1]!.escofinas).toBe(ore+7);
     guest.act(resolve);expect(host.run!.heroes[1]!.escofinas).toBe(ore+7);
     guest.act(action(guest.run!,'continue',guest.run!.event!.v2!.participants[0]!.receipt!.id));

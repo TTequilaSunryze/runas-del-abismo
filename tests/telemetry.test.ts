@@ -355,7 +355,8 @@ describe('experimentos de equilibrio', () => {
   });
 
   it('solo escala a los enemigos: aliados, héroes, campeones y muñecos no cambian', () => {
-    const base = newRun('ALI', 77, players(2));
+    // Zona 2: los comunes de la Zona 1 tienen escala propia y no siguen el experimento (ver la prueba siguiente)
+    const base = newRun('ALI', 77, players(2)); base.zone = 1;
     base.allies = ['esqueleto', 'lobo'];
     const build = (id: 'A' | 'B' | 'C') => {
       const r = JSON.parse(JSON.stringify(base)) as RunState;
@@ -382,6 +383,20 @@ describe('experimentos de equilibrio', () => {
     // enemigos: misma lista y semilla, ×0,8 y ×0,7 (±1 por redondeo)
     expect(b.enemies.length).toBe(a.enemies.length);
     for (const [i, hp] of a.enemies.entries()) { expect(Math.abs(b.enemies[i]! - hp * 0.8)).toBeLessThanOrEqual(1); expect(Math.abs(c.enemies[i]! - hp * 0.7)).toBeLessThanOrEqual(1); }
+  });
+  // Defecto abierto RDA-TEC-516 (fase 1.0.06): cuando se corrija, esta prueba avisará para quitar `.fails`.
+  it.fails('también escala a los comunes de la Zona 1', () => {
+    const base = newRun('ALI', 77, players(2));
+    const hp = (flatHp?: number): number[] => {
+      const r = structuredClone(base);
+      if (flatHp) r.exp = { id: 'B', flatHp };
+      applyRunExperiment(r);
+      const out = buildFight(r).units.filter((u) => u.team === 'enemy' && u.ai !== 'pillar').map((u) => u.maxHp);
+      restoreOfficialScaling();
+      return out;
+    };
+    const a = hp(), b = hp(2.2);
+    for (const [i, v] of a.entries()) expect(Math.abs(b[i]! - v * 0.8)).toBeLessThanOrEqual(1);
   });
 });
 

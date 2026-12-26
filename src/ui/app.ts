@@ -11,7 +11,7 @@ import { Session } from '../game/session';
 import { dailyScore, dailyZone, initialRunePending, loadable } from '../game/run';
 import { skillsFull } from '../core/classes/redesign';
 import { joinRoom, loadRun, submitDaily, topDaily } from '../net/transport';
-import { clearSnapshot, readSnapshot } from '../game/snapshot';
+import { clearSnapshot, onSnapshotFail, readHost, readRoom, readSolo } from '../game/snapshot';
 import { descendFx, fadeTo, finishTyping, lobbyScene, placeParent, talkLines } from './settlement';
 import { NPCS } from '../content/dialogues';
 import { investigate } from '../game/research';
@@ -82,6 +82,7 @@ function home(msg = ''): void {
   ui.front = 'menu';
   ui.daily = false;
   ui.abandonArmed = false;
+  ui.saveDialog = null;
   hideTip();
   homeScreen(msg);
   unlockGifts();
@@ -117,7 +118,7 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
     : `<div class="front front-art room-connecting"><p class="panel" role="status">Conectando a la sala <b class="room-code">${esc(code)}</b>…</p></div>`;
   let secret = '';
   if (isHost) {
-    const old = JSON.parse(store.get('rda_host') ?? 'null') as { code: string; secret: string } | null;
+    const old = readHost();
     secret = resume && old ? old.secret : randomText(24, 'abcdefghijklmnopqrstuvwxyz0123456789');
     if (!local) store.set('rda_host', JSON.stringify({ code, secret }));
   }
@@ -137,7 +138,7 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
   ui.notice = '';
   if (resume && isHost) {
     // primero la copia local (la más reciente); si no, la de la nube
-    const snap = readSnapshot();
+    const solo = readSolo(), snap = local ? (solo.state === 'ok' ? solo.snap : null) : readRoom();
     const localRun = snap?.code === code && snap.run && loadable(snap.run) ? snap.run : null;
     const run = localRun ?? (local ? null : ((await loadRun(code)) as RunState | null));
     if (loadable(run) && run.phase !== 'won' && run.phase !== 'lost') ui.saved = run;
@@ -211,7 +212,8 @@ function render(events: GameEvent[]): void {
   // fundido a negro en cada cambio de pantalla y al pasar de sala en sala (el descenso desde el Refugio tiene el suyo)
   if (fadeHold) { held.push(...events); return; }
   const scene = want === 'lobby' ? `lobby:${ui.lobbyStage}` : `${want}:${run?.zone ?? 0}:${run?.step ?? 0}`;
-  const own = ui.screen === 'lobby' && want !== 'lobby' && !!run && !run.arena;
+  // la entrada al Abismo es del comienzo: al reanudar (o al volver un invitado a media partida) se pasa con un fundido
+  const own = ui.screen === 'lobby' && want !== 'lobby' && !!run && !run.arena && !s.resumed && !run.zone && !run.step;
   if (lastScene && scene !== lastScene && !own) {
     lastScene = scene; fadeHold = true; held.push(...events);
     fadeTo(() => { fadeHold = false; const ev = held; held = []; lastKey = ''; render(ev); });
@@ -232,7 +234,7 @@ function render(events: GameEvent[]): void {
     ({ lobby: lobbyScreen, event: eventScreen, shop: shopScreen, room: roomScreen, map: mapScreen, end: endScreen })[want]();
   }
   // al descender desde la sala: fundido a negro (y vídeo de entrada, si lo hay)
-  if (ui.screen === 'lobby' && want !== 'lobby' && run && !run.arena) descendFx();
+  if (own) descendFx();
   ui.screen = want;
   // ART.GLOBAL.02: perfil de pantalla para los componentes compartidos (banda, reliquias, cartela).
   ui.root.dataset.screen = want;
@@ -380,12 +382,25 @@ document.addEventListener('click', (e) => {
   if (el.dataset.act !== 'togglelog') sfx.click();
   switch (el.dataset.act) {
     // portada y flujo previo a la expedición
-    case 'front': ui.front = (id || 'menu') as typeof ui.front; ui.abandonArmed = false; homeScreen(''); break;
+    case 'front': ui.front = (id || 'menu') as typeof ui.front; ui.abandonArmed = false; ui.saveDialog = null; homeScreen(''); break;
     case 'abandon':
       if (!ui.abandonArmed) { ui.abandonArmed = true; homeScreen(''); setTimeout(() => { if (ui.abandonArmed) { ui.abandonArmed = false; if (ui.screen === 'home') homeScreen(''); } }, 4000); break; }
-      ui.abandonArmed = false; clearSnapshot(); try { localStorage.removeItem('rda_host'); } catch { /* sin almacenamiento */ } homeScreen('Partida abandonada.'); break;
-    case 'abyssgo': ui.daily = false; void enter(randomText(4, CODE_CHARS), true, true); break;
-    case 'dailygo': ui.daily = true; ui.mods = []; void enter(randomText(4, CODE_CHARS), true, true); break;
+      ui.abandonArmed = false;
+      if (id === 'solo') clearSnapshot(true);
+      else { clearSnapshot(false); try { localStorage.removeItem('rda_host'); } catch { /* sin almacenamiento */ } }
+      homeScreen('Partida abandonada.'); break;
+    case 'abyssgo': case 'dailygo': {
+      // con una expedición guardada se pregunta antes; la copia solo se sustituye cuando empieza la nueva
+      const next = el.dataset.act, solo = readSolo().state;
+      if (solo !== 'none' && el.dataset.confirmed === undefined) { ui.saveDialog = { kind: solo === 'ok' ? 'replace' : 'broken', next }; homeScreen(''); break; }
+      ui.saveDialog = null;
+      ui.daily = next === 'dailygo';
+      if (ui.daily) ui.mods = [];
+      void enter(randomText(4, CODE_CHARS), true, true);
+      break;
+    }
+    case 'saveback': closeSaveDialog(); break;
+    case 'savebroken': ui.saveDialog = { kind: 'broken' }; homeScreen(''); break;
     case 'herook': ui.lobbyStage = 'settlement'; ui.overlay = ''; ui.refreshLobby(); break;
     case 'herochange': ui.lobbyStage = 'hero'; ui.bldgOpen = false; ui.place = ''; ui.talk = null; ui.dossier = ''; ui.inspect = ''; ui.refreshLobby(); break;
     // El Asentamiento: entrar y salir de un lugar (con fundido) y conversaciones
@@ -443,15 +458,15 @@ document.addEventListener('click', (e) => {
     case 'kitslot': ui.kitSlot = Number(id) || 0; render([]); break;
     case 'kitpick': { const err = setKitSlot(meta(), ui.me.cls, ui.kitSlot, id); if (err) { ui.notice = err; setTimeout(() => { ui.notice = ''; render([]); }, 2000); } else { saveMeta(); ui.kitSlot = (ui.kitSlot + 1) % 4; publish(); } render([]); break; }
     case 'kitreset': resetKit(meta(), ui.me.cls); saveMeta(); ui.kitSlot = 0; publish(); render([]); break;
-    case 'solo': void enter(randomText(4, CODE_CHARS), true, true); break;
     case 'join': { const code = (document.getElementById('code') as HTMLInputElement).value.toUpperCase().replace(/[^A-Z]/g, ''); if (code.length === 4) void enter(code, false, false); break; }
-    case 'reconnect': {
-      const snap = readSnapshot();
-      if (!snap) break;
+    case 'soloresume': case 'reconnect': {
+      const solo = readSolo(), snap = el.dataset.act === 'reconnect' ? readRoom() : solo.state === 'ok' ? solo.snap : null;
+      if (!snap) { homeScreen('La partida guardada ya no está disponible.'); break; }
+      ui.saveDialog = null;
       void enter(snap.code, snap.host, snap.local, snap.host).then(() => { if (snap.host && ui.saved) { ui.log.length = 0; ui.session?.resume(ui.saved); } });
       break;
     }
-    case 'resume': { const h = JSON.parse(store.get('rda_host') ?? 'null') as { code: string } | null; if (h) void enter(h.code, true, false, true); break; }
+    case 'resume': { const h = readHost(); if (h) void enter(h.code, true, false, true); break; }
     case 'doresume': if (ui.saved) { ui.log.length = 0; s?.resume(ui.saved); } break;
     case 'home': fadeTo(() => home()); break;
     case 'statsof': ui.statsOf = String(id); lastKey = ''; render([]); break;
@@ -782,7 +797,18 @@ document.addEventListener('change', (e) => {
   if (el.dataset?.act === 'abysstoggle') { ui.abyss = el.checked; publish(); render([]); }
 });
 
+/** Cierra el aviso de la expedición guardada sin tocarla y devuelve el foco a donde estaba el jugador. */
+function closeSaveDialog(): void {
+  const next = ui.saveDialog?.next;
+  ui.saveDialog = null;
+  homeScreen('');
+  ui.root.querySelector<HTMLElement>(next ? `[data-act="${next}"]` : '[data-act="savebroken"]')?.focus();
+}
+// una partida que no se puede guardar se avisa: el jugador decide si sigue
+onSnapshotFail(() => ui.session?.onError('No se ha podido guardar la partida: el navegador no deja escribir más datos.'));
+
 document.addEventListener('keydown', (e) => {
+  if (ui.saveDialog && e.key === 'Escape') { e.preventDefault(); closeSaveDialog(); return; }
   if (ui.talk && (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') && (e.target as HTMLElement).tagName !== 'INPUT') {
     e.preventDefault();
     if (e.key === 'Escape') { ui.talk = null; ui.refreshLobby(); } else (document.querySelector('.talk-box') as HTMLElement | null)?.click();

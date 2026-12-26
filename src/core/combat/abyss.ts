@@ -357,7 +357,7 @@ export function abyssTurn(s: CombatState, u: Unit, ev: GameEvent[], fight: () =>
       const at = ally && freeOrigin(ally);
       if (ally && at) {
         const echo = spawn(s, ally, at, 'echo', ev);
-        if (echo) echo.abisal!.attack = ally.abisal!.attack;
+        if (echo) echo.abisal!.attack = structuredClone(ally.abisal!.attack);
       }
     }
     for (const id of ['e_a_aceleracion', 'e_a_barrera']) {

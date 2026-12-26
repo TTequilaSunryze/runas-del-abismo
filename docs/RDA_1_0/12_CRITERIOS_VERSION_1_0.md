@@ -1,15 +1,17 @@
 # 12 · Criterios de la versión 1.0
 
-RDA 1.0.01 · SHA auditado `03366be`. «Runas del Abismo 1.0» es la versión que cumple los **35 criterios obligatorios** de esta tabla, sin incidencias P0 ni P1 abiertas.
+Fijados en RDA 1.0.01 (SHA auditado `03366be`) y recalculados en RDA 1.0.02. «Runas del Abismo 1.0» es la versión que cumple los **35 criterios obligatorios** de esta tabla, sin incidencias P0 ni P1 abiertas.
 
 ## Porcentaje verificable
 
-| Resultado hoy | Criterios | Porcentaje |
-| --- | --- | --- |
-| Cumple | 10 | **29 %** |
-| Parcial | 6 | 17 % |
-| No cumple | 16 | 46 % |
-| No verificado | 3 | 9 % |
+| Resultado | RDA 1.0.01 | RDA 1.0.02 | Porcentaje actual |
+| --- | --- | --- | --- |
+| Cumple | 10 | 14 | **40 %** |
+| Parcial | 6 | 6 | 17 % |
+| No cumple | 16 | 12 | 34 % |
+| No verificado | 3 | 3 | 9 % |
+
+Pasan a cumplirse los criterios 3, 7, 23 y 24.
 
 **Método.** Porcentaje = criterios que cumplen ÷ 35. Todos pesan lo mismo; los parciales y los no verificados **no** cuentan como cumplidos. Mide preparación para publicar, **no cantidad de contenido hecho**: el contenido está casi completo, pero un criterio falla aunque solo falle una de sus partes.
 
@@ -19,11 +21,11 @@ RDA 1.0.01 · SHA auditado `03366be`. «Runas del Abismo 1.0» es la versión qu
 | --- | --- | --- | --- | --- | --- |
 | 1 | Arranque y técnica | La portada responde en menos de 3 s con 20 Mbps | 🟢 Cumple | 1,0 s sobre la compilación de producción (red simulada) | — |
 | 2 | Arranque y técnica | `npm run build` limpio | 🟢 Cumple | Compilación sin errores | — |
-| 3 | Arranque y técnica | Suite de pruebas en verde y obligatoria antes de publicar | 🔴 No cumple | 46 fallos y sin ejecución en el despliegue | RDA-TEC-505 |
+| 3 | Arranque y técnica | Suite de pruebas en verde y obligatoria antes de publicar | 🟢 Cumple (1.0.02) | 0 fallos y puerta obligatoria en `deploy.yml` | RDA-TEC-505 |
 | 4 | Arranque y técnica | Despliegue automático correcto | 🟢 Cumple | Último despliegue de `main` correcto en Actions. No se abrió la web publicada | — |
 | 5 | Arranque y técnica | 60 fps de media en un equipo modesto | ⚪ No verificado | El contenedor no tiene GPU | RDA-PERF-612 |
 | 6 | Partida completa | Cuatro zonas recorribles sin salas ni eventos que se atasquen en solitario | 🟢 Cumple | 160 expediciones con combates forzados, 0 atascos | — |
-| 7 | Partida completa | Ningún cuelgue de combate conocido | 🔴 No cumple | Dos reproducibles | RDA-BUG-100, RDA-BUG-101 |
+| 7 | Partida completa | Ningún cuelgue de combate conocido | 🟢 Cumple (1.0.02) | Los dos conocidos, corregidos; 794 combates aleatorios sin excepciones | RDA-BUG-100, RDA-BUG-101 |
 | 8 | Partida completa | El final se alcanza y tiene desenlace propio | 🟡 Parcial | Se alcanza en navegador; la frase es genérica | RDA-CONT-104 |
 | 9 | Partida completa | Perder y empezar otra partida | 🟢 Cumple | Probado en navegador | — |
 | 10 | Dificultad | Expedición superable en solitario con los ocho héroes | 🔴 No cumple | Ningún bot la completa; falta confirmación humana | RDA-BAL-103 |
@@ -39,8 +41,8 @@ RDA 1.0.01 · SHA auditado `03366be`. «Runas del Abismo 1.0» es la versión qu
 | 20 | Economía y meta | Nada de lo que se vende es inútil | 🔴 No cumple | 80 habilidades sin uso | RDA-BUG-404 |
 | 21 | Economía y meta | Las recompensas se cobran una sola vez | 🟡 Parcial | Correcto, salvo un caso en línea deducido por partes | RDA-SAVE-413 |
 | 22 | Guardados | Guardar y cargar conserva el estado exacto | 🟢 Cumple | 1.625 estados sin diferencias | — |
-| 23 | Guardados | Reanudar una expedición al día siguiente | 🔴 No cumple | En solitario caduca a los 30 minutos | RDA-SAVE-402 |
-| 24 | Guardados | Una partida nueva no borra otra sin avisar | 🔴 No cumple | La sustituye en silencio | RDA-SAVE-416 |
+| 23 | Guardados | Reanudar una expedición al día siguiente | 🟢 Cumple (1.0.02) | Copia de 25 h y de 30 días reanudada en navegador (tiempo simulado) | RDA-SAVE-402 |
+| 24 | Guardados | Una partida nueva no borra otra sin avisar | 🟢 Cumple (1.0.02) | Aviso con Volver, Continuar y Comenzar nueva expedición | RDA-SAVE-416 |
 | 25 | Guardados | Dos dispositivos no pierden progreso | 🔴 No cumple | Se pierden logros, maestría y ascensión | RDA-SAVE-403 |
 | 26 | Cooperativo | Sincronía de 1 a 4 jugadores | 🟢 Cumple | En memoria y entre pestañas | — |
 | 27 | Cooperativo | Un jugador ausente no detiene al grupo | 🔴 No cumple | Bloqueo permanente | RDA-COOP-400, RDA-COOP-401 |
@@ -51,7 +53,7 @@ RDA 1.0.01 · SHA auditado `03366be`. «Runas del Abismo 1.0» es la versión qu
 | 32 | Presentación | Licencia documentada de cada recurso | 🔴 No cumple | Cinco sprites, once pistas y un vídeo | RDA-ART-502, RDA-AUD-503 |
 | 33 | Presentación | Efectos de sonido definitivos y volumen propio | 🔴 No cumple | Tonos sintetizados | RDA-AUD-509, RDA-UX-511 |
 | 34 | Presentación | Música adecuada y reproducida sin fallos | 🟡 Parcial | Funciona; jefes, zonas y finales comparten pista | RDA-AUD-512 |
-| 35 | Presentación | Un jugador nuevo entiende qué hace y por qué pierde | 🟡 Parcial | Buen tutorial; sin causa de derrota y con reloj en solitario | RDA-UX-601, RDA-UX-607 |
+| 35 | Presentación | Un jugador nuevo entiende qué hace y por qué pierde | 🟡 Parcial | Buen tutorial y sin reloj en solitario (1.0.02); falta la causa de la derrota | RDA-UX-601, RDA-UX-607 |
 
 Además, de forma general: **cero incidencias P0 y P1 abiertas** en el documento 11.
 

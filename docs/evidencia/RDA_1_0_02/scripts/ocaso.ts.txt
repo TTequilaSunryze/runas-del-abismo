@@ -1,0 +1,26 @@
+import { mkRun } from './lib';
+import { buildFight } from '/home/user/runas-del-abismo/src/game/run';
+import { createCombat, startCombat, current, cast } from '/home/user/runas-del-abismo/src/core/combat/engine';
+import { isFree } from '/home/user/runas-del-abismo/src/core/combat/grid';
+import { Session } from '/home/user/runas-del-abismo/src/game/session';
+const T:any={kind:'local',send(){},on(){},setPresence(){},peers(){return []},onPeers(){},leave(){},connected(){return true}};
+for(const ultimo of [false,true]){
+ const run=mkRun(3,['acechador'],{zone:0,fights:1,kind:'combat',gear:false}); run.heroes[0]!.boons.push('s2_sentencia'); run.phase='combat';
+ const c=createCombat(buildFight(run)); const s=c.state; run.combat=s; startCombat(s);
+ const S=new Session(T,'p0','AUD',true,'x'); S.resume(run); const st=S.run!.combat!; const h=st.units.find(u=>u.owner)!; const es=st.units.filter(u=>u.team==='enemy');
+ st.turn=st.order.indexOf(h.id); h.ap=h.maxAp=20; h.mp=3;
+ if(ultimo) for(const x of es.slice(1)) x.hp=0;
+ const e=es[0]!; e.hp=e.maxHp=30; e.armor=0; h.crit=0;
+ h.pos=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].map(d=>({x:e.pos.x+d.x,y:e.pos.y+d.y})).find(p=>isFree(st,p))!;
+ const sh=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].map(d=>({x:e.pos.x+d.x,y:e.pos.y+d.y})).find(p=>isFree(st,p))!;
+ const act=(a:any)=>{try{S.act(a);return 'ok';}catch(x:any){return 'EXCEPCION: '+x.message;}};
+ S.onError=(t)=>console.log('  rechazo:',t);
+ console.log('--- último enemigo:',ultimo);
+ console.log(act({a:'cast',spell:'s2_presencia',to:sh,at:sh})); const id=h.shadowEchoes?.[0]?.id; 
+ console.log(act({a:'cast',spell:'s2_incision',to:e.pos,at:e.pos,shadowId:id}), JSON.stringify(h.shadowEchoes));
+ console.log(act({a:'cast',spell:'s2_sentencia',to:e.pos,at:e.pos}),'marcado',e.shadowMarkedBy,'hp',e.hp); e.hp=1;
+ console.log('ocaso:',act({a:'cast',spell:'s2_ocaso',to:h.pos,at:h.pos}),'hp',e.hp,'over',st.over,'fase',S.run!.phase);
+ await new Promise(r=>setTimeout(r,6000)); console.log('6 s después: fase',S.run!.phase,'over',S.run!.combat?.over); console.log('fin de turno:',act({a:'end'})); await new Promise(r=>setTimeout(r,2500)); console.log('fase',S.run!.phase);
+ S.leave();
+}
+process.exit(0);

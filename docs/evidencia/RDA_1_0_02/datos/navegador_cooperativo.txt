@@ -1,0 +1,8 @@
++0 s anfitrión {"fase":"combat","ronda":1,"turno":1,"mio":false,"reloj":"56s"} cliente {"fase":"combat","ronda":1,"turno":1,"mio":true,"reloj":"56s"}
++30 s anfitrión {"fase":"combat","ronda":1,"turno":1,"mio":false,"reloj":"26s"} cliente {"fase":"combat","ronda":1,"turno":1,"mio":true,"reloj":"26s"}
++28 s anfitrión {"fase":"combat","ronda":1,"turno":3,"mio":true,"reloj":"59s"} cliente {"fase":"combat","ronda":1,"turno":3,"mio":false,"reloj":"59s"}
++7 s anfitrión {"fase":"combat","ronda":1,"turno":3,"mio":true,"reloj":"52s"} cliente {"fase":"combat","ronda":1,"turno":3,"mio":false,"reloj":"52s"}
+cliente desconectado {"fase":"combat","ronda":1,"turno":3,"mio":true,"reloj":"46s"} local true
+claves {"solo":true,"sala":false}
++8 s {"fase":"combat","ronda":1,"turno":3,"mio":true,"reloj":"38s"}
+errores []

@@ -1,0 +1,1 @@
+{ combatesConSalamandra: 529, conDos: 98, excepciones: 0 }
