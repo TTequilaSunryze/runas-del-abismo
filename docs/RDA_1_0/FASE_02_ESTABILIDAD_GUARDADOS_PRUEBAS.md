@@ -142,7 +142,8 @@ Al comenzar una expedición la Meta cambia solo en el Archivo y los contratos, c
 - `npm test`: 1.413 correctas, 0 fallidas, 2 omitidas.
 - `npm run build`: correcto. Persiste el aviso conocido de archivos grandes.
 - `deploy.yml`: descarga, instalación, suite completa, compilación y publicación. Cada paso detiene los siguientes si falla. Permisos, entorno y `[skip ci]` no cambian.
-- El resultado de la publicación consta en la ejecución de Actions del commit integrado en `main`.
+- **Publicado:** `main` en `d697601`, [ejecución 51961979078](https://github.com/TTequilaSunryze/runas-del-abismo/actions/runs/51961979078) correcta (suite, compilación y Pages).
+- **Web publicada abierta en Chromium** con perfil vacío y Supabase bloqueado: muestra la versión `d697601`, guarda al empezar, ofrece «Continuar» con una copia de 25 h, avisa antes de sustituirla y la reanuda sin vídeo.
 
 ## 10. Sin verificar
 
