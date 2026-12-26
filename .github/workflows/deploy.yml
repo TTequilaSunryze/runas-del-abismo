@@ -24,7 +24,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # Puerta de calidad: si falla una prueba o la compilación, el trabajo se detiene y no se publica nada
+      - name: Suite completa de pruebas
+        run: npm test
+      - name: Compilación
+        run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
