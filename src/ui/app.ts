@@ -11,7 +11,10 @@ import { Session } from '../game/session';
 import { dailyScore, dailyZone, initialRunePending, loadable } from '../game/run';
 import { skillsFull } from '../core/classes/redesign';
 import { joinRoom, loadRun, submitDaily, topDaily } from '../net/transport';
-import { clearSnapshot, onSnapshotFail, readHost, readRoom, readSolo } from '../game/snapshot';
+import { retryFinal, persistRoom } from '../game/roomSave';
+import { identify, terminal } from '../game/cooperation';
+import { showCoop } from './coop';
+import { forgetRoom, clearSnapshot, onSnapshotFail, readHost, readRoom, readSolo } from '../game/snapshot';
 import { descendFx, fadeTo, finishTyping, lobbyScene, placeParent, talkLines } from './settlement';
 import { NPCS } from '../content/dialogues';
 import { investigate } from '../game/research';
@@ -44,7 +47,7 @@ import { setCombatBg, setMenuScene, setSceneHeat, type MenuScene } from '../rend
 import { HEAT_MAX } from '../content/pacts';
 import { eventDef, type RunState as RunS } from '../game/run';
 import { claimSpecialReward, equipCosmetic } from '../game/specials';
-import { canRooms, canTest, onRoleChange, creatorOn, isCreatorAccount, maxAscOf, masteryOf, meta, myNemesis, myRooms, myTeam, openRoutes, removeChampion, saveChampion, saveMeta, toggleTeam } from '../game/meta';
+import { settle, canRooms, canTest, onRoleChange, creatorOn, isCreatorAccount, maxAscOf, masteryOf, meta, myNemesis, myRooms, myTeam, openRoutes, removeChampion, saveChampion, saveMeta, toggleTeam } from '../game/meta';
 import { currentAccount, fetchTeam, restoreAccount, signIn, signOut, signUp } from '../net/account';
 import { addFriend, invite, removeFriend, setRoom, socialHandlers } from '../net/social';
 import { championOf } from '../game/run';
@@ -120,7 +123,8 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
   if (isHost) {
     const old = readHost();
     secret = resume && old ? old.secret : randomText(24, 'abcdefghijklmnopqrstuvwxyz0123456789');
-    if (!local) store.set('rda_host', JSON.stringify({ code, secret }));
+    if (!local && resume && old?.code!==code) return home('No se encontró la clave privada de esta sala.');
+    if (!local && !resume && !params.has('local') && await loadRun(code)) return home('Código ocupado. Crea otra sala.');
   }
   let session: Session;
   try {
@@ -132,6 +136,8 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
     return;
   }
   ui.session = session;
+  const guestSave=resume && !isHost ? readRoom() : null;
+  if (guestSave?.code===code) session.expectRoom(guestSave.expedition);
   session.teamProvider = () => myTeam();
   if (session.t.kind === 'online') setRoom(code);
   ui.saved = null;
@@ -141,11 +147,13 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
     const solo = readSolo(), snap = local ? (solo.state === 'ok' ? solo.snap : null) : readRoom();
     const localRun = snap?.code === code && snap.run && loadable(snap.run) ? snap.run : null;
     const run = localRun ?? (local ? null : ((await loadRun(code)) as RunState | null));
-    if (loadable(run) && run.phase !== 'won' && run.phase !== 'lost') ui.saved = run;
+    if (loadable(run) && !terminal(run) && (!run.coop || run.coop.host===ui.myId)) ui.saved = run;
     else ui.notice = 'No se encontró una partida guardada que se pueda continuar.';
   }
   let wasMyTurn = false;
   session.onChange = (ev, animate = true) => {
+    if (ui.session!==session) return;
+    if (session.run?.coop && terminal(session.run)) settle(session.run,ui.myId);
     recordArchive(session.run, ui.myId, ev);
     const found = drainArchiveNotices();
     if (found.length && session.run) { if (ui.runFinds.code !== session.run.code) ui.runFinds = { code: session.run.code, list: [] }; ui.runFinds.list.push(...found.filter((n) => n.kind !== 'contract')); showArchiveNotices(found); }
@@ -161,11 +169,28 @@ async function enter(code: string, isHost: boolean, local: boolean, resume = fal
     render(animate ? ev : []);
   };
   session.onError = (text) => { ui.notice = text; render([]); setTimeout(() => { ui.notice = ''; render([]); }, 2500); };
-  session.onLobby = () => render([]);
+  session.onLobby = () => { if (ui.session===session) render([]); };
   publish();
   render([]);
+  if (!isHost && session.t.kind==='online') {
+    // Si el anfitrión salió justo al cerrar, queda una última fuente de verdad.
+    const check=async():Promise<void>=>{
+      if (ui.session!==session || session.issue || session.run && terminal(session.run)) return;
+      if (session.paused() && session.t.connected()) {
+        const saved=await loadRun(code) as RunState|null;
+        if (ui.session===session && loadable(saved) && session.recoverFinal(saved)) return;
+      }
+      setTimeout(check,12000);
+    };
+    setTimeout(check,12000);
+  }
+  if (guestSave?.expedition) {
+    const final=await loadRun(code) as RunState|null;
+    if (ui.session===session && loadable(final)) session.recoverFinal(final);
+    return;
+  }
   // sala inexistente: nadie es anfitrión
-  if (!isHost) setTimeout(() => { if (ui.session === session && !session.run && !session.hostPresent()) home(`No hay ninguna sala abierta con el código ${code}. Comprueba el código y que el anfitrión siga en la sala.`); }, 15000);
+  if (!isHost) setTimeout(() => { if (ui.session === session && !session.issue && !session.run && !session.hostPresent()) home(`No hay ninguna sala abierta con el código ${code}. Comprueba el código y que el anfitrión siga en la sala.`); }, 15000);
 }
 
 /** Avisos del Archivo: pila discreta arriba a la derecha que se desvanece sola (no bloquea clics). */
@@ -207,7 +232,7 @@ function render(events: GameEvent[]): void {
   if (!run || (!run.report && run.stamp===0)) ui.reportClosed=-1;
   const want = !run ? 'lobby' : run.phase === 'combat' && run.combat ? 'combat' : run.phase === 'event' && run.event ? 'event' : run.phase === 'shop' ? 'shop' : run.phase === 'room' && run.room ? 'room' : run.phase === 'map' ? 'map' : 'end';
   // sin cambios reales no se redibuja: así un latido de red no interrumpe un clic
-  const key = want + JSON.stringify([meta().ecos, ui.asc, ui.daily, ui.mods, ui.abyss, run, run ? null : s.lobby(), ui.me, ui.notice, s.hostPresent(), s.t.connected(), ui.board?.sel ?? null, s.isMyTurn(), ui.saved?.step, ui.leaveArmed, isMuted(), ui.selItem, ui.tab, ui.logOpen, ui.statsOpen, ui.mapOpen, ui.forgeRef, ui.forgeAffix, ui.forgeSpell, ui.sideOpen, ui.picked, ui.lobbyReady, ui.lobbyStage, ui.overlay, ui.bldgOpen, ui.homeTab, ui.place, ui.talk, ui.dossier, ui.dossierSel, (meta().research ?? []).length, ui.inspect, ui.wallKind, meta().hall.length]);
+  const key = want + JSON.stringify([meta().ecos, ui.asc, ui.daily, ui.mods, ui.abyss, run, run ? null : s.lobby(), ui.me, ui.notice, s.hostPresent(), s.isHost&&run?.coop?s.waiting().map(h=>h.owner):null, s.t.connected(), ui.board?.sel ?? null, s.isMyTurn(), ui.saved?.step, ui.leaveArmed, isMuted(), ui.selItem, ui.tab, ui.logOpen, ui.statsOpen, ui.mapOpen, ui.forgeRef, ui.forgeAffix, ui.forgeSpell, ui.sideOpen, ui.picked, ui.lobbyReady, ui.lobbyStage, ui.overlay, ui.bldgOpen, ui.homeTab, ui.place, ui.talk, ui.dossier, ui.dossierSel, (meta().research ?? []).length, ui.inspect, ui.wallKind, meta().hall.length]);
   if (key === lastKey && want === ui.screen && !events.length) return;
   // fundido a negro en cada cambio de pantalla y al pasar de sala en sala (el descenso desde el Refugio tiene el suyo)
   if (fadeHold) { held.push(...events); return; }
@@ -254,7 +279,7 @@ function render(events: GameEvent[]): void {
   if(ui.statsOpen&&run&&(!immersive||narrativeReward)){ui.root.insertAdjacentHTML('beforeend',statsModal(run));const stats=document.getElementById('statsmodal');if(stats&&ui.root.querySelector('.rs-modal'))for(const child of ui.root.children)if(child instanceof HTMLElement)child.inert=child!==stats;}
   if(run&&!immersive)mountRelicBar(run);
   document.getElementById('mapmodal')?.remove();
-  if (ui.mapOpen && run && !immersive && !run.arena && !initialRunePending(run).length && !ui.root.querySelector('.rs-modal') && !ui.root.querySelector('.map-environment')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
+  if (ui.mapOpen && run && !immersive && !run.arena && !initialRunePending(run).some(h=>!run.coop||h.owner===ui.myId) && !ui.root.querySelector('.rs-modal') && !ui.root.querySelector('.map-environment')) ui.root.insertAdjacentHTML('beforeend', mapModal(run));
   if (want === 'end' && run && run.daily && s.isHost && run.heroes.length) {
     const k = `${run.code}:${run.daily}:${run.zone}:${run.step}:${run.phase}`;
     if (k !== submitted) { submitted = k; void submitDaily({ day: run.daily, code: run.code, names: run.heroes.map((h) => h.name).join(', ').slice(0, 60), players: run.heroes.length, score: dailyScore(run), won: run.phase === 'won', zone: dailyZone(run) }); }
@@ -387,7 +412,15 @@ document.addEventListener('click', (e) => {
       if (!ui.abandonArmed) { ui.abandonArmed = true; homeScreen(''); setTimeout(() => { if (ui.abandonArmed) { ui.abandonArmed = false; if (ui.screen === 'home') homeScreen(''); } }, 4000); break; }
       ui.abandonArmed = false;
       if (id === 'solo') clearSnapshot(true);
-      else { clearSnapshot(false); try { localStorage.removeItem('rda_host'); } catch { /* sin almacenamiento */ } }
+      else {
+        const snap=readRoom(), host=readHost();
+        if (snap?.host && snap.run && host?.code===snap.code && loadable(snap.run) && !terminal(snap.run)) {
+          const r=snap.run;
+          identify(r,ui.myId).abandoned=true;
+          r.phase='lost';
+          persistRoom(r,host.secret,()=>{ /* reintento desde el menú */ });
+        } else if (snap) forgetRoom(snap.code,snap.expedition??snap.run?.coop?.id);
+      }
       homeScreen('Partida abandonada.'); break;
     case 'abyssgo': case 'dailygo': {
       // con una expedición guardada se pregunta antes; la copia solo se sustituye cuando empieza la nueva
@@ -463,10 +496,11 @@ document.addEventListener('click', (e) => {
       const solo = readSolo(), snap = el.dataset.act === 'reconnect' ? readRoom() : solo.state === 'ok' ? solo.snap : null;
       if (!snap) { homeScreen('La partida guardada ya no está disponible.'); break; }
       ui.saveDialog = null;
-      void enter(snap.code, snap.host, snap.local, snap.host).then(() => { if (snap.host && ui.saved) { ui.log.length = 0; ui.session?.resume(ui.saved); } });
+      if (snap.owner && snap.owner!==ui.myId) { homeScreen('Esta sala pertenece a otro héroe.'); break; }
+      void enter(snap.code, snap.host, snap.local, true).then(() => { if (snap.host && ui.saved) { ui.log.length = 0; ui.session?.resume(ui.saved); } });
       break;
     }
-    case 'resume': { const h = readHost(); if (h) void enter(h.code, true, false, true); break; }
+    case 'resume': { const h = readRoom(); if (h?.host) void enter(h.code, true, false, true); break; }
     case 'doresume': if (ui.saved) { ui.log.length = 0; s?.resume(ui.saved); } break;
     case 'home': fadeTo(() => home()); break;
     case 'statsof': ui.statsOf = String(id); lastKey = ''; render([]); break;
@@ -639,7 +673,7 @@ document.addEventListener('click', (e) => {
       break;
     case 'report': ui.reportClosed = s?.run?.report?.stamp ?? -1; lastKey = ''; render([]); break;
     case 'boon': s?.act({ a: 'boon', idx: Number(id) }); break;
-    case 'ready': s?.act({ a: 'ready' }); break;
+    case 'ready': if (s?.run) s.act({a:'ready',value:s.run.ready[ui.myId]!==s.run.stamp}); break;
     case 'forceready': s?.forceReady(); break;
     case 'addfriend': {
       const name = (document.getElementById('friend') as HTMLInputElement).value;
@@ -669,7 +703,7 @@ document.addEventListener('click', (e) => {
     case 'bars': ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); break;
     case 'side': ui.sideOpen = !ui.sideOpen; lastKey = ''; render([]); break;
     case 'sidetab': if (ui.sideOpen && ui.tab === id) ui.sideOpen = false; else { ui.tab = id as typeof ui.tab; ui.sideOpen = true; } lastKey = ''; render([]); break;
-    case 'map': if (s?.run && initialRunePending(s.run).length) break; if (sceneMapActive()) break; ui.mapOpen = !ui.mapOpen; lastKey = ''; render([]); break;
+    case 'map': if (s?.run && initialRunePending(s.run).some(h=>!s.run?.coop||h.owner===ui.myId)) break; if (sceneMapActive()) break; ui.mapOpen = !ui.mapOpen; lastKey = ''; render([]); break;
     case 'stats': ui.statsOpen = !ui.statsOpen; lastKey = ''; render([]); break;
     case 'mod': ui.mods = ui.mods.includes(id) ? ui.mods.filter((x) => x !== id) : ui.mods.length < MAX_MODS && !modConflict(id, ui.mods) ? [...ui.mods, id] : ui.mods; publish(); render([]); break;
     case 'modsclear': ui.mods = []; publish(); render([]); break;
@@ -815,7 +849,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const s = ui.session;
-  if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && !initialRunePending(s.run).length && (e.key === 'm' || e.key === 'M' || (e.key === 'Escape' && ui.mapOpen)) && !(sceneMapActive() && !ui.mapOpen)) { ui.mapOpen = e.key === 'Escape' ? false : !ui.mapOpen; lastKey = ''; render([]); return; }
+  if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && !initialRunePending(s.run).some(h=>!s.run?.coop||h.owner===ui.myId) && (e.key === 'm' || e.key === 'M' || (e.key === 'Escape' && ui.mapOpen)) && !(sceneMapActive() && !ui.mapOpen)) { ui.mapOpen = e.key === 'Escape' ? false : !ui.mapOpen; lastKey = ''; render([]); return; }
   if ((e.target as HTMLElement).tagName !== 'INPUT' && s?.run && !s.run.arena && (e.key === 's' || e.key === 'S' || (e.key === 'Escape' && ui.statsOpen))) { ui.statsOpen = e.key === 'Escape' ? false : !ui.statsOpen; lastKey = ''; render([]); return; }
   if (ui.screen === 'combat' && (e.target as HTMLElement).tagName !== 'INPUT' && (e.key === 'v' || e.key === 'V')) { ui.hpBars = !ui.hpBars; if (ui.board) ui.board.showBars = ui.hpBars; lastKey = ''; render([]); return; }
   // G: señal táctica en la casilla bajo el ratón (la ven todos)
@@ -906,6 +940,7 @@ document.addEventListener('mouseout', (e) => {
 
 // el reloj del turno
 setInterval(() => {
+  showCoop();
   const el = document.getElementById('clock'), s = ui.session;
   if (!el || !s) return;
   const left = s.turnEndsAt ? Math.max(0, Math.ceil((s.turnEndsAt - Date.now()) / 1000)) : 0;
@@ -932,6 +967,10 @@ socialHandlers(() => { if (ui.screen === 'home' || ui.screen === 'lobby') homeSc
 });
 
 export function boot(): void {
+  if (!params.has('local')) {
+    retryFinal();
+    setInterval(()=>{ if (!ui.session?.run) retryFinal(); },5000);
+  }
   home();
   const stage = params.get('escenario');
   const group = (params.get('grupo') ?? '').split(',').filter((c): c is ClassId => (PLAYABLE as string[]).includes(c));

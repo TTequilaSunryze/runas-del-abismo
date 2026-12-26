@@ -195,7 +195,7 @@ export function mergeMeta(a: Meta, b: Partial<Meta>): Meta {
     ...f, v: 1, ecos: mergedEcos(a, b), perks: maxRec(a.perks, b.perks), perksRefunded: maxRec(a.perksRefunded, b.perksRefunded), perksRefundEcos: Math.max(a.perksRefundEcos ?? 0, b.perksRefundEcos ?? 0), refundSeen: !!(a.refundSeen || b.refundSeen), unlocked: uniq([...a.unlocked, ...(b.unlocked ?? [])]),
     maxAsc: Math.max(a.maxAsc, b.maxAsc ?? 0), achievements: uniq([...a.achievements, ...(b.achievements ?? [])]),
     stats: maxRec(a.stats, b.stats) as Meta['stats'], seenTutorial: a.seenTutorial || !!b.seenTutorial, combats: Math.max(a.combats, b.combats ?? 0),
-    claimed: uniq([...a.claimed, ...(b.claimed ?? [])]).slice(-40), mastery: maxRec(a.mastery, b.mastery), hall: hall.slice(-HALL_SIZE),
+    claimed: claims(uniq([...a.claimed, ...(b.claimed ?? [])]),40), mastery: maxRec(a.mastery, b.mastery), hall: hall.slice(-HALL_SIZE),
     team: (a.team?.length ? a.team : b.team) ?? [], t: Date.now(), acct: a.acct, friends: uniq([...(a.friends ?? []), ...(b.friends ?? [])]).slice(0, 30),
     archive: mergeArchive(a.archive, b.archive),
     research: uniq([...(a.research ?? []), ...(b.research ?? [])]),
@@ -367,14 +367,25 @@ export interface Settlement {
   mastery: { cls: ClassId; xp: number; before: number; after: number; total: number };
 }
 
+// Los recibos cooperativos no caducan al completar otras 30 expediciones.
+function claims(keys: string[], limit: number): string[] {
+  return [...keys.filter(k=>k.startsWith('coop/')), ...keys.filter(k=>!k.startsWith('coop/')).slice(-limit)];
+}
+
 const settled = new Map<string, Settlement>();
 
 /** Reparte las recompensas de una partida terminada. Solo una vez por partida. */
 export function settle(run: RunState, myId: string): Settlement | null {
   const h = run.heroes.find((x) => x.owner === myId);
   if (!h || run.arena || (run.phase !== 'won' && run.phase !== 'lost')) return null;
-  const key = `${run.code}:${run.zone}:${run.step}:${run.fight}:${run.heroes.map((x) => x.stats.dmg).join('.')}`;
+  if (run.coop?.abandoned || run.coop?.excluded.includes(myId)) return null;
+  const historical = `${run.code}:${run.zone}:${run.step}:${run.fight}:${run.heroes.map((x) => x.stats.dmg).join('.')}`;
   const m = meta();
+  const key = run.coop ? `coop/${run.coop.id}/${myId}` : historical;
+  if (run.coop?.id.startsWith('legacy-') && m.claimed.includes(historical)) {
+    if (!m.claimed.includes(key)) { m.claimed.push(key); saveMeta(); }
+    return null;
+  }
   if (settled.has(key)) return settled.get(key)!;
   if (m.claimed.includes(key)) return null;
   const xp = masteryXpFor(run), had = m.mastery[h.cls] ?? 0;
@@ -393,7 +404,7 @@ export function settle(run: RunState, myId: string): Settlement | null {
     if (a.ecos) m.ecos += a.ecos;
     res.achievements.push(a);
   }
-  m.claimed = [...m.claimed.slice(-30), key];
+  m.claimed = claims([...m.claimed, key],31);
   saveMeta();
   settled.set(key, res);
   return res;

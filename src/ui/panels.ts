@@ -49,7 +49,7 @@ export function sysButtons(): string {
   const run = s?.run;
   // En la pantalla de mapa con escenario, el propio escenario es el mapa: no se superpone el tablero histórico.
   const sceneMap = !!run && run.phase === 'map' && !!zoneMapArt(run.zone);
-  return `${run && !run.arena && !initialRunePending(run).length && !sceneMap ? control('map', 'mapa', 'Mapa del acto (M)') : ''}${run && !run.arena ? control('stats', 'ficha', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button type="button" data-act="leave" class="${ornButtonClass('danger', 'sm')} orn-armed">${warn}</button>` : control('leave', 'abandonar', 'Abandonar la expedición')}`;
+  return `${run && !run.arena && !initialRunePending(run).some(h=>!run.coop||h.owner===ui.myId) && !sceneMap ? control('map', 'mapa', 'Mapa del acto (M)') : ''}${run && !run.arena ? control('stats', 'ficha', 'Ficha del personaje (S)') : ''}${frontVolume()}${ui.leaveArmed ? `<button type="button" data-act="leave" class="${ornButtonClass('danger', 'sm')} orn-armed">${warn}</button>` : control('leave', 'abandonar', 'Abandonar la expedición')}`;
 }
 
 /**
@@ -440,7 +440,7 @@ export function advanceBar(run: RunState, label: string, act = 'leavenode'): str
   const s = ui.session!;
   const h = mine(run);
   const wait = s.waiting();
-  const others = run.heroes.filter((x) => x.owner !== s.myId);
+  const others = run.heroes.filter((x) => x.owner !== s.myId && (!run.coop || !s.isHost || wait.includes(x) || run.ready[x.owner]===run.stamp));
   const status = others.length ? `<span class="sm">${others.map((x) => { const p = pendingOf(run, x); const ok = !p.length && run.ready[x.owner] === run.stamp; return `<span class="${ok ? 'good' : 'dim'}" ${tip(p.length ? `Le falta elegir: ${p.join(', ')}` : ok ? 'Listo' : 'Aún no ha pulsado Listo')}>${ok ? '✔' : '⏳'} ${esc(x.name)}</span>`; }).join(' ')}</span>` : '';
   if (s.isHost) {
     // si a nadie le queda nada por elegir (solo falta que pulsen «Listo»), el anfitrión puede seguir igualmente

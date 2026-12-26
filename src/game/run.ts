@@ -106,6 +106,9 @@ export interface HeroSave {
   soulBank?: number;
   /** recompensa del jefe pendiente: mejora, mejora, hechizo nuevo (en ese orden) */
   bossOffer: BossOption[] | null;
+  /** Ofertas ya sorteadas que cedieron su hueco durante una ausencia. */
+  offerHeld?: boolean;
+  heldOffers?: BossOption[][];
   /** nivel de maestría de la clase al empezar */
   mastery: number;
   /** Runas equipadas en la expedición (máx. 4 espacios; ver core/runes). Se pierden al acabar la expedición. */
@@ -225,6 +228,8 @@ export interface ShopSlot {
 }
 
 export interface RunState extends RngBox {
+  /** Sólo para salas. El código corto puede volver a usarse en otra expedición. */
+  coop?: { id: string; host: string; excluded: string[]; order: Record<string,number>; abandoned?: boolean };
   /** VS.MAP: sólo expediciones nuevas; los grafos históricos no se regeneran. */
   mapV?: 1;
   /** VS.MAP.02.04: no modifica los perfiles ni migra reservas inexistentes. */
@@ -772,7 +777,7 @@ export function pendingOf(run: RunState, h: HeroSave): string[] {
   const out: string[] = [];
   if(h.relicOffers?.length)out.push('reliquia');
   if (run.offers[h.owner]) out.push('botín');
-  if (h.bossOffer) out.push(run.room?.kind === 'shrine' ? 'mejora del santuario' : 'recompensa');
+  if (h.bossOffer || h.heldOffers?.length) out.push(run.room?.kind === 'shrine' ? 'mejora del santuario' : 'recompensa');
   if (h.boonOffer) out.push('bendición');
   if (h.evoOffer?.length) out.push('evolución');
   if (h.runeOffers?.length) out.push(h.runeOffers[0]!.src === 'start' ? 'runa inicial' : 'runa');
@@ -1539,10 +1544,11 @@ export function revealedMapKind(run:RunState,depth:number,index:number):NodeKind
 }
 
 /** El anfitrión elige uno de los nodos de la sala actual. */
-export function chooseNode(run: RunState, idx: number): GameEvent[] {
+export function chooseNode(run: RunState, idx: number, present?: readonly string[]): GameEvent[] {
+  const required = (h: HeroSave) => !present || present.includes(h.owner);
   const shown = run.map[run.step]?.[idx];
-  if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx) || initialRunePending(run).length || initialRelicPending(run).length || run.heroes.some(h=>h.relicOffers?.length)) return [];
-  if(run.mapV===1&&run.zone===0&&run.step===1&&run.heroes.some(h=>h.bossOffer))return [];
+  if (run.phase !== 'map' || !shown || shown === 'altar' || !availableNodes(run).includes(idx) || initialRunePending(run).some(required) || initialRelicPending(run).some(required) || run.heroes.some(h=>required(h)&&h.relicOffers?.length)) return [];
+  if(run.mapV===1&&run.zone===0&&run.step===1&&run.heroes.some(h=>required(h)&&h.bossOffer))return [];
   if(run.mapV===1&&(run.trail[run.step]!==undefined||run.mapRewards?.[expeditionNodeId(run.zone,run.step,idx)]))return [];
   const nodeId=expeditionNodeId(run.zone,run.step,idx);
   const official=officialCatacombCatalog(run);
@@ -1590,7 +1596,8 @@ export function chooseNode(run: RunState, idx: number): GameEvent[] {
   run.mapVotes = {};
   run.report = null;
   run.dmg0 = Object.fromEntries(run.heroes.map((h) => [h.owner, h.stats.dmg]));
-  run.offers = {};
+  // El botín antiguo se consume en metaAction. Un cambio de sala no es un cobro.
+  if (!present) run.offers = {};
   run.note = '';
   run.stamp++;
   if(chain?.status==='active'){
@@ -1730,7 +1737,7 @@ function completeMapNode(run:RunState):void {
   const index=run.trail[run.step];
   if(run.mapV===1&&index!==undefined)(run.mapRewards??={})[expeditionNodeId(run.zone,run.step,index)]=true;
 }
-export function leaveNode(run: RunState): void {
+export function leaveNode(run: RunState, present?: readonly string[]): void {
   if (run.phase === 'map' && run.zoneClear) { advanceZone(run); return; }
   if (run.phase === 'room') {
     if (!roomDone(run)) return;
@@ -1759,7 +1766,7 @@ export function leaveNode(run: RunState): void {
     const narrative=narrativeEvent(run.event?.id);
     if(run.mapV===1&&run.event?.v2&&narrative&&run.event.id!==EVENT_WAVE_ID){
       // No se pierde el recibo una vez que la instancia activa deja de existir.
-      if((narrative.mode==='individual'||narrative.mode==='group'||narrative.mode==='mixed')&&run.event.v2.participants.some(p=>!p.receipt?.continued))return;
+      if((narrative.mode==='individual'||narrative.mode==='group'||narrative.mode==='mixed')&&run.event.v2.participants.some(p=>(!present||present.includes(p.owner))&&!p.receipt?.continued))return;
       const id=expeditionNodeId(run.zone,run.step,run.trail[run.step]??run.at);
       const details=(run.mapUnknownEvents??={})[id]??={eventId:run.event.id};
       (run.mapUnknownEvents!)[id]=details;
@@ -1834,7 +1841,7 @@ export function vote(run: RunState, owner: string, idx: number): void {
 }
 
 /** Decide por mayoría; en empate manda el voto del anfitrión (o la primera opción empatada). */
-export function resolveEvent(run: RunState, hostId: string): void {
+export function resolveEvent(run: RunState, hostId: string, present?: readonly string[]): void {
   const ev = run.event;
   const def = eventDef(run);
   if (!ev || !def || ev.v2 || ev.result) return;
@@ -1845,7 +1852,22 @@ export function resolveEvent(run: RunState, hostId: string): void {
   const hostVote = ev.votes[hostId];
   const winner = tied.length > 1 && hostVote !== undefined && tied.includes(hostVote) ? hostVote : tied[0]!;
   const opt = def.options[winner]!;
-  ev.result = `El grupo elige: ${opt.label}. ${opt.apply(run)}`;
+  // El catálogo histórico combina precio y entrega en una única función.
+  // Se ejecuta una sola vez. Un ausente se abstiene del intercambio completo.
+  const absent=run.coop && present ? run.heroes.filter(h=>!present.includes(h.owner)) : [];
+  const original=absent.map(h=>structuredClone(h));
+  const result=opt.apply(run);
+  const abstained:string[]=[];
+  absent.forEach((h,i)=>{
+    const old=original[i]!;
+    if (h.gold<old.gold || h.hp<old.hp || (h.escofinas??0)<(old.escofinas??0) ||
+        Object.keys(old.bag2).some(k=>(h.bag2[k]??0)<old.bag2[k]!) ||
+        old.boons.some(b=>!h.boons.includes(b)) || JSON.stringify(old.equip)!==JSON.stringify(h.equip)) {
+      run.heroes[run.heroes.indexOf(h)]=old;
+      abstained.push(old.name);
+    }
+  });
+  ev.result = `El grupo elige: ${opt.label}. ${abstained.length ? 'Sin intercambio para '+abstained.join(', ')+'.' : result}`;
   run.heroes.forEach(clampHp);
 }
 
@@ -1909,7 +1931,7 @@ function completeRun(run: RunState): void {
  * jugadores ausentes sigue siendo un grupo. En los duelos cuentan también los dueños de las unidades.
  */
 export function isSoloRun(run: RunState | null | undefined): boolean {
-  if (!run) return false;
+  if (!run || run.coop) return false;
   const owners = [...run.heroes, ...(run.arena ? run.combat?.units ?? [] : [])].flatMap((x) => (x.owner ? [x.owner] : []));
   return new Set(owners).size <= 1;
 }
@@ -2299,13 +2321,13 @@ export type MetaAction =
   | ({ a: 'rune' } & RuneOp)
   | {a:'relic';op:'take'|'reroll';key:string;id?:string}
   | {a:'rune-reroll';key:string}
-  | { a: 'ready' }
+  | { a: 'ready'; value?: boolean }
   | { a: 'mapvote'; idx: number; nodeId?:string }
   | { a: 'train'; op: string }
   | ({ a: 'room' } & RoomOp);
 
 /** Acciones de un jugador fuera del combate. Devuelve un mensaje de error o null si se aplicó. */
-export function metaAction(run: RunState, owner: string, a: MetaAction): string | null {
+export function metaAction(run: RunState, owner: string, a: MetaAction, present?: readonly string[]): string | null {
   // Fase 2.0: las expediciones nuevas no tienen equipo (ni mochila, ni alijo, ni venta)
   if (gearless(run) && GEAR_ACTIONS.has(a.a)) return 'Esta expedición no usa equipamiento';
   if (a.a === 'train') return trainingAction(run, owner, a.op);
@@ -2512,7 +2534,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     case 'mapvote': {
       if (run.phase !== 'map') return 'Ahora no se elige camino';
       if(run.mapV===1&&a.nodeId!==expeditionNodeId(run.zone,run.step,a.idx))return 'La sala ha cambiado. Vuelve a elegir el camino.';
-      if (initialRunePending(run).length) return 'El grupo aún tiene runas iniciales que elegir';
+      if (initialRunePending(run).some(x=>!present||present.includes(x.owner))) return 'El grupo aún tiene runas iniciales que elegir';
       if (!availableNodes(run).includes(a.idx)) return 'No se puede ir ahí';
       const p = pendingOf(run, h);
       if (p.length) return `Antes elige: ${p.join(', ')}`;
@@ -2524,7 +2546,7 @@ export function metaAction(run: RunState, owner: string, a: MetaAction): string 
     case 'ready': {
       const p = pendingOf(run, h);
       if (p.length) return `Antes elige: ${p.join(', ')}`;
-      run.ready[owner] = run.ready[owner] === run.stamp ? -1 : run.stamp;
+      run.ready[owner] = a.value === false ? -1 : run.stamp;
       break;
     }
     case 'potion': {

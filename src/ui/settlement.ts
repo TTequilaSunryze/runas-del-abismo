@@ -50,7 +50,7 @@ function gateAct(): { act: string; disabled: boolean; label: string; sub: string
   const s = ui.session!, players = s.lobby();
   const ready = players.slice(0, 4).filter((p) => p.routes.length > 0 && (p.host || p.ready));
   const total = Math.min(4, players.length);
-  if (s.isHost) return { act: 'start', disabled: !ready.length, label: 'Descender al Abismo', sub: total > 1 ? `Listos ${ready.length}/${total}` : '' };
+  if (s.isHost) return { act: 'start', disabled: !ready.length || ready.length!==total, label: 'Descender al Abismo', sub: total > 1 ? `Listos ${ready.length}/${total}` : '' };
   return { act: 'lready', disabled: false, label: ui.lobbyReady ? 'Listo (deshacer)' : 'Estoy listo', sub: 'El anfitrión abre la Puerta' };
 }
 

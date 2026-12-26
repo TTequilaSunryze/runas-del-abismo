@@ -18,6 +18,8 @@ export interface Snapshot {
   local: boolean;
   /** estado completo (solo el anfitrión, que es quien lleva la partida) */
   run?: RunState;
+  expedition?: string;
+  owner?: string;
   at: number;
 }
 
@@ -34,6 +36,7 @@ export function onSnapshotFail(cb: () => void): void { onFail = cb; }
 
 /** Guarda la partida (como mucho una vez por segundo). */
 export function saveSnapshot(s: Omit<Snapshot, 'at'>, immediate = false): void {
+  if (pending && (pending.local !== s.local || pending.code !== s.code)) flush();
   pending = s;
   const now = Date.now();
   if (!immediate && now - last < 1000) { setTimeout(flush, 1000); return; }
@@ -85,6 +88,8 @@ export function readRoom(): Snapshot | null {
   const old = parse(raw(SOLO));
   const s = parse(raw(ROOM)) ?? (old?.local === false ? old : null);
   if (!s || typeof s.code !== 'string' || typeof s.at !== 'number' || Date.now() - s.at > ROOM_TTL) return null;
+  if (pendingFinal(s.code)?.coop?.id && pendingFinal(s.code)?.coop?.id===s.run?.coop?.id) return null;
+  if (s.run?.phase==='lost'||s.run?.phase==='won'||isClosed(s.expedition ?? s.run?.coop?.id)) return null;
   return s as Snapshot;
 }
 
@@ -92,4 +97,38 @@ export function readRoom(): Snapshot | null {
 export function readHost(): { code: string; secret: string } | null {
   const h = parse(raw('rda_host')) as { code?: unknown; secret?: unknown } | null;
   return typeof h?.code === 'string' && typeof h.secret === 'string' ? { code: h.code, secret: h.secret } : null;
+}
+
+export function isClosed(id?:string): boolean {
+  return !!id && raw('rda_closed/'+id)!==null;
+}
+
+/** Cierre local por identidad. Una respuesta tardía nunca borra la sesión siguiente. */
+export function forgetRoom(code:string,id?:string,closed=false):void {
+  const matches=(s:Partial<Snapshot>|null)=>s?.code===code && (s.expedition??s.run?.coop?.id)===id;
+  if (pending && !pending.local && matches(pending)) pending=null;
+  try {
+    if (closed && id) localStorage.setItem('rda_closed/'+id,'1');
+    if (matches(parse(raw(ROOM)))) localStorage.removeItem(ROOM);
+    const old=parse(raw(SOLO));
+    if (old?.local===false && matches(old)) localStorage.removeItem(SOLO);
+  } catch { onFail(); }
+}
+
+export function pendingFinal(code:string):RunState|undefined {
+  const r=parse(raw('rda_final/'+code))?.run;
+  if (r?.code===code && r.coop && (r.phase==='won'||r.phase==='lost')) return r;
+}
+export function keepFinal(run:RunState):void {
+  try { localStorage.setItem('rda_final/'+run.code,JSON.stringify({run})); }
+  catch { onFail(); }
+  forgetRoom(run.code,run.coop?.id,true);
+}
+export function confirmFinal(run:RunState,secret:string):void {
+  const h=readHost();
+  if (pendingFinal(run.code)?.coop?.id!==run.coop?.id) return;
+  try {
+    localStorage.removeItem('rda_final/'+run.code);
+    if (h?.code===run.code && h.secret===secret) localStorage.removeItem('rda_host');
+  } catch { onFail(); }
 }

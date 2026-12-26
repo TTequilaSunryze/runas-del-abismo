@@ -1,0 +1,10 @@
+#coop-status { position:fixed; z-index:20000; color:#f0dfc0; font-size:16px; line-height:1.35; }
+#coop-status .panel { margin:0; padding:12px 16px; background:#191419f7; border:2px solid #977749; box-shadow:0 3px 14px #000b; }
+#coop-status h3, #coop-status b { color:#edc482; }
+#coop-status h3 { margin:0 0 12px; }
+.coop-modal { inset:0; display:grid; place-items:center; background:#080609bd; }
+.coop-modal .panel { max-width:min(440px,90vw); text-align:center; }
+.coop-dock { left:12px; top:14%; max-width:min(340px,42vw); }
+.coop-dock .panel { max-height:56vh; overflow:auto; }
+.coop-row { padding-top:6px; }
+.coop-row button { display:block; margin-top:5px; }

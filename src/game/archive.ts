@@ -132,9 +132,9 @@ export function entriesOf(cat: ArchiveCat): ArchiveRow[] {
 interface Snap { k: string; units: Map<number, { kind: string; team: string; owner: string | null }>; fight: number; zone: number; kind: string; omen: string | null; round: number; myAlive: boolean }
 /** Seguimiento en memoria del combate en curso, por jugador local (en el juego hay uno por cliente). */
 const snaps = new Map<string, Snap>();
-const combatKey = (run: RunState): string => `${run.code}:${run.zone}:${run.step}:${run.fight}`;
-/** Identifica la expedición (código de sala + jefes sorteados) para no contar dos veces lo mismo en ella. */
-const runId = (run: RunState): string => `${run.code}:${run.bossPick.join('')}`;
+const combatKey = (run: RunState): string => `${run.coop?.id ?? run.code}:${run.zone}:${run.step}:${run.fight}`;
+/** Las salas nuevas tienen identidad propia. Las antiguas conservan su clave de descubrimiento. */
+const runId = (run: RunState): string => run.coop && !run.coop.id.startsWith('legacy-') ? run.coop.id : `${run.code}:${run.bossPick.join('')}`;
 
 /**
  * Registra en el Archivo lo que ve el jugador `myId` en este estado de la partida: reliquias y hechizos que tiene, enemigos

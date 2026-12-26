@@ -160,7 +160,16 @@ function appliedConsequences(hero:HeroSave,before:ReturnType<typeof consequenceS
   return result;
 }
 
-function applyShared(run: RunState, option: SharedOption): void {
+// Los beneficios colectivos se mantienen. No se carga un coste ni se sustituye
+// nada en nombre de un jugador que no está en la decisión.
+function safeForAbsent(fx: PersonalEffect): boolean {
+  switch (fx.kind) {
+    case 'hurt': case 'goldHalf': case 'useHealItem': case 'swap': return false;
+    case 'gold': case 'escofinas': case 'boon': return fx.amount >= 0;
+    default: return true;
+  }
+}
+function applyShared(run: RunState, option: SharedOption, present: readonly string[]): void {
   const chain=run.event&&activeContinuation(run,run.event.id);
   for (const effect of option.effects ?? []) {
     switch (effect.kind) {
@@ -169,7 +178,7 @@ function applyShared(run: RunState, option: SharedOption): void {
       case 'mark': mark(run, effect.key); break;
       case 'clear': clear(run, effect.key); break;
       case 'party':
-        for (const hero of run.heroes) if (hero.hp > 0&&(!chain||Object.hasOwn(chain.accepted,hero.owner))) applyPersonal(run, hero, effect.effect);
+        for (const hero of run.heroes) if ((present.includes(hero.owner)||safeForAbsent(effect.effect))&&hero.hp > 0&&(!chain||Object.hasOwn(chain.accepted,hero.owner))) applyPersonal(run, hero, effect.effect);
         break;
     }
   }
@@ -282,12 +291,12 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
   // Sólo los encuentros grupales narrativos usan esta segunda fase de lectura;
   // los eventos históricos conservan su votación y cierre originales.
   if(shared&&state.narrativeResolved){
-    if(state.participants.some(p=>!p.receipt?.continued))return false;
+    if((run.coop ? waiting : state.participants).some(p=>!p.receipt?.continued))return false;
     return finish('El grupo continúa su expedición.');
   }
   if (def.mode === 'individual') {
     if(narrativeEvent(event.id)){
-      if(state.participants.some(p=>!p.receipt?.continued))return false;
+      if((run.coop ? waiting : state.participants).some(p=>!p.receipt?.continued))return false;
       return finish('El grupo continúa su expedición.');
     }
     if (!force && waiting.some((p) => !p.choice)) return false;
@@ -335,7 +344,7 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
     if (!force && !(option.contribution.single && paid) && waiting.some((p) => !p.contribution)) return false;
     if (!paid) return shared?finishGroup('Nadie da un paso al frente. El sello sigue esperando su tributo.'):finish('Nadie aceptó el coste. El trato queda sin efecto.');
   }
-  applyShared(run, option);
+  applyShared(run, option, present);
   const chain=activeContinuation(run,event.id);
   const heroes=state.participants.map(p=>run.heroes.find(h=>h.owner===p.owner)).filter((h):h is HeroSave=>!!h&&h.hp>0&&(!chain||Object.hasOwn(chain.accepted,h.owner)));
   // Tirada colectiva única: todos comparten la misma variante, con consecuencias personales.
@@ -344,10 +353,15 @@ export function settleEvent2(run: RunState, host: string, present: readonly stri
   for(const h of heroes){
     const ctx=ctxs.get(h.owner)!;
     if(solo){applyAll(run,h,option.solo!.party,ctx);continue;}
-    applyAll(run,h,option.party,ctx);
-    applyAll(run,h,outcome?.party,ctx);
-    if(option.variant&&chain)applyAll(run,h,option.variant[chain.accepted[h.owner]?.decision??''],ctx);
-    if(option.volunteer)applyAll(run,h,volunteers.has(h.owner)?option.volunteer.fx:option.volunteer.others,ctx);
+    const party = (effects: typeof option.party) =>
+      applyAll(run,h,present.includes(h.owner) ? effects : effects?.filter(safeForAbsent),ctx);
+    party(option.party);
+    party(outcome?.party);
+    if(option.variant&&chain)party(option.variant[chain.accepted[h.owner]?.decision??'']);
+    if(option.volunteer){
+      if(volunteers.has(h.owner))applyAll(run,h,option.volunteer.fx,ctx);
+      else party(option.volunteer.others);
+    }
   }
   const fight=outcome?.fight??option.fight;
   if(fight&&shared)run.eventFight={source:event.id,spec:fight,wave:0,owners:heroes.map(h=>h.owner)};

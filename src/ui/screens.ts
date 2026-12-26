@@ -13,7 +13,7 @@ import { friendsStatus } from '../net/social';
 import type { Champion } from '../game/run';
 import { ASCENSION, DAILY_MODS, MAX_MODS, OMENS, modConflict, modDef, modEcos } from '../content/modes';
 import { ALLIES } from '../content/enemies';
-import { readHost, readRoom, readSolo } from '../game/snapshot';
+import { readRoom, readSolo } from '../game/snapshot';
 import { RELICS } from '../content/relics';
 import { runeArchivePanel } from './runes';
 import { championOf, dailyOf, dailyScore, gearless, lastZone, rewardHint } from '../game/run';
@@ -371,8 +371,7 @@ function savedGames(): { main: SavedGame; room?: SavedGame } | null {
   if (solo.state === 'ok') return { main: { act: 'soloresume', text: `Expedición en solitario · ${place(solo.snap.run)}`, solo: true }, room };
   if (solo.state === 'broken') return { main: { act: 'savebroken', text: 'La expedición guardada no se puede abrir', solo: true }, room };
   if (room) return { main: room };
-  const host = readHost();
-  return host ? { main: { act: 'resume', text: `Sala ${host.code}`, solo: false } } : null;
+  return null;
 }
 
 /** Aviso antes de sustituir la expedición en solitario, o explicación de por qué no se puede abrir. */
@@ -444,6 +443,7 @@ export function homeScreen(msg: string): void {
     body = `<div class="fhead">${backBtn('menu', true)}<h2>Multijugador</h2></div>
     <div class="fpanel multi-panel">
       <div class="panel form multi-name orn-frame"><label for="name">Tu nombre</label><input id="name" maxlength="14" value="${esc(ui.me.name)}"></div>
+      <p class="panel orn-notice">Si falta el anfitrión, la partida se pausa hasta que vuelva. Nadie puede sustituirlo.</p>
       <div class="multi-actions">
         <section class="panel orn-frame"><h3>Crear sala</h3><p class="dim">Serás el anfitrión. Comparte el código de 4 letras.</p><button class="${ornButtonClass('pri')}" data-act="create">Crear sala</button></section>
         <section class="panel orn-frame"><h3>Unirse a una sala</h3><label for="code">Código del anfitrión</label><div class="row"><input id="code" maxlength="4" placeholder="ABCD" class="codein"><button class="${ornButtonClass('pri')}" data-act="join">Unirse</button></div></section>
@@ -687,7 +687,7 @@ function frame(run: RunState, main: string, selling = false): void {
 
 export function mapScreen(): void {
   const s = ui.session!, run = s.run!;
-  const opening = [...new Set([...initialRelicPending(run),...initialRunePending(run)])];
+  const opening = [...new Set([...initialRelicPending(run),...initialRunePending(run)])].filter(h=>!run.coop || h.owner===s.myId);
   if (opening.length) {
     const offer = opening.some((h) => h.owner === ui.myId) && !modernRewardKind(run) ? runeOfferRow(run) : '';
     ui.root.innerHTML = `${topBar(run)}<div class="cols"><section class="main">${offer ||
@@ -787,7 +787,7 @@ function event2Panel(run: RunState, active: NonNullable<ReturnType<typeof active
     ${cards ? `<div class="evopts">${cards}</div>` : ''}
     ${ledger ? `<ul class="sm" aria-label="Participación">${ledger}</ul>` : ''}
     ${event.result ? `<div class="evresult"><b>${esc(event.result)}</b></div>${advanceBar(run, 'Continuar →')}` :
-      ui.session!.isHost ? `<div class="row"><button data-act="resolve">${state.winner ? 'Cerrar aportes' : voting ? 'Cerrar votación' : 'Cerrar decisiones pendientes'}</button></div>` : ''}
+      ui.session!.isHost && !run.coop ? `<div class="row"><button data-act="resolve">${state.winner ? 'Cerrar aportes' : voting ? 'Cerrar votación' : 'Cerrar decisiones pendientes'}</button></div>` : ''}
   `;
 }
 
@@ -811,7 +811,7 @@ export function eventScreen(): void {
   ${active ? event2Panel(run, active) : ev.result ? `<div class="evresult"><b>${esc(ev.result)}</b></div>${advanceBar(run, 'Continuar →')}` : `
   <div class="dim sm evhint">Evento de grupo: decide la mayoría y afecta a todos. En empate decide el anfitrión.</div>
   <div class="evopts">${def.options.map((o, i) => { const open = optionOpen(run, o), need = (o as BranchOption).need; return `<button class="raw evcard ${ev.votes[ui.myId] === i ? 'on' : ''} ${open ? '' : 'locked'}" data-act="vote" data-id="${i}" ${canVote && open ? '' : 'disabled'}><b>${open ? '' : '🔒 '}${esc(o.label)}</b>${outcomeList(rewardHint(run, o.hint))}${need ? `<span class="sm ${open ? 'good' : 'dim'}">${open ? '⑂ Disponible por una decisión anterior' : esc(need)}</span>` : ''}${run.heroes.length > 1 ? `<span class="votes">${voters(i) ? `🗳️ ${voters(i)}` : 'Sin votos'}</span>` : ''}</button>`; }).join('')}</div>
-  <div class="row">${s.isHost ? `<button data-act="resolve" ${Object.keys(ev.votes).length ? '' : 'disabled'}>Cerrar la votación ya</button>` : '<span class="dim sm">Votad todos para continuar.</span>'}</div>`}
+  <div class="row">${s.isHost && !run.coop ? `<button data-act="resolve" ${Object.keys(ev.votes).length ? '' : 'disabled'}>Cerrar la votación ya</button>` : '<span class="dim sm">Votad todos para continuar.</span>'}</div>`}
   </div>${who ? stageNpc(who.id, ev.result ? 'work' : 'talk') : ''}${pendingRows(run)}`);
 }
 

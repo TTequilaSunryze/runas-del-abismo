@@ -184,7 +184,7 @@ export function mountRewardChamber(run:RunState):void {
     const card=empty('Botín recibido','El oro y los objetos automáticos ya se han concedido. Las elecciones pendientes se resuelven por separado.','oro');card.classList.add('orn-frame');cards=[card];
     const go=control('Continuar','report',true);go.classList.add('orn-btn','pri');
     status='Todos los hallazgos, en el resumen.';footerControls=[go];
-  }else if(!ownStash&&!pending.length&&!initialRunePending(run).length&&(run.phase==='room'&&(run.room?.kind==='shrine'||run.room?.kind==='blessing')||run.phase==='map'&&run.zoneClear)){
+  }else if(!ownStash&&!pending.length&&!initialRunePending(run).some(x=>!run.coop||x.owner===ui.myId)&&(run.phase==='room'&&(run.room?.kind==='shrine'||run.room?.kind==='blessing')||run.phase==='map'&&run.zoneClear)){
     // La espera conserva el control original: sólo el anfitrión avanza cuando corresponde.
     title='Recompensas elegidas';subtitle=origin;status=groupStatus()||'Sin elecciones personales pendientes';
     cards=[empty('Tu recompensa está resuelta','El grupo puede continuar cuando termine las elecciones.','grupo')];
