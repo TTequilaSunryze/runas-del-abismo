@@ -1,6 +1,6 @@
 import type { SpellDef } from '../classes/spells';
 import type { CombatState, GameEvent, Pos, Unit } from '../state';
-import { alive, dist, hasLineOfSight, inBounds, unitAt } from './grid';
+import { alive, dist, hasLineOfSight, inBounds, isAlone, unitAt } from './grid';
 import { alchemyProblem, castAlchemy, isAlchemist, isCondition } from './alchemy';
 import { fireShot, isBallistic, shotPlan } from './ballistics';
 import { castPrison, isJailer, isSoul, prisonProblem } from './prison';
@@ -21,7 +21,9 @@ export function tacticalProblem(s: CombatState, u: Unit, d: SpellDef, at: Pos, o
   if (prison ? !isJailer(u) : !isAlchemist(u)) return 'Habilidad incompatible con esta unidad';
   const range=dist(u.pos,at), target=unitAt(s,at);
   const diagonal = d.id === 'k2_siega' && d.tacticMod && Math.abs(at.x-u.pos.x) === 1 && Math.abs(at.y-u.pos.y) === 1;
-  if (!diagonal && (range<d.range[0] || range>d.range[1])) return 'Fuera de alcance';
+  // en solitario, el Carcelero sella el pacto consigo mismo
+  const pact = d.id === 'k2_pacto' && range === 0 && isAlone(s,u);
+  if (!diagonal && !pact && (range<d.range[0] || range>d.range[1])) return 'Fuera de alcance';
   if (d.los && !hasLineOfSight(s,u.pos,at)) return 'Sin línea de visión';
   if ((d.target==='enemy' || d.target==='ally') && (!target || !alive(target) || (target.team===u.team)!==(d.target==='ally')
     || (d.target==='enemy' && target.statuses.invis))) return 'Elige un objetivo válido';

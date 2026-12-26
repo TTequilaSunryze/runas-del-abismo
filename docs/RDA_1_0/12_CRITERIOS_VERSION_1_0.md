@@ -1,17 +1,17 @@
 # 12 · Criterios de la versión 1.0
 
-Fijados en RDA 1.0.01 (SHA auditado `03366be`) y recalculados en RDA 1.0.02, 1.0.03 y 1.0.04. «Runas del Abismo 1.0» es la versión que cumple los **35 criterios obligatorios** de esta tabla, sin incidencias P0 ni P1 abiertas.
+Fijados en RDA 1.0.01 (SHA auditado `03366be`) y recalculados en RDA 1.0.02 a 1.0.05. «Runas del Abismo 1.0» es la versión que cumple los **35 criterios obligatorios** de esta tabla, sin incidencias P0 ni P1 abiertas.
 
 ## Porcentaje verificable
 
-| Resultado | RDA 1.0.01 | RDA 1.0.02 | RDA 1.0.03 | RDA 1.0.04 | Porcentaje actual |
-| --- | --- | --- | --- | --- | --- |
-| Cumple | 10 | 14 | 15 | 16 | **46 %** |
-| Parcial | 6 | 6 | 6 | 6 | 17 % |
-| No cumple | 16 | 12 | 11 | 10 | 29 % |
-| No verificado | 3 | 3 | 3 | 3 | 9 % |
+| Resultado | RDA 1.0.01 | RDA 1.0.02 | RDA 1.0.03 | RDA 1.0.04 | RDA 1.0.05 | Porcentaje actual |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cumple | 10 | 14 | 15 | 16 | 17 | **49 %** |
+| Parcial | 6 | 6 | 6 | 6 | 6 | 17 % |
+| No cumple | 16 | 12 | 11 | 10 | 9 | 26 % |
+| No verificado | 3 | 3 | 3 | 3 | 3 | 9 % |
 
-La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md) añade el 27, antes bloqueado por las esperas permanentes. La [fase 04](FASE_04_PROGRESO_SEGURO.md) añade el 25 mediante dos perfiles aislados y una nube simulada. El 28 necesita redes distintas.
+La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md) añade el 27, antes bloqueado por las esperas permanentes. La [fase 04](FASE_04_PROGRESO_SEGURO.md) añade el 25 mediante dos perfiles aislados y una nube simulada. El 28 necesita redes distintas. La [fase 05](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md) añade el 14. El 15 sigue parcial: ya no se ofrecen reliquias imposibles, pero la Llave oxidada (C45) no tiene uso en una expedición nueva.
 
 **Método.** Porcentaje = criterios que cumplen ÷ 35. Todos pesan lo mismo; los parciales y los no verificados **no** cuentan como cumplidos. Mide preparación para publicar, **no cantidad de contenido hecho**: el contenido está casi completo, pero un criterio falla aunque solo falle una de sus partes.
 
@@ -32,8 +32,8 @@ La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_
 | 11 | Dificultad | Expedición superable en grupo | ⚪ No verificado | Ningún bot la completa; sin partidas humanas | RDA-BAL-103 |
 | 12 | Dificultad | Dificultad progresiva, sin muertes imprevisibles | 🔴 No cumple | Salto en jefes y Explosivo sin tope | RDA-BAL-102, RDA-BAL-105 |
 | 13 | Héroes y sistemas | Ocho héroes con habilidades y evoluciones que funcionan | 🟢 Cumple | 72 habilidades y 24 evoluciones con efecto | — |
-| 14 | Héroes y sistemas | Toda runa y mejora ofrecida tiene efecto | 🔴 No cumple | Siete runas y cinco mejoras nulas en cinco héroes | RDA-BUG-201, RDA-BUG-202 |
-| 15 | Héroes y sistemas | 112 reliquias implementadas y con uso posible | 🟡 Parcial | Implementadas todas; cuatro sin uso | RDA-CONT-304 |
+| 14 | Héroes y sistemas | Toda runa y mejora ofrecida tiene efecto | 🟢 Cumple (1.0.05) | Matrices automáticas de runa y mejora por habilidad, sin excepciones | RDA-BUG-201, RDA-BUG-202 |
+| 15 | Héroes y sistemas | 112 reliquias implementadas y con uso posible | 🟡 Parcial | 111 con uso posible y ofrecidas solo a quien puede activarlas; C45 fuera de las ofertas, pendiente de decisión | RDA-CONT-304 |
 | 16 | Héroes y sistemas | Todos los enemigos, élites y jefes aparecen y actúan | 🟢 Cumple | Ninguno inaccesible | — |
 | 17 | Héroes y sistemas | Todas las opciones de evento se resuelven | 🟢 Cumple | 50.358 combinaciones sin error | — |
 | 18 | Economía y meta | El oro plantea decisiones en las cuatro zonas | 🔴 No cumple | Desde la Zona 2 sobra | RDA-BAL-300 |

@@ -1,0 +1,28 @@
+[
+  'DIS Reforjar la runa Su primera runa engarzada se transforma en otra que encaje, nunca de menor rareza Nadie lleva una runa engarzada',
+  'DIS Fundir la runa Pierde su última runa equipada A cambio, 90 de oro y recupera el 30% de la vida Nadie lleva una runa engarzada',
+  'Llevarse las esquirlas Una runa a elegir'
+]
+[
+  'Reforjar la runa Su primera runa engarzada se transforma en otra que encaje, nunca de menor rareza',
+  'Fundir la runa Pierde su última runa equipada A cambio, 90 de oro y recupera el 30% de la vida',
+  'Llevarse las esquirlas Una runa a elegir'
+]
+[
+  'El grupo elige: Reforjar la runa. El yunque canta. Héroe: Presteza → Condena compartida (Cadena del condenado).',
+  '{"k2_cadena":["r2_k2_compartida"]}'
+]
+fase combat
+tooltip Cadena del condenado
+Daño
+EFECTOS
+Primer uso del turno: −1 PA y −4 PV
+Marca al enemigo. Una segunda Cadena extrae el alma si hay espacio.
+Sacrificio
+ Muerte · Rara · Modificación · Universal
+El primer uso de cada turno cuesta 1 PA menos (mínimo 1) a cambio de 4 de vida.
+Usado 0/2 este turno
+ayuda Pacto del guardián · 2 PA · Alcance 1–5
+Cancelar (Esc)
+pacto [{"souls":[],"marks":[],"extracted":{}},5]
+errores []

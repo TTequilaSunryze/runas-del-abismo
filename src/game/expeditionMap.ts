@@ -44,6 +44,13 @@ export function profileWithoutTreasure(p:ExpeditionProfile):ExpeditionProfile {
   const t=p.services.treasure;
   return {...p,unknown:[p.unknown[0],p.unknown[1]+t],services:{...p.services,treasure:0}};
 }
+/**
+ * «Sin descanso» (RDA-BUG-301): el mapa ya no tiene hogueras de elección que quitar, así que el modificador cambia en cada
+ * zona una sala desconocida segura por un combate. El descanso previo al jefe se mantiene.
+ */
+export function profileWithoutRest(p:ExpeditionProfile):ExpeditionProfile {
+  return {...p,combat:[p.combat[0]+1,p.combat[1]+1],unknown:[p.unknown[0]-1,p.unknown[1]]};
+}
 /** Rareza objetivo para el futuro catálogo; no asigna artificialmente rareza a eventos antiguos. */
 export const resolveEventRarity=(box:RngBox):EventRarity=>weightedKind(box,EVENT_RARITY_WEIGHTS,'legendary');
 /** Validador independiente: verifica estructura, rutas completas y acceso sin élites. */
@@ -117,7 +124,7 @@ function candidate(box:RngBox,p:ExpeditionProfile,noOptionalRest:boolean,extraUn
 }
 export function generateExpeditionMap(box:RngBox,zone:number,noOptionalRest=false,noTreasure=false):ActMap {
   const base=EXPEDITION_PROFILES[zone];if(!base)throw new Error(`VS.MAP: zona ${zone+1} no configurada`);
-  const p=noTreasure?profileWithoutTreasure(base):base,extra=noTreasure?base.services.treasure:0;
+  const kind=noTreasure?profileWithoutTreasure(base):base,p=noOptionalRest?profileWithoutRest(kind):kind,extra=noTreasure?base.services.treasure:0;
   let errors:string[]=[];
   for(let i=0;i<MAP_ATTEMPTS;i++){const m=candidate(box,p,noOptionalRest,extra);errors=validateExpeditionMap(m,p);if(!errors.length)return m;}
   throw new Error(`VS.MAP: zona ${zone+1} sin solución en ${MAP_ATTEMPTS} intentos: ${errors.join('; ')}`);

@@ -112,9 +112,9 @@ describe('resolución de la habilidad efectiva', () => {
     expect(r.range[1]).toBe(base.range[1] + 1);
     expect(r.area).toBe(1);
     expect(r.ap).toBe(base.ap + 1);
-    expect(resolveSkill(base, ['r2_sacrificio'], 'arquero')).toMatchObject({ ap: base.ap - 1, selfDmg: 4 });
-    // el mínimo de 1 PA
-    expect(resolveSkill({ ...base, ap: 2 }, ['r2_sacrificio'], 'arquero').ap).toBe(1);
+    expect(resolveSkill(base, ['r2_sacrificio'], 'arquero')).toMatchObject({ ap: base.ap, lifePact: 4 });
+    // el descuento es del primer uso del turno (lo cobra el motor); con 1 PA no hay nada que rebajar
+    expect(resolveSkill({ ...base, ap: 1 }, ['r2_sacrificio'], 'arquero').lifePact).toBeUndefined();
     // incompatible: no se aplica (el motor usa la misma comprobación)
     expect(JSON.stringify(resolveSkill(base, ['r2_expansion'], 'arquero'))).toBe(JSON.stringify(base));
     expect(JSON.stringify(SPELLS.flecha)).toBe(before);

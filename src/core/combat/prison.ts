@@ -1,7 +1,7 @@
 import { SPELLS, type SpellDef } from '../classes/spells';
 import { type CombatState, type GameEvent, type Pos, type PrisonEffect, type SoulKind, type Unit } from '../state';
 import { captureRuneResults, heroDmg } from './circuits';
-import { alive, dist, same, unitAt } from './grid';
+import { alive, dist, isAlone, same, unitAt } from './grid';
 import type { TacticalContext, TacticalOpts } from './tacticalTypes';
 import { relicSpellShield,relicSpellHealing } from './relicEffects';
 
@@ -59,7 +59,7 @@ export function prisonProblem(s: CombatState, u: Unit, d: SpellDef, at: Pos, opt
   }
   if ((fixedSoul(d.id) || d.id === 'k2_liberacion' || d.id === 'k2_prision') && (!picked || !stock.includes(picked))) return 'No tienes el alma requerida';
   if (d.id === 'k2_liberacion' && (!target || (picked === 'atormentada' ? target.team === u.team : target.team !== u.team))) return 'Elige un objetivo compatible con el alma';
-  if (d.id === 'k2_pacto' && (!target || target === u)) return 'Elige a otro aliado';
+  if (d.id === 'k2_pacto' && (!target || (target === u && !isAlone(s,u)))) return 'Elige a otro aliado';
   if (d.id === 'k2_destino') {
     const other = opts.anchor && unitAt(s,opts.anchor);
     if (!other || other === target || other.team === u.team || dist(u.pos,other.pos) > d.range[1]) return 'Elige dos enemigos a alcance';
@@ -119,7 +119,7 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
       const soul = t.ai === 'boss' && opts.soul ? opts.soul : soulKind(t);
       if (capture(s, u, t, soul, ev)) {
         if (chain && d.tacticLegend && first && !marked) show(ev, u, t.pos, { kind: 'exorcism' });
-        if (!chain && d.tacticLegend) for (const ally of s.units.filter((a) => alive(a) && a.team === u.team && a !== u && dist(a.pos,u.pos) === 1)) {
+        if (!chain && d.tacticLegend) for (const ally of s.units.filter((a) => alive(a) && a.team === u.team && (a === u ? isAlone(s,u) : dist(a.pos,u.pos) === 1))) {
           show(ev, u, ally.pos, { kind: 'procession', soul }, u.pos);
           shield(ally,4,ev,u);
         }
@@ -194,7 +194,7 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
     for (const t of targets) {
       if (s.over) break;
       if (d.id === 'k2_redencion' && t.team === u.team) {
-        ctx.heal(t,relicSpellHealing(t,8),ev);
+        ctx.heal(t,relicSpellHealing(t,d.heal ?? 8),ev);
         const status = cleansable.find((k) => t.statuses[k]);
         if (status) {
           delete t.statuses[status];
@@ -213,8 +213,11 @@ export function castPrison(s: CombatState, u: Unit, d: SpellDef, at: Pos, opts: 
 }
 
 export function soulMercy(s: CombatState, u: Unit, damage: number, ctx: TacticalContext, ev: GameEvent[]): number {
-  if (damage < u.hp || !u.soulGuard || s.round > u.soulGuard.until) return damage;
-  const owner = s.units.find((t) => t.id === u.soulGuard!.owner && alive(t));
+  if (damage < u.hp) return damage;
+  // en solitario, el pacto se vuelve hacia el propio Carcelero
+  const self = isJailer(u) && isAlone(s,u);
+  if (!self && (!u.soulGuard || s.round > u.soulGuard.until)) return damage;
+  const owner = self ? u : s.units.find((t) => t.id === u.soulGuard!.owner && alive(t));
   const p = owner?.prison2;
   if (!owner?.evolutions?.includes('k2_segunda') || !p || p.mercyDisabled || p.mercyUsed || !p.souls.includes('vital')) return damage;
   p.mercyUsed = true;
@@ -233,7 +236,7 @@ export function soulShieldBreak(s: CombatState, u: Unit, ev: GameEvent[]): void 
   const p = prisonOf(owner);
   if (p.doorRound !== s.round) { p.doorRound=s.round; p.doorCount=0; }
   if ((p.doorCount ?? 0) >= 2) return;
-  const ally = s.units.find((t) => alive(t) && t.team === u.team && t !== u && dist(u.pos,t.pos) <= 2);
+  const ally = isAlone(s,u) ? u : s.units.find((t) => alive(t) && t.team === u.team && t !== u && dist(u.pos,t.pos) <= 2);
   if (ally) { p.doorCount=(p.doorCount ?? 0)+1; shield(ally,4,ev); }
 }
 

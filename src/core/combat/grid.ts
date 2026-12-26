@@ -9,6 +9,8 @@ export function inBounds(s: CombatState, p: Pos): boolean {
   return p.x >= 0 && p.y >= 0 && p.x < s.w && p.y < s.h;
 }
 
+/** ¿Es `u` la única unidad viva de su bando? Lo que da a «otro aliado» se lo da a sí mismo si está solo (RDA-BAL-206). */
+export const isAlone = (s: CombatState, u: Unit): boolean => !s.units.some((t) => t !== u && t.team === u.team && alive(t) && t.ai !== 'pillar');
 export function unitAt(s: CombatState, p: Pos): Unit | undefined {
   return s.units.find((u) => alive(u) && same(u.pos, p));
 }

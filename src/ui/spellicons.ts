@@ -266,6 +266,7 @@ export function spellSummary(d: SpellDef): string {
   if (d.lifesteal) parts.push(`te cura el ${Math.round(d.lifesteal * 100)}%`);
   if (d.selfShield) parts.push(`ganas escudo ${d.selfShield}`);
   if (d.selfDmg) parts.push(`te cuesta ${d.selfDmg} PV`);
+  if (d.lifePact) parts.push(`primer uso del turno: −1 PA y −${d.lifePact} PV`);
   if (d.crit) parts.push(`+${d.crit}% crítico`);
   if (d.snare) parts.push(`Cepo oculto: ${d.snare.dmg} de daño y detiene`);
   if (d.summon) parts.push(`Invoca: ${d.summon.name}`);
@@ -306,6 +307,7 @@ export function spellEffects(d: SpellDef): string[] {
   if (d.lifesteal) out.push(`Te cura el ${Math.round(d.lifesteal * 100)}% del daño`);
   if (d.selfShield) out.push(`Ganas escudo ${d.selfShield}`);
   if (d.selfDmg) out.push(`Te cuesta ${d.selfDmg} PV`);
+  if (d.lifePact) out.push(`Primer uso del turno: −1 PA y −${d.lifePact} PV`);
   if (d.selfDmgPct) out.push(`Te cuesta el ${Math.round(d.selfDmgPct * 100)}% de tu vida actual`);
   if (d.crit) out.push(`+${d.crit}% de crítico`);
   if (d.snare) out.push(`Cepo oculto: ${d.snare.dmg} de daño y detiene`);

@@ -105,9 +105,10 @@ export function onRuneCare(s: CombatState, u: Unit, t: Unit, def: SpellDef, heal
 
 /**
  * Tras resolver todos los golpes: golpes secundarios sobre el objetivo principal, ecos y efectos de remate.
- * `mainRaw` es el daño en bruto (antes de armadura) que llevó el objetivo principal.
+ * `mainRaw` es el daño en bruto (antes de armadura) que llevó el objetivo principal. `cast` lo dan las habilidades con
+ * trayectoria propia: desde dónde salió el golpe y las casillas que alcanzó (las que repetirá Eco).
  */
-export function afterRuneCast(s: CombatState, u: Unit, def: SpellDef, at: Pos, main: Unit | undefined, targets: Unit[], mainRaw: number, killed: Unit[], ctx: FxCtx, ev: GameEvent[]): { reset: boolean } {
+export function afterRuneCast(s: CombatState, u: Unit, def: SpellDef, at: Pos, main: Unit | undefined, targets: Unit[], mainRaw: number, killed: Unit[], ctx: FxCtx, ev: GameEvent[], cast: { from?: Pos; cells?: Pos[] } = {}): { reset: boolean } {
   let reset = false;
   if (!def.runeFx?.length || s.over) return { reset };
   const hit = new Set(targets.map((t) => t.id));
@@ -117,7 +118,7 @@ export function afterRuneCast(s: CombatState, u: Unit, def: SpellDef, at: Pos, m
     // Perforación: atraviesa al enemigo que hay justo detrás del objetivo
     const pb = fxOf(def, 'pierceBehind');
     if (pb) {
-      const dx = Math.sign(origin.pos.x - u.pos.x), dy = Math.sign(origin.pos.y - u.pos.y);
+      const from = cast.from ?? u.pos, dx = Math.sign(origin.pos.x - from.x), dy = Math.sign(origin.pos.y - from.y);
       const behind = s.units.find((x) => alive(x) && x.team !== u.team && !hit.has(x.id) && same(x.pos, { x: origin.pos.x + dx, y: origin.pos.y + dy }));
       if (behind) second(behind, mainRaw * pb.v, 'perforacion');
     }
@@ -146,7 +147,7 @@ export function afterRuneCast(s: CombatState, u: Unit, def: SpellDef, at: Pos, m
   }
   // Eco diferido: se repite al empezar tu siguiente turno (como mucho 3 ecos pendientes)
   const echo = fxOf(def, 'echo');
-  if (echo && def.dmg && alive(u)) { (u.runeEchoes ??= []).push({ spell: def.id, at: { ...at }, pct: echo.v }); u.runeEchoes = u.runeEchoes.slice(-3); }
+  if (echo && def.dmg && alive(u)) { (u.runeEchoes ??= []).push({ spell: def.id, at: { ...at }, pct: echo.v, ...(cast.cells && !def.area ? { cells: cast.cells } : {}) }); u.runeEchoes = u.runeEchoes.slice(-3); }
   // remates
   for (const k of killed) {
     const shat = fxOf(def, 'shatter');
@@ -180,7 +181,7 @@ export function runEchoes(s: CombatState, u: Unit, defOf: (id: string) => SpellD
     const def = defOf(e.spell);
     if (!def?.dmg || s.over || !alive(u)) continue;
     const r = def.area ?? 0;
-    const foes = s.units.filter((x) => alive(x) && x.team !== u.team && (def.square ? Math.max(Math.abs(x.pos.x - e.at.x), Math.abs(x.pos.y - e.at.y)) : dist(x.pos, e.at)) <= r);
+    const foes = s.units.filter((x) => alive(x) && x.team !== u.team && (e.cells ? e.cells.some((p) => same(p, x.pos)) : (def.square ? Math.max(Math.abs(x.pos.x - e.at.x), Math.abs(x.pos.y - e.at.y)) : dist(x.pos, e.at)) <= r));
     // la réplica se ve como el lanzamiento original (animación, proyectil y efecto en la casilla), marcada como eco
     ev.push({ t: 'cast', unit: u.id, spell: def.id, at: { ...e.at }, ...(def.element ? { element: def.element } : {}), echo: true });
     ev.push({ t: 'markAdd', kind: 'pulse', at: { ...e.at } });

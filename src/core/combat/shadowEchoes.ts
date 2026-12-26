@@ -8,6 +8,8 @@ export interface ShadowContext {
   defOf: (u: Unit, id: string) => SpellDef | undefined;
   hit: (s: CombatState, u: Unit, target: Unit, origin: Pos, attack: ShadowAttack, bonus: number, ev: GameEvent[]) => number;
   walk: (s: CombatState, u: Unit, at: Pos, ev: GameEvent[]) => void;
+  /** Resuelve el ataque guardado `id` de una sombra con las runas y mejoras de esa habilidad. */
+  strike: (s: CombatState, u: Unit, id: string, at: Pos, from: Pos, ev: GameEvent[], run: () => void) => void;
 }
 
 export const isEchoUnit = (u: Unit): boolean => !!u.traits?.includes('ecosumbríos');
@@ -109,7 +111,8 @@ function activate(s: CombatState, u: Unit, prepared: ShadowEcho[], def: SpellDef
     ev.push(cast);
     lastCast = cast;
     lastIndex = index;
-    const targets = strike(s, u, echo.pos, echoCells(s, echo.pos, attack), attack, true, ctx, ev);
+    let targets: Unit[] = [];
+    ctx.strike(s, u, attack.spell, cast.at, echo.pos, ev, () => { targets = strike(s, u, echo.pos, echoCells(s, echo.pos, attack), attack, true, ctx, ev); });
     for (const target of targets) {
       killed ||= !alive(target);
       const count = (hits.get(target) ?? 0) + 1;

@@ -6,14 +6,16 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 
 **RDA 1.0.04 · 100 incidencias, 18 resueltas y 82 abiertas.** La fase cierra cuatro incidencias de guardado. [Pruebas y límites](FASE_04_PROGRESO_SEGURO.md).
 
+**RDA 1.0.05 · 100 incidencias, 31 resueltas y 69 abiertas.** La fase cierra trece incidencias de runas, mejoras y reliquias. [Decisiones, pruebas y límites](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md).
+
 ## Recuento
 
 | Prioridad | Significado | Total | Resueltas | Abiertas |
 | --- | --- | --- | --- | --- |
 | P0 | Bloqueante: cuelgue, pérdida de la expedición o meta inalcanzable | 5 | 4 | 1 |
-| P1 | Imprescindible para la 1.0 | 16 | 4 | 12 |
-| P2 | Importante | 46 | 7 | 39 |
-| P3 | Menor | 29 | 3 | 26 |
+| P1 | Imprescindible para la 1.0 | 16 | 6 | 10 |
+| P2 | Importante | 46 | 16 | 30 |
+| P3 | Menor | 29 | 5 | 24 |
 | P4 | Futuro | 4 | 0 | 4 |
 
 | Tipo | Total |
@@ -43,8 +45,8 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-UX-601](#rda-ux-601) | El reloj de 60 s corre también en solitario y no hay pausa | P1 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-401](#rda-coop-401) | Un jugador conectado pero ausente bloquea al grupo sin que el anfitrión pueda saltarlo ni expulsarlo | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-SAVE-403](#rda-save-403) | Jugar en dos dispositivos con la misma cuenta borra logros, maestría, ascensión y estadísticas | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.04 | RDA 1.0.04 · `8f2e72d` |
-| [RDA-BUG-201](#rda-bug-201) | Siete runas genéricas no hacen nada en cinco de los ocho héroes | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.05 | — |
-| [RDA-BUG-202](#rda-bug-202) | Las mejoras Certero y elementales no hacen nada en cinco héroes | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.05 | — |
+| [RDA-BUG-201](#rda-bug-201) | Siete runas genéricas no hacen nada en cinco de los ocho héroes | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-BUG-202](#rda-bug-202) | Las mejoras Certero y elementales no hacen nada en cinco héroes | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
 | [RDA-BAL-102](#rda-bal-102) | El afijo Explosivo mata de un golpe a quien remata cuerpo a cuerpo desde la Zona 2 | P1 | 🔴 ROTO | Problema de equilibrio | S | RDA 1.0.06 | — |
 | [RDA-BAL-105](#rda-bal-105) | Los dos jefes de la Zona 1 tienen dificultades muy distintas | P1 | 🟠 PROVISIONAL | Problema de equilibrio | S | RDA 1.0.06 | — |
 | [RDA-BAL-300](#rda-bal-300) | El oro deja de tener valor desde la Zona 2 | P1 | 🟠 PROVISIONAL | Problema de equilibrio | M | RDA 1.0.07 | — |
@@ -62,14 +64,14 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-SAVE-413](#rda-save-413) | Una partida en línea terminada sigue ofreciendo «Continuar» y puede volver a cobrarse | P2 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.03 | — |
 | [RDA-SAVE-411](#rda-save-411) | Entrar con otra cuenta en el mismo navegador hereda el progreso de la anterior | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.04 | RDA 1.0.04 · `8f2e72d` |
 | [RDA-SAVE-412](#rda-save-412) | Los fallos de guardado son silenciosos y un progreso corrupto se reemplaza sin copia | P2 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.04 | RDA 1.0.04 · `8f2e72d` |
-| [RDA-BAL-205](#rda-bal-205) | Sacrificio duplica el daño por sí sola y, con Eficiente, lo multiplica por 3,4-3,6 | P2 | 🟡 PARCIAL | Problema de equilibrio | S | RDA 1.0.05 | — |
-| [RDA-BAL-206](#rda-bal-206) | Evoluciones, runas y un hechizo que no sirven en solitario | P2 | 🟡 PARCIAL | Problema de diseño | S | RDA 1.0.05 | — |
-| [RDA-BUG-203](#rda-bug-203) | La runa Sacrificio es gratis en cinco héroes | P2 | 🔴 ROTO | Error confirmado | S | RDA 1.0.05 | — |
-| [RDA-BUG-301](#rda-bug-301) | El modificador «Sin descanso» no cambia nada y paga Ecos | P2 | 🔴 ROTO | Error confirmado | S | RDA 1.0.05 | — |
-| [RDA-BUG-302](#rda-bug-302) | «Reforjar la runa» no hace nada | P2 | 🔴 ROTO | Error confirmado | S | RDA 1.0.05 | — |
-| [RDA-BUG-305](#rda-bug-305) | Siete reliquias no cuentan los combates lanzados por eventos | P2 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.05 | — |
-| [RDA-CONT-204](#rda-cont-204) | Seis runas del catálogo no se pueden conseguir con ningún héroe | P2 | ⚫ AUSENTE | Error confirmado | S | RDA 1.0.05 | — |
-| [RDA-CONT-304](#rda-cont-304) | Cuatro reliquias no sirven en una expedición nueva | P2 | 🟠 PROVISIONAL | Error confirmado | S | RDA 1.0.05 | — |
+| [RDA-BAL-205](#rda-bal-205) | Sacrificio duplica el daño por sí sola y, con Eficiente, lo multiplica por 3,4-3,6 | P2 | 🟢 RESUELTO | Problema de equilibrio | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-BAL-206](#rda-bal-206) | Evoluciones, runas y un hechizo que no sirven en solitario | P2 | 🟢 RESUELTO | Problema de diseño | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-BUG-203](#rda-bug-203) | La runa Sacrificio es gratis en cinco héroes | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-BUG-301](#rda-bug-301) | El modificador «Sin descanso» no cambia nada y paga Ecos | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-BUG-302](#rda-bug-302) | «Reforjar la runa» no hace nada | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-BUG-305](#rda-bug-305) | Siete reliquias no cuentan los combates lanzados por eventos | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-CONT-204](#rda-cont-204) | Seis runas del catálogo no se pueden conseguir con ningún héroe | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-CONT-304](#rda-cont-304) | Cuatro reliquias no sirven en una expedición nueva | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
 | [RDA-BAL-106](#rda-bal-106) | Piromante, Tirador y Forjador hacen poco daño para su zona | P2 | 🟡 PARCIAL | Problema de equilibrio | S | RDA 1.0.06 | — |
 | [RDA-BAL-207](#rda-bal-207) | Varkhan rinde muy por encima de los demás héroes en solitario | P2 | 🟡 PARCIAL | Problema de equilibrio | M | RDA 1.0.06 | — |
 | [RDA-BAL-308](#rda-bal-308) | La Forja casi nunca se puede usar | P2 | 🟠 PROVISIONAL | Problema de diseño | S | RDA 1.0.07 | — |
@@ -99,12 +101,12 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-PERF-612](#rda-perf-612) | Fluidez, memoria y arranque sin medir en equipos reales | P2 | ⚪ NO VERIFICADO | Comprobación pendiente | S | RDA 1.0.17 | — |
 | [RDA-COOP-410](#rda-coop-410) | Cualquiera con el código puede suplantar a un jugador o falsear el estado | P2 | 🟠 PROVISIONAL | Riesgo técnico | L | RDA 1.0.18 | — |
 | [RDA-TEC-415](#rda-tec-415) | Reto diario falsificable y partidas legibles por código en Supabase | P2 | 🟠 PROVISIONAL | Riesgo técnico | M | RDA 1.0.18 | — |
-| [RDA-BUG-112](#rda-bug-112) | «Intercambio dimensional» puede dejar dos unidades en la misma casilla | P2 | 🔴 ROTO | Error confirmado | XS | RDA 1.0.05 | — |
+| [RDA-BUG-112](#rda-bug-112) | «Intercambio dimensional» puede dejar dos unidades en la misma casilla | P2 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
 | [RDA-SAVE-419](#rda-save-419) | Terminar un duelo o el laboratorio borraba la expedición, y jugar en línea la sustituía | P2 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-TEC-506](#rda-tec-506) | Las pruebas de proyección no se ejecutan porque el módulo de audio toca el navegador al importarse | P3 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-414](#rda-coop-414) | Detalles de sala: código repetido, «Listo» reversible y quinto jugador | P3 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
-| [RDA-BUG-306](#rda-bug-306) | Las reliquias de más opciones no afectan a las ofertas de eventos | P3 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.05 | — |
-| [RDA-UX-208](#rda-ux-208) | Textos de habilidades y runas sin cifras o con la cifra equivocada | P3 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.05 | — |
+| [RDA-BUG-306](#rda-bug-306) | Las reliquias de más opciones no afectan a las ofertas de eventos | P3 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
+| [RDA-UX-208](#rda-ux-208) | Textos de habilidades y runas sin cifras o con la cifra equivocada | P3 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
 | [RDA-TEC-516](#rda-tec-516) | El experimento de vida de telemetría no afecta a los comunes de la Zona 1 | P3 | 🟡 PARCIAL | Error confirmado | XS | RDA 1.0.06 | — |
 | [RDA-BAL-307](#rda-bal-307) | Reliquias dominadas por otra de su misma rareza | P3 | 🟡 PARCIAL | Problema de equilibrio | S | RDA 1.0.07 | — |
 | [RDA-BAL-313](#rda-bal-313) | Opciones de evento sin ningún motivo para elegirlas | P3 | 🟡 PARCIAL | Problema de diseño | S | RDA 1.0.07 | — |
@@ -314,7 +316,9 @@ Diagnóstico original
 
 ### RDA-BUG-201
 
-**Siete runas genéricas no hacen nada en cinco de los ocho héroes** · P1 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Sistema Rúnico 2.0
+**Siete runas genéricas no hacen nada en cinco de los ocho héroes** · P1 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Sistema Rúnico 2.0
+
+**RDA 1.0.05 · `4abb59b`** Los golpes propios de Zorro, Acechador, Carcelero, Bárbaro y Arquero pasan por un mecanismo común del motor. Ninguna de las 140 parejas sin efecto queda en `it.fails`. Ruptura deja de ofrecerse donde la habilidad ya aplica Vulnerable.
 
 - **Descripción:** Verdugo, Persecución, Ruptura, Brasa, Contagio y Eco no producen ningún efecto en las habilidades 2.0 de zorro, acechador, carcelero, bárbaro y arquero. Penetración tampoco actúa en zorro, carcelero ni arquero. El juego las ofrece y permite engarzarlas ahí.
 - **Impacto:** En esos héroes, el 24-27 % de las runas ofrecidas no funciona en ninguna habilidad del héroe y el 61-66 % de las ofertas de tres contiene al menos una. El jugador pierde recompensas de élite y jefe, además de oro en la tienda.
@@ -332,7 +336,9 @@ Diagnóstico original
 
 ### RDA-BUG-202
 
-**Las mejoras Certero y elementales no hacen nada en cinco héroes** · P1 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Mejoras de hechizo
+**Las mejoras Certero y elementales no hacen nada en cinco héroes** · P1 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Mejoras de hechizo
+
+**RDA 1.0.05 · `4abb59b`** Certero, Ígneo, Gélido, Tóxico y Umbrío actúan en los cinco héroes con el mismo mecanismo. Hay una matriz automática de mejora por habilidad.
 
 - **Descripción:** Ígneo, Gélido, Tóxico y Umbrío no tienen efecto en las habilidades de zorro, acechador, carcelero, bárbaro y arquero. Certero (+15 % de crítico) tampoco, salvo en el acechador.
 - **Impacto:** Mejoras nulas entre las que se pueden ofrecer para las habilidades básicas: bárbaro 10 de 13, carcelero 10 de 15, arquero 10 de 15, zorro 5 de 9, acechador 4 de 8. Salen en recompensas y la tienda las cobra.
@@ -663,7 +669,9 @@ Diagnóstico original
 
 ### RDA-BAL-205
 
-**Sacrificio duplica el daño por sí sola y, con Eficiente, lo multiplica por 3,4-3,6** · P2 · 🟡 PARCIAL · Problema de equilibrio · categoría BAL · sistema: Equilibrio de runas
+**Sacrificio duplica el daño por sí sola y, con Eficiente, lo multiplica por 3,4-3,6** · P2 · 🟢 RESUELTO · Problema de equilibrio · categoría BAL · sistema: Equilibrio de runas
+
+**RDA 1.0.05 · `4abb59b`** El primer uso de cada turno cuesta 1 PA menos (nunca menos de 1) y 4 de vida. Los siguientes no cambian. El daño sostenido no pasa de 1,5 veces en ningún héroe, tampoco con Eficiente.
 
 - **Descripción:** El coste baja a un mínimo de 1 PA sin tope por turno. En habilidades de 2 PA pasa de 3 a 6 lanzamientos (×2,0); en las de 3 PA, con Eficiente y Potenciado, de 2 a 6 (×3,4-3,6).
 - **Impacto:** Una sola runa rara pesa más que todas las demás juntas: apilar todas las compatibles menos Sacrificio da ×1,0-1,5 en daño directo sobre un objetivo. Se convierte en elección obligatoria.
@@ -680,7 +688,9 @@ Diagnóstico original
 
 ### RDA-BAL-206
 
-**Evoluciones, runas y un hechizo que no sirven en solitario** · P2 · 🟡 PARCIAL · Problema de diseño · categoría BAL · sistema: Evoluciones
+**Evoluciones, runas y un hechizo que no sirven en solitario** · P2 · 🟢 RESUELTO · Problema de diseño · categoría BAL · sistema: Evoluciones
+
+**RDA 1.0.05 · `4abb59b`** En solitario, el propio héroe recibe el efecto de Fortaleza viviente, Segunda vida, Guardián de las puertas, Protectora, Procesión espectral y Pacto del guardián. En grupo no cambia nada.
 
 - **Descripción:** En solitario no actúan Fortaleza viviente (excluye al propio Arquitecto), Pacto de segunda vida ni Guardián de las puertas, y la habilidad Pacto del guardián no se puede lanzar. Tampoco actúan las runas Protectora y Procesión espectral. Segunda vida exige además haber aprendido Pacto.
 - **Impacto:** Hay dos evoluciones por expedición y tres por clase: el Carcelero en solitario acaba con al menos una inútil. Nada lo advierte.
@@ -697,7 +707,9 @@ Diagnóstico original
 
 ### RDA-BUG-203
 
-**La runa Sacrificio es gratis en cinco héroes** · P2 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Sistema Rúnico 2.0
+**La runa Sacrificio es gratis en cinco héroes** · P2 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Sistema Rúnico 2.0
+
+**RDA 1.0.05 · `4abb59b`** La vida se cobra al pagar los PA, en los ocho héroes. Si no puede pagarse, no hay descuento.
 
 - **Descripción:** Sacrificio rebaja 1 PA «a cambio de 4 de vida», pero los 4 PV no se cobran en zorro, acechador, carcelero, bárbaro y arquero.
 - **Impacto:** La runa más fuerte del juego (RDA-BAL-205) pierde su contrapartida en cinco clases y crea una asimetría no buscada.
@@ -714,7 +726,9 @@ Diagnóstico original
 
 ### RDA-BUG-301
 
-**El modificador «Sin descanso» no cambia nada y paga Ecos** · P2 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Mapa y modificadores
+**El modificador «Sin descanso» no cambia nada y paga Ecos** · P2 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Mapa y modificadores
+
+**RDA 1.0.05 · `4abb59b`** Cada zona exige un combate más por ruta a cambio de una sala desconocida. Las expediciones ya empezadas conservan el mapa de la zona en curso.
 
 - **Descripción:** El texto promete que las hogueras se convierten en combates, pero el mapa es el mismo con y sin el modificador. Solo cambia una sala desconocida de cada veinte.
 - **Impacto:** Da más Ecos permanentes sin dificultad añadida.
@@ -731,7 +745,9 @@ Diagnóstico original
 
 ### RDA-BUG-302
 
-**«Reforjar la runa» no hace nada** · P2 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Eventos de las zonas 2 a 4
+**«Reforjar la runa» no hace nada** · P2 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Eventos de las zonas 2 a 4
+
+**RDA 1.0.05 · `4abb59b`** Reforjar cambia siempre la primera runa engarzada por otra que encaja y no es de menor rareza. Sin runas, Reforjar y Fundir aparecen bloqueadas con su motivo.
 
 - **Descripción:** La opción del evento La Forja de Runas Rotas busca runas del sistema antiguo. Las expediciones nuevas guardan las runas en otro sitio, así que nunca encuentra ninguna.
 - **Impacto:** El jugador gasta el evento a cambio de nada.
@@ -748,7 +764,9 @@ Diagnóstico original
 
 ### RDA-BUG-305
 
-**Siete reliquias no cuentan los combates lanzados por eventos** · P2 · 🟡 PARCIAL · Error confirmado · categoría BUG · sistema: Reliquias y eventos
+**Siete reliquias no cuentan los combates lanzados por eventos** · P2 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Reliquias y eventos
+
+**RDA 1.0.05 · `4abb59b`** El combate normal y el de acontecimiento usan el mismo cierre de reliquias (L02, C11, C22, C43, R23, R37 y L21).
 
 - **Descripción:** Al ganar un combate que empieza dentro de un evento no actúan C11, C22, R23, C43, R37 ni L21, y L02 pierde las bajas de ese combate aunque diga «Toda la expedición».
 - **Impacto:** El efecto escrito en la carta no se cumple y el jugador no recibe explicación.
@@ -765,7 +783,9 @@ Diagnóstico original
 
 ### RDA-CONT-204
 
-**Seis runas del catálogo no se pueden conseguir con ningún héroe** · P2 · ⚫ AUSENTE · Error confirmado · categoría CONT · sistema: Sistema Rúnico 2.0
+**Seis runas del catálogo no se pueden conseguir con ningún héroe** · P2 · 🟢 RESUELTO · Error confirmado · categoría CONT · sistema: Sistema Rúnico 2.0
+
+**RDA 1.0.05 · `4abb59b`** Cinco de las seis runas ya encajan en alguna habilidad. Repulsión se retira de las ofertas porque ninguna habilidad vigente empuja. Su id se conserva.
 
 - **Descripción:** Fragmentación, Perforación, Metralla, Supernova, Bálsamo y Repulsión no son compatibles con ninguna de las 72 habilidades vigentes. Persistencia solo encaja después de Brasa; Expansión solo en Catástrofe corporal y Reflejo solo en Bastión rúnico.
 - **Impacto:** El catálogo real es de 84 runas, no de 90. Dos de las cuatro legendarias genéricas no existen en la práctica.
@@ -783,7 +803,9 @@ Diagnóstico original
 
 ### RDA-CONT-304
 
-**Cuatro reliquias no sirven en una expedición nueva** · P2 · 🟠 PROVISIONAL · Error confirmado · categoría CONT · sistema: Reliquias
+**Cuatro reliquias no sirven en una expedición nueva** · P2 · 🟢 RESUELTO · Error confirmado · categoría CONT · sistema: Reliquias
+
+**RDA 1.0.05 · `4abb59b`** C38, R33 y C41 solo se ofrecen a un héroe que puede envenenar (mejora Tóxico o R11). C45 no se ofrece en expediciones sin cofres. Los ids se conservan. Queda por decidir si C45 recibe otro efecto.
 
 - **Descripción:** Llave oxidada (C45) paga al abrir cofres y ya no hay cofres. Glándula de víbora (C38), Colmillo de la peste (R33) y Aguja contaminada (C41) necesitan veneno, y ninguna clase ni runa vigente lo aplica. Solo R11 permite usar C41, y nada activa C38 ni R33.
 - **Impacto:** Se ofrecen igual que las demás: elegirlas es perder una recompensa.
@@ -1333,7 +1355,9 @@ Diagnóstico original
 
 ### RDA-BUG-306
 
-**Las reliquias de más opciones no afectan a las ofertas de eventos** · P3 · 🟡 PARCIAL · Error confirmado · categoría BUG · sistema: Reliquias y eventos
+**Las reliquias de más opciones no afectan a las ofertas de eventos** · P3 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Reliquias y eventos
+
+**RDA 1.0.05 · `4abb59b`** C47, R38, C48 y R40 añaden su opción también en las runas y hechizos de los acontecimientos.
 
 - **Descripción:** R38 dice «todas las ofertas de runas», pero la runa de un evento sigue con una sola opción; C47 tampoco actúa. R40 y C48 tienen el mismo problema con los hechizos, por lectura del código.
 - **Impacto:** La promesa de la carta no se cumple en los eventos.
@@ -1350,7 +1374,9 @@ Diagnóstico original
 
 ### RDA-UX-208
 
-**Textos de habilidades y runas sin cifras o con la cifra equivocada** · P3 · 🟡 PARCIAL · Error confirmado · categoría UX · sistema: Textos
+**Textos de habilidades y runas sin cifras o con la cifra equivocada** · P3 · 🟢 RESUELTO · Error confirmado · categoría UX · sistema: Textos
+
+**RDA 1.0.05 · `4abb59b`** Los textos llevan la cifra que aplica el motor. Se corrigen además Transmutación, Línea perforante, la pasiva del Arquero y la del Zorro, entre otros.
 
 - **Descripción:** La pasiva del Arquitecto y Esencia pura dicen «+2» y suman 4 al daño (en escudo sí es 2). Línea de ejecución no indica sus 20 de daño. Liberación espiritual (10 de curación, 24 de daño, 12 de escudo), Inercia y Cosecha voraz no dan números.
 - **Impacto:** El jugador no puede comparar opciones ni calcular remates.
@@ -1844,7 +1870,9 @@ Diagnóstico original
 
 ### RDA-BUG-112
 
-**«Intercambio dimensional» puede dejar dos unidades en la misma casilla** · P2 · 🔴 ROTO · Error confirmado · categoría BUG · sistema: Habilidades · Tejedora de Esferas
+**«Intercambio dimensional» puede dejar dos unidades en la misma casilla** · P2 · 🟢 RESUELTO · Error confirmado · categoría BUG · sistema: Habilidades · Tejedora de Esferas
+
+**RDA 1.0.05 · `4abb59b`** Se rechaza el intercambio con una esfera pisada por otra unidad. Semillas 75, 10019 y 10075 sin casillas compartidas.
 
 - **Descripción:** Las esferas pueden compartir casilla con una unidad. Al intercambiarse con una de ellas, la Tejedora ocupa esa casilla sin comprobar si está libre.
 - **Impacto:** Dos unidades superpuestas: los golpes a esa casilla y el dibujo se vuelven ambiguos hasta que una se mueve. No bloquea el combate.

@@ -30,7 +30,7 @@
  */
 import { heroText, type SpellDef } from './classes/spells';
 import type { RuneFamily, RuneOp } from './runeCatalog';
-import { applyRuneOp } from './runes';
+import { applyRuneOp, canBlast } from './runes';
 import { applyEvolutions } from './evolutions';
 
 /** Tipo de runa: Modificación o Transformación (el campo del catálogo conserva su nombre histórico, `slot`). */
@@ -47,7 +47,7 @@ export const RARITY2_CSS: Record<Rarity2, number> = { common: 1, rare: 3, legend
 export type SpellTag =
   | 'damage' | 'melee' | 'ranged' | 'projectile' | 'area' | 'line' | 'cone' | 'singleTarget'
   | 'heal' | 'shield' | 'push' | 'pull' | 'teleport' | 'summon' | 'status' | 'persistentEntity' | 'classResource'
-  | 'costly' | 'cooldown' | 'delayedAction';
+  | 'costly' | 'cooldown' | 'delayedAction' | 'blast';
 
 /** Límite de activación de un efecto: veces por turno del dueño, por ronda o por combate. */
 export interface RuneLimit { per: 'turn' | 'round' | 'combat'; n: number }
@@ -133,7 +133,7 @@ export const RUNE2_LIST: Rune2Def[] = [
   D({ id: 'r2_persecucion', name: 'Persecución', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'universal', requires: ['damage'],
     text: 'Eliminar a un enemigo con esta habilidad recupera 2 PM (una vez por turno).', ops: [{ op: 'trigger', t: 'mpOnKill', v: 2 }], limit: { per: 'turn', n: 1 } }),
   D({ id: 'r2_sacrificio', name: 'Sacrificio', family: 'muerte', rarity: 'rare', slot: 'mod', category: 'universal', requires: ['damage', 'costly'],
-    text: 'Cuesta 1 PA menos (mínimo 1) a cambio de 4 de vida.', ops: [{ op: 'apCost', v: -1 }, { op: 'selfHp', v: 4 }] }),
+    text: 'El primer uso de cada turno cuesta 1 PA menos (mínimo 1) a cambio de 4 de vida.', ops: [{ op: 'selfHp', v: 4 }] }),
   D({ id: 'r2_ruptura', name: 'Ruptura', family: 'materia', rarity: 'rare', slot: 'mod', category: 'universal', requires: ['damage'],
     text: 'Si rompe el escudo del objetivo, queda Vulnerable 1 turno.', ops: [{ op: 'trigger', t: 'shieldBreak', v: 1 }] }),
   // ---------- especializadas: modificación ----------
@@ -142,7 +142,7 @@ export const RUNE2_LIST: Rune2Def[] = [
   D({ id: 'r2_persistencia', name: 'Persistencia', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['status'],
     text: 'Los estados que aplica duran 1 turno más.', ops: [{ op: 'statusTurns', v: 1 }] }),
   D({ id: 'r2_repulsion', name: 'Repulsión', family: 'materia', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['push'],
-    text: 'Empuja 1 casilla más.', ops: [{ op: 'push', v: 1 }] }),
+    text: 'Empuja 1 casilla más.', ops: [{ op: 'push', v: 1 }], hidden: true }),
   D({ id: 'r2_presteza', name: 'Presteza', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['ranged'],
     text: '+1 de alcance máximo.', ops: [{ op: 'range', v: 1 }] }),
   D({ id: 'r2_penetracion', name: 'Penetración', family: 'materia', rarity: 'common', slot: 'mod', category: 'specialized', requires: ['damage'],
@@ -162,7 +162,7 @@ export const RUNE2_LIST: Rune2Def[] = [
     text: 'Al rematar, los estados negativos del objetivo saltan a los enemigos pegados.', ops: [{ op: 'trigger', t: 'spreadOnKill', v: 1 }] }),
   D({ id: 'r2_metralla', name: 'Metralla', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['singleTarget'],
     text: 'El golpe rebota a 2 enemigos más (a 3 casillas) al 60%.', ops: [{ op: 'trigger', t: 'chain', v: 0.6, n: 2 }] }),
-  D({ id: 'r2_supernova', name: 'Supernova', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['singleTarget'],
+  D({ id: 'r2_supernova', name: 'Supernova', family: 'materia', rarity: 'legendary', slot: 'tf', category: 'specialized', requires: ['singleTarget', 'blast'],
     text: 'El golpe a un objetivo estalla en un área cuadrada (radio 1) a daño completo. +1 PA.', ops: [{ op: 'mutate', m: 'nova', v: 1 }] }),
   // ---------- exclusivas del Arquitecto Rúnico 2.0 (parámetros en core/combat/circuits.ts) ----------
   D({ id: 'r2_a_persistencia', name: 'Persistencia', family: 'tiempo', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_inscripcion'],
@@ -180,7 +180,7 @@ export const RUNE2_LIST: Rune2Def[] = [
   D({ id: 'r2_a_refugio', name: 'Refugio', family: 'vida', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_bastion'],
     text: 'Bastión también quita un estado negativo a cada protegido.', ops: [{ op: 'circuit', field: 'cleanseOne', v: 1 }] }),
   D({ id: 'r2_a_protectora', name: 'Protectora', family: 'vida', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_bastion'],
-    text: 'El primer aliado que cruza cada uno de tus conductores en la ronda recibe 4 de escudo.', ops: [{ op: 'circuit', field: 'protector', v: 4 }] }),
+    text: 'El primer aliado que cruza cada uno de tus conductores en la ronda recibe 4 de escudo. En solitario, también tú.', ops: [{ op: 'circuit', field: 'protector', v: 4 }] }),
   D({ id: 'r2_a_fortaleza', name: 'Fortaleza', family: 'vida', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['arquitecto'], spells: ['a2_bastion'],
     text: 'El 25% del daño que absorben tus escudos de Bastión potencia tu siguiente Lanza (máx. +6).', ops: [{ op: 'circuit', field: 'fortress', v: 0.25 }] }),
   // ---------- exclusivas de la Tejedora de Esferas 2.0 (parámetros en core/combat/astral.ts) ----------
@@ -245,7 +245,7 @@ export const RUNE2_LIST: Rune2Def[] = [
   D({ id: 'r2_k2_exorcismo', name: 'Exorcismo', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['carcelero'], spells: ['k2_cadena'],
     text: 'La primera Cadena permite extraer sin marca.', ops: [{ op: 'circuit', field: 'tacticLegend', v: 1 }] }),
   D({ id: 'r2_k2_pura', name: 'Esencia pura', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['carcelero'], spells: ['k2_liberacion'],
-    text: '+2 al efecto principal del alma.', ops: [{ op: 'circuit', field: 'tacticMod', v: 2 }] }),
+    text: 'El alma cura o protege 2 más, o hace {2} más de daño.', ops: [{ op: 'circuit', field: 'tacticMod', v: 2 }] }),
   D({ id: 'r2_k2_transmutacion', name: 'Transmutación', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['carcelero'], spells: ['k2_liberacion'],
     text: 'Convierte un alma en otro tipo una vez por turno.', ops: [{ op: 'circuit', field: 'tacticRare', v: 1 }] }),
   D({ id: 'r2_k2_gemela', name: 'Alma gemela', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['carcelero'], spells: ['k2_liberacion'],
@@ -253,13 +253,13 @@ export const RUNE2_LIST: Rune2Def[] = [
   D({ id: 'r2_k2_extensa', name: 'Guadaña extensa', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['carcelero'], spells: ['k2_siega'],
     text: 'También alcanza las diagonales adyacentes.', ops: [{ op: 'circuit', field: 'tacticMod', v: 1 }] }),
   D({ id: 'r2_k2_voraz', name: 'Cosecha voraz', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['carcelero'], spells: ['k2_siega'],
-    text: 'Golpea con más daño a los marcados.', ops: [{ op: 'circuit', field: 'tacticRare', v: 1 }] }),
+    text: 'Hace {4} más de daño a los marcados.', ops: [{ op: 'circuit', field: 'tacticRare', v: 1 }] }),
   D({ id: 'r2_k2_procesion', name: 'Procesión espectral', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['carcelero'], spells: ['k2_siega'],
-    text: 'Al extraer, da 4 de escudo a aliados adyacentes.', ops: [{ op: 'circuit', field: 'tacticLegend', v: 1 }] }),
+    text: 'Al extraer, da 4 de escudo a los aliados adyacentes (en solitario, a ti).', ops: [{ op: 'circuit', field: 'tacticLegend', v: 1 }] }),
   D({ id: 'r2_r2_aerodinamica', name: 'Aerodinámica', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquero'], spells: ['r2_perforante'],
     text: '+1 de alcance.', ops: [{ op: 'range', v: 1 }] }),
   D({ id: 'r2_r2_inercia', name: 'Inercia', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquero'], spells: ['r2_perforante'],
-    text: 'Reduce la pérdida de daño entre impactos.', ops: [{ op: 'circuit', field: 'tacticRare', v: 1 }] }),
+    text: 'Los impactos siguientes hacen el 85%, 70% y 55% del daño (antes 70%, 50% y 35%).', ops: [{ op: 'circuit', field: 'tacticRare', v: 1 }] }),
   D({ id: 'r2_r2_infinita', name: 'Flecha infinita', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['arquero'], spells: ['r2_perforante'],
     text: 'Elimina el límite de objetivos de la trayectoria.', ops: [{ op: 'circuit', field: 'tacticLegend', v: 1 }] }),
   D({ id: 'r2_r2_preciso', name: 'Rebote preciso', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquero'], spells: ['r2_rebote'],
@@ -271,7 +271,7 @@ export const RUNE2_LIST: Rune2Def[] = [
   D({ id: 'r2_r2_vigilancia', name: 'Vigilancia', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['arquero'], spells: ['r2_ejecucion'],
     text: '+1 de longitud máxima.', ops: [{ op: 'range', v: 1 }] }),
   D({ id: 'r2_r2_cepo', name: 'Cepo cinético', family: 'tiempo', rarity: 'rare', slot: 'tf', category: 'exclusive', classes: ['arquero'], spells: ['r2_ejecucion'],
-    text: 'La interceptación reduce 2 PM.', ops: [{ op: 'circuit', field: 'tacticRare', v: 1 }] }),
+    text: 'La interceptación reduce 2 PM en lugar de 1.', ops: [{ op: 'circuit', field: 'tacticRare', v: 1 }] }),
   D({ id: 'r2_r2_prohibida', name: 'Zona prohibida', family: 'muerte', rarity: 'legendary', slot: 'tf', category: 'exclusive', classes: ['arquero'], spells: ['r2_ejecucion'],
     text: 'La línea intercepta hasta tres enemigos diferentes.', ops: [{ op: 'circuit', field: 'tacticLegend', v: 1 }] }),
   D({ id: 'r2_z2_brasa', name: 'Brasa eterna', family: 'materia', rarity: 'common', slot: 'mod', category: 'exclusive', classes: ['zorro'], spells: ['z2_llama'],
@@ -322,6 +322,8 @@ export const isRune2 = (id: unknown): id is string => typeof id === 'string' && 
 // ---------------------------------------------------------------------------------------------------------
 
 const CONTROL = new Set(['stun', 'frozen']);
+/** Habilidades con resolución propia que son un golpe a un solo objetivo: el motor les aplica los golpes secundarios de runa. */
+const DIRECT = new Set(['a2lance', 'o2pulse', 'p2shot', 'p2break', 'z2_llama', 'z2_fractura', 'k2_cadena', 'k2_siega', 'r2_parabolica', 'r2_anclaje', 'r2_arrastre', 'b2rend', 'b2bite', 's2incision', 's2cut', 's2sentence']);
 /** Etiquetas funcionales derivadas de la definición (sin condiciones por id de habilidad). */
 export function spellTags(s: SpellDef): Set<SpellTag> {
   const t = new Set<SpellTag>();
@@ -329,18 +331,19 @@ export function spellTags(s: SpellDef): Set<SpellTag> {
   if (dmg) t.add('damage');
   if (s.dmg && s.target === 'enemy' && s.range[1] > 0 && s.range[1] <= 1) t.add('melee');
   if (s.range[1] >= 2 && s.target !== 'self') t.add('ranged');
-  if (s.dmg && s.range[1] >= 2 && (s.target === 'enemy' || s.target === 'ground') && !s.cone && !s.area && (s.los || s.straight) && !s.special) t.add('projectile');
+  if (s.dmg && s.range[1] >= 2 && (s.target === 'enemy' || s.target === 'ground') && !s.cone && !s.area && (s.los || s.straight) && (!s.special || DIRECT.has(s.special))) t.add('projectile');
   if (s.area) t.add('area');
   if (s.line) t.add('line');
   if (s.cone) t.add('cone');
-  if (s.dmg && (s.target === 'enemy' || s.target === 'ground') && !s.area && !s.line && !s.cone && !s.special && s.range[1] > 0) t.add('singleTarget');
+  if (s.dmg && (s.target === 'enemy' || s.target === 'ground') && !s.area && !s.line && !s.cone && (!s.special || DIRECT.has(s.special)) && s.range[1] > 0) t.add('singleTarget');
+  if (t.has('singleTarget') && canBlast(s)) t.add('blast');
   if (s.heal || s.healPct || s.lantern?.heal) t.add('heal');
   if (s.shield || s.selfShield || s.lantern) t.add('shield');
   if (s.push) t.add('push');
   if (s.pull || s.hook) t.add('pull');
   if (s.dash || s.teleport || s.swapShadow || s.lanternJump || s.behind) t.add('teleport');
   if (s.summon) t.add('summon');
-  if ([s.status, s.extraStatus, s.buff].some((x) => x && !CONTROL.has(x.kind))) t.add('status');
+  if ([s.status, s.extraStatus, s.buff, s.classStatus].some((x) => x && !CONTROL.has(x.kind))) t.add('status');
   if (s.sphere || s.snare || s.lantern || s.shadow || s.special === 'seed' || s.special === 'glyph') t.add('persistentEntity');
   if (s.furyCost || s.consume || s.soulShield || s.sphereShield || s.gun || s.needSphere || s.special === 'soulburst') t.add('classResource');
   if (s.ap >= 2) t.add('costly');
@@ -364,7 +367,7 @@ export const TAG_NAME: Record<SpellTag, string> = {
   damage: 'que haga daño', melee: 'cuerpo a cuerpo', ranged: 'a distancia', projectile: 'de proyectil', area: 'de área', line: 'en línea', cone: 'en cono',
   singleTarget: 'a un solo objetivo', heal: 'que cure', shield: 'que dé escudo', push: 'que empuje', pull: 'que atraiga', teleport: 'de desplazamiento',
   summon: 'de invocación', status: 'que aplique un estado', persistentEntity: 'que deje algo en el tablero', classResource: 'que use un recurso de clase',
-  costly: 'de 2 PA o más', cooldown: 'con enfriamiento', delayedAction: 'de efecto diferido',
+  costly: 'de 2 PA o más', cooldown: 'con enfriamiento', delayedAction: 'de efecto diferido', blast: 'cuyo golpe pueda estallar en área',
 };
 
 
@@ -385,6 +388,8 @@ function runeTagProblem(r: Rune2Def, s: SpellDef): string | null {
   const miss = (r.requires ?? []).find((t) => !tags.has(t));
   if (miss) return `Necesita una habilidad ${TAG_NAME[miss]}`;
   if (r.requiresAny?.length && !r.requiresAny.some((t) => tags.has(t))) return `Necesita una habilidad ${r.requiresAny.map((t) => TAG_NAME[t]).join(' o ')}`;
+  // Ruptura deja Vulnerable al romper el escudo: donde el golpe ya lo hace siempre, no añadiría nada
+  if (r.ops.some((o) => o.op === 'trigger' && o.t === 'shieldBreak') && [s.status, s.extraStatus, s.classStatus].some((x) => x?.kind === 'vuln')) return 'Esta habilidad ya deja Vulnerable';
   const bad = (r.excludes ?? []).find((t) => tags.has(t));
   if (bad) return `No sirve en una habilidad ${TAG_NAME[bad]}`;
   return null;
@@ -452,7 +457,7 @@ function exclusiveWrite(op: Rune2Op): { key: string; what: string } | null {
 }
 
 function applyOp2(s: SpellDef, op: Rune2Op): string | null {
-  if (op.op === 'selfHp') { s.selfDmg = (s.selfDmg ?? 0) + op.v; return `cuesta ${s.selfDmg} de vida`; }
+  if (op.op === 'selfHp') { if (s.ap <= 1) return null; s.lifePact = op.v; return `primer uso del turno: −1 PA por ${op.v} de vida`; }
   if (op.op === 'circuit') { const v = op.add ? (s[op.field] ?? 0) + op.v : op.v; s[op.field] = v; return CIRCUIT_TEXT[op.field](v); }
   if (op.op === 'grant') { s.grantAux = op.spell; return 'da una acción auxiliar'; }
   return applyRuneOp(s, op);

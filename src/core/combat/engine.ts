@@ -434,7 +434,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
     if (guardian && guardian !== u && alive(guardian)) {
       hurt(s,guardian,raw*.4,ev,'pacto espiritual',{...opts,crit:false,secondary:true});
       raw *= .6;
-    }
+    } else if (guardian === u) raw *= .6; // en solitario, el alma absorbe la parte que protegería el Carcelero
   }
   const gd = u.statuses.guarded;
   if (gd && source !== 'guardian') {
@@ -1309,6 +1309,19 @@ export function castProblem(s: CombatState, u: Unit, base: SpellDef, at: Pos, op
 
 /** PA que le cuesta ahora a `u` lanzar el hechizo (0 si lo tiene gratis tras rematar; con descuento de Danza de las nueve colas). */
 export function apCost(u: Unit, id: string, s?: CombatState): number {
+  const cost = fullCost(u, id, s);
+  return pactLife(u, id, cost) ? cost - 1 : cost;
+}
+/**
+ * Runa Sacrificio: vida que cobra este lanzamiento a cambio de 1 PA (0 = no actúa). Solo en el primer uso de la habilidad
+ * en el turno, nunca por debajo de 1 PA y solo si el héroe puede pagarla sin morir (`cost` es el coste sin la runa).
+ */
+function pactLife(u: Unit, id: string, cost: number): number {
+  if (cost <= 1 || u.spells.find((x) => x.id === id)?.uses) return 0;
+  const life = spellOf(u, id)?.lifePact ?? 0;
+  return u.hp > life ? life : 0;
+}
+function fullCost(u: Unit, id: string, s?: CombatState): number {
   const slot = u.spells.find((x) => x.id === id);
   if (slot?.free) return 0;
   // los consumibles (objetos con cargas) no gastan PA
@@ -1499,13 +1512,20 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   abyssCast(s, u, base, at, ev);
   const charges = def.id === 'e_a_rayo' ? u.abisal?.charges ?? 0 : 0;
   if (charges && u.abisal) delete u.abisal.charges;
-  const cost = apCost(u, def.id, s);
+  const cost = apCost(u, def.id, s), pact = pactLife(u, def.id, fullCost(u, def.id, s));
   relicCast(u,slotUsed.charges===undefined&&def.route!=='aux',ev);
   if (!slotUsed.free && (u.discount ?? 0) > 0) u.discount = 0;
   if (slotUsed.charges === undefined) u.firstCast = true;
   if (!slotUsed.free && u.symphony && def.ap >= 3 && slotUsed.charges === undefined) u.symphony = false;
   u.ap -= cost;
   delete slotUsed.free;
+  // Sacrificio: la vida se paga aquí, antes de resolver nada, para que la cobren los ocho héroes por igual
+  if (pact) {
+    const before = u.hp;
+    u.hp -= pact;
+    ev.push({ t: 'damage', unit: u.id, amount: pact, absorbed: 0, crit: false, source: 'sacrificio voluntario' });
+    relicThreshold(u, before, ev);
+  }
   // Danza de las nueve colas: tras Impulso espiritual, el siguiente hechizo cuesta 1 PA menos
   if (def.id === 'z_impulso' && hasTrait(u, 'danza')) u.discount = 1;
   slotUsed.uses = (slotUsed.uses ?? 0) + 1;
@@ -1530,7 +1550,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (/^[krz]2_/.test(def.id)) {
     if (def.dmg) delete u.statuses.invis;
     if (def.id.startsWith('k2_')) launch.runeVisual = { mode: 'direct', cells: [], links: [], results: [], prison: true };
-    castTactical(s,u,def,at,castOpts,TCTX,ev);
+    const settled = classStrike(s,u,def,at,u.pos,ev,()=>castTactical(s,u,def,at,castOpts,TCTX,ev));
+    if (launch.runeVisual?.ballistic && ev.length > settled) captureRuneResults(launch.runeVisual, ev, settled, at, s);
     if (launch.runeVisual?.prison) capturePrisonVisual(s, launch, ev);
     if (!alive(u) && !s.over) beginNext(s,ev);
     return {ok:true,events:ev};
@@ -1538,7 +1559,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (def.special?.startsWith('b2')) {
     if (def.dmg || def.special === 'b2leap') delete u.statuses.invis;
     launch.runeVisual = { mode: 'direct', cells: [], links: [], results: [], mutation: { claws: mutationLevel(u, 'brazos') > 0 } };
-    castMutation(s, u, def, at, castOpts, cost, MCTX, ev);
+    classStrike(s, u, def, at, u.pos, ev, () => castMutation(s, u, def, at, castOpts, cost, MCTX, ev));
     captureMutationVisual(s, launch, ev, castOpts.region);
     if (!alive(u) && !s.over) beginNext(s, ev);
     return { ok: true, events: ev };
@@ -1558,7 +1579,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
   if (def.furyCost) addFury(u, -def.furyCost, ev);
   if (def.special?.startsWith('s2')) {
     launch.runeVisual = shadowVisual();
-    castEcho(s, u, def, at, castOpts, ECTX, ev);
+    classStrike(s, u, def, at, u.pos, ev, () => castEcho(s, u, def, at, castOpts, ECTX, ev));
     captureShadowVisual(s, launch, ev, 0, !!def.echoDouble);
     return { ok: true, events: ev };
   }
@@ -1633,6 +1654,8 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
     }
   }
   // Pistolero 2.0: tambor (Disparo arcano y de ruptura siguen el camino normal y consumen su bala al final)
+  // Disparo de ruptura parte el escudo antes del impacto: la runa Ruptura debe saber cuánto había
+  const brokenShield = def.special === 'p2break' ? unitAt(s, at)?.shield ?? 0 : 0;
   if (def.special?.startsWith('p2')) {
     const r = castDrum(s, u, def, at, castOpts, DCTX, ev);
     if (r.handled) {
@@ -1851,7 +1874,7 @@ function castInner(s: CombatState, unitId: number, spellId: string, at: Pos): Ac
       if (u.catacomb?.hunger) delete u.catacomb.hunger;
       if (!pass && def.id === 'e_a_mordisco' && (got > 0 || t.shield < shieldBefore)) abyssInfect(s, t, ev);
       // Runas: efectos sobre cada objetivo del golpe principal (una vez por objetivo)
-      if (!pass) onRuneHit(s, u, t, def, got, FX, ev, shieldBefore);
+      if (!pass) onRuneHit(s, u, t, def, got, FX, ev, (t === main && brokenShield) || shieldBefore);
       if (impactAt) captureRuneResults(launch.runeVisual!, ev, impactIndex, impactAt, s);
       // Munición incendiaria: el disparo con el cargador lleno quema
       if (fullMag && hasTrait(u, 'incendiaria') && alive(t) && !pass) addStatus(t, 'burn', 2, 1, ev);
@@ -2853,6 +2876,48 @@ function hitBraziers(s: CombatState, u: Unit, def: SpellDef, at: Pos, ev: GameEv
 }
 
 /** Primitivas del motor que usan los efectos rúnicos (core/combat/runefx.ts). */
+/**
+ * RDA 1.0.05 · Golpe directo de una habilidad con resolución propia (Zorro, Carcelero, Arquero, Bárbaro y Acechador).
+ * Mientras se resuelve, las primitivas `hit` de esas clases leen de aquí lo que añaden runas y mejoras al golpe (crítico,
+ * elemento, armadura ignorada) y anotan a quién alcanzó; al acabar se aplican estados, robo de vida y efectos de runa con
+ * las mismas funciones que el resto de héroes. Los golpes secundarios de la clase no cuentan: no disparan runas.
+ */
+interface ClassStrike { u: Unit; def: SpellDef; hits: Map<Unit, { at: Pos; raw: number; shield: number; got: number }> }
+let striking: ClassStrike | null = null;
+const strikeDef = (u: Unit, source: string, direct?: boolean): SpellDef | undefined =>
+  direct && striking?.u === u && striking.def.id === source ? striking.def : undefined;
+function noteStrike(t: Unit, at: Pos, raw: number, shield: number, ev: GameEvent[], start: number): void {
+  let got = 0, landedHit = false;
+  for (const e of ev.slice(start)) if (e.t === 'damage' && e.unit === t.id && e.source === striking!.def.id && e.amount + e.absorbed > 0) { got += e.amount; landedHit = true; }
+  if (landedHit && !striking!.hits.has(t)) striking!.hits.set(t, { at, raw, shield, got });
+}
+/** Resuelve `run` y después runas, estados y robo de vida de sus golpes. Devuelve el índice del primer evento añadido. */
+function classStrike(s: CombatState, u: Unit, def: SpellDef | undefined, at: Pos, from: Pos, ev: GameEvent[], run: () => void): number {
+  if (!def?.dmg) { run(); return ev.length; }
+  const previous = striking, own: ClassStrike = { u, def, hits: new Map() }, origin = { ...from };
+  const foes = s.units.filter((x) => alive(x) && x.team !== u.team);
+  striking = own;
+  try { run(); } finally { striking = previous; }
+  const settled = ev.length, targets = [...own.hits.keys()];
+  if (!targets.length || !alive(u)) return settled;
+  let dealt = 0;
+  for (const [t, hit] of own.hits) {
+    dealt += hit.got;
+    if (s.over) continue;
+    onRuneHit(s, u, t, def, hit.got, FX, ev, hit.shield);
+    applyStatuses(s, u, t, def, ev);
+  }
+  if (def.lifesteal && dealt > 0) heal(u, dealt * def.lifesteal, ev);
+  if (def.runeFx?.length && !s.over) {
+    const main = targets.find((t) => same(own.hits.get(t)!.at, at)) ?? targets[0]!;
+    const { reset } = afterRuneCast(s, u, def, at, main, targets, own.hits.get(main)!.raw, foes.filter((x) => !alive(x)), FX, ev,
+      { from: origin, cells: [...own.hits].map(([t, h]) => ({ ...(alive(t) ? t.pos : h.at) })) });
+    const slot = u.spells.find((x) => x.id === def.id);
+    if (reset && slot && !slot.free && alive(u)) { slot.uses = 0; slot.free = true; slot.cd = 0; ev.push({ t: 'reset', unit: u.id, spell: def.id }); }
+  }
+  return settled;
+}
+
 const FX: FxCtx = {
   hurt: (s, u, raw, ev, source, opts) => hurt(s, u, raw, ev, source, opts),
   addStatus: (u, kind, turns, stacks, ev) => addStatus(u, kind, turns, stacks, ev),
@@ -2863,13 +2928,15 @@ const TCTX: TacticalContext = {
     const previous=casting, school=castingSchool;
     casting=u.id; castingSchool=u.team==='hero' ? schoolOf(u.kind) : null;
     try {
-      const start=ev.length;
+      const start=ev.length, d=strikeDef(u,source,opts.direct), chance=u.crit+(d?.crit??0), shield=t.shield;
       const base=raw+(opts.direct?dmgFlat(u,t):0);
       const ownCast=relicCasting?.caster===u;
-      const hit=opts.direct&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>rand(s)*100<u.crit+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
-      const crit=hit?.crit??(!!opts.direct && u.crit>0 && rand(s)*100<u.crit);
-      hurt(s,t,hit?.raw??(base+(crit?critFlat(u):0)),ev,source,
-        {crit,pierce:opts.pierce,secondary:!opts.direct,relicDirect:!!opts.direct});
+      const hit=opts.direct&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>rand(s)*100<chance+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
+      const crit=hit?.crit??(!!opts.direct && chance>0 && rand(s)*100<chance);
+      const full=hit?.raw??(base+(crit?critFlat(u):0)), at={...t.pos};
+      hurt(s,t,full,ev,source,
+        {crit,pierce:opts.pierce,element:d?.element,armorFlat:d?.armorIgnore,secondary:!opts.direct,relicDirect:!!opts.direct});
+      if(d)noteStrike(t,at,full,shield,ev,start);
       return ev.slice(start).reduce((sum,e)=>e.t==='damage' && e.unit===t.id && e.source===source ? sum+e.amount+e.absorbed : sum,0);
     } finally { casting=previous; castingSchool=school; }
   },
@@ -2904,17 +2971,19 @@ const MCTX: MutationContext = {
     try {
       // VS.HERO.01: +4 de Brazos y el porcentaje de Avatar (con la vida del momento) en cada golpe a un enemigo
       const base=mutationDamage(u,t,raw+(direct?dmgFlat(u,t):0));
+      const d=strikeDef(u,source,direct), chance=u.crit+(d?.crit??0), shield=t.shield, at={...t.pos};
       const ownCast=relicCasting?.caster===u;
-      const hit=direct&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>rand(s)*100<u.crit+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
-      const crit = hit?.crit??(!!direct && u.crit > 0 && rand(s) * 100 < u.crit);
-      const start = ev.length;
-      hurt(s, t, hit?.raw??(base+(crit?critFlat(u):0)), ev, source, { crit, armorFlat: armor,relicDirect:!!direct });
+      const hit=direct&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>rand(s)*100<chance+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
+      const crit = hit?.crit??(!!direct && chance > 0 && rand(s) * 100 < chance);
+      const start = ev.length, full = hit?.raw??(base+(crit?critFlat(u):0));
+      hurt(s, t, full, ev, source, { crit, armorFlat: armor, element: d?.element,relicDirect:!!direct });
       let landedHit = false;
       for (const e of ev.slice(start)) {
         if (e.t !== 'damage' || e.unit !== t.id || e.source !== source || e.amount + e.absorbed <= 0) continue;
         e.at ??= { ...t.pos };
         landedHit = true;
       }
+      if (d) noteStrike(t, at, full, shield, ev, start);
       // Pasiva del Bárbaro: 4 PV por golpe válido a un enemigo (una vez por golpe; curar no golpea, así que no se encadena)
       if (landedHit && alive(u) && healsOnHit(u, t)) heal(u, MUTATION_META.hitHeal, ev);
       return landedHit;
@@ -2937,6 +3006,7 @@ const MCTX: MutationContext = {
 
 const ECTX: ShadowContext = {
   defOf: (u, id) => (u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined),
+  strike: (s, u, id, at, from, ev, run) => { classStrike(s, u, u.spells.some((x) => x.id === id) ? spellOf(u, id) : undefined, at, from, ev, run); },
   hit: (s, u, t, origin, attack, bonus, ev) => {
     const isBonus = attack.spell === 'emboscada';
     const threshold = (u.crit + (attack.crit ?? 0)) * (attack.critMul ?? 1);
@@ -2946,14 +3016,15 @@ const ECTX: ShadowContext = {
     const hit=!isBonus&&u.team!==t.team&&u.relics?.length?directRelicHit(u,t,base,b=>roll<threshold+b,ownCast&&t.id===relicCasting?.primary,ownCast):undefined;
     const crit=hit?.crit??(!isBonus&&roll<threshold);
     const raw=hit?.raw??(base+(crit?critFlat(u):0));
-    const start = ev.length;
-    hurt(s, t, raw, ev, attack.spell, { element: 'shadow', origin, crit, armorFlat: isBonus ? undefined : attack.armorIgnore,relicDirect:!isBonus });
+    const start = ev.length, d = strikeDef(u, attack.spell, !isBonus), shield = t.shield, cell = { ...t.pos };
+    hurt(s, t, raw, ev, attack.spell, { element: d?.element ?? 'shadow', origin, crit, armorFlat: isBonus ? undefined : attack.armorIgnore,relicDirect:!isBonus });
     let hitLanded = false;
     for (const e of ev.slice(start)) {
       if (e.t !== 'damage' || e.unit !== t.id || e.source !== attack.spell) continue;
       e.at ??= { ...t.pos };
       hitLanded = true;
     }
+    if (d) noteStrike(t, cell, raw, shield, ev, start);
     if (hitLanded && attack.bleed && alive(t)) addStatus(t, 'bleed', attack.bleed, 1, ev);
     return hitLanded ? 1 : 0;
   },

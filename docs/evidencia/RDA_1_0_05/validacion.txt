@@ -1,0 +1,12 @@
+RDA 1.0.05 · validación local del 26-12-2026 sobre 4abb59b (Node, Vitest 2.1.9; suite en tres partes en paralelo)
+
+Suite completa: 1.883 superadas, 2 omitidas (simulaciones opcionales de sim.test.ts), 0 fallos
+tests/runasHabilidades.test.ts: 558 superadas (matrices runa x habilidad y mejora x habilidad)
+tests/rda105.test.ts: 36 superadas (una o más por incidencia)
+npm run build: tsc y Vite sin errores (aviso habitual de tamaño de paquetes)
+
+Combates aleatorios (scripts/fuzz.ts.txt): 368 combates, 19.249 acciones, 0 excepciones, 0 casillas compartidas.
+Semillas 75, 10019 y 10075 (las que mostraban RDA-BUG-112): 0 casillas compartidas.
+Avisos que siguen: movePreview no prevé los cepos y charcos (incidencia ya registrada, fuera de esta fase).
+
+La suite completa, la compilación y el recorrido de navegador se repitieron sobre el árbol final antes de publicar.

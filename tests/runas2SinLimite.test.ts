@@ -36,7 +36,7 @@ function legacyResolve(base: SpellDef, sr: LegacySkillRunes, cls: string): Spell
   if (!runeEligible(base) || (!sr.mod && !sr.tf)) return base;
   const spell: SpellDef = structuredClone(base);
   const op2 = (s: SpellDef, op: Rune2Op): void => {
-    if (op.op === 'selfHp') { s.selfDmg = (s.selfDmg ?? 0) + op.v; return; }
+    if (op.op === 'selfHp') { if (s.ap > 1) s.lifePact = op.v; return; }
     if (op.op === 'circuit') { s[op.field] = op.add ? (s[op.field] ?? 0) + op.v : op.v; return; }
     if (op.op === 'grant') { s.grantAux = op.spell; return; }
     applyRuneOp(s, op);
