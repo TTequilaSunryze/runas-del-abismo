@@ -93,7 +93,7 @@ Clasificación: **A** cambio de reglas · **B** cambio de catálogo · **C** dat
 
 `iso.test.ts` no contaba entre los 46: no llegaba a ejecutarse (**D**, RDA-TEC-506).
 
-**Las dos omitidas** son simulaciones largas de equilibrio en `sim.test.ts` que solo se ejecutan al pedirlas con `SIMN` o `SIMEXP`. No comprueban nada que pueda fallar: imprimen tablas. Ya eran así.
+**Las dos omitidas** son simulaciones largas de equilibrio en `sim.test.ts` que solo se ejecutan al pedirlas con `SIMN` o `SIMEXP`. Imprimen tablas de resultados para analizarlas; la única comprobación es que el escalado oficial queda restaurado. Ya se omitían antes de esta fase.
 
 ## 7. Comparativa y simulación
 
