@@ -58,10 +58,12 @@ export type ViewFilter = 'high' | 'bilinear' | 'nearest';
 /**
  * Vistas por orientación (estándar del remake de héroes, ART.HERO.01.2.A). Cada diagonal tiene su propio dibujo:
  * NUNCA se obtiene una orientación invirtiendo otra, porque los héroes son asimétricos (el brazo corrompido de Varkhan
- * siempre va en su lado derecho anatómico). Mientras una clase no tenga arte de acción nuevo, el tablero anima sus
- * acciones con la vista en reposo (embestida hacia el objetivo, retroceso al recibir daño, saltito al andar).
+ * siempre va en su lado derecho anatómico). El reposo se conserva mientras cargan las acciones.
  */
 export interface DirectionalViews {
+  /** Tiras de acciones por diagonal, con las mismas dimensiones y anclaje que el reposo. */
+  actions: Record<ViewFacing, ViewStrip>;
+  avatar: Record<ViewFacing, ViewStrip>;
   views: Record<ViewFacing, ViewStrip>;
   /** ancho de casilla, en píxeles de la tira, para el que se dibujaron (misma convención que `GridRig.tilePx`) */
   tilePx: number;
@@ -171,6 +173,14 @@ function each(ids: string[], seq: string[]): Record<string, string[]> {
   return Object.fromEntries(ids.map((id) => [id, seq]));
 }
 
+// Las siete poses comparten anclaje. El tablero marca el impacto con el reloj de cada habilidad.
+function varkhanActions(suffix: string): Record<ViewFacing, ViewStrip> {
+  const view = (dir: ViewFacing): ViewStrip => ({
+    file: `iso/units/rda26/varkhan_${dir}${suffix}.png`, cols: 7, ms: FRAME_MS,
+  });
+  return { se: view('se'), sw: view('sw'), ne: view('ne'), nw: view('nw') };
+}
+
 // la escala del héroe va en `tilePx`: dibujado para casillas mayores, sale más pequeño en todas partes
 // (tablero, Sombra, cadáver y altura de la barra de vida) sin tocar cada llamada
 const hero = (file: string, r: Omit<GridRig, 'file' | 'cols' | 'rows' | 'tilePx' | 'foot'>): GridRig => ({
@@ -203,6 +213,7 @@ export const GRID_RIGS: Record<string, GridRig> = {
     // ART.HERO.01.2.A · Varkhan, el Quebrantado: una vista por diagonal, sin espejo. Sureste con su reposo de 4
     // dibujos; las otras tres, estáticas hasta que lleguen sus animaciones (sustituir la tira y subir `cols`).
     views: {
+      actions: varkhanActions(''), avatar: varkhanActions('_avatar'),
       tilePx: (ART_TILE / HERO_SCALE) * (HERO_VIEW_FRAME / HERO_DESIGN_FRAME), foot: [0.5, 0.875], filter: 'high',
       views: {
         se: { file: 'iso/units/varkhan/varkhan_se.png', cols: 4, ms: VARKHAN_IDLE_MS },

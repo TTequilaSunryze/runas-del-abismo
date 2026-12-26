@@ -139,6 +139,10 @@ type SheetAnim = 'idle' | 'walk' | 'attack' | 'hurt' | 'death' | 'cast' | 'trans
  */
 interface Sheet {
   img: Partial<Record<SheetAnim, HTMLImageElement | null>>; frames: Partial<Record<SheetAnim, number>>; size: number; foot: [number, number]; scale: number; dirs: 8 | 1;
+  /** Recorte de reposo disponible antes de descargar la tira, para la iniciativa e inspección. */
+  thumb?: string;
+  /** Altura de la pose más alta para dejar sitio al arma sin agrandar el rango. */
+  clearance?: number;
   /** duración de ataque/lanzamiento (ms) y en qué fracción sale el proyectil */
   actMs?: number; release?: number;
   /** alto real del dibujo sobre los pies (píxeles de la hoja), para poner la barra de vida encima */
@@ -155,14 +159,57 @@ const sheet = (name: string, frames: Sheet['frames'], size = 96, foot: [number, 
   frames, size, foot, scale, dirs,
 });
 
-const withHead = (s: Sheet, head: number): Sheet => ({ ...s, head });
-/** qué enemigos usan una hoja (por su clase) */
+// RDA 26 · Cada tira tiene una fila. Sólo se descarga al consultar por primera vez la criatura.
+function expeditionSheet(id: string, head: number, phase2 = false): Sheet {
+  const frames = { idle: 4, walk: 8, attack: 6, hurt: 4, death: 6 };
+  let loaded: Sheet | undefined;
+  return {
+    get img() {
+      if (!loaded) {
+        loaded = sheet(`rda26/${id}`, this.frames, this.size, this.foot, this.scale, this.dirs);
+        // La transición necesita su tira desde el primer instante del cambio de fase.
+        if (!phase2) void SHEETS[`${id}2`]?.img;
+      }
+      return loaded.img;
+    },
+    thumb: `${import.meta.env.BASE_URL}iso/units/rda26/${id}_thumb.png`,
+    frames: phase2 ? { ...frames, transform: 6 } : frames,
+    size: 128, foot: [64, 120], scale: 2, dirs: 1, head, clearance: Math.ceil(head * 1.14), actMs: 800, release: 0.5,
+  };
+}
+
+/** Qué enemigos usan una hoja (por su clase). */
 const SHEETS: Record<string, Sheet> = {
-  // modelos 3D pasados a pixel art (tools/arte/pixelar_hoja.py)
-  devorador: withHead(sheet('demon', { idle: 8, walk: 10, attack: 10, hurt: 4, death: 12 }, 160, [80, 104]), 67),
-  larva: withHead(sheet('centipede', { idle: 8, walk: 6, attack: 6, hurt: 5, death: 8 }, 160, [80, 80]), 41),
-  ent: withHead(sheet('tree', { idle: 9, walk: 8, attack: 9, hurt: 6, death: 9 }, 176, [86, 95]), 67),
-  // araña gigante 3D (celdas de 256 en origen)
+  ent: expeditionSheet('ent', 66),
+  tejedora: expeditionSheet('tejedora', 40),
+  // Ruinas de Ceniza
+  sabueso: expeditionSheet('sabueso', 41),
+  ceniciento: expeditionSheet('ceniciento', 56),
+  piromante: expeditionSheet('piromante', 58),
+  salamandra: expeditionSheet('salamandra', 36),
+  forjador: expeditionSheet('forjador', 56),
+  tirador: expeditionSheet('tirador', 49),
+  escoria: expeditionSheet('escoria', 63),
+  ascua: expeditionSheet('ascua', 36),
+  verdugo: expeditionSheet('verdugo', 71),
+  inquisidor: expeditionSheet('inquisidor', 72),
+  rey: expeditionSheet('rey', 80),
+  rey2: expeditionSheet('rey2', 86, true),
+  fundidora: expeditionSheet('fundidora', 78),
+  fundidora2: expeditionSheet('fundidora2', 84, true),
+  // El Abismo
+  vacio: expeditionSheet('vacio', 59),
+  ojo: expeditionSheet('ojo', 51),
+  heraldo: expeditionSheet('heraldo', 61),
+  guardian: expeditionSheet('guardian', 48),
+  devorador: expeditionSheet('devorador', 60),
+  larva: expeditionSheet('larva', 37),
+  centinela: expeditionSheet('centinela', 70),
+  mimico: expeditionSheet('mimico', 59),
+  devorarunas: expeditionSheet('devorarunas', 83),
+  devorarunas2: expeditionSheet('devorarunas2', 88, true),
+  eco: expeditionSheet('eco', 90),
+  eco2: expeditionSheet('eco2', 94, true),
   // Limo de osario: hoja de una dirección (mira a la derecha), fotogramas de 96×96 con los pies en (48, 92), a 2×
   limo: { ...sheet('limo', { idle: 4, walk: 7, attack: 7, hurt: 3, death: 8 }, 96, [48, 92], 2, 1), head: 46 },
   // Murciélago de cripta: hoja dibujada con IA (una dirección, mira a la derecha), celdas de 72 px con la sombra en (36, 69), a 2×
@@ -203,17 +250,17 @@ const SHEETS: Record<string, Sheet> = {
   brote: { ...sheet('brote', { idle: 3, hurt: 2, death: 3 }, 128, [64, 124], 2, 1), head: 64 },
   cazador: { ...sheet('cazador', { idle: 5, walk: 6, attack: 6, bite: 6, cast: 5, hurt: 4, death: 6 }, 160, [80, 156], 2, 1), head: 80, actMs: 800, release: 3 / 6, spellAnim: { e_mordida: 'bite' } },
   cazador2: { ...sheet('cazador2', { idle: 5, walk: 5, attack: 5, bite: 5, cast: 4, hurt: 4, transform: 6, death: 8 }, 192, [96, 188], 2, 1), head: 86, actMs: 800, release: 4 / 5, spellAnim: { e_mordida: 'bite' } },
-  tejedora: withHead(sheet('weaver', { idle: 12, walk: 8, attack: 10, hurt: 8, death: 12 }, 159, [80, 84]), 27),
 };
-/** héroes con hoja (por clase). Arquero: «Arcane archer», de perfil. */
+/** Héroes con hoja propia, independientes de los enemigos homónimos. */
 const HERO_SHEETS: Record<string, Sheet> = {
   // Hechicera Zorro: una animación por familia de hechizos (orbe, encanto, salto, fuego, ilusión, vórtice, colas, esencia)
   zorro: {
     ...sheet('zorro', { idle: 4, walk: 4, attack: 3, charm: 2, dash: 2, foxfire: 3, illusion: 3, vortex: 2, tail: 3, essence: 3, hurt: 3, death: 3 }, 128, [64, 124], 2, 1), head: 54, actMs: 750, release: 2 / 3,
     spellAnim: { z2_llama: 'foxfire', z2_transmutacion: 'charm', z2_paso: 'dash', z2_danza: 'dash', z2_espejo: 'illusion', z2_maldicion: 'charm', z2_fuego: 'foxfire', z2_fractura: 'attack', z2_eclipse: 'vortex', z_orbe: 'attack', z_encanto: 'charm', z_seduccion: 'charm', z_maldicion: 'charm', z_impulso: 'dash', z_fuego: 'foxfire', z_vinculo: 'foxfire', z_espejismo: 'illusion', z_velo: 'illusion', z_vortice: 'vortex', z_estallido: 'tail', z_colas: 'tail', z_drenaje: 'essence', z_resguardo: 'essence' },
   },
-  // a 3×: unos 96 px de alto; tensa el arco y suelta la flecha en el 7.º fotograma (de 7)
-  arquero: { ...sheet('archer', { idle: 4, walk: 8, attack: 7, cast: 4, hurt: 2, death: 8 }, 64, [32, 48], 3, 1), actMs: 800, release: 6 / 7, arrow: art('iso/units/archer_arrow.png'), arrowY: 23, head: 32 },
+  // El séptimo dibujo ya no lleva la flecha. El proyectil parte de la cuerda en ese instante.
+  arquero: { ...sheet('rda26/arquero', { idle: 4, walk: 8, attack: 7, cast: 6, hurt: 4, death: 6 }, 128, [64, 120], 2, 1),
+    actMs: 800, release: 6 / 7, arrow: art('iso/units/rda26/flecha.png'), arrowY: 38, head: 56, clearance: 61 },
 };
 const sheetOf = (u: { kind: string; team: string; summoner?: number; phase?: number }): Sheet | undefined =>
   u.team === 'enemy' ? ((u.phase ?? 1) >= 2 && SHEETS[`${u.kind}2`]) || SHEETS[u.kind] : u.summoner === undefined ? HERO_SHEETS[u.kind] : undefined;
@@ -376,25 +423,11 @@ function viewRing(frame: ViewFrameCache, color: string): HTMLCanvasElement {
   return cv;
 }
 
-/** ART.HERO.01.2.A · Alto sobre los pies de una vista por orientación (su primer dibujo): pone la barra de vida. */
-const viewHeads = new Map<string, number>();
-function viewHead(views: DirectionalViews, view: ViewStrip, img: HTMLImageElement): number {
-  const hit = viewHeads.get(view.file);
-  if (hit !== undefined) return hit;
-  const { w, h } = frameSize(img, view.cols, 1), W = Math.round(w), H = Math.round(h);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d', { willReadFrequently: true })!;
-  g.drawImage(img, 0, 0, w, h, 0, 0, W, H);
-  const d = g.getImageData(0, 0, W, H).data;
-  let top = H;
-  for (let y = 0; y < H && top === H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]! > 128) { top = y; break; }
-  const head = Math.max(0, views.foot[1] * h - top);
-  viewHeads.set(view.file, head);
-  return head;
+// Cada diagonal de Varkhan y del Avatar tiene poses propias. No invertir el brazo mutado.
+const POSE = { rest: 0, stride: 1, windup: 2, strike: 3, hurt: 4, falling: 5, fallen: 6 } as const;
+function actionView(views: DirectionalViews, dir: number, avatar: boolean): ViewStrip {
+  return (avatar ? views.avatar : views.actions)[viewFacing(dir)];
 }
-
-/** Vistas por orientación de una unidad, salvo el Avatar de la metamorfosis (conserva su lámina propia). */
-const viewsOf = (u: Unit, rig: GridRig): DirectionalViews | undefined => (rig.views && !(u.kind === 'barbaro' && isAvatar(u)) ? rig.views : undefined);
 /** Una orientación mira a la izquierda de la pantalla (para el sentido del retroceso y de los efectos). */
 const westward = (dir: number): boolean => viewFacing(dir) === 'sw' || viewFacing(dir) === 'nw';
 
@@ -409,6 +442,7 @@ const thumbs = new Map<string, string>();
 export function unitThumbUrl(u: { kind: string; team: string; summoner?: number; phase?: number }): string | null {
   if (u.team === 'hero' && u.summoner === undefined && HERO_PORTRAITS.has(u.kind)) return `${import.meta.env.BASE_URL}heroes/${u.kind}_retrato.jpg`;
   const s = sheetOf(u);
+  if (s?.thumb) return s.thumb;
   const img = s?.img.idle ?? null;
   if (!s || !ready(img) || typeof document === 'undefined') return null;
   const key = `${u.kind}:${u.team}:${u.phase ?? 1}`;
@@ -705,7 +739,7 @@ export class Board {
    * Devuelve su alto en pantalla, para poner encima la barra de vida.
    */
   private drawGridUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, img: HTMLImageElement, now: number, moving: boolean, heroIdx: number | undefined, travelLift = 0): number {
-    const views = viewsOf(u, rig);
+    const views = rig.views;
     if (views) {
       const h = this.drawViewUnit(c, u, s, rig, views, now, moving, heroIdx, travelLift);
       if (h !== null) return h;
@@ -806,14 +840,7 @@ export class Board {
     g.restore();
   }
 
-  /**
-   * ART.HERO.01.2.A · Héroe con vistas por orientación (Varkhan). Dibuja la vista de la diagonal hacia la que mira,
-   * SIN espejo (anatomía asimétrica), con su reposo en bucle si la vista tiene varios dibujos. Mientras no haya arte de
-   * acción nuevo, las acciones se leen con la vista en reposo: se adelanta hacia el objetivo con el mismo ritmo y
-   * momento de golpe que la secuencia del hechizo (el combate no cambia de tiempos), retrocede y destella al recibir
-   * daño y da un saltito por casilla al andar. Devuelve su alto en pantalla, o null si la vista aún no ha cargado
-   * (entonces se dibuja la lámina anterior).
-   */
+  /** Los instantes de anticipación e impacto siguen los tiempos del hechizo del rig original. */
   private drawViewUnit(c: CombatState, u: Unit, s: Pos, rig: GridRig, views: DirectionalViews, now: number, moving: boolean, heroIdx: number | undefined, travelLift: number): number | null {
     const ac = this.acts.get(u.id);
     const seq = ac ? rigSequence(rig, ac.spell, !!(ac.spell && SPELLS[ac.spell]?.dmg)) : [];
@@ -833,17 +860,33 @@ export class Board {
     }
     this.gridFacesLeft(c, u, s, moving, acting);
     const dir = this.facing.get(u.id) ?? 0, west = westward(dir);
-    const view = views.views[viewFacing(dir)], img = rigImage(view.file);
+    const idle = views.views[viewFacing(dir)];
+    const avatar = isAvatar(u);
+    const poses = actionView(views, dir, avatar);
+    const actions = rigImage(poses.file);
+    const hit = since >= 0 && since < RECOIL_MS;
+    const usePose = !!actions && (acting || moving || hit || avatar);
+    const view = usePose ? poses : idle;
+    const img = usePose ? actions : rigImage(idle.file);
     if (!img) return null;
-    const col = viewLoop(view, now, u.id * 397);
-    // las vistas de un solo dibujo respiran como los demás héroes; la que tiene reposo propio ya respira en su arte
-    const breath = view.cols <= 1 && !acting && !moving ? 1 + BREATH * Math.sin((now + u.id * 397) / BREATH_MS * Math.PI * 2) : 1;
+    let col = usePose ? POSE.rest : viewLoop(idle, now, u.id * 397);
+    if (usePose) {
+      if (acting && ac) {
+        const t = rigTiming(rig, seq), elapsed = now - ac.t0;
+        const damaging = seq.includes('abyssalStrike') || seq.includes('attack');
+        col = elapsed < t.hit ? POSE.windup : damaging ? POSE.strike : POSE.rest;
+      } else if (hit) col = POSE.hurt;
+      else if (moving && (this.walkSeg.get(u.id)?.dist ?? 0) % 1 < 0.65) col = POSE.stride;
+    }
+    const breath = (avatar || idle.cols <= 1) && !acting && !moving && !hit
+      ? 1 + BREATH * Math.sin((now + u.id * 397) / BREATH_MS * Math.PI * 2) : 1;
     const rim = u.team === 'hero' ? PLAYER_COLORS[(heroIdx ?? 0) % 4]!.b : '#ff5a5a';
     const tilePx = view.tilePx ?? views.tilePx;
     this.viewFrame(c, img, view, views, col, px, py,
       { dx: west ? recoil : -recoil, lift, rim, alpha: this.g.globalAlpha * (u.statuses.invis ? 0.4 : 1), flash: this.flashing(u.id, now), breath });
     if (u.metamorphosis && !u.statuses.invis) this.drawMetamorphosisFx(c, u, tilePx, px, py, lift, 0, 0, west, now);
-    return viewHead(views, view, img) * (ISO_W / tilePx) * fig();
+    // Reservar el arco del hacha y el salto sin hacer oscilar la barra con cada pose.
+    return views.foot[1] * img.naturalHeight * (ISO_W / tilePx) * fig() + 8;
   }
 
   /**
@@ -1579,10 +1622,11 @@ export class Board {
     const strip = gc?.deathStrip;
     const avatarDeath = u.kind === 'barbaro' && isAvatar(u) ? rigImage(BARBARIAN_AVATAR.death) : null;
     const deathImage = strip ? avatarDeath ?? rigImage(strip.file) : null;
-    const cv = gc ? viewsOf(u, gc) : undefined, cView = cv?.views[viewFacing(this.facing.get(u.id) ?? 0)], cImg = cView ? rigImage(cView.file) : null;
+    const cv = gc?.views;
+    const cView = cv && actionView(cv, this.facing.get(u.id) ?? 0, isAvatar(u));
+    const cImg = cView ? rigImage(cView.file) : null;
     if (cv && cView && cImg) {
-      // ART.HERO.01.2.A: sin caída dibujada aún, el cuerpo queda en su vista, apagado y en gris (puede levantarse)
-      this.viewFrame(c, cImg, cView, cv, 0, u.pos.x, u.pos.y, { alpha: 0.6, gray: true });
+      this.viewFrame(c, cImg, cView, cv, POSE.fallen, u.pos.x, u.pos.y, { alpha: 0.6, gray: true });
     } else if (gc && strip && deathImage) {
       const flip = (this.facing.get(u.id) ?? 0) >= 4;
       this.gridFrame(c, deathImage, strip.cols, strip.rows, 0, strip.cols - 1, u.pos.x, u.pos.y,
@@ -2324,9 +2368,8 @@ export class Board {
     type Fall = { d: Ghost; rig: GridRig; strip: NonNullable<GridRig['deathStrip']>; img: HTMLImageElement; view?: { views: DirectionalViews; strip: ViewStrip } };
     const falls = this.ghosts.flatMap((d): Fall[] => {
       const rig = GRID_RIGS[d.kind], strip = rig?.deathStrip;
-      // ART.HERO.01.2.A: con vistas por orientación y sin caída nueva, su vista destella, se apaga y se desvanece
-      // (no se recurre a la caída del diseño anterior)
-      const dv = rig && !d.barbarianAvatar ? rig.views : undefined, dView = dv?.views[viewFacing(d.dir ?? 0)];
+      const dv = rig?.views;
+      const dView = dv && actionView(dv, d.dir ?? 0, !!d.barbarianAvatar);
       const dImg = dView ? rigImage(dView.file) : null;
       if (rig && strip && dv && dView && dImg) return [{ d, rig, strip, img: dImg, view: { views: dv, strip: dView } }];
       const avatarDeath = d.barbarianAvatar ? rigImage(BARBARIAN_AVATAR.death) : null;
@@ -2343,7 +2386,8 @@ export class Board {
         const stays = !!unit && !unit.used;
         if (view) {
           const k = Math.min(1, elapsed / strip.ends.at(-1)!);
-          this.viewFrame(c, img, view.strip, view.views, 0, d.x, d.y, {
+          const pose = reduced || k >= 0.42 ? POSE.fallen : k < 0.16 ? POSE.hurt : POSE.falling;
+          this.viewFrame(c, img, view.strip, view.views, pose, d.x, d.y, {
             alpha: reduced ? 0.6 : 1 - k * (stays ? 0.4 : 1), flash: !reduced && k < 0.2, gray: reduced || k > 0.35,
           });
           continue;
@@ -2561,7 +2605,7 @@ export class Board {
       let gridH = 0;
       if (u.seed !== undefined) { if (!this.drawSeedSprite(c, u, s, now)) this.drawSeed(u, cx, by, now); }
       else if (gr && grImg) gridH = this.drawGridUnit(c, u, s, gr, grImg, now, moving, heroIdx.get(u.id), lift);
-      else if (sh8 && sheetReady(sh8)) this.drawSheetUnit(c, u, s, sh8, now, moving);
+      else if (sh8 && ready(sh8.img.idle ?? null)) this.drawSheetUnit(c, u, s, sh8, now, moving);
       else drawUnit(g, lookKind(u), u.team, heroIdx.get(u.id) ?? 0, cx + (lg ? lg.dx * swing * TILE * 0.3 : 0), by + bob + (lg ? lg.dy * swing * TILE * 0.3 : 0), Math.round(TILE * 1.18),
         { flash: this.flashing(u.id, now), swing, flip: def0 ? left : !left, alpha: u.statuses.invis ? 0.4 : u.ai === 'decoy' ? 0.55 : 1, anim, frame, skin: look?.cls === u.kind ? look.skin : undefined });
       // Marca de la muerte: calavera con el daño guardado
@@ -2598,7 +2642,7 @@ export class Board {
       }
       // barra encima de la cabeza: alto del personaje en pantalla pasado a la escala de lo que está de pie
       const barY = gridH ? s.y * TILE - Math.round((gridH + 10) / ISO_UP - TILE)
-        : sh8 ? s.y * TILE - Math.round((sheetHeight(sh8) * fig() + 8) / ISO_UP - TILE)
+        : sh8 ? s.y * TILE - Math.round(((sh8.clearance ? sh8.clearance * sh8.scale : sheetHeight(sh8)) * fig() + 8) / ISO_UP - TILE)
         // MNT.01: figura dibujada por código: la barra sube con su escala de rango
         : (s.y + 1) * TILE - (TILE + 8) * RANK_K;
       // ART.MAP.POC.02: en un escenario las barras se dibujan al final, por encima de columnas y primer plano
