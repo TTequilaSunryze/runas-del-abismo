@@ -1,0 +1,8 @@
+espera OK
+control OK
+reconexion OK
+pausa OK
+llena OK
+Solitario sin reloj y guardado intacto
+Perfiles aislados y sincronización OK
+[]

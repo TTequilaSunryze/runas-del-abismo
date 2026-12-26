@@ -2,14 +2,16 @@
 
 Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RDA 1.0.02: **100 incidencias, 9 resueltas y 91 abiertas**. Es la tabla de seguimiento de las fases siguientes: al cerrar una incidencia, actualiza aquí su estado y el SHA que la resuelve.
 
+**RDA 1.0.03 · 100 incidencias, 14 resueltas y 86 abiertas.** Cinco cierres y un avance parcial en RDA-SAVE-413. Los textos de diagnóstico de las fichas describen la versión auditada. [Pruebas y límites de la fase](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md).
+
 ## Recuento
 
 | Prioridad | Significado | Total | Resueltas | Abiertas |
 | --- | --- | --- | --- | --- |
-| P0 | Bloqueante: cuelgue, pérdida de la expedición o meta inalcanzable | 5 | 3 | 2 |
-| P1 | Imprescindible para la 1.0 | 16 | 2 | 14 |
-| P2 | Importante | 46 | 3 | 43 |
-| P3 | Menor | 29 | 1 | 28 |
+| P0 | Bloqueante: cuelgue, pérdida de la expedición o meta inalcanzable | 5 | 4 | 1 |
+| P1 | Imprescindible para la 1.0 | 16 | 3 | 13 |
+| P2 | Importante | 46 | 5 | 41 |
+| P3 | Menor | 29 | 2 | 27 |
 | P4 | Futuro | 4 | 0 | 4 |
 
 | Tipo | Total |
@@ -33,11 +35,11 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-BUG-100](#rda-bug-100) | «Hora del ocaso» cuelga el combate si mata al último enemigo marcado por Sentencia | P0 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-BUG-101](#rda-bug-101) | Los enemigos «Escindidos» comparten estado interno y la Salamandra puede colgar el combate | P0 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-SAVE-402](#rda-save-402) | La expedición en solitario deja de poder continuarse 30 minutos después de cerrarla | P0 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
-| [RDA-COOP-400](#rda-coop-400) | Un jugador que se va bloquea para siempre la expedición del grupo | P0 | 🔴 ROTO | Error confirmado | M | RDA 1.0.03 | — |
+| [RDA-COOP-400](#rda-coop-400) | Un jugador que se va bloquea para siempre la expedición del grupo | P0 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-BAL-103](#rda-bal-103) | En solitario ninguna simulación completa la expedición: la vida de enemigos y jefes crece mucho más que el héroe | P0 | 🟠 PROVISIONAL | Problema de equilibrio | M | RDA 1.0.06 | — |
 | [RDA-TEC-505](#rda-tec-505) | 46 pruebas rojas permanentes y publicación sin ejecutar pruebas | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-UX-601](#rda-ux-601) | El reloj de 60 s corre también en solitario y no hay pausa | P1 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
-| [RDA-COOP-401](#rda-coop-401) | Un jugador conectado pero ausente bloquea al grupo sin que el anfitrión pueda saltarlo ni expulsarlo | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.03 | — |
+| [RDA-COOP-401](#rda-coop-401) | Un jugador conectado pero ausente bloquea al grupo sin que el anfitrión pueda saltarlo ni expulsarlo | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-SAVE-403](#rda-save-403) | Jugar en dos dispositivos con la misma cuenta borra logros, maestría, ascensión y estadísticas | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.04 | — |
 | [RDA-BUG-201](#rda-bug-201) | Siete runas genéricas no hacen nada en cinco de los ocho héroes | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.05 | — |
 | [RDA-BUG-202](#rda-bug-202) | Las mejoras Certero y elementales no hacen nada en cinco héroes | P1 | 🔴 ROTO | Error confirmado | M | RDA 1.0.05 | — |
@@ -53,8 +55,8 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-COOP-613](#rda-coop-613) | El cooperativo no se ha probado con dispositivos ni redes reales | P1 | ⚪ NO VERIFICADO | Comprobación pendiente | M | RDA 1.0.18 | — |
 | [RDA-SAVE-416](#rda-save-416) | La carga no resiste guardados incompletos y una partida nueva pisa la anterior sin avisar | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-TEC-213](#rda-tec-213) | Las pruebas de runas genéricas usan hechizos retirados | P2 | 🟢 RESUELTO | Riesgo técnico | S | RDA 1.0.02 | RDA 1.0.02 |
-| [RDA-COOP-408](#rda-coop-408) | El invitado que recarga no puede volver con «Continuar» | P2 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.03 | — |
-| [RDA-COOP-409](#rda-coop-409) | Sin relevo cuando el anfitrión desaparece | P2 | ⚫ AUSENTE | Problema de diseño | L | RDA 1.0.03 | — |
+| [RDA-COOP-408](#rda-coop-408) | El invitado que recarga no puede volver con «Continuar» | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
+| [RDA-COOP-409](#rda-coop-409) | Sin relevo cuando el anfitrión desaparece | P2 | 🟢 RESUELTO | Problema de diseño | L | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-SAVE-413](#rda-save-413) | Una partida en línea terminada sigue ofreciendo «Continuar» y puede volver a cobrarse | P2 | 🟡 PARCIAL | Riesgo técnico | S | RDA 1.0.03 | — |
 | [RDA-SAVE-411](#rda-save-411) | Entrar con otra cuenta en el mismo navegador hereda el progreso de la anterior | P2 | 🔴 ROTO | Error confirmado | S | RDA 1.0.04 | — |
 | [RDA-SAVE-412](#rda-save-412) | Los fallos de guardado son silenciosos y un progreso corrupto se reemplaza sin copia | P2 | 🟡 PARCIAL | Error confirmado | M | RDA 1.0.04 | — |
@@ -98,7 +100,7 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-BUG-112](#rda-bug-112) | «Intercambio dimensional» puede dejar dos unidades en la misma casilla | P2 | 🔴 ROTO | Error confirmado | XS | RDA 1.0.05 | — |
 | [RDA-SAVE-419](#rda-save-419) | Terminar un duelo o el laboratorio borraba la expedición, y jugar en línea la sustituía | P2 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-TEC-506](#rda-tec-506) | Las pruebas de proyección no se ejecutan porque el módulo de audio toca el navegador al importarse | P3 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
-| [RDA-COOP-414](#rda-coop-414) | Detalles de sala: código repetido, «Listo» reversible y quinto jugador | P3 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.03 | — |
+| [RDA-COOP-414](#rda-coop-414) | Detalles de sala: código repetido, «Listo» reversible y quinto jugador | P3 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-BUG-306](#rda-bug-306) | Las reliquias de más opciones no afectan a las ofertas de eventos | P3 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.05 | — |
 | [RDA-UX-208](#rda-ux-208) | Textos de habilidades y runas sin cifras o con la cifra equivocada | P3 | 🟡 PARCIAL | Error confirmado | S | RDA 1.0.05 | — |
 | [RDA-TEC-516](#rda-tec-516) | El experimento de vida de telemetría no afecta a los comunes de la Zona 1 | P3 | 🟡 PARCIAL | Error confirmado | XS | RDA 1.0.06 | — |
@@ -192,6 +194,10 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 
 ### RDA-COOP-400
 
+**RDA 1.0.03 · `fb26dff`** El motor y la sesión aplican la misma presencia. Se preservan las ofertas y se permite cerrar sin el recibo del ausente.
+
+Diagnóstico original
+
 **Un jugador que se va bloquea para siempre la expedición del grupo** · P0 · 🔴 ROTO · Error confirmado · categoría COOP · sistema: Cooperativo · eventos y elecciones
 
 - **Descripción:** Varias condiciones de avance cuentan a todos los héroes sin mirar quién está conectado: eventos narrativos individuales, de grupo y mixtos (exigen el recibo «continuado» de todos), reliquias y runas iniciales, cualquier reliquia pendiente al elegir sala y la recompensa pendiente en la sala 2 de la zona 1. Si quien falta no vuelve, nada avanza.
@@ -263,6 +269,10 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 - **Evidencia del cierre:** Navegador: 206 s reales sin cambios, 75 de ellos en otra pestaña; recarga sin vídeo. En cooperativo el turno sigue venciendo a los 60 s.
 
 ### RDA-COOP-401
+
+**RDA 1.0.03 · `fb26dff`** El anfitrión puede aplazar una decisión tras 60 segundos o expulsar con confirmación. Se rechazan acciones tardías.
+
+Diagnóstico original
 
 **Un jugador conectado pero ausente bloquea al grupo sin que el anfitrión pueda saltarlo ni expulsarlo** · P1 · 🔴 ROTO · Error confirmado · categoría COOP · sistema: Cooperativo · jugador inactivo
 
@@ -541,6 +551,10 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 
 ### RDA-COOP-408
 
+**RDA 1.0.03 · `fb26dff`** Continuar usa el ID de expedición y el héroe original. Verificado en perfiles separados.
+
+Diagnóstico original
+
 **El invitado que recarga no puede volver con «Continuar»** · P2 · 🟡 PARCIAL · Error confirmado · categoría COOP · sistema: Cooperativo · reincorporación
 
 - **Descripción:** El guardado del invitado está en afterChange, que en un cliente no se ejecuta: el estado le llega por «sync». Nunca se escribe su rda_snap.
@@ -558,6 +572,10 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 
 ### RDA-COOP-409
 
+**RDA 1.0.03 · `fb26dff`** Cerrado para el alcance aprobado de 1.0. Pausa explícita y recuperación por el anfitrión original. Relevo posterior a 1.0.
+
+Diagnóstico original
+
 **Sin relevo cuando el anfitrión desaparece** · P2 · ⚫ AUSENTE · Problema de diseño · categoría COOP · sistema: Cooperativo · anfitrión
 
 - **Descripción:** Si el anfitrión se va, la partida queda en pausa hasta que vuelva desde el mismo navegador. Nadie más puede continuarla.
@@ -574,6 +592,10 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 - **Criterio de aceptación:** El director decide y el texto de la sala lo explica.
 
 ### RDA-SAVE-413
+
+**RDA 1.0.03 · `fb26dff`** Parcial. Hay cierre serializado y cobro único. Sigue abierta la entrega posterior a un ausente si se sustituye el único final accesible por código.
+
+Diagnóstico original
 
 **Una partida en línea terminada sigue ofreciendo «Continuar» y puede volver a cobrarse** · P2 · 🟡 PARCIAL · Riesgo técnico · categoría SAVE · sistema: Guardado en la nube · final
 
@@ -1275,6 +1297,10 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 - **Evidencia del cierre:** `tests/iso.test.ts` vuelve a ejecutarse: 3 de 3.
 
 ### RDA-COOP-414
+
+**RDA 1.0.03 · `fb26dff`** Listo explícito, control de plazas y detección de colisiones. No hay reserva atómica del código.
+
+Diagnóstico original
 
 **Detalles de sala: código repetido, «Listo» reversible y quinto jugador** · P3 · 🟡 PARCIAL · Error confirmado · categoría COOP · sistema: Cooperativo · sala
 

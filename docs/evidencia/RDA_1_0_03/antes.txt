@@ -1,0 +1,12 @@
+ ❯ tests/rda103.test.ts (5 tests | 5 failed) 38ms
+   × 400 · sin recibo ajeno tras el margen 20ms
+     → expected 'event' to be 'map' // Object.is equality
+   × 400 · Catacumbas sala 2 5ms
+     → expected 'map' to be 'combat' // Object.is equality
+   × 408 · el sync escribe la referencia del invitado 6ms
+     → expected { code: 'TEST', host: true, …(3) } to match object { code: 'TEST', host: false, …(1) }
+(57 matching properties omitted from actual)
+   × 414 · el anfitrión debe verificar Listo 4ms
+     → expected { version: 9, …(54) } to be null
+   × 413 · recalcular el daño no vuelve a pagar 4ms
+     → expected 2 to be 1 // Object.is equality

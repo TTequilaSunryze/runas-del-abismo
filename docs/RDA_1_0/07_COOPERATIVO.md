@@ -2,7 +2,21 @@
 
 RDA 1.0.01 · SHA auditado `03366be`. **Todas las pruebas de este informe son en memoria**: varias `Session` reales unidas por un transporte simulado, con reloj controlado. No se ha usado Supabase ni dispositivos reales.
 
-## Cuadro resumen
+## Resultado de RDA 1.0.03
+
+El [informe de la fase 03](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md) actualiza el diagnóstico histórico que sigue. La matriz repite las siete situaciones con 2, 3 y 4 participantes, tanto desconectados como inactivos. Se añaden votación de mapa, tienda y descanso. Las 90 combinaciones pasaron en memoria, incluidas elección y lectura de EVC.001, EVC.020 y EVC.030.
+
+| Situación | Respuesta comprobada |
+| --- | --- |
+| Invitado desconectado | Tras 8 s deja de bloquear. El héroe conserva su plaza, sus saldos y sus elecciones válidas. |
+| Invitado conectado sin responder | A los 60 s de cada decisión, el anfitrión puede continuar. Expulsar requiere una confirmación aparte. |
+| Anfitrión ausente | Pausa y resincronización con el original. Relevo aplazado para después de 1.0. |
+| Recarga | Referencia de 30 minutos por expedición. Se comprobó el botón en Chromium con perfiles independientes. |
+| Fin de partida | Cobro único por beneficiario. SAVE-413 permanece parcial si otra expedición sustituye el único registro remoto. |
+
+El criterio 27 se cumple. El 28 y RDA-COOP-613 siguen sin verificar. La identidad declarada en el canal sigue bajo RDA-COOP-410.
+
+## Cuadro resumen histórico de RDA 1.0.01
 
 | Aspecto | Estado | Conclusión | Incidencias |
 | --- | --- | --- | --- |

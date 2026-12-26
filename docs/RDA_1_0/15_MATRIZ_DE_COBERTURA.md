@@ -65,3 +65,14 @@ Lo anterior describe la auditoría y no se ha modificado. Esta fase añade:
 | Guardados en solitario | 29 pruebas y navegador, con antigüedad simulada hasta 30 días | 🟢 | Una copia real de una versión publicada antigua |
 | Reloj de turno | Navegador en tiempo real: 206 s en solitario, 65 s en cooperativo entre pestañas | 🟢 | Cooperativo con equipos distintos (RDA-COOP-613) |
 | Suite de pruebas | Completa y obligatoria antes de publicar | 🟢 | Dos simulaciones largas de equilibrio, bajo petición |
+
+## Cobertura añadida en RDA 1.0.03
+
+| Entorno | Cobertura y evidencia | Límite |
+| --- | --- | --- |
+| Sesiones en memoria | [112 pruebas nuevas](../../tests/rda103.test.ts), incluidas 90 combinaciones, semilla 496, temporizadores controlados, entregas tardías, duplicación, pérdidas y recarga | Combates preparados y cierres inducidos |
+| Chromium local | [Capturas y guion](../evidencia/RDA_1_0_03/) con almacenamiento independiente, 1280 × 720 y 1920 × 1080 | Transporte sustituido en el servidor efímero |
+| Persistencia | Rechazo, reintento, orden de escrituras, dos beneficiarios y reutilización del código | Simulación de las respuestas de la nube. El final sustituido queda abierto en SAVE-413 |
+| Redes y dispositivos | Sin verificar | Criterio 28 y RDA-COOP-613 |
+
+[Informe completo de cooperativo](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md).

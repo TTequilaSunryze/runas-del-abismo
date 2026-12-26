@@ -1,0 +1,9 @@
+npm test
+✓ tests/rda103.test.ts (112 tests) 2814ms
+Test Files  83 passed (83)
+Tests  1525 passed | 2 skipped (1527)
+Duration  22.94s (transform 7.28s, setup 0ms, collect 55.19s, tests 108.76s, environment 25ms, prepare 15.42s)
+npm run build
+> tsc --noEmit && vite build
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 4.09s

@@ -1,6 +1,6 @@
 # 13 · Hoja de ruta definitiva hasta la 1.0
 
-Trazada en RDA 1.0.01 (SHA auditado `03366be`) y actualizada en RDA 1.0.02. El director aprobó el **escenario B**. El contenido está congelado: ninguna fase añade héroes, zonas, enemigos, runas, reliquias ni eventos nuevos.
+Trazada en RDA 1.0.01 (SHA auditado `03366be`) y actualizada en RDA 1.0.02 y 1.0.03. El director aprobó el **escenario B**. El contenido está congelado: ninguna fase añade héroes, zonas, enemigos, runas, reliquias ni eventos nuevos.
 
 **Propuesta: 18 fases más, de RDA 1.0.02 a RDA 1.0.19, y 2 de reserva.** El orden responde a las dependencias: primero lo que rompe o pierde partidas, después los sistemas, luego el equilibrio, que solo se puede ajustar cuando las runas funcionan, y al final presentación y validación.
 
@@ -22,7 +22,7 @@ Una «fase» equivale a un encargo completo con su validación. Las de arte y eq
 | --- | --- | --- | --- | --- | --- |
 | RDA 1.0.01 ✅ | Auditoría integral | — | — | — | Hecho |
 | RDA 1.0.02 ✅ | Cuelgues, guardado y red de pruebas | 8, más 1 encontrada | 3 / 2 | M | Hecho: pruebas obligatorias antes de publicar |
-| RDA 1.0.03 | Cooperativo sin bloqueos | 6 | 1 / 1 | L | Decidir qué recibe el ausente y si se quiere relevo de anfitrión en la 1.0 |
+| RDA 1.0.03 | Cooperativo sin bloqueos | 6 | 1 / 1 | L | Cinco cierres. SAVE-413 sigue parcial por retención del final |
 | RDA 1.0.04 | Progreso seguro entre dispositivos | 4 | 0 / 1 | M | Ninguna; no exige cambiar Supabase |
 | RDA 1.0.05 | Runas, mejoras y reliquias que cumplen lo que dicen | 13 | 0 / 2 | L | Decidir si las cuatro reliquias sin uso se corrigen o se cambian por otro efecto |
 | RDA 1.0.06 | Equilibrio I: solitario y curva de dificultad | 6 | 1 / 2 | L | **Jugar al menos 8 expediciones, una por héroe**, y fijar la dificultad deseada |
@@ -64,6 +64,10 @@ Una «fase» equivale a un encargo completo con su validación. Las de arte y eq
 | Resultado esperado | Base estable sobre la que trabajar |
 
 ### RDA 1.0.03 — Cooperativo sin bloqueos
+
+**[Ejecutada](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md).** El criterio 27 se cumple. El ausente conserva sus recompensas y las ofertas válidas. Los clientes esperan al anfitrión original. Relevo posterior a 1.0. RDA-SAVE-413 queda abierta para la entrega de finales sustituidos, pendiente de una decisión de persistencia remota. RDA-COOP-410 y RDA-COOP-613 conservan sus fases. Puede iniciarse la 1.0.04 cuando se solicite.
+
+Alcance original
 
 **Objetivo.** Que un jugador ausente nunca detenga al grupo.
 

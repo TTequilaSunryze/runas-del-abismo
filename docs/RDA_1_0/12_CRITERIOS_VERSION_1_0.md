@@ -1,17 +1,17 @@
 # 12 · Criterios de la versión 1.0
 
-Fijados en RDA 1.0.01 (SHA auditado `03366be`) y recalculados en RDA 1.0.02. «Runas del Abismo 1.0» es la versión que cumple los **35 criterios obligatorios** de esta tabla, sin incidencias P0 ni P1 abiertas.
+Fijados en RDA 1.0.01 (SHA auditado `03366be`) y recalculados en RDA 1.0.02 y 1.0.03. «Runas del Abismo 1.0» es la versión que cumple los **35 criterios obligatorios** de esta tabla, sin incidencias P0 ni P1 abiertas.
 
 ## Porcentaje verificable
 
-| Resultado | RDA 1.0.01 | RDA 1.0.02 | Porcentaje actual |
-| --- | --- | --- | --- |
-| Cumple | 10 | 14 | **40 %** |
-| Parcial | 6 | 6 | 17 % |
-| No cumple | 16 | 12 | 34 % |
-| No verificado | 3 | 3 | 9 % |
+| Resultado | RDA 1.0.01 | RDA 1.0.02 | RDA 1.0.03 | Porcentaje actual |
+| --- | --- | --- | --- | --- |
+| Cumple | 10 | 14 | 15 | **43 %** |
+| Parcial | 6 | 6 | 6 | 17 % |
+| No cumple | 16 | 12 | 11 | 31 % |
+| No verificado | 3 | 3 | 3 | 9 % |
 
-Pasan a cumplirse los criterios 3, 7, 23 y 24.
+La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md) añade el 27, antes bloqueado por las esperas permanentes. El 28 necesita redes distintas.
 
 **Método.** Porcentaje = criterios que cumplen ÷ 35. Todos pesan lo mismo; los parciales y los no verificados **no** cuentan como cumplidos. Mide preparación para publicar, **no cantidad de contenido hecho**: el contenido está casi completo, pero un criterio falla aunque solo falle una de sus partes.
 
@@ -45,7 +45,7 @@ Pasan a cumplirse los criterios 3, 7, 23 y 24.
 | 24 | Guardados | Una partida nueva no borra otra sin avisar | 🟢 Cumple (1.0.02) | Aviso con Volver, Continuar y Comenzar nueva expedición | RDA-SAVE-416 |
 | 25 | Guardados | Dos dispositivos no pierden progreso | 🔴 No cumple | Se pierden logros, maestría y ascensión | RDA-SAVE-403 |
 | 26 | Cooperativo | Sincronía de 1 a 4 jugadores | 🟢 Cumple | En memoria y entre pestañas | — |
-| 27 | Cooperativo | Un jugador ausente no detiene al grupo | 🔴 No cumple | Bloqueo permanente | RDA-COOP-400, RDA-COOP-401 |
+| 27 | Cooperativo | Un jugador ausente no detiene al grupo | 🟢 Cumple (1.0.03) | 90 escenarios en memoria y control del anfitrión en Chromium | RDA-COOP-400, RDA-COOP-401 |
 | 28 | Cooperativo | Sesiones reales de 2, 3 y 4 jugadores en redes distintas | ⚪ No verificado | No era posible en este entorno | RDA-COOP-613 |
 | 29 | Presentación | Interfaz sin cortes y legible de 1280×720 a 2560×1440 | 🔴 No cumple | Descanso cortado y textos diminutos a 1440p | RDA-UX-600, RDA-UX-604 |
 | 30 | Presentación | Un solo lenguaje de interfaz | 🟡 Parcial | Combate y recompensas sí; el resto no | RDA-ART-602 |
