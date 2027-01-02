@@ -243,11 +243,17 @@ function ashJudgment(s: CombatState, u: Unit, foes: Unit[], ev: GameEvent[]): vo
 }
 
 export function ashTurn(s: CombatState, u: Unit, ev: GameEvent[], fight: () => void): void {
+  const missed = u.ash?.intent === 'e_c_municion' &&
+    !targets(s, u, marksOf(s, ASH_INTENT, u.id).map(m => m.pos)).length;
   const usedIntent = resolve(s, u, ev);
   if (!alive(u) || s.over || current(s) !== u) return;
-  if (usedIntent && u.maxAp <= 4) return;
+  // El incendio crea terreno, sin impacto. Si se esquiva la munición, permite un tiro normal.
+  if (usedIntent && u.maxAp <= 4) {
+    if (u.kind === 'piromante' || missed) fight();
+    return;
+  }
   const foes = foesOf(s, u).sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos) || a.id - b.id);
-  if (u.kind === 'forjador' && ashSupport(s, u, foes, ev)) return;
+  if (u.kind === 'forjador' && !foes.some(t => dist(t.pos, u.pos) <= u.mp + 1) && ashSupport(s, u, foes, ev)) return;
   if (u.kind === 'piromante' || u.kind === 'tirador') {
     const id = u.kind === 'piromante' ? 'e_c_incendio' : 'e_c_municion';
     const t = foes.find((a) => dist(a.pos, u.pos) >= SPELLS[id]!.range[0] &&

@@ -1,7 +1,7 @@
 // Motor de combate por iniciativa: una unidad juega, las demás esperan.
 // Todas las funciones modifican el estado y devuelven los eventos ocurridos.
 import { eventEndTurn, eventLethal, eventThreshold } from './eventMechanics';
-import { FEATURES, schoolOf } from '../tuning';
+import { FEATURES, schoolOf, bombDamage, BOMB_CAP } from '../tuning';
 import { hasRelic, relicBattle, relicOnce, relicShield, relicSpellShield, relicThreshold, relicCombatStart, relicTurnStart, relicTurnEnd, relicWalk, relicMoved, relicCast, relicDirectAttack, relicCritical, relicEnemyDeath, relicKill, relicStatus } from './relicEffects';
 import { SPELLS, type SpellDef } from '../classes/spells';
 import { rand, randInt } from '../rng';
@@ -108,8 +108,6 @@ const MENDER_MULT = 1.3;
 const REGEN = 0.08;
 const THORNS = 0.3;
 const ENRAGE_POWER = 3;
-const BOMB_DMG = 8;
-const BOMB_PCT = 0.15;
 /** Cosecha de almas: cada tantas almas de la partida, +1 de armadura permanente. */
 export const SOULS_PER_ARMOR = 5;
 /** Armadura que da cada tanda de almas (se redondea hacia abajo al recibir daño). */
@@ -463,6 +461,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
   const found = hasTrait(u, 'cimientos') && nearOwnGlyph(s, u) ? 2 : 0;
   const armor = Math.max(0, Math.floor(Math.max(0, u.armor + souls + found - (u.statuses.exposed?.stacks ?? 0)) * (1 - (opts.armorPen ?? 0))) - (opts.armorFlat ?? 0));
   let dmg = opts.pierce ? Math.max(1, Math.round(raw)) : Math.max(1, Math.round(raw) - armor);
+  if (source === 'bomb') dmg = Math.min(dmg, BOMB_CAP);
   if (abyssReduction < 1) dmg = Math.round(dmg * abyssReduction);
   if (u.catacomb?.petrified) dmg = Math.floor(dmg / 2);
   if(dmg>0&&relicOnce(u,'C19','combat'))dmg=Math.max(0,dmg-2);
@@ -639,7 +638,7 @@ function hurt(s: CombatState, u: Unit, raw: number, ev: GameEvent[], source: str
       // explota: daña a todo lo que tenga pegado, de cualquier bando (puede encadenar otras explosiones)
       u.traits = u.traits!.filter((t) => t !== 'bomb');
       ev.push({ t: 'explode', unit: u.id });
-      for (const o of s.units.filter((x) => x !== u && alive(x) && dist(x.pos, u.pos) <= 1)) hurt(s, o, BOMB_DMG + u.maxHp * BOMB_PCT, ev, 'bomb', { pierce: true, element: 'fire' });
+      for (const o of s.units.filter((x) => x !== u && alive(x) && dist(x.pos, u.pos) <= 1)) hurt(s, o, bombDamage(u.maxHp), ev, 'bomb', { pierce: true, element: 'fire' });
     }
     // Pacto del Vacío Hambriento: estalla y daña a sus aliados pegados
     if (hasTrait(u, 'hambriento')) {

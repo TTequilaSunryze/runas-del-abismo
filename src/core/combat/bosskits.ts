@@ -109,6 +109,8 @@ export interface ObjectiveDef {
 export interface AttritionDef {
   first: readonly string[];
   second: readonly string[];
+  /** Para una sola persona, sin explosiones simultáneas ni resurrecciones encadenadas. */
+  solo?: { second: readonly string[]; third: readonly string[] };
   /** acompañantes del jefe (además del subordinado especial) */
   third: readonly string[];
   /** subordinado especial: un élite de la zona con nombre propio */
@@ -162,7 +164,9 @@ export const BOSS_KITS: Record<string, BossKit> = {
     phase2: { text: 'La Plañidera Desatada gime a su alrededor: alejaos de ella.' },
     encounter: {
       format: 'attrition', breakPower: 0,
-      waves: { first: ['espectro', 'espectro', 'esqueleto', 'murcielago'], second: ['limo', 'sepulturero', 'calavera', 'calavera'], third: ['acolito', 'momia'], lieutenant: 'caballero', lieutenantName: 'Caballero del Lamento' },
+      waves: { first: ['espectro', 'espectro', 'esqueleto', 'murcielago'], second: ['limo', 'sepulturero', 'calavera', 'calavera'], third: ['acolito', 'momia'],
+        solo: { second: ['limo', 'esqueleto', 'limo', 'murcielago'], third: ['espectro', 'momia'] },
+        lieutenant: 'caballero', lieutenantName: 'Caballero del Lamento' },
       intro: 'Las Catacumbas lloran: resistid las oleadas. La Plañidera llegará en la 5.ª ronda.',
     },
   },

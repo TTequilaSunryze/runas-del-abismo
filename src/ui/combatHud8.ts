@@ -21,7 +21,7 @@ import { paceOf } from '../game/pace';
 import { STATUS_NAME } from '../render/board';
 import { esc, tip, ui } from './ctx';
 import { statusGi } from './gameicons';
-import { TRAIT_TEXT, unitThumb } from './inspect';
+import { TRAIT_TEXT, traitText, unitThumb } from './inspect';
 import { medal, ornamentalIcon, pixelMedalIcon } from './ornamental';
 import { blessingBar, hpBar } from './panels';
 import { frontVolume } from './frontArt';
@@ -98,7 +98,7 @@ export function initiative(c: CombatState, me: Unit | undefined, cur: Unit | und
   return c.order.map((id) => getUnit(c, id)!).filter((u) => u && u.hp > 0).map((u) => {
     const tot = Math.max(u.maxHp, u.hp + u.shield), pct = Math.max(0, Math.min(100, (u.hp / tot) * 100)), spct = (u.shield / tot) * 100, ally = u.team === mineTeam;
     const sts = Object.entries(u.statuses).filter(([kind, v]) => kind !== 'hobble' && v) as Array<[StatusKind, { turns: number; stacks: number }]>;
-    const detail = `<b>${esc(u.name)}</b><div class="sm">${ally ? 'Aliado' : 'Enemigo'} · ${u.hp}/${u.maxHp} PV${u.shield ? ` · escudo ${u.shield}` : ''} · iniciativa ${u.initiative}</div><div class="sm"><span class="lap">${u.ap} PA</span> · <span class="lmp">${u.mp} PM</span> · armadura ${Math.floor(u.armor)}</div>${sts.map(([k, v]) => `<div class="sm">${statusGi(k)} ${esc(STATUS_NAME[k] ?? k)}${v.stacks > 1 && STATUSES[k]?.stack === 'add' ? ` ×${v.stacks}` : ''} (${v.turns} t.)</div>`).join('')}${(u.traits ?? []).map((t) => TRAIT_TEXT[t] ? `<div class="sm dim">${esc(TRAIT_TEXT[t]!)}</div>` : '').join('')}<div class="sm dim">Clic o Intro: ficha completa</div>`;
+    const detail = `<b>${esc(u.name)}</b><div class="sm">${ally ? 'Aliado' : 'Enemigo'} · ${u.hp}/${u.maxHp} PV${u.shield ? ` · escudo ${u.shield}` : ''} · iniciativa ${u.initiative}</div><div class="sm"><span class="lap">${u.ap} PA</span> · <span class="lmp">${u.mp} PM</span> · armadura ${Math.floor(u.armor)}</div>${sts.map(([k, v]) => `<div class="sm">${statusGi(k)} ${esc(STATUS_NAME[k] ?? k)}${v.stacks > 1 && STATUSES[k]?.stack === 'add' ? ` ×${v.stacks}` : ''} (${v.turns} t.)</div>`).join('')}${(u.traits ?? []).map((t) => TRAIT_TEXT[t] ? `<div class="sm dim">${esc(traitText(t, u))}</div>` : '').join('')}<div class="sm dim">Clic o Intro: ficha completa</div>`;
     return `<button type="button" role="listitem" class="tl h8-tl ${cur?.id === u.id ? 'on' : ''} ${ally ? 'ally' : 'foe'} ${u.id === me?.id ? 'isme' : ''} ${u.rank === 'elite' || u.ai === 'boss' ? 'big' : ''} ${inspectId === u.id ? 'insp' : ''}" data-act="uinspect" data-id="${u.id}" aria-label="Ficha de ${esc(u.name)}, ${ally ? 'aliado' : 'enemigo'}, iniciativa ${u.initiative}${cur?.id === u.id ? ', turno actual' : ''}" aria-pressed="${inspectId === u.id}" ${tip(detail)}>
       <img src="${unitThumb(u, heroIdx.get(u.id) ?? 0)}" alt=""><i class="tlhp"><b style="width:${pct}%"></b>${u.shield ? `<s style="left:${pct}%;width:${spct}%"></s>` : ''}</i>${sts.length ? `<span class="tlst">${sts.slice(0, 3).map(([k]) => statusGi(k)).join('')}</span>` : ''}${u.id === me?.id ? '<span class="tlme">TÚ</span>' : ''}${u.ai === 'boss' ? '<span class="h8-crown" aria-hidden="true">♛</span>' : ''}</button>`;
   }).join('');

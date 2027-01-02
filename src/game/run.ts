@@ -1,6 +1,6 @@
 // Estado de una partida (run): mapa, combates, botín, tienda y eventos de grupo.
 // Es lo que se sincroniza entre jugadores y lo que se guarda.
-import { ENEMY_SCALING, FEATURES, schoolOf } from '../core/tuning';
+import { ENEMY_SCALING, FEATURES, schoolOf, expeditionCurve } from '../core/tuning';
 import { AFFIXES, CAGE_ALLY, ENEMIES, makeEnemy, type EnemyOpts } from '../content/enemies';
 import { DAILY_ASC, DAILY_POOL, OMENS, cleanMods } from '../content/modes';
 import { BASE_ZONES, ZONES, type BossDef, type ZoneDef } from '../content/zones';
@@ -232,6 +232,8 @@ export interface RunState extends RngBox {
   coop?: { id: string; host: string; excluded: string[]; order: Record<string,number>; abandoned?: boolean };
   /** VS.MAP: sólo expediciones nuevas; los grafos históricos no se regeneran. */
   mapV?: 1;
+  /** RDA 1.0.06. Ausente en expediciones iniciadas con la curva anterior. */
+  balanceV?: 1;
   /** VS.MAP.02.04: no modifica los perfiles ni migra reservas inexistentes. */
   chainV?: 1;
   /** VS.MAP.02.11: catálogo exclusivo en las nuevas expediciones de Catacumbas. */
@@ -504,7 +506,7 @@ export function newRun(code: string, seed: number, players: NewHero[], opts: Run
   const rhythm = rhythmFor({ daily: opts.daily, classic: opts.rhythm === 'classic' });
   // Fase 2.0: las expediciones con el ritmo nuevo tampoco usan equipamiento (mismo criterio, también en los diarios)
   if (rhythm) { run.rhythm = rhythm; run.noGear = true; run.runeSys = 2; run.initialRuneGate = true; }
-  if(rhythm&&!opts.legacyMap){run.mapV=1;run.chainV=1;run.catacombCatalogV=1;run.noTreasure=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
+  if(rhythm&&!opts.legacyMap){run.mapV=1;run.balanceV=1;run.chainV=1;run.catacombCatalogV=1;run.noTreasure=1;run.abyss=true;run.mapResolved={};run.mapRewards={};delete run.initialRuneGate;}
   if (rhythm && !daily) {
     if(!run.catacombCatalogV)run.catacombEventV = 1; // Sólo el perfil histórico conserva ese catálogo.
     run.merchantV = 1;
@@ -1150,7 +1152,7 @@ export function buildFight(run: RunState, forced?: RoomDef): CombatSetup {
       if (id.startsWith('nemesis:')) return nemesisUnit(run, id.slice(8), free(w - 4, w - 1));
       const o = enemyOpts(run, id, i === 0);
       // Q1: la primera oleada del desgaste son comunes de la zona a su profundidad, con el ajuste de oleada
-      if (attrition) return makeEnemy(id, free(w - 4, w - 1), zoneDepth(run), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: o.power * ATTRITION_UNIT.power });
+      if (attrition) return makeEnemy(id, free(w - 4, w - 1), zoneDepth(run), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: wavePower(run, o.power) });
       return makeEnemy(id, free(w - 4, w - 1), zoneDepth(run, run.kind === 'boss' || (run.kind === 'elite' && i === 0) ? 2 : 5), n, o);
     });
     if (run.kind === 'elite' && enemies[0]) enemies[0].rank = 'elite';
@@ -1343,6 +1345,9 @@ function nemesisUnit(run: RunState, id: string, pos: Pos): UnitSpec {
 export const bossEscorts = (n: number): number => Math.max(MIN_HOSTILES - 1, n);
 /** Q1: los comunes de las oleadas del desgaste (son muchos): vida y daño respecto a los de un combate normal. */
 export const ATTRITION_UNIT = { hp: 0.7, power: 0.5 } as const;
+// Un ajuste de potencia negativo no debe convertirse en una bonificación para la oleada.
+const wavePower = (run: RunState, power: number): number =>
+  run.balanceV && power < 0 ? power : power * ATTRITION_UNIT.power;
 /** Q1: vida de la escolta y de las oleadas del jefe con 1, 2, 3 y 4 jugadores. */
 export const ESCORT_HP = [0.6, 0.75, 0.9, 1] as const;
 /** Q1: escolta del formato clásico, por papeles (daño, control, apoyo, persecución, protección). */
@@ -1356,7 +1361,7 @@ export function bossEscortList(run: RunState): string[] {
 }
 /** Q1: objetivo estructural de la zona (vida por jugadores y por zona). */
 export function objectiveUnit(run: RunState, kind: string, pos: Pos): UnitSpec {
-  return makeEnemy(kind, pos, 0, run.heroes.length, { hpMul: 1 + 0.25 * Math.min(3, run.zone) + (run.asc >= 6 ? 0.1 : 0) });
+  return makeEnemy(kind, pos, 0, run.heroes.length, { hpMul: (run.balanceV ? 0.45 : 1) * (1 + 0.25 * Math.min(3, run.zone) + (run.asc >= 6 ? 0.1 : 0)) });
 }
 
 /** Q1: oleadas del encuentro de desgaste (rondas 3 y 5) y estado del encuentro. */
@@ -1368,11 +1373,12 @@ function bossEncounterSetup(run: RunState): Pick<CombatSetup, 'waves' | 'encount
   const encounter = { boss: b.id, format: enc.format, players: n, bossIn: enc.format === 'classic', pressure: 0, broken: 0 };
   if (enc.format !== 'attrition' || !enc.waves) return { encounter, intro: `👑 ${enc.intro}` };
   const w = enc.waves, at = { x: 0, y: 0 };
+  const reinforcements = run.balanceV && n === 1 && w.solo ? w.solo : w;
   // las oleadas son presión, no un muro: sus comunes llevan algo menos de vida y daño que en un combate normal
-  const common = (id: string): UnitSpec => { const o = enemyOpts(run, id, false); return makeEnemy(id, at, zoneDepth(run), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: o.power * ATTRITION_UNIT.power }); };
+  const common = (id: string): UnitSpec => { const o = enemyOpts(run, id, false); return makeEnemy(id, at, zoneDepth(run), n, { ...o, hpMul: o.hpMul * ATTRITION_UNIT.hp, power: wavePower(run, o.power) }); };
   const lt = makeEnemy(w.lieutenant, at, zoneDepth(run), n, enemyOpts(run, w.lieutenant, false));
   lt.rank = 'elite'; lt.name = w.lieutenantName;
-  lt.hp = lt.maxHp = Math.round(lt.maxHp * 0.85);
+  lt.hp = lt.maxHp = Math.round(lt.maxHp * (reinforcements === w ? 0.85 : 0.6));
   const boss = makeEnemy(b.id, at, zoneDepth(run, 2), n, enemyOpts(run, b.id, true));
   const souls = (enc.objectives ?? []).filter((o) => o.with === 'boss').flatMap((o) => Array.from({ length: o.count[n - 1]! }, () => {
     const u = objectiveUnit(run, o.kind, at);
@@ -1380,8 +1386,8 @@ function bossEncounterSetup(run: RunState): Pick<CombatSetup, 'waves' | 'encount
     return u;
   }));
   const waves: Array<Omit<EncounterWave, 'units'> & { units: UnitSpec[] }> = [
-    { round: ATTRITION_ROUNDS[0], units: w.second.map(common), warn: true, label: '¡La segunda oleada entra en la sala!' },
-    { round: ATTRITION_ROUNDS[1], units: [boss, lt, ...w.third.map(common), ...souls], warn: true, boss: true, label: `${boss.name} llega con su séquito.` },
+    { round: ATTRITION_ROUNDS[0], units: reinforcements.second.map(common), warn: true, label: '¡La segunda oleada entra en la sala!' },
+    { round: ATTRITION_ROUNDS[1], units: [boss, lt, ...reinforcements.third.map(common), ...souls], warn: true, boss: true, label: `${boss.name} llega con su séquito.` },
   ];
   for (const wv of waves) for (const e of wv.units) if (e.ai !== 'pillar') runEnemyMods(run, e);
   return { encounter, intro: `👑 ${enc.intro}`, waves };
@@ -1444,6 +1450,12 @@ function enemyOpts(run: RunState, id: string, first: boolean) {
   const strong = id === bossOf(run).id || (run.kind === 'elite' && first);
   // Q1: la escolta y las oleadas del jefe ajustan su vida al tamaño del grupo (el jefe ya escala por jugadores)
   const escort = run.kind === 'boss' && id !== bossOf(run).id ? ESCORT_HP[Math.max(0, Math.min(3, n - 1))]! : 1;
+  const boss = id === bossOf(run).id;
+  const curve = run.balanceV ? expeditionCurve(run.zone, n, run.asc, boss) : null;
+  const bonus = pactEnemyHp(run.pact, strong) + (run.mods.includes('riesgo') ? 0.12 * Math.min(3, run.zone) : 0) + (boss ? (run.asc >= 6 ? 0.2 : 0) + (run.mods.includes('jefes') ? 0.3 : 0) + (run.flags.includes(`g2_carga_${run.zone}`) ? 0.25 : 0) - (run.flags.includes(weakBossFlag(run.zone)) ? WEAK_BOSS : 0) : (run.flags.includes('g4_sangre') ? SANGRE_HP : 0));
+  const baseHp = curve ? curve.hpMul * (1 + bonus) : 1 + (boss && boost > 0 ? boost * BOSS_BOOST : boost) + bonus;
+  // La Plañidera sigue entrando en la quinta ronda. Las oleadas previas desgastan menos al grupo pequeño.
+  const lament = curve && run.kind === 'boss' && !boss && bossOf(run).id === 'planidera' ? Math.max(0, 3 - n) : 0;
   return {
     affixes,
     catacombs: run.catacombs === 1 && run.zone === 0 && run.kind !== 'boss',
@@ -1451,8 +1463,8 @@ function enemyOpts(run: RunState, id: string, first: boolean) {
     ash: run.ash === 1 && run.zone === 2 && run.kind !== 'boss',
     abisal,
     laterList: run.kind !== 'boss' && run.zoneFight >= 1,
-    hpMul: escort * (1 + (id === bossOf(run).id && boost > 0 ? boost * BOSS_BOOST : boost) + pactEnemyHp(run.pact, strong) + (run.mods.includes('riesgo') ? 0.12 * Math.min(3, run.zone) : 0) + (id === bossOf(run).id ? (run.asc >= 6 ? 0.2 : 0) + (run.mods.includes('jefes') ? 0.3 : 0) + (run.flags.includes(`g2_carga_${run.zone}`) ? 0.25 : 0) - (run.flags.includes(weakBossFlag(run.zone)) ? WEAK_BOSS : 0) : (run.flags.includes('g4_sangre') ? SANGRE_HP : 0))),
-    power: boost * 5 + (run.flags.includes('g4_sangre') && id !== bossOf(run).id ? SANGRE_POWER : 0) + (run.mods.includes('frenesi') ? 1 : 0) + (run.mods.includes('riesgo') ? Math.min(3, run.zone) : 0) + pactEnemyPower(run.pact),
+    hpMul: escort * baseHp * (1 - 0.15 * lament),
+    power: (curve?.power ?? boost * 5) - 2 * lament + (run.flags.includes('g4_sangre') && id !== bossOf(run).id ? SANGRE_POWER : 0) + (run.mods.includes('frenesi') ? 1 : 0) + (run.mods.includes('riesgo') ? Math.min(3, run.zone) : 0) + pactEnemyPower(run.pact),
   };
 }
 
@@ -1465,7 +1477,13 @@ export const bossInfo = (run: RunState): BossInfo => {
   const b = bossOf(run), n = run.heroes.length;
   return {
     // G3.0: los esbirros siguen el refuerzo de zona (antes no, y en la zona 1 tenían más vida que un enemigo normal), con un 60% de vida
-    minion: (pos: Pos) => { const bo = zoneBoost(run); return makeEnemy(b.minion, pos, 0, 1, { hpMul: Math.max(0.3, (1 + bo) * MINION_HP), power: Math.round(bo * 2.5) }); },
+    minion: (pos: Pos) => {
+      const curve = run.balanceV ? expeditionCurve(run.zone, n, run.asc, false) : null;
+      const bo = zoneBoost(run);
+      return makeEnemy(b.minion, pos, 0, 1, curve
+        ? { hpMul: curve.hpMul * MINION_HP, power: curve.power }
+        : { hpMul: Math.max(0.3, (1 + bo) * MINION_HP), power: Math.round(bo * 2.5) });
+    },
     pillar: (pos: Pos) => makeEnemy(b.pillar, pos, 0, n),
     pillars: (n >= 3 ? 3 : 2) * (run.asc >= 10 ? 2 : 1),
     minionCap: minionCap(n),
@@ -2691,8 +2709,8 @@ function labHeroes(run: RunState): UnitSpec[] {
 
 /** Vida y daño base de un enemigo en una expedición (zona, ascensión y jugadores), sin retos ni pactos. */
 export function zoneOpts(zone: number, asc: number, players: number, id: string): EnemyOpts {
-  const boost = zoneBoost({ zone, asc, heroes: { length: players } as RunState['heroes'] }), boss = ENEMIES[id]?.ai === 'boss';
-  return { catacombs: zone === 0, forest: zone === 1, ash: zone === 2, abisal: zone === 3 && !boss, hpMul: Math.max(0.3, 1 + (boss && boost > 0 ? boost * BOSS_BOOST : boost)), power: boost * 5 };
+  const boss = ENEMIES[id]?.ai === 'boss';
+  return { catacombs: zone === 0, forest: zone === 1, ash: zone === 2, abisal: zone === 3 && !boss, ...expeditionCurve(zone, players, asc, boss) };
 }
 /** Vida y daño de los enemigos invocados en el laboratorio según la zona y la ascensión elegidas. */
 const labOpts = (run: RunState, id: string): EnemyOpts => zoneOpts(run.zone, run.asc, run.heroes.length, id);

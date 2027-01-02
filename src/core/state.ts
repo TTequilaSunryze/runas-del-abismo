@@ -233,7 +233,7 @@ export interface Unit {
   /** Runas universales que transforman las habilidades de esta unidad (máx. 4, ver core/runes). */
   runes?: string[];
   /** Runas: golpes diferidos (Eco diferido, Bucle) que se repiten al empezar su próximo turno */
-  runeEchoes?: Array<{ spell: string; at: Pos; pct: number; cells?: Pos[] }>;
+  runeEchoes?: Array<{ spell: string; shotDamage?: [number, number]; at: Pos; pct: number; cells?: Pos[] }>;
   /** Runas: ya ganó el PA de Impulso temporal este turno */
   runeKillAp?: boolean;
   /**

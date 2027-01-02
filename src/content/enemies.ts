@@ -1,5 +1,5 @@
 // Registro de enemigos de todas las zonas y su construcción.
-import { ENEMY_SCALING } from '../core/tuning';
+import { ENEMY_SCALING, OFFICIAL_FLAT_HP, BOMB_CAP } from '../core/tuning';
 import type { UnitSpec } from '../core/combat/engine';
 import type { Element, Pos } from '../core/state';
 import { ZONA1_ENEMIES } from './zona1/enemies';
@@ -63,7 +63,7 @@ export const AFFIXES: Record<string, { name: string; text: string; apply: (u: Un
   venenoso: { name: 'Venenoso', text: 'Sus golpes envenenan.', apply: (u) => { u.spells[0]!.imbue = 'veneno'; } },
   reflejante: { name: 'Reflejante', text: 'Devuelve el 30% del daño cuerpo a cuerpo.', apply: (u) => addTrait(u, 'thorns') },
   regenerador: { name: 'Regenerador', text: 'Recupera el 8% de su vida cada turno.', apply: (u) => addTrait(u, 'regen') },
-  explosivo: { name: 'Explosivo', text: 'Al morir explota y daña a todo lo que tenga pegado.', apply: (u) => addTrait(u, 'bomb') },
+  explosivo: { name: 'Explosivo', text: `Al morir inflige 8 + 15% de su vida máxima a las unidades adyacentes (máximo ${BOMB_CAP}).`, apply: (u) => addTrait(u, 'bomb') },
   fantasmal: { name: 'Fantasmal', text: 'Atraviesa obstáculos y persigue al más frágil.', apply: (u) => { addTrait(u, 'ghost'); addTrait(u, 'hunter'); } },
   furioso: { name: 'Furioso', text: '+3 de daño por debajo de la mitad de vida.', apply: (u) => addTrait(u, 'enrage') },
   escindido: { name: 'Escindido', text: 'Al morir se divide en dos copias menores.', apply: (u) => addTrait(u, 'split') },
@@ -92,8 +92,8 @@ export function makeEnemy(id: string, pos: Pos, depth = 0, players = 1, opts: En
   if (!e) throw new Error(`Enemigo desconocido: ${id}`);
   const common = e.ai !== 'boss' && e.ai !== 'pillar' && !opts.affixes?.length ? ENEMY_SCALING.commonHp : 1;
   const catacomb = opts.catacombs && Object.prototype.hasOwnProperty.call(ZONA1_ENEMIES, id) && (e.ai === 'melee' || e.ai === 'ranged');
-  const flatHp = catacomb && !e.scales ? ENEMY_SCALING.catacombCommonFlatHp : ENEMY_SCALING.flatHp;
-  const hp = Math.round(e.hp * flatHp * common * (opts.laterList && common > 1 ? ENEMY_SCALING.laterListHp : 1) * (1 + depth * ENEMY_SCALING.hpPerDepth) * (e.scales || e.ai === 'pillar' ? 1 + 0.35 * (players - 1) : 1) * (opts.hpMul ?? 1));
+  const flatHp = catacomb && !e.scales ? ENEMY_SCALING.catacombCommonFlatHp * ENEMY_SCALING.flatHp / OFFICIAL_FLAT_HP : ENEMY_SCALING.flatHp;
+  const hp = Math.max(1, Math.round(e.hp * flatHp * common * (opts.laterList && common > 1 ? ENEMY_SCALING.laterListHp : 1) * (1 + depth * ENEMY_SCALING.hpPerDepth) * (e.scales || e.ai === 'pillar' ? 1 + 0.35 * (players - 1) : 1) * (opts.hpMul ?? 1)));
   const u: UnitSpec = {
     team: 'enemy', kind: e.id, name: e.name, owner: null, pos,
     hp, maxHp: hp, shield: 0, armor: e.armor, power: Math.round(depth * ENEMY_SCALING.powerPerDepth + (opts.power ?? 0) + (e.power ?? 0)), crit: e.crit ?? 0,

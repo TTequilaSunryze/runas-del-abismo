@@ -147,7 +147,7 @@ export function afterRuneCast(s: CombatState, u: Unit, def: SpellDef, at: Pos, m
   }
   // Eco diferido: se repite al empezar tu siguiente turno (como mucho 3 ecos pendientes)
   const echo = fxOf(def, 'echo');
-  if (echo && def.dmg && alive(u)) { (u.runeEchoes ??= []).push({ spell: def.id, at: { ...at }, pct: echo.v, ...(cast.cells && !def.area ? { cells: cast.cells } : {}) }); u.runeEchoes = u.runeEchoes.slice(-3); }
+  if (echo && def.dmg && alive(u)) { (u.runeEchoes ??= []).push({ spell: def.id, at: { ...at }, pct: echo.v, ...(def.special === 'p2shot' ? { shotDamage: def.dmg } : {}), ...(cast.cells && !def.area ? { cells: cast.cells } : {}) }); u.runeEchoes = u.runeEchoes.slice(-3); }
   // remates
   for (const k of killed) {
     const shat = fxOf(def, 'shatter');
@@ -186,7 +186,9 @@ export function runEchoes(s: CombatState, u: Unit, defOf: (id: string) => SpellD
     ev.push({ t: 'cast', unit: u.id, spell: def.id, at: { ...e.at }, ...(def.element ? { element: def.element } : {}), echo: true });
     ev.push({ t: 'markAdd', kind: 'pulse', at: { ...e.at } });
     ev.push({ t: 'note', text: `Eco de ${def.name} (${Math.round(e.pct * 100)}%).` });
-    for (const t of foes) ctx.hurt(s, t, (roll(def.dmg[0], def.dmg[1]) + flat(t)) * e.pct, ev, 'eco_runa', { element: def.element, armorFlat: def.armorIgnore });
+    // El tambor puede cambiar antes de la réplica. Los ecos antiguos conservan su cálculo.
+    const dmg = e.shotDamage ?? def.dmg;
+    for (const t of foes) ctx.hurt(s, t, (roll(dmg[0], dmg[1]) + flat(t)) * e.pct, ev, 'eco_runa', { element: def.element, armorFlat: def.armorIgnore });
   }
 }
 

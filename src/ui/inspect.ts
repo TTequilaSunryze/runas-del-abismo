@@ -1,5 +1,6 @@
 // Ficha de unidad en combate (clic en una miniatura del orden de turnos o en el tablero) y explicación de los estados.
 // Todo sale del catálogo único de estados (core/statuses) y del estado del combate: aquí no se decide nada del juego.
+import { bombDamage } from '../core/tuning';
 import { DOOM_PCT, DOT, REGEN_PER, RESONANCE_AT, RESONANCE_DMG, STATUSES } from '../core/statuses';
 import { abyssUnitNotes } from '../core/combat/abyss';
 import { essenceNeed, furyCrit, furyPower, spellOf } from '../core/combat/engine';
@@ -18,11 +19,15 @@ import { hpBar } from './panels';
 /** Rasgos de los enemigos, en palabras (los ids son los del motor). */
 export const TRAIT_TEXT: Record<string, string> = {
   astral: 'Tejedora de Esferas: sus esferas astrales atraviesan enemigos al moverse y estallan si chocan entre sí.', circuitos: 'Arquitecto Rúnico: sus nodos alineados forman circuitos que Lanza conductora y Bastión activan enteros.', incansable: 'Pegado a un enemigo al empezar el turno: +1 PM.', viuda: 'Si cae un aliado: +2 de daño.', espina: 'Sus golpes envenenan.', esporas: 'Quien le golpea cuerpo a cuerpo queda ralentizado.', alfa: 'Sus críticos le curan 4.', egida: 'El primer golpe de cada ronda le hace 6 menos.', pavesa: 'Quema a los enemigos pegados al empezar su turno.', volcan: 'Los enemigos que remata estallan.', primera: 'Su primer hechizo del turno cuesta 1 PA menos.', devorador: 'Rematar le cura el 5%.', lagrima: 'Una vez, al bajar del 30% se cura el 25%.',
-  bomb: 'Explota al morir: daña a todo lo que tenga pegado.', split: 'Al morir se divide en dos copias menores.', regen: 'Recupera el 8% de su vida cada turno.', thorns: 'Devuelve el 30% del daño cuerpo a cuerpo.', enrage: '+40% de daño por debajo de la mitad de vida.', trapper: 'Esconde cepos junto a los héroes.', blink: 'Aparece junto a su presa más frágil.',
+  bomb: 'Explota al morir y daña a las unidades adyacentes.', split: 'Al morir se divide en dos copias menores.', regen: 'Recupera el 8% de su vida cada turno.', thorns: 'Devuelve el 30% del daño cuerpo a cuerpo.', enrage: '+40% de daño por debajo de la mitad de vida.', trapper: 'Esconde cepos junto a los héroes.', blink: 'Aparece junto a su presa más frágil.',
   venom: 'Sus venenos aplican una carga más.', ignite: 'Su daño quema.', execute: 'Sus críticos hacen el doble.', mender: 'Cura y protege un 30% más.',
   puddle: 'Al morir deja un charco que inmoviliza.', guard: 'Empieza su turno con escudo (15% de su vida, máx. 24).', devour: 'Se cura devorando cadáveres.',
   raise: 'Alza a los muertos como aliados.', ghost: 'Atraviesa obstáculos.', hunter: 'Persigue al héroe más frágil.', pack: 'Más daño por cada compañero de manada.',
 };
+
+export function traitText(t: string, u: Pick<Unit, 'maxHp'>): string {
+  return t === 'bomb' ? `Al morir inflige ${bombDamage(u.maxHp)} de daño de fuego a las unidades adyacentes.` : TRAIT_TEXT[t]!;
+}
 
 /** Miniatura con la apariencia actual (retrato ilustrado o fotograma de su hoja); si no hay arte nuevo, el retrato dibujado. */
 export function unitThumb(u: Unit, heroIdx = 0): string {
@@ -116,7 +121,7 @@ export function unitSheet(c: CombatState, u: Unit, heroIdx: number): string {
   ${sts.length ? `<div class="ustlist">${sts.map(([k, v]) => `<div class="ust" style="--st:${STATUSES[k]?.color ?? '#ccc'}">${statusGi(k, STATUSES[k]?.icon ?? '•', 'big')}<div><b>${esc(STATUSES[k]?.name ?? k)}</b>${v.stacks > 1 && STATUSES[k]?.stack === 'add' ? ` <i>×${v.stacks}</i>` : ''} <span class="dim sm">· ${v.turns} turno${v.turns === 1 ? '' : 's'}</span><div class="sm">${esc(STATUSES[k]?.text ?? '')}</div>${alive ? `<div class="sm">${statusNow(u, k)}</div>` : ''}</div></div>`).join('')}</div>` : '<div class="dim sm">Sin estados.</div>'}
   ${alive && notes.length ? '<div class="lbl">Intenciones</div>' + notes.map((note) => '<div class="sm">' + esc(note) + '</div>').join('') : ''}
   ${alive ? turnForecast(u) : ''}
-  ${(u.traits ?? []).some((t) => TRAIT_TEXT[t]) ? `<div class="lbl">Rasgos</div>${(u.traits ?? []).filter((t) => TRAIT_TEXT[t]).map((t) => `<div class="sm">· ${esc(TRAIT_TEXT[t]!)}</div>`).join('')}` : ''}
+  ${(u.traits ?? []).some((t) => TRAIT_TEXT[t]) ? `<div class="lbl">Rasgos</div>${(u.traits ?? []).filter((t) => TRAIT_TEXT[t]).map((t) => `<div class="sm">· ${esc(traitText(t, u))}</div>`).join('')}` : ''}
   ${spells.length ? `<div class="lbl">Habilidades</div><div class="uspells">${spells.map((d) => {
     const slots = u.runeSlots?.[d.id];
     return `<span class="inspect-spell" ${tip(spellTip(d, slots ? combatRuneDetails(slots) : ''))}>${spellIcon(d, false)}${u.runeSlots ? `<span class="inspect-rune-slots">${combatRuneSlots(slots)}</span>` : ''}</span>`;

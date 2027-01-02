@@ -12,7 +12,7 @@
 import { SPELLS } from '../core/classes/spells';
 import { apCost, castProblem, spellOf } from '../core/combat/engine';
 import type { CombatState, GameEvent, Unit } from '../core/state';
-import { ENEMY_SCALING } from '../core/tuning';
+import { ENEMY_SCALING, OFFICIAL_FLAT_HP } from '../core/tuning';
 import type { RunState } from './run';
 import { paceLabel, paceOf } from './pace';
 
@@ -31,13 +31,12 @@ const MAX_SAMPLES = 80;
 export type ExperimentId = 'A' | 'B' | 'C';
 /** A es la configuración oficial (y siempre la predeterminada). */
 export const EXPERIMENTS: Readonly<Record<ExperimentId, { flatHp: number; label: string }>> = {
-  A: { flatHp: 2.75, label: 'A · oficial (×2,75)' },
+  A: { flatHp: OFFICIAL_FLAT_HP, label: 'A · oficial (×2,75)' },
   B: { flatHp: 2.2, label: 'B · ×2,20 (−20 %)' },
   C: { flatHp: 1.925, label: 'C · ×1,925 (−30 %)' },
 };
 export const isExperimentId = (x: unknown): x is ExperimentId => x === 'A' || x === 'B' || x === 'C';
-/** Valor oficial, capturado al cargar el módulo (antes de cualquier experimento). */
-export const OFFICIAL_FLAT_HP: number = ENEMY_SCALING.flatHp;
+export { OFFICIAL_FLAT_HP };
 
 /** Experimento fijado en una expedición (vive en RunState.exp: viaja con la partida y sobrevive a la reanudación). */
 export interface RunExperiment { id: ExperimentId; flatHp: number; lab?: boolean }
