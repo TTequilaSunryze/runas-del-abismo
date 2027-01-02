@@ -8,14 +8,16 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 
 **RDA 1.0.05 · 100 incidencias, 31 resueltas y 69 abiertas.** La fase cierra trece incidencias de runas, mejoras y reliquias. [Decisiones, pruebas y límites](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md).
 
+**RDA 1.0.06 · 100 incidencias, 34 resueltas y 66 abiertas.** Tres cierres técnicos. El equilibrio queda en revisión hasta tener partidas humanas. [Comparación y registro de partidas](FASE_06_EQUILIBRIO.md).
+
 ## Recuento
 
 | Prioridad | Significado | Total | Resueltas | Abiertas |
 | --- | --- | --- | --- | --- |
 | P0 | Bloqueante: cuelgue, pérdida de la expedición o meta inalcanzable | 5 | 4 | 1 |
-| P1 | Imprescindible para la 1.0 | 16 | 6 | 10 |
-| P2 | Importante | 46 | 16 | 30 |
-| P3 | Menor | 29 | 5 | 24 |
+| P1 | Imprescindible para la 1.0 | 16 | 7 | 9 |
+| P2 | Importante | 46 | 17 | 29 |
+| P3 | Menor | 29 | 6 | 23 |
 | P4 | Futuro | 4 | 0 | 4 |
 
 | Tipo | Total |
@@ -40,15 +42,15 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-BUG-101](#rda-bug-101) | Los enemigos «Escindidos» comparten estado interno y la Salamandra puede colgar el combate | P0 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-SAVE-402](#rda-save-402) | La expedición en solitario deja de poder continuarse 30 minutos después de cerrarla | P0 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-400](#rda-coop-400) | Un jugador que se va bloquea para siempre la expedición del grupo | P0 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
-| [RDA-BAL-103](#rda-bal-103) | En solitario ninguna simulación completa la expedición: la vida de enemigos y jefes crece mucho más que el héroe | P0 | 🟠 PROVISIONAL | Problema de equilibrio | M | RDA 1.0.06 | — |
+| [RDA-BAL-103](#rda-bal-103) | En solitario ninguna simulación completa la expedición: la vida de enemigos y jefes crece mucho más que el héroe | P0 | 🟡 PARCIAL | Problema de equilibrio | M | RDA 1.0.06 | — |
 | [RDA-TEC-505](#rda-tec-505) | 46 pruebas rojas permanentes y publicación sin ejecutar pruebas | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-UX-601](#rda-ux-601) | El reloj de 60 s corre también en solitario y no hay pausa | P1 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.02 | RDA 1.0.02 |
 | [RDA-COOP-401](#rda-coop-401) | Un jugador conectado pero ausente bloquea al grupo sin que el anfitrión pueda saltarlo ni expulsarlo | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-SAVE-403](#rda-save-403) | Jugar en dos dispositivos con la misma cuenta borra logros, maestría, ascensión y estadísticas | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.04 | RDA 1.0.04 · `8f2e72d` |
 | [RDA-BUG-201](#rda-bug-201) | Siete runas genéricas no hacen nada en cinco de los ocho héroes | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
 | [RDA-BUG-202](#rda-bug-202) | Las mejoras Certero y elementales no hacen nada en cinco héroes | P1 | 🟢 RESUELTO | Error confirmado | M | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
-| [RDA-BAL-102](#rda-bal-102) | El afijo Explosivo mata de un golpe a quien remata cuerpo a cuerpo desde la Zona 2 | P1 | 🔴 ROTO | Problema de equilibrio | S | RDA 1.0.06 | — |
-| [RDA-BAL-105](#rda-bal-105) | Los dos jefes de la Zona 1 tienen dificultades muy distintas | P1 | 🟠 PROVISIONAL | Problema de equilibrio | S | RDA 1.0.06 | — |
+| [RDA-BAL-102](#rda-bal-102) | El afijo Explosivo mata de un golpe a quien remata cuerpo a cuerpo desde la Zona 2 | P1 | 🟢 RESUELTO | Problema de equilibrio | S | RDA 1.0.06 | RDA 1.0.06 · `4881806` |
+| [RDA-BAL-105](#rda-bal-105) | Los dos jefes de la Zona 1 tienen dificultades muy distintas | P1 | 🟡 PARCIAL | Problema de equilibrio | S | RDA 1.0.06 | — |
 | [RDA-BAL-300](#rda-bal-300) | El oro deja de tener valor desde la Zona 2 | P1 | 🟠 PROVISIONAL | Problema de equilibrio | M | RDA 1.0.07 | — |
 | [RDA-BUG-404](#rda-bug-404) | La tienda vende 80 habilidades (12.000 Ecos) que ninguna clase puede usar | P1 | 🔴 ROTO | Error confirmado | S | RDA 1.0.08 | — |
 | [RDA-ART-500](#rda-art-500) | La Zona 3 (Ruinas de Ceniza) no tiene ningún enemigo con arte propio | P1 | 🟠 PROVISIONAL | Carencia artística | XL | RDA 1.0.09 | — |
@@ -72,7 +74,7 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-BUG-305](#rda-bug-305) | Siete reliquias no cuentan los combates lanzados por eventos | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
 | [RDA-CONT-204](#rda-cont-204) | Seis runas del catálogo no se pueden conseguir con ningún héroe | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
 | [RDA-CONT-304](#rda-cont-304) | Cuatro reliquias no sirven en una expedición nueva | P2 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
-| [RDA-BAL-106](#rda-bal-106) | Piromante, Tirador y Forjador hacen poco daño para su zona | P2 | 🟡 PARCIAL | Problema de equilibrio | S | RDA 1.0.06 | — |
+| [RDA-BAL-106](#rda-bal-106) | Piromante, Tirador y Forjador hacen poco daño para su zona | P2 | 🟢 RESUELTO | Problema de equilibrio | S | RDA 1.0.06 | RDA 1.0.06 · `4881806` |
 | [RDA-BAL-207](#rda-bal-207) | Varkhan rinde muy por encima de los demás héroes en solitario | P2 | 🟡 PARCIAL | Problema de equilibrio | M | RDA 1.0.06 | — |
 | [RDA-BAL-308](#rda-bal-308) | La Forja casi nunca se puede usar | P2 | 🟠 PROVISIONAL | Problema de diseño | S | RDA 1.0.07 | — |
 | [RDA-BAL-310](#rda-bal-310) | El mapa da pocas decisiones y puede no pasar por servicios | P2 | 🟡 PARCIAL | Problema de diseño | M | RDA 1.0.07 | — |
@@ -107,7 +109,7 @@ Creado en RDA 1.0.01 (SHA auditado `03366be`, 97 incidencias). Actualizado en RD
 | [RDA-COOP-414](#rda-coop-414) | Detalles de sala: código repetido, «Listo» reversible y quinto jugador | P3 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.03 | RDA 1.0.03 · `fb26dff` |
 | [RDA-BUG-306](#rda-bug-306) | Las reliquias de más opciones no afectan a las ofertas de eventos | P3 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
 | [RDA-UX-208](#rda-ux-208) | Textos de habilidades y runas sin cifras o con la cifra equivocada | P3 | 🟢 RESUELTO | Error confirmado | S | RDA 1.0.05 | RDA 1.0.05 · `4abb59b` |
-| [RDA-TEC-516](#rda-tec-516) | El experimento de vida de telemetría no afecta a los comunes de la Zona 1 | P3 | 🟡 PARCIAL | Error confirmado | XS | RDA 1.0.06 | — |
+| [RDA-TEC-516](#rda-tec-516) | El experimento de vida de telemetría no afecta a los comunes de la Zona 1 | P3 | 🟢 RESUELTO | Error confirmado | XS | RDA 1.0.06 | RDA 1.0.06 · `4881806` |
 | [RDA-BAL-307](#rda-bal-307) | Reliquias dominadas por otra de su misma rareza | P3 | 🟡 PARCIAL | Problema de equilibrio | S | RDA 1.0.07 | — |
 | [RDA-BAL-313](#rda-bal-313) | Opciones de evento sin ningún motivo para elegirlas | P3 | 🟡 PARCIAL | Problema de diseño | S | RDA 1.0.07 | — |
 | [RDA-CONT-311](#rda-cont-311) | La persecución del Cartógrafo no se puede iniciar | P3 | 🔴 ROTO | Error confirmado | XS | RDA 1.0.07 | — |
@@ -219,7 +221,9 @@ Diagnóstico original
 
 ### RDA-BAL-103
 
-**En solitario ninguna simulación completa la expedición: la vida de enemigos y jefes crece mucho más que el héroe** · P0 · 🟠 PROVISIONAL · Problema de equilibrio · categoría BAL · sistema: Escalado de dificultad
+**En solitario ninguna simulación completa la expedición: la vida de enemigos y jefes crece mucho más que el héroe** · P0 · 🟡 PARCIAL · Problema de equilibrio · categoría BAL · sistema: Escalado de dificultad
+
+**RDA 1.0.06 · `4881806`** Las dos políticas ya completan expediciones. Hay victorias con los ocho héroes al combinar ambas muestras. Sigue abierto el mínimo por clase con el mismo bot y la validación humana.
 
 - **Descripción:** En solitario el jefe pasa de 159-166 PV (Z1) a 530-561, 1081-1128 y 2170-2394 (Z4). Los comunes, en solitario, pasan de 14-66 a 174-1028. Las reducciones por jugar solo no compensan la suma de profundidad, zona y multiplicador plano. El héroe empieza con 60 PV y acaba cerca de 60-96, mientras la vida del jefe se multiplica por unas 14.
 - **Impacto:** Si se confirma con personas, quien juega en solitario no llega al final del juego, y ganar la expedición es un criterio obligatorio de la 1.0. Los bots no equivalen a un jugador experto: la gravedad es una estimación prudente.
@@ -355,7 +359,9 @@ Diagnóstico original
 
 ### RDA-BAL-102
 
-**El afijo Explosivo mata de un golpe a quien remata cuerpo a cuerpo desde la Zona 2** · P1 · 🔴 ROTO · Problema de equilibrio · categoría BAL · sistema: Afijos de enemigos
+**El afijo Explosivo mata de un golpe a quien remata cuerpo a cuerpo desde la Zona 2** · P1 · 🟢 RESUELTO · Problema de equilibrio · categoría BAL · sistema: Afijos de enemigos
+
+**RDA 1.0.06 · `4881806`** Explosivo tiene un tope de 20 y muestra el daño en la ficha y en el orden de turnos. Una explosión de 2.782 PV deja vivos a los ocho héroes.
 
 - **Descripción:** La explosión hace 8 + 15 % de la vida máxima del enemigo e ignora armadura. La vida de los enemigos crece mucho más que la de los héroes y no hay tope. El texto no da la cifra.
 - **Impacto:** Con Varkhan a vida completa y adyacente, morir al rematar: élites Explosivos de Z2 11 de 44, Z3 34 de 60, Z4 52 de 69; normales Explosivos de Z4 53 de 105. Castiga a las clases cuerpo a cuerpo y al grupo reunido.
@@ -372,7 +378,9 @@ Diagnóstico original
 
 ### RDA-BAL-105
 
-**Los dos jefes de la Zona 1 tienen dificultades muy distintas** · P1 · 🟠 PROVISIONAL · Problema de equilibrio · categoría BAL · sistema: Jefes
+**Los dos jefes de la Zona 1 tienen dificultades muy distintas** · P1 · 🟡 PARCIAL · Problema de equilibrio · categoría BAL · sistema: Jefes
+
+**RDA 1.0.06 · `4881806`** La Plañidera conserva sus tres oleadas. Cambian la composición en solitario y el desgaste en grupos pequeños. Los bots discrepan sobre cuál de los dos jefes es más difícil.
 
 - **Descripción:** El Prior llega con 3 o 4 escoltas. La Plañidera exige superar 8 enemigos y después aparece con un élite y dos más.
 - **Impacto:** El primer jefe, asignado por azar, decide buena parte de la partida.
@@ -822,7 +830,9 @@ Diagnóstico original
 
 ### RDA-BAL-106
 
-**Piromante, Tirador y Forjador hacen poco daño para su zona** · P2 · 🟡 PARCIAL · Problema de equilibrio · categoría BAL · sistema: IA de enemigos
+**Piromante, Tirador y Forjador hacen poco daño para su zona** · P2 · 🟢 RESUELTO · Problema de equilibrio · categoría BAL · sistema: IA de enemigos
+
+**RDA 1.0.06 · `4881806`** En un ensayo con 600 turnos por enemigo, Piromante, Tirador y Forjador infligen 8,10, 7,20 y 9,60 por turno frente a 6,30 del Arquero óseo.
 
 - **Descripción:** Alternan un turno de anuncio y otro de resolución, sin ataque alternativo, y el anuncio se esquiva saliendo de la casilla.
 - **Impacto:** La Zona 3 depende de la vida de sus enemigos más que de su amenaza: combates largos con poco peligro.
@@ -840,6 +850,8 @@ Diagnóstico original
 ### RDA-BAL-207
 
 **Varkhan rinde muy por encima de los demás héroes en solitario** · P2 · 🟡 PARCIAL · Problema de equilibrio · categoría BAL · sistema: Equilibrio de héroes
+
+**RDA 1.0.06 · `4881806`** La diferencia depende de la política de juego. Se mantiene la curación de Varkhan hasta medir los ocho héroes con personas y acordar una banda.
 
 - **Descripción:** En la simulación en solitario, el bárbaro supera al jefe de la Zona 1 en 17 de 30 expediciones; el Arquero, en 11, y los otros seis, entre 0 y 6. Con el kit básico hace 190 de daño por turno a tres objetivos; el resto, entre 43 y 90. A un solo objetivo no destaca (52).
 - **Impacto:** La dificultad depende más del héroe elegido que del juego. Carcelero (1 de 30) y Pistolero (0 de 30) quedan en el extremo contrario.
@@ -1393,7 +1405,9 @@ Diagnóstico original
 
 ### RDA-TEC-516
 
-**El experimento de vida de telemetría no afecta a los comunes de la Zona 1** · P3 · 🟡 PARCIAL · Error confirmado · categoría TEC · sistema: Herramientas internas
+**El experimento de vida de telemetría no afecta a los comunes de la Zona 1** · P3 · 🟢 RESUELTO · Error confirmado · categoría TEC · sistema: Herramientas internas
+
+**RDA 1.0.06 · `4881806`** La escala experimental B y C también se aplica a los comunes de Catacumbas. La prueba pasa sin invertir su resultado.
 
 - **Descripción:** Los comunes de Catacumbas usan una escala fija (`catacombCommonFlatHp`) que ignora el multiplicador del experimento.
 - **Impacto:** Las mediciones internas de equilibrio de la Zona 1 salen iguales en las variantes; no afecta a jugadores.

@@ -1,17 +1,19 @@
 # 12 · Criterios de la versión 1.0
 
-Fijados en RDA 1.0.01 (SHA auditado `03366be`) y recalculados en RDA 1.0.02 a 1.0.05. «Runas del Abismo 1.0» es la versión que cumple los **35 criterios obligatorios** de esta tabla, sin incidencias P0 ni P1 abiertas.
+Fijados en RDA 1.0.01 (SHA auditado `03366be`) y recalculados en RDA 1.0.02 a 1.0.06. «Runas del Abismo 1.0» es la versión que cumple los **35 criterios obligatorios** de esta tabla, sin incidencias P0 ni P1 abiertas.
 
 ## Porcentaje verificable
 
-| Resultado | RDA 1.0.01 | RDA 1.0.02 | RDA 1.0.03 | RDA 1.0.04 | RDA 1.0.05 | Porcentaje actual |
-| --- | --- | --- | --- | --- | --- | --- |
-| Cumple | 10 | 14 | 15 | 16 | 17 | **49 %** |
-| Parcial | 6 | 6 | 6 | 6 | 6 | 17 % |
-| No cumple | 16 | 12 | 11 | 10 | 9 | 26 % |
-| No verificado | 3 | 3 | 3 | 3 | 3 | 9 % |
+| Resultado | RDA 1.0.01 | RDA 1.0.02 | RDA 1.0.03 | RDA 1.0.04 | RDA 1.0.05 | RDA 1.0.06 | Porcentaje actual |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Cumple | 10 | 14 | 15 | 16 | 17 | 17 | **49 %** |
+| Parcial | 6 | 6 | 6 | 6 | 6 | 9 | 26 % |
+| No cumple | 16 | 12 | 11 | 10 | 9 | 7 | 20 % |
+| No verificado | 3 | 3 | 3 | 3 | 3 | 2 | 6 % |
 
 La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md) añade el 27, antes bloqueado por las esperas permanentes. La [fase 04](FASE_04_PROGRESO_SEGURO.md) añade el 25 mediante dos perfiles aislados y una nube simulada. El 28 necesita redes distintas. La [fase 05](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md) añade el 14. El 15 sigue parcial porque el criterio original exige 112 reliquias y el director retiró cuatro de las ofertas nuevas.
+
+La [fase 06](FASE_06_EQUILIBRIO.md) deja los criterios 10, 11 y 12 parciales. Hay victorias reproducibles en el motor y falta la validación humana.
 
 **Método.** Porcentaje = criterios que cumplen ÷ 35. Todos pesan lo mismo; los parciales y los no verificados **no** cuentan como cumplidos. Mide preparación para publicar, **no cantidad de contenido hecho**: el contenido está casi completo, pero un criterio falla aunque solo falle una de sus partes.
 
@@ -28,9 +30,9 @@ La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_
 | 7 | Partida completa | Ningún cuelgue de combate conocido | 🟢 Cumple (1.0.02) | Los dos conocidos, corregidos; 794 combates aleatorios sin excepciones | RDA-BUG-100, RDA-BUG-101 |
 | 8 | Partida completa | El final se alcanza y tiene desenlace propio | 🟡 Parcial | Se alcanza en navegador; la frase es genérica | RDA-CONT-104 |
 | 9 | Partida completa | Perder y empezar otra partida | 🟢 Cumple | Probado en navegador | — |
-| 10 | Dificultad | Expedición superable en solitario con los ocho héroes | 🔴 No cumple | Ningún bot la completa; falta confirmación humana | RDA-BAL-103 |
-| 11 | Dificultad | Expedición superable en grupo | ⚪ No verificado | Ningún bot la completa; sin partidas humanas | RDA-BAL-103 |
-| 12 | Dificultad | Dificultad progresiva, sin muertes imprevisibles | 🔴 No cumple | Salto en jefes y Explosivo sin tope | RDA-BAL-102, RDA-BAL-105 |
+| 10 | Dificultad | Expedición superable en solitario con los ocho héroes | 🟡 Parcial | Victorias con los ocho entre dos bots. Falta confirmar por clase con personas y una misma política | RDA-BAL-103 |
+| 11 | Dificultad | Expedición superable en grupo | 🟡 Parcial | Victorias en dúo en el motor. Falta comprobar con grupos humanos | RDA-BAL-103 |
+| 12 | Dificultad | Dificultad progresiva, sin muertes imprevisibles | 🟡 Parcial | Explosivo limitado y curva revisada. Falta comparar los dos jefes con personas | RDA-BAL-102, RDA-BAL-105 |
 | 13 | Héroes y sistemas | Ocho héroes con habilidades y evoluciones que funcionan | 🟢 Cumple | 72 habilidades y 24 evoluciones con efecto | — |
 | 14 | Héroes y sistemas | Toda runa y mejora ofrecida tiene efecto | 🟢 Cumple (1.0.05) | Matrices automáticas de runa y mejora por habilidad, sin excepciones | RDA-BUG-201, RDA-BUG-202 |
 | 15 | Héroes y sistemas | 112 reliquias implementadas y con uso posible | 🟡 Parcial | 108 disponibles en ofertas nuevas. C38, C41, R33 y C45 se conservan para partidas anteriores | RDA-CONT-304 |

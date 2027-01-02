@@ -98,3 +98,12 @@ Lo anterior describe la auditoría y no se ha modificado. Esta fase añade:
 | Equilibrio | Sin medir: corresponde a RDA 1.0.06 | Cinco héroes son ahora más fuertes |
 
 [Informe de la fase](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md).
+
+## RDA 1.0.06 · Equilibrio I
+
+| Prueba | Cobertura | Límite |
+| --- | --- | --- |
+| [Expediciones](../evidencia/RDA_1_0_06/resultados.csv) | Ocho héroes con las mismas semillas antes y después, más grupos en el motor | Las decisiones de cada bot favorecen clases distintas. Faltan partidas humanas |
+| Vida y daño | Dos jefes por zona con uno a cuatro jugadores. 600 turnos por enemigo en la comparación de daño | Blanco inmóvil, sin armadura |
+| Explosivo | Ocho héroes en el motor. Ayuda y ficha en Chromium en un combate preparado a 1280 × 720 y 1920 × 1080 | Una explosión aislada |
+| Regresiones | Eco del Pistolero, curva de guardados anteriores y escala experimental A/B/C | [Informe de la fase](FASE_06_EQUILIBRIO.md) |

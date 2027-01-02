@@ -1,6 +1,6 @@
 # 13 · Hoja de ruta definitiva hasta la 1.0
 
-Trazada en RDA 1.0.01 (SHA auditado `03366be`) y actualizada en RDA 1.0.02 a 1.0.05. El director aprobó el **escenario B**. El contenido está congelado: ninguna fase añade héroes, zonas, enemigos, runas, reliquias ni eventos nuevos.
+Trazada en RDA 1.0.01 (SHA auditado `03366be`) y actualizada en RDA 1.0.02 a 1.0.06. El director aprobó el **escenario B**. El contenido está congelado: ninguna fase añade héroes, zonas, enemigos, runas, reliquias ni eventos nuevos.
 
 **Propuesta: 18 fases más, de RDA 1.0.02 a RDA 1.0.19, y 2 de reserva.** El orden responde a las dependencias: primero lo que rompe o pierde partidas, después los sistemas, luego el equilibrio, que solo se puede ajustar cuando las runas funcionan, y al final presentación y validación.
 
@@ -25,7 +25,7 @@ Una «fase» equivale a un encargo completo con su validación. Las de arte y eq
 | RDA 1.0.03 | Cooperativo sin bloqueos | 6 | 1 / 1 | L | Cinco cierres. SAVE-413 sigue parcial por retención del final |
 | RDA 1.0.04 | Progreso seguro entre dispositivos | 4 | 0 / 1 | M | Cuatro cierres con nube simulada y pruebas de navegador |
 | RDA 1.0.05 | Runas, mejoras y reliquias que cumplen lo que dicen | 13 | 0 / 2 | L | Trece cierres. El director retiró cuatro reliquias de las ofertas nuevas |
-| RDA 1.0.06 | Equilibrio I: solitario y curva de dificultad | 6 | 1 / 2 | L | **Jugar al menos 8 expediciones, una por héroe**, y fijar la dificultad deseada |
+| RDA 1.0.06 | Equilibrio I: solitario y curva de dificultad | 6 | 1 / 2 | L | Tres cierres técnicos. Pendientes ocho partidas humanas y confirmar la dificultad |
 | RDA 1.0.07 | Economía, mapa y salas | 8 | 0 / 1 | M | Forja y Mercader Errante: arreglar o retirar |
 | RDA 1.0.08 | Metaprogresión coherente | 7 | 0 / 1 | L | Devolución de los Ecos gastados y si los duelos entran en la 1.0 |
 | RDA 1.0.09 | Arte de la Zona 3 | 1 | 0 / 1 | XL | Entregar y aprobar cada galería |
@@ -408,6 +408,6 @@ Alcance original
 
 Las dos fases de reserva cubren lo que esta auditoría no pudo comprobar: cooperativo en redes reales, fluidez en equipos modestos y dificultad con personas. Si nada aparece, no se usan.
 
-## Siguiente fase
+## Fase en curso
 
-**RDA 1.0.06 — Equilibrio I: solitario y curva de dificultad.** Empezará cuando la pida el director. Necesita sus partidas: al menos ocho expediciones, una por héroe.
+**[RDA 1.0.06 · Equilibrio I](FASE_06_EQUILIBRIO.md)**. Se puede probar la nueva curva en expediciones nuevas. Faltan al menos ocho partidas humanas, una por héroe, para decidir los ajustes siguientes. La 1.0.07 sigue pendiente.
