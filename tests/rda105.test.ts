@@ -14,7 +14,7 @@ import { RUNES2, RUNE2_LIST, skillRuneIds } from '../src/core/runes2';
 import { alive } from '../src/core/combat/grid';
 import type { ClassId, CombatState, Pos, Unit } from '../src/core/state';
 import { applyFx, grantRandomRelic } from '../src/game/eventEffects';
-import { idleRelics, makeRelicOffer, relicBox } from '../src/game/relicLoot';
+import { makeRelicOffer, queueExplicitRelicOffer, relicAction, relicBox, relicOfferKey } from '../src/game/relicLoot';
 import { EXPEDITION_PROFILES, generateExpeditionMap, profileWithoutRest, profileWithoutTreasure, validateExpeditionMap, type ExpeditionProfile } from '../src/game/expeditionMap';
 import { finishFight, heroMaxHp, heroSpec, newRun, transformRune, type HeroSave, type RunState } from '../src/game/run';
 
@@ -272,22 +272,35 @@ describe('RDA-BUG-306 · reliquias de más opciones en los acontecimientos', () 
   });
 });
 
-describe('RDA-CONT-304 · reliquias que el héroe no podría activar', () => {
-  it('no salen en ninguna oferta de una expedición nueva; las de veneno vuelven con Tóxico o Herida profunda', () => {
+describe('RDA-CONT-304 · cuatro reliquias retiradas de las ofertas nuevas', () => {
+  it('no se ofrecen ni con Tóxico, Herida profunda o cofres', () => {
     const dead = ['C45', 'C38', 'R33', 'C41'];
     for (const cls of PLAYABLE) for (let seed = 1; seed <= 60; seed++) {
       const run = solo(cls, seed), h = run.heroes[0]!;
       expect(h.relicOffers!.flatMap((o) => o.ids).filter((id) => dead.includes(id))).toEqual([]);
-      for (let i = 0; i < 10; i++) expect(makeRelicOffer(relicBox(run), [], 'elite', idleRelics(run, h)).ids.filter((id) => dead.includes(id))).toEqual([]);
+      for (let i = 0; i < 10; i++) expect(makeRelicOffer(relicBox(run), [], 'elite').ids.filter((id) => dead.includes(id))).toEqual([]);
     }
     const run = solo('barbaro'), h = run.heroes[0]!;
-    for (const r of ['common', 'rare'] as const) for (let i = 0; i < 80; i++) grantRandomRelic(run, h, r);
-    expect(h.relics.filter((id) => ['C45', 'C38', 'C41'].includes(id) && !h.relics.includes('R11'))).toEqual([]);
-    h.relics = []; h.ups.b2_desgarrar = ['el_veneno'];
-    expect(idleRelics(run, h)).toEqual(['C45']);
-    h.ups = {}; h.relics = ['R11'];
-    expect(idleRelics(run, h)).toEqual(['C45']);
+    for (const build of ['normal', 'toxico', 'herida']) {
+      h.ups = build==='toxico' ? { b2_desgarrar:['el_veneno'] } : {};
+      h.relics = build==='herida' ? ['R11'] : [];
+      for (const r of ['common', 'rare'] as const) for (let i = 0; i < 80; i++) grantRandomRelic(run,h,r);
+      expect(h.relics.filter(id=>dead.includes(id))).toEqual([]);
+      expect(h.relics).toHaveLength(86);
+    }
+    delete run.noTreasure;
+    for (const source of ['event','chest'] as const) expect(queueExplicitRelicOffer(run,h,source,dead)).toBeNull();
     expect(dead.every((id) => RELIC_LIST.some((r) => r.id === id))).toBe(true);
+  });
+  it('conserva una oferta guardada y excluye las retiradas al renovarla', () => {
+    const run = solo('barbaro'), h = run.heroes[0]!;
+    h.relics = ['R39','R11'];
+    h.relicOffers = [{ source:'elite', nonce:1, ids:['C45','C38'], exhausted:[] }];
+    expect(relicAction(run,h,'take',relicOfferKey(h.relicOffers[0]!,1),'C45')).toBeNull();
+    expect(h.relics).toContain('C45');
+    h.relicOffers = [{ source:'elite', nonce:2, ids:['C01'], exhausted:[] }];
+    expect(relicAction(run,h,'reroll',relicOfferKey(h.relicOffers[0]!,1))).toBeNull();
+    expect(h.relicOffers[0]!.ids.filter(id=>['C45','C38','C41','R33'].includes(id))).toEqual([]);
   });
   it('con Tóxico, las tres de veneno actúan de verdad', () => {
     const poison = (relics: string[]): { stacks: number; hp: number } => {

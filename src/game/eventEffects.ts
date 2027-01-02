@@ -20,7 +20,7 @@ import { RUNE2_LIST, RUNES2, placeProblem, removeRuneProblem, skillRuneIds, swap
 import { MAX_SPELL_UPS } from '../core/upgrades';
 import { EVENT_COMBAT as C } from '../core/combat/eventMechanics';
 import { expeditionNodeId, type EventRarity } from './expeditionMap';
-import { grantRelic, idleRelics, relicBox, relicExtra } from './relicLoot';
+import { grantRelic, canOfferRelic, relicBox, relicExtra } from './relicLoot';
 import { queueOffer } from './runeLoot';
 import { rejectGold } from './runes2Loot';
 import {
@@ -266,8 +266,7 @@ const RELIC_LABEL: Record<RelicRarity, string> = { common: 'común', rare: 'rara
 
 /** Reliquia personal aleatoria sin duplicados; con el catálogo agotado no se sustituye (pendiente de diseño). */
 export function grantRandomRelic(run: RunState, h: HeroSave, rarity: RelicRarity, exclude: readonly string[] = []): string {
-  const idle = idleRelics(run, h);
-  const pool = RELIC_LIST.filter((r) => r.rarity === rarity && !h.relics.includes(r.id) && !exclude.includes(r.id) && !idle.includes(r.id));
+  const pool = RELIC_LIST.filter((r) => r.rarity === rarity && !h.relics.includes(r.id) && !exclude.includes(r.id) && canOfferRelic(r.id));
   if (!pool.length || h.relicV !== 1) return `Sin reliquias ${RELIC_LABEL[rarity]}s disponibles`;
   const r = pick(relicBox(run), pool), before = maxHp(h);
   grantRelic(h, r.id);

@@ -11,7 +11,7 @@ Fijados en RDA 1.0.01 (SHA auditado `03366be`) y recalculados en RDA 1.0.02 a 1.
 | No cumple | 16 | 12 | 11 | 10 | 9 | 26 % |
 | No verificado | 3 | 3 | 3 | 3 | 3 | 9 % |
 
-La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md) añade el 27, antes bloqueado por las esperas permanentes. La [fase 04](FASE_04_PROGRESO_SEGURO.md) añade el 25 mediante dos perfiles aislados y una nube simulada. El 28 necesita redes distintas. La [fase 05](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md) añade el 14. El 15 sigue parcial: ya no se ofrecen reliquias imposibles, pero la Llave oxidada (C45) no tiene uso en una expedición nueva.
+La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_SIN_BLOQUEOS.md) añade el 27, antes bloqueado por las esperas permanentes. La [fase 04](FASE_04_PROGRESO_SEGURO.md) añade el 25 mediante dos perfiles aislados y una nube simulada. El 28 necesita redes distintas. La [fase 05](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md) añade el 14. El 15 sigue parcial porque el criterio original exige 112 reliquias y el director retiró cuatro de las ofertas nuevas.
 
 **Método.** Porcentaje = criterios que cumplen ÷ 35. Todos pesan lo mismo; los parciales y los no verificados **no** cuentan como cumplidos. Mide preparación para publicar, **no cantidad de contenido hecho**: el contenido está casi completo, pero un criterio falla aunque solo falle una de sus partes.
 
@@ -33,7 +33,7 @@ La fase 02 cerró los criterios 3, 7, 23 y 24. La [fase 03](FASE_03_COOPERATIVO_
 | 12 | Dificultad | Dificultad progresiva, sin muertes imprevisibles | 🔴 No cumple | Salto en jefes y Explosivo sin tope | RDA-BAL-102, RDA-BAL-105 |
 | 13 | Héroes y sistemas | Ocho héroes con habilidades y evoluciones que funcionan | 🟢 Cumple | 72 habilidades y 24 evoluciones con efecto | — |
 | 14 | Héroes y sistemas | Toda runa y mejora ofrecida tiene efecto | 🟢 Cumple (1.0.05) | Matrices automáticas de runa y mejora por habilidad, sin excepciones | RDA-BUG-201, RDA-BUG-202 |
-| 15 | Héroes y sistemas | 112 reliquias implementadas y con uso posible | 🟡 Parcial | 111 con uso posible y ofrecidas solo a quien puede activarlas; C45 fuera de las ofertas, pendiente de decisión | RDA-CONT-304 |
+| 15 | Héroes y sistemas | 112 reliquias implementadas y con uso posible | 🟡 Parcial | 108 disponibles en ofertas nuevas. C38, C41, R33 y C45 se conservan para partidas anteriores | RDA-CONT-304 |
 | 16 | Héroes y sistemas | Todos los enemigos, élites y jefes aparecen y actúan | 🟢 Cumple | Ninguno inaccesible | — |
 | 17 | Héroes y sistemas | Todas las opciones de evento se resuelven | 🟢 Cumple | 50.358 combinaciones sin error | — |
 | 18 | Economía y meta | El oro plantea decisiones en las cuatro zonas | 🔴 No cumple | Desde la Zona 2 sobra | RDA-BAL-300 |

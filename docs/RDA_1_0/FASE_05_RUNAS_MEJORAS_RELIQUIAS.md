@@ -19,14 +19,18 @@ Se cierran las **13 incidencias** de la fase. Quedan 69 abiertas, entre ellas 1 
 | CONT-304 | No se ofrecen reliquias que el héroe no puede activar. |
 | UX-208 | Los textos dicen la cifra real. |
 
-## Decisiones tomadas por defecto
+## Corrección posterior a `2c13348` aprobada por el director
 
-La hoja de ruta reservaba tres de estas decisiones al director (reliquias sin uso, «Sin descanso» y Reforjar). Se eligió la opción más conservadora y todas se pueden cambiar.
+Se retiran de todas las ofertas nuevas Llave oxidada (C45), Glándula de víbora (C38), Colmillo de la peste (R33) y Aguja contaminada (C41). Se aplica también a las renovaciones y a las entregas de eventos, incluso con Tóxico o Herida profunda. Las reliquias adquiridas conservan sus efectos y las ofertas guardadas siguen siendo válidas.
+
+Quedan 108 reliquias disponibles en botín nuevo y 112 identificadores compatibles. Se mantiene el criterio 15 como parcial porque su objetivo original exige las 112. Las [pruebas de guardados, renovaciones y ofertas](../../tests/rda105.test.ts) cubren la decisión. Pasaron 174 pruebas focalizadas. La validación completa de esta corrección dio 1.884 pruebas superadas y dos simulaciones opcionales omitidas. TypeScript y Vite completaron la compilación.
+
+## Otras decisiones de la fase
+
+La versión inicial de la fase tomó las siguientes decisiones sobre el resto de las mecánicas.
 
 | Asunto | Decisión | Alternativa |
 | --- | --- | --- |
-| Reliquias de veneno (C38, R33 y C41) | Conservan su efecto y solo se ofrecen a quien puede envenenar | Darles otro efecto |
-| Llave oxidada (C45) | Fuera de las ofertas mientras no haya cofres. **Sigue sin uso en una expedición nueva** | Darle otro efecto o retirarla del recuento de 112 |
 | «Sin descanso» | Efecto real en el mapa y misma bonificación de Ecos | Retirarlo |
 | Reforjar | Cambia la primera runa engarzada. Las comunes suben a raras; las demás conservan su rareza | Elegir qué runa se cambia |
 | Sacrificio | Una vez por turno, sin poder matar | Otro coste, en RDA 1.0.06 |
@@ -39,7 +43,7 @@ La hoja de ruta reservaba tres de estas decisiones al director (reliquias sin us
 - Las ofertas de runas y reliquias de una misma semilla pueden diferir de las de la versión anterior, porque el conjunto ofrecible es otro.
 - El reto diario que incluya «Sin descanso» tiene otro mapa desde esta versión. Un diario ya empezado conserva el suyo en la zona en curso.
 
-## Pruebas
+## Pruebas de la entrega inicial
 
 1. [Matrices de runa y de mejora por habilidad](../../tests/runasHabilidades.test.ts): 558 pruebas. Las 140 parejas marcadas con `it.fails` son ya pruebas normales.
 2. [36 regresiones](../../tests/rda105.test.ts), al menos una por incidencia.

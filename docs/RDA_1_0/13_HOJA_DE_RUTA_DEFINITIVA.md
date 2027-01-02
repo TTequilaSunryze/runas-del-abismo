@@ -24,7 +24,7 @@ Una «fase» equivale a un encargo completo con su validación. Las de arte y eq
 | RDA 1.0.02 ✅ | Cuelgues, guardado y red de pruebas | 8, más 1 encontrada | 3 / 2 | M | Hecho: pruebas obligatorias antes de publicar |
 | RDA 1.0.03 | Cooperativo sin bloqueos | 6 | 1 / 1 | L | Cinco cierres. SAVE-413 sigue parcial por retención del final |
 | RDA 1.0.04 | Progreso seguro entre dispositivos | 4 | 0 / 1 | M | Cuatro cierres con nube simulada y pruebas de navegador |
-| RDA 1.0.05 | Runas, mejoras y reliquias que cumplen lo que dicen | 13 | 0 / 2 | L | Trece cierres. Pendiente: confirmar las decisiones tomadas y qué hacer con la Llave oxidada |
+| RDA 1.0.05 | Runas, mejoras y reliquias que cumplen lo que dicen | 13 | 0 / 2 | L | Trece cierres. El director retiró cuatro reliquias de las ofertas nuevas |
 | RDA 1.0.06 | Equilibrio I: solitario y curva de dificultad | 6 | 1 / 2 | L | **Jugar al menos 8 expediciones, una por héroe**, y fijar la dificultad deseada |
 | RDA 1.0.07 | Economía, mapa y salas | 8 | 0 / 1 | M | Forja y Mercader Errante: arreglar o retirar |
 | RDA 1.0.08 | Metaprogresión coherente | 7 | 0 / 1 | L | Devolución de los Ecos gastados y si los duelos entran en la 1.0 |
@@ -111,7 +111,7 @@ Alcance original
 
 ### RDA 1.0.05 — Runas, mejoras y reliquias que cumplen lo que dicen
 
-**[Ejecutada](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md).** Trece cierres y criterio 14 cumplido. El informe recoge las decisiones tomadas en ausencia del director.
+**[Ejecutada](FASE_05_RUNAS_MEJORAS_RELIQUIAS.md).** Trece cierres y criterio 14 cumplido. El informe recoge la decisión del director sobre las cuatro reliquias y los demás ajustes de la fase.
 
 Alcance original
 
@@ -127,7 +127,7 @@ Alcance original
 | Complejidad | L |
 | Riesgos | Cambia el poder de cinco héroes: debe ir antes del equilibrio. |
 | Trabajo artístico | No |
-| Intervención del director | Decidir si las cuatro reliquias sin uso se corrigen o se cambian por otro efecto |
+| Intervención del director | El director decidió retirarlas de las ofertas nuevas |
 | Validaciones | Matriz runa por habilidad y mejora por habilidad |
 | Criterios de aceptación | Toda pareja ofrecida produce una diferencia medible |
 | Resultado esperado | Sistema de construcción de personaje completo |

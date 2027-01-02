@@ -8,7 +8,7 @@ import { runAiTurn, type BossInfo } from '../core/combat/ai';
 import { RELIC_EVENTS } from '../content/relics';
 import { RELIC_CATALOG, relicText } from '../core/relicCatalog';
 import { relicStats } from '../core/combat/relicEffects';
-import { grantRelic, idleRelics, makeRelicOffer, queueRelicOffer, relicAction, relicBox, relicExtra, relicProgress, relicPrice, relicHealing, type RelicOffer, type RelicProgress } from './relicLoot';
+import { grantRelic, makeRelicOffer, queueRelicOffer, relicAction, relicBox, relicExtra, relicProgress, relicPrice, relicHealing, type RelicOffer, type RelicProgress } from './relicLoot';
 import {
   CATACOMB_STARTERS, catacombEventDisplay, catacombEvents, nextCatacombEvent, settleCatacombDebts,
   type CatacombAlly, type CatacombTactic,
@@ -2119,7 +2119,7 @@ export function finishFight(run: RunState): void {
     if(h.relicV===1){
       closeRelics(h,u,left,gold,loot);
       if(run.kind==='boss'){
-        const o=makeRelicOffer(relicBox(run),h.relics,'boss',idleRelics(run,h));
+        const o=makeRelicOffer(relicBox(run),h.relics,'boss');
         if(o.exhausted.length){(h.relicExhausted??=[]).push(...o.exhausted);loot.push({owner:h.owner,icon:'',name:'Catálogo legendario agotado',text:'Sin sustitución de recompensa; pendiente de decisión de diseño.'});}
         const id=o.ids[0];if(id){const before=heroMaxHp(h);if(grantRelic(h,id)) {
           h.hp=Math.min(heroMaxHp(h),h.hp+Math.max(0,heroMaxHp(h)-before));

@@ -805,7 +805,7 @@ Diagnóstico original
 
 **Cuatro reliquias no sirven en una expedición nueva** · P2 · 🟢 RESUELTO · Error confirmado · categoría CONT · sistema: Reliquias
 
-**RDA 1.0.05 · `4abb59b`** C38, R33 y C41 solo se ofrecen a un héroe que puede envenenar (mejora Tóxico o R11). C45 no se ofrece en expediciones sin cofres. Los ids se conservan. Queda por decidir si C45 recibe otro efecto.
+**RDA 1.0.05 · `4abb59b`** Corrección posterior a `2c13348` aprobada por el director. C38, R33, C41 y C45 se retiran de todas las ofertas nuevas. Se conservan las reliquias ya adquiridas y las ofertas guardadas.
 
 - **Descripción:** Llave oxidada (C45) paga al abrir cofres y ya no hay cofres. Glándula de víbora (C38), Colmillo de la peste (R33) y Aguja contaminada (C41) necesitan veneno, y ninguna clase ni runa vigente lo aplica. Solo R11 permite usar C41, y nada activa C38 ni R33.
 - **Impacto:** Se ofrecen igual que las demás: elegirlas es perder una recompensa.
